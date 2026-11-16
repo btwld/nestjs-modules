@@ -56,6 +56,7 @@ import {
 } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryModuleOptionsInterface } from '../../interfaces/repository-module-options.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
 import { Where } from '../../repository/where.helpers.js';
@@ -1063,16 +1064,19 @@ describe('row scope startup checks', () => {
     );
   });
 
-  it('refuses to start when an entity allowing eager relations relates to a scoped one', async () => {
-    await expect(
-      compile([SCOPED[0], { ...SCOPED[1], allowEagerRelations: true }]),
-    ).rejects.toThrow(
-      '"order-lines" allows eager relations, but "order" (Order rows) reach ' +
-        'rows with a row scope, which an eager relation would bypass on ' +
-        'every read. Remove allowEagerRelations from "order-lines" in ' +
-        'forRoot().',
-    );
-  });
+  it(
+    'refuses to start when an entity allowing eager relations relates to a scoped one',
+    covers('REPOSITORY-SEC-010', async () => {
+      await expect(
+        compile([SCOPED[0], { ...SCOPED[1], allowEagerRelations: true }]),
+      ).rejects.toThrow(
+        '"order-lines" allows eager relations, but "order" (Order rows) reach ' +
+          'rows with a row scope, which an eager relation would bypass on ' +
+          'every read. Remove allowEagerRelations from "order-lines" in ' +
+          'forRoot().',
+      );
+    }),
+  );
 
   it('starts on an undeclared entity by default', async () => {
     const moduleRef = await compile(

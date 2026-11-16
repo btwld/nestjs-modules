@@ -143,10 +143,140 @@ export const manifest: {
                 readonly symbol: "EntityNotFoundException";
             }];
         };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-006";
+        readonly status: "candidate";
+        readonly title: "A read names only own columns and its relations’ own columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReadable";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#applyQueryScope";
+            }, {
+                readonly file: "src/exceptions/unknown-column.exception.ts";
+                readonly symbol: "UnknownColumnException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-007";
+        readonly status: "candidate";
+        readonly title: "A read reaches another table only through a declared, joined relation";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReadable";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-008";
+        readonly status: "candidate";
+        readonly title: "A filter past the branch limit is refused, whatever the adapter";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toDnf";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertDnfBranches";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-009";
+        readonly status: "candidate";
+        readonly title: "A result property that is not an own column or a joined relation throws";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertRows";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#checkedRow";
+            }, {
+                readonly file: "src/exceptions/repository-query.exception.ts";
+                readonly symbol: "RepositoryQueryException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-010";
+        readonly status: "candidate";
+        readonly title: "Eager results never reach governed or row-scoped rows";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/authority/authority-boot-checks.ts";
+                readonly symbol: "checkEagerRelationsIntoGoverned";
+            }, {
+                readonly file: "src/row-scope/row-scope-boot-checks.ts";
+                readonly symbol: "checkEagerRelationsIntoScoped";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "REPOSITORY-OVR-001";
+        readonly status: "candidate";
+        readonly title: "Eager results may hold unjoined declared relations";
+        readonly statement: string;
+        readonly relaxes: "REPOSITORY-SEC-009";
+        readonly option: "forRoot.entity.allowEagerRelations";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertRows";
+            }, {
+                readonly file: "src/interfaces/repository-provider-options.interface.ts";
+                readonly symbol: "RepositoryProviderOptions";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-001";
+        readonly status: "observed";
+        readonly commitment: "wont";
+        readonly title: "No eager loading unless opted in";
+        readonly statement: string;
+        readonly enforcedBy: {
+            readonly file: "src/repository/repository-adapter.ts";
+            readonly symbol: "RepositoryAdapter#assertRows";
+        };
+        readonly boundedBy: ["REPOSITORY-SEC-009", "REPOSITORY-SEC-010"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertRows";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-004";
+        readonly status: "observed";
+        readonly title: "A count hands the adapter only which rows match";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#count";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {
-        readonly options: [];
+        readonly options: [{
+            readonly path: "forRoot.entity.allowEagerRelations";
+            readonly absentMeans: string;
+            readonly classification: "override";
+            readonly entry: "REPOSITORY-OVR-001";
+        }];
     };
     readonly ports: [];
     readonly adapterSlots: [{

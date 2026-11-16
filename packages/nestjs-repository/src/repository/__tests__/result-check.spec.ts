@@ -12,6 +12,7 @@ import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recordin
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { type JoinClause } from '../interfaces/join-clause.interface.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type RepositoryFindOptions } from '../interfaces/repository-options.interface.js';
@@ -150,21 +151,27 @@ describe('what a result may hold', () => {
       await expect(read(repo)).resolves.toEqual(repo.rows);
     });
 
-    it('refuses a row holding a property that is not a column', async () => {
-      const repo = new ResultFixture('employees');
-      repo.bind({});
-      repo.rows = [{ id: 'e1', nickname: 'Ace' }];
+    it(
+      'refuses a row holding a property that is not a column',
+      covers('REPOSITORY-SEC-009', async () => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        repo.rows = [{ id: 'e1', nickname: 'Ace' }];
 
-      await expectUnasked(read(repo), 'nickname');
-    });
+        await expectUnasked(read(repo), 'nickname');
+      }),
+    );
 
-    it('refuses a relation the read did not join', async () => {
-      const repo = new ResultFixture('employees');
-      repo.bind({});
-      repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
+    it(
+      'refuses a relation the read did not join',
+      covers(['REPOSITORY-SEC-009', 'REPOSITORY-FEAT-001'], async () => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
 
-      await expectUnasked(read(repo), 'department');
-    });
+        await expectUnasked(read(repo), 'department');
+      }),
+    );
 
     it('returns a joined relation holding its own columns', async () => {
       const repo = new ResultFixture('employees');
@@ -185,43 +192,52 @@ describe('what a result may hold', () => {
     it.for<[string, EmployeeFixture]>([
       ['left off the row', { id: 'e1' }],
       ['set to undefined', { id: 'e1', department: undefined }],
-    ])('refuses a joined relation %s', async ([_case, row]) => {
-      const repo = new ResultFixture('employees');
-      repo.bind({});
-      repo.rows = [row];
+    ])(
+      'refuses a joined relation %s',
+      covers('REPOSITORY-SEC-009', async ([_case, row]) => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        repo.rows = [row];
 
-      const error = await refusal(read(repo, JOIN_DEPARTMENT));
+        const error = await refusal(read(repo, JOIN_DEPARTMENT));
 
-      expect(error).toBeInstanceOf(RepositoryQueryException);
-      if (error instanceof RepositoryQueryException) {
-        expect(error.fault).toBe('internal');
-        expect(error.message).toBe(
-          'The driver returned Employee rows without relations their read ' +
-            'joins: department',
+        expect(error).toBeInstanceOf(RepositoryQueryException);
+        if (error instanceof RepositoryQueryException) {
+          expect(error.fault).toBe('internal');
+          expect(error.message).toBe(
+            'The driver returned Employee rows without relations their read ' +
+              'joins: department',
+          );
+        }
+      }),
+    );
+
+    it(
+      'refuses a joined relation holding more than its own columns',
+      covers('REPOSITORY-SEC-009', async () => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        repo.rows = [
+          { id: 'e1', department: { id: 'd1', title: 'R&D', budget: 9 } },
+        ];
+
+        await expectUnasked(read(repo, JOIN_DEPARTMENT), 'department.budget');
+      }),
+    );
+
+    it(
+      'refuses a joined to-many relation holding more than its own columns',
+      covers('REPOSITORY-SEC-009', async () => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        repo.rows = [{ id: 'e1', reports: [{ id: 'e2', salary: 1 }] }];
+
+        await expectUnasked(
+          read(repo, [{ relation: 'reports' }]),
+          'reports.salary',
         );
-      }
-    });
-
-    it('refuses a joined relation holding more than its own columns', async () => {
-      const repo = new ResultFixture('employees');
-      repo.bind({});
-      repo.rows = [
-        { id: 'e1', department: { id: 'd1', title: 'R&D', budget: 9 } },
-      ];
-
-      await expectUnasked(read(repo, JOIN_DEPARTMENT), 'department.budget');
-    });
-
-    it('refuses a joined to-many relation holding more than its own columns', async () => {
-      const repo = new ResultFixture('employees');
-      repo.bind({});
-      repo.rows = [{ id: 'e1', reports: [{ id: 'e2', salary: 1 }] }];
-
-      await expectUnasked(
-        read(repo, [{ relation: 'reports' }]),
-        'reports.salary',
-      );
-    });
+      }),
+    );
 
     it('ignores a property with no value', async () => {
       const repo = new ResultFixture('employees');
@@ -261,13 +277,13 @@ describe('what a result may hold', () => {
       ],
     ])(
       'is refused on %s when it holds more than its columns',
-      async ([_n, write]) => {
+      covers('REPOSITORY-SEC-009', async ([_n, write]) => {
         const repo = new ResultFixture('employees');
         repo.bind({});
         repo.writeResult = { id: 'e1', department: { id: 'd1' } };
 
         await expectUnasked(write(repo), 'department');
-      },
+      }),
     );
   });
 
@@ -278,46 +294,61 @@ describe('what a result may hold', () => {
       return repo;
     }
 
-    it('returns a declared relation nobody joined, holding its own columns', async () => {
-      const repo = eagerRepository();
-      repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
+    it(
+      'returns a declared relation nobody joined, holding its own columns',
+      covers('REPOSITORY-OVR-001', async () => {
+        const repo = eagerRepository();
+        repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
 
-      await expect(repo.find()).resolves.toEqual(repo.rows);
-    });
+        await expect(repo.find()).resolves.toEqual(repo.rows);
+      }),
+    );
 
-    it('refuses an unjoined relation holding more than its own columns', async () => {
-      const repo = eagerRepository();
-      repo.rows = [
-        { id: 'e1', department: { id: 'd1', title: 'R&D', budget: 9 } },
-      ];
+    it(
+      'refuses an unjoined relation holding more than its own columns',
+      covers('REPOSITORY-OVR-001', async () => {
+        const repo = eagerRepository();
+        repo.rows = [
+          { id: 'e1', department: { id: 'd1', title: 'R&D', budget: 9 } },
+        ];
 
-      await expectUnasked(repo.find(), 'department.budget');
-    });
+        await expectUnasked(repo.find(), 'department.budget');
+      }),
+    );
 
-    it('refuses an unjoined relation holding a value that is not a row', async () => {
-      const repo = eagerRepository();
-      repo.rows = [{ id: 'e1', department: 'd1' }];
+    it(
+      'refuses an unjoined relation holding a value that is not a row',
+      covers('REPOSITORY-OVR-001', async () => {
+        const repo = eagerRepository();
+        repo.rows = [{ id: 'e1', department: 'd1' }];
 
-      await expectUnasked(repo.find(), 'department');
-    });
+        await expectUnasked(repo.find(), 'department');
+      }),
+    );
 
-    it('refuses a relation loaded eagerly inside an unjoined relation', async () => {
-      // The nested relation was read by no repository, so nothing scoped or
-      // checked it.
-      const repo = eagerRepository();
-      repo.rows = [
-        { id: 'e1', reports: [{ id: 'e2', manager: { id: 'e1' } }] },
-      ];
+    it(
+      'refuses a relation loaded eagerly inside an unjoined relation',
+      covers('REPOSITORY-OVR-001', async () => {
+        // The nested relation was read by no repository, so nothing scoped or
+        // checked it.
+        const repo = eagerRepository();
+        repo.rows = [
+          { id: 'e1', reports: [{ id: 'e2', manager: { id: 'e1' } }] },
+        ];
 
-      await expectUnasked(repo.find(), 'reports.manager');
-    });
+        await expectUnasked(repo.find(), 'reports.manager');
+      }),
+    );
 
-    it('still refuses a property that is not a relation', async () => {
-      const repo = eagerRepository();
-      repo.rows = [{ id: 'e1', nickname: 'Ace' }];
+    it(
+      'still refuses a property that is not a relation',
+      covers('REPOSITORY-OVR-001', async () => {
+        const repo = eagerRepository();
+        repo.rows = [{ id: 'e1', nickname: 'Ace' }];
 
-      await expectUnasked(repo.find(), 'nickname');
-    });
+        await expectUnasked(repo.find(), 'nickname');
+      }),
+    );
 
     it('still checks a relation the read joined', async () => {
       const repo = eagerRepository();
@@ -342,101 +373,120 @@ describe('what a result may hold', () => {
 });
 
 describe('what a read may name about a joined relation', () => {
-  it('refuses a filter on a field that is not a column of the relation', async () => {
-    const repo = new ResultFixture('employees');
-    repo.bind({});
+  it(
+    'refuses a filter on a field that is not a column of the relation',
+    covers('REPOSITORY-SEC-006', async () => {
+      const repo = new ResultFixture('employees');
+      repo.bind({});
 
-    const error = await refusal(
-      repo.find({
-        join: JOIN_DEPARTMENT,
-        where: Where.rel('department', Where.gt('employees', 1)),
-      }),
-    );
-
-    expect(error).toBeInstanceOf(UnknownColumnException);
-    if (error instanceof UnknownColumnException) {
-      expect(error.httpStatus).toBe(HttpStatus.BAD_REQUEST);
-      expect(error.context.properties).toEqual(['employees']);
-    }
-    expect(repo.reads).toEqual([]);
-  });
-
-  it('refuses a sort on a field that is not a column of the relation', async () => {
-    const repo = new ResultFixture('employees');
-    repo.bind({});
-
-    const error = await refusal(
-      repo.find({
-        join: JOIN_DEPARTMENT,
-        order: [
-          { field: 'employees', order: SortOrder.ASC, relation: 'department' },
-        ],
-      }),
-    );
-
-    expect(error).toBeInstanceOf(UnknownColumnException);
-    expect(repo.reads).toEqual([]);
-  });
-
-  it('refuses a sort direction that is neither ascending nor descending', async () => {
-    const repo = new ResultFixture('employees');
-    repo.bind({});
-    // Parsed from a request, so any string can arrive.
-    const order = JSON.parse('[{ "field": "name", "order": "asc" }]');
-
-    const error = await refusal(repo.find({ order }));
-
-    expect(error).toEqual(
-      expect.objectContaining({
-        httpStatus: HttpStatus.BAD_REQUEST,
-        fault: 'client',
-      }),
-    );
-    expect(repo.reads).toEqual([]);
-  });
-
-  it('refuses a filter too complex to translate, whatever the adapter', async () => {
-    const repo = new ResultFixture('employees');
-    repo.bind({});
-    const either = (field: string) =>
-      Where.or(
-        ...Array.from({ length: 8 }, (_, index) =>
-          Where.eq(field, `${field}-${index}`),
-        ),
+      const error = await refusal(
+        repo.find({
+          join: JOIN_DEPARTMENT,
+          where: Where.rel('department', Where.gt('employees', 1)),
+        }),
       );
 
-    const error = await refusal(
-      repo.find({ where: Where.and(either('id'), either('name')) }),
-    );
+      expect(error).toBeInstanceOf(UnknownColumnException);
+      if (error instanceof UnknownColumnException) {
+        expect(error.httpStatus).toBe(HttpStatus.BAD_REQUEST);
+        expect(error.context.properties).toEqual(['employees']);
+      }
+      expect(repo.reads).toEqual([]);
+    }),
+  );
 
-    expect(error).toEqual(
-      expect.objectContaining({
-        httpStatus: HttpStatus.BAD_REQUEST,
-        fault: 'client',
-      }),
-    );
-    expect(repo.reads).toEqual([]);
-  });
+  it(
+    'refuses a sort on a field that is not a column of the relation',
+    covers('REPOSITORY-SEC-006', async () => {
+      const repo = new ResultFixture('employees');
+      repo.bind({});
 
-  it('refuses an OR of more branches than the limit, as an AND that expands to them', async () => {
-    const repo = new ResultFixture('employees');
-    repo.bind({});
-    const either = (count: number) =>
-      Where.or(
-        ...Array.from({ length: count }, (_, index) =>
-          Where.eq('id', `id-${index}`),
-        ),
+      const error = await refusal(
+        repo.find({
+          join: JOIN_DEPARTMENT,
+          order: [
+            {
+              field: 'employees',
+              order: SortOrder.ASC,
+              relation: 'department',
+            },
+          ],
+        }),
       );
 
-    await expect(repo.find({ where: either(50) })).resolves.toEqual([]);
-    const error = await refusal(repo.find({ where: either(51) }));
+      expect(error).toBeInstanceOf(UnknownColumnException);
+      expect(repo.reads).toEqual([]);
+    }),
+  );
 
-    expect(error).toEqual(
-      expect.objectContaining({
-        httpStatus: HttpStatus.BAD_REQUEST,
-        fault: 'client',
-      }),
-    );
-    expect(repo.reads).toHaveLength(1);
-  });
+  it(
+    'refuses a sort direction that is neither ascending nor descending',
+    covers('REPOSITORY-SEC-006', async () => {
+      const repo = new ResultFixture('employees');
+      repo.bind({});
+      // Parsed from a request, so any string can arrive.
+      const order = JSON.parse('[{ "field": "name", "order": "asc" }]');
+
+      const error = await refusal(repo.find({ order }));
+
+      expect(error).toEqual(
+        expect.objectContaining({
+          httpStatus: HttpStatus.BAD_REQUEST,
+          fault: 'client',
+        }),
+      );
+      expect(repo.reads).toEqual([]);
+    }),
+  );
+
+  it(
+    'refuses a filter too complex to translate, whatever the adapter',
+    covers('REPOSITORY-SEC-008', async () => {
+      const repo = new ResultFixture('employees');
+      repo.bind({});
+      const either = (field: string) =>
+        Where.or(
+          ...Array.from({ length: 8 }, (_, index) =>
+            Where.eq(field, `${field}-${index}`),
+          ),
+        );
+
+      const error = await refusal(
+        repo.find({ where: Where.and(either('id'), either('name')) }),
+      );
+
+      expect(error).toEqual(
+        expect.objectContaining({
+          httpStatus: HttpStatus.BAD_REQUEST,
+          fault: 'client',
+        }),
+      );
+      expect(repo.reads).toEqual([]);
+    }),
+  );
+
+  it(
+    'refuses an OR of more branches than the limit, as an AND that expands to them',
+    covers('REPOSITORY-SEC-008', async () => {
+      const repo = new ResultFixture('employees');
+      repo.bind({});
+      const either = (count: number) =>
+        Where.or(
+          ...Array.from({ length: count }, (_, index) =>
+            Where.eq('id', `id-${index}`),
+          ),
+        );
+
+      await expect(repo.find({ where: either(50) })).resolves.toEqual([]);
+      const error = await refusal(repo.find({ where: either(51) }));
+
+      expect(error).toEqual(
+        expect.objectContaining({
+          httpStatus: HttpStatus.BAD_REQUEST,
+          fault: 'client',
+        }),
+      );
+      expect(repo.reads).toHaveLength(1);
+    }),
+  );
 });

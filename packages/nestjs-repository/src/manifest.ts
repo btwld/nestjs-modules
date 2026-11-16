@@ -233,9 +233,217 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-006',
+      status: 'candidate',
+      title: 'A read names only own columns and its relations’ own columns',
+      statement:
+        'find, findOne, findAndCount and count check the read after hooks ' +
+        'and after the row-scope resolver, before the adapter: every field ' +
+        'it selects, filters or sorts on is an own column, and every field ' +
+        'it filters or sorts on through a relation is one of that ' +
+        'relation’s own columns, or the read is refused with UNKNOWN_COLUMN ' +
+        '(400); a sort direction other than ascending or descending is ' +
+        'refused (400). Nothing is read when a check fails.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReadable',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#applyQueryScope',
+          },
+          {
+            file: 'src/exceptions/unknown-column.exception.ts',
+            symbol: 'UnknownColumnException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-007',
+      status: 'candidate',
+      title:
+        'A read reaches another table only through a declared, joined relation',
+      statement:
+        'A read may name another entity only through a declared relation it ' +
+        'joins: a join, filter or sort on an undeclared relation is refused ' +
+        '(400), a filter or sort on a relation the read does not join is ' +
+        'refused (400), and a sort through a to-many relation is refused ' +
+        '(400). Checked after hooks and after the row-scope resolver, before ' +
+        'the adapter; nothing is read when a check fails.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReadable',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-008',
+      status: 'candidate',
+      title: 'A filter past the branch limit is refused, whatever the adapter',
+      statement:
+        'A read whose where clause expands to more than 50 AND-branches ' +
+        'under OR, from an OR or from an AND over ORs, is refused (400) by ' +
+        'the repository before the adapter, whatever the adapter could ' +
+        'translate. Checked after hooks and after the row-scope resolver.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toDnf',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertDnfBranches',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-009',
+      status: 'candidate',
+      title:
+        'A result property that is not an own column or a joined relation throws',
+      statement:
+        'Every row the adapter returns to find, findOne, findAndCount and ' +
+        'each write is checked before it reaches the caller: every ' +
+        'enumerable own property ' +
+        'of a result row, and of each relation it holds, must be an own ' +
+        'column, or a joined relation holding only that relation’s own ' +
+        'columns; anything else throws REPOSITORY_QUERY_ERROR, and so does a ' +
+        'joined relation missing from a row. A property whose value is ' +
+        'undefined is not counted.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertRows',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#checkedRow',
+          },
+          {
+            file: 'src/exceptions/repository-query.exception.ts',
+            symbol: 'RepositoryQueryException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-010',
+      status: 'candidate',
+      title: 'Eager results never reach governed or row-scoped rows',
+      statement:
+        'An entity registered with allowEagerRelations that has a relation ' +
+        'into rows an authority governs fails startup with ' +
+        'AUTHORITY_BOOT_CHECK_FAILED_ERROR, and one with a relation into ' +
+        'rows with a row scope fails startup with ' +
+        'ROW_SCOPE_BOOT_CHECK_FAILED.',
+      evidence: {
+        code: [
+          {
+            file: 'src/authority/authority-boot-checks.ts',
+            symbol: 'checkEagerRelationsIntoGoverned',
+          },
+          {
+            file: 'src/row-scope/row-scope-boot-checks.ts',
+            symbol: 'checkEagerRelationsIntoScoped',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'REPOSITORY-OVR-001',
+      status: 'candidate',
+      title: 'Eager results may hold unjoined declared relations',
+      statement:
+        'With allowEagerRelations, a result row may also hold declared ' +
+        'relations the read did not join, each holding only that relation’s ' +
+        'own columns; a relation nested inside one, a value that is not a ' +
+        'row, or any other property still throws.',
+      relaxes: 'REPOSITORY-SEC-009',
+      option: 'forRoot.entity.allowEagerRelations',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertRows',
+          },
+          {
+            file: 'src/interfaces/repository-provider-options.interface.ts',
+            symbol: 'RepositoryProviderOptions',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-001',
+      status: 'observed',
+      commitment: 'wont',
+      title: 'No eager loading unless opted in',
+      statement:
+        'A read returns no relation it did not join: a result holding one ' +
+        'throws, unless the entity opts in with allowEagerRelations.',
+      enforcedBy: {
+        file: 'src/repository/repository-adapter.ts',
+        symbol: 'RepositoryAdapter#assertRows',
+      },
+      boundedBy: ['REPOSITORY-SEC-009', 'REPOSITORY-SEC-010'],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertRows',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-004',
+      status: 'observed',
+      title: 'A count hands the adapter only which rows match',
+      statement:
+        'count hands the adapter only where, join, withDeleted and ctx, after ' +
+        'hooks and after the row-scope resolver: select, order, skip and take ' +
+        'are never passed, also when a resolver adds them.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#count',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
-  expectations: { options: [] },
+  expectations: {
+    options: [
+      {
+        path: 'forRoot.entity.allowEagerRelations',
+        absentMeans:
+          'A result holding a relation the read did not join throws ' +
+          '(REPOSITORY-SEC-009).',
+        classification: 'override',
+        entry: 'REPOSITORY-OVR-001',
+      },
+    ],
+  },
   ports: [],
   adapterSlots: [
     {

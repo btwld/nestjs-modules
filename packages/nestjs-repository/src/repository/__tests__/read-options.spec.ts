@@ -5,6 +5,7 @@ import { RuntimeException } from '@concepta/nestjs-core';
 import { type EmployeeFixture } from '../../__fixtures__/relation/employee.fixture.js';
 import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recording-repository.fixture.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
+import { covers } from '../../manifest.covers.js';
 import {
   type RowScopeInterface,
   type RowScopeQueryParams,
@@ -121,21 +122,24 @@ describe('what a read may name', () => {
         ['department'],
       ],
       ['a select of a relation', { select: ['id', 'reports'] }, ['reports']],
-    ])('refuses %s', async ([_case, options, properties]) => {
-      const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
+    ])(
+      'refuses %s',
+      covers('REPOSITORY-SEC-006', async ([_case, options, properties]) => {
+        const repo = new ReadRecordingFixture('employees');
+        repo.bind({});
 
-      const error = await refusal(read(repo, options));
+        const error = await refusal(read(repo, options));
 
-      expect(error).toBeInstanceOf(UnknownColumnException);
-      if (error instanceof UnknownColumnException) {
-        expect(error.httpStatus).toBe(400);
-        expect(error.context).toEqual(
-          expect.objectContaining({ entityName: 'Employee', properties }),
-        );
-      }
-      expect(repo.reads).toEqual([]);
-    });
+        expect(error).toBeInstanceOf(UnknownColumnException);
+        if (error instanceof UnknownColumnException) {
+          expect(error.httpStatus).toBe(400);
+          expect(error.context).toEqual(
+            expect.objectContaining({ entityName: 'Employee', properties }),
+          );
+        }
+        expect(repo.reads).toEqual([]);
+      }),
+    );
 
     it.for<[string, RepositoryFindOptions<EmployeeFixture>, string]>([
       [
@@ -186,41 +190,49 @@ describe('what a read may name', () => {
           'reports, so there is no one value to sort it by. Sort by a ' +
           'to-one relation or an own column',
       ],
-    ])('refuses %s', async ([_case, options, message]) => {
+    ])(
+      'refuses %s',
+      covers('REPOSITORY-SEC-007', async ([_case, options, message]) => {
+        const repo = new ReadRecordingFixture('employees');
+        repo.bind({});
+
+        const error = await refusal(read(repo, options));
+
+        expect(error).toBeInstanceOf(RuntimeException);
+        if (error instanceof RuntimeException) {
+          expect(error.httpStatus).toBe(400);
+          expect(error.message).toBe(message);
+        }
+        expect(repo.reads).toEqual([]);
+      }),
+    );
+  });
+
+  it(
+    'checks what a row scope resolver returns',
+    covers('REPOSITORY-SEC-006', async () => {
       const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
-
-      const error = await refusal(read(repo, options));
-
-      expect(error).toBeInstanceOf(RuntimeException);
-      if (error instanceof RuntimeException) {
-        expect(error.httpStatus).toBe(400);
-        expect(error.message).toBe(message);
+      class FiltersOnRelation implements RowScopeInterface {
+        scopeQuery<Options extends { where?: WhereClause }>(
+          params: RowScopeQueryParams<Options, PlainLiteralObject>,
+        ): Options {
+          return { ...params.options, where: Where.gt('reports', 0) };
+        }
+        scopeWrite<Value extends PlainLiteralObject>(
+          params: RowScopeWriteParams<Value>,
+        ): Value {
+          return params.value;
+        }
       }
+      repo.bind({
+        rowScope: { access: 'scoped', resolver: FiltersOnRelation },
+      });
+      repo.setRowScopeResolver(new FiltersOnRelation());
+
+      await expect(repo.find()).rejects.toThrow(UnknownColumnException);
       expect(repo.reads).toEqual([]);
-    });
-  });
-
-  it('checks what a row scope resolver returns', async () => {
-    const repo = new ReadRecordingFixture('employees');
-    class FiltersOnRelation implements RowScopeInterface {
-      scopeQuery<Options extends { where?: WhereClause }>(
-        params: RowScopeQueryParams<Options, PlainLiteralObject>,
-      ): Options {
-        return { ...params.options, where: Where.gt('reports', 0) };
-      }
-      scopeWrite<Value extends PlainLiteralObject>(
-        params: RowScopeWriteParams<Value>,
-      ): Value {
-        return params.value;
-      }
-    }
-    repo.bind({ rowScope: { access: 'scoped', resolver: FiltersOnRelation } });
-    repo.setRowScopeResolver(new FiltersOnRelation());
-
-    await expect(repo.find()).rejects.toThrow(UnknownColumnException);
-    expect(repo.reads).toEqual([]);
-  });
+    }),
+  );
 });
 
 describe('what a count may take', () => {
@@ -230,40 +242,46 @@ describe('what a count may take', () => {
     withDeleted: true,
   };
 
-  it('hands the adapter only which rows match', async () => {
-    const repo = new ReadRecordingFixture('employees');
-    repo.bind({});
+  it(
+    'hands the adapter only which rows match',
+    covers('REPOSITORY-INV-004', async () => {
+      const repo = new ReadRecordingFixture('employees');
+      repo.bind({});
 
-    await repo.count({
-      ...MATCHING,
-      select: ['id'],
-      order: [{ field: 'id', order: SortOrder.ASC }],
-      skip: 40,
-      take: 20,
-    });
+      await repo.count({
+        ...MATCHING,
+        select: ['id'],
+        order: [{ field: 'id', order: SortOrder.ASC }],
+        skip: 40,
+        take: 20,
+      });
 
-    expect(repo.reads).toEqual([MATCHING]);
-  });
+      expect(repo.reads).toEqual([MATCHING]);
+    }),
+  );
 
-  it('hands the adapter only which rows match when a row scope resolver pages', async () => {
-    const repo = new ReadRecordingFixture('employees');
-    class Pages implements RowScopeInterface {
-      scopeQuery<Options extends { where?: WhereClause }>(
-        params: RowScopeQueryParams<Options, PlainLiteralObject>,
-      ): Options {
-        return { ...params.options, take: 1 };
+  it(
+    'hands the adapter only which rows match when a row scope resolver pages',
+    covers('REPOSITORY-INV-004', async () => {
+      const repo = new ReadRecordingFixture('employees');
+      class Pages implements RowScopeInterface {
+        scopeQuery<Options extends { where?: WhereClause }>(
+          params: RowScopeQueryParams<Options, PlainLiteralObject>,
+        ): Options {
+          return { ...params.options, take: 1 };
+        }
+        scopeWrite<Value extends PlainLiteralObject>(
+          params: RowScopeWriteParams<Value>,
+        ): Value {
+          return params.value;
+        }
       }
-      scopeWrite<Value extends PlainLiteralObject>(
-        params: RowScopeWriteParams<Value>,
-      ): Value {
-        return params.value;
-      }
-    }
-    repo.bind({ rowScope: { access: 'scoped', resolver: Pages } });
-    repo.setRowScopeResolver(new Pages());
+      repo.bind({ rowScope: { access: 'scoped', resolver: Pages } });
+      repo.setRowScopeResolver(new Pages());
 
-    await repo.count(MATCHING);
+      await repo.count(MATCHING);
 
-    expect(repo.reads).toEqual([MATCHING]);
-  });
+      expect(repo.reads).toEqual([MATCHING]);
+    }),
+  );
 });

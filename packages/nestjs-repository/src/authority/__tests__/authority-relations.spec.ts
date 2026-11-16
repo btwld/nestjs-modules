@@ -56,6 +56,7 @@ import {
   RepoHook,
 } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryColumnMetadataInterface } from '../../repository/interfaces/repository-column-metadata.interface.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
@@ -544,38 +545,41 @@ describe('authority over related rows', () => {
   });
 
   describe('eager relations', () => {
-    it('should refuse at startup an eager entity with a relation into governed rows', async () => {
-      await expect(
-        Test.createTestingModule({
-          imports: [
-            CoreModule.forRoot({}),
-            RepositoryModule.forRoot({
-              imports: [deciders(new AuthorityFixture())],
-              adapters: [
-                {
-                  adapter: MemoryRepositoryModuleFixture,
-                  entities: [
-                    {
-                      key: ORDER_TOKEN,
-                      entity: OrderEntityFixture,
-                      authority: {
-                        access: 'governed',
-                        authority: AuthorityFixture,
+    it(
+      'should refuse at startup an eager entity with a relation into governed rows',
+      covers('REPOSITORY-SEC-010', async () => {
+        await expect(
+          Test.createTestingModule({
+            imports: [
+              CoreModule.forRoot({}),
+              RepositoryModule.forRoot({
+                imports: [deciders(new AuthorityFixture())],
+                adapters: [
+                  {
+                    adapter: MemoryRepositoryModuleFixture,
+                    entities: [
+                      {
+                        key: ORDER_TOKEN,
+                        entity: OrderEntityFixture,
+                        authority: {
+                          access: 'governed',
+                          authority: AuthorityFixture,
+                        },
                       },
-                    },
-                    {
-                      key: ORDER_LINE_TOKEN,
-                      entity: OrderLineEntityFixture,
-                      allowEagerRelations: true,
-                    },
-                  ],
-                },
-              ],
-            }),
-          ],
-        }).compile(),
-      ).rejects.toThrow(AuthorityBootException);
-    });
+                      {
+                        key: ORDER_LINE_TOKEN,
+                        entity: OrderLineEntityFixture,
+                        allowEagerRelations: true,
+                      },
+                    ],
+                  },
+                ],
+              }),
+            ],
+          }).compile(),
+        ).rejects.toThrow(AuthorityBootException);
+      }),
+    );
   });
 
   // A hook can reshape the read, but never who it is decided for.
@@ -722,14 +726,17 @@ describe('authority over related rows', () => {
       }
     });
 
-    it('should refuse at startup an eager entity with a relation through it', async () => {
-      const compiled = compileAuthors(true);
+    it(
+      'should refuse at startup an eager entity with a relation through it',
+      covers('REPOSITORY-SEC-010', async () => {
+        const compiled = compileAuthors(true);
 
-      await expect(compiled).rejects.toThrow(AuthorityBootException);
-      await expect(compiled).rejects.toThrow(
-        `"${AUTHOR_TOKEN}" allows eager relations, but "tags" reach rows an authority governs`,
-      );
-    });
+        await expect(compiled).rejects.toThrow(AuthorityBootException);
+        await expect(compiled).rejects.toThrow(
+          `"${AUTHOR_TOKEN}" allows eager relations, but "tags" reach rows an authority governs`,
+        );
+      }),
+    );
   });
 
   describe('cascade', () => {

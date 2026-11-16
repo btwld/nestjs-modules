@@ -2,6 +2,16 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## REPOSITORY-FEAT-001
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-009, REPOSITORY-SEC-010
+- statement: sha256:cfa989b9e506
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a relation the read did not join
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a relation the read did not join
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a relation the read did not join
+
 ## REPOSITORY-INV-001
 
 - kind: INV · status: observed
@@ -33,6 +43,25 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:4d59a42f2652
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading without row scope > deletes no related row when a parent a deleteMany names is no longer stored
+
+## REPOSITORY-INV-004
+
+- kind: INV · status: observed
+- statement: sha256:2d1e188b252d
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match when a row scope resolver pages
+
+## REPOSITORY-OVR-001
+
+- kind: OVR · status: candidate
+- statement: sha256:ca0fe06dbc20
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > refuses a relation loaded eagerly inside an unjoined relation
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > refuses an unjoined relation holding a value that is not a row
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > refuses an unjoined relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > returns a declared relation nobody joined, holding its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > still refuses a property that is not a relation
 
 ## REPOSITORY-SEC-001
 
@@ -125,3 +154,113 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the row a hook names, when the caller named a different key
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the row a hook names, when the caller named no key
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should reject when the existing row at the primary key is soft-deleted
+
+## REPOSITORY-SEC-006
+
+- kind: SEC · status: candidate
+- statement: sha256:cfa62bc04660
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > checks what a row scope resolver returns
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on a relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on an unknown field
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a select of a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a sort on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a filter on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a filter on a relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a filter on an unknown field
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a select of a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a sort on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a filter on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a filter on a relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a filter on an unknown field
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a select of a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a sort on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a filter on a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a filter on a relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a filter on an unknown field
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a select of a relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a sort on a relation
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a read may name about a joined relation > refuses a filter on a field that is not a column of the relation
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a read may name about a joined relation > refuses a sort direction that is neither ascending nor descending
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a read may name about a joined relation > refuses a sort on a field that is not a column of the relation
+
+## REPOSITORY-SEC-007
+
+- kind: SEC · status: candidate
+- statement: sha256:91e196a1a7f6
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on an unjoined relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a join on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a sort on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a sort on a to-many relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a filter on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a filter on an unjoined relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a filter on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a join on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a sort on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > refuses a sort on a to-many relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a filter on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a filter on an unjoined relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a filter on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a join on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a sort on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > refuses a sort on a to-many relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a filter on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a filter on an unjoined relation nested in a compound
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a filter on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a join on an unknown relation
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a sort on a relation it does not join
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > refuses a sort on a to-many relation
+
+## REPOSITORY-SEC-008
+
+- kind: SEC · status: candidate
+- statement: sha256:36f3b3da0d5f
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a read may name about a joined relation > refuses a filter too complex to translate, whatever the adapter
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a read may name about a joined relation > refuses an OR of more branches than the limit, as an AND that expands to them
+
+## REPOSITORY-SEC-009
+
+- kind: SEC · status: candidate
+- statement: sha256:15ac46a18134
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on create when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on createMany when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on delete when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on deleteMany when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on replace when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on restore when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on softDelete when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on update when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on upsert when it holds more than its columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a joined relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a joined relation left off the row
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a joined relation set to undefined
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a joined to-many relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a relation the read did not join
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row holding a property that is not a column
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation left off the row
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation set to undefined
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined to-many relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a relation the read did not join
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row holding a property that is not a column
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation left off the row
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation set to undefined
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined to-many relation holding more than its own columns
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a relation the read did not join
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row holding a property that is not a column
+
+## REPOSITORY-SEC-010
+
+- kind: SEC · status: candidate
+- statement: sha256:70d38af32a79
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a junction an authority governs > should refuse at startup an eager entity with a relation through it
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > eager relations > should refuse at startup an eager entity with a relation into governed rows
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope startup checks > refuses to start when an entity allowing eager relations relates to a scoped one
