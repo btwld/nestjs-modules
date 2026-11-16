@@ -17,6 +17,10 @@
       "types": "./dist/conformance-adapter.d.ts",
       "default": "./dist/conformance-adapter.js"
     },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "default": "./dist/manifest.js"
+    },
     "./optional/casl": {
       "types": "./dist/optional-casl.d.ts",
       "default": "./dist/optional-casl.js"
