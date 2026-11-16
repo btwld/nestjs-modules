@@ -108,12 +108,12 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       }
     }
 
-    it.each([
+    it.for<[string, Partial<TestEntity>]>([
       ['a different key', { id: 'live-row', name: 'x' }],
       ['no key', { name: 'x' }],
     ])(
       'should check the row a hook names, when the caller named %s',
-      async (_case, payload) => {
+      async ([_case, payload]) => {
         const rewriting = new KeyRewritingAdapter('test-entity');
         rewriting.bind({});
         rewriting.findOneResult = softDeletedEntity();
@@ -193,10 +193,10 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       };
     }
 
-    it.each([
+    it.for<[string, (a: NoDeleteDateAdapter) => Promise<TestEntity>]>([
       ['softDelete', (a: NoDeleteDateAdapter) => a.softDelete(liveEntity())],
       ['restore', (a: NoDeleteDateAdapter) => a.restore(liveEntity())],
-    ])('should refuse %s before the adapter', async (operation, run) => {
+    ])('should refuse %s before the adapter', async ([operation, run]) => {
       const noDeleteDate = new NoDeleteDateAdapter('test-entity');
       noDeleteDate.bind({});
 

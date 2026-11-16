@@ -227,31 +227,34 @@ describe('primary key immutability on update and replace', () => {
 
   // This fixture's `merge` copies properties as given, so nothing but the
   // repository stands between the relation object and the adapter.
-  it.each([
+  it.for<[string, (a: TestAdapter, data: Row) => Promise<Row>]>([
     ['update', (a: TestAdapter, data: Row) => a.update(EXISTING, data)],
     ['replace', (a: TestAdapter, data: Row) => a.replace(EXISTING, data)],
-  ])('refuses on %s a key sent through a relation object', async (_n, run) => {
-    const adapter = new TestAdapter('accountId');
+  ])(
+    'refuses on %s a key sent through a relation object',
+    async ([_n, run]) => {
+      const adapter = new TestAdapter('accountId');
 
-    await expect(run(adapter, { account: { id: 'acct-2' } })).rejects.toThrow(
-      RelationWriteException,
-    );
-    expect(adapter.updated).toEqual([]);
-    expect(adapter.replaced).toEqual([]);
-  });
+      await expect(run(adapter, { account: { id: 'acct-2' } })).rejects.toThrow(
+        RelationWriteException,
+      );
+      expect(adapter.updated).toEqual([]);
+      expect(adapter.replaced).toEqual([]);
+    },
+  );
 
   describe('a relation on the entity argument', () => {
     // An adapter resolves a column from its relation object in preference to
     // the column's own scalar, so a relation on the stored row would decide
     // which row the write lands on, whatever the scalar says. It never reaches
     // the adapter, leaving the scalar to decide.
-    it.each([
+    it.for<[string, (a: TestAdapter, e: Row) => Promise<Row>]>([
       ['update', (a: TestAdapter, e: Row) => a.update(e, { name: 'Renamed' })],
       [
         'replace',
         (a: TestAdapter, e: Row) => a.replace(e, { name: 'Renamed' }),
       ],
-    ])('is left out of %s', async (_name, run) => {
+    ])('is left out of %s', async ([_name, run]) => {
       const adapter = new TestAdapter();
 
       await run(adapter, { ...EXISTING, account: { id: 'acct-9' } });
@@ -282,7 +285,7 @@ describe('primary key immutability on update and replace', () => {
       }
     }
 
-    it.each([
+    it.for<[string, (a: HookRewritingAdapter) => Promise<Row>]>([
       [
         'update',
         (a: HookRewritingAdapter) => a.update(EXISTING, { name: 'X' }),
@@ -291,13 +294,18 @@ describe('primary key immutability on update and replace', () => {
         'replace',
         (a: HookRewritingAdapter) => a.replace(EXISTING, { name: 'X' }),
       ],
-    ])('is refused on %s, though the caller named no key', async (_n, run) => {
-      const adapter = new HookRewritingAdapter();
+    ])(
+      'is refused on %s, though the caller named no key',
+      async ([_n, run]) => {
+        const adapter = new HookRewritingAdapter();
 
-      await expect(run(adapter)).rejects.toThrow(PrimaryKeyImmutableException);
-      expect(adapter.updated).toEqual([]);
-      expect(adapter.replaced).toEqual([]);
-    });
+        await expect(run(adapter)).rejects.toThrow(
+          PrimaryKeyImmutableException,
+        );
+        expect(adapter.updated).toEqual([]);
+        expect(adapter.replaced).toEqual([]);
+      },
+    );
   });
 
   describe('a payload whose key changes between reads', () => {
@@ -315,10 +323,10 @@ describe('primary key immutability on update and replace', () => {
       }
     }
 
-    it.each([
+    it.for<[string, (a: AccessorAdapter) => Promise<Row>]>([
       ['update', (a: AccessorAdapter) => a.update(EXISTING, { name: 'X' })],
       ['replace', (a: AccessorAdapter) => a.replace(EXISTING, { name: 'X' })],
-    ])('writes on %s the key the check saw', async (_n, run) => {
+    ])('writes on %s the key the check saw', async ([_n, run]) => {
       const adapter = new AccessorAdapter();
 
       await run(adapter);
@@ -347,12 +355,12 @@ describe('the delete family pins the row the entity argument names', () => {
   // it.
   const PLANTED: Row = { ...EXISTING, account: { id: 'acct-9' } };
 
-  it.each([
+  it.for<[string, (a: TestAdapter, e: Row) => Promise<unknown>]>([
     ['delete', (a: TestAdapter, e: Row) => a.delete(e)],
     ['softDelete', (a: TestAdapter, e: Row) => a.softDelete(e)],
     ['restore', (a: TestAdapter, e: Row) => a.restore(e)],
     ['deleteMany', (a: TestAdapter, e: Row) => a.deleteMany([e])],
-  ])('%s hands the adapter no relation property', async (_name, run) => {
+  ])('%s hands the adapter no relation property', async ([_name, run]) => {
     const adapter = new TestAdapter();
 
     await run(adapter, { ...PLANTED });
@@ -362,10 +370,10 @@ describe('the delete family pins the row the entity argument names', () => {
     ]);
   });
 
-  it.each([
+  it.for<[string, unknown]>([
     ['an object', { id: 'row-9' }],
     ['a function', () => 'row-9'],
-  ])('refuses %s in a key column of the entity', async (_case, key) => {
+  ])('refuses %s in a key column of the entity', async ([_case, key]) => {
     const adapter = new TestAdapter();
 
     await expect(adapter.delete({ ...EXISTING, id: key })).rejects.toThrow(

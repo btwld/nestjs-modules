@@ -44,7 +44,7 @@ async function expectRefused(
 }
 
 describe('relations in write payloads', () => {
-  it.each([
+  it.for<[string, string, unknown, string[]]>([
     ['an owning relation object', 'department', { id: 'd1' }, ['departmentId']],
     ['an owning relation as a bare key', 'department', 'd1', ['departmentId']],
     ['an owning relation as null', 'department', null, ['departmentId']],
@@ -52,7 +52,7 @@ describe('relations in write payloads', () => {
     ['an empty one-to-many', 'reports', [], []],
     ['a one-to-many as null', 'reports', null, []],
     ['an inverse relation', 'badge', { id: 'b1' }, []],
-  ])('refuses %s', async (_case, relation, value, foreignKey) => {
+  ])('refuses %s', async ([_case, relation, value, foreignKey]) => {
     const repo = new RecordingRepositoryFixture('employees');
     repo.bind({});
 
@@ -113,9 +113,9 @@ describe('relations in write payloads', () => {
     ['a primary key', { id: { id: 'e9' } }, 'id'],
   ];
 
-  it.each(objectKeys)(
+  it.for(objectKeys)(
     'refuses an object in %s column',
-    async (_case, body, column) => {
+    async ([_case, body, column]) => {
       const repo = new RecordingRepositoryFixture('employees');
       repo.bind({});
 
@@ -129,10 +129,10 @@ describe('relations in write payloads', () => {
     },
   );
 
-  it.each([
+  it.for<[string, Buffer | Date]>([
     ['binary', Buffer.from([1, 2])],
     ['a date', new Date('2026-01-01')],
-  ])('accepts %s as a key value', async (_case, departmentId) => {
+  ])('accepts %s as a key value', async ([_case, departmentId]) => {
     const repo = new RecordingRepositoryFixture('employees');
     repo.bind({});
 
@@ -166,7 +166,7 @@ describe('relations in write payloads', () => {
   });
 
   describe('every write entry point', () => {
-    it.each([
+    it.for<[string, (repo: RecordingRepositoryFixture) => Promise<unknown>]>([
       [
         'create',
         (repo: RecordingRepositoryFixture) =>
@@ -195,7 +195,7 @@ describe('relations in write payloads', () => {
         (repo: RecordingRepositoryFixture) =>
           repo.replace(employee, { department: { id: 'd1' } }),
       ],
-    ])('refuses on %s before the adapter is reached', async (_op, write) => {
+    ])('refuses on %s before the adapter is reached', async ([_op, write]) => {
       const repo = new RecordingRepositoryFixture('employees');
       repo.bind({});
 
@@ -333,7 +333,7 @@ describe('relations in write payloads', () => {
       }
     }
 
-    it.each([
+    it.for<[string, (repo: RecordingRepositoryFixture) => Promise<unknown>]>([
       [
         'update',
         (repo: RecordingRepositoryFixture) =>
@@ -349,7 +349,7 @@ describe('relations in write payloads', () => {
         (repo: RecordingRepositoryFixture) =>
           repo.upsert({ id: 'e1', name: 'x' }),
       ],
-    ])('is refused on %s', async (_op, write) => {
+    ])('is refused on %s', async ([_op, write]) => {
       const repo = new RecordingRepositoryFixture('employees');
       repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
       repo.setRowScopeResolver(new ChangesKey());
@@ -406,7 +406,7 @@ describe('relations in write payloads', () => {
      * An adapter can cascade a delete, soft delete or restore to the rows a
      * relation holds, so it never reaches the adapter on these either.
      */
-    it.each([
+    it.for<[string, (repo: RecordingRepositoryFixture) => Promise<unknown>]>([
       ['delete', (repo: RecordingRepositoryFixture) => repo.delete(employee)],
       [
         'deleteMany',
@@ -418,7 +418,7 @@ describe('relations in write payloads', () => {
           repo.softDelete({ ...employee, dateDeleted: null }),
       ],
       ['restore', (repo: RecordingRepositoryFixture) => repo.restore(employee)],
-    ])('is removed before %s reaches the adapter', async (_op, remove) => {
+    ])('is removed before %s reaches the adapter', async ([_op, remove]) => {
       const repo = scopedRepository();
 
       await remove(repo);
