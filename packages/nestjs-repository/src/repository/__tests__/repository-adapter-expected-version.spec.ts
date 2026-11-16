@@ -1,6 +1,7 @@
 import { RuntimeException } from '@concepta/nestjs-core';
 
 import { OptimisticLockException } from '../../exceptions/optimistic-lock.exception.js';
+import { covers } from '../../manifest.covers.js';
 
 import {
   type TestEntity,
@@ -45,17 +46,20 @@ describe('RepositoryAdapter expected version', () => {
       expect(result.name).toEqual('x');
     });
 
-    it('should reject without calling doUpdate when expectedVersion mismatches', async () => {
-      await expect(
-        adapter.update(
-          entityWithVersion(3),
-          { name: 'x' },
-          { expectedVersion: 2 },
-        ),
-      ).rejects.toThrow(OptimisticLockException);
+    it(
+      'should reject without calling doUpdate when expectedVersion mismatches',
+      covers('REPOSITORY-INV-002', async () => {
+        await expect(
+          adapter.update(
+            entityWithVersion(3),
+            { name: 'x' },
+            { expectedVersion: 2 },
+          ),
+        ).rejects.toThrow(OptimisticLockException);
 
-      expect(adapter.doUpdateCalls).toEqual(0);
-    });
+        expect(adapter.doUpdateCalls).toEqual(0);
+      }),
+    );
 
     it('should delegate unchanged when expectedVersion is omitted', async () => {
       const result = await adapter.update(entityWithVersion(3), {
@@ -66,28 +70,34 @@ describe('RepositoryAdapter expected version', () => {
       expect(result.name).toEqual('x');
     });
 
-    it('should pass a versionGuard to doUpdate even with no expectedVersion', async () => {
-      await adapter.update(entityWithVersion(3), { name: 'x' });
+    it(
+      'should pass a versionGuard to doUpdate even with no expectedVersion',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.update(entityWithVersion(3), { name: 'x' });
 
-      expect(adapter.lastUpdateOptions?.versionGuard).toEqual({
-        column: 'version',
-        value: 3,
-      });
-    });
+        expect(adapter.lastUpdateOptions?.versionGuard).toEqual({
+          column: 'version',
+          value: 3,
+        });
+      }),
+    );
 
-    it('should overwrite a caller-supplied versionGuard rather than honor it', async () => {
-      // Not a caller option, but nothing stops a caller passing one.
-      const options = {
-        ctx: {},
-        versionGuard: { column: 'version', value: 999 },
-      };
-      await adapter.update(entityWithVersion(3), { name: 'x' }, options);
+    it(
+      'should overwrite a caller-supplied versionGuard rather than honor it',
+      covers('REPOSITORY-INV-002', async () => {
+        // Not a caller option, but nothing stops a caller passing one.
+        const options = {
+          ctx: {},
+          versionGuard: { column: 'version', value: 999 },
+        };
+        await adapter.update(entityWithVersion(3), { name: 'x' }, options);
 
-      expect(adapter.lastUpdateOptions?.versionGuard).toEqual({
-        column: 'version',
-        value: 3,
-      });
-    });
+        expect(adapter.lastUpdateOptions?.versionGuard).toEqual({
+          column: 'version',
+          value: 3,
+        });
+      }),
+    );
   });
 
   describe('replace', () => {
@@ -102,26 +112,32 @@ describe('RepositoryAdapter expected version', () => {
       expect(result.name).toEqual('x');
     });
 
-    it('should reject without calling doReplace when expectedVersion mismatches', async () => {
-      await expect(
-        adapter.replace(
-          entityWithVersion(5),
-          { name: 'x' },
-          { expectedVersion: 4 },
-        ),
-      ).rejects.toThrow(OptimisticLockException);
+    it(
+      'should reject without calling doReplace when expectedVersion mismatches',
+      covers('REPOSITORY-INV-002', async () => {
+        await expect(
+          adapter.replace(
+            entityWithVersion(5),
+            { name: 'x' },
+            { expectedVersion: 4 },
+          ),
+        ).rejects.toThrow(OptimisticLockException);
 
-      expect(adapter.doReplaceCalls).toEqual(0);
-    });
+        expect(adapter.doReplaceCalls).toEqual(0);
+      }),
+    );
 
-    it('should pass a versionGuard to doReplace even with no expectedVersion', async () => {
-      await adapter.replace(entityWithVersion(5), { name: 'x' });
+    it(
+      'should pass a versionGuard to doReplace even with no expectedVersion',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.replace(entityWithVersion(5), { name: 'x' });
 
-      expect(adapter.lastReplaceOptions?.versionGuard).toEqual({
-        column: 'version',
-        value: 5,
-      });
-    });
+        expect(adapter.lastReplaceOptions?.versionGuard).toEqual({
+          column: 'version',
+          value: 5,
+        });
+      }),
+    );
   });
 
   describe('delete', () => {
@@ -131,13 +147,16 @@ describe('RepositoryAdapter expected version', () => {
       expect(adapter.doDeleteCalls).toEqual(1);
     });
 
-    it('should reject without calling doDelete when expectedVersion mismatches', async () => {
-      await expect(
-        adapter.delete(entityWithVersion(1), { expectedVersion: 2 }),
-      ).rejects.toThrow(OptimisticLockException);
+    it(
+      'should reject without calling doDelete when expectedVersion mismatches',
+      covers('REPOSITORY-INV-002', async () => {
+        await expect(
+          adapter.delete(entityWithVersion(1), { expectedVersion: 2 }),
+        ).rejects.toThrow(OptimisticLockException);
 
-      expect(adapter.doDeleteCalls).toEqual(0);
-    });
+        expect(adapter.doDeleteCalls).toEqual(0);
+      }),
+    );
 
     it('should delegate unchanged when expectedVersion is omitted', async () => {
       await adapter.delete(entityWithVersion(1));
@@ -145,20 +164,26 @@ describe('RepositoryAdapter expected version', () => {
       expect(adapter.doDeleteCalls).toEqual(1);
     });
 
-    it('should skip the versionGuard when expectedVersion is omitted', async () => {
-      await adapter.delete(entityWithVersion(1));
+    it(
+      'should skip the versionGuard when expectedVersion is omitted',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.delete(entityWithVersion(1));
 
-      expect(adapter.lastDeleteOptions?.versionGuard).toBeUndefined();
-    });
+        expect(adapter.lastDeleteOptions?.versionGuard).toBeUndefined();
+      }),
+    );
 
-    it('should pass a versionGuard when expectedVersion is supplied', async () => {
-      await adapter.delete(entityWithVersion(1), { expectedVersion: 1 });
+    it(
+      'should pass a versionGuard when expectedVersion is supplied',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.delete(entityWithVersion(1), { expectedVersion: 1 });
 
-      expect(adapter.lastDeleteOptions?.versionGuard).toEqual({
-        column: 'version',
-        value: 1,
-      });
-    });
+        expect(adapter.lastDeleteOptions?.versionGuard).toEqual({
+          column: 'version',
+          value: 1,
+        });
+      }),
+    );
   });
 
   describe('softDelete', () => {
@@ -176,15 +201,18 @@ describe('RepositoryAdapter expected version', () => {
       expect(adapter.doSoftDeleteCalls).toEqual(0);
     });
 
-    it('should conflict rather than no-op on an already-soft-deleted entity with a stale expectedVersion', async () => {
-      const entity = entityWithVersion(1, new Date());
+    it(
+      'should conflict rather than no-op on an already-soft-deleted entity with a stale expectedVersion',
+      covers('REPOSITORY-INV-002', async () => {
+        const entity = entityWithVersion(1, new Date());
 
-      await expect(
-        adapter.softDelete(entity, { expectedVersion: 2 }),
-      ).rejects.toThrow(OptimisticLockException);
+        await expect(
+          adapter.softDelete(entity, { expectedVersion: 2 }),
+        ).rejects.toThrow(OptimisticLockException);
 
-      expect(adapter.doSoftDeleteCalls).toEqual(0);
-    });
+        expect(adapter.doSoftDeleteCalls).toEqual(0);
+      }),
+    );
 
     it('should still no-op on an already-soft-deleted entity when expectedVersion matches', async () => {
       const entity = entityWithVersion(1, new Date());
@@ -255,13 +283,16 @@ describe('RepositoryAdapter expected version', () => {
       }
     }
 
-    it('should refuse update and replace without calling the adapter', async () => {
-      await usageError(adapter.update(rowWithoutVersion(), { name: 'x' }));
-      await usageError(adapter.replace(rowWithoutVersion(), { name: 'x' }));
+    it(
+      'should refuse update and replace without calling the adapter',
+      covers('REPOSITORY-INV-002', async () => {
+        await usageError(adapter.update(rowWithoutVersion(), { name: 'x' }));
+        await usageError(adapter.replace(rowWithoutVersion(), { name: 'x' }));
 
-      expect(adapter.doUpdateCalls).toEqual(0);
-      expect(adapter.doReplaceCalls).toEqual(0);
-    });
+        expect(adapter.doUpdateCalls).toEqual(0);
+        expect(adapter.doReplaceCalls).toEqual(0);
+      }),
+    );
 
     it('should refuse a stated expectedVersion without calling the adapter', async () => {
       await usageError(
@@ -294,16 +325,19 @@ describe('RepositoryAdapter expected version', () => {
       noVersionAdapter.bind({});
     });
 
-    it('should throw a usage RuntimeException when expectedVersion is supplied', async () => {
-      const error = await noVersionAdapter
-        .update(entityWithVersion(1), { name: 'x' }, { expectedVersion: 1 })
-        .catch((err: unknown) => err);
+    it(
+      'should throw a usage RuntimeException when expectedVersion is supplied',
+      covers('REPOSITORY-INV-002', async () => {
+        const error = await noVersionAdapter
+          .update(entityWithVersion(1), { name: 'x' }, { expectedVersion: 1 })
+          .catch((err: unknown) => err);
 
-      expect(error).toBeInstanceOf(RuntimeException);
-      if (error instanceof RuntimeException) {
-        expect(error.fault).toEqual('usage');
-      }
-    });
+        expect(error).toBeInstanceOf(RuntimeException);
+        if (error instanceof RuntimeException) {
+          expect(error.fault).toEqual('usage');
+        }
+      }),
+    );
 
     it('should confirm the entity has no version column', () => {
       expect(noVersionAdapter.exposedGetVersionColumn()).toBeUndefined();

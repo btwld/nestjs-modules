@@ -46,6 +46,7 @@ import { EntityNotFoundException } from '../../exceptions/entity-not-found.excep
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
@@ -715,19 +716,22 @@ describe('cascading without row scope', () => {
     await moduleRef.close();
   });
 
-  it('deletes no related row when a parent a deleteMany names is no longer stored', async () => {
-    const kept = await invoices.create({
-      number: 'A-1',
-      lines: [{ sku: 'widget' }],
-    });
-    const gone = await invoices.create({ number: 'B-1' });
-    await invoices.delete(gone);
+  it(
+    'deletes no related row when a parent a deleteMany names is no longer stored',
+    covers('REPOSITORY-INV-003', async () => {
+      const kept = await invoices.create({
+        number: 'A-1',
+        lines: [{ sku: 'widget' }],
+      });
+      const gone = await invoices.create({ number: 'B-1' });
+      await invoices.delete(gone);
 
-    await expect(invoices.deleteMany([kept, gone])).rejects.toThrow(
-      EntityNotFoundException,
-    );
+      await expect(invoices.deleteMany([kept, gone])).rejects.toThrow(
+        EntityNotFoundException,
+      );
 
-    expect(invoices.stored).toHaveLength(1);
-    expect(lines.stored.map(({ sku }) => sku)).toEqual(['widget']);
-  });
+      expect(invoices.stored).toHaveLength(1);
+      expect(lines.stored.map(({ sku }) => sku)).toEqual(['widget']);
+    }),
+  );
 });

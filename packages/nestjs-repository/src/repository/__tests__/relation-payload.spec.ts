@@ -11,6 +11,7 @@ import { InvalidColumnValueException } from '../../exceptions/invalid-column-val
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
+import { covers } from '../../manifest.covers.js';
 import {
   type RowScopeInterface,
   type RowScopeQueryParams,
@@ -52,26 +53,35 @@ describe('relations in write payloads', () => {
     ['an empty one-to-many', 'reports', [], []],
     ['a one-to-many as null', 'reports', null, []],
     ['an inverse relation', 'badge', { id: 'b1' }, []],
-  ])('refuses %s', async ([_case, relation, value, foreignKey]) => {
-    const repo = new RecordingRepositoryFixture('employees');
-    repo.bind({});
+  ])(
+    'refuses %s',
+    covers(
+      'REPOSITORY-SEC-001',
+      async ([_case, relation, value, foreignKey]) => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
 
-    await expectRefused(
-      repo.update(employee, { [relation]: value }),
-      relation,
-      foreignKey,
-    );
-    expect(repo.written).toEqual([]);
-  });
+        await expectRefused(
+          repo.update(employee, { [relation]: value }),
+          relation,
+          foreignKey,
+        );
+        expect(repo.written).toEqual([]);
+      },
+    ),
+  );
 
-  it('names the foreign key column to send instead', async () => {
-    const repo = new RecordingRepositoryFixture('employees');
-    repo.bind({});
+  it(
+    'names the foreign key column to send instead',
+    covers('REPOSITORY-SEC-001', async () => {
+      const repo = new RecordingRepositoryFixture('employees');
+      repo.bind({});
 
-    await expect(
-      repo.create({ id: 'e1', department: { id: 'd1' } }),
-    ).rejects.toThrow('send its foreign key departmentId instead');
-  });
+      await expect(
+        repo.create({ id: 'e1', department: { id: 'd1' } }),
+      ).rejects.toThrow('send its foreign key departmentId instead');
+    }),
+  );
 
   it('writes an owning relation through its foreign key column', async () => {
     const repo = new RecordingRepositoryFixture('employees');
@@ -115,7 +125,7 @@ describe('relations in write payloads', () => {
 
   it.for(objectKeys)(
     'refuses an object in %s column',
-    async ([_case, body, column]) => {
+    covers('REPOSITORY-SEC-001', async ([_case, body, column]) => {
       const repo = new RecordingRepositoryFixture('employees');
       repo.bind({});
 
@@ -126,20 +136,23 @@ describe('relations in write payloads', () => {
         expect(error.context.properties).toEqual([column]);
       }
       expect(repo.written).toEqual([]);
-    },
+    }),
   );
 
   it.for<[string, Buffer | Date]>([
     ['binary', Buffer.from([1, 2])],
     ['a date', new Date('2026-01-01')],
-  ])('accepts %s as a key value', async ([_case, departmentId]) => {
-    const repo = new RecordingRepositoryFixture('employees');
-    repo.bind({});
+  ])(
+    'accepts %s as a key value',
+    covers('REPOSITORY-SEC-001', async ([_case, departmentId]) => {
+      const repo = new RecordingRepositoryFixture('employees');
+      repo.bind({});
 
-    await repo.create({ id: 'e1', departmentId });
+      await repo.create({ id: 'e1', departmentId });
 
-    expect(repo.written).toEqual([{ id: 'e1', departmentId }]);
-  });
+      expect(repo.written).toEqual([{ id: 'e1', departmentId }]);
+    }),
+  );
 
   it('does not modify the caller’s payload', async () => {
     const repo = new RecordingRepositoryFixture('employees');
@@ -195,13 +208,16 @@ describe('relations in write payloads', () => {
         (repo: RecordingRepositoryFixture) =>
           repo.replace(employee, { department: { id: 'd1' } }),
       ],
-    ])('refuses on %s before the adapter is reached', async ([_op, write]) => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
+    ])(
+      'refuses on %s before the adapter is reached',
+      covers('REPOSITORY-SEC-001', async ([_op, write]) => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
 
-      await expectRefused(write(repo), 'department', ['departmentId']);
-      expect(repo.written).toEqual([]);
-    });
+        await expectRefused(write(repo), 'department', ['departmentId']);
+        expect(repo.written).toEqual([]);
+      }),
+    );
   });
 
   describe('only the entity’s own columns reach the adapter', () => {
@@ -210,109 +226,127 @@ describe('relations in write payloads', () => {
      * reads a lazy relation from `__reports__`), so anything that is not a
      * column is refused rather than passed on.
      */
-    it('refuses a property that is not a column', async () => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
-      const body: PlainLiteralObject = {
-        id: 'e1',
-        __reports__: [{ id: 'e2' }],
-      };
+    it(
+      'refuses a property that is not a column',
+      covers('REPOSITORY-SEC-001', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
+        const body: PlainLiteralObject = {
+          id: 'e1',
+          __reports__: [{ id: 'e2' }],
+        };
 
-      const error = await refusal(repo.create(body));
+        const error = await refusal(repo.create(body));
 
-      expect(error).toBeInstanceOf(UnknownColumnException);
-      if (error instanceof UnknownColumnException) {
-        expect(error.context.properties).toEqual(['__reports__']);
-        expect(error.httpStatus).toBe(400);
-      }
-      expect(repo.written).toEqual([]);
-    });
+        expect(error).toBeInstanceOf(UnknownColumnException);
+        if (error instanceof UnknownColumnException) {
+          expect(error.context.properties).toEqual(['__reports__']);
+          expect(error.httpStatus).toBe(400);
+        }
+        expect(repo.written).toEqual([]);
+      }),
+    );
 
     /**
      * An adapter may emit a function value as raw SQL, so a column only ever
      * takes a value.
      */
-    it('refuses a function in place of a column value', async () => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
+    it(
+      'refuses a function in place of a column value',
+      covers('REPOSITORY-SEC-001', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
 
-      const error = await refusal(
-        repo.create({ id: 'e1', name: () => '(SELECT 1)' }),
-      );
+        const error = await refusal(
+          repo.create({ id: 'e1', name: () => '(SELECT 1)' }),
+        );
 
-      expect(error).toBeInstanceOf(InvalidColumnValueException);
-      if (error instanceof InvalidColumnValueException) {
-        expect(error.context.properties).toEqual(['name']);
-      }
-      expect(repo.written).toEqual([]);
-    });
+        expect(error).toBeInstanceOf(InvalidColumnValueException);
+        if (error instanceof InvalidColumnValueException) {
+          expect(error.context.properties).toEqual(['name']);
+        }
+        expect(repo.written).toEqual([]);
+      }),
+    );
 
-    it('leaves off a property with no value', async () => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
-      const body: PlainLiteralObject = { id: 'e1', extra: undefined };
+    it(
+      'leaves off a property with no value',
+      covers('REPOSITORY-SEC-001', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
+        const body: PlainLiteralObject = { id: 'e1', extra: undefined };
 
-      await repo.create(body);
+        await repo.create(body);
 
-      expect(repo.written.map((row) => Object.keys(row))).toEqual([['id']]);
-    });
+        expect(repo.written.map((row) => Object.keys(row))).toEqual([['id']]);
+      }),
+    );
 
-    it('never passes on a property inherited from the payload’s prototype', async () => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
-      const payload: EmployeeFixture = Object.assign(
-        Object.create({ reports: [{ id: 'e2' }] }),
-        { id: 'e1' },
-      );
+    it(
+      'never passes on a property inherited from the payload’s prototype',
+      covers('REPOSITORY-SEC-001', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
+        const payload: EmployeeFixture = Object.assign(
+          Object.create({ reports: [{ id: 'e2' }] }),
+          { id: 'e1' },
+        );
 
-      await repo.create(payload);
+        await repo.create(payload);
 
-      expect(repo.written).toEqual([{ id: 'e1' }]);
-      expect(Object.getPrototypeOf(repo.written[0])).toBe(Object.prototype);
-    });
+        expect(repo.written).toEqual([{ id: 'e1' }]);
+        expect(Object.getPrototypeOf(repo.written[0])).toBe(Object.prototype);
+      }),
+    );
 
-    it('reduces the row an update targets to its columns', async () => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
-      const stored: EmployeeFixture = {
-        id: 'e1',
-        name: 'x',
-        __reports__: [{ id: 'e2' }],
-        reports: [{ id: 'e3' }],
-        department: { id: 'd9' },
-      };
+    it(
+      'reduces the row an update targets to its columns',
+      covers('REPOSITORY-SEC-002', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
+        const stored: EmployeeFixture = {
+          id: 'e1',
+          name: 'x',
+          __reports__: [{ id: 'e2' }],
+          reports: [{ id: 'e3' }],
+          department: { id: 'd9' },
+        };
 
-      await repo.update(stored, { name: 'y' });
+        await repo.update(stored, { name: 'y' });
 
-      expect(repo.targets.map((row) => Object.keys(row))).toEqual([
-        ['id', 'name'],
-      ]);
-    });
+        expect(repo.targets.map((row) => Object.keys(row))).toEqual([
+          ['id', 'name'],
+        ]);
+      }),
+    );
 
     /**
      * The target goes to the adapter as given: nothing the entity class
      * initializes is added to it, whether a relation an adapter would read as
      * "unlink" or a column it would write over the stored value.
      */
-    it('adds nothing an entity class initializes to the target', async () => {
-      class InitializedEntity implements EmployeeFixture {
-        [key: string]: unknown;
-        declare id: string;
-        name = 'default';
-        department = null;
-        badge = null;
-      }
-      class InitializedRepository extends RecordingRepositoryFixture {
-        override readonly metadata: RepositoryMetadataInterface<EmployeeFixture> =
-          { ...EMPLOYEE_METADATA, type: InitializedEntity };
-      }
-      const repo = new InitializedRepository('employees');
-      repo.bind({});
+    it(
+      'adds nothing an entity class initializes to the target',
+      covers('REPOSITORY-SEC-002', async () => {
+        class InitializedEntity implements EmployeeFixture {
+          [key: string]: unknown;
+          declare id: string;
+          name = 'default';
+          department = null;
+          badge = null;
+        }
+        class InitializedRepository extends RecordingRepositoryFixture {
+          override readonly metadata: RepositoryMetadataInterface<EmployeeFixture> =
+            { ...EMPLOYEE_METADATA, type: InitializedEntity };
+        }
+        const repo = new InitializedRepository('employees');
+        repo.bind({});
 
-      await repo.update({ id: 'e1' }, { name: 'y' });
+        await repo.update({ id: 'e1' }, { name: 'y' });
 
-      expect(repo.targets.map((row) => Object.keys(row))).toEqual([['id']]);
-    });
+        expect(repo.targets.map((row) => Object.keys(row))).toEqual([['id']]);
+      }),
+    );
   });
 
   /**
@@ -349,14 +383,17 @@ describe('relations in write payloads', () => {
         (repo: RecordingRepositoryFixture) =>
           repo.upsert({ id: 'e1', name: 'x' }),
       ],
-    ])('is refused on %s', async ([_op, write]) => {
-      const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
-      repo.setRowScopeResolver(new ChangesKey());
+    ])(
+      'is refused on %s',
+      covers('REPOSITORY-SEC-003', async ([_op, write]) => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
+        repo.setRowScopeResolver(new ChangesKey());
 
-      await expect(write(repo)).rejects.toThrow(PrimaryKeyImmutableException);
-      expect(repo.written).toEqual([]);
-    });
+        await expect(write(repo)).rejects.toThrow(PrimaryKeyImmutableException);
+        expect(repo.written).toEqual([]);
+      }),
+    );
   });
 
   /**
@@ -395,12 +432,15 @@ describe('relations in write payloads', () => {
       return repo;
     }
 
-    it('is refused on a write', async () => {
-      const repo = scopedRepository();
+    it(
+      'is refused on a write',
+      covers('REPOSITORY-SEC-001', async () => {
+        const repo = scopedRepository();
 
-      await expectRefused(repo.create({ id: 'e1' }), 'reports', []);
-      expect(repo.written).toEqual([]);
-    });
+        await expectRefused(repo.create({ id: 'e1' }), 'reports', []);
+        expect(repo.written).toEqual([]);
+      }),
+    );
 
     /**
      * An adapter can cascade a delete, soft delete or restore to the rows a
@@ -418,17 +458,20 @@ describe('relations in write payloads', () => {
           repo.softDelete({ ...employee, dateDeleted: null }),
       ],
       ['restore', (repo: RecordingRepositoryFixture) => repo.restore(employee)],
-    ])('is removed before %s reaches the adapter', async ([_op, remove]) => {
-      const repo = scopedRepository();
+    ])(
+      'is removed before %s reaches the adapter',
+      covers('REPOSITORY-SEC-002', async ([_op, remove]) => {
+        const repo = scopedRepository();
 
-      await remove(repo);
+        await remove(repo);
 
-      // Only own columns: the row's key, and its delete date where passed.
-      expect(
-        repo.removed.map((row) =>
-          Object.keys(row).filter((key) => key !== 'dateDeleted'),
-        ),
-      ).toEqual([['id']]);
-    });
+        // Only own columns: the row's key, and its delete date where passed.
+        expect(
+          repo.removed.map((row) =>
+            Object.keys(row).filter((key) => key !== 'dateDeleted'),
+          ),
+        ).toEqual([['id']]);
+      }),
+    );
   });
 });

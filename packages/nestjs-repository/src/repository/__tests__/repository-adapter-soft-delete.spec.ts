@@ -1,4 +1,5 @@
 import { SoftDeletedImmutableException } from '../../exceptions/soft-deleted-immutable.exception.js';
+import { covers } from '../../manifest.covers.js';
 
 import {
   type TestEntity,
@@ -113,7 +114,7 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       ['no key', { name: 'x' }],
     ])(
       'should check the row a hook names, when the caller named %s',
-      async ([_case, payload]) => {
+      covers('REPOSITORY-SEC-005', async ([_case, payload]) => {
         const rewriting = new KeyRewritingAdapter('test-entity');
         rewriting.bind({});
         rewriting.findOneResult = softDeletedEntity();
@@ -126,27 +127,33 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
           { field: 'id', operator: 'eq', value: 'deleted-row' },
         ]);
         expect(rewriting.doUpsertCalls).toEqual(0);
-      },
+      }),
     );
 
-    it('should reject when the existing row at the primary key is soft-deleted', async () => {
-      adapter.findOneResult = softDeletedEntity();
+    it(
+      'should reject when the existing row at the primary key is soft-deleted',
+      covers('REPOSITORY-SEC-005', async () => {
+        adapter.findOneResult = softDeletedEntity();
 
-      await expect(adapter.upsert({ id: '1', name: 'x' })).rejects.toThrow(
-        SoftDeletedImmutableException,
-      );
+        await expect(adapter.upsert({ id: '1', name: 'x' })).rejects.toThrow(
+          SoftDeletedImmutableException,
+        );
 
-      expect(adapter.doUpsertCalls).toEqual(0);
-    });
+        expect(adapter.doUpsertCalls).toEqual(0);
+      }),
+    );
 
-    it('should check the existing row with withDeleted: true', async () => {
-      adapter.findOneResult = null;
+    it(
+      'should check the existing row with withDeleted: true',
+      covers('REPOSITORY-SEC-005', async () => {
+        adapter.findOneResult = null;
 
-      await adapter.upsert({ id: '1', name: 'x' });
+        await adapter.upsert({ id: '1', name: 'x' });
 
-      expect(adapter.doFindOneCalls).toHaveLength(1);
-      expect(adapter.doFindOneCalls[0].withDeleted).toEqual(true);
-    });
+        expect(adapter.doFindOneCalls).toHaveLength(1);
+        expect(adapter.doFindOneCalls[0].withDeleted).toEqual(true);
+      }),
+    );
 
     it('should skip the existing-row check when no primary key is supplied', async () => {
       await adapter.upsert({ name: 'x' });
@@ -196,18 +203,21 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
     it.for<[string, (a: NoDeleteDateAdapter) => Promise<TestEntity>]>([
       ['softDelete', (a: NoDeleteDateAdapter) => a.softDelete(liveEntity())],
       ['restore', (a: NoDeleteDateAdapter) => a.restore(liveEntity())],
-    ])('should refuse %s before the adapter', async ([operation, run]) => {
-      const noDeleteDate = new NoDeleteDateAdapter('test-entity');
-      noDeleteDate.bind({});
+    ])(
+      'should refuse %s before the adapter',
+      covers('REPOSITORY-INV-001', async ([operation, run]) => {
+        const noDeleteDate = new NoDeleteDateAdapter('test-entity');
+        noDeleteDate.bind({});
 
-      await expect(run(noDeleteDate)).rejects.toThrow(
-        expect.objectContaining({
-          message: `Cannot ${operation} TestEntity: the entity has no soft-delete column`,
-          fault: 'usage',
-        }),
-      );
-      expect(noDeleteDate.doSoftDeleteCalls).toEqual(0);
-      expect(noDeleteDate.doRestoreCalls).toEqual(0);
-    });
+        await expect(run(noDeleteDate)).rejects.toThrow(
+          expect.objectContaining({
+            message: `Cannot ${operation} TestEntity: the entity has no soft-delete column`,
+            fault: 'usage',
+          }),
+        );
+        expect(noDeleteDate.doSoftDeleteCalls).toEqual(0);
+        expect(noDeleteDate.doRestoreCalls).toEqual(0);
+      }),
+    );
   });
 });

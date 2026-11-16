@@ -11,7 +11,139 @@ export const manifest: {
     readonly package: "@concepta/nestjs-repository";
     readonly baseline: "8793322c00f7207ac6fc4f823d63b9b59d55b29c";
     readonly asvsVersion: "5.0.0";
-    readonly entries: [];
+    readonly entries: [{
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-001";
+        readonly status: "candidate";
+        readonly title: "A write payload holds only the entity’s own columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toOwnColumns";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#isKeyValue";
+            }, {
+                readonly file: "src/exceptions/relation-write.exception.ts";
+                readonly symbol: "RelationWriteException";
+            }, {
+                readonly file: "src/exceptions/invalid-column-value.exception.ts";
+                readonly symbol: "InvalidColumnValueException";
+            }, {
+                readonly file: "src/exceptions/unknown-column.exception.ts";
+                readonly symbol: "UnknownColumnException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-002";
+        readonly status: "candidate";
+        readonly title: "The stored row a write names is reduced to its own columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toStoredRow";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-003";
+        readonly status: "candidate";
+        readonly title: "Update, replace and upsert data cannot name another row";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertKeyUnchanged";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#sameKey";
+            }, {
+                readonly file: "src/exceptions/primary-key-immutable.exception.ts";
+                readonly symbol: "PrimaryKeyImmutableException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-004";
+        readonly status: "candidate";
+        readonly title: "A create naming a stored row is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertNotExisting";
+            }, {
+                readonly file: "src/exceptions/entity-already-exists.exception.ts";
+                readonly symbol: "EntityAlreadyExistsException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-005";
+        readonly status: "candidate";
+        readonly title: "An upsert naming a stored soft-deleted row is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertMutable";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#findByKey";
+            }, {
+                readonly file: "src/exceptions/soft-deleted-immutable.exception.ts";
+                readonly symbol: "SoftDeletedImmutableException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-001";
+        readonly status: "observed";
+        readonly title: "Soft delete and restore need a delete date column";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#requireDeleteDateColumn";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-002";
+        readonly status: "observed";
+        readonly title: "Optimistic locking";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#resolveVersionGuard";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertExpectedVersion";
+            }, {
+                readonly file: "src/exceptions/optimistic-lock.exception.ts";
+                readonly symbol: "OptimisticLockException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-003";
+        readonly status: "observed";
+        readonly title: "A cascading deleteMany needs every named row stored";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertAllStored";
+            }, {
+                readonly file: "src/exceptions/entity-not-found.exception.ts";
+                readonly symbol: "EntityNotFoundException";
+            }];
+        };
+    }];
     readonly retired: [];
     readonly expectations: {
         readonly options: [];

@@ -7,6 +7,7 @@ import { type DeepPartial } from '@concepta/nestjs-core';
 import { InvalidColumnValueException } from '../../exceptions/invalid-column-value.exception.js';
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type RepositoryUpdateOptions } from '../interfaces/repository-options.interface.js';
 import { RepositoryAdapter } from '../repository-adapter.js';
@@ -145,23 +146,29 @@ const EXISTING: Row = {
 // ─── Specs ───────────────────────────────────────────────────────────────────
 
 describe('primary key immutability on update and replace', () => {
-  it('refuses an update whose data names a different row', async () => {
-    const adapter = new TestAdapter();
+  it(
+    'refuses an update whose data names a different row',
+    covers('REPOSITORY-SEC-003', async () => {
+      const adapter = new TestAdapter();
 
-    await expect(
-      adapter.update(EXISTING, { id: 'row-2', name: 'Redirected' }),
-    ).rejects.toThrow(PrimaryKeyImmutableException);
-    expect(adapter.updated).toEqual([]);
-  });
+      await expect(
+        adapter.update(EXISTING, { id: 'row-2', name: 'Redirected' }),
+      ).rejects.toThrow(PrimaryKeyImmutableException);
+      expect(adapter.updated).toEqual([]);
+    }),
+  );
 
-  it('refuses a replace whose data names a different row', async () => {
-    const adapter = new TestAdapter();
+  it(
+    'refuses a replace whose data names a different row',
+    covers('REPOSITORY-SEC-003', async () => {
+      const adapter = new TestAdapter();
 
-    await expect(
-      adapter.replace(EXISTING, { id: 'row-2', name: 'Redirected' }),
-    ).rejects.toThrow(PrimaryKeyImmutableException);
-    expect(adapter.replaced).toEqual([]);
-  });
+      await expect(
+        adapter.replace(EXISTING, { id: 'row-2', name: 'Redirected' }),
+      ).rejects.toThrow(PrimaryKeyImmutableException);
+      expect(adapter.replaced).toEqual([]);
+    }),
+  );
 
   it('names the primary column', async () => {
     const adapter = new TestAdapter('accountId');
@@ -175,37 +182,49 @@ describe('primary key immutability on update and replace', () => {
     });
   });
 
-  it('allows data that repeats the same primary key', async () => {
-    const adapter = new TestAdapter();
+  it(
+    'allows data that repeats the same primary key',
+    covers('REPOSITORY-SEC-003', async () => {
+      const adapter = new TestAdapter();
 
-    await adapter.update(EXISTING, { id: EXISTING.id, name: 'Renamed' });
+      await adapter.update(EXISTING, { id: EXISTING.id, name: 'Renamed' });
 
-    expect(adapter.updated).toEqual([{ id: EXISTING.id, name: 'Renamed' }]);
-  });
+      expect(adapter.updated).toEqual([{ id: EXISTING.id, name: 'Renamed' }]);
+    }),
+  );
 
-  it('compares a binary primary key by its bytes', async () => {
-    const adapter = new TestAdapter();
-    const entity: Row = { ...EXISTING, id: Buffer.from([1, 2]) };
+  it(
+    'compares a binary primary key by its bytes',
+    covers('REPOSITORY-SEC-003', async () => {
+      const adapter = new TestAdapter();
+      const entity: Row = { ...EXISTING, id: Buffer.from([1, 2]) };
 
-    await adapter.update(entity, { id: Buffer.from([1, 2]), name: 'Renamed' });
-    await expect(
-      adapter.update(entity, { id: Buffer.from([1, 3]) }),
-    ).rejects.toThrow(PrimaryKeyImmutableException);
+      await adapter.update(entity, {
+        id: Buffer.from([1, 2]),
+        name: 'Renamed',
+      });
+      await expect(
+        adapter.update(entity, { id: Buffer.from([1, 3]) }),
+      ).rejects.toThrow(PrimaryKeyImmutableException);
 
-    expect(adapter.updated).toHaveLength(1);
-  });
+      expect(adapter.updated).toHaveLength(1);
+    }),
+  );
 
-  it('compares a date primary key by its time', async () => {
-    const adapter = new TestAdapter();
-    const entity: Row = { ...EXISTING, id: new Date(1000) };
+  it(
+    'compares a date primary key by its time',
+    covers('REPOSITORY-SEC-003', async () => {
+      const adapter = new TestAdapter();
+      const entity: Row = { ...EXISTING, id: new Date(1000) };
 
-    await adapter.update(entity, { id: new Date(1000), name: 'Renamed' });
-    await expect(
-      adapter.update(entity, { id: new Date(2000) }),
-    ).rejects.toThrow(PrimaryKeyImmutableException);
+      await adapter.update(entity, { id: new Date(1000), name: 'Renamed' });
+      await expect(
+        adapter.update(entity, { id: new Date(2000) }),
+      ).rejects.toThrow(PrimaryKeyImmutableException);
 
-    expect(adapter.updated).toHaveLength(1);
-  });
+      expect(adapter.updated).toHaveLength(1);
+    }),
+  );
 
   it('allows data that does not mention the primary key', async () => {
     const adapter = new TestAdapter();
@@ -232,7 +251,7 @@ describe('primary key immutability on update and replace', () => {
     ['replace', (a: TestAdapter, data: Row) => a.replace(EXISTING, data)],
   ])(
     'refuses on %s a key sent through a relation object',
-    async ([_n, run]) => {
+    covers('REPOSITORY-SEC-001', async ([_n, run]) => {
       const adapter = new TestAdapter('accountId');
 
       await expect(run(adapter, { account: { id: 'acct-2' } })).rejects.toThrow(
@@ -240,7 +259,7 @@ describe('primary key immutability on update and replace', () => {
       );
       expect(adapter.updated).toEqual([]);
       expect(adapter.replaced).toEqual([]);
-    },
+    }),
   );
 
   describe('a relation on the entity argument', () => {
@@ -254,15 +273,18 @@ describe('primary key immutability on update and replace', () => {
         'replace',
         (a: TestAdapter, e: Row) => a.replace(e, { name: 'Renamed' }),
       ],
-    ])('is left out of %s', async ([_name, run]) => {
-      const adapter = new TestAdapter();
+    ])(
+      'is left out of %s',
+      covers('REPOSITORY-SEC-002', async ([_name, run]) => {
+        const adapter = new TestAdapter();
 
-      await run(adapter, { ...EXISTING, account: { id: 'acct-9' } });
+        await run(adapter, { ...EXISTING, account: { id: 'acct-9' } });
 
-      expect(adapter.mergeBases.map((row) => Object.keys(row))).toEqual([
-        Object.keys(EXISTING),
-      ]);
-    });
+        expect(adapter.mergeBases.map((row) => Object.keys(row))).toEqual([
+          Object.keys(EXISTING),
+        ]);
+      }),
+    );
   });
 
   describe('a hook that rewrites the primary key', () => {
@@ -296,7 +318,7 @@ describe('primary key immutability on update and replace', () => {
       ],
     ])(
       'is refused on %s, though the caller named no key',
-      async ([_n, run]) => {
+      covers('REPOSITORY-SEC-003', async ([_n, run]) => {
         const adapter = new HookRewritingAdapter();
 
         await expect(run(adapter)).rejects.toThrow(
@@ -304,7 +326,7 @@ describe('primary key immutability on update and replace', () => {
         );
         expect(adapter.updated).toEqual([]);
         expect(adapter.replaced).toEqual([]);
-      },
+      }),
     );
   });
 
@@ -326,15 +348,18 @@ describe('primary key immutability on update and replace', () => {
     it.for<[string, (a: AccessorAdapter) => Promise<Row>]>([
       ['update', (a: AccessorAdapter) => a.update(EXISTING, { name: 'X' })],
       ['replace', (a: AccessorAdapter) => a.replace(EXISTING, { name: 'X' })],
-    ])('writes on %s the key the check saw', async ([_n, run]) => {
-      const adapter = new AccessorAdapter();
+    ])(
+      'writes on %s the key the check saw',
+      covers('REPOSITORY-SEC-003', async ([_n, run]) => {
+        const adapter = new AccessorAdapter();
 
-      await run(adapter);
+        await run(adapter);
 
-      expect([...adapter.updated, ...adapter.replaced]).toEqual([
-        { id: EXISTING.id, name: 'X' },
-      ]);
-    });
+        expect([...adapter.updated, ...adapter.replaced]).toEqual([
+          { id: EXISTING.id, name: 'X' },
+        ]);
+      }),
+    );
   });
 
   it('leaves an entity with no primary key columns alone', async () => {
@@ -360,48 +385,60 @@ describe('the delete family pins the row the entity argument names', () => {
     ['softDelete', (a: TestAdapter, e: Row) => a.softDelete(e)],
     ['restore', (a: TestAdapter, e: Row) => a.restore(e)],
     ['deleteMany', (a: TestAdapter, e: Row) => a.deleteMany([e])],
-  ])('%s hands the adapter no relation property', async ([_name, run]) => {
-    const adapter = new TestAdapter();
+  ])(
+    '%s hands the adapter no relation property',
+    covers('REPOSITORY-SEC-002', async ([_name, run]) => {
+      const adapter = new TestAdapter();
 
-    await run(adapter, { ...PLANTED });
+      await run(adapter, { ...PLANTED });
 
-    expect(adapter.removed.map((row) => Object.keys(row))).toEqual([
-      Object.keys(EXISTING),
-    ]);
-  });
+      expect(adapter.removed.map((row) => Object.keys(row))).toEqual([
+        Object.keys(EXISTING),
+      ]);
+    }),
+  );
 
   it.for<[string, unknown]>([
     ['an object', { id: 'row-9' }],
     ['a function', () => 'row-9'],
-  ])('refuses %s in a key column of the entity', async ([_case, key]) => {
-    const adapter = new TestAdapter();
+  ])(
+    'refuses %s in a key column of the entity',
+    covers('REPOSITORY-SEC-002', async ([_case, key]) => {
+      const adapter = new TestAdapter();
 
-    await expect(adapter.delete({ ...EXISTING, id: key })).rejects.toThrow(
-      InvalidColumnValueException,
-    );
-    expect(adapter.removed).toEqual([]);
-  });
+      await expect(adapter.delete({ ...EXISTING, id: key })).rejects.toThrow(
+        InvalidColumnValueException,
+      );
+      expect(adapter.removed).toEqual([]);
+    }),
+  );
 
-  it('leaves out a property that is not a column', async () => {
-    const adapter = new TestAdapter();
+  it(
+    'leaves out a property that is not a column',
+    covers('REPOSITORY-SEC-002', async () => {
+      const adapter = new TestAdapter();
 
-    // An entity class built with `new` carries what its constructor sets.
-    await adapter.delete({ ...EXISTING, featured: false });
+      // An entity class built with `new` carries what its constructor sets.
+      await adapter.delete({ ...EXISTING, featured: false });
 
-    expect(adapter.removed.map((row) => Object.keys(row))).toEqual([
-      Object.keys(EXISTING),
-    ]);
-  });
+      expect(adapter.removed.map((row) => Object.keys(row))).toEqual([
+        Object.keys(EXISTING),
+      ]);
+    }),
+  );
 
-  it('leaves off a property with no value, without mutating the caller', async () => {
-    const adapter = new TestAdapter();
-    const entity: Row = { ...EXISTING, unset: undefined };
+  it(
+    'leaves off a property with no value, without mutating the caller',
+    covers('REPOSITORY-SEC-002', async () => {
+      const adapter = new TestAdapter();
+      const entity: Row = { ...EXISTING, unset: undefined };
 
-    await adapter.delete(entity);
+      await adapter.delete(entity);
 
-    expect(adapter.removed.map((row) => Object.keys(row))).toEqual([
-      Object.keys(EXISTING),
-    ]);
-    expect(Object.keys(entity)).toContain('unset');
-  });
+      expect(adapter.removed.map((row) => Object.keys(row))).toEqual([
+        Object.keys(EXISTING),
+      ]);
+      expect(Object.keys(entity)).toContain('unset');
+    }),
+  );
 });
