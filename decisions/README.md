@@ -87,6 +87,18 @@ a protected promise *not* to build something: a finding asking for it is a reope
 an implementation. A rejected FEAT is a candidate declined as a commitment either way, so a
 later finding about it is handled normally. It is kept, not deleted, so its id is never reused.
 
+A FEAT's **`boundedBy`** lists the `SEC` and `INV` entries that limit what the feature may do,
+for example an upsert bounded by the data-in checks and the row-scope pre-check. Rules:
+
+- It names only `SEC` and `INV` ids from the same manifest. `pnpm test:manifest` refuses any
+  other id.
+- The lock lists it, sorted, under the FEAT, so adding or removing a bound shows up in the lock
+  diff next to the feature it limits.
+- A bound is not a cover. An `observed` FEAT still needs its own test asserting that the feature
+  succeeds, and the bounds are covered by their own tests.
+- Accepting a FEAT doesn't accept its bounds, and accepting a bound doesn't accept the FEAT. Each
+  entry is decided on its own.
+
 ### Writing a record from existing material
 
 When a record is written from a plan, a review or a commit rather than as a new decision:

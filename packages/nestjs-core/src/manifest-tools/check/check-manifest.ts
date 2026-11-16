@@ -51,6 +51,9 @@ function checkIds(manifest: Manifest, errors: string[]): void {
     if (seen.has(entry.id)) errors.push(`entry ${entry.id}: duplicate id`);
     seen.add(entry.id);
     if (entry.kind === 'OVR') own(entry.relaxes, `entry ${entry.id} relaxes`);
+    if (entry.kind === 'FEAT') {
+      entry.boundedBy?.forEach((id) => own(id, `entry ${entry.id} boundedBy`));
+    }
   }
 
   const retired = new Set<string>();
@@ -158,6 +161,16 @@ function checkReferences(
         );
       }
     }
+    if (entry.kind === 'FEAT') {
+      for (const id of entry.boundedBy ?? []) {
+        const kind = byId.get(id)?.kind;
+        if (kind !== 'SEC' && kind !== 'INV') {
+          errors.push(
+            `entry ${entry.id} boundedBy: ${id} is not a SEC or INV entry in the manifest`,
+          );
+        }
+      }
+    }
     if (entry.kind === 'OVR') {
       if (byId.get(entry.relaxes)?.kind !== 'SEC') {
         errors.push(
@@ -254,8 +267,9 @@ function checkCovers(
  * 6. a `decidedIn` doesn't name an accepted decision record, or another
  *    decision or `affects` reference doesn't resolve;
  * 7. a code reference's file or symbol doesn't exist;
- * 8. an OVR doesn't relax a SEC in the manifest, or an expectations option
- *    names the wrong kind of entry;
+ * 8. an OVR doesn't relax a SEC in the manifest, a FEAT's `boundedBy` names
+ *    anything but a SEC or INV entry in the manifest, or an expectations
+ *    option names the wrong kind of entry;
  * 9. a port or adapter slot names a symbol missing from its API report.
  *
  * A candidate with no passing cover isn't a failure: it is listed in

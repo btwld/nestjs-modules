@@ -47,6 +47,21 @@ describe('renderManifestLock', () => {
     );
   });
 
+  it('renders a FEAT’s boundedBy, sorted, so a changed bound shows', () => {
+    const [sec, inv, feat, ovr] = fixtureManifest.entries;
+    const manifest = {
+      ...fixtureManifest,
+      entries: [sec, inv, { ...feat, boundedBy: [sec.id, inv.id] }, ovr],
+    };
+    expect(renderManifestLock(manifest, fixtureCases, hash)).toContain(
+      [
+        '- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-001',
+        '- boundedBy: REPOSITORY-INV-001, REPOSITORY-SEC-001',
+        '- statement: len:62',
+      ].join('\n'),
+    );
+  });
+
   it('lists only passing covers, deduplicated and sorted', () => {
     const cases = [
       passingCase('b', 'REPOSITORY-INV-001'),

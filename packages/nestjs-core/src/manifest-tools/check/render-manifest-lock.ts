@@ -3,12 +3,12 @@ import { type Manifest } from '../interfaces/manifest.type.js';
 
 /**
  * Render a manifest's lock file: one section per entry, sorted by id, with
- * its kind, status, deciding record, a hash of its statement, and the names
- * of the passing tests that cover it.
+ * its kind, status, deciding record, a FEAT's `boundedBy`, a hash of its
+ * statement, and the names of the passing tests that cover it.
  *
  * Committed and compared like an API report, so a reworded statement, a
- * status change, a different deciding record, or a covering test renamed or
- * deleted shows up as a diff. The output is deterministic: covers are
+ * status change, a different deciding record, a changed bound, or a covering
+ * test renamed or deleted shows up as a diff. The output is deterministic: covers are
  * deduplicated and sorted, and timings and hosts are left out. `hash` is
  * supplied by the caller (for example a truncated SHA-256), so this entry
  * point needs no crypto module.
@@ -44,11 +44,17 @@ export function renderManifestLock(
       ),
     ].sort();
 
+    const bounds =
+      entry.kind === 'FEAT' && entry.boundedBy
+        ? [`- boundedBy: ${[...new Set(entry.boundedBy)].sort().join(', ')}`]
+        : [];
+
     lines.push(
       '',
       `## ${entry.id}`,
       '',
       `- kind: ${entry.kind} · status: ${entry.status}${decided}`,
+      ...bounds,
       `- statement: ${hash(entry.statement)}`,
       covers.length === 0 ? '- covers: none' : '- covers:',
       ...covers.map((name) => `  - ${name}`),

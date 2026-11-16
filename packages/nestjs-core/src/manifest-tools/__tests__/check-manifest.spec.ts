@@ -199,6 +199,46 @@ describe('checkManifest', () => {
       );
     });
 
+    describe('a FEAT bounded by SEC and INV entries', () => {
+      const bounded = (boundedBy: string[]) => ({
+        ...fixtureManifest,
+        entries: [sec, inv, { ...feat, boundedBy }, ovr],
+      });
+
+      it('passes when boundedBy names SEC and INV entries of the manifest', () => {
+        expect(errorsWith(bounded([sec.id, inv.id]))).toEqual([]);
+      });
+
+      it('fails when boundedBy names an entry the manifest lacks', () => {
+        expect(errorsWith(bounded(['REPOSITORY-SEC-009']))).toEqual([
+          'entry REPOSITORY-FEAT-001 boundedBy: REPOSITORY-SEC-009 is not a SEC or INV entry in the manifest',
+        ]);
+      });
+
+      it('fails when boundedBy names another module’s entry', () => {
+        expect(errorsWith(bounded(['CRUD-SEC-001']))).toContain(
+          'entry REPOSITORY-FEAT-001 boundedBy: CRUD-SEC-001 is not a REPOSITORY id',
+        );
+      });
+
+      it.for([
+        ['a FEAT', 'REPOSITORY-FEAT-001'],
+        ['an OVR', 'REPOSITORY-OVR-001'],
+      ])('rejects %s id in boundedBy', ([_kind, id]) => {
+        const result = checkManifest(fixtureInput({ manifest: bounded([id]) }));
+        expect(result.manifest).toBeUndefined();
+        expect(result.errors[0]).toMatch(
+          /^manifest\.entries\.2\.boundedBy\.0: /,
+        );
+      });
+
+      it('rejects an empty boundedBy', () => {
+        const result = checkManifest(fixtureInput({ manifest: bounded([]) }));
+        expect(result.manifest).toBeUndefined();
+        expect(result.errors[0]).toMatch(/^manifest\.entries\.2\.boundedBy: /);
+      });
+    });
+
     it('fails when an OVR relaxes a SEC the manifest lacks', () => {
       expect(
         errorsWith({

@@ -80,11 +80,17 @@ const featFields = {
   ...entryBase,
   commitment: z.enum(['will', 'wont']),
   enforcedBy: codeRefSchema.optional(),
+  boundedBy: z
+    .array(z.union([secIdSchema, invIdSchema]))
+    .min(1)
+    .optional(),
 };
 
 /**
  * A feature commitment. `commitment: 'wont'` is an explicit "won't do";
  * `enforcedBy` names the refusal that enforces it, when one exists.
+ * `boundedBy` names the `SEC` and `INV` entries of the same manifest that
+ * limit what the feature may do, so a change to a bound shows in the lock.
  */
 export const featEntrySchema = z.discriminatedUnion('status', [
   z.strictObject({ ...featFields, status: z.literal('candidate') }),
