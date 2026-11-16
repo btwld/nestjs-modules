@@ -259,17 +259,20 @@ describe('authority over related rows', () => {
       expect(authority.requests).toEqual([]);
     });
 
-    it('should refuse a join into rows the actor may not read', async () => {
-      const { employees } = start({});
+    it(
+      'should refuse a join into rows the actor may not read',
+      covers('REPOSITORY-SEC-027', async () => {
+        const { employees } = start({});
 
-      await expect(
-        employees.find({
-          join: [{ relation: 'department' }],
-          ctx: actorCtx(CLERK),
-        }),
-      ).rejects.toThrow(AuthorityRefusedException);
-      expect(employees.reads).toEqual([]);
-    });
+        await expect(
+          employees.find({
+            join: [{ relation: 'department' }],
+            ctx: actorCtx(CLERK),
+          }),
+        ).rejects.toThrow(AuthorityRefusedException);
+        expect(employees.reads).toEqual([]);
+      }),
+    );
 
     it('should refuse a join into governed rows when the call has no actor', async () => {
       const { employees } = start(readsAll('departments'));
@@ -290,16 +293,19 @@ describe('authority over related rows', () => {
       ).resolves.toEqual([{ ...OWN, department: DEPARTMENT }]);
     });
 
-    it('should hold only the readable columns of joined rows', async () => {
-      const { employees } = start(readsOnly('departments', ['id']));
+    it(
+      'should hold only the readable columns of joined rows',
+      covers('REPOSITORY-SEC-027', async () => {
+        const { employees } = start(readsOnly('departments', ['id']));
 
-      await expect(
-        employees.find({
-          join: [{ relation: 'department' }],
-          ctx: actorCtx(CLERK),
-        }),
-      ).resolves.toEqual([{ ...OWN, department: { id: 'dep-1' } }]);
-    });
+        await expect(
+          employees.find({
+            join: [{ relation: 'department' }],
+            ctx: actorCtx(CLERK),
+          }),
+        ).resolves.toEqual([{ ...OWN, department: { id: 'dep-1' } }]);
+      }),
+    );
 
     it('should leave a missing joined row missing while narrowing the others', async () => {
       const { employees } = start(readsOnly('departments', ['id']));
@@ -1031,19 +1037,22 @@ describe('authority over related rows', () => {
       expect(receipts.stored).toEqual([RECEIPT]);
     });
 
-    it('should delete related rows without reading them', async () => {
-      const { invoices, lines, receipts } = await seeded({
-        ...allow('role:clerk', INVOICE_TOKEN, ['delete']),
-        ...allow('role:clerk', INVOICE_LINE_TOKEN, ['delete']),
-        ...allow('role:clerk', RECEIPT_TOKEN, ['delete']),
-      });
+    it(
+      'should delete related rows without reading them',
+      covers('REPOSITORY-SEC-031', async () => {
+        const { invoices, lines, receipts } = await seeded({
+          ...allow('role:clerk', INVOICE_TOKEN, ['delete']),
+          ...allow('role:clerk', INVOICE_LINE_TOKEN, ['delete']),
+          ...allow('role:clerk', RECEIPT_TOKEN, ['delete']),
+        });
 
-      await invoices.delete(INVOICE, { ctx: actorCtx(CLERK) });
+        await invoices.delete(INVOICE, { ctx: actorCtx(CLERK) });
 
-      expect(invoices.stored).toEqual([]);
-      expect(lines.stored).toEqual([]);
-      expect(receipts.stored).toEqual([]);
-    });
+        expect(invoices.stored).toEqual([]);
+        expect(lines.stored).toEqual([]);
+        expect(receipts.stored).toEqual([]);
+      }),
+    );
 
     it('should soft delete no related row unless the actor may soft delete it, whatever they may delete', async () => {
       const { invoices, lines, receipts } = await seeded({
@@ -1520,45 +1529,54 @@ describe('authority over related rows', () => {
         [`role:clerk ${INVOICE_LINE_TOKEN} update`]: SKU_ONLY,
       };
 
-      it('should not be counted against the actor on a cascaded create', async () => {
-        const { invoices, lines } = await start({
-          ...allow('role:clerk', INVOICE_TOKEN, ['create']),
-          ...LINES_BY_SKU,
-        });
+      it(
+        'should not be counted against the actor on a cascaded create',
+        covers('REPOSITORY-SEC-032', async () => {
+          const { invoices, lines } = await start({
+            ...allow('role:clerk', INVOICE_TOKEN, ['create']),
+            ...LINES_BY_SKU,
+          });
 
-        await invoices.create(
-          { ...INVOICE, lines: [LINE] },
-          { ctx: actorCtx(CLERK) },
-        );
+          await invoices.create(
+            { ...INVOICE, lines: [LINE] },
+            { ctx: actorCtx(CLERK) },
+          );
 
-        expect(lines.stored).toEqual([LINE]);
-      });
+          expect(lines.stored).toEqual([LINE]);
+        }),
+      );
 
-      it('should not be counted against the actor on a cascaded update', async () => {
-        const { invoices, lines } = await seeded({
-          ...allow('role:clerk', INVOICE_TOKEN, ['update']),
-          ...LINES_BY_SKU,
-        });
+      it(
+        'should not be counted against the actor on a cascaded update',
+        covers('REPOSITORY-SEC-032', async () => {
+          const { invoices, lines } = await seeded({
+            ...allow('role:clerk', INVOICE_TOKEN, ['update']),
+            ...LINES_BY_SKU,
+          });
 
-        await invoices.update(
-          INVOICE,
-          { lines: [{ ...LINE, sku: 'b' }] },
-          { ctx: actorCtx(CLERK) },
-        );
+          await invoices.update(
+            INVOICE,
+            { lines: [{ ...LINE, sku: 'b' }] },
+            { ctx: actorCtx(CLERK) },
+          );
 
-        expect(lines.stored).toEqual([{ ...LINE, sku: 'b' }]);
-      });
+          expect(lines.stored).toEqual([{ ...LINE, sku: 'b' }]);
+        }),
+      );
 
-      it('should still be checked when the caller writes the related row itself', async () => {
-        const { lines } = await start(LINES_BY_SKU);
+      it(
+        'should still be checked when the caller writes the related row itself',
+        covers('REPOSITORY-SEC-032', async () => {
+          const { lines } = await start(LINES_BY_SKU);
 
-        const error = await lines
-          .create(LINE, { ctx: actorCtx(CLERK) })
-          .catch((e: unknown) => e);
+          const error = await lines
+            .create(LINE, { ctx: actorCtx(CLERK) })
+            .catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(AuthorityRefusedException);
-        expect(error).toMatchObject({ context: { columns: ['invoiceId'] } });
-      });
+          expect(error).toBeInstanceOf(AuthorityRefusedException);
+          expect(error).toMatchObject({ context: { columns: ['invoiceId'] } });
+        }),
+      );
     });
   });
 

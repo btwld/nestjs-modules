@@ -18,6 +18,7 @@ import {
   type OrderFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
 import { AuthorityRefusedException } from '../../authority/exceptions/authority-refused.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { CaslAuthority } from '../casl-authority.js';
@@ -80,14 +81,17 @@ describe(CaslAuthority.name, () => {
     ).resolves.toEqual({ effect: 'allow' });
   });
 
-  it('should refuse when no rule allows', async () => {
-    await expect(
-      decide(
-        { 'role:clerk': [{ action: 'read', subject: 'invoices' }] },
-        ActionEnum.READ,
-      ),
-    ).resolves.toEqual({ effect: 'refuse' });
-  });
+  it(
+    'should refuse when no rule allows',
+    covers('REPOSITORY-SEC-034', async () => {
+      await expect(
+        decide(
+          { 'role:clerk': [{ action: 'read', subject: 'invoices' }] },
+          ActionEnum.READ,
+        ),
+      ).resolves.toEqual({ effect: 'refuse' });
+    }),
+  );
 
   it('should allow only the columns a rule names', async () => {
     await expect(
@@ -128,20 +132,23 @@ describe(CaslAuthority.name, () => {
     });
   });
 
-  it('should let a deny win whatever order the rules come in', async () => {
-    await expect(
-      decide(
-        {
-          'role:temp': [
-            { action: 'delete', subject: ORDER_TOKEN, inverted: true },
-          ],
-          'role:clerk': [{ action: 'delete', subject: ORDER_TOKEN }],
-        },
-        ActionEnum.DELETE,
-        { kind: 'role', roles: ['temp', 'clerk'] },
-      ),
-    ).resolves.toEqual({ effect: 'refuse' });
-  });
+  it(
+    'should let a deny win whatever order the rules come in',
+    covers('REPOSITORY-SEC-034', async () => {
+      await expect(
+        decide(
+          {
+            'role:temp': [
+              { action: 'delete', subject: ORDER_TOKEN, inverted: true },
+            ],
+            'role:clerk': [{ action: 'delete', subject: ORDER_TOKEN }],
+          },
+          ActionEnum.DELETE,
+          { kind: 'role', roles: ['temp', 'clerk'] },
+        ),
+      ).resolves.toEqual({ effect: 'refuse' });
+    }),
+  );
 
   it("should give a pending deny's gate as the decision still pending", async () => {
     await expect(
@@ -181,35 +188,38 @@ describe(CaslAuthority.name, () => {
     ).resolves.toEqual({ effect: 'refuse' });
   });
 
-  it('should report a pending decision only when every deny that applies is one', async () => {
-    const gated: Rule = {
-      action: 'read',
-      subject: ORDER_TOKEN,
-      inverted: true,
-      pending: 'DEC-12',
-    };
-    const final: Rule = {
-      action: 'read',
-      subject: ORDER_TOKEN,
-      inverted: true,
-    };
-    const allow: Rule = { action: 'read', subject: ORDER_TOKEN };
+  it(
+    'should report a pending decision only when every deny that applies is one',
+    covers('REPOSITORY-SEC-035', async () => {
+      const gated: Rule = {
+        action: 'read',
+        subject: ORDER_TOKEN,
+        inverted: true,
+        pending: 'DEC-12',
+      };
+      const final: Rule = {
+        action: 'read',
+        subject: ORDER_TOKEN,
+        inverted: true,
+      };
+      const allow: Rule = { action: 'read', subject: ORDER_TOKEN };
 
-    for (const rules of [
-      [allow, gated, final],
-      [allow, final, gated],
-    ]) {
+      for (const rules of [
+        [allow, gated, final],
+        [allow, final, gated],
+      ]) {
+        await expect(
+          decide({ 'role:clerk': rules }, ActionEnum.READ),
+        ).resolves.toEqual({ effect: 'refuse' });
+      }
       await expect(
-        decide({ 'role:clerk': rules }, ActionEnum.READ),
-      ).resolves.toEqual({ effect: 'refuse' });
-    }
-    await expect(
-      decide(
-        { 'role:clerk': [allow, gated, { ...gated, pending: 'DEC-13' }] },
-        ActionEnum.READ,
-      ),
-    ).resolves.toEqual({ effect: 'refuse', gate: 'DEC-12' });
-  });
+        decide(
+          { 'role:clerk': [allow, gated, { ...gated, pending: 'DEC-13' }] },
+          ActionEnum.READ,
+        ),
+      ).resolves.toEqual({ effect: 'refuse', gate: 'DEC-12' });
+    }),
+  );
 
   it('should keep a pending column deny a narrowing, reporting its gate', async () => {
     await expect(
@@ -310,30 +320,33 @@ describe(CaslAuthority.name, () => {
     );
   });
 
-  it('should refuse every call on the ctx when the rules cannot be read', async () => {
-    let calls = 0;
-    const authority = new CaslAuthority({
-      rulesFor: async () => {
-        calls += 1;
-        throw new Error('rules store unavailable');
-      },
-    });
-    const ctx = new AppContextHost();
-    const request = {
-      actor: CLERK,
-      subject: ORDER_TOKEN,
-      action: ActionEnum.READ,
-      columns: COLUMNS,
-    };
+  it(
+    'should refuse every call on the ctx when the rules cannot be read',
+    covers('REPOSITORY-SEC-036', async () => {
+      let calls = 0;
+      const authority = new CaslAuthority({
+        rulesFor: async () => {
+          calls += 1;
+          throw new Error('rules store unavailable');
+        },
+      });
+      const ctx = new AppContextHost();
+      const request = {
+        actor: CLERK,
+        subject: ORDER_TOKEN,
+        action: ActionEnum.READ,
+        columns: COLUMNS,
+      };
 
-    await expect(authority.decide(ctx, request)).rejects.toThrow(
-      'rules store unavailable',
-    );
-    await expect(authority.decide(ctx, request)).rejects.toThrow(
-      'rules store unavailable',
-    );
-    expect(calls).toBe(1);
-  });
+      await expect(authority.decide(ctx, request)).rejects.toThrow(
+        'rules store unavailable',
+      );
+      await expect(authority.decide(ctx, request)).rejects.toThrow(
+        'rules store unavailable',
+      );
+      expect(calls).toBe(1);
+    }),
+  );
 
   // A misspelled column in a deny would deny nothing.
   it('should refuse rules naming a column the entity lacks', async () => {
@@ -452,115 +465,124 @@ describe(CaslAuthority.name, () => {
     ).resolves.toEqual({ effect: 'allow' });
   });
 
-  it('should ask for the rules once per ctx, so every check in a call agrees', async () => {
-    const rules = new RulesFixture({
-      'role:clerk': [{ action: ['read', 'update'], subject: ORDER_TOKEN }],
-    });
-    const authority = governing(rules);
-    const ctx = new AppContextHost();
-    const request = { actor: CLERK, subject: ORDER_TOKEN, columns: COLUMNS };
+  it(
+    'should ask for the rules once per ctx, so every check in a call agrees',
+    covers('REPOSITORY-SEC-037', async () => {
+      const rules = new RulesFixture({
+        'role:clerk': [{ action: ['read', 'update'], subject: ORDER_TOKEN }],
+      });
+      const authority = governing(rules);
+      const ctx = new AppContextHost();
+      const request = { actor: CLERK, subject: ORDER_TOKEN, columns: COLUMNS };
 
-    await authority.decide(ctx, { ...request, action: ActionEnum.READ });
-    await authority.decide(ctx, { ...request, action: ActionEnum.UPDATE });
-    await authority.decide(new AppContextHost(), {
-      ...request,
-      action: ActionEnum.READ,
-    });
-
-    expect(rules.calls).toEqual([CLERK, CLERK]);
-  });
-
-  it('should never answer one actor from the rules of another on the same ctx', async () => {
-    const rules = new RulesFixture({
-      'role:admin': [{ action: 'read', subject: ORDER_TOKEN }],
-    });
-    const authority = governing(rules);
-    const ctx = new AppContextHost();
-    const request = {
-      subject: ORDER_TOKEN,
-      action: ActionEnum.READ,
-      columns: COLUMNS,
-    };
-
-    await expect(
-      authority.decide(ctx, {
+      await authority.decide(ctx, { ...request, action: ActionEnum.READ });
+      await authority.decide(ctx, { ...request, action: ActionEnum.UPDATE });
+      await authority.decide(new AppContextHost(), {
         ...request,
-        actor: { kind: 'role', roles: ['admin'] },
-      }),
-    ).resolves.toEqual({ effect: 'allow' });
-    await expect(
-      authority.decide(ctx, { ...request, actor: CLERK }),
-    ).resolves.toEqual({ effect: 'refuse' });
-  });
+        action: ActionEnum.READ,
+      });
 
-  it('should govern a repository end to end', async () => {
-    const rules = new RulesFixture({
-      'role:admin': [{ action: ['create', 'read'], subject: ORDER_TOKEN }],
-      'role:clerk': [
-        { action: 'read', subject: ORDER_TOKEN },
-        {
-          action: 'read',
-          subject: ORDER_TOKEN,
-          fields: ['tenantId'],
-          inverted: true,
-        },
-      ],
-    });
+      expect(rules.calls).toEqual([CLERK, CLERK]);
+    }),
+  );
 
-    @Module({
-      providers: [
-        { provide: CaslAuthority, useValue: new CaslAuthority(rules) },
-      ],
-      exports: [CaslAuthority],
-    })
-    class AuthorityModule {}
+  it(
+    'should never answer one actor from the rules of another on the same ctx',
+    covers('REPOSITORY-SEC-037', async () => {
+      const rules = new RulesFixture({
+        'role:admin': [{ action: 'read', subject: ORDER_TOKEN }],
+      });
+      const authority = governing(rules);
+      const ctx = new AppContextHost();
+      const request = {
+        subject: ORDER_TOKEN,
+        action: ActionEnum.READ,
+        columns: COLUMNS,
+      };
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        CoreModule.forRoot({}),
-        RepositoryModule.forRoot({
-          imports: [AuthorityModule],
-          adapters: [
-            {
-              adapter: MemoryRepositoryModuleFixture,
-              entities: [
-                {
-                  key: ORDER_TOKEN,
-                  entity: OrderEntityFixture,
-                  authority: { access: 'governed', authority: CaslAuthority },
-                },
-              ],
-            },
-          ],
+      await expect(
+        authority.decide(ctx, {
+          ...request,
+          actor: { kind: 'role', roles: ['admin'] },
         }),
-      ],
-    }).compile();
-    const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
-      getDynamicRepositoryToken(ORDER_TOKEN),
-    );
-    const order: OrderFixture = {
-      id: 'order-1',
-      tenantId: 'acme',
-      description: 'first',
-      dateDeleted: null,
-    };
-    await orders.create(order, {
-      ctx: actorCtx({ kind: 'role', roles: ['admin'] }),
-    });
+      ).resolves.toEqual({ effect: 'allow' });
+      await expect(
+        authority.decide(ctx, { ...request, actor: CLERK }),
+      ).resolves.toEqual({ effect: 'refuse' });
+    }),
+  );
 
-    await expect(orders.find({ ctx: actorCtx(CLERK) })).resolves.toEqual([
-      { id: 'order-1', description: 'first', dateDeleted: null },
-    ]);
-    await expect(
-      orders.create({ ...order, id: 'order-2' }, { ctx: actorCtx(CLERK) }),
-    ).rejects.toThrow(AuthorityRefusedException);
-    // The repository told the authority which entity it governs.
-    expect(
-      moduleRef
-        .get(CaslAuthority)
-        .ruleProblems([{ action: 'read', subject: ORDER_TOKEN }]),
-    ).toEqual([]);
-  });
+  it(
+    'should govern a repository end to end',
+    covers('REPOSITORY-INV-006', async () => {
+      const rules = new RulesFixture({
+        'role:admin': [{ action: ['create', 'read'], subject: ORDER_TOKEN }],
+        'role:clerk': [
+          { action: 'read', subject: ORDER_TOKEN },
+          {
+            action: 'read',
+            subject: ORDER_TOKEN,
+            fields: ['tenantId'],
+            inverted: true,
+          },
+        ],
+      });
+
+      @Module({
+        providers: [
+          { provide: CaslAuthority, useValue: new CaslAuthority(rules) },
+        ],
+        exports: [CaslAuthority],
+      })
+      class AuthorityModule {}
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CoreModule.forRoot({}),
+          RepositoryModule.forRoot({
+            imports: [AuthorityModule],
+            adapters: [
+              {
+                adapter: MemoryRepositoryModuleFixture,
+                entities: [
+                  {
+                    key: ORDER_TOKEN,
+                    entity: OrderEntityFixture,
+                    authority: { access: 'governed', authority: CaslAuthority },
+                  },
+                ],
+              },
+            ],
+          }),
+        ],
+      }).compile();
+      const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
+        getDynamicRepositoryToken(ORDER_TOKEN),
+      );
+      const order: OrderFixture = {
+        id: 'order-1',
+        tenantId: 'acme',
+        description: 'first',
+        dateDeleted: null,
+      };
+      await orders.create(order, {
+        ctx: actorCtx({ kind: 'role', roles: ['admin'] }),
+      });
+
+      await expect(orders.find({ ctx: actorCtx(CLERK) })).resolves.toEqual([
+        { id: 'order-1', description: 'first', dateDeleted: null },
+      ]);
+      await expect(
+        orders.create({ ...order, id: 'order-2' }, { ctx: actorCtx(CLERK) }),
+      ).rejects.toThrow(AuthorityRefusedException);
+      // The repository told the authority which entity it governs.
+      expect(
+        moduleRef
+          .get(CaslAuthority)
+          .ruleProblems([{ action: 'read', subject: ORDER_TOKEN }]),
+      ).toEqual([]);
+    }),
+  );
 
   describe('rulesFor', () => {
     const deny: Rule = {
@@ -622,19 +644,22 @@ describe(CaslAuthority.name, () => {
       inverted: true,
     };
 
-    it('should refuse rules naming a subject it neither governs nor declares', async () => {
-      const error = await decide(
-        {
-          'role:clerk': [{ action: 'read', subject: ORDER_TOKEN }, DENY_TYPO],
-        },
-        ActionEnum.READ,
-      ).catch((e: unknown) => e);
+    it(
+      'should refuse rules naming a subject it neither governs nor declares',
+      covers('REPOSITORY-SEC-036', async () => {
+        const error = await decide(
+          {
+            'role:clerk': [{ action: 'read', subject: ORDER_TOKEN }, DENY_TYPO],
+          },
+          ActionEnum.READ,
+        ).catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(CaslAuthorityRulesInvalidException);
-      expect(error).toHaveProperty('context.problems', [
-        'rules source rule 1: subject "ordr" is not a known subject',
-      ]);
-    });
+        expect(error).toBeInstanceOf(CaslAuthorityRulesInvalidException);
+        expect(error).toHaveProperty('context.problems', [
+          'rules source rule 1: subject "ordr" is not a known subject',
+        ]);
+      }),
+    );
 
     it('should refuse rules naming an action neither of the six nor declared', async () => {
       const error = await decide(

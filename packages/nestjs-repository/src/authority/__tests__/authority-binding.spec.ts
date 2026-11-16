@@ -32,6 +32,7 @@ import {
 } from '../../__fixtures__/memory/order.fixture.js';
 import { type RepositoryModuleOptionsInterface } from '../../interfaces/repository-module-options.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
@@ -176,23 +177,28 @@ describe('authority binding', () => {
   describe('a governed entity', () => {
     it.for(OPERATIONS)(
       '$name: should run when the actor may take $actions',
-      async ({ actions, run }) => {
-        const { orders, authority } = await ordersWith(
-          allow('role:clerk', ORDER_TOKEN, actions),
-        );
+      covers(
+        ['REPOSITORY-SEC-015', 'REPOSITORY-SEC-018'],
+        async ({ actions, run }) => {
+          const { orders, authority } = await ordersWith(
+            allow('role:clerk', ORDER_TOKEN, actions),
+          );
 
-        await expect(run(orders, CLERK)).resolves.toBeDefined();
-        // A write also asks about read, to know what its result may show.
-        const asked = actions.includes('read') ? actions : [...actions, 'read'];
-        expect(authority.requests).toEqual(
-          asked.map((action) => ({
-            actor: { kind: 'role', roles: ['clerk'] },
-            subject: ORDER_TOKEN,
-            action,
-            columns: ['id', 'tenantId', 'description', 'dateDeleted'],
-          })),
-        );
-      },
+          await expect(run(orders, CLERK)).resolves.toBeDefined();
+          // A write also asks about read, to know what its result may show.
+          const asked = actions.includes('read')
+            ? actions
+            : [...actions, 'read'];
+          expect(authority.requests).toEqual(
+            asked.map((action) => ({
+              actor: { kind: 'role', roles: ['clerk'] },
+              subject: ORDER_TOKEN,
+              action,
+              columns: ['id', 'tenantId', 'description', 'dateDeleted'],
+            })),
+          );
+        },
+      ),
     );
 
     it.for(
@@ -201,7 +207,7 @@ describe('authority binding', () => {
       ),
     )(
       '$name: should refuse, writing nothing, without $missing',
-      async ({ missing, run }) => {
+      covers('REPOSITORY-SEC-015', async ({ missing, run }) => {
         const { orders } = await ordersWith(
           allow(
             'role:clerk',
@@ -218,12 +224,12 @@ describe('authority binding', () => {
           fault: 'client',
         });
         expect(orders.stored).toEqual([ORDER]);
-      },
+      }),
     );
 
     it.for(OPERATIONS)(
       '$name: should refuse a call with no actor',
-      async ({ run }) => {
+      covers('REPOSITORY-SEC-016', async ({ run }) => {
         const { orders, authority } = await ordersWith({});
 
         await expect(run(orders, {})).rejects.toThrow(
@@ -241,7 +247,7 @@ describe('authority binding', () => {
             actor: error.context.actor,
           },
         ).toEqual({ refusal: 'no-actor', actor: undefined });
-      },
+      }),
     );
 
     it('should refuse when any of the actor’s keys is refused', async () => {
@@ -281,15 +287,18 @@ describe('authority binding', () => {
       ).resolves.toEqual([ORDER]);
     });
 
-    it('should refuse a create naming a stored key before revealing it is taken', async () => {
-      const { orders } = await ordersWith(
-        allow('role:clerk', ORDER_TOKEN, ['read']),
-      );
+    it(
+      'should refuse a create naming a stored key before revealing it is taken',
+      covers('REPOSITORY-SEC-017', async () => {
+        const { orders } = await ordersWith(
+          allow('role:clerk', ORDER_TOKEN, ['read']),
+        );
 
-      await expect(orders.create(ORDER, { ctx: CLERK })).rejects.toThrow(
-        AuthorityRefusedException,
-      );
-    });
+        await expect(orders.create(ORDER, { ctx: CLERK })).rejects.toThrow(
+          AuthorityRefusedException,
+        );
+      }),
+    );
 
     it('should refuse a delete of a missing row before revealing it is missing', async () => {
       const { orders } = await ordersWith(
@@ -319,31 +328,34 @@ describe('authority binding', () => {
       }
     });
 
-    it('should name the action and entity key in the message, and why and who in the context', async () => {
-      const { orders } = await ordersWith({});
-      const resolved: RoleActorInterface & { email: string } = {
-        kind: 'role',
-        roles: ['clerk'],
-        userId: 'user-1',
-        email: 'clerk@example.com',
-      };
-
-      const error = await orders
-        .find({ ctx: actorCtx(resolved) })
-        .catch((e: unknown) => e);
-
-      expect(error).toBeInstanceOf(AuthorityRefusedException);
-      if (error instanceof AuthorityRefusedException) {
-        expect(error.message).toEqual(`Not allowed to read ${ORDER_TOKEN}`);
-        expect(error.context.entityKey).toEqual(ORDER_TOKEN);
-        expect(error.context.refusal).toEqual('authority');
-        expect(error.context.actor).toStrictEqual({
+    it(
+      'should name the action and entity key in the message, and why and who in the context',
+      covers('REPOSITORY-SEC-028', async () => {
+        const { orders } = await ordersWith({});
+        const resolved: RoleActorInterface & { email: string } = {
           kind: 'role',
           roles: ['clerk'],
           userId: 'user-1',
-        });
-      }
-    });
+          email: 'clerk@example.com',
+        };
+
+        const error = await orders
+          .find({ ctx: actorCtx(resolved) })
+          .catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(AuthorityRefusedException);
+        if (error instanceof AuthorityRefusedException) {
+          expect(error.message).toEqual(`Not allowed to read ${ORDER_TOKEN}`);
+          expect(error.context.entityKey).toEqual(ORDER_TOKEN);
+          expect(error.context.refusal).toEqual('authority');
+          expect(error.context.actor).toStrictEqual({
+            kind: 'role',
+            roles: ['clerk'],
+            userId: 'user-1',
+          });
+        }
+      }),
+    );
 
     it('should accept an authority answering asynchronously', async () => {
       const authority: AuthorityInterface = {
@@ -444,41 +456,50 @@ describe('authority binding', () => {
   });
 
   describe('startup', () => {
-    it('should refuse replacing an attached authority', async () => {
-      const { orders } = await ordersWith({});
+    it(
+      'should refuse replacing an attached authority',
+      covers('REPOSITORY-SEC-013', async () => {
+        const { orders } = await ordersWith({});
 
-      expect(() => orders.setAuthority(new AuthorityFixture())).toThrow(
-        AuthorityBootException,
-      );
-      // The attached one still decides.
-      await expect(orders.find({ ctx: ADMIN })).resolves.toEqual([ORDER]);
-    });
+        expect(() => orders.setAuthority(new AuthorityFixture())).toThrow(
+          AuthorityBootException,
+        );
+        // The attached one still decides.
+        await expect(orders.find({ ctx: ADMIN })).resolves.toEqual([ORDER]);
+      }),
+    );
 
-    it('should refuse every call before its authority is attached', async () => {
-      const orders = new MemoryRepositoryFixture<OrderFixture>(
-        ORDER_TOKEN,
-        ORDER_METADATA,
-      );
-      orders.bind({ authority: GOVERNED.authority });
+    it(
+      'should refuse every call before its authority is attached',
+      covers('REPOSITORY-SEC-014', async () => {
+        const orders = new MemoryRepositoryFixture<OrderFixture>(
+          ORDER_TOKEN,
+          ORDER_METADATA,
+        );
+        orders.bind({ authority: GOVERNED.authority });
 
-      await expect(orders.find({ ctx: ADMIN })).rejects.toThrow(
-        AuthorityUnboundException,
-      );
-      await expect(orders.create(ORDER, { ctx: ADMIN })).rejects.toThrow(
-        AuthorityUnboundException,
-      );
-      expect(orders.stored).toEqual([]);
-    });
+        await expect(orders.find({ ctx: ADMIN })).rejects.toThrow(
+          AuthorityUnboundException,
+        );
+        await expect(orders.create(ORDER, { ctx: ADMIN })).rejects.toThrow(
+          AuthorityUnboundException,
+        );
+        expect(orders.stored).toEqual([]);
+      }),
+    );
 
-    it('should refuse an undeclared entity when declarations are required', async () => {
-      await expect(
-        compile(
-          [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],
-          new AuthorityFixture(),
-          { authority: { required: true } },
-        ),
-      ).rejects.toThrow(AuthorityBootException);
-    });
+    it(
+      'should refuse an undeclared entity when declarations are required',
+      covers('REPOSITORY-SEC-012', async () => {
+        await expect(
+          compile(
+            [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],
+            new AuthorityFixture(),
+            { authority: { required: true } },
+          ),
+        ).rejects.toThrow(AuthorityBootException);
+      }),
+    );
 
     it('should refuse an undeclared entity when forRootAsync requires declarations', async () => {
       await expect(
@@ -500,15 +521,18 @@ describe('authority binding', () => {
       ).rejects.toThrow(AuthorityBootException);
     });
 
-    it('should accept an undeclared entity when declarations are not required', async () => {
-      await expect(
-        compile(
-          [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],
-          new AuthorityFixture(),
-          { authority: { required: false } },
-        ),
-      ).resolves.toBeDefined();
-    });
+    it(
+      'should accept an undeclared entity when declarations are not required',
+      covers('REPOSITORY-SEC-011', async () => {
+        await expect(
+          compile(
+            [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],
+            new AuthorityFixture(),
+            { authority: { required: false } },
+          ),
+        ).resolves.toBeDefined();
+      }),
+    );
 
     it('should accept an open entity when declarations are required', async () => {
       await expect(
@@ -526,43 +550,46 @@ describe('authority binding', () => {
       ).resolves.toBeDefined();
     });
 
-    it('should refuse an authority declared request-scoped', async () => {
-      @Injectable({ scope: Scope.REQUEST })
-      class RequestAuthority implements AuthorityInterface {
-        decide() {
-          return { effect: 'allow' as const };
+    it(
+      'should refuse an authority declared request-scoped',
+      covers('REPOSITORY-SEC-013', async () => {
+        @Injectable({ scope: Scope.REQUEST })
+        class RequestAuthority implements AuthorityInterface {
+          decide() {
+            return { effect: 'allow' as const };
+          }
         }
-      }
 
-      @Module({ providers: [RequestAuthority], exports: [RequestAuthority] })
-      class RequestAuthorityModule {}
+        @Module({ providers: [RequestAuthority], exports: [RequestAuthority] })
+        class RequestAuthorityModule {}
 
-      await expect(async () =>
-        Test.createTestingModule({
-          imports: [
-            CoreModule.forRoot({}),
-            RepositoryModule.forRoot({
-              imports: [RequestAuthorityModule],
-              adapters: [
-                {
-                  adapter: MemoryRepositoryModuleFixture,
-                  entities: [
-                    {
-                      key: ORDER_TOKEN,
-                      entity: OrderEntityFixture,
-                      authority: {
-                        access: 'governed',
-                        authority: RequestAuthority,
+        await expect(async () =>
+          Test.createTestingModule({
+            imports: [
+              CoreModule.forRoot({}),
+              RepositoryModule.forRoot({
+                imports: [RequestAuthorityModule],
+                adapters: [
+                  {
+                    adapter: MemoryRepositoryModuleFixture,
+                    entities: [
+                      {
+                        key: ORDER_TOKEN,
+                        entity: OrderEntityFixture,
+                        authority: {
+                          access: 'governed',
+                          authority: RequestAuthority,
+                        },
                       },
-                    },
-                  ],
-                },
-              ],
-            }),
-          ],
-        }).compile(),
-      ).rejects.toThrow(AuthorityBootException);
-    });
+                    ],
+                  },
+                ],
+              }),
+            ],
+          }).compile(),
+        ).rejects.toThrow(AuthorityBootException);
+      }),
+    );
 
     it('should refuse an authority request-scoped through a dependency', async () => {
       @Injectable({ scope: Scope.REQUEST })

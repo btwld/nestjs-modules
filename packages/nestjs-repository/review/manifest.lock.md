@@ -52,6 +52,13 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match when a row scope resolver pages
 
+## REPOSITORY-INV-006
+
+- kind: INV · status: observed
+- statement: sha256:5dc78ea9bc93
+- covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should govern a repository end to end
+
 ## REPOSITORY-OVR-001
 
 - kind: OVR · status: candidate
@@ -264,3 +271,256 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a junction an authority governs > should refuse at startup an eager entity with a relation through it
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > eager relations > should refuse at startup an eager entity with a relation into governed rows
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope startup checks > refuses to start when an entity allowing eager relations relates to a scoped one
+
+## REPOSITORY-SEC-011
+
+- kind: SEC · status: candidate
+- statement: sha256:366384f42679
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should accept an undeclared entity when declarations are not required
+
+## REPOSITORY-SEC-012
+
+- kind: SEC · status: candidate
+- statement: sha256:3b55364f82ad
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an undeclared entity when declarations are required
+
+## REPOSITORY-SEC-013
+
+- kind: SEC · status: candidate
+- statement: sha256:9aef542747d6
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority declared request-scoped
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse replacing an attached authority
+
+## REPOSITORY-SEC-014
+
+- kind: SEC · status: candidate
+- statement: sha256:5bf4b7e0493c
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse every call before its authority is attached
+
+## REPOSITORY-SEC-015
+
+- kind: SEC · status: candidate
+- statement: sha256:0d3c81253eda
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should refuse, writing nothing, without 'read'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'create': should refuse, writing nothing, without 'create'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'create': should run when the actor may take [ 'create' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'createMany': should refuse, writing nothing, without 'create'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'createMany': should run when the actor may take [ 'create' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'delete': should refuse, writing nothing, without 'delete'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'delete': should run when the actor may take [ 'delete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'deleteMany': should refuse, writing nothing, without 'delete'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'deleteMany': should run when the actor may take [ 'delete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'find': should refuse, writing nothing, without 'read'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'find': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findAndCount': should refuse, writing nothing, without 'read'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findAndCount': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findOne': should refuse, writing nothing, without 'read'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findOne': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'replace': should refuse, writing nothing, without 'update'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'replace': should run when the actor may take [ 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'restore': should refuse, writing nothing, without 'restore'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'restore': should run when the actor may take [ 'restore' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'softDelete': should refuse, writing nothing, without 'softDelete'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'softDelete': should run when the actor may take [ 'softDelete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'update': should refuse, writing nothing, without 'update'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'update': should run when the actor may take [ 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse, writing nothing, without 'create'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse, writing nothing, without 'update'
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should run when the actor may take [ 'create', 'update' ]
+
+## REPOSITORY-SEC-016
+
+- kind: SEC · status: candidate
+- statement: sha256:19293a4008be
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'create': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'createMany': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'delete': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'deleteMany': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'find': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findAndCount': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findOne': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'replace': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'restore': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'softDelete': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'update': should refuse a call with no actor
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse a call with no actor
+
+## REPOSITORY-SEC-017
+
+- kind: SEC · status: candidate
+- statement: sha256:901889201d5a
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > should refuse a create naming a stored key before revealing it is taken
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > the columns a write reads from the row it is given > should refuse before any hook or read runs
+
+## REPOSITORY-SEC-018
+
+- kind: SEC · status: candidate
+- statement: sha256:e9c330a9f7a0
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'create': should run when the actor may take [ 'create' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'createMany': should run when the actor may take [ 'create' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'delete': should run when the actor may take [ 'delete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'deleteMany': should run when the actor may take [ 'delete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'find': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findAndCount': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findOne': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'replace': should run when the actor may take [ 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'restore': should run when the actor may take [ 'restore' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'softDelete': should run when the actor may take [ 'softDelete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'update': should run when the actor may take [ 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should run when the actor may take [ 'create', 'update' ]
+
+## REPOSITORY-SEC-019
+
+- kind: SEC · status: candidate
+- statement: sha256:09fd27c78913
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > a write naming its domain operation > should refuse it when the authority refuses the operation, its own action allowed
+
+## REPOSITORY-SEC-020
+
+- kind: SEC · status: candidate
+- statement: sha256:0100b8e79bbc
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse 'counting by' a column the actor may not read
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse 'filtering deep inside a compound on' a column the actor may not read
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse 'filtering on' a column the actor may not read
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse 'selecting' a column the actor may not read
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse 'sorting on' a column the actor may not read
+
+## REPOSITORY-SEC-021
+
+- kind: SEC · status: candidate
+- statement: sha256:23a0490729f7
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should read only the readable columns when the caller selects none
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse a read when the actor may read no column
+
+## REPOSITORY-SEC-022
+
+- kind: SEC · status: candidate
+- statement: sha256:4cf74dae57ee
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should read the columns within it the actor may read, leaving out the rest
+
+## REPOSITORY-SEC-023
+
+- kind: SEC · status: candidate
+- statement: sha256:b75e681c2130
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should not count the columns row scope adds against the caller
+
+## REPOSITORY-SEC-024
+
+- kind: SEC · status: candidate
+- statement: sha256:86ed30098656
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse a replace when any column is not writable, since it erases what it omits
+
+## REPOSITORY-SEC-025
+
+- kind: SEC · status: candidate
+- statement: sha256:bd8b1db82cd6
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > the columns a write reads from the row it is given > should refuse before any hook or read runs
+
+## REPOSITORY-SEC-026
+
+- kind: SEC · status: candidate
+- statement: sha256:b2692f427ff3
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > write results > should return only the primary key to an actor who may not read
+
+## REPOSITORY-SEC-027
+
+- kind: SEC · status: candidate
+- statement: sha256:2d8b8dd864c6
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > joins > should hold only the readable columns of joined rows
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > joins > should refuse a join into rows the actor may not read
+
+## REPOSITORY-SEC-028
+
+- kind: SEC · status: candidate
+- statement: sha256:e76c19ebe0a0
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > should name the action and entity key in the message, and why and who in the context
+
+## REPOSITORY-SEC-029
+
+- kind: SEC · status: candidate
+- statement: sha256:3b19f42368ab
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > activity records > should record a decided write without deciding the record
+
+## REPOSITORY-SEC-030
+
+- kind: SEC · status: candidate
+- statement: sha256:ff4de7213938
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should let an actor who may only update update a row of theirs
+
+## REPOSITORY-SEC-031
+
+- kind: SEC · status: candidate
+- statement: sha256:58aba91facf0
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > should delete related rows without reading them
+
+## REPOSITORY-SEC-032
+
+- kind: SEC · status: candidate
+- statement: sha256:952f375ad475
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the foreign key a cascade links a related row by > should not be counted against the actor on a cascaded create
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the foreign key a cascade links a related row by > should not be counted against the actor on a cascaded update
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the foreign key a cascade links a related row by > should still be checked when the caller writes the related row itself
+
+## REPOSITORY-SEC-033
+
+- kind: SEC · status: candidate
+- statement: sha256:4fb770ce6d0b
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide a later read on the same ctx as its caller
+  - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide another repository handed the check’s options by a hook
+
+## REPOSITORY-SEC-034
+
+- kind: SEC · status: candidate
+- statement: sha256:ed8186745a0c
+- covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should let a deny win whatever order the rules come in
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should refuse when no rule allows
+
+## REPOSITORY-SEC-035
+
+- kind: SEC · status: candidate
+- statement: sha256:6b763057766d
+- covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should report a pending decision only when every deny that applies is one
+
+## REPOSITORY-SEC-036
+
+- kind: SEC · status: candidate
+- statement: sha256:126d3a5c3eb3
+- covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > names a rule may use > should refuse rules naming a subject it neither governs nor declares
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should refuse every call on the ctx when the rules cannot be read
+
+## REPOSITORY-SEC-037
+
+- kind: SEC · status: candidate
+- statement: sha256:8b9b65b825b1
+- covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should ask for the rules once per ctx, so every check in a call agrees
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should never answer one actor from the rules of another on the same ctx

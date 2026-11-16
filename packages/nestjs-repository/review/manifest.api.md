@@ -268,6 +268,393 @@ export const manifest: {
                 readonly symbol: "RepositoryAdapter#count";
             }];
         };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-011";
+        readonly status: "candidate";
+        readonly title: "An entity is governed, open or undeclared";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#requireAuthority";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-012";
+        readonly status: "candidate";
+        readonly title: "authority.required fails startup on an undeclared entity";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/authority/authority-boot-checks.ts";
+                readonly symbol: "checkAuthorityDeclarationCompleteness";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-013";
+        readonly status: "candidate";
+        readonly title: "An authority is attached once, and a governed entity has one at startup";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#setAuthority";
+            }, {
+                readonly file: "src/repository.module-definition.ts";
+                readonly symbol: "assertResolversNotRequestScoped";
+            }, {
+                readonly file: "src/repository-binding.check.ts";
+                readonly symbol: "RepositoryBindingCheck#onModuleInit";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-014";
+        readonly status: "candidate";
+        readonly title: "A governed call before its authority is attached refuses";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#requireAuthority";
+            }, {
+                readonly file: "src/authority/exceptions/authority-unbound.exception.ts";
+                readonly symbol: "AuthorityUnboundException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-015";
+        readonly status: "candidate";
+        readonly title: "Each operation is decided by its own action";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorizeDeleteDate";
+            }, {
+                readonly file: "src/authority/exceptions/authority-refused.exception.ts";
+                readonly symbol: "AuthorityRefusedException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-016";
+        readonly status: "candidate";
+        readonly title: "A governed call with no actor refuses";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#resolveActor";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-017";
+        readonly status: "candidate";
+        readonly title: "Decided at entry, from the caller’s ctx";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-018";
+        readonly status: "candidate";
+        readonly title: "The authority is asked with every own column";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-019";
+        readonly status: "candidate";
+        readonly title: "A domain action is decided too, and only narrows";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertWritable";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-020";
+        readonly status: "candidate";
+        readonly title: "A read naming a column the actor may not read refuses";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReadableColumns";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-021";
+        readonly status: "candidate";
+        readonly title: "A read with no select is handed a select of readable columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toReadableQuery";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-022";
+        readonly status: "candidate";
+        readonly title: "within becomes a select of readable columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toReadableQuery";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-023";
+        readonly status: "candidate";
+        readonly title: "Column checks see the caller’s columns, not row scope’s";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toReadableQuery";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertWritable";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-024";
+        readonly status: "candidate";
+        readonly title: "A write’s columns must be allowed for every decided action";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertWritable";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReplaceable";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-025";
+        readonly status: "candidate";
+        readonly title: "A write whose row lacks a column it reads refuses when unreadable";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReadsHeld";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-026";
+        readonly status: "candidate";
+        readonly title: "A write result holds the primary key and readable columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toReadableRow";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-027";
+        readonly status: "candidate";
+        readonly title: "Joins into governed rows are decided as the caller";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorizeJoins";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toReadableJoins";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-028";
+        readonly status: "candidate";
+        readonly title: "A refusal’s message names only the action and entity";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/authority/exceptions/authority-refused.exception.ts";
+                readonly symbol: "AuthorityRefusedException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-029";
+        readonly status: "candidate";
+        readonly title: "An activity record is not decided by the store’s authority";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/activity/activity-writer.ts";
+                readonly symbol: "ActivityWriter#record";
+            }, {
+                readonly file: "src/authority/internal-call.ts";
+                readonly symbol: "internalCall";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-030";
+        readonly status: "candidate";
+        readonly title: "Row scope’s check that a row is the caller’s is not decided";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#precheck";
+            }, {
+                readonly file: "src/authority/internal-call.ts";
+                readonly symbol: "internalCall";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-031";
+        readonly status: "candidate";
+        readonly title: "A cascade’s reads of related rows are not decided";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#sync";
+            }, {
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#remove";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-032";
+        readonly status: "candidate";
+        readonly title: "A cascade’s linking foreign key is not counted against the actor";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#linkedOptions";
+            }, {
+                readonly file: "src/authority/internal-call.ts";
+                readonly symbol: "linkedCall";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-033";
+        readonly status: "candidate";
+        readonly title: "Marks are made only inside the package, for one repository";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/authority/internal-call.ts";
+                readonly symbol: "isInternalCall";
+            }, {
+                readonly file: "src/authority/internal-call.ts";
+                readonly symbol: "linkedColumns";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-034";
+        readonly status: "candidate";
+        readonly title: "CaslAuthority: a deny wins; no allow refuses";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority#decide";
+            }, {
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority#createSnapshot";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-035";
+        readonly status: "candidate";
+        readonly title: "CaslAuthority: a gate only when every applicable deny is pending";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority#decide";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-036";
+        readonly status: "candidate";
+        readonly title: "CaslAuthority: rules it cannot read or interpret fail the call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority#ruleProblems";
+            }, {
+                readonly file: "src/casl/exceptions/casl-authority-rules-invalid.exception.ts";
+                readonly symbol: "CaslAuthorityRulesInvalidException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-037";
+        readonly status: "candidate";
+        readonly title: "CaslAuthority: one snapshot per ctx and actor";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority#snapshotFor";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-006";
+        readonly status: "observed";
+        readonly title: "CaslAuthority is told at startup what it governs";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority#govern";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

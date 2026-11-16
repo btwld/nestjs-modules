@@ -34,6 +34,7 @@ import {
   RepoHook,
 } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryFindOneOptions } from '../../repository/interfaces/repository-options.interface.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
@@ -123,32 +124,35 @@ describe('calls the repository makes itself', () => {
       };
     }
 
-    it('should record a decided write without deciding the record', async () => {
-      const { authority, widgets, store } = await start();
+    it(
+      'should record a decided write without deciding the record',
+      covers('REPOSITORY-SEC-029', async () => {
+        const { authority, widgets, store } = await start();
 
-      await widgets.create(
-        { id: 'widget-1', name: 'first' },
-        { ctx: actorCtx(CLERK) },
-      );
+        await widgets.create(
+          { id: 'widget-1', name: 'first' },
+          { ctx: actorCtx(CLERK) },
+        );
 
-      expect(store.stored.map(({ recordId }) => recordId)).toEqual([
-        'widget-1',
-      ]);
-      expect(authority.requests).toEqual([
-        {
-          actor: CLERK,
-          subject: WIDGET_TOKEN,
-          action: 'create',
-          columns: WIDGET_COLUMNS,
-        },
-        {
-          actor: CLERK,
-          subject: WIDGET_TOKEN,
-          action: 'read',
-          columns: WIDGET_COLUMNS,
-        },
-      ]);
-    });
+        expect(store.stored.map(({ recordId }) => recordId)).toEqual([
+          'widget-1',
+        ]);
+        expect(authority.requests).toEqual([
+          {
+            actor: CLERK,
+            subject: WIDGET_TOKEN,
+            action: 'create',
+            columns: WIDGET_COLUMNS,
+          },
+          {
+            actor: CLERK,
+            subject: WIDGET_TOKEN,
+            action: 'read',
+            columns: WIDGET_COLUMNS,
+          },
+        ]);
+      }),
+    );
 
     it('should decide a caller writing the store directly', async () => {
       const { store } = await start();
@@ -230,32 +234,35 @@ describe('calls the repository makes itself', () => {
       return { authority, orders };
     }
 
-    it('should let an actor who may only update update a row of theirs', async () => {
-      const { authority, orders } = await start();
+    it(
+      'should let an actor who may only update update a row of theirs',
+      covers('REPOSITORY-SEC-030', async () => {
+        const { authority, orders } = await start();
 
-      await expect(
-        orders.update(
-          ORDER,
-          { description: 'changed' },
-          { ctx: scopedCtx(CLERK, 'acme') },
-        ),
-      ).resolves.toEqual({ id: ORDER.id });
-      expect(orders.stored).toEqual([{ ...ORDER, description: 'changed' }]);
-      expect(authority.requests).toEqual([
-        {
-          actor: CLERK,
-          subject: ORDER_TOKEN,
-          action: 'update',
-          columns: ORDER_COLUMNS,
-        },
-        {
-          actor: CLERK,
-          subject: ORDER_TOKEN,
-          action: 'read',
-          columns: ORDER_COLUMNS,
-        },
-      ]);
-    });
+        await expect(
+          orders.update(
+            ORDER,
+            { description: 'changed' },
+            { ctx: scopedCtx(CLERK, 'acme') },
+          ),
+        ).resolves.toEqual({ id: ORDER.id });
+        expect(orders.stored).toEqual([{ ...ORDER, description: 'changed' }]);
+        expect(authority.requests).toEqual([
+          {
+            actor: CLERK,
+            subject: ORDER_TOKEN,
+            action: 'update',
+            columns: ORDER_COLUMNS,
+          },
+          {
+            actor: CLERK,
+            subject: ORDER_TOKEN,
+            action: 'read',
+            columns: ORDER_COLUMNS,
+          },
+        ]);
+      }),
+    );
 
     it('should still refuse a row outside their scope', async () => {
       const { orders } = await start();
@@ -282,63 +289,69 @@ describe('calls the repository makes itself', () => {
 
     // The check is marked on its own options, never on the ctx, so a later
     // call on the same ctx is decided as its caller.
-    it('should decide a later read on the same ctx as its caller', async () => {
-      const { orders } = await start();
-      const ctx = scopedCtx(CLERK, 'acme');
+    it(
+      'should decide a later read on the same ctx as its caller',
+      covers('REPOSITORY-SEC-033', async () => {
+        const { orders } = await start();
+        const ctx = scopedCtx(CLERK, 'acme');
 
-      await orders.update(ORDER, { description: 'changed' }, { ctx });
+        await orders.update(ORDER, { description: 'changed' }, { ctx });
 
-      await expect(
-        orders.findOne({ where: Where.eq('id', ORDER.id), ctx }),
-      ).rejects.toThrow(AuthorityRefusedException);
-    });
+        await expect(
+          orders.findOne({ where: Where.eq('id', ORDER.id), ctx }),
+        ).rejects.toThrow(AuthorityRefusedException);
+      }),
+    );
 
-    it('should decide another repository handed the check’s options by a hook', async () => {
-      const authority = new AuthorityFixture({
-        ...allow('role:admin', ORDER_TOKEN, ['create']),
-        ...allow('role:clerk', ORDER_TOKEN, ['update']),
-      });
-      const moduleRef = await compile(
-        [
-          {
-            key: ORDER_TOKEN,
-            entity: OrderEntityFixture,
-            authority: GOVERNED,
-            rowScope: { access: 'scoped', resolver: OrderRowScopeFixture },
-            hooks: [KeepsReadOptionsHook],
-          },
-          {
-            key: WIDGET_TOKEN,
-            entity: WidgetEntityFixture,
-            authority: GOVERNED,
-          },
-        ],
-        authority,
-      );
-      await moduleRef.init();
-      const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
-        getDynamicRepositoryToken(ORDER_TOKEN),
-      );
-      const widgets = moduleRef.get<
-        MemoryRepositoryFixture<PlainLiteralObject>
-      >(getDynamicRepositoryToken(WIDGET_TOKEN));
-      const hook = moduleRef.get(KeepsReadOptionsHook, { strict: false });
-      await orders.create(ORDER, { ctx: scopedCtx(ADMIN, 'acme') });
+    it(
+      'should decide another repository handed the check’s options by a hook',
+      covers('REPOSITORY-SEC-033', async () => {
+        const authority = new AuthorityFixture({
+          ...allow('role:admin', ORDER_TOKEN, ['create']),
+          ...allow('role:clerk', ORDER_TOKEN, ['update']),
+        });
+        const moduleRef = await compile(
+          [
+            {
+              key: ORDER_TOKEN,
+              entity: OrderEntityFixture,
+              authority: GOVERNED,
+              rowScope: { access: 'scoped', resolver: OrderRowScopeFixture },
+              hooks: [KeepsReadOptionsHook],
+            },
+            {
+              key: WIDGET_TOKEN,
+              entity: WidgetEntityFixture,
+              authority: GOVERNED,
+            },
+          ],
+          authority,
+        );
+        await moduleRef.init();
+        const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
+          getDynamicRepositoryToken(ORDER_TOKEN),
+        );
+        const widgets = moduleRef.get<
+          MemoryRepositoryFixture<PlainLiteralObject>
+        >(getDynamicRepositoryToken(WIDGET_TOKEN));
+        const hook = moduleRef.get(KeepsReadOptionsHook, { strict: false });
+        await orders.create(ORDER, { ctx: scopedCtx(ADMIN, 'acme') });
 
-      await orders.update(
-        ORDER,
-        { description: 'changed' },
-        { ctx: scopedCtx(CLERK, 'acme') },
-      );
-      const [checkOptions] = hook.seen;
+        await orders.update(
+          ORDER,
+          { description: 'changed' },
+          { ctx: scopedCtx(CLERK, 'acme') },
+        );
+        const [checkOptions] = hook.seen;
 
-      expect(checkOptions).toBeDefined();
-      await expect(widgets.findOne({ ...checkOptions })).rejects.toThrow(
-        AuthorityRefusedException,
-      );
-      await expect(widgets.findOne(checkOptions ?? {})).rejects.toThrow(
-        AuthorityRefusedException,
-      );
-    });
+        expect(checkOptions).toBeDefined();
+        await expect(widgets.findOne({ ...checkOptions })).rejects.toThrow(
+          AuthorityRefusedException,
+        );
+        await expect(widgets.findOne(checkOptions ?? {})).rejects.toThrow(
+          AuthorityRefusedException,
+        );
+      }),
+    );
   });
 });

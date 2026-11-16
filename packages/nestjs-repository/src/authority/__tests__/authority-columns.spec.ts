@@ -29,6 +29,7 @@ import {
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { SortOrder } from '../../repository/repository.types.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
@@ -138,16 +139,19 @@ describe('authority over columns', () => {
   describe('reads', () => {
     const READS = only('role:clerk', 'read', ['id', 'description']);
 
-    it('should read only the readable columns when the caller selects none', async () => {
-      const orders = await ordersWith(READS);
+    it(
+      'should read only the readable columns when the caller selects none',
+      covers('REPOSITORY-SEC-021', async () => {
+        const orders = await ordersWith(READS);
 
-      await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
-        { id: ORDER.id, description: ORDER.description },
-      ]);
-      expect(orders.queries.map(({ select }) => select)).toEqual([
-        ['id', 'description'],
-      ]);
-    });
+        await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
+          { id: ORDER.id, description: ORDER.description },
+        ]);
+        expect(orders.queries.map(({ select }) => select)).toEqual([
+          ['id', 'description'],
+        ]);
+      }),
+    );
 
     it('should read every column when the actor may read them all', async () => {
       const orders = await ordersWith(
@@ -187,29 +191,37 @@ describe('authority over columns', () => {
       ]);
     });
 
-    it('should refuse a read when the actor may read no column', async () => {
-      const orders = await ordersWith(only('role:clerk', 'read', []));
+    it(
+      'should refuse a read when the actor may read no column',
+      covers('REPOSITORY-SEC-021', async () => {
+        const orders = await ordersWith(only('role:clerk', 'read', []));
 
-      await refusal(orders.find({ ctx: ctxOf(CLERK) }));
-      await refusal(orders.find({ select: [], ctx: ctxOf(CLERK) }));
-      expect(orders.queries).toEqual([]);
-    });
+        await refusal(orders.find({ ctx: ctxOf(CLERK) }));
+        await refusal(orders.find({ select: [], ctx: ctxOf(CLERK) }));
+        expect(orders.queries).toEqual([]);
+      }),
+    );
 
     describe('within', () => {
-      it('should read the columns within it the actor may read, leaving out the rest', async () => {
-        const orders = await ordersWith(READS);
+      it(
+        'should read the columns within it the actor may read, leaving out the rest',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith(READS);
 
-        await expect(
-          orders.find({
-            within: ['id', 'tenantId', 'description'],
-            ctx: ctxOf(CLERK),
-          }),
-        ).resolves.toEqual([{ id: ORDER.id, description: ORDER.description }]);
-        expect(orders.queries).toEqual([
-          expect.objectContaining({ select: ['id', 'description'] }),
-        ]);
-        expect(orders.queries[0]).not.toHaveProperty('within');
-      });
+          await expect(
+            orders.find({
+              within: ['id', 'tenantId', 'description'],
+              ctx: ctxOf(CLERK),
+            }),
+          ).resolves.toEqual([
+            { id: ORDER.id, description: ORDER.description },
+          ]);
+          expect(orders.queries).toEqual([
+            expect.objectContaining({ select: ['id', 'description'] }),
+          ]);
+          expect(orders.queries[0]).not.toHaveProperty('within');
+        }),
+      );
 
       it('should read only the columns within it when the actor may read all', async () => {
         const orders = await ordersWith({});
@@ -322,7 +334,7 @@ describe('authority over columns', () => {
       },
     ])(
       'should refuse $name a column the actor may not read',
-      async ({ run }) => {
+      covers('REPOSITORY-SEC-020', async ({ run }) => {
         const orders = await ordersWith(READS);
 
         const error = await refusal(run(orders, ctxOf(CLERK)));
@@ -331,7 +343,7 @@ describe('authority over columns', () => {
           context: { action: 'read', columns: ['tenantId'] },
         });
         expect(orders.queries).toEqual([]);
-      },
+      }),
     );
 
     it.each<{
@@ -381,13 +393,16 @@ describe('authority over columns', () => {
       },
     );
 
-    it('should not count the columns row scope adds against the caller', async () => {
-      const orders = await ordersWith(READS, { scoped: true });
+    it(
+      'should not count the columns row scope adds against the caller',
+      covers('REPOSITORY-SEC-023', async () => {
+        const orders = await ordersWith(READS, { scoped: true });
 
-      await expect(orders.find({ ctx: ctxOf(CLERK, 'acme') })).resolves.toEqual(
-        [{ id: ORDER.id, description: ORDER.description }],
-      );
-    });
+        await expect(
+          orders.find({ ctx: ctxOf(CLERK, 'acme') }),
+        ).resolves.toEqual([{ id: ORDER.id, description: ORDER.description }]);
+      }),
+    );
   });
 
   describe('writes', () => {
@@ -529,20 +544,23 @@ describe('authority over columns', () => {
       ).resolves.toEqual({ ...ORDER, description: 'changed' });
     });
 
-    it('should refuse a replace when any column is not writable, since it erases what it omits', async () => {
-      const orders = await ordersWith(
-        only('role:clerk', 'update', ['tenantId', 'description']),
-      );
+    it(
+      'should refuse a replace when any column is not writable, since it erases what it omits',
+      covers('REPOSITORY-SEC-024', async () => {
+        const orders = await ordersWith(
+          only('role:clerk', 'update', ['tenantId', 'description']),
+        );
 
-      await refusal(
-        orders.replace(
-          ORDER,
-          { id: ORDER.id, tenantId: 'acme', description: 'changed' },
-          { ctx: ctxOf(CLERK) },
-        ),
-      );
-      expect(orders.stored).toEqual([ORDER]);
-    });
+        await refusal(
+          orders.replace(
+            ORDER,
+            { id: ORDER.id, tenantId: 'acme', description: 'changed' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        );
+        expect(orders.stored).toEqual([ORDER]);
+      }),
+    );
 
     it('should refuse a replace when a scope column is not writable, though row scope sets it', async () => {
       const orders = await ordersWith(
@@ -800,21 +818,24 @@ describe('authority over columns', () => {
       },
     );
 
-    it('should refuse before any hook or read runs', async () => {
-      const orders = await versionedWith(
-        clerk(['update'], READ_ALL_BUT('version')),
-      );
-      orders.queries.length = 0;
+    it(
+      'should refuse before any hook or read runs',
+      covers(['REPOSITORY-SEC-025', 'REPOSITORY-SEC-017'], async () => {
+        const orders = await versionedWith(
+          clerk(['update'], READ_ALL_BUT('version')),
+        );
+        orders.queries.length = 0;
 
-      await refusal(
-        orders.update(
-          { ...readWithout('version'), id: 'missing' },
-          { description: 'x' },
-          { ctx: ctxOf(CLERK) },
-        ),
-      );
-      expect(orders.queries).toEqual([]);
-    });
+        await refusal(
+          orders.update(
+            { ...readWithout('version'), id: 'missing' },
+            { description: 'x' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        );
+        expect(orders.queries).toEqual([]);
+      }),
+    );
 
     it.each<[string, string[], Write]>([
       [
@@ -909,21 +930,24 @@ describe('authority over columns', () => {
       },
     );
 
-    it('should return only the primary key to an actor who may not read', async () => {
-      const orders = await ordersWith(
-        allow('role:clerk', ORDER_TOKEN, ['create', 'delete']),
-      );
+    it(
+      'should return only the primary key to an actor who may not read',
+      covers('REPOSITORY-SEC-026', async () => {
+        const orders = await ordersWith(
+          allow('role:clerk', ORDER_TOKEN, ['create', 'delete']),
+        );
 
-      await expect(
-        orders.create(
-          { id: 'order-2', tenantId: 'acme', description: 'second' },
-          { ctx: ctxOf(CLERK) },
-        ),
-      ).resolves.toEqual({ id: 'order-2' });
-      await expect(
-        orders.delete(ORDER, { ctx: ctxOf(CLERK) }),
-      ).resolves.toEqual({ id: ORDER.id });
-    });
+        await expect(
+          orders.create(
+            { id: 'order-2', tenantId: 'acme', description: 'second' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        ).resolves.toEqual({ id: 'order-2' });
+        await expect(
+          orders.delete(ORDER, { ctx: ctxOf(CLERK) }),
+        ).resolves.toEqual({ id: ORDER.id });
+      }),
+    );
 
     it('should return every row of a batch the same way', async () => {
       const orders = await ordersWith({
@@ -1029,20 +1053,23 @@ describe('authority over columns', () => {
     };
     const SUPERVISOR: Actor = { kind: 'role', roles: ['supervisor'] };
 
-    it('should refuse it when the authority refuses the operation, its own action allowed', async () => {
-      const orders = await ordersWith(VOIDS);
+    it(
+      'should refuse it when the authority refuses the operation, its own action allowed',
+      covers('REPOSITORY-SEC-019', async () => {
+        const orders = await ordersWith(VOIDS);
 
-      const error = await refusal(
-        orders.update(
-          ORDER,
-          { description: 'void' },
-          { ctx: ctxOf(CLERK), action: 'void' },
-        ),
-      );
+        const error = await refusal(
+          orders.update(
+            ORDER,
+            { description: 'void' },
+            { ctx: ctxOf(CLERK), action: 'void' },
+          ),
+        );
 
-      expect(error).toMatchObject({ context: { action: 'void' } });
-      expect(orders.stored).toEqual([ORDER]);
-    });
+        expect(error).toMatchObject({ context: { action: 'void' } });
+        expect(orders.stored).toEqual([ORDER]);
+      }),
+    );
 
     it('should let it through when both allow it', async () => {
       const orders = await ordersWith(VOIDS);

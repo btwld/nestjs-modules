@@ -430,6 +430,602 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-011',
+      status: 'candidate',
+      title: 'An entity is governed, open or undeclared',
+      statement:
+        'Each entity is governed by the authority it names, declared open ' +
+        'with a reason, or undeclared. Only a governed entity is decided by ' +
+        'an authority; an open or undeclared one is not.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#requireAuthority',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-012',
+      status: 'candidate',
+      title: 'authority.required fails startup on an undeclared entity',
+      statement:
+        'With authority.required, through forRoot or forRootAsync, an entity ' +
+        'with no authority declaration fails startup with ' +
+        'AUTHORITY_BOOT_CHECK_FAILED_ERROR; one declared open with a reason ' +
+        'starts.',
+      evidence: {
+        code: [
+          {
+            file: 'src/authority/authority-boot-checks.ts',
+            symbol: 'checkAuthorityDeclarationCompleteness',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-013',
+      status: 'candidate',
+      title:
+        'An authority is attached once, and a governed entity has one at startup',
+      statement:
+        'A second attach of an authority to a repository fails with ' +
+        'AUTHORITY_BOOT_CHECK_FAILED_ERROR and the first keeps deciding. An ' +
+        'authority declared request-scoped, or request-scoped through a ' +
+        'dependency, fails startup, and so does a governed entity with no ' +
+        'authority attached when the module initializes.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#setAuthority',
+          },
+          {
+            file: 'src/repository.module-definition.ts',
+            symbol: 'assertResolversNotRequestScoped',
+          },
+          {
+            file: 'src/repository-binding.check.ts',
+            symbol: 'RepositoryBindingCheck#onModuleInit',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-014',
+      status: 'candidate',
+      title: 'A governed call before its authority is attached refuses',
+      statement:
+        'Every call to a governed entity whose authority is not attached is ' +
+        'refused with AUTHORITY_UNBOUND_ERROR, and nothing is read or written.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#requireAuthority',
+          },
+          {
+            file: 'src/authority/exceptions/authority-unbound.exception.ts',
+            symbol: 'AuthorityUnboundException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-015',
+      status: 'candidate',
+      title: 'Each operation is decided by its own action',
+      statement:
+        'On a governed entity, find, findOne, findAndCount and count are ' +
+        'decided as read; create and createMany as create; update and ' +
+        'replace as update; upsert as both create and update; delete and ' +
+        'deleteMany as delete; softDelete as soft delete; restore as ' +
+        'restore. A write that sets the delete date to a non-null value is ' +
+        'also decided as soft delete. A refusal is AUTHORITY_REFUSED_ERROR ' +
+        '(403), and nothing is ' +
+        'written.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorizeDeleteDate',
+          },
+          {
+            file: 'src/authority/exceptions/authority-refused.exception.ts',
+            symbol: 'AuthorityRefusedException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-016',
+      status: 'candidate',
+      title: 'A governed call with no actor refuses',
+      statement:
+        'A call to a governed entity with no ctx, or no actor on it, is ' +
+        'refused with AUTHORITY_REFUSED_ERROR before the authority is asked.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#resolveActor',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-017',
+      status: 'candidate',
+      title: 'Decided at entry, from the caller’s ctx',
+      statement:
+        'A governed call is decided at its entry, before hooks and before ' +
+        'any read the operation makes for itself, with the actor read from ' +
+        'the ctx the caller passed, so a refusal never depends on what is ' +
+        'stored.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-018',
+      status: 'candidate',
+      title: 'The authority is asked with every own column',
+      statement:
+        'Every request to the authority names the actor, the entity key, the ' +
+        'action and every own column of the entity. A write also asks about ' +
+        'read, without refusing on it, to know what its result may hold.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-019',
+      status: 'candidate',
+      title: 'A domain action is decided too, and only narrows',
+      statement:
+        'A write naming its domain action (action) is decided as that action ' +
+        'as well as its own, and both must allow it, every column it writes ' +
+        'included; a refusal of either writes nothing.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertWritable',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-020',
+      status: 'candidate',
+      title: 'A read naming a column the actor may not read refuses',
+      statement:
+        'On a governed entity, a read that selects, filters or sorts on a ' +
+        'column the actor may not read, or joins, filters or sorts through a ' +
+        'relation matched by one, is refused with AUTHORITY_REFUSED_ERROR ' +
+        'before the adapter.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReadableColumns',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-021',
+      status: 'candidate',
+      title: 'A read with no select is handed a select of readable columns',
+      statement:
+        'On a governed entity, a read that selects nothing, or selects an ' +
+        'empty list, is given a select of only the columns the actor may ' +
+        'read, before the row-scope resolver, unless the actor may read ' +
+        'every column; when the actor may read none, it is refused with ' +
+        'AUTHORITY_REFUSED_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toReadableQuery',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-022',
+      status: 'candidate',
+      title: 'within becomes a select of readable columns',
+      statement:
+        'A read with within and no select is given a select of the columns ' +
+        'within names that the actor may read, before the row-scope ' +
+        'resolver, unless that is every column, and within itself is not ' +
+        'passed on; a name that is no ' +
+        'column refuses with UNKNOWN_COLUMN, and a read left with no column ' +
+        'is refused.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toReadableQuery',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-023',
+      status: 'candidate',
+      title: 'Column checks see the caller’s columns, not row scope’s',
+      statement:
+        'Read and write column checks run on the call as the caller and its ' +
+        'hooks shaped it, before the row-scope resolver adds or stamps its ' +
+        'columns, so the actor needs no rights on those.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toReadableQuery',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertWritable',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-024',
+      status: 'candidate',
+      title: 'A write’s columns must be allowed for every decided action',
+      statement:
+        'On a governed entity, each column a write sets, other than the ' +
+        'primary key that names the row and the foreign key a cascade links ' +
+        'a related row by, must be allowed for every action the write is ' +
+        'decided as, or it is refused with AUTHORITY_REFUSED_ERROR before ' +
+        'anything is written; a replace needs every column but the primary ' +
+        'key to be writable.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertWritable',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReplaceable',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-025',
+      status: 'candidate',
+      title:
+        'A write whose row lacks a column it reads refuses when unreadable',
+      statement:
+        'A write whose row lacks the version it checks or the delete date it ' +
+        'reads is refused with AUTHORITY_REFUSED_ERROR at entry, before any ' +
+        'hook or read, when the actor may not read that column.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReadsHeld',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-026',
+      status: 'candidate',
+      title: 'A write result holds the primary key and readable columns',
+      statement:
+        'On a governed entity, each row the adapter returns for a write is ' +
+        'handed back holding its primary key and only the columns the actor ' +
+        'may read, the rest removed.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toReadableRow',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-027',
+      status: 'candidate',
+      title: 'Joins into governed rows are decided as the caller',
+      statement:
+        'A read joining a relation whose rows an authority governs is ' +
+        'decided as read on that entity, as the caller of the ctx the call ' +
+        'arrived with; a filter or sort on a column of it the actor may not ' +
+        'read is refused, and each joined row holds only the columns the ' +
+        'actor may read of it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorizeJoins',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toReadableJoins',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-028',
+      status: 'candidate',
+      title: 'A refusal’s message names only the action and entity',
+      statement:
+        'An AUTHORITY_REFUSED_ERROR message names only the action and the ' +
+        'entity key; why it was refused, the actor, the columns and any ' +
+        'pending gate are kept in its context.',
+      evidence: {
+        code: [
+          {
+            file: 'src/authority/exceptions/authority-refused.exception.ts',
+            symbol: 'AuthorityRefusedException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-029',
+      status: 'candidate',
+      title: 'An activity record is not decided by the store’s authority',
+      statement:
+        'The activity record of a decided write is written to its store ' +
+        'without the store’s authority deciding it; a caller writing or ' +
+        'reading the store directly is decided as its caller.',
+      evidence: {
+        code: [
+          {
+            file: 'src/activity/activity-writer.ts',
+            symbol: 'ActivityWriter#record',
+          },
+          {
+            file: 'src/authority/internal-call.ts',
+            symbol: 'internalCall',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-030',
+      status: 'candidate',
+      title: 'Row scope’s check that a row is the caller’s is not decided',
+      statement:
+        'The read RowScopeBase makes to check that a row a write names is ' +
+        'the caller’s is not decided by the entity’s authority, so an actor ' +
+        'who may write but not read can write a row of theirs; a read the ' +
+        'actor makes is decided as its caller.',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#precheck',
+          },
+          {
+            file: 'src/authority/internal-call.ts',
+            symbol: 'internalCall',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-031',
+      status: 'candidate',
+      title: 'A cascade’s reads of related rows are not decided',
+      statement:
+        'The reads a cascade makes to find the related rows it writes or ' +
+        'removes are not decided by the related entity’s authority; the ' +
+        'writes themselves are decided as their caller.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#sync',
+          },
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#remove',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-032',
+      status: 'candidate',
+      title: 'A cascade’s linking foreign key is not counted against the actor',
+      statement:
+        'On a cascade’s create or update of a related row, the foreign key ' +
+        'the repository sets to the parent’s key is not counted against the ' +
+        'actor’s columns; the same column written by a caller directly is ' +
+        'checked.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#linkedOptions',
+          },
+          {
+            file: 'src/authority/internal-call.ts',
+            symbol: 'linkedCall',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-033',
+      status: 'candidate',
+      title: 'Marks are made only inside the package, for one repository',
+      statement:
+        'internalCall and linkedCall are exported from no entry point. A ' +
+        'mark applies only to the options object it was made with, and only ' +
+        'on the repository it names: a later call on the same ctx, or the ' +
+        'options handed to another repository, is decided as its caller.',
+      evidence: {
+        code: [
+          {
+            file: 'src/authority/internal-call.ts',
+            symbol: 'isInternalCall',
+          },
+          {
+            file: 'src/authority/internal-call.ts',
+            symbol: 'linkedColumns',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-034',
+      status: 'candidate',
+      title: 'CaslAuthority: a deny wins; no allow refuses',
+      statement:
+        'CaslAuthority refuses when no rule allows, lets a deny win whatever ' +
+        'order the rules come in, and narrows columns by the fields its ' +
+        'rules name.',
+      evidence: {
+        code: [
+          {
+            file: 'src/casl/casl-authority.ts',
+            symbol: 'CaslAuthority#decide',
+          },
+          {
+            file: 'src/casl/casl-authority.ts',
+            symbol: 'CaslAuthority#createSnapshot',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-035',
+      status: 'candidate',
+      title: 'CaslAuthority: a gate only when every applicable deny is pending',
+      statement:
+        'CaslAuthority reports a refusal as pending, with a gate, only when ' +
+        'every deny that refuses it is pending; a deny that is not pending ' +
+        'is final.',
+      evidence: {
+        code: [
+          {
+            file: 'src/casl/casl-authority.ts',
+            symbol: 'CaslAuthority#decide',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-036',
+      status: 'candidate',
+      title: 'CaslAuthority: rules it cannot read or interpret fail the call',
+      statement:
+        'When the rules cannot be read, every call on that ctx for that ' +
+        'actor fails; rules ' +
+        'naming a subject, action or column it does not know fail with ' +
+        'CASL_AUTHORITY_RULES_INVALID_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/casl/casl-authority.ts',
+            symbol: 'CaslAuthority#ruleProblems',
+          },
+          {
+            file: 'src/casl/exceptions/casl-authority-rules-invalid.exception.ts',
+            symbol: 'CaslAuthorityRulesInvalidException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-037',
+      status: 'candidate',
+      title: 'CaslAuthority: one snapshot per ctx and actor',
+      statement:
+        'CaslAuthority asks for the rules once per ctx and actor, so every ' +
+        'check in a call agrees, and never answers one actor from another’s ' +
+        'rules on the same ctx.',
+      evidence: {
+        code: [
+          {
+            file: 'src/casl/casl-authority.ts',
+            symbol: 'CaslAuthority#snapshotFor',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-006',
+      status: 'observed',
+      title: 'CaslAuthority is told at startup what it governs',
+      statement:
+        'A repository governed by CaslAuthority tells it at startup which ' +
+        'entity it governs and that entity’s columns, so rules naming them ' +
+        'are accepted.',
+      evidence: {
+        code: [
+          {
+            file: 'src/casl/casl-authority.ts',
+            symbol: 'CaslAuthority#govern',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: {
