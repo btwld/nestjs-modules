@@ -1118,6 +1118,580 @@ export const manifest: {
                 readonly symbol: "RepoPermeatorFactory";
             }];
         };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-002";
+        readonly status: "candidate";
+        readonly commitment: "wont";
+        readonly title: "No transactions of its own";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#getOrStart";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-009";
+        readonly status: "observed";
+        readonly title: "A scope shares one transaction per key";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#run";
+            }, {
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#getOrStart";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-010";
+        readonly status: "observed";
+        readonly title: "A run whose shared scope failed is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#run";
+            }, {
+                readonly file: "src/exceptions/transaction-scope-failed.exception.ts";
+                readonly symbol: "TransactionScopeFailedException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-011";
+        readonly status: "observed";
+        readonly title: "A doomed scope starts no transaction";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#getOrStart";
+            }, {
+                readonly file: "src/exceptions/transaction-doomed.exception.ts";
+                readonly symbol: "TransactionDoomedException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-012";
+        readonly status: "observed";
+        readonly title: "A settled scope is closed";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#getOrStart";
+            }, {
+                readonly file: "src/exceptions/transaction-closed.exception.ts";
+                readonly symbol: "TransactionClosedException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-013";
+        readonly status: "observed";
+        readonly title: "A refused commit is reported as the database’s";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#commitAll";
+            }, {
+                readonly file: "src/exceptions/transaction-commit.exception.ts";
+                readonly symbol: "TransactionCommitException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-014";
+        readonly status: "observed";
+        readonly title: "A partial multi-datasource commit is reported as heuristic";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#commitAll";
+            }, {
+                readonly file: "src/exceptions/transaction-heuristic-commit.exception.ts";
+                readonly symbol: "TransactionHeuristicCommitException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-015";
+        readonly status: "observed";
+        readonly title: "A conflicting readOnly join is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#run";
+            }, {
+                readonly file: "src/exceptions/transaction-read-only-conflict.exception.ts";
+                readonly symbol: "TransactionReadOnlyConflictException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-016";
+        readonly status: "observed";
+        readonly title: "A run past its timeout fails";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#run";
+            }, {
+                readonly file: "src/exceptions/transaction-timeout.exception.ts";
+                readonly symbol: "TransactionTimeoutException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-017";
+        readonly status: "observed";
+        readonly title: "A readOnly scope always rolls back";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#run";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-018";
+        readonly status: "observed";
+        readonly title: "Commit and rollback callbacks";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#onCommit";
+            }, {
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#flushOnCommitCallbacks";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-019";
+        readonly status: "observed";
+        readonly title: "A failing rollback never hides the failure";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#rollbackAll";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-020";
+        readonly status: "observed";
+        readonly title: "A single-connection factory serializes its transactions";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-queue.ts";
+                readonly symbol: "TransactionQueue";
+            }, {
+                readonly file: "src/transaction/transaction-factory-registry.ts";
+                readonly symbol: "TransactionFactoryRegistry#queueFor";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-004";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "A warning when no transaction factory is registered";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#onApplicationBootstrap";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-067";
+        readonly status: "candidate";
+        readonly title: "Duplicate repository keys refuse";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository.module-definition.ts";
+                readonly symbol: "assertDistinctKeys";
+            }, {
+                readonly file: "src/exceptions/repository-duplicate-key.exception.ts";
+                readonly symbol: "RepositoryDuplicateKeyException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-068";
+        readonly status: "candidate";
+        readonly title: "Duplicate URNs refuse";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/services/repository-registry.service.ts";
+                readonly symbol: "RepositoryRegistryService#register";
+            }, {
+                readonly file: "src/exceptions/repository-duplicate-urn.exception.ts";
+                readonly symbol: "RepositoryDuplicateUrnException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-069";
+        readonly status: "candidate";
+        readonly title: "An unbound repository refuses every call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#requireBinding";
+            }, {
+                readonly file: "src/exceptions/repository-unbound.exception.ts";
+                readonly symbol: "RepositoryUnboundException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-070";
+        readonly status: "candidate";
+        readonly title: "Bind and attach once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#bind";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#setRowScopeResolver";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-071";
+        readonly status: "candidate";
+        readonly title: "Registration-shape refusals";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository.module-definition.ts";
+                readonly symbol: "assertDistinctAdapters";
+            }, {
+                readonly file: "src/repository-binding.ts";
+                readonly symbol: "bindRepositories";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-072";
+        readonly status: "candidate";
+        readonly title: "Structural entity checks";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-boot-checks.ts";
+                readonly symbol: "checkSinglePrimaryKey";
+            }, {
+                readonly file: "src/repository/repository-boot-checks.ts";
+                readonly symbol: "checkNoAccessorColumns";
+            }, {
+                readonly file: "src/repository/repository-boot-checks.ts";
+                readonly symbol: "checkForeignKeyColumns";
+            }, {
+                readonly file: "src/repository/repository-boot-checks.ts";
+                readonly symbol: "checkColumnsAreNotRelations";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-073";
+        readonly status: "candidate";
+        readonly title: "Init-time binding checks";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository-binding.check.ts";
+                readonly symbol: "RepositoryBindingCheck#onModuleInit";
+            }, {
+                readonly file: "src/repository-binding.check.ts";
+                readonly symbol: "RepositoryBindingCheck#getBinding";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-074";
+        readonly status: "candidate";
+        readonly title: "An entity is bound with the row scope forRoot was given";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository.module-definition.ts";
+                readonly symbol: "createRepositoryRootModule";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-075";
+        readonly status: "candidate";
+        readonly title: "Repositories are handed out only from the binding, where imported";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository.module.ts";
+                readonly symbol: "RepositoryModule#forFeature";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-076";
+        readonly status: "candidate";
+        readonly title: "A driver error reaches the caller as an internal fault";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/hooks/repo-permeator-factory.ts";
+                readonly symbol: "RepoPermeatorFactory";
+            }, {
+                readonly file: "src/exceptions/repository-database.exception.ts";
+                readonly symbol: "RepositoryDatabaseException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-021";
+        readonly status: "observed";
+        readonly title: "Transaction keys are unique across adapters";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository.module-definition.ts";
+                readonly symbol: "assertDistinctTransactionKeys";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-022";
+        readonly status: "observed";
+        readonly title: "Every exception class has a fault and an errorCode";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/exceptions/repository-query.exception.ts";
+                readonly symbol: "RepositoryQueryException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-023";
+        readonly status: "observed";
+        readonly title: "The outbox joins the run";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#publish";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-024";
+        readonly status: "observed";
+        readonly title: "The outbox is refused outside a run";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#publish";
+            }, {
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#once";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-025";
+        readonly status: "observed";
+        readonly title: "The outbox rolls back with the run";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#publish";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-026";
+        readonly status: "observed";
+        readonly title: "The relay wakes after commit";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#publish";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-027";
+        readonly status: "observed";
+        readonly title: "An outbox failure fails the scope";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#publish";
+            }, {
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#once";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-028";
+        readonly status: "observed";
+        readonly title: "once runs the work once per message";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#once";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-029";
+        readonly status: "observed";
+        readonly title: "The outbox refuses a driver that cannot bind";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#onModuleInit";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-030";
+        readonly status: "observed";
+        readonly title: "The outbox refuses an unregistered key";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#onModuleInit";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-031";
+        readonly status: "observed";
+        readonly title: "One outbox forRoot per application";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.module.ts";
+                readonly symbol: "DurableMessagingModule";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-032";
+        readonly status: "candidate";
+        readonly title: "What an adapter registers";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/interfaces/repository-module.interface.ts";
+                readonly symbol: "RepositoryAdapterInterface";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-077";
+        readonly status: "candidate";
+        readonly title: "An adapter reports exactly its own columns and declared relations";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/interfaces/repository-metadata.interface.ts";
+                readonly symbol: "RepositoryMetadataInterface";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-078";
+        readonly status: "candidate";
+        readonly title: "An adapter translates the checked query faithfully";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#doFind";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-079";
+        readonly status: "candidate";
+        readonly title: "Counts count roots";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#doCount";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-033";
+        readonly status: "candidate";
+        readonly title: "An adapter persists writes as the contract says";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#doCreate";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-007";
+        readonly status: "candidate";
+        readonly commitment: "wont";
+        readonly title: "Adapters add nothing of their own";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-009", "REPOSITORY-SEC-078"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/interfaces/repository-module.interface.ts";
+                readonly symbol: "RepositoryAdapterInterface";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-034";
+        readonly status: "observed";
+        readonly title: "Transaction factories are registered by startup";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository-binding.check.ts";
+                readonly symbol: "RepositoryBindingCheck#checkTransactionFactories";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

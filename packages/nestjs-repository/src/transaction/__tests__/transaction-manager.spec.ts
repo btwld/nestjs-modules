@@ -6,6 +6,7 @@ import { TransactionClosedException } from '../../exceptions/transaction-closed.
 import { TransactionCommitException } from '../../exceptions/transaction-commit.exception.js';
 import { TransactionDoomedException } from '../../exceptions/transaction-doomed.exception.js';
 import { TransactionHeuristicCommitException } from '../../exceptions/transaction-heuristic-commit.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { type TransactionInterface } from '../interfaces/transaction.interface.js';
 import { TransactionFactoryRegistry } from '../transaction-factory-registry.js';
 import { TransactionManager } from '../transaction-manager.js';
@@ -89,27 +90,33 @@ describe(TransactionManager.name, () => {
       );
     });
 
-    it('should throw TransactionClosedException once the scope is closed', async () => {
-      manager.close();
+    it(
+      'should throw TransactionClosedException once the scope is closed',
+      covers('REPOSITORY-INV-012', async () => {
+        manager.close();
 
-      await expect(manager.getOrStart('typeorm:default')).rejects.toThrow(
-        TransactionClosedException,
-      );
-    });
+        await expect(manager.getOrStart('typeorm:default')).rejects.toThrow(
+          TransactionClosedException,
+        );
+      }),
+    );
 
-    it('should refuse an open transaction once the scope has failed, carrying the failure', async () => {
-      const tx = createMockTransaction();
-      await seed(manager, registry, 'typeorm:default', tx);
-      const failure = new Error('deadlock');
+    it(
+      'should refuse an open transaction once the scope has failed, carrying the failure',
+      covers('REPOSITORY-INV-011', async () => {
+        const tx = createMockTransaction();
+        await seed(manager, registry, 'typeorm:default', tx);
+        const failure = new Error('deadlock');
 
-      manager.markFailed(failure);
+        manager.markFailed(failure);
 
-      const refused = await manager
-        .getOrStart('typeorm:default')
-        .catch((error: unknown) => error);
-      expect(refused).toBeInstanceOf(TransactionDoomedException);
-      expect(refused).toEqual(expect.objectContaining({ cause: failure }));
-    });
+        const refused = await manager
+          .getOrStart('typeorm:default')
+          .catch((error: unknown) => error);
+        expect(refused).toBeInstanceOf(TransactionDoomedException);
+        expect(refused).toEqual(expect.objectContaining({ cause: failure }));
+      }),
+    );
   });
 
   describe('concurrent calls to getOrStart for the same key', () => {
@@ -192,29 +199,32 @@ describe(TransactionManager.name, () => {
   });
 
   describe('serialization for single-connection factories (supportsConcurrentTransactions: false)', () => {
-    it('should make a second manager wait for the first to commit before starting on the same key', async () => {
-      registry.register('sqlite:default', {
-        create: () => createMockTransaction({ isActive: true }),
-        supportsConcurrentTransactions: false,
-      });
-      const manager2 = new TransactionManager(registry);
+    it(
+      'should make a second manager wait for the first to commit before starting on the same key',
+      covers('REPOSITORY-INV-020', async () => {
+        registry.register('sqlite:default', {
+          create: () => createMockTransaction({ isActive: true }),
+          supportsConcurrentTransactions: false,
+        });
+        const manager2 = new TransactionManager(registry);
 
-      await manager.getOrStart('sqlite:default');
+        await manager.getOrStart('sqlite:default');
 
-      let started2 = false;
-      const getStart2 = manager2.getOrStart('sqlite:default').then((tx) => {
-        started2 = true;
-        return tx;
-      });
+        let started2 = false;
+        const getStart2 = manager2.getOrStart('sqlite:default').then((tx) => {
+          started2 = true;
+          return tx;
+        });
 
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(started2).toBe(false);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(started2).toBe(false);
 
-      await manager.commitAll();
-      await getStart2;
+        await manager.commitAll();
+        await getStart2;
 
-      expect(started2).toBe(true);
-    });
+        expect(started2).toBe(true);
+      }),
+    );
 
     it('should let a second manager start on the same key after the first rolls back', async () => {
       registry.register('sqlite:default', {
@@ -473,21 +483,24 @@ describe(TransactionManager.name, () => {
           error === refused ? database : undefined,
       });
 
-      it('rejects with TransactionCommitException when the factory describes the error', async () => {
-        registry.register('typeorm:default', describing(refusing()));
-        await manager.getOrStart('typeorm:default');
+      it(
+        'rejects with TransactionCommitException when the factory describes the error',
+        covers('REPOSITORY-INV-013', async () => {
+          registry.register('typeorm:default', describing(refusing()));
+          await manager.getOrStart('typeorm:default');
 
-        const rejection = manager.commitAll();
+          const rejection = manager.commitAll();
 
-        await expect(rejection).rejects.toBeInstanceOf(
-          TransactionCommitException,
-        );
-        await expect(rejection).rejects.toHaveProperty('context.code', 'X1');
-        await expect(rejection).rejects.toHaveProperty(
-          'context.originalError',
-          refused,
-        );
-      });
+          await expect(rejection).rejects.toBeInstanceOf(
+            TransactionCommitException,
+          );
+          await expect(rejection).rejects.toHaveProperty('context.code', 'X1');
+          await expect(rejection).rejects.toHaveProperty(
+            'context.originalError',
+            refused,
+          );
+        }),
+      );
 
       it('rejects with the error as thrown when the factory does not describe it', async () => {
         const lost = new Error('connection lost');
@@ -543,33 +556,36 @@ describe(TransactionManager.name, () => {
       await expect(manager.commitAll()).rejects.toBe(originalError);
     });
 
-    it('should reject with TransactionHeuristicCommitException when a later datasource fails after an earlier one already committed', async () => {
-      const originalError = new Error('commit failed');
-      const committedTx = createMockTransaction({ isActive: true });
-      const failingTx = createMockTransaction({
-        isActive: true,
-        commit: vi.fn().mockRejectedValue(originalError),
-      });
+    it(
+      'should reject with TransactionHeuristicCommitException when a later datasource fails after an earlier one already committed',
+      covers('REPOSITORY-INV-014', async () => {
+        const originalError = new Error('commit failed');
+        const committedTx = createMockTransaction({ isActive: true });
+        const failingTx = createMockTransaction({
+          isActive: true,
+          commit: vi.fn().mockRejectedValue(originalError),
+        });
 
-      await seed(manager, registry, 'typeorm:committed', committedTx);
-      await seed(manager, registry, 'typeorm:failing', failingTx);
+        await seed(manager, registry, 'typeorm:committed', committedTx);
+        await seed(manager, registry, 'typeorm:failing', failingTx);
 
-      let caught: unknown;
-      try {
-        await manager.commitAll();
-      } catch (error) {
-        caught = error;
-      }
+        let caught: unknown;
+        try {
+          await manager.commitAll();
+        } catch (error) {
+          caught = error;
+        }
 
-      expect(caught).toBeInstanceOf(TransactionHeuristicCommitException);
-      const exception = caught as TransactionHeuristicCommitException;
-      expect(exception.context.originalError?.message).toBe(
-        originalError.message,
-      );
-      expect(exception.message).toContain('1');
-      expect(committedTx.commit).toHaveBeenCalledTimes(1);
-      expect(committedTx.rollback).not.toHaveBeenCalled();
-    });
+        expect(caught).toBeInstanceOf(TransactionHeuristicCommitException);
+        const exception = caught as TransactionHeuristicCommitException;
+        expect(exception.context.originalError?.message).toBe(
+          originalError.message,
+        );
+        expect(exception.message).toContain('1');
+        expect(committedTx.commit).toHaveBeenCalledTimes(1);
+        expect(committedTx.rollback).not.toHaveBeenCalled();
+      }),
+    );
   });
 
   describe('rollbackAll', () => {
@@ -622,15 +638,18 @@ describe(TransactionManager.name, () => {
       expect(otherTx.rollback).toHaveBeenCalledTimes(1);
     });
 
-    it('should never reject, even when a rollback fails', async () => {
-      const failingTx = createMockTransaction({
-        isActive: true,
-        rollback: vi.fn().mockRejectedValue(new Error('rollback failed')),
-      });
-      await seed(manager, registry, 'typeorm:default', failingTx);
+    it(
+      'should never reject, even when a rollback fails',
+      covers('REPOSITORY-INV-019', async () => {
+        const failingTx = createMockTransaction({
+          isActive: true,
+          rollback: vi.fn().mockRejectedValue(new Error('rollback failed')),
+        });
+        await seed(manager, registry, 'typeorm:default', failingTx);
 
-      await expect(manager.rollbackAll()).resolves.toBeUndefined();
-    });
+        await expect(manager.rollbackAll()).resolves.toBeUndefined();
+      }),
+    );
 
     it('should never reject, even when a rollback fails with a non-Error, non-string-coercible reason', async () => {
       const failingTx = createMockTransaction({

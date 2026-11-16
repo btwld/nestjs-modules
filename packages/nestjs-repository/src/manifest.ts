@@ -1738,6 +1738,839 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-002',
+      status: 'candidate',
+      commitment: 'wont',
+      title: 'No transactions of its own',
+      statement:
+        'The repository and its adapters never open a transaction or create ' +
+        'a transaction context: a call joins the transaction the caller’s ' +
+        'scope holds, through getOrStart, and atomicity is the ' +
+        'implementer’s.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#getOrStart',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-009',
+      status: 'observed',
+      title: 'A scope shares one transaction per key',
+      statement:
+        'A run nested in another on the same ctx joins its scope, and each ' +
+        'transaction key starts one transaction per scope, created with the ' +
+        'context the scope runs under.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#run',
+          },
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#getOrStart',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-010',
+      status: 'observed',
+      title: 'A run whose shared scope failed is refused',
+      statement:
+        'A run whose own operation succeeded, but whose shared scope already ' +
+        'failed, nested or concurrent, rejects with TRANSACTION_SCOPE_FAILED, ' +
+        'carrying the failure as its original error.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#run',
+          },
+          {
+            file: 'src/exceptions/transaction-scope-failed.exception.ts',
+            symbol: 'TransactionScopeFailedException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-011',
+      status: 'observed',
+      title: 'A doomed scope starts no transaction',
+      statement:
+        'Once a scope has failed, getOrStart refuses with TRANSACTION_DOOMED, ' +
+        'carrying the failure as its cause.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#getOrStart',
+          },
+          {
+            file: 'src/exceptions/transaction-doomed.exception.ts',
+            symbol: 'TransactionDoomedException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-012',
+      status: 'observed',
+      title: 'A settled scope is closed',
+      statement:
+        'Once a scope has committed or rolled back, getOrStart and enter ' +
+        'refuse with TRANSACTION_CLOSED.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#getOrStart',
+          },
+          {
+            file: 'src/exceptions/transaction-closed.exception.ts',
+            symbol: 'TransactionClosedException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-013',
+      status: 'observed',
+      title: 'A refused commit is reported as the database’s',
+      statement:
+        'When the database refuses a commit and the factory describes the ' +
+        'error, commitAll rejects with TRANSACTION_COMMIT_REFUSED, carrying ' +
+        'the database, its code and the original error.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#commitAll',
+          },
+          {
+            file: 'src/exceptions/transaction-commit.exception.ts',
+            symbol: 'TransactionCommitException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-014',
+      status: 'observed',
+      title: 'A partial multi-datasource commit is reported as heuristic',
+      statement:
+        'When a later datasource fails to commit after an earlier one ' +
+        'committed, commitAll rejects with TRANSACTION_HEURISTIC_COMMIT, and ' +
+        'the committed one is not rolled back.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#commitAll',
+          },
+          {
+            file: 'src/exceptions/transaction-heuristic-commit.exception.ts',
+            symbol: 'TransactionHeuristicCommitException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-015',
+      status: 'observed',
+      title: 'A conflicting readOnly join is refused',
+      statement:
+        'A run joining a scope with a readOnly option that conflicts with ' +
+        'the scope’s rejects with TRANSACTION_READ_ONLY_CONFLICT; a run that ' +
+        'states none joins either.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#run',
+          },
+          {
+            file: 'src/exceptions/transaction-read-only-conflict.exception.ts',
+            symbol: 'TransactionReadOnlyConflictException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-016',
+      status: 'observed',
+      title: 'A run past its timeout fails',
+      statement:
+        'A run that outlasts its timeout rejects with TRANSACTION_TIMEOUT, ' +
+        'and its signal aborts with that exception.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#run',
+          },
+          {
+            file: 'src/exceptions/transaction-timeout.exception.ts',
+            symbol: 'TransactionTimeoutException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-017',
+      status: 'observed',
+      title: 'A readOnly scope always rolls back',
+      statement:
+        'A scope started readOnly rolls its transactions back when its ' +
+        'operation succeeds, and never commits them.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#run',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-018',
+      status: 'observed',
+      title: 'Commit and rollback callbacks',
+      statement:
+        'onCommit callbacks run once after the scope commits; onRollback ' +
+        'callbacks run once after it rolls back.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#onCommit',
+          },
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#flushOnCommitCallbacks',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-019',
+      status: 'observed',
+      title: 'A failing rollback never hides the failure',
+      statement:
+        'rollbackAll rolls back every transaction even when one rollback ' +
+        'fails, and never rejects; a run surfaces its operation’s error, ' +
+        'not a rollback failure that follows it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#rollbackAll',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-020',
+      status: 'observed',
+      title: 'A single-connection factory serializes its transactions',
+      statement:
+        'For a factory that declares supportsConcurrentTransactions false, a ' +
+        'second scope waits to start on the same key until the first has ' +
+        'committed or rolled back.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-queue.ts',
+            symbol: 'TransactionQueue',
+          },
+          {
+            file: 'src/transaction/transaction-factory-registry.ts',
+            symbol: 'TransactionFactoryRegistry#queueFor',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-004',
+      status: 'observed',
+      commitment: 'will',
+      title: 'A warning when no transaction factory is registered',
+      statement:
+        'At startup, and on the first run as a fallback, the transaction ' +
+        'scope logs a warning when no transaction factory is registered.',
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#onApplicationBootstrap',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-067',
+      status: 'candidate',
+      title: 'Duplicate repository keys refuse',
+      statement:
+        'Two registrations under one key fail with DUPLICATE_REPOSITORY_KEY ' +
+        'when forRoot is built.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository.module-definition.ts',
+            symbol: 'assertDistinctKeys',
+          },
+          {
+            file: 'src/exceptions/repository-duplicate-key.exception.ts',
+            symbol: 'RepositoryDuplicateKeyException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-068',
+      status: 'candidate',
+      title: 'Duplicate URNs refuse',
+      statement:
+        'Two registrations that read the same rows (the same URN), under ' +
+        'one entity class or two, fail startup with DUPLICATE_REPOSITORY_URN.',
+      evidence: {
+        code: [
+          {
+            file: 'src/services/repository-registry.service.ts',
+            symbol: 'RepositoryRegistryService#register',
+          },
+          {
+            file: 'src/exceptions/repository-duplicate-urn.exception.ts',
+            symbol: 'RepositoryDuplicateUrnException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-069',
+      status: 'candidate',
+      title: 'An unbound repository refuses every call',
+      statement:
+        'Every operation on a repository that was never bound is refused ' +
+        'with REPOSITORY_UNBOUND.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#requireBinding',
+          },
+          {
+            file: 'src/exceptions/repository-unbound.exception.ts',
+            symbol: 'RepositoryUnboundException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-070',
+      status: 'candidate',
+      title: 'Bind and attach once',
+      statement:
+        'A repository is bound once and a row-scope resolver attached once; ' +
+        'a second bind or attach fails with REPOSITORY_BOOT_CHECK_FAILED or ' +
+        'ROW_SCOPE_BOOT_CHECK_FAILED.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#bind',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#setRowScopeResolver',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-071',
+      status: 'candidate',
+      title: 'Registration-shape refusals',
+      statement:
+        'Startup fails with REPOSITORY_BOOT_CHECK_FAILED for an adapter ' +
+        'listed twice, an adapter registering something that is not a ' +
+        'RepositoryAdapter, and forRoot imported more than once.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository.module-definition.ts',
+            symbol: 'assertDistinctAdapters',
+          },
+          {
+            file: 'src/repository-binding.ts',
+            symbol: 'bindRepositories',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-072',
+      status: 'candidate',
+      title: 'Structural entity checks',
+      statement:
+        'Startup fails with REPOSITORY_BOOT_CHECK_FAILED for a composite ' +
+        'primary key, a column backed by a getter or setter, a foreign key ' +
+        'with no column of its own, and a relation also reported as a ' +
+        'column.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-boot-checks.ts',
+            symbol: 'checkSinglePrimaryKey',
+          },
+          {
+            file: 'src/repository/repository-boot-checks.ts',
+            symbol: 'checkNoAccessorColumns',
+          },
+          {
+            file: 'src/repository/repository-boot-checks.ts',
+            symbol: 'checkForeignKeyColumns',
+          },
+          {
+            file: 'src/repository/repository-boot-checks.ts',
+            symbol: 'checkColumnsAreNotRelations',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-073',
+      status: 'candidate',
+      title: 'Init-time binding checks',
+      statement:
+        'When the module initializes, startup fails if the repositories were ' +
+        'never bound, or if a scoped entity has no resolver or a governed ' +
+        'entity no authority attached, as when it depends on something ' +
+        'request-scoped.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository-binding.check.ts',
+            symbol: 'RepositoryBindingCheck#onModuleInit',
+          },
+          {
+            file: 'src/repository-binding.check.ts',
+            symbol: 'RepositoryBindingCheck#getBinding',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-074',
+      status: 'candidate',
+      title: 'An entity is bound with the row scope forRoot was given',
+      statement:
+        'The row-scope declaration each entity is bound with is the one ' +
+        'forRoot was given, whatever the adapter does to the entries it is ' +
+        'handed.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository.module-definition.ts',
+            symbol: 'createRepositoryRootModule',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-075',
+      status: 'candidate',
+      title:
+        'Repositories are handed out only from the binding, where imported',
+      statement:
+        'forFeature hands out a repository only from the binding, so only ' +
+        'once bound, and only to a module that imports it; a key forRoot ' +
+        'does not register fails startup with REPOSITORY_BOOT_CHECK_FAILED.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository.module.ts',
+            symbol: 'RepositoryModule#forFeature',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-076',
+      status: 'candidate',
+      title: 'A driver error reaches the caller as an internal fault',
+      statement:
+        'An error the adapter throws during a call reaches the caller as ' +
+        'REPOSITORY_DATABASE_ERROR when the adapter describes it, else ' +
+        'REPOSITORY_QUERY_ERROR: an internal fault with status 500 that ' +
+        'keeps the error as its cause. Where 5xx responses carry the core ' +
+        'exception’s generic body, the error’s detail is not in the response.',
+      evidence: {
+        code: [
+          {
+            file: 'src/hooks/repo-permeator-factory.ts',
+            symbol: 'RepoPermeatorFactory',
+          },
+          {
+            file: 'src/exceptions/repository-database.exception.ts',
+            symbol: 'RepositoryDatabaseException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-021',
+      status: 'observed',
+      title: 'Transaction keys are unique across adapters',
+      statement:
+        'Two adapters registering one transaction key fail with ' +
+        'REPOSITORY_BOOT_CHECK_FAILED when forRoot is built.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository.module-definition.ts',
+            symbol: 'assertDistinctTransactionKeys',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-022',
+      status: 'observed',
+      title: 'Every exception class has a fault and an errorCode',
+      statement:
+        'Every RuntimeException subclass the package defines carries a fault ' +
+        'and its own errorCode.',
+      evidence: {
+        code: [
+          {
+            file: 'src/exceptions/repository-query.exception.ts',
+            symbol: 'RepositoryQueryException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-023',
+      status: 'observed',
+      title: 'The outbox joins the run',
+      statement:
+        'DurableMessaging.publish writes its messages in the caller’s scope, ' +
+        'so they commit with it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#publish',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-024',
+      status: 'observed',
+      title: 'The outbox is refused outside a run',
+      statement:
+        'publish and once called outside a transaction scope are refused, ' +
+        'writing nothing and running no work.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#publish',
+          },
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#once',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-025',
+      status: 'observed',
+      title: 'The outbox rolls back with the run',
+      statement:
+        'Messages published in a scope that rolls back are not kept, and the ' +
+        'inbox record of work that throws is dropped.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#publish',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-026',
+      status: 'observed',
+      title: 'The relay wakes after commit',
+      statement:
+        'The relay is woken only after the scope commits, never when it ' +
+        'rolls back.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#publish',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-027',
+      status: 'observed',
+      title: 'An outbox failure fails the scope',
+      statement:
+        'When publish’s write or its transaction fails, or once’s work ' +
+        'throws, the scope fails even if the caller catches the error.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#publish',
+          },
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#once',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-028',
+      status: 'observed',
+      title: 'once runs the work once per message',
+      statement:
+        'once records the message in the inbox and runs the work in the ' +
+        'scope; a second delivery of the same message reports a duplicate ' +
+        'and runs nothing.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#once',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-029',
+      status: 'observed',
+      title: 'The outbox refuses a driver that cannot bind',
+      statement:
+        'Startup fails with DURABLE_DRIVER_UNSUPPORTED when the driver cannot ' +
+        'bind the registration.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#onModuleInit',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-030',
+      status: 'observed',
+      title: 'The outbox refuses an unregistered key',
+      statement:
+        'Startup fails with DURABLE_DRIVER_UNSUPPORTED when no repository is ' +
+        'registered under the key.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#onModuleInit',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-031',
+      status: 'observed',
+      title: 'One outbox forRoot per application',
+      statement:
+        'A second DurableMessagingModule.forRoot in one application fails ' +
+        'startup, with the same or other outbox options.',
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.module.ts',
+            symbol: 'DurableMessagingModule',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-032',
+      status: 'candidate',
+      title: 'What an adapter registers',
+      statement:
+        'An adapter’s register returns, for each entity it is given, a ' +
+        'provider of a RepositoryAdapter under that entity’s repository ' +
+        'token, and the transaction factories it needs.',
+      evidence: {
+        code: [
+          {
+            file: 'src/interfaces/repository-module.interface.ts',
+            symbol: 'RepositoryAdapterInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-077',
+      status: 'candidate',
+      title:
+        'An adapter reports exactly its own columns and declared relations',
+      statement:
+        'An adapter’s metadata reports each of the entity’s own columns and ' +
+        'declared relations, and nothing else, with each relation’s target ' +
+        'columns and join pairs (adapter contract).',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/interfaces/repository-metadata.interface.ts',
+            symbol: 'RepositoryMetadataInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-078',
+      status: 'candidate',
+      title: 'An adapter translates the checked query faithfully',
+      statement:
+        'An adapter runs the select, where, order, join, skip, take and ' +
+        'withDeleted it is handed exactly as given, and refuses what it ' +
+        'cannot translate (adapter contract).',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#doFind',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-079',
+      status: 'candidate',
+      title: 'Counts count roots',
+      statement:
+        'An adapter’s count and findAndCount count the entity’s matching ' +
+        'rows, not the rows of a joined relation (adapter contract).',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#doCount',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-033',
+      status: 'candidate',
+      title: 'An adapter persists writes as the contract says',
+      statement:
+        'An adapter persists each write it is handed as its verb says, and ' +
+        'returns the stored row (adapter contract).',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#doCreate',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-007',
+      status: 'candidate',
+      commitment: 'wont',
+      title: 'Adapters add nothing of their own',
+      statement:
+        'An adapter adds no eager loading unless opted in, no implicit join ' +
+        'and no count behind a field name (adapter contract).',
+      boundedBy: ['REPOSITORY-SEC-009', 'REPOSITORY-SEC-078'],
+      evidence: {
+        code: [
+          {
+            file: 'src/interfaces/repository-module.interface.ts',
+            symbol: 'RepositoryAdapterInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-034',
+      status: 'observed',
+      title: 'Transaction factories are registered by startup',
+      statement:
+        'When the module initializes, startup fails with ' +
+        'REPOSITORY_BOOT_CHECK_FAILED for a transaction factory that was ' +
+        'never registered because something it injects is request-scoped.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository-binding.check.ts',
+            symbol: 'RepositoryBindingCheck#checkTransactionFactories',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: {

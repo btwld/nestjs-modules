@@ -591,49 +591,52 @@ describe('authority binding', () => {
       }),
     );
 
-    it('should refuse an authority request-scoped through a dependency', async () => {
-      @Injectable({ scope: Scope.REQUEST })
-      class RequestDependency {}
+    it(
+      'should refuse an authority request-scoped through a dependency',
+      covers(['REPOSITORY-SEC-013', 'REPOSITORY-SEC-073'], async () => {
+        @Injectable({ scope: Scope.REQUEST })
+        class RequestDependency {}
 
-      @Injectable()
-      class DependentAuthority implements AuthorityInterface {
-        constructor(readonly dependency: RequestDependency) {}
-        decide() {
-          return { effect: 'allow' as const };
+        @Injectable()
+        class DependentAuthority implements AuthorityInterface {
+          constructor(readonly dependency: RequestDependency) {}
+          decide() {
+            return { effect: 'allow' as const };
+          }
         }
-      }
 
-      @Module({
-        providers: [RequestDependency, DependentAuthority],
-        exports: [DependentAuthority],
-      })
-      class DependentAuthorityModule {}
+        @Module({
+          providers: [RequestDependency, DependentAuthority],
+          exports: [DependentAuthority],
+        })
+        class DependentAuthorityModule {}
 
-      const moduleRef = await Test.createTestingModule({
-        imports: [
-          CoreModule.forRoot({}),
-          RepositoryModule.forRoot({
-            imports: [DependentAuthorityModule],
-            adapters: [
-              {
-                adapter: MemoryRepositoryModuleFixture,
-                entities: [
-                  {
-                    key: ORDER_TOKEN,
-                    entity: OrderEntityFixture,
-                    authority: {
-                      access: 'governed',
-                      authority: DependentAuthority,
+        const moduleRef = await Test.createTestingModule({
+          imports: [
+            CoreModule.forRoot({}),
+            RepositoryModule.forRoot({
+              imports: [DependentAuthorityModule],
+              adapters: [
+                {
+                  adapter: MemoryRepositoryModuleFixture,
+                  entities: [
+                    {
+                      key: ORDER_TOKEN,
+                      entity: OrderEntityFixture,
+                      authority: {
+                        access: 'governed',
+                        authority: DependentAuthority,
+                      },
                     },
-                  },
-                ],
-              },
-            ],
-          }),
-        ],
-      }).compile();
+                  ],
+                },
+              ],
+            }),
+          ],
+        }).compile();
 
-      await expect(moduleRef.init()).rejects.toThrow(AuthorityBootException);
-    });
+        await expect(moduleRef.init()).rejects.toThrow(AuthorityBootException);
+      }),
+    );
   });
 });

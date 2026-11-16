@@ -2,6 +2,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryUnboundException } from '../../exceptions/repository-unbound.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { RowScopeBootException } from '../../row-scope/exceptions/row-scope-boot.exception.js';
 import { RowScopeUnboundException } from '../../row-scope/exceptions/row-scope-unbound.exception.js';
 import {
@@ -58,19 +59,22 @@ const operations: [
 describe('repository binding', () => {
   it.for(operations)(
     'refuses %s on a repository that was never bound',
-    async ([_name, call]) => {
+    covers('REPOSITORY-SEC-069', async ([_name, call]) => {
       await expect(call(new TestRepositoryAdapter('rows'))).rejects.toThrow(
         RepositoryUnboundException,
       );
-    },
+    }),
   );
 
-  it('binds once', () => {
-    const repo = new TestRepositoryAdapter('rows');
-    repo.bind({});
+  it(
+    'binds once',
+    covers('REPOSITORY-SEC-070', () => {
+      const repo = new TestRepositoryAdapter('rows');
+      repo.bind({});
 
-    expect(() => repo.bind({})).toThrow(RepositoryBootException);
-  });
+      expect(() => repo.bind({})).toThrow(RepositoryBootException);
+    }),
+  );
 
   it('scopes a scoped entity once its resolver is attached', async () => {
     const repo = new TestRepositoryAdapter('rows');
@@ -86,13 +90,16 @@ describe('repository binding', () => {
     expect(scopeQuery).toHaveBeenCalledTimes(1);
   });
 
-  it('attaches a resolver once', () => {
-    const repo = new TestRepositoryAdapter('rows');
-    repo.bind({ rowScope: { access: 'scoped', resolver: Resolver } });
-    repo.setRowScopeResolver(new Resolver());
+  it(
+    'attaches a resolver once',
+    covers('REPOSITORY-SEC-070', () => {
+      const repo = new TestRepositoryAdapter('rows');
+      repo.bind({ rowScope: { access: 'scoped', resolver: Resolver } });
+      repo.setRowScopeResolver(new Resolver());
 
-    expect(() => repo.setRowScopeResolver(new Resolver())).toThrow(
-      RowScopeBootException,
-    );
-  });
+      expect(() => repo.setRowScopeResolver(new Resolver())).toThrow(
+        RowScopeBootException,
+      );
+    }),
+  );
 });

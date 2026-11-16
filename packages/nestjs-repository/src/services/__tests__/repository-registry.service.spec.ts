@@ -21,6 +21,7 @@ import { RepositoryDuplicateKeyException } from '../../exceptions/repository-dup
 import { RepositoryDuplicateUrnException } from '../../exceptions/repository-duplicate-urn.exception.js';
 import { type DynamicRepositoryModule } from '../../interfaces/repository-module.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import {
@@ -88,39 +89,45 @@ describe('RepositoryRegistryService', () => {
     await moduleRef.close();
   });
 
-  it('should throw on duplicate keys', () => {
-    expect(() =>
-      mockRoot([
-        { key: 'users', entity: UserEntity },
-        { key: 'users', entity: DuplicateUserEntity },
-      ]),
-    ).toThrow(
-      new RepositoryDuplicateKeyException([
-        {
-          key: 'users',
-          existing: 'UserEntity',
-          attempted: 'DuplicateUserEntity',
-        },
-      ]),
-    );
-  });
+  it(
+    'should throw on duplicate keys',
+    covers('REPOSITORY-SEC-067', () => {
+      expect(() =>
+        mockRoot([
+          { key: 'users', entity: UserEntity },
+          { key: 'users', entity: DuplicateUserEntity },
+        ]),
+      ).toThrow(
+        new RepositoryDuplicateKeyException([
+          {
+            key: 'users',
+            existing: 'UserEntity',
+            attempted: 'DuplicateUserEntity',
+          },
+        ]),
+      );
+    }),
+  );
 
-  it('should throw when two keys register the same rows', async () => {
-    await expect(
-      Test.createTestingModule({
-        imports: [
-          memoryRoot([
-            { key: 'pets', entity: PetEntityFixture },
-            { key: 'pets-admin', entity: PetEntityFixture },
-          ]),
-        ],
-      }).compile(),
-    ).rejects.toThrow(
-      new RepositoryDuplicateUrnException([
-        { urn: 'urn:memory:Pet', existing: 'pets', attempted: 'pets-admin' },
-      ]),
-    );
-  });
+  it(
+    'should throw when two keys register the same rows',
+    covers('REPOSITORY-SEC-068', async () => {
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            memoryRoot([
+              { key: 'pets', entity: PetEntityFixture },
+              { key: 'pets-admin', entity: PetEntityFixture },
+            ]),
+          ],
+        }).compile(),
+      ).rejects.toThrow(
+        new RepositoryDuplicateUrnException([
+          { urn: 'urn:memory:Pet', existing: 'pets', attempted: 'pets-admin' },
+        ]),
+      );
+    }),
+  );
 
   it('should throw when another entity class registers the same rows', async () => {
     class PetViewEntity extends PetEntityFixture {}
@@ -236,77 +243,123 @@ describe('RepositoryRegistryService', () => {
     await moduleRef.close();
   });
 
-  it('should throw when an adapter registers something other than a RepositoryAdapter', async () => {
-    @Module({})
-    class RawAdapter {
-      static register(entities: RepositoryProviderOptions[]): DynamicModule {
-        return {
-          module: RawAdapter,
-          providers: entities.map(({ key }) => ({
-            provide: getDynamicRepositoryToken(key),
-            useValue: { find: async () => [] },
-          })),
-        };
+  it(
+    'should throw when an adapter registers something other than a RepositoryAdapter',
+    covers('REPOSITORY-SEC-071', async () => {
+      @Module({})
+      class RawAdapter {
+        static register(entities: RepositoryProviderOptions[]): DynamicModule {
+          return {
+            module: RawAdapter,
+            providers: entities.map(({ key }) => ({
+              provide: getDynamicRepositoryToken(key),
+              useValue: { find: async () => [] },
+            })),
+          };
+        }
       }
-    }
 
-    await expect(
-      Test.createTestingModule({
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            RepositoryModule.forRoot({
+              adapters: [
+                {
+                  adapter: RawAdapter,
+                  entities: [{ key: 'users', entity: UserEntity }],
+                },
+              ],
+            }),
+          ],
+        }).compile(),
+      ).rejects.toThrow(
+        new RepositoryBootException([
+          'Adapter "RawAdapter" registered "users" with a repository that does ' +
+            'not extend RepositoryAdapter.',
+        ]),
+      );
+    }),
+  );
+
+  it(
+    'should throw when one adapter is listed twice',
+    covers('REPOSITORY-SEC-071', () => {
+      expect(() =>
+        RepositoryModule.forRoot({
+          adapters: [
+            {
+              adapter: MemoryRepositoryModuleFixture,
+              entities: [{ key: 'pets', entity: PetEntityFixture }],
+            },
+            {
+              adapter: MemoryRepositoryModuleFixture,
+              entities: [{ key: 'notes', entity: NoteEntityFixture }],
+            },
+          ],
+        }),
+      ).toThrow(
+        'Adapter "MemoryRepositoryModuleFixture" is listed more than once',
+      );
+    }),
+  );
+
+  it(
+    'should throw at init when a transaction factory depends on something request-scoped',
+    covers('REPOSITORY-INV-034', async () => {
+      @Injectable({ scope: Scope.REQUEST })
+      class PerRequestConnection {}
+
+      const adapter = {
+        name: 'PerRequestTxAdapter',
+        register: (
+          entities: RepositoryProviderOptions[],
+        ): DynamicRepositoryModule => {
+          const { providers = [] } = MockRepositoryModule.register(entities);
+          return {
+            module: MockRepositoryModule,
+            providers: [...providers, PerRequestConnection],
+            transactionFactories: [
+              {
+                key: 'per-request:default',
+                inject: [PerRequestConnection],
+                useFactory: () => ({
+                  create: () => {
+                    throw new Error('never started');
+                  },
+                }),
+              },
+            ],
+          };
+        },
+      };
+
+      const moduleRef = await Test.createTestingModule({
         imports: [
           RepositoryModule.forRoot({
             adapters: [
-              {
-                adapter: RawAdapter,
-                entities: [{ key: 'users', entity: UserEntity }],
-              },
+              { adapter, entities: [{ key: 'users', entity: UserEntity }] },
             ],
           }),
         ],
-      }).compile(),
-    ).rejects.toThrow(
-      new RepositoryBootException([
-        'Adapter "RawAdapter" registered "users" with a repository that does ' +
-          'not extend RepositoryAdapter.',
-      ]),
-    );
-  });
+      }).compile();
 
-  it('should throw when one adapter is listed twice', () => {
-    expect(() =>
-      RepositoryModule.forRoot({
-        adapters: [
-          {
-            adapter: MemoryRepositoryModuleFixture,
-            entities: [{ key: 'pets', entity: PetEntityFixture }],
-          },
-          {
-            adapter: MemoryRepositoryModuleFixture,
-            entities: [{ key: 'notes', entity: NoteEntityFixture }],
-          },
-        ],
-      }),
-    ).toThrow(
-      'Adapter "MemoryRepositoryModuleFixture" is listed more than once',
-    );
-  });
+      await expect(moduleRef.init()).rejects.toThrow(
+        'The transaction factory "per-request:default" was never registered',
+      );
+    }),
+  );
 
-  it('should throw at init when a transaction factory depends on something request-scoped', async () => {
-    @Injectable({ scope: Scope.REQUEST })
-    class PerRequestConnection {}
-
-    const adapter = {
-      name: 'PerRequestTxAdapter',
-      register: (
-        entities: RepositoryProviderOptions[],
-      ): DynamicRepositoryModule => {
-        const { providers = [] } = MockRepositoryModule.register(entities);
-        return {
+  it(
+    'should throw when two adapters register one transaction key',
+    covers('REPOSITORY-INV-021', () => {
+      const sharedKeyAdapter = (name: string) => ({
+        name,
+        register: (): DynamicRepositoryModule => ({
           module: MockRepositoryModule,
-          providers: [...providers, PerRequestConnection],
           transactionFactories: [
             {
-              key: 'per-request:default',
-              inject: [PerRequestConnection],
+              key: 'shared:default',
+              inject: [],
               useFactory: () => ({
                 create: () => {
                   throw new Error('never started');
@@ -314,77 +367,48 @@ describe('RepositoryRegistryService', () => {
               }),
             },
           ],
-        };
-      },
-    };
+        }),
+      });
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [
+      expect(() =>
         RepositoryModule.forRoot({
           adapters: [
-            { adapter, entities: [{ key: 'users', entity: UserEntity }] },
+            {
+              adapter: sharedKeyAdapter('FirstAdapter'),
+              entities: [{ key: 'users', entity: UserEntity }],
+            },
+            {
+              adapter: sharedKeyAdapter('SecondAdapter'),
+              entities: [{ key: 'orders', entity: OrderEntity }],
+            },
           ],
         }),
-      ],
-    }).compile();
+      ).toThrow(
+        'Transaction key "shared:default" is registered by more than one adapter',
+      );
+    }),
+  );
 
-    await expect(moduleRef.init()).rejects.toThrow(
-      'The transaction factory "per-request:default" was never registered',
-    );
-  });
+  it(
+    'should throw when forRoot is imported more than once',
+    covers('REPOSITORY-SEC-071', async () => {
+      @Module({
+        imports: [memoryRoot([{ key: 'notes', entity: NoteEntityFixture }])],
+      })
+      class NotesModule {}
 
-  it('should throw when two adapters register one transaction key', () => {
-    const sharedKeyAdapter = (name: string) => ({
-      name,
-      register: (): DynamicRepositoryModule => ({
-        module: MockRepositoryModule,
-        transactionFactories: [
-          {
-            key: 'shared:default',
-            inject: [],
-            useFactory: () => ({
-              create: () => {
-                throw new Error('never started');
-              },
-            }),
-          },
-        ],
-      }),
-    });
-
-    expect(() =>
-      RepositoryModule.forRoot({
-        adapters: [
-          {
-            adapter: sharedKeyAdapter('FirstAdapter'),
-            entities: [{ key: 'users', entity: UserEntity }],
-          },
-          {
-            adapter: sharedKeyAdapter('SecondAdapter'),
-            entities: [{ key: 'orders', entity: OrderEntity }],
-          },
-        ],
-      }),
-    ).toThrow(
-      'Transaction key "shared:default" is registered by more than one adapter',
-    );
-  });
-
-  it('should throw when forRoot is imported more than once', async () => {
-    @Module({
-      imports: [memoryRoot([{ key: 'notes', entity: NoteEntityFixture }])],
-    })
-    class NotesModule {}
-
-    await expect(
-      Test.createTestingModule({
-        imports: [
-          memoryRoot([{ key: 'pets', entity: PetEntityFixture }]),
-          NotesModule,
-        ],
-      }).compile(),
-    ).rejects.toThrow('RepositoryModule.forRoot() is imported more than once');
-  });
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            memoryRoot([{ key: 'pets', entity: PetEntityFixture }]),
+            NotesModule,
+          ],
+        }).compile(),
+      ).rejects.toThrow(
+        'RepositoryModule.forRoot() is imported more than once',
+      );
+    }),
+  );
 });
 
 describe('RepositoryModule.forRoot entity options', () => {
@@ -536,35 +560,41 @@ describe('RepositoryModule.forFeature', () => {
     await moduleRef.close();
   });
 
-  it('keeps a repository out of a module that did not ask for it', async () => {
-    @Module({ providers: [PetsService] })
-    class PetsModule {}
+  it(
+    'keeps a repository out of a module that did not ask for it',
+    covers('REPOSITORY-SEC-075', async () => {
+      @Module({ providers: [PetsService] })
+      class PetsModule {}
 
-    await expect(
-      Test.createTestingModule({
-        imports: [
-          memoryRoot([{ key: 'pets', entity: PetEntityFixture }]),
-          PetsModule,
-        ],
-      }).compile(),
-    ).rejects.toThrow(/can't resolve dependencies of the PetsService/);
-  });
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            memoryRoot([{ key: 'pets', entity: PetEntityFixture }]),
+            PetsModule,
+          ],
+        }).compile(),
+      ).rejects.toThrow(/can't resolve dependencies of the PetsService/);
+    }),
+  );
 
-  it('refuses a key forRoot did not register', async () => {
-    await expect(
-      Test.createTestingModule({
-        imports: [
-          memoryRoot([{ key: 'pets', entity: PetEntityFixture }]),
-          RepositoryModule.forFeature(['invoices']),
-        ],
-      }).compile(),
-    ).rejects.toThrow(
-      new RepositoryBootException([
-        'RepositoryModule.forFeature() asks for "invoices", which is not ' +
-          'registered in RepositoryModule.forRoot().',
-      ]),
-    );
-  });
+  it(
+    'refuses a key forRoot did not register',
+    covers('REPOSITORY-SEC-075', async () => {
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            memoryRoot([{ key: 'pets', entity: PetEntityFixture }]),
+            RepositoryModule.forFeature(['invoices']),
+          ],
+        }).compile(),
+      ).rejects.toThrow(
+        new RepositoryBootException([
+          'RepositoryModule.forFeature() asks for "invoices", which is not ' +
+            'registered in RepositoryModule.forRoot().',
+        ]),
+      );
+    }),
+  );
 
   it("binds every adapter's repositories", async () => {
     @Injectable()

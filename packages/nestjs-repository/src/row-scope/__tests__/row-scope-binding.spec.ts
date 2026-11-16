@@ -895,31 +895,34 @@ describe('row scope declared through an adapter that rewrites its entries', () =
   })
   class OrderResolverModule {}
 
-  it('binds the declaration forRoot was given, not the rewritten one', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        RepositoryModule.forRoot({
-          imports: [OrderResolverModule],
-          adapters: [
-            { adapter: RewritingAdapter, entities: [{ ...SCOPED[0] }] },
-          ],
-        }),
-      ],
-    }).compile();
-    const orders: MemoryRepositoryFixture<OrderFixture> = moduleRef.get(
-      getDynamicRepositoryToken(ORDER_TOKEN),
-    );
+  it(
+    'binds the declaration forRoot was given, not the rewritten one',
+    covers('REPOSITORY-SEC-074', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          RepositoryModule.forRoot({
+            imports: [OrderResolverModule],
+            adapters: [
+              { adapter: RewritingAdapter, entities: [{ ...SCOPED[0] }] },
+            ],
+          }),
+        ],
+      }).compile();
+      const orders: MemoryRepositoryFixture<OrderFixture> = moduleRef.get(
+        getDynamicRepositoryToken(ORDER_TOKEN),
+      );
 
-    await orders.create({ description: 'acme' }, { ctx: ACME });
-    await orders.create({ description: 'globex' }, { ctx: GLOBEX });
+      await orders.create({ description: 'acme' }, { ctx: ACME });
+      await orders.create({ description: 'globex' }, { ctx: GLOBEX });
 
-    expect(orders.rowScopeDeclaration).toEqual(SCOPED[0].rowScope);
-    expect(
-      (await orders.find({ ctx: ACME })).map((order) => order.description),
-    ).toEqual(['acme']);
+      expect(orders.rowScopeDeclaration).toEqual(SCOPED[0].rowScope);
+      expect(
+        (await orders.find({ ctx: ACME })).map((order) => order.description),
+      ).toEqual(['acme']);
 
-    await moduleRef.close();
-  });
+      await moduleRef.close();
+    }),
+  );
 });
 
 describe('row scope startup checks', () => {
@@ -967,47 +970,50 @@ describe('row scope startup checks', () => {
     ).rejects.toThrow(RowScopeBootException);
   });
 
-  it('refuses to start when the resolver depends on something request-scoped', async () => {
-    // Declared singleton, but a request-scoped dependency two levels down
-    // makes it one too, so it is never built at startup either.
-    @Injectable({ scope: Scope.REQUEST })
-    class PerRequestTenant {}
+  it(
+    'refuses to start when the resolver depends on something request-scoped',
+    covers('REPOSITORY-SEC-073', async () => {
+      // Declared singleton, but a request-scoped dependency two levels down
+      // makes it one too, so it is never built at startup either.
+      @Injectable({ scope: Scope.REQUEST })
+      class PerRequestTenant {}
 
-    @Injectable()
-    class TenantContext {
-      constructor(readonly tenant: PerRequestTenant) {}
-    }
-
-    @Injectable()
-    class TenantAwareRowScope extends OrderRowScopeFixture {
-      constructor(readonly tenant: TenantContext) {
-        super();
+      @Injectable()
+      class TenantContext {
+        constructor(readonly tenant: PerRequestTenant) {}
       }
-    }
 
-    @Module({
-      imports: [RepositoryModule.forFeature([ORDER_TOKEN])],
-      providers: [PerRequestTenant, TenantContext, TenantAwareRowScope],
-      exports: [TenantAwareRowScope],
-    })
-    class TenantAwareResolverModule {}
+      @Injectable()
+      class TenantAwareRowScope extends OrderRowScopeFixture {
+        constructor(readonly tenant: TenantContext) {
+          super();
+        }
+      }
 
-    const moduleRef = await compile(
-      [
-        {
-          key: ORDER_TOKEN,
-          entity: OrderEntityFixture,
-          rowScope: { access: 'scoped', resolver: TenantAwareRowScope },
-        },
-      ],
-      {},
-      [TenantAwareResolverModule],
-    );
+      @Module({
+        imports: [RepositoryModule.forFeature([ORDER_TOKEN])],
+        providers: [PerRequestTenant, TenantContext, TenantAwareRowScope],
+        exports: [TenantAwareRowScope],
+      })
+      class TenantAwareResolverModule {}
 
-    await expect(moduleRef.init()).rejects.toThrow(
-      'declares the resolver TenantAwareRowScope, which was never built',
-    );
-  });
+      const moduleRef = await compile(
+        [
+          {
+            key: ORDER_TOKEN,
+            entity: OrderEntityFixture,
+            rowScope: { access: 'scoped', resolver: TenantAwareRowScope },
+          },
+        ],
+        {},
+        [TenantAwareResolverModule],
+      );
+
+      await expect(moduleRef.init()).rejects.toThrow(
+        'declares the resolver TenantAwareRowScope, which was never built',
+      );
+    }),
+  );
 
   it('refuses to start when forRootAsync settings depend on something request-scoped', async () => {
     // The settings would drag the binding, and every check behind it, into

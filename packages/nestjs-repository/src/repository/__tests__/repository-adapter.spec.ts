@@ -6,6 +6,7 @@ import {
 
 import { RepositoryDatabaseException } from '../../exceptions/repository-database.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { TrxCtx } from '../../transaction/interfaces/transaction-context.interface.js';
 import { TransactionFactoryRegistry } from '../../transaction/transaction-factory-registry.js';
 import { TransactionManager } from '../../transaction/transaction-manager.js';
@@ -191,7 +192,7 @@ describe(RepositoryAdapter.name, () => {
 
     it.for(reads)(
       'is wrapped by %s in a RepositoryQueryException that keeps it as the cause',
-      async ([_, run]) => {
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
         const failure = run(adapter);
 
         await expect(failure).rejects.toBeInstanceOf(RepositoryQueryException);
@@ -199,12 +200,12 @@ describe(RepositoryAdapter.name, () => {
           'cause.message',
           'not implemented',
         );
-      },
+      }),
     );
 
     it.for(reads)(
       'is wrapped by %s in a RepositoryDatabaseException when the adapter reports it',
-      async ([_, run]) => {
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
         class ReportingAdapter extends TestRepositoryAdapter {
           protected override describeDatabaseError(error: unknown) {
             return error instanceof Error
@@ -233,7 +234,7 @@ describe(RepositoryAdapter.name, () => {
             }),
           }),
         );
-      },
+      }),
     );
   });
 

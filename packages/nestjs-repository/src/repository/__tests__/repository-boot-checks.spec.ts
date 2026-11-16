@@ -9,6 +9,7 @@ import { Test } from '@nestjs/testing';
 import { targetColumnsFixture } from '../../__fixtures__/column-metadata.fixture.js';
 import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { type RepositoryColumnMetadataInterface } from '../interfaces/repository-column-metadata.interface.js';
@@ -83,16 +84,19 @@ const adapterFor = (
   });
 
 describe(checkSinglePrimaryKey, () => {
-  it('refuses a composite primary key', () => {
-    expect(
-      checkSinglePrimaryKey([
-        adapterFor(PlainAccountEntity, ['email', 'ownerId'], [], 2),
-      ]),
-    ).toEqual([
-      '"accounts" has a composite primary key (email, ownerId). Give it a ' +
-        'single primary key column, and make the others unique together.',
-    ]);
-  });
+  it(
+    'refuses a composite primary key',
+    covers('REPOSITORY-SEC-072', () => {
+      expect(
+        checkSinglePrimaryKey([
+          adapterFor(PlainAccountEntity, ['email', 'ownerId'], [], 2),
+        ]),
+      ).toEqual([
+        '"accounts" has a composite primary key (email, ownerId). Give it a ' +
+          'single primary key column, and make the others unique together.',
+      ]);
+    }),
+  );
 
   it('allows a single primary key column', () => {
     expect(
@@ -110,14 +114,17 @@ describe(checkSinglePrimaryKey, () => {
 });
 
 describe(checkNoAccessorColumns, () => {
-  it('refuses a primary key backed by a getter or setter', () => {
-    expect(
-      checkNoAccessorColumns([adapterFor(AccountEntity, ['email', 'name'])]),
-    ).toEqual([
-      '"accounts" column "email" is a getter or setter on AccountEntity. ' +
-        'Columns are read and written as plain properties; make "email" one.',
-    ]);
-  });
+  it(
+    'refuses a primary key backed by a getter or setter',
+    covers('REPOSITORY-SEC-072', () => {
+      expect(
+        checkNoAccessorColumns([adapterFor(AccountEntity, ['email', 'name'])]),
+      ).toEqual([
+        '"accounts" column "email" is a getter or setter on AccountEntity. ' +
+          'Columns are read and written as plain properties; make "email" one.',
+      ]);
+    }),
+  );
 
   it('refuses a foreign key backed by a getter or setter', () => {
     expect(
@@ -161,16 +168,19 @@ describe(checkForeignKeyColumns, () => {
     ).toEqual([]);
   });
 
-  it('refuses a foreign key held only by its relation property', () => {
-    expect(
-      checkForeignKeyColumns([
-        adapterFor(PlainAccountEntity, ['id'], [owner('owner')]),
-      ]),
-    ).toEqual([
-      '"accounts" relation "owner" has no column of its own for its foreign ' +
-        'key, so it can never be written. Declare the foreign key as a column.',
-    ]);
-  });
+  it(
+    'refuses a foreign key held only by its relation property',
+    covers('REPOSITORY-SEC-072', () => {
+      expect(
+        checkForeignKeyColumns([
+          adapterFor(PlainAccountEntity, ['id'], [owner('owner')]),
+        ]),
+      ).toEqual([
+        '"accounts" relation "owner" has no column of its own for its foreign ' +
+          'key, so it can never be written. Declare the foreign key as a column.',
+      ]);
+    }),
+  );
 
   it('refuses a composite foreign key missing one of its columns', () => {
     const composite: RepositoryRelationMetadataInterface = {
@@ -227,16 +237,19 @@ describe(checkForeignKeyColumns, () => {
 });
 
 describe(checkColumnsAreNotRelations, () => {
-  it('refuses a column carrying a relation name', () => {
-    expect(
-      checkColumnsAreNotRelations([
-        adapterFor(PlainAccountEntity, ['id', 'owner'], [owner('owner')]),
-      ]),
-    ).toEqual([
-      '"accounts" relation "owner" is also reported as a column. The ' +
-        'repository adapter must report a relation only as a relation.',
-    ]);
-  });
+  it(
+    'refuses a column carrying a relation name',
+    covers('REPOSITORY-SEC-072', () => {
+      expect(
+        checkColumnsAreNotRelations([
+          adapterFor(PlainAccountEntity, ['id', 'owner'], [owner('owner')]),
+        ]),
+      ).toEqual([
+        '"accounts" relation "owner" is also reported as a column. The ' +
+          'repository adapter must report a relation only as a relation.',
+      ]);
+    }),
+  );
 
   it('allows a relation whose foreign key column has a name of its own', () => {
     expect(

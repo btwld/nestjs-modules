@@ -12,6 +12,26 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a relation the read did not join
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a relation the read did not join
 
+## REPOSITORY-FEAT-002
+
+- kind: FEAT · status: candidate
+- statement: sha256:91e5e4e6df5a
+- covers: none
+
+## REPOSITORY-FEAT-004
+
+- kind: FEAT · status: observed
+- statement: sha256:65da3be32961
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onApplicationBootstrap > should warn when no transaction factory is registered
+
+## REPOSITORY-FEAT-007
+
+- kind: FEAT · status: candidate
+- boundedBy: REPOSITORY-SEC-009, REPOSITORY-SEC-078
+- statement: sha256:2e473f84bb7b
+- covers: none
+
 ## REPOSITORY-INV-001
 
 - kind: INV · status: observed
@@ -76,6 +96,258 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-repository/src/hooks/__tests__/hook-lifecycle.spec.ts › repository hooks > order of execution > runs the hooks for restore in order
   - packages/nestjs-repository/src/hooks/__tests__/hook-lifecycle.spec.ts › repository hooks > runs several hooks on one method in the order they are declared
+
+## REPOSITORY-INV-009
+
+- kind: INV · status: observed
+- statement: sha256:d2860649947e
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > run > should create the adapter transaction once, with the context the scope runs under
+
+## REPOSITORY-INV-010
+
+- kind: INV · status: observed
+- statement: sha256:224f20e38413
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > rejecting a participant whose shared scope already failed > should carry the failure that doomed the scope as originalError
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > rejecting a participant whose shared scope already failed > should reject the other side of a concurrent pair when its sibling fails
+
+## REPOSITORY-INV-011
+
+- kind: INV · status: observed
+- statement: sha256:49332b164d67
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > getOrStart > should refuse an open transaction once the scope has failed, carrying the failure
+
+## REPOSITORY-INV-012
+
+- kind: INV · status: observed
+- statement: sha256:2a4047a4a6bd
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > getOrStart > should throw TransactionClosedException once the scope is closed
+
+## REPOSITORY-INV-013
+
+- kind: INV · status: observed
+- statement: sha256:4d9e7b02b2ed
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > commitAll > a commit the database refused > rejects with TransactionCommitException when the factory describes the error
+
+## REPOSITORY-INV-014
+
+- kind: INV · status: observed
+- statement: sha256:9725222ac58e
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > commitAll > should reject with TransactionHeuristicCommitException when a later datasource fails after an earlier one already committed
+
+## REPOSITORY-INV-015
+
+- kind: INV · status: observed
+- statement: sha256:b5166baeb6d2
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > readOnly transactions > should throw TransactionReadOnlyConflictException when a read-write run joins a readOnly scope
+
+## REPOSITORY-INV-016
+
+- kind: INV · status: observed
+- statement: sha256:6ee3abd24164
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > timeout handling > should throw TransactionTimeoutException on timeout
+
+## REPOSITORY-INV-017
+
+- kind: INV · status: observed
+- statement: sha256:d0357e0ff106
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > readOnly transactions > should rollback on success when readOnly=true
+
+## REPOSITORY-INV-018
+
+- kind: INV · status: observed
+- statement: sha256:89d8acc07b86
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onCommit / onRollback callbacks > should flush onCommit callbacks after successful commit
+
+## REPOSITORY-INV-019
+
+- kind: INV · status: observed
+- statement: sha256:094054002376
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > rollbackAll > should never reject, even when a rollback fails
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > commit and rollback lifecycle > should surface the operation error, not a rollback failure that happens while handling it
+
+## REPOSITORY-INV-020
+
+- kind: INV · status: observed
+- statement: sha256:ca4bdf5513b4
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > serialization for single-connection factories (supportsConcurrentTransactions: false) > should make a second manager wait for the first to commit before starting on the same key
+
+## REPOSITORY-INV-021
+
+- kind: INV · status: observed
+- statement: sha256:e2b13ed3a614
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when two adapters register one transaction key
+
+## REPOSITORY-INV-022
+
+- kind: INV · status: observed
+- statement: sha256:3f9372aaa96d
+- covers:
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ActivityBootException' has errorCode='ACTIVITY_BOOT_CHECK_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ActivityBootException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ActivityWriteException' has errorCode='ACTIVITY_WRITE_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ActivityWriteException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AppendOnlyViolationException' has errorCode='APPEND_ONLY_VIOLATION'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AppendOnlyViolationException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthorityBootException' has errorCode='AUTHORITY_BOOT_CHECK_FAILED_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthorityBootException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthorityRefusedException' has errorCode='AUTHORITY_REFUSED_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthorityRefusedException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthorityUnboundException' has errorCode='AUTHORITY_UNBOUND_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthorityUnboundException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CascadeWriteException' has errorCode='CASCADE_WRITE_REFUSED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CascadeWriteException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CaslAuthorityRulesInvalidException' has errorCode='CASL_AUTHORITY_RULES_INVALID_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CaslAuthorityRulesInvalidException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainDepthException' has errorCode='CORRECTION_CHAIN_DEPTH'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainDepthException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityAlreadyExistsException' has errorCode='ENTITY_ALREADY_EXISTS'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityAlreadyExistsException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityNotFoundException' has errorCode='ENTITY_NOT_FOUND'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityNotFoundException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'HookBootException' has errorCode='HOOK_BOOT_CHECK_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'HookBootException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'InvalidColumnValueException' has errorCode='INVALID_COLUMN_VALUE'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'InvalidColumnValueException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'OptimisticLockException' has errorCode='OPTIMISTIC_LOCK_CONFLICT'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'OptimisticLockException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'PrimaryKeyImmutableException' has errorCode='PRIMARY_KEY_IMMUTABLE'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'PrimaryKeyImmutableException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RelationWriteException' has errorCode='RELATION_WRITE_REFUSED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RelationWriteException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryBootException' has errorCode='REPOSITORY_BOOT_CHECK_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryBootException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDatabaseException' has errorCode='REPOSITORY_DATABASE_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDatabaseException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateKeyException' has errorCode='DUPLICATE_REPOSITORY_KEY'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateKeyException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateUrnException' has errorCode='DUPLICATE_REPOSITORY_URN'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateUrnException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryQueryException' has errorCode='REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryQueryException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryUnboundException' has errorCode='REPOSITORY_UNBOUND'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryUnboundException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeBootException' has errorCode='ROW_SCOPE_BOOT_CHECK_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeBootException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeUnboundException' has errorCode='ROW_SCOPE_UNBOUND'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeUnboundException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'SoftDeletedImmutableException' has errorCode='SOFT_DELETED_IMMUTABLE'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'SoftDeletedImmutableException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionClosedException' has errorCode='TRANSACTION_CLOSED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionClosedException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionCommitException' has errorCode='TRANSACTION_COMMIT_REFUSED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionCommitException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionDoomedException' has errorCode='TRANSACTION_DOOMED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionDoomedException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionHeuristicCommitException' has errorCode='TRANSACTION_HEURISTIC_COMMIT'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionHeuristicCommitException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionReadOnlyConflictException' has errorCode='TRANSACTION_READ_ONLY_CONFLICT'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionReadOnlyConflictException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionScopeFailedException' has errorCode='TRANSACTION_SCOPE_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionScopeFailedException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionTimeoutException' has errorCode='TRANSACTION_TIMEOUT'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TransactionTimeoutException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'UnknownColumnException' has errorCode='UNKNOWN_COLUMN'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'UnknownColumnException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'UnsupportedDurableDriverException' has errorCode='DURABLE_DRIVER_UNSUPPORTED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'UnsupportedDurableDriverException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'WritePolicyBootException' has errorCode='WRITE_POLICY_BOOT_CHECK_FAILED'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'WritePolicyBootException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > every RuntimeException subclass in this package is listed above
+
+## REPOSITORY-INV-023
+
+- kind: INV · status: observed
+- statement: sha256:bb20eddb3275
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > writes the messages in the scope, and they commit with it
+
+## REPOSITORY-INV-024
+
+- kind: INV · status: observed
+- statement: sha256:af5c564d0ef0
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > refuses a call outside a run, writing nothing
+
+## REPOSITORY-INV-025
+
+- kind: INV · status: observed
+- statement: sha256:ee88b5a780db
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > leaves nothing behind when the scope rolls back
+
+## REPOSITORY-INV-026
+
+- kind: INV · status: observed
+- statement: sha256:b597861441fe
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > wakes the relay only after the scope commits
+
+## REPOSITORY-INV-027
+
+- kind: INV · status: observed
+- statement: sha256:bd382f46504b
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > fails the scope when its write fails, even if the caller catches it
+
+## REPOSITORY-INV-028
+
+- kind: INV · status: observed
+- statement: sha256:94063dc46334
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > once > records the message and runs the work once
+
+## REPOSITORY-INV-029
+
+- kind: INV · status: observed
+- statement: sha256:f8336ded559a
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > startup > refuses a registration its driver cannot bind
+
+## REPOSITORY-INV-030
+
+- kind: INV · status: observed
+- statement: sha256:4c949f6bc55c
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > startup > refuses a key nothing is registered under
+
+## REPOSITORY-INV-031
+
+- kind: INV · status: observed
+- statement: sha256:c9d947e2630a
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > startup > refuses a second forRoot() in the same application
+
+## REPOSITORY-INV-032
+
+- kind: INV · status: candidate
+- statement: sha256:ff740551d1f3
+- covers: none
+
+## REPOSITORY-INV-033
+
+- kind: INV · status: candidate
+- statement: sha256:21c3854c457a
+- covers: none
+
+## REPOSITORY-INV-034
+
+- kind: INV · status: observed
+- statement: sha256:8e9ab3451398
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw at init when a transaction factory depends on something request-scoped
 
 ## REPOSITORY-OVR-001
 
@@ -326,6 +598,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:9aef542747d6
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority declared request-scoped
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority request-scoped through a dependency
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse replacing an attached authority
 
 ## REPOSITORY-SEC-014
@@ -814,3 +1087,114 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:015c9f0d56dc
 - covers:
   - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a chain longer than maxDepth corrections
+
+## REPOSITORY-SEC-067
+
+- kind: SEC · status: candidate
+- statement: sha256:53c4ccbf2a27
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw on duplicate keys
+
+## REPOSITORY-SEC-068
+
+- kind: SEC · status: candidate
+- statement: sha256:36487f266bce
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when two keys register the same rows
+
+## REPOSITORY-SEC-069
+
+- kind: SEC · status: candidate
+- statement: sha256:50b83f01c23c
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses count on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses create on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses createMany on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses delete on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses deleteMany on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses find on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses findAndCount on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses findOne on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses replace on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses restore on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses softDelete on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses update on a repository that was never bound
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses upsert on a repository that was never bound
+
+## REPOSITORY-SEC-070
+
+- kind: SEC · status: candidate
+- statement: sha256:0482af58d549
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > attaches a resolver once
+  - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > binds once
+
+## REPOSITORY-SEC-071
+
+- kind: SEC · status: candidate
+- statement: sha256:a7ae5aee1936
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when an adapter registers something other than a RepositoryAdapter
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when forRoot is imported more than once
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when one adapter is listed twice
+
+## REPOSITORY-SEC-072
+
+- kind: SEC · status: candidate
+- statement: sha256:32e6a9a1cbf3
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-boot-checks.spec.ts › checkColumnsAreNotRelations > refuses a column carrying a relation name
+  - packages/nestjs-repository/src/repository/__tests__/repository-boot-checks.spec.ts › checkForeignKeyColumns > refuses a foreign key held only by its relation property
+  - packages/nestjs-repository/src/repository/__tests__/repository-boot-checks.spec.ts › checkNoAccessorColumns > refuses a primary key backed by a getter or setter
+  - packages/nestjs-repository/src/repository/__tests__/repository-boot-checks.spec.ts › checkSinglePrimaryKey > refuses a composite primary key
+
+## REPOSITORY-SEC-073
+
+- kind: SEC · status: candidate
+- statement: sha256:45ada97f10c5
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority request-scoped through a dependency
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope startup checks > refuses to start when the resolver depends on something request-scoped
+
+## REPOSITORY-SEC-074
+
+- kind: SEC · status: candidate
+- statement: sha256:579c1aba1f45
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope declared through an adapter that rewrites its entries > binds the declaration forRoot was given, not the rewritten one
+
+## REPOSITORY-SEC-075
+
+- kind: SEC · status: candidate
+- statement: sha256:63966ccc46f4
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > keeps a repository out of a module that did not ask for it
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > refuses a key forRoot did not register
+
+## REPOSITORY-SEC-076
+
+- kind: SEC · status: candidate
+- statement: sha256:6d2282c471c2
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by find in a RepositoryDatabaseException when the adapter reports it
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by find in a RepositoryQueryException that keeps it as the cause
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by findOne in a RepositoryDatabaseException when the adapter reports it
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by findOne in a RepositoryQueryException that keeps it as the cause
+
+## REPOSITORY-SEC-077
+
+- kind: SEC · status: candidate
+- statement: sha256:2b5c9c1e59e5
+- covers: none
+
+## REPOSITORY-SEC-078
+
+- kind: SEC · status: candidate
+- statement: sha256:38b668018012
+- covers: none
+
+## REPOSITORY-SEC-079
+
+- kind: SEC · status: candidate
+- statement: sha256:8a442f62ea13
+- covers: none

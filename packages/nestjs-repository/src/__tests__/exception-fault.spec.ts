@@ -37,6 +37,7 @@ import { TransactionScopeFailedException } from '../exceptions/transaction-scope
 import { TransactionTimeoutException } from '../exceptions/transaction-timeout.exception.js';
 import { UnknownColumnException } from '../exceptions/unknown-column.exception.js';
 import { FederationException } from '../federation/exceptions/federation.exception.js';
+import { covers } from '../manifest.covers.js';
 import { RowScopeBootException } from '../row-scope/exceptions/row-scope-boot.exception.js';
 import { RowScopeUnboundException } from '../row-scope/exceptions/row-scope-unbound.exception.js';
 import { AppendOnlyViolationException } from '../write-policy/exceptions/append-only-violation.exception.js';
@@ -47,12 +48,14 @@ import { WritePolicyBootException } from '../write-policy/exceptions/write-polic
  * Anti-drift check: every `RuntimeException` subclass in this package states
  * an expected `fault` here.
  */
-const CASES: {
+type ExceptionCase = {
   name: string;
   build: () => RuntimeException;
   fault: RuntimeExceptionFault;
   errorCode: string;
-}[] = [
+};
+
+const CASES: ExceptionCase[] = [
   {
     name: 'OptimisticLockException',
     errorCode: 'OPTIMISTIC_LOCK_CONFLICT',
@@ -186,12 +189,6 @@ const CASES: {
     fault: 'internal',
   },
   {
-    name: 'FederationException',
-    errorCode: 'FEDERATION_ERROR',
-    build: () => new FederationException(),
-    fault: 'internal',
-  },
-  {
     name: 'HookBootException',
     errorCode: 'HOOK_BOOT_CHECK_FAILED',
     build: () => new HookBootException(['some failure']),
@@ -293,24 +290,58 @@ const CASES: {
   },
 ];
 
+/**
+ * Federation is on hold, so its exception is checked here but satisfies no
+ * manifest entry.
+ */
+const FEDERATION_CASES: ExceptionCase[] = [
+  {
+    name: 'FederationException',
+    errorCode: 'FEDERATION_ERROR',
+    build: () => new FederationException(),
+    fault: 'internal',
+  },
+];
+
 const SRC_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 describe('exception fault classification', () => {
-  it.for(CASES)('$name has fault=$fault', ({ build, fault }) => {
-    expect(build().fault).toEqual(fault);
-  });
+  it.for(CASES)(
+    '$name has fault=$fault',
+    covers('REPOSITORY-INV-022', ({ build, fault }) => {
+      expect(build().fault).toEqual(fault);
+    }),
+  );
 
-  it.for(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
-    expect(build().errorCode).toEqual(errorCode);
-  });
+  it.for(CASES)(
+    '$name has errorCode=$errorCode',
+    covers('REPOSITORY-INV-022', ({ build, errorCode }) => {
+      expect(build().errorCode).toEqual(errorCode);
+    }),
+  );
 
-  it('every RuntimeException subclass in this package is listed above', async () => {
-    const discovered = await collectRuntimeExceptionClassNames(
-      SRC_DIR,
-      RuntimeException,
-    );
-    const expected = new Set(CASES.map((c) => c.build().constructor.name));
-    const missing = discovered.filter((name) => !expected.has(name));
-    expect(missing).toEqual([]);
-  });
+  it.for(FEDERATION_CASES)(
+    '$name has fault=$fault and errorCode=$errorCode',
+    ({ build, fault, errorCode }) => {
+      const exception = build();
+
+      expect(exception.fault).toEqual(fault);
+      expect(exception.errorCode).toEqual(errorCode);
+    },
+  );
+
+  it(
+    'every RuntimeException subclass in this package is listed above',
+    covers('REPOSITORY-INV-022', async () => {
+      const discovered = await collectRuntimeExceptionClassNames(
+        SRC_DIR,
+        RuntimeException,
+      );
+      const expected = new Set(
+        [...CASES, ...FEDERATION_CASES].map((c) => c.build().constructor.name),
+      );
+      const missing = discovered.filter((name) => !expected.has(name));
+      expect(missing).toEqual([]);
+    }),
+  );
 });
