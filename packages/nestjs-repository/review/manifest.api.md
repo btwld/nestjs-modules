@@ -857,6 +857,267 @@ export const manifest: {
                 readonly symbol: "RowScopeBase#relaxedColumns";
             }];
         };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-050";
+        readonly status: "candidate";
+        readonly title: "A cascade relation is written through the related repository";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#peel";
+            }, {
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#create";
+            }, {
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#linked";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-051";
+        readonly status: "candidate";
+        readonly title: "A cascade value of the wrong shape refuses";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#listOf";
+            }, {
+                readonly file: "src/exceptions/cascade-write.exception.ts";
+                readonly symbol: "CascadeWriteException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-052";
+        readonly status: "candidate";
+        readonly title: "Every action a cascade write could take is decided first";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#authorize";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-053";
+        readonly status: "candidate";
+        readonly title: "Related rows’ columns are checked before the parent write";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#authorize";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-054";
+        readonly status: "candidate";
+        readonly title: "Cascading removals are decided at entry";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#authorizeRemoval";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-055";
+        readonly status: "candidate";
+        readonly title: "Related rows are removed before their parent";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter#remove";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-056";
+        readonly status: "candidate";
+        readonly title: "Cascade startup refusals";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-boot-checks.ts";
+                readonly symbol: "cascadeRelationsOf";
+            }, {
+                readonly file: "src/cascade/cascade-boot-checks.ts";
+                readonly symbol: "checkCascadeCycles";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-057";
+        readonly status: "candidate";
+        readonly title: "A mutable entity cannot cascade into append-only rows";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-boot-checks.ts";
+                readonly symbol: "checkCascadeTargets";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-058";
+        readonly status: "candidate";
+        readonly title: "Activity records go through the store with the caller’s ctx";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/activity/activity-writer.ts";
+                readonly symbol: "ActivityWriter#record";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-059";
+        readonly status: "candidate";
+        readonly title: "A record that cannot be stored fails the write";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/activity/activity-writer.ts";
+                readonly symbol: "ActivityWriter#record";
+            }, {
+                readonly file: "src/activity/exceptions/activity-write.exception.ts";
+                readonly symbol: "ActivityWriteException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-060";
+        readonly status: "candidate";
+        readonly title: "Activity startup refusals";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/activity/activity-boot-checks.ts";
+                readonly symbol: "activityBindingOf";
+            }, {
+                readonly file: "src/activity/exceptions/activity-boot.exception.ts";
+                readonly symbol: "ActivityBootException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-061";
+        readonly status: "candidate";
+        readonly title: "Hooks registered for an entity run on every call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/hooks/repo-permeator-factory.ts";
+                readonly symbol: "RepoPermeatorFactory";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-062";
+        readonly status: "candidate";
+        readonly title: "Hooks cannot change who a call is decided for";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#resolveRowScopeContext";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-063";
+        readonly status: "candidate";
+        readonly title: "Hook startup refusals";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/hooks/hook-boot-checks.ts";
+                readonly symbol: "checkHooksUsable";
+            }, {
+                readonly file: "src/exceptions/hook-boot.exception.ts";
+                readonly symbol: "HookBootException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-064";
+        readonly status: "candidate";
+        readonly title: "Append-only entities refuse every change";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertAppendable";
+            }, {
+                readonly file: "src/write-policy/exceptions/append-only-violation.exception.ts";
+                readonly symbol: "AppendOnlyViolationException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-065";
+        readonly status: "candidate";
+        readonly title: "Write-policy startup refusals";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/write-policy/write-policy-boot-checks.ts";
+                readonly symbol: "checkNoSoftDeleteOnAppendOnly";
+            }, {
+                readonly file: "src/write-policy/write-policy-boot-checks.ts";
+                readonly symbol: "checkWritePolicyCompleteness";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-066";
+        readonly status: "candidate";
+        readonly title: "A correction chain past its depth throws";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/write-policy/resolve-correction-chain.ts";
+                readonly symbol: "resolveCorrectionChain";
+            }, {
+                readonly file: "src/write-policy/exceptions/correction-chain-depth.exception.ts";
+                readonly symbol: "CorrectionChainDepthException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-007";
+        readonly status: "observed";
+        readonly title: "The activity record’s shape";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/activity/activity-writer.ts";
+                readonly symbol: "ActivityWriter#changedColumns";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "REPOSITORY-INV-008";
+        readonly status: "observed";
+        readonly title: "Hook order";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/hooks/repo-permeator-factory.ts";
+                readonly symbol: "RepoPermeatorFactory";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

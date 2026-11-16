@@ -195,16 +195,19 @@ describe('cascading writes', () => {
       expect(receipts.stored).toHaveLength(1);
     });
 
-    it('sets the foreign key to the parent, whatever the payload held', async () => {
-      const invoice = await invoices.create(
-        { number: 'A-1', lines: [{ sku: 'widget', invoiceId: 'elsewhere' }] },
-        { ctx: ACME },
-      );
+    it(
+      'sets the foreign key to the parent, whatever the payload held',
+      covers('REPOSITORY-SEC-050', async () => {
+        const invoice = await invoices.create(
+          { number: 'A-1', lines: [{ sku: 'widget', invoiceId: 'elsewhere' }] },
+          { ctx: ACME },
+        );
 
-      expect(lines.stored.map(({ invoiceId }) => invoiceId)).toEqual([
-        invoice.id,
-      ]);
-    });
+        expect(lines.stored.map(({ invoiceId }) => invoiceId)).toEqual([
+          invoice.id,
+        ]);
+      }),
+    );
 
     it("runs the related entity's own row scope", async () => {
       await expect(
@@ -238,15 +241,18 @@ describe('cascading writes', () => {
     it.for<[string, PlainLiteralObject]>([
       ['an object for a to-many relation', { lines: { sku: 'widget' } }],
       ['a list for a to-one relation', { receipt: [{ total: 1 }] }],
-    ])('refuses %s', async ([_name, payload]) => {
-      // As a request body would arrive: untyped.
-      const untyped: MemoryRepositoryFixture<PlainLiteralObject> =
-        moduleRef.get(getDynamicRepositoryToken(INVOICE_TOKEN));
+    ])(
+      'refuses %s',
+      covers('REPOSITORY-SEC-051', async ([_name, payload]) => {
+        // As a request body would arrive: untyped.
+        const untyped: MemoryRepositoryFixture<PlainLiteralObject> =
+          moduleRef.get(getDynamicRepositoryToken(INVOICE_TOKEN));
 
-      await expect(
-        untyped.create({ number: 'A-1', ...payload }, { ctx: ACME }),
-      ).rejects.toThrow(CascadeWriteException);
-    });
+        await expect(
+          untyped.create({ number: 'A-1', ...payload }, { ctx: ACME }),
+        ).rejects.toThrow(CascadeWriteException);
+      }),
+    );
 
     it('still refuses a relation that does not cascade', async () => {
       await expect(
@@ -414,16 +420,19 @@ describe('cascading writes', () => {
   });
 
   describe('delete', () => {
-    it('deletes related rows first, at every depth', async () => {
-      const invoice = await seed();
+    it(
+      'deletes related rows first, at every depth',
+      covers('REPOSITORY-SEC-055', async () => {
+        const invoice = await seed();
 
-      await invoices.delete(invoice, { ctx: ACME });
+        await invoices.delete(invoice, { ctx: ACME });
 
-      expect(invoices.stored).toEqual([]);
-      expect(lines.stored).toEqual([]);
-      expect(notes.stored).toEqual([]);
-      expect(receipts.stored).toEqual([]);
-    });
+        expect(invoices.stored).toEqual([]);
+        expect(lines.stored).toEqual([]);
+        expect(notes.stored).toEqual([]);
+        expect(receipts.stored).toEqual([]);
+      }),
+    );
 
     it('deletes the related rows of every deleted parent', async () => {
       const invoice = await seed();
@@ -510,38 +519,44 @@ describe('cascade startup checks', () => {
   const refuses = (entities: RepositoryProviderOptions[], message: string) =>
     expect(compile(entities)).rejects.toThrow(message);
 
-  it('refuses a relation whose foreign key the entity holds', async () => {
-    await refuses(
-      [
-        INVOICES,
-        { ...LINES, relations: { invoice: { cascade: true } } },
-        NOTES,
-        RECEIPTS,
-      ],
-      '"invoice-lines" relation "invoice" cannot cascade: InvoiceLine holds ' +
-        'its foreign key, and a write never changes the row it points to.',
-    );
-  });
-
-  it('refuses a many-to-many relation', async () => {
-    await expect(
-      compile(
+  it(
+    'refuses a relation whose foreign key the entity holds',
+    covers('REPOSITORY-SEC-056', async () => {
+      await refuses(
         [
-          {
-            key: AUTHOR_TOKEN,
-            entity: AuthorEntityFixture,
-            relations: { tags: { cascade: true } },
-          },
-          { key: TAG_TOKEN, entity: TagEntityFixture },
-          { key: AUTHOR_TAG_TOKEN, entity: AuthorTagEntityFixture },
+          INVOICES,
+          { ...LINES, relations: { invoice: { cascade: true } } },
+          NOTES,
+          RECEIPTS,
         ],
-        false,
-      ),
-    ).rejects.toThrow(
-      '"authors" relation "tags" cannot cascade: it is many-to-many. Write ' +
-        'its junction rows through their own repository.',
-    );
-  });
+        '"invoice-lines" relation "invoice" cannot cascade: InvoiceLine holds ' +
+          'its foreign key, and a write never changes the row it points to.',
+      );
+    }),
+  );
+
+  it(
+    'refuses a many-to-many relation',
+    covers('REPOSITORY-SEC-056', async () => {
+      await expect(
+        compile(
+          [
+            {
+              key: AUTHOR_TOKEN,
+              entity: AuthorEntityFixture,
+              relations: { tags: { cascade: true } },
+            },
+            { key: TAG_TOKEN, entity: TagEntityFixture },
+            { key: AUTHOR_TAG_TOKEN, entity: AuthorTagEntityFixture },
+          ],
+          false,
+        ),
+      ).rejects.toThrow(
+        '"authors" relation "tags" cannot cascade: it is many-to-many. Write ' +
+          'its junction rows through their own repository.',
+      );
+    }),
+  );
 
   it('refuses a relation that is also federated', async () => {
     await refuses(
@@ -558,13 +573,16 @@ describe('cascade startup checks', () => {
     );
   });
 
-  it('refuses a relation whose rows are not registered', async () => {
-    await refuses(
-      [INVOICES, LINES, NOTES],
-      '"invoices" relation "receipt" cascades, but no repository for Receipt ' +
-        'is registered in forRoot().',
-    );
-  });
+  it(
+    'refuses a relation whose rows are not registered',
+    covers('REPOSITORY-SEC-056', async () => {
+      await refuses(
+        [INVOICES, LINES, NOTES],
+        '"invoices" relation "receipt" cascades, but no repository for Receipt ' +
+          'is registered in forRoot().',
+      );
+    }),
+  );
 
   it("refuses a relation joined on something other than the entity's key", async () => {
     await refuses(
@@ -619,37 +637,43 @@ describe('cascade startup checks', () => {
     );
   });
 
-  it('refuses cascade relations that lead back to where they started', async () => {
-    await expect(
-      compile(
-        [
-          {
-            key: CATEGORY_TOKEN,
-            entity: CategoryEntityFixture,
-            relations: { children: { cascade: true } },
-          },
-        ],
-        false,
-      ),
-    ).rejects.toThrow(
-      'Cascade relations form a cycle: "categories".children → ' +
-        '"categories". Remove cascade from one of them.',
-    );
-  });
+  it(
+    'refuses cascade relations that lead back to where they started',
+    covers('REPOSITORY-SEC-056', async () => {
+      await expect(
+        compile(
+          [
+            {
+              key: CATEGORY_TOKEN,
+              entity: CategoryEntityFixture,
+              relations: { children: { cascade: true } },
+            },
+          ],
+          false,
+        ),
+      ).rejects.toThrow(
+        'Cascade relations form a cycle: "categories".children → ' +
+          '"categories". Remove cascade from one of them.',
+      );
+    }),
+  );
 
-  it('refuses a soft-deleted entity cascading to rows without a delete date', async () => {
-    await refuses(
-      [
-        { ...INVOICES, relations: { refunds: { cascade: true } } },
-        LINES,
-        NOTES,
-        RECEIPTS,
-        { key: REFUND_TOKEN, entity: RefundEntityFixture },
-      ],
-      '"invoices" relation "refunds" cannot cascade: Invoice is soft ' +
-        'deleted, and Refund has no delete date column.',
-    );
-  });
+  it(
+    'refuses a soft-deleted entity cascading to rows without a delete date',
+    covers('REPOSITORY-SEC-056', async () => {
+      await refuses(
+        [
+          { ...INVOICES, relations: { refunds: { cascade: true } } },
+          LINES,
+          NOTES,
+          RECEIPTS,
+          { key: REFUND_TOKEN, entity: RefundEntityFixture },
+        ],
+        '"invoices" relation "refunds" cannot cascade: Invoice is soft ' +
+          'deleted, and Refund has no delete date column.',
+      );
+    }),
+  );
 
   describe('into append-only rows', () => {
     const payments = (appendOnly: boolean): RepositoryProviderOptions => ({
@@ -666,29 +690,37 @@ describe('cascade startup checks', () => {
       writePolicy: { access: 'append-only', reason: 'ledger' },
     };
 
-    it('is refused from an entity that can change', async () => {
-      await expect(compile([payments(false), refunds], false)).rejects.toThrow(
-        '"payments" relation "refunds" cascades into append-only Refund, so ' +
-          'an update or delete of Payment could not reach it. Remove cascade, ' +
-          'or make "payments" append-only too.',
-      );
-    });
+    it(
+      'is refused from an entity that can change',
+      covers('REPOSITORY-SEC-057', async () => {
+        await expect(
+          compile([payments(false), refunds], false),
+        ).rejects.toThrow(
+          '"payments" relation "refunds" cascades into append-only Refund, so ' +
+            'an update or delete of Payment could not reach it. Remove cascade, ' +
+            'or make "payments" append-only too.',
+        );
+      }),
+    );
 
-    it('is allowed from an append-only entity, whose creates cascade', async () => {
-      const moduleRef = await compile([payments(true), refunds], false);
-      await moduleRef.init();
-      const repo: MemoryRepositoryFixture<PaymentFixture> = moduleRef.get(
-        getDynamicRepositoryToken(PAYMENT_TOKEN),
-      );
+    it(
+      'is allowed from an append-only entity, whose creates cascade',
+      covers('REPOSITORY-SEC-057', async () => {
+        const moduleRef = await compile([payments(true), refunds], false);
+        await moduleRef.init();
+        const repo: MemoryRepositoryFixture<PaymentFixture> = moduleRef.get(
+          getDynamicRepositoryToken(PAYMENT_TOKEN),
+        );
 
-      const payment = await repo.create({
-        amount: 5,
-        refunds: [{ amount: 1 }],
-      });
-      await moduleRef.close();
+        const payment = await repo.create({
+          amount: 5,
+          refunds: [{ amount: 1 }],
+        });
+        await moduleRef.close();
 
-      expect(payment.refunds?.map(({ amount }) => amount)).toEqual([1]);
-    });
+        expect(payment.refunds?.map(({ amount }) => amount)).toEqual([1]);
+      }),
+    );
   });
 });
 

@@ -2,6 +2,7 @@ import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial } from '@concepta/nestjs-core';
 
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryColumnMetadataInterface } from '../../repository/interfaces/repository-column-metadata.interface.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { RepositoryAdapter } from '../../repository/repository-adapter.js';
@@ -110,15 +111,18 @@ describe('write policy boot checks', () => {
      * `CommonSqliteEntity`, which inherit a delete date column from
      * `Audit*Entity`.
      */
-    it('fails when an append-only entity carries one', () => {
-      const failures = checkNoSoftDeleteOnAppendOnly([
-        new StubAdapter('items', 'Item', appendOnly, [deleteDateColumn]),
-      ]);
+    it(
+      'fails when an append-only entity carries one',
+      covers('REPOSITORY-SEC-065', () => {
+        const failures = checkNoSoftDeleteOnAppendOnly([
+          new StubAdapter('items', 'Item', appendOnly, [deleteDateColumn]),
+        ]);
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain('"items"');
-      expect(failures[0]).toContain('dateDeleted');
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain('"items"');
+        expect(failures[0]).toContain('dateDeleted');
+      }),
+    );
 
     it('ignores a mutable or undeclared entity with one', () => {
       expect(
@@ -149,13 +153,16 @@ describe('write policy boot checks', () => {
       ).toEqual([]);
     });
 
-    it('fails on an undeclared entity', () => {
-      const failures = checkWritePolicyCompleteness([
-        new StubAdapter('a', 'A'),
-      ]);
+    it(
+      'fails on an undeclared entity',
+      covers('REPOSITORY-SEC-065', () => {
+        const failures = checkWritePolicyCompleteness([
+          new StubAdapter('a', 'A'),
+        ]);
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain('"a"');
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain('"a"');
+      }),
+    );
   });
 });

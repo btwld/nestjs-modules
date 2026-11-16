@@ -1,5 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryInterface } from '../../repository/interfaces/repository.interface.js';
 import { CorrectionChainDepthException } from '../exceptions/correction-chain-depth.exception.js';
 import {
@@ -157,14 +158,17 @@ describe('resolveCorrectionChain', () => {
      * Returning `r3` here would present a superseded record as the one in
      * effect.
      */
-    it('refuses a chain longer than maxDepth corrections', async () => {
-      const rows = chainOf(50);
-      const { repository, reads } = repositoryOf(rows);
+    it(
+      'refuses a chain longer than maxDepth corrections',
+      covers('REPOSITORY-SEC-066', async () => {
+        const rows = chainOf(50);
+        const { repository, reads } = repositoryOf(rows);
 
-      await expect(
-        resolveCorrectionChain(repository, rows[0], { maxDepth: 3 }),
-      ).rejects.toThrow(CorrectionChainDepthException);
-      expect(reads).toHaveLength(4);
-    });
+        await expect(
+          resolveCorrectionChain(repository, rows[0], { maxDepth: 3 }),
+        ).rejects.toThrow(CorrectionChainDepthException);
+        expect(reads).toHaveLength(4);
+      }),
+    );
   });
 });

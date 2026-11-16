@@ -59,6 +59,24 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should govern a repository end to end
 
+## REPOSITORY-INV-007
+
+- kind: INV · status: observed
+- statement: sha256:5a9ccb8d77ca
+- covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a create with every own column it stored
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a delete with no changed columns
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a soft delete and a restore by the delete-date column
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records an update with the columns its payload named, less the key
+
+## REPOSITORY-INV-008
+
+- kind: INV · status: observed
+- statement: sha256:92ac6983b3c1
+- covers:
+  - packages/nestjs-repository/src/hooks/__tests__/hook-lifecycle.spec.ts › repository hooks > order of execution > runs the hooks for restore in order
+  - packages/nestjs-repository/src/hooks/__tests__/hook-lifecycle.spec.ts › repository hooks > runs several hooks on one method in the order they are declared
+
 ## REPOSITORY-OVR-001
 
 - kind: OVR · status: candidate
@@ -646,3 +664,153 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > declaration completeness > fails an entity with no declaration
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > relations into a scoped entity > fails a many-to-many whose junction rows are scoped
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > relations into a scoped entity > fails an owning relation as well as an inverse one
+
+## REPOSITORY-SEC-050
+
+- kind: SEC · status: candidate
+- statement: sha256:fcabfef41aec
+- covers:
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > sets the foreign key to the parent, whatever the payload held
+
+## REPOSITORY-SEC-051
+
+- kind: SEC · status: candidate
+- statement: sha256:4279d5606eab
+- covers:
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > refuses a list for a to-one relation
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > refuses an object for a to-many relation
+
+## REPOSITORY-SEC-052
+
+- kind: SEC · status: candidate
+- statement: sha256:47d6a8e0643d
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > should create nothing when a related entity refuses the create
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > should update nothing when a related entity refuses what the update could do
+
+## REPOSITORY-SEC-053
+
+- kind: SEC · status: candidate
+- statement: sha256:738e9e794941
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should create nothing when a related row writes a column the actor may not create
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should refuse a column a related row’s hook adds that the actor may not write
+
+## REPOSITORY-SEC-054
+
+- kind: SEC · status: candidate
+- statement: sha256:3c2303a1edfe
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > a parent without related rows > should delete nothing when a related entity refuses the delete
+
+## REPOSITORY-SEC-055
+
+- kind: SEC · status: candidate
+- statement: sha256:f44f4f3898e7
+- covers:
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > delete > deletes related rows first, at every depth
+
+## REPOSITORY-SEC-056
+
+- kind: SEC · status: candidate
+- statement: sha256:486457062efd
+- covers:
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > refuses a many-to-many relation
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > refuses a relation whose foreign key the entity holds
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > refuses a relation whose rows are not registered
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > refuses a soft-deleted entity cascading to rows without a delete date
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > refuses cascade relations that lead back to where they started
+
+## REPOSITORY-SEC-057
+
+- kind: SEC · status: candidate
+- statement: sha256:d42de111eb8d
+- covers:
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > into append-only rows > is allowed from an append-only entity, whose creates cascade
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > into append-only rows > is refused from an entity that can change
+
+## REPOSITORY-SEC-058
+
+- kind: SEC · status: candidate
+- statement: sha256:5e1c3fa0c59c
+- covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > writes the record with the caller's ctx
+
+## REPOSITORY-SEC-059
+
+- kind: SEC · status: candidate
+- statement: sha256:aa79f6a86732
+- covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > a record that cannot be stored > fails the write as a server error when the store breaks
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > a record that cannot be stored > fails the write with the store's refusal status, the change already stored
+
+## REPOSITORY-SEC-060
+
+- kind: SEC · status: candidate
+- statement: sha256:371e68067b78
+- covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses a store that is itself recorded
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses a store that is not append-only
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses a store with no row scope declared for a scoped entity
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses a store without every activity column
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses an entity with no primary key
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses an omitted column the entity does not have
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses an unregistered store
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses omitted columns without values
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses the entity as its own store
+
+## REPOSITORY-SEC-061
+
+- kind: SEC · status: candidate
+- statement: sha256:20a393460278
+- covers:
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > declared with no hook resolver at all > refuses to bind, so no row can be written unhooked
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > runs a registered hook on a context that carries none of its own
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > runs a registered hook when the call carries no context at all
+
+## REPOSITORY-SEC-062
+
+- kind: SEC · status: candidate
+- statement: sha256:1079cad1a608
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide another repository handed the check’s options by a hook
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should refuse a column a related row’s hook adds that the actor may not write
+
+## REPOSITORY-SEC-063
+
+- kind: SEC · status: candidate
+- statement: sha256:fbeb77712e30
+- covers:
+  - packages/nestjs-repository/src/hooks/__tests__/hook-boot-checks.spec.ts › hook boot checks > checkHooksUsable > fails a hook decorated for another subsystem
+  - packages/nestjs-repository/src/hooks/__tests__/hook-boot-checks.spec.ts › hook boot checks > checkHooksUsable > fails a hook the container cannot resolve
+  - packages/nestjs-repository/src/hooks/__tests__/hook-boot-checks.spec.ts › hook boot checks > checkHooksUsable > fails a hook with no class-level decorator
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > declared with no hook resolver at all > refuses to bind, so no row can be written unhooked
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > refuses the same class registered twice for one entity
+
+## REPOSITORY-SEC-064
+
+- kind: SEC · status: candidate
+- statement: sha256:1950368520a5
+- covers:
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'delete'
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'deleteMany'
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'replace'
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'restore'
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'softDelete'
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'update'
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'upsert'
+
+## REPOSITORY-SEC-065
+
+- kind: SEC · status: candidate
+- statement: sha256:7c38dc72d8d5
+- covers:
+  - packages/nestjs-repository/src/write-policy/__tests__/write-policy-boot-checks.spec.ts › write policy boot checks > declaration completeness > fails on an undeclared entity
+  - packages/nestjs-repository/src/write-policy/__tests__/write-policy-boot-checks.spec.ts › write policy boot checks > soft delete on an append-only entity > fails when an append-only entity carries one
+
+## REPOSITORY-SEC-066
+
+- kind: SEC · status: candidate
+- statement: sha256:015c9f0d56dc
+- covers:
+  - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a chain longer than maxDepth corrections

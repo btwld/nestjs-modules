@@ -305,7 +305,7 @@ describe('calls the repository makes itself', () => {
 
     it(
       'should decide another repository handed the check’s options by a hook',
-      covers('REPOSITORY-SEC-033', async () => {
+      covers(['REPOSITORY-SEC-033', 'REPOSITORY-SEC-062'], async () => {
         const authority = new AuthorityFixture({
           ...allow('role:admin', ORDER_TOKEN, ['create']),
           ...allow('role:clerk', ORDER_TOKEN, ['update']),

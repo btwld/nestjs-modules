@@ -3,6 +3,7 @@ import { type PlainLiteralObject, type Type } from '@nestjs/common';
 import { type DeepPartial } from '@concepta/nestjs-core';
 
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { RepositoryAdapter } from '../../repository/repository-adapter.js';
 import { AppendOnlyViolationException } from '../exceptions/append-only-violation.exception.js';
@@ -150,11 +151,16 @@ const STORED_ROW_OPERATIONS: {
 
 describe('append-only guard', () => {
   describe('on an append-only entity', () => {
-    it.for(STORED_ROW_OPERATIONS)('refuses $operation', async ({ call }) => {
-      const adapter = new RecordingAdapter(appendOnly);
+    it.for(STORED_ROW_OPERATIONS)(
+      'refuses $operation',
+      covers('REPOSITORY-SEC-064', async ({ call }) => {
+        const adapter = new RecordingAdapter(appendOnly);
 
-      await expect(call(adapter)).rejects.toThrow(AppendOnlyViolationException);
-    });
+        await expect(call(adapter)).rejects.toThrow(
+          AppendOnlyViolationException,
+        );
+      }),
+    );
 
     it.each(STORED_ROW_OPERATIONS)(
       'refuses $operation before the adapter is reached',

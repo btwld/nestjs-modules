@@ -5,6 +5,7 @@ import { ModuleRef } from '@nestjs/core';
 
 import { Hook, type HookWithSpec } from '@concepta/nestjs-core';
 
+import { covers } from '../../manifest.covers.js';
 import {
   checkHooksUsable,
   type HookBootTargetInterface,
@@ -69,43 +70,56 @@ describe('hook boot checks', () => {
       ).toEqual([]);
     });
 
-    it('fails a hook with no class-level decorator', () => {
-      const failures = checkHooksUsable(
-        [adapterStub({ boundHooks: [{ hook: UndecoratedHook }] })],
-        moduleRef,
-      );
+    it(
+      'fails a hook with no class-level decorator',
+      covers('REPOSITORY-SEC-063', () => {
+        const failures = checkHooksUsable(
+          [adapterStub({ boundHooks: [{ hook: UndecoratedHook }] })],
+          moduleRef,
+        );
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain('UndecoratedHook');
-      expect(failures[0]).toContain('@RepoHook()');
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain('UndecoratedHook');
+        expect(failures[0]).toContain('@RepoHook()');
+      }),
+    );
 
-    it('fails a hook decorated for another subsystem', () => {
-      const failures = checkHooksUsable(
-        [
-          adapterStub({
-            boundHooks: [{ hook: ForeignHook, type: 'someOtherSubsystem' }],
-          }),
-        ],
-        moduleRef,
-      );
+    it(
+      'fails a hook decorated for another subsystem',
+      covers('REPOSITORY-SEC-063', () => {
+        const failures = checkHooksUsable(
+          [
+            adapterStub({
+              boundHooks: [{ hook: ForeignHook, type: 'someOtherSubsystem' }],
+            }),
+          ],
+          moduleRef,
+        );
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain('someOtherSubsystem');
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain('someOtherSubsystem');
+      }),
+    );
 
-    it('fails a hook the container cannot resolve', () => {
-      moduleRef.get.mockImplementation(() => {
-        throw new Error('Nest could not find GoodHook element');
-      });
+    it(
+      'fails a hook the container cannot resolve',
+      covers('REPOSITORY-SEC-063', () => {
+        moduleRef.get.mockImplementation(() => {
+          throw new Error('Nest could not find GoodHook element');
+        });
 
-      const failures = checkHooksUsable(
-        [adapterStub({ boundHooks: [{ hook: GoodHook, type: RepoHook.KEY }] })],
-        moduleRef,
-      );
+        const failures = checkHooksUsable(
+          [
+            adapterStub({
+              boundHooks: [{ hook: GoodHook, type: RepoHook.KEY }],
+            }),
+          ],
+          moduleRef,
+        );
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain("module's providers");
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain("module's providers");
+      }),
+    );
   });
 });

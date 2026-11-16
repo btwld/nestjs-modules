@@ -48,6 +48,7 @@ import {
   RepoHook,
 } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
@@ -156,37 +157,43 @@ describe('activity', () => {
   describe('one record per stored row a write altered', () => {
     beforeEach(() => start([widgets({ store: ACTIVITY_TOKEN }), STORE]));
 
-    it('records a create with every own column it stored', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
+    it(
+      'records a create with every own column it stored',
+      covers('REPOSITORY-INV-007', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
 
-      expect(store.stored).toHaveLength(1);
-      const [record] = store.stored;
-      expect(record).toEqual({
-        id: expect.any(String),
-        entityKey: WIDGET_TOKEN,
-        urn: WIDGET_METADATA.urn,
-        operation: 'create',
-        recordId: widget.id,
-        changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
-        values: null,
-        occurredAt: expect.any(Date),
-        correlationId: null,
-        actorId: null,
-      });
-    });
-
-    it('records an update with the columns its payload named, less the key', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
-      await widgetRepo.update(widget, { id: widget.id, name: 'b' });
-
-      expect(store.stored[1]).toEqual(
-        expect.objectContaining({
-          operation: 'update',
+        expect(store.stored).toHaveLength(1);
+        const [record] = store.stored;
+        expect(record).toEqual({
+          id: expect.any(String),
+          entityKey: WIDGET_TOKEN,
+          urn: WIDGET_METADATA.urn,
+          operation: 'create',
           recordId: widget.id,
-          changed: ['name'],
-        }),
-      );
-    });
+          changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
+          values: null,
+          occurredAt: expect.any(Date),
+          correlationId: null,
+          actorId: null,
+        });
+      }),
+    );
+
+    it(
+      'records an update with the columns its payload named, less the key',
+      covers('REPOSITORY-INV-007', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        await widgetRepo.update(widget, { id: widget.id, name: 'b' });
+
+        expect(store.stored[1]).toEqual(
+          expect.objectContaining({
+            operation: 'update',
+            recordId: widget.id,
+            changed: ['name'],
+          }),
+        );
+      }),
+    );
 
     it('records an upsert with the columns its payload named, less the key', async () => {
       const widget = await widgetRepo.create({ name: 'a' });
@@ -209,36 +216,42 @@ describe('activity', () => {
       );
     });
 
-    it('records a delete with no changed columns', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
-      await widgetRepo.delete(widget);
+    it(
+      'records a delete with no changed columns',
+      covers('REPOSITORY-INV-007', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        await widgetRepo.delete(widget);
 
-      expect(store.stored[1]).toEqual(
-        expect.objectContaining({
-          operation: 'delete',
-          recordId: widget.id,
-          changed: [],
-          values: null,
-        }),
-      );
-    });
+        expect(store.stored[1]).toEqual(
+          expect.objectContaining({
+            operation: 'delete',
+            recordId: widget.id,
+            changed: [],
+            values: null,
+          }),
+        );
+      }),
+    );
 
-    it('records a soft delete and a restore by the delete-date column', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
-      const deleted = await widgetRepo.softDelete(widget);
-      await widgetRepo.restore(deleted);
+    it(
+      'records a soft delete and a restore by the delete-date column',
+      covers('REPOSITORY-INV-007', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        const deleted = await widgetRepo.softDelete(widget);
+        await widgetRepo.restore(deleted);
 
-      expect(store.stored.slice(1)).toEqual([
-        expect.objectContaining({
-          operation: 'softDelete',
-          changed: ['dateDeleted'],
-        }),
-        expect.objectContaining({
-          operation: 'restore',
-          changed: ['dateDeleted'],
-        }),
-      ]);
-    });
+        expect(store.stored.slice(1)).toEqual([
+          expect.objectContaining({
+            operation: 'softDelete',
+            changed: ['dateDeleted'],
+          }),
+          expect.objectContaining({
+            operation: 'restore',
+            changed: ['dateDeleted'],
+          }),
+        ]);
+      }),
+    );
 
     it('records each row of a createMany and a deleteMany, by its own key', async () => {
       const created = await widgetRepo.createMany([
@@ -318,14 +331,17 @@ describe('activity', () => {
 
     // The ctx is what carries the caller's transaction, so this is what puts
     // the record in it.
-    it("writes the record with the caller's ctx", async () => {
-      const createMany = vi.spyOn(store, 'createMany');
-      const ctx = new AppContextHost();
+    it(
+      "writes the record with the caller's ctx",
+      covers('REPOSITORY-SEC-058', async () => {
+        const createMany = vi.spyOn(store, 'createMany');
+        const ctx = new AppContextHost();
 
-      await widgetRepo.create({ name: 'a' }, { ctx });
+        await widgetRepo.create({ name: 'a' }, { ctx });
 
-      expect(createMany).toHaveBeenCalledWith(expect.any(Array), { ctx });
-    });
+        expect(createMany).toHaveBeenCalledWith(expect.any(Array), { ctx });
+      }),
+    );
   });
 
   describe('values', () => {
@@ -512,40 +528,46 @@ describe('activity', () => {
   });
 
   describe('a record that cannot be stored', () => {
-    it("fails the write with the store's refusal status, the change already stored", async () => {
-      await start([
-        widgets({ store: TENANT_ACTIVITY_TOKEN }),
-        STORE,
-        TENANT_STORE,
-      ]);
+    it(
+      "fails the write with the store's refusal status, the change already stored",
+      covers('REPOSITORY-SEC-059', async () => {
+        await start([
+          widgets({ store: TENANT_ACTIVITY_TOKEN }),
+          STORE,
+          TENANT_STORE,
+        ]);
 
-      const failure = widgetRepo.create(
-        { name: 'a' },
-        { ctx: new AppContextHost() },
-      );
+        const failure = widgetRepo.create(
+          { name: 'a' },
+          { ctx: new AppContextHost() },
+        );
 
-      await expect(failure).rejects.toThrow(ActivityWriteException);
-      await expect(failure).rejects.toMatchObject({
-        httpStatus: HttpStatus.FORBIDDEN,
-      });
-      // No transaction was open, so nothing undid the change.
-      expect(widgetRepo.stored).toHaveLength(1);
-    });
+        await expect(failure).rejects.toThrow(ActivityWriteException);
+        await expect(failure).rejects.toMatchObject({
+          httpStatus: HttpStatus.FORBIDDEN,
+        });
+        // No transaction was open, so nothing undid the change.
+        expect(widgetRepo.stored).toHaveLength(1);
+      }),
+    );
 
-    it('fails the write as a server error when the store breaks', async () => {
-      await start([widgets({ store: ACTIVITY_TOKEN }), STORE]);
-      vi.spyOn(store, 'createMany').mockRejectedValueOnce(
-        new Error('disk full'),
-      );
+    it(
+      'fails the write as a server error when the store breaks',
+      covers('REPOSITORY-SEC-059', async () => {
+        await start([widgets({ store: ACTIVITY_TOKEN }), STORE]);
+        vi.spyOn(store, 'createMany').mockRejectedValueOnce(
+          new Error('disk full'),
+        );
 
-      const failure = widgetRepo.create({ name: 'a' });
+        const failure = widgetRepo.create({ name: 'a' });
 
-      await expect(failure).rejects.toThrow(ActivityWriteException);
-      await expect(failure).rejects.toMatchObject({
-        httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
-        fault: 'internal',
-      });
-    });
+        await expect(failure).rejects.toThrow(ActivityWriteException);
+        await expect(failure).rejects.toMatchObject({
+          httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
+          fault: 'internal',
+        });
+      }),
+    );
   });
 
   describe('startup refusals', () => {
@@ -636,11 +658,14 @@ describe('activity', () => {
         ],
         /cannot identify its rows: Pair has no primary key column/,
       ],
-    ])('refuses %s', async ([_label, entities, message]) => {
-      const failure = boot(entities);
-      await expect(failure).rejects.toThrow(ActivityBootException);
-      await expect(failure).rejects.toThrow(message);
-    });
+    ])(
+      'refuses %s',
+      covers('REPOSITORY-SEC-060', async ([_label, entities, message]) => {
+        const failure = boot(entities);
+        await expect(failure).rejects.toThrow(ActivityBootException);
+        await expect(failure).rejects.toThrow(message);
+      }),
+    );
   });
 });
 

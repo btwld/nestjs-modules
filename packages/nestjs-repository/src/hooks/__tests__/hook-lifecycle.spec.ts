@@ -18,6 +18,7 @@ import {
   type OrderFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
@@ -396,18 +397,21 @@ describe('repository hooks', () => {
       expect(hooks.calls).toEqual(calls);
     });
 
-    it('runs the hooks for restore in order', async () => {
-      await orders.softDelete(order);
+    it(
+      'runs the hooks for restore in order',
+      covers('REPOSITORY-INV-008', async () => {
+        await orders.softDelete(order);
 
-      await orders.restore(order, { ctx });
+        await orders.restore(order, { ctx });
 
-      expect(hooks.calls).toEqual([
-        'beforeTransition',
-        'beforeRestore',
-        'afterRestore',
-        'afterTransition',
-      ]);
-    });
+        expect(hooks.calls).toEqual([
+          'beforeTransition',
+          'beforeRestore',
+          'afterRestore',
+          'afterTransition',
+        ]);
+      }),
+    );
 
     it('runs the read hooks when nothing is found', async () => {
       expect(
@@ -570,32 +574,35 @@ describe('repository hooks', () => {
     expect(found.map((order) => order.description)).toEqual(['second']);
   });
 
-  it('runs several hooks on one method in the order they are declared', async () => {
-    const calls: string[] = [];
+  it(
+    'runs several hooks on one method in the order they are declared',
+    covers('REPOSITORY-INV-008', async () => {
+      const calls: string[] = [];
 
-    @RepoHook()
-    class FirstHook {
-      @BeforeFind()
-      async record(options: RepositoryFindOptions<Order>) {
-        calls.push('first');
-        return options;
+      @RepoHook()
+      class FirstHook {
+        @BeforeFind()
+        async record(options: RepositoryFindOptions<Order>) {
+          calls.push('first');
+          return options;
+        }
       }
-    }
 
-    @RepoHook()
-    class SecondHook {
-      @BeforeFind()
-      async record(options: RepositoryFindOptions<Order>) {
-        calls.push('second');
-        return options;
+      @RepoHook()
+      class SecondHook {
+        @BeforeFind()
+        async record(options: RepositoryFindOptions<Order>) {
+          calls.push('second');
+          return options;
+        }
       }
-    }
-    await boot(FirstHook, SecondHook);
+      await boot(FirstHook, SecondHook);
 
-    await orders.find({ ctx: ctxWithHooks(FirstHook, SecondHook) });
+      await orders.find({ ctx: ctxWithHooks(FirstHook, SecondHook) });
 
-    expect(calls).toEqual(['first', 'second']);
-  });
+      expect(calls).toEqual(['first', 'second']);
+    }),
+  );
 
   // The README's "Defining a Hook" example.
   describe('the README tenant hook', () => {

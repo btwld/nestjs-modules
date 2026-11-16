@@ -1331,6 +1331,413 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-050',
+      status: 'candidate',
+      title: 'A cascade relation is written through the related repository',
+      statement:
+        'A relation opted in to cascade is taken out of the parent’s ' +
+        'payload and its rows are written through the related entity’s own ' +
+        'repository, with the parent’s key set as their foreign key whatever ' +
+        'the payload held; they never reach the parent’s adapter.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#peel',
+          },
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#create',
+          },
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#linked',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-051',
+      status: 'candidate',
+      title: 'A cascade value of the wrong shape refuses',
+      statement:
+        'A cascade value that is not a list for a to-many relation, or not ' +
+        'one row for a to-one relation, is refused with ' +
+        'CASCADE_WRITE_REFUSED before anything is written. A to-one ' +
+        'relation found with more than one stored row is refused with ' +
+        'CASCADE_WRITE_REFUSED (409) before its related rows are written.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#listOf',
+          },
+          {
+            file: 'src/exceptions/cascade-write.exception.ts',
+            symbol: 'CascadeWriteException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-052',
+      status: 'candidate',
+      title: 'Every action a cascade write could take is decided first',
+      statement:
+        'Before the parent is written, every action a cascade write could ' +
+        'take on each related entity is decided as the caller: create for a ' +
+        'create; update and create for a merge, and delete where a to-one is ' +
+        'set to null or a replace leaves to-many rows out, with that delete ' +
+        'decided on everything it reaches. A refusal writes nothing.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#authorize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-053',
+      status: 'candidate',
+      title: 'Related rows’ columns are checked before the parent write',
+      statement:
+        'The columns each related row would write, after its own hooks, are ' +
+        'checked against the related entity’s authority before the parent ' +
+        'is written; a refusal writes nothing.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#authorize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-054',
+      status: 'candidate',
+      title: 'Cascading removals are decided at entry',
+      statement:
+        'A delete, soft delete or restore of a parent is decided, at its ' +
+        'entry and before any row is read, on every entity its cascade ' +
+        'relations reach, however deep, whether or not they hold rows; a ' +
+        'refusal removes nothing.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#authorizeRemoval',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-055',
+      status: 'candidate',
+      title: 'Related rows are removed before their parent',
+      statement:
+        'A cascading delete, soft delete or restore finds every related row ' +
+        'of every named row first, then removes them through their own ' +
+        'repositories, at every depth, before the parent rows are written.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-writer.ts',
+            symbol: 'CascadeWriter#remove',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-056',
+      status: 'candidate',
+      title: 'Cascade startup refusals',
+      statement:
+        'Startup fails for a cascade relation whose foreign key the entity ' +
+        'holds, a many-to-many, one whose related rows have no registered ' +
+        'repository, one joined on anything but the entity’s primary key, ' +
+        'one from or into rows without a primary key, cascade relations ' +
+        'forming a cycle, and a soft-deleted entity cascading into rows ' +
+        'without a delete date.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-boot-checks.ts',
+            symbol: 'cascadeRelationsOf',
+          },
+          {
+            file: 'src/cascade/cascade-boot-checks.ts',
+            symbol: 'checkCascadeCycles',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-057',
+      status: 'candidate',
+      title: 'A mutable entity cannot cascade into append-only rows',
+      statement:
+        'Startup fails for a cascade relation from an entity that can change ' +
+        'into append-only rows; from an append-only entity, only its creates ' +
+        'cascade.',
+      evidence: {
+        code: [
+          {
+            file: 'src/cascade/cascade-boot-checks.ts',
+            symbol: 'checkCascadeTargets',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-058',
+      status: 'candidate',
+      title: 'Activity records go through the store with the caller’s ctx',
+      statement:
+        'An entity registered with activity records every write through the ' +
+        'store’s own repository, with createMany and the caller’s ctx, one ' +
+        'record per stored row the write altered.',
+      evidence: {
+        code: [
+          {
+            file: 'src/activity/activity-writer.ts',
+            symbol: 'ActivityWriter#record',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-059',
+      status: 'candidate',
+      title: 'A record that cannot be stored fails the write',
+      statement:
+        'When the store refuses or fails to store a record, the write fails ' +
+        'with ACTIVITY_WRITE_FAILED, keeping the store’s refusal status and ' +
+        'fault, or as an internal error when the store breaks.',
+      evidence: {
+        code: [
+          {
+            file: 'src/activity/activity-writer.ts',
+            symbol: 'ActivityWriter#record',
+          },
+          {
+            file: 'src/activity/exceptions/activity-write.exception.ts',
+            symbol: 'ActivityWriteException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-060',
+      status: 'candidate',
+      title: 'Activity startup refusals',
+      statement:
+        'Startup fails with ACTIVITY_BOOT_CHECK_FAILED for an activity ' +
+        'registration on an entity with no primary key; with omit but no ' +
+        'values, or omitting a column the entity lacks; whose store is not ' +
+        'registered, is the entity itself, is itself recorded, is not ' +
+        'append-only or lacks a column of the record; or whose store ' +
+        'declares no row scope while the entity is scoped.',
+      evidence: {
+        code: [
+          {
+            file: 'src/activity/activity-boot-checks.ts',
+            symbol: 'activityBindingOf',
+          },
+          {
+            file: 'src/activity/exceptions/activity-boot.exception.ts',
+            symbol: 'ActivityBootException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-061',
+      status: 'candidate',
+      title: 'Hooks registered for an entity run on every call',
+      statement:
+        'Hooks registered for an entity in forRoot run on every call to it, ' +
+        'whether or not the ctx carries hooks of its own, and with no ctx at ' +
+        'all; a repository declaring hooks with no way to resolve them ' +
+        'refuses to bind.',
+      evidence: {
+        code: [
+          {
+            file: 'src/hooks/repo-permeator-factory.ts',
+            symbol: 'RepoPermeatorFactory',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-062',
+      status: 'candidate',
+      title: 'Hooks cannot change who a call is decided for',
+      statement:
+        'A call is decided, and its scope resolved, before its hooks run, so ' +
+        'a hook cannot change who it is decided for; a hook passing its ' +
+        'options or ctx to another repository is decided there as its ' +
+        'caller, and the columns a hook adds to a related row are checked ' +
+        'as the caller’s.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#resolveRowScopeContext',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-063',
+      status: 'candidate',
+      title: 'Hook startup refusals',
+      statement:
+        'Startup fails with HOOK_BOOT_CHECK_FAILED for a hook with no ' +
+        'repository-hook decorator, one decorated for another subsystem, one ' +
+        'the container cannot resolve, and the same hook class registered ' +
+        'twice for one entity.',
+      evidence: {
+        code: [
+          {
+            file: 'src/hooks/hook-boot-checks.ts',
+            symbol: 'checkHooksUsable',
+          },
+          {
+            file: 'src/exceptions/hook-boot.exception.ts',
+            symbol: 'HookBootException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-064',
+      status: 'candidate',
+      title: 'Append-only entities refuse every change',
+      statement:
+        'On an entity with writePolicy append-only, update, replace, upsert, ' +
+        'delete, deleteMany, softDelete and restore are refused with ' +
+        'APPEND_ONLY_VIOLATION before the adapter; create, createMany and ' +
+        'reads are allowed.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertAppendable',
+          },
+          {
+            file: 'src/write-policy/exceptions/append-only-violation.exception.ts',
+            symbol: 'AppendOnlyViolationException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-065',
+      status: 'candidate',
+      title: 'Write-policy startup refusals',
+      statement:
+        'Startup fails with WRITE_POLICY_BOOT_CHECK_FAILED for an append-only ' +
+        'entity with a delete date column and, with ' +
+        'requireWritePolicyDeclaration, for an entity with no write policy.',
+      evidence: {
+        code: [
+          {
+            file: 'src/write-policy/write-policy-boot-checks.ts',
+            symbol: 'checkNoSoftDeleteOnAppendOnly',
+          },
+          {
+            file: 'src/write-policy/write-policy-boot-checks.ts',
+            symbol: 'checkWritePolicyCompleteness',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-066',
+      status: 'candidate',
+      title: 'A correction chain past its depth throws',
+      statement:
+        'resolveCorrectionChain follows a record’s corrections, with the ' +
+        'caller’s ctx, and throws CORRECTION_CHAIN_DEPTH rather than return ' +
+        'a superseded record when the chain is longer than maxDepth ' +
+        '(100 when not given).',
+      evidence: {
+        code: [
+          {
+            file: 'src/write-policy/resolve-correction-chain.ts',
+            symbol: 'resolveCorrectionChain',
+          },
+          {
+            file: 'src/write-policy/exceptions/correction-chain-depth.exception.ts',
+            symbol: 'CorrectionChainDepthException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-007',
+      status: 'observed',
+      title: 'The activity record’s shape',
+      statement:
+        'Each activity record holds the entity key, URN, operation, the ' +
+        'row’s primary key, the columns changed, their values when values is ' +
+        'set, the time and the caller’s correlation id. A create or replace ' +
+        'changes every own column, an update or upsert the columns its ' +
+        'payload named less the key, a soft delete or restore the delete ' +
+        'date column, and a delete none.',
+      evidence: {
+        code: [
+          {
+            file: 'src/activity/activity-writer.ts',
+            symbol: 'ActivityWriter#changedColumns',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'REPOSITORY-INV-008',
+      status: 'observed',
+      title: 'Hook order',
+      statement:
+        'Hooks run in a fixed order around each operation, transition hooks ' +
+        'outside the operation’s own, and several hooks on one method run in ' +
+        'the order they are declared.',
+      evidence: {
+        code: [
+          {
+            file: 'src/hooks/repo-permeator-factory.ts',
+            symbol: 'RepoPermeatorFactory',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: {

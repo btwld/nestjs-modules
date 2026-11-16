@@ -829,20 +829,23 @@ describe('authority over related rows', () => {
       return repos;
     }
 
-    it('should create nothing when a related entity refuses the create', async () => {
-      const { invoices, lines } = await start(
-        allow('role:clerk', INVOICE_TOKEN, ['create']),
-      );
+    it(
+      'should create nothing when a related entity refuses the create',
+      covers('REPOSITORY-SEC-052', async () => {
+        const { invoices, lines } = await start(
+          allow('role:clerk', INVOICE_TOKEN, ['create']),
+        );
 
-      await expect(
-        invoices.create(
-          { ...INVOICE, lines: [LINE] },
-          { ctx: actorCtx(CLERK) },
-        ),
-      ).rejects.toThrow(AuthorityRefusedException);
-      expect(invoices.stored).toEqual([]);
-      expect(lines.stored).toEqual([]);
-    });
+        await expect(
+          invoices.create(
+            { ...INVOICE, lines: [LINE] },
+            { ctx: actorCtx(CLERK) },
+          ),
+        ).rejects.toThrow(AuthorityRefusedException);
+        expect(invoices.stored).toEqual([]);
+        expect(lines.stored).toEqual([]);
+      }),
+    );
 
     it('should create related rows the actor may create', async () => {
       const { invoices, lines } = await start({
@@ -859,22 +862,25 @@ describe('authority over related rows', () => {
       expect(lines.stored).toEqual([LINE]);
     });
 
-    it('should update nothing when a related entity refuses what the update could do', async () => {
-      const { invoices, lines } = await seeded({
-        ...allow('role:clerk', INVOICE_TOKEN, ['update']),
-        ...allow('role:clerk', INVOICE_LINE_TOKEN, ['update']),
-      });
+    it(
+      'should update nothing when a related entity refuses what the update could do',
+      covers('REPOSITORY-SEC-052', async () => {
+        const { invoices, lines } = await seeded({
+          ...allow('role:clerk', INVOICE_TOKEN, ['update']),
+          ...allow('role:clerk', INVOICE_LINE_TOKEN, ['update']),
+        });
 
-      await expect(
-        invoices.update(
-          INVOICE,
-          { number: '2', lines: [{ ...LINE, sku: 'b' }] },
-          { ctx: actorCtx(CLERK) },
-        ),
-      ).rejects.toThrow(AuthorityRefusedException);
-      expect(invoices.stored).toEqual([INVOICE]);
-      expect(lines.stored).toEqual([LINE]);
-    });
+        await expect(
+          invoices.update(
+            INVOICE,
+            { number: '2', lines: [{ ...LINE, sku: 'b' }] },
+            { ctx: actorCtx(CLERK) },
+          ),
+        ).rejects.toThrow(AuthorityRefusedException);
+        expect(invoices.stored).toEqual([INVOICE]);
+        expect(lines.stored).toEqual([LINE]);
+      }),
+    );
 
     // A to-one row named without its key is the stored row when there is
     // one, so it is decided as an update too, before the parent is written.
@@ -1096,20 +1102,23 @@ describe('authority over related rows', () => {
           : undefined;
       }
 
-      it('should delete nothing when a related entity refuses the delete', async () => {
-        const { invoices, lines, receipts } = await start({
-          ...allow('role:clerk', INVOICE_TOKEN, ['delete']),
-          ...allow('role:clerk', RECEIPT_TOKEN, ['delete']),
-        });
-        await invoices.create(INVOICE, { ctx: actorCtx(ADMIN) });
+      it(
+        'should delete nothing when a related entity refuses the delete',
+        covers('REPOSITORY-SEC-054', async () => {
+          const { invoices, lines, receipts } = await start({
+            ...allow('role:clerk', INVOICE_TOKEN, ['delete']),
+            ...allow('role:clerk', RECEIPT_TOKEN, ['delete']),
+          });
+          await invoices.create(INVOICE, { ctx: actorCtx(ADMIN) });
 
-        await expect(
-          refusedBy(invoices.delete(INVOICE, { ctx: actorCtx(CLERK) })),
-        ).resolves.toEqual(INVOICE_LINE_TOKEN);
-        expect(invoices.stored).toEqual([INVOICE]);
-        expect(lines.stored).toEqual([]);
-        expect(receipts.stored).toEqual([]);
-      });
+          await expect(
+            refusedBy(invoices.delete(INVOICE, { ctx: actorCtx(CLERK) })),
+          ).resolves.toEqual(INVOICE_LINE_TOKEN);
+          expect(invoices.stored).toEqual([INVOICE]);
+          expect(lines.stored).toEqual([]);
+          expect(receipts.stored).toEqual([]);
+        }),
+      );
 
       it('should delete nothing of a batch when a related entity refuses the delete', async () => {
         const { invoices } = await start({
@@ -1341,21 +1350,24 @@ describe('authority over related rows', () => {
         columns: ['tenantId', 'dateDeleted'],
       };
 
-      it('should create nothing when a related row writes a column the actor may not create', async () => {
-        const { invoices, lines } = await start({
-          ...allow('role:clerk', INVOICE_TOKEN, ['create']),
-          [`role:clerk ${INVOICE_LINE_TOKEN} create`]: WITHOUT_SKU,
-        });
+      it(
+        'should create nothing when a related row writes a column the actor may not create',
+        covers('REPOSITORY-SEC-053', async () => {
+          const { invoices, lines } = await start({
+            ...allow('role:clerk', INVOICE_TOKEN, ['create']),
+            [`role:clerk ${INVOICE_LINE_TOKEN} create`]: WITHOUT_SKU,
+          });
 
-        const error = await invoices
-          .create({ ...INVOICE, lines: [LINE] }, { ctx: actorCtx(CLERK) })
-          .catch((e: unknown) => e);
+          const error = await invoices
+            .create({ ...INVOICE, lines: [LINE] }, { ctx: actorCtx(CLERK) })
+            .catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(AuthorityRefusedException);
-        expect(error).toMatchObject({ context: { columns: ['sku'] } });
-        expect(invoices.stored).toEqual([]);
-        expect(lines.stored).toEqual([]);
-      });
+          expect(error).toBeInstanceOf(AuthorityRefusedException);
+          expect(error).toMatchObject({ context: { columns: ['sku'] } });
+          expect(invoices.stored).toEqual([]);
+          expect(lines.stored).toEqual([]);
+        }),
+      );
 
       it('should update nothing when a related row writes a column the actor may not update', async () => {
         const { invoices, lines } = await seeded({
@@ -1419,40 +1431,43 @@ describe('authority over related rows', () => {
         expect(lines.stored.map(({ sku }) => sku)).toEqual(['b']);
       });
 
-      it('should refuse a column a related row’s hook adds that the actor may not write', async () => {
-        @RepoHook()
-        class SkuStampHook {
-          @BeforeCreate({ replace: true })
-          beforeCreate(line: PlainLiteralObject) {
-            return { ...line, sku: 'stamped' };
+      it(
+        'should refuse a column a related row’s hook adds that the actor may not write',
+        covers(['REPOSITORY-SEC-053', 'REPOSITORY-SEC-062'], async () => {
+          @RepoHook()
+          class SkuStampHook {
+            @BeforeCreate({ replace: true })
+            beforeCreate(line: PlainLiteralObject) {
+              return { ...line, sku: 'stamped' };
+            }
           }
-        }
-        const noSku: AuthorityDecision = {
-          effect: 'allow',
-          columns: ['tenantId', 'dateDeleted'],
-        };
-        const { invoices, lines } = await start(
-          {
-            ...allow('role:clerk', INVOICE_TOKEN, ['create']),
-            [`role:clerk ${INVOICE_LINE_TOKEN} create`]: noSku,
-          },
-          [SkuStampHook],
-        );
-
-        const error = await invoices
-          .create(
+          const noSku: AuthorityDecision = {
+            effect: 'allow',
+            columns: ['tenantId', 'dateDeleted'],
+          };
+          const { invoices, lines } = await start(
             {
-              ...INVOICE,
-              lines: [{ id: LINE.id, tenantId: LINE.tenantId }],
+              ...allow('role:clerk', INVOICE_TOKEN, ['create']),
+              [`role:clerk ${INVOICE_LINE_TOKEN} create`]: noSku,
             },
-            { ctx: actorCtx(CLERK) },
-          )
-          .catch((e: unknown) => e);
+            [SkuStampHook],
+          );
 
-        expect(error).toBeInstanceOf(AuthorityRefusedException);
-        expect(error).toMatchObject({ context: { columns: ['sku'] } });
-        expect(lines.stored).toEqual([]);
-      });
+          const error = await invoices
+            .create(
+              {
+                ...INVOICE,
+                lines: [{ id: LINE.id, tenantId: LINE.tenantId }],
+              },
+              { ctx: actorCtx(CLERK) },
+            )
+            .catch((e: unknown) => e);
+
+          expect(error).toBeInstanceOf(AuthorityRefusedException);
+          expect(error).toMatchObject({ context: { columns: ['sku'] } });
+          expect(lines.stored).toEqual([]);
+        }),
+      );
 
       it('should leave a related row’s other properties to its write, after its hooks', async () => {
         @RepoHook()
