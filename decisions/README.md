@@ -13,7 +13,37 @@ together:
   reviews, deduplicated by fingerprint.
 
 `pnpm test:manifest` runs every unit and e2e test and checks all three against each other, the
-code and the API reports (`pnpm api:check`).
+code and the API reports (`pnpm api:check`); see [Running the checks](#running-the-checks). The
+manifest schema, the status rules, `covers()` and the check rules are documented where they are
+defined, in `@concepta/nestjs-core/manifest-tools` (TSDoc and specs).
+
+## Running the checks
+
+**`pnpm test:manifest`**:
+
+1. deletes `junit.xml` and `junit-e2e.xml`, so a stale file can never pass;
+2. builds (`tsc -b`);
+3. runs the unit tests into `junit.xml` and the e2e tests into `junit-e2e.xml`, with the JUnit
+   reporter and coverage off;
+4. fails if either file is missing, then runs the check (`scripts/check-manifest.mjs`), even
+   after a failed test, so the report is complete.
+
+`pnpm test:manifest --update` also rewrites each package's `review/manifest.lock.md`; review the
+diff before committing it.
+
+**Docker covers don't count.** `pnpm test:docker` is local-only and needs Docker, so the check
+reads only the unit and e2e runs. Every entry that needs a cover must have one from a unit or
+e2e test; a `covers()` in a docker spec is allowed but ignored.
+
+**`pnpm api:check`** builds and regenerates every API report, and fails if one changed;
+**`pnpm api:update`** rewrites them. A package opts in with one base config,
+`packages/<pkg>/api-extractor.json`. `scripts/api-report.mjs` makes one report per entry in the
+package's `exports` map, named by its `.d.ts` stem (`./optional/casl` →
+`review/optional-casl.api.md`), so a new subpath gets a report with nothing to list. Each run
+sees only that entry's `.d.ts`. Every API Extractor message, such as a type reachable from the
+entry point but not exported from it, is written into the report rather than failing the run,
+so the only failure is a changed report. The reports and the lock are generated, so `lint:md`
+skips `**/review/*.md`.
 
 ## Decision records
 
@@ -51,6 +81,23 @@ To **reopen one entry** that a batch record decided (say `REPOSITORY-SEC-004` in
 
 The batch record stays `accepted` for its other entries. MADR's `superseded by` applies to whole
 records, so it isn't used for one entry. `review/manifest.lock.md` shows the change.
+
+A **rejected FEAT** and an **accepted `wont` FEAT** mean different things. An accepted `wont` is
+a protected promise *not* to build something: a finding asking for it is a reopen request, never
+an implementation. A rejected FEAT is a candidate declined as a commitment either way, so a
+later finding about it is handled normally. It is kept, not deleted, so its id is never reused.
+
+### Writing a record from existing material
+
+When a record is written from a plan, a review or a commit rather than as a new decision:
+
+- its `status` is `proposed`, whatever the source says was decided;
+- it holds only what the source records. A section the source doesn't cover (options, drivers,
+  pros and cons, consequences) says "Not recorded in the source"; reasoning isn't reconstructed;
+- *More Information* cites the source as `<file>:<lines>` or a commit, never an internal
+  review number;
+- client names, client systems and client requirement ids are left out;
+- `affects` stays empty until the manifest has the entries it decides.
 
 ## Findings ledger
 
