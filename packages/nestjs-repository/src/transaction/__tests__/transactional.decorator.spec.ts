@@ -1,3 +1,4 @@
+import { covers } from '../../manifest.covers.js';
 import {
   isTransactional,
   Transactional,
@@ -23,21 +24,24 @@ describe('Transactional decorator', () => {
     expect(metadata.timeout).toBeUndefined();
   });
 
-  it('should apply metadata with readOnly=true', () => {
-    class TestClass {
-      @Transactional({ readOnly: true })
-      testMethod() {
-        return 'test';
+  it(
+    'should apply metadata with readOnly=true',
+    covers('REPOSITORY-FEAT-003', () => {
+      class TestClass {
+        @Transactional({ readOnly: true })
+        testMethod() {
+          return 'test';
+        }
       }
-    }
 
-    const metadata = Reflect.getMetadata(
-      TRANSACTIONAL_KEY,
-      TestClass.prototype.testMethod,
-    );
+      const metadata = Reflect.getMetadata(
+        TRANSACTIONAL_KEY,
+        TestClass.prototype.testMethod,
+      );
 
-    expect(metadata.readOnly).toBe(true);
-  });
+      expect(metadata.readOnly).toBe(true);
+    }),
+  );
 
   it('should apply metadata with timeout', () => {
     class TestClass {

@@ -159,7 +159,7 @@ describe('activity', () => {
 
     it(
       'records a create with every own column it stored',
-      covers('REPOSITORY-INV-007', async () => {
+      covers(['REPOSITORY-INV-007', 'REPOSITORY-FEAT-024'], async () => {
         const widget = await widgetRepo.create({ name: 'a' });
 
         expect(store.stored).toHaveLength(1);
@@ -345,42 +345,45 @@ describe('activity', () => {
   });
 
   describe('values', () => {
-    it('records the new value of each changed column, less those omitted', async () => {
-      await start([
-        widgets({ store: ACTIVITY_TOKEN, values: true, omit: ['secret'] }),
-        STORE,
-      ]);
+    it(
+      'records the new value of each changed column, less those omitted',
+      covers('REPOSITORY-FEAT-024', async () => {
+        await start([
+          widgets({ store: ACTIVITY_TOKEN, values: true, omit: ['secret'] }),
+          STORE,
+        ]);
 
-      const widget = await widgetRepo.create({ name: 'a', secret: 's' });
-      const updated = await widgetRepo.update(widget, {
-        id: widget.id,
-        name: 'b',
-        secret: 't',
-      });
-      const deleted = await widgetRepo.softDelete(updated);
-      await widgetRepo.delete(await widgetRepo.restore(deleted));
+        const widget = await widgetRepo.create({ name: 'a', secret: 's' });
+        const updated = await widgetRepo.update(widget, {
+          id: widget.id,
+          name: 'b',
+          secret: 't',
+        });
+        const deleted = await widgetRepo.softDelete(updated);
+        await widgetRepo.delete(await widgetRepo.restore(deleted));
 
-      expect(
-        store.stored.map(({ changed, values }) => ({ changed, values })),
-      ).toEqual([
-        {
-          changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
-          values: {
-            id: widget.id,
-            name: 'a',
-            color: null,
-            dateDeleted: null,
+        expect(
+          store.stored.map(({ changed, values }) => ({ changed, values })),
+        ).toEqual([
+          {
+            changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
+            values: {
+              id: widget.id,
+              name: 'a',
+              color: null,
+              dateDeleted: null,
+            },
           },
-        },
-        { changed: ['name', 'secret'], values: { name: 'b' } },
-        {
-          changed: ['dateDeleted'],
-          values: { dateDeleted: expect.any(Date) },
-        },
-        { changed: ['dateDeleted'], values: { dateDeleted: null } },
-        { changed: [], values: null },
-      ]);
-    });
+          { changed: ['name', 'secret'], values: { name: 'b' } },
+          {
+            changed: ['dateDeleted'],
+            values: { dateDeleted: expect.any(Date) },
+          },
+          { changed: ['dateDeleted'], values: { dateDeleted: null } },
+          { changed: [], values: null },
+        ]);
+      }),
+    );
   });
 
   describe('hooks', () => {

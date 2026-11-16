@@ -184,7 +184,7 @@ describe('primary key immutability on update and replace', () => {
 
   it(
     'allows data that repeats the same primary key',
-    covers('REPOSITORY-SEC-003', async () => {
+    covers(['REPOSITORY-SEC-003', 'REPOSITORY-FEAT-012'], async () => {
       const adapter = new TestAdapter();
 
       await adapter.update(EXISTING, { id: EXISTING.id, name: 'Renamed' });

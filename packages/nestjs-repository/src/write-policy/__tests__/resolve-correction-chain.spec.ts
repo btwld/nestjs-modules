@@ -71,19 +71,22 @@ describe('resolveCorrectionChain', () => {
     expect(await resolveCorrectionChain(repository, original)).toBe(correction);
   });
 
-  it('follows a chain to the end', async () => {
-    const rows = [
-      item('a', null, '100.00'),
-      item('b', 'a', '90.00'),
-      item('c', 'b', '95.00'),
-      item('d', 'c', '93.00'),
-    ];
-    const { repository } = repositoryOf(rows);
+  it(
+    'follows a chain to the end',
+    covers('REPOSITORY-FEAT-023', async () => {
+      const rows = [
+        item('a', null, '100.00'),
+        item('b', 'a', '90.00'),
+        item('c', 'b', '95.00'),
+        item('d', 'c', '93.00'),
+      ];
+      const { repository } = repositoryOf(rows);
 
-    const effective = await resolveCorrectionChain(repository, rows[0]);
+      const effective = await resolveCorrectionChain(repository, rows[0]);
 
-    expect(effective.id).toBe('d');
-  });
+      expect(effective.id).toBe('d');
+    }),
+  );
 
   it('forwards the caller ctx on every read, so the chain joins their transaction and scope', async () => {
     const rows = [item('a', null, '100.00'), item('b', 'a', '90.00')];

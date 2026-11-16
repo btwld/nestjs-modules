@@ -245,7 +245,7 @@ describe('RepositoryRegistryService', () => {
 
   it(
     'should throw when an adapter registers something other than a RepositoryAdapter',
-    covers('REPOSITORY-SEC-071', async () => {
+    covers(['REPOSITORY-SEC-071', 'REPOSITORY-FEAT-019'], async () => {
       @Module({})
       class RawAdapter {
         static register(entities: RepositoryProviderOptions[]): DynamicModule {
@@ -562,7 +562,7 @@ describe('RepositoryModule.forFeature', () => {
 
   it(
     'keeps a repository out of a module that did not ask for it',
-    covers('REPOSITORY-SEC-075', async () => {
+    covers(['REPOSITORY-SEC-075', 'REPOSITORY-FEAT-018'], async () => {
       @Module({ providers: [PetsService] })
       class PetsModule {}
 
@@ -596,42 +596,45 @@ describe('RepositoryModule.forFeature', () => {
     }),
   );
 
-  it("binds every adapter's repositories", async () => {
-    @Injectable()
-    class BothService {
-      constructor(
-        @InjectDynamicRepository('pets')
-        readonly pets: MemoryRepositoryFixture<PlainLiteralObject>,
-        @InjectDynamicRepository('users')
-        readonly users: MemoryRepositoryFixture<PlainLiteralObject>,
-      ) {}
-    }
+  it(
+    "binds every adapter's repositories",
+    covers(['REPOSITORY-FEAT-017', 'REPOSITORY-FEAT-018'], async () => {
+      @Injectable()
+      class BothService {
+        constructor(
+          @InjectDynamicRepository('pets')
+          readonly pets: MemoryRepositoryFixture<PlainLiteralObject>,
+          @InjectDynamicRepository('users')
+          readonly users: MemoryRepositoryFixture<PlainLiteralObject>,
+        ) {}
+      }
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        RepositoryModule.forRoot({
-          adapters: [
-            {
-              adapter: MemoryRepositoryModuleFixture,
-              entities: [{ key: 'pets', entity: PetEntityFixture }],
-            },
-            {
-              adapter: MockRepositoryModule,
-              entities: [{ key: 'users', entity: UserEntity }],
-            },
-          ],
-        }),
-        RepositoryModule.forFeature(['pets', 'users']),
-      ],
-      providers: [BothService],
-    }).compile();
-    const { pets, users } = moduleRef.get(BothService);
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          RepositoryModule.forRoot({
+            adapters: [
+              {
+                adapter: MemoryRepositoryModuleFixture,
+                entities: [{ key: 'pets', entity: PetEntityFixture }],
+              },
+              {
+                adapter: MockRepositoryModule,
+                entities: [{ key: 'users', entity: UserEntity }],
+              },
+            ],
+          }),
+          RepositoryModule.forFeature(['pets', 'users']),
+        ],
+        providers: [BothService],
+      }).compile();
+      const { pets, users } = moduleRef.get(BothService);
 
-    await expect(pets.find({ ctx: {} })).resolves.toEqual([]);
-    await expect(users.find({ ctx: {} })).resolves.toEqual([]);
+      await expect(pets.find({ ctx: {} })).resolves.toEqual([]);
+      await expect(users.find({ ctx: {} })).resolves.toEqual([]);
 
-    await moduleRef.close();
-  });
+      await moduleRef.close();
+    }),
+  );
 
   describe('in a lazily loaded module', () => {
     const loadLazy = async (

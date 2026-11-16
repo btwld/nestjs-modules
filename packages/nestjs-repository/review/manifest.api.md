@@ -1692,6 +1692,529 @@ export const manifest: {
                 readonly symbol: "RepositoryBindingCheck#checkTransactionFactories";
             }];
         };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-003";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Transactional handlers";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-INV-009", "REPOSITORY-INV-015", "REPOSITORY-INV-016", "REPOSITORY-INV-017"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transactional.decorator.ts";
+                readonly symbol: "Transactional";
+            }, {
+                readonly file: "src/transaction/transactional-runner.ts";
+                readonly symbol: "TransactionalRunner";
+            }, {
+                readonly file: "src/interceptors/transaction.interceptor.ts";
+                readonly symbol: "TransactionInterceptor";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-005";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Testing helpers";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/testing/create-mock-repository.ts";
+                readonly symbol: "createMockRepository";
+            }, {
+                readonly file: "src/testing/create-mock-transaction.ts";
+                readonly symbol: "createMockTransaction";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-006";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Durable messaging";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-INV-023", "REPOSITORY-INV-024", "REPOSITORY-INV-027", "REPOSITORY-INV-029"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/durable/durable-messaging.module.ts";
+                readonly symbol: "DurableMessagingModule";
+            }, {
+                readonly file: "src/durable/durable-messaging.service.ts";
+                readonly symbol: "DurableMessaging#publish";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-008";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Read rows";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-006", "REPOSITORY-SEC-007", "REPOSITORY-SEC-008", "REPOSITORY-SEC-009", "REPOSITORY-SEC-015", "REPOSITORY-SEC-020", "REPOSITORY-SEC-038", "REPOSITORY-SEC-043"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#find";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#findOne";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#findAndCount";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#count";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-009";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The query model";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-006", "REPOSITORY-SEC-008"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/where.helpers.ts";
+                readonly symbol: "Where";
+            }, {
+                readonly file: "src/repository/order-by.helpers.ts";
+                readonly symbol: "OrderBy";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-010";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Join declared relations";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-007", "REPOSITORY-SEC-027", "REPOSITORY-SEC-047", "REPOSITORY-SEC-048"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/interfaces/join-clause.interface.ts";
+                readonly symbol: "JoinClause";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-011";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Create rows";
+        readonly statement: "create and createMany insert new rows.";
+        readonly boundedBy: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-004", "REPOSITORY-SEC-024", "REPOSITORY-SEC-045"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#create";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#createMany";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-012";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Change a row";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-002", "REPOSITORY-SEC-003", "REPOSITORY-SEC-024", "REPOSITORY-SEC-044", "REPOSITORY-INV-002"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#update";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#replace";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-013";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Insert or change by key";
+        readonly statement: "upsert inserts a row, or changes the row its key names.";
+        readonly boundedBy: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-003", "REPOSITORY-SEC-005", "REPOSITORY-SEC-044", "REPOSITORY-SEC-045"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#upsert";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-014";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Delete rows";
+        readonly statement: "delete and deleteMany remove stored rows.";
+        readonly boundedBy: ["REPOSITORY-SEC-002", "REPOSITORY-SEC-044", "REPOSITORY-SEC-054", "REPOSITORY-SEC-055", "REPOSITORY-INV-003"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#delete";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#deleteMany";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-015";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Soft delete and restore";
+        readonly statement: "softDelete sets a row’s delete date; restore clears it.";
+        readonly boundedBy: ["REPOSITORY-SEC-002", "REPOSITORY-SEC-015", "REPOSITORY-SEC-039", "REPOSITORY-INV-001", "REPOSITORY-INV-002"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#softDelete";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#restore";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-016";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Reported entity metadata";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-077"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/interfaces/repository-metadata.interface.ts";
+                readonly symbol: "RepositoryMetadataInterface";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-017";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Register entities with adapters";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-067", "REPOSITORY-SEC-068", "REPOSITORY-SEC-071", "REPOSITORY-SEC-072", "REPOSITORY-SEC-073"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository.module.ts";
+                readonly symbol: "RepositoryModule";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-018";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Inject a repository by key";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-075"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/decorators/inject-dynamic-repository.decorator.ts";
+                readonly symbol: "InjectDynamicRepository";
+            }, {
+                readonly file: "src/utils/get-dynamic-repository-token.ts";
+                readonly symbol: "getDynamicRepositoryToken";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-019";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Write an adapter";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-077", "REPOSITORY-SEC-078", "REPOSITORY-SEC-079", "REPOSITORY-INV-032", "REPOSITORY-INV-033"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter";
+            }, {
+                readonly file: "src/interfaces/repository-module.interface.ts";
+                readonly symbol: "RepositoryAdapterInterface";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-020";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Repository hooks";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-061", "REPOSITORY-SEC-062", "REPOSITORY-SEC-063", "REPOSITORY-INV-008"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/hooks/repository-hook.decorators.ts";
+                readonly symbol: "RepoHook";
+            }, {
+                readonly file: "src/hooks/repo-permeator-factory.ts";
+                readonly symbol: "RepoPermeatorFactory";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-021";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Row scope";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-038", "REPOSITORY-SEC-040", "REPOSITORY-SEC-041", "REPOSITORY-SEC-042", "REPOSITORY-SEC-043", "REPOSITORY-SEC-044", "REPOSITORY-SEC-045", "REPOSITORY-SEC-046", "REPOSITORY-SEC-049"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase";
+            }, {
+                readonly file: "src/row-scope/interfaces/row-scope.interface.ts";
+                readonly symbol: "RowScopeInterface";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-022";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Object authority";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-013", "REPOSITORY-SEC-014", "REPOSITORY-SEC-015", "REPOSITORY-SEC-016", "REPOSITORY-SEC-017", "REPOSITORY-SEC-020", "REPOSITORY-SEC-024"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-023";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Append-only entities and correction chains";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-064", "REPOSITORY-SEC-065", "REPOSITORY-SEC-066"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/write-policy/resolve-correction-chain.ts";
+                readonly symbol: "resolveCorrectionChain";
+            }, {
+                readonly file: "src/write-policy/interfaces/write-policy-registration.interface.ts";
+                readonly symbol: "isAppendOnly";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-024";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "An activity record of every write";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-029", "REPOSITORY-SEC-058", "REPOSITORY-SEC-059", "REPOSITORY-SEC-060", "REPOSITORY-INV-007"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/activity/activity-writer.ts";
+                readonly symbol: "ActivityWriter#record";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-025";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Cascade writes to child rows";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-050", "REPOSITORY-SEC-051", "REPOSITORY-SEC-052", "REPOSITORY-SEC-053", "REPOSITORY-SEC-054", "REPOSITORY-SEC-055", "REPOSITORY-SEC-056", "REPOSITORY-SEC-057"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/cascade/cascade-writer.ts";
+                readonly symbol: "CascadeWriter";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-026";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Join the implementer’s transaction";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-INV-009", "REPOSITORY-INV-010", "REPOSITORY-INV-011", "REPOSITORY-INV-012", "REPOSITORY-INV-019"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/transaction/transaction-scope.ts";
+                readonly symbol: "TransactionScope#run";
+            }, {
+                readonly file: "src/transaction/transaction-manager.ts";
+                readonly symbol: "TransactionManager#getOrStart";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-027";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Translated database errors";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-076"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/exceptions/repository-database.exception.ts";
+                readonly symbol: "RepositoryDatabaseException";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-028";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "CASL rules as an authority";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-034", "REPOSITORY-SEC-035", "REPOSITORY-SEC-036", "REPOSITORY-SEC-037", "REPOSITORY-INV-006"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/casl/casl-authority.ts";
+                readonly symbol: "CaslAuthority";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-029";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The adapter conformance suite";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-077", "REPOSITORY-SEC-078", "REPOSITORY-SEC-079", "REPOSITORY-INV-033"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/conformance/run-repository-conformance.ts";
+                readonly symbol: "runRepositoryConformance";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-030";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The published manifest";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/manifest.ts";
+                readonly symbol: "manifest";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-031";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Column selection";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-020", "REPOSITORY-SEC-021", "REPOSITORY-SEC-022"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#toReadableQuery";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-032";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Reading soft-deleted rows";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-043"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/interfaces/repository-options.interface.ts";
+                readonly symbol: "RepositoryFindOneOptions";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-033";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Cross-request optimistic locking";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-INV-002"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertExpectedVersion";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-034";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Domain actions on writes";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-019"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#authorize";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-035";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Per-call context";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-016", "REPOSITORY-SEC-041"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#resolveActor";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#resolveRowScopeContext";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-036";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Startup refusal of undeclared entities";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-SEC-012", "REPOSITORY-SEC-049", "REPOSITORY-SEC-065"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/authority/authority-boot-checks.ts";
+                readonly symbol: "checkAuthorityDeclarationCompleteness";
+            }, {
+                readonly file: "src/row-scope/row-scope-boot-checks.ts";
+                readonly symbol: "checkDeclarationCompleteness";
+            }, {
+                readonly file: "src/write-policy/write-policy-boot-checks.ts";
+                readonly symbol: "checkWritePolicyCompleteness";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "REPOSITORY-FEAT-037";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Every refusal carries a stable errorCode";
+        readonly statement: string;
+        readonly boundedBy: ["REPOSITORY-INV-022", "REPOSITORY-SEC-001", "REPOSITORY-SEC-003", "REPOSITORY-SEC-004", "REPOSITORY-SEC-005", "REPOSITORY-SEC-006", "REPOSITORY-SEC-009", "REPOSITORY-SEC-015", "REPOSITORY-SEC-051", "REPOSITORY-SEC-064"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/exceptions/repository-query.exception.ts";
+                readonly symbol: "RepositoryQueryException";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {
@@ -1710,6 +2233,121 @@ export const manifest: {
             readonly absentMeans: string;
             readonly classification: "override";
             readonly entry: "REPOSITORY-OVR-001";
+        }, {
+            readonly path: "call.select";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-031";
+        }, {
+            readonly path: "call.within";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-031";
+        }, {
+            readonly path: "call.withDeleted";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "call.expectedVersion";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-033";
+        }, {
+            readonly path: "call.action";
+            readonly absentMeans: "The write is decided only as its own action (create, update, …).";
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "call.ctx";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-035";
+        }, {
+            readonly path: "forRoot.defaultTimeout";
+            readonly absentMeans: "Transactions time out after 30000 ms.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-026";
+        }, {
+            readonly path: "forRoot.requireRowScopeDeclaration";
+            readonly absentMeans: "Off: an entity with no rowScope starts unscoped.";
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "forRoot.requireWritePolicyDeclaration";
+            readonly absentMeans: "Off: an entity with no writePolicy is mutable.";
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "forRoot.authority.required";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "forRoot.entity.rowScope";
+            readonly absentMeans: "The entity is unscoped, unless requireRowScopeDeclaration is set.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-021";
+        }, {
+            readonly path: "forRoot.entity.authority";
+            readonly absentMeans: "The entity is open, unless authority.required is set.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-022";
+        }, {
+            readonly path: "forRoot.entity.writePolicy";
+            readonly absentMeans: "The entity is mutable, unless requireWritePolicyDeclaration is set.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-023";
+        }, {
+            readonly path: "forRoot.entity.activity";
+            readonly absentMeans: "No activity records are written.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-024";
+        }, {
+            readonly path: "forRoot.entity.activity.values";
+            readonly absentMeans: "Records name the changed columns, not their values.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-024";
+        }, {
+            readonly path: "forRoot.entity.activity.omit";
+            readonly absentMeans: "With values, every changed column’s value is recorded.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-024";
+        }, {
+            readonly path: "forRoot.entity.hooks";
+            readonly absentMeans: "Only the hooks a call’s ctx carries run.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-020";
+        }, {
+            readonly path: "hook.replace";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-020";
+        }, {
+            readonly path: "forRoot.entity.relations.cascade";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-025";
+        }, {
+            readonly path: "Transactional.readOnly";
+            readonly absentMeans: "The transaction commits when the operation succeeds.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-003";
+        }, {
+            readonly path: "Transactional.timeout";
+            readonly absentMeans: "The module’s defaultTimeout applies.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-003";
+        }, {
+            readonly path: "CaslAuthority.subjects";
+            readonly absentMeans: "Rules may name only the entities it governs.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-028";
+        }, {
+            readonly path: "CaslAuthority.actions";
+            readonly absentMeans: "Rules may name only the six repository actions.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-028";
+        }, {
+            readonly path: "DurableMessaging.outbox";
+            readonly absentMeans: "OutboxModule.forRoot() runs with its own defaults.";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-006";
         }];
     };
     readonly ports: [];

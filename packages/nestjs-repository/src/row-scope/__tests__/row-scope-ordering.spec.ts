@@ -366,7 +366,7 @@ describe('row scope ordering guarantees', () => {
   describe('scope comes from the RowScopeCtx overlay', () => {
     it(
       'resolves the overlay for reads',
-      covers('REPOSITORY-SEC-041', async () => {
+      covers(['REPOSITORY-SEC-041', 'REPOSITORY-FEAT-035'], async () => {
         await repo.find({ ctx: callerCtx('acme') });
 
         expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });

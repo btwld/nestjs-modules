@@ -362,7 +362,7 @@ describe('row scope boot checks', () => {
 
     it(
       'fails an entity with no declaration',
-      covers('REPOSITORY-SEC-049', () => {
+      covers(['REPOSITORY-SEC-049', 'REPOSITORY-FEAT-036'], () => {
         const failures = checkDeclarationCompleteness([
           new StubAdapter('a', 'A'),
         ]);

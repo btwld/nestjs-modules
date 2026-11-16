@@ -205,7 +205,7 @@ describe('authority over columns', () => {
     describe('within', () => {
       it(
         'should read the columns within it the actor may read, leaving out the rest',
-        covers('REPOSITORY-SEC-022', async () => {
+        covers(['REPOSITORY-SEC-022', 'REPOSITORY-FEAT-031'], async () => {
           const orders = await ordersWith(READS);
 
           await expect(
@@ -1055,7 +1055,7 @@ describe('authority over columns', () => {
 
     it(
       'should refuse it when the authority refuses the operation, its own action allowed',
-      covers('REPOSITORY-SEC-019', async () => {
+      covers(['REPOSITORY-SEC-019', 'REPOSITORY-FEAT-034'], async () => {
         const orders = await ordersWith(VOIDS);
 
         const error = await refusal(

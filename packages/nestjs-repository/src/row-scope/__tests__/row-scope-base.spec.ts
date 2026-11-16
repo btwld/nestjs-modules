@@ -206,7 +206,7 @@ describe('RowScopeBase', () => {
   describe('rule 1 — reads inject the scope columns', () => {
     it(
       'adds an eq predicate for the scope column',
-      covers('REPOSITORY-SEC-043', () => {
+      covers(['REPOSITORY-SEC-043', 'REPOSITORY-FEAT-021'], () => {
         expect(read(new TestRowScope())).toEqual({
           where: { field: 'tenantId', operator: 'eq', value: 'acme' },
         });

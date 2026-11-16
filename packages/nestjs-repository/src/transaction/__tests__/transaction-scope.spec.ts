@@ -107,7 +107,7 @@ describe(TransactionScope.name, () => {
 
     it(
       'should create the adapter transaction once, with the context the scope runs under',
-      covers('REPOSITORY-INV-009', async () => {
+      covers(['REPOSITORY-INV-009', 'REPOSITORY-FEAT-026'], async () => {
         const TenantCtx = new OverlayRef<'withTenant', { tenantId: string }>(
           'withTenant',
         );

@@ -162,14 +162,17 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       expect(adapter.doUpsertCalls).toEqual(1);
     });
 
-    it('should allow upsert when no existing row is found', async () => {
-      adapter.findOneResult = null;
+    it(
+      'should allow upsert when no existing row is found',
+      covers('REPOSITORY-FEAT-013', async () => {
+        adapter.findOneResult = null;
 
-      const result = await adapter.upsert({ id: 'new-id', name: 'x' });
+        const result = await adapter.upsert({ id: 'new-id', name: 'x' });
 
-      expect(adapter.doUpsertCalls).toEqual(1);
-      expect(result.name).toEqual('x');
-    });
+        expect(adapter.doUpsertCalls).toEqual(1);
+        expect(result.name).toEqual('x');
+      }),
+    );
   });
 
   describe('softDelete', () => {
@@ -182,12 +185,15 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       expect(adapter.doSoftDeleteCalls).toEqual(0);
     });
 
-    it('should delegate to doSoftDelete for a live entity', async () => {
-      const result = await adapter.softDelete(liveEntity());
+    it(
+      'should delegate to doSoftDelete for a live entity',
+      covers('REPOSITORY-FEAT-015', async () => {
+        const result = await adapter.softDelete(liveEntity());
 
-      expect(adapter.doSoftDeleteCalls).toEqual(1);
-      expect(result.dateDeleted).not.toBeNull();
-    });
+        expect(adapter.doSoftDeleteCalls).toEqual(1);
+        expect(result.dateDeleted).not.toBeNull();
+      }),
+    );
   });
 
   describe('on an entity with no soft-delete column', () => {

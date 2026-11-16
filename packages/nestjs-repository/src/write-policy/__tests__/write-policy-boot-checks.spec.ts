@@ -155,7 +155,7 @@ describe('write policy boot checks', () => {
 
     it(
       'fails on an undeclared entity',
-      covers('REPOSITORY-SEC-065', () => {
+      covers(['REPOSITORY-SEC-065', 'REPOSITORY-FEAT-036'], () => {
         const failures = checkWritePolicyCompleteness([
           new StubAdapter('a', 'A'),
         ]);

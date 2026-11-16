@@ -18,6 +18,15 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:91e5e4e6df5a
 - covers: none
 
+## REPOSITORY-FEAT-003
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-009, REPOSITORY-INV-015, REPOSITORY-INV-016, REPOSITORY-INV-017
+- statement: sha256:860c112b1501
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transactional-runner.spec.ts › TransactionalRunner > run > should wrap operation in transaction when @Transactional present
+  - packages/nestjs-repository/src/transaction/__tests__/transactional.decorator.spec.ts › Transactional decorator > should apply metadata with readOnly=true
+
 ## REPOSITORY-FEAT-004
 
 - kind: FEAT · status: observed
@@ -25,11 +34,290 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onApplicationBootstrap > should warn when no transaction factory is registered
 
+## REPOSITORY-FEAT-005
+
+- kind: FEAT · status: candidate
+- statement: sha256:9fd29a3ef14a
+- covers: none
+
+## REPOSITORY-FEAT-006
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-023, REPOSITORY-INV-024, REPOSITORY-INV-027, REPOSITORY-INV-029
+- statement: sha256:b019a01aa582
+- covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > writes the messages in the scope, and they commit with it
+
 ## REPOSITORY-FEAT-007
 
 - kind: FEAT · status: candidate
 - boundedBy: REPOSITORY-SEC-009, REPOSITORY-SEC-078
 - statement: sha256:2e473f84bb7b
+- covers: none
+
+## REPOSITORY-FEAT-008
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-006, REPOSITORY-SEC-007, REPOSITORY-SEC-008, REPOSITORY-SEC-009, REPOSITORY-SEC-015, REPOSITORY-SEC-020, REPOSITORY-SEC-038, REPOSITORY-SEC-043
+- statement: sha256:ce99d62dd08b
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > passes own columns and joined relations to the adapter
+
+## REPOSITORY-FEAT-009
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-006, REPOSITORY-SEC-008
+- statement: sha256:5ba0b82a5192
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > passes own columns and joined relations to the adapter
+
+## REPOSITORY-FEAT-010
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-007, REPOSITORY-SEC-027, REPOSITORY-SEC-047, REPOSITORY-SEC-048
+- statement: sha256:1d1181a583df
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > passes own columns and joined relations to the adapter
+
+## REPOSITORY-FEAT-011
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-001, REPOSITORY-SEC-004, REPOSITORY-SEC-024, REPOSITORY-SEC-045
+- statement: sha256:d213b1d32991
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/create-guard.spec.ts › create guard > allows a create with no primary key, without reading
+
+## REPOSITORY-FEAT-012
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-002, REPOSITORY-SEC-001, REPOSITORY-SEC-002, REPOSITORY-SEC-003, REPOSITORY-SEC-024, REPOSITORY-SEC-044
+- statement: sha256:fb802b573a1b
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > allows data that repeats the same primary key
+
+## REPOSITORY-FEAT-013
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-001, REPOSITORY-SEC-003, REPOSITORY-SEC-005, REPOSITORY-SEC-044, REPOSITORY-SEC-045
+- statement: sha256:ad5da577fc43
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should allow upsert when no existing row is found
+
+## REPOSITORY-FEAT-014
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-003, REPOSITORY-SEC-002, REPOSITORY-SEC-044, REPOSITORY-SEC-054, REPOSITORY-SEC-055
+- statement: sha256:9d868ec6d238
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > delete > should delegate to doDelete when expectedVersion matches
+
+## REPOSITORY-FEAT-015
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-001, REPOSITORY-INV-002, REPOSITORY-SEC-002, REPOSITORY-SEC-015, REPOSITORY-SEC-039
+- statement: sha256:2b21fe18d4eb
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > softDelete > should delegate to doSoftDelete for a live entity
+
+## REPOSITORY-FEAT-016
+
+- kind: FEAT · status: candidate
+- boundedBy: REPOSITORY-SEC-077
+- statement: sha256:e1aacbfc9bed
+- covers: none
+
+## REPOSITORY-FEAT-017
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-067, REPOSITORY-SEC-068, REPOSITORY-SEC-071, REPOSITORY-SEC-072, REPOSITORY-SEC-073
+- statement: sha256:c264361aca93
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > binds every adapter's repositories
+
+## REPOSITORY-FEAT-018
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-075
+- statement: sha256:e14259f1a689
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > binds every adapter's repositories
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > keeps a repository out of a module that did not ask for it
+
+## REPOSITORY-FEAT-019
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-032, REPOSITORY-INV-033, REPOSITORY-SEC-077, REPOSITORY-SEC-078, REPOSITORY-SEC-079
+- statement: sha256:2301811659ff
+- covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when an adapter registers something other than a RepositoryAdapter
+
+## REPOSITORY-FEAT-020
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-008, REPOSITORY-SEC-061, REPOSITORY-SEC-062, REPOSITORY-SEC-063
+- statement: sha256:91c0cafc5582
+- covers:
+  - packages/nestjs-repository/src/hooks/__tests__/hook-lifecycle.spec.ts › repository hooks > a write hook changing the data > lets a { replace: true } hook override the caller's value
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > runs a registered hook on a context that carries none of its own
+
+## REPOSITORY-FEAT-021
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-038, REPOSITORY-SEC-040, REPOSITORY-SEC-041, REPOSITORY-SEC-042, REPOSITORY-SEC-043, REPOSITORY-SEC-044, REPOSITORY-SEC-045, REPOSITORY-SEC-046, REPOSITORY-SEC-049
+- statement: sha256:577d0277cb72
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > adds an eq predicate for the scope column
+
+## REPOSITORY-FEAT-022
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-013, REPOSITORY-SEC-014, REPOSITORY-SEC-015, REPOSITORY-SEC-016, REPOSITORY-SEC-017, REPOSITORY-SEC-020, REPOSITORY-SEC-024
+- statement: sha256:d829afd91bd2
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'create': should run when the actor may take [ 'create' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'createMany': should run when the actor may take [ 'create' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'delete': should run when the actor may take [ 'delete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'deleteMany': should run when the actor may take [ 'delete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'find': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findAndCount': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'findOne': should run when the actor may take [ 'read' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'replace': should run when the actor may take [ 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'restore': should run when the actor may take [ 'restore' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'softDelete': should run when the actor may take [ 'softDelete' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'update': should run when the actor may take [ 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should run when the actor may take [ 'create', 'update' ]
+
+## REPOSITORY-FEAT-023
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-064, REPOSITORY-SEC-065, REPOSITORY-SEC-066
+- statement: sha256:f3a0de1715f3
+- covers:
+  - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > allows create
+  - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > follows a chain to the end
+
+## REPOSITORY-FEAT-024
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-007, REPOSITORY-SEC-029, REPOSITORY-SEC-058, REPOSITORY-SEC-059, REPOSITORY-SEC-060
+- statement: sha256:a0b6179c3bd9
+- covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a create with every own column it stored
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > values > records the new value of each changed column, less those omitted
+
+## REPOSITORY-FEAT-025
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-050, REPOSITORY-SEC-051, REPOSITORY-SEC-052, REPOSITORY-SEC-053, REPOSITORY-SEC-054, REPOSITORY-SEC-055, REPOSITORY-SEC-056, REPOSITORY-SEC-057
+- statement: sha256:171c02e55094
+- covers:
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > sets the foreign key to the parent, whatever the payload held
+
+## REPOSITORY-FEAT-026
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-009, REPOSITORY-INV-010, REPOSITORY-INV-011, REPOSITORY-INV-012, REPOSITORY-INV-019
+- statement: sha256:df7225f39b96
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > run > should create the adapter transaction once, with the context the scope runs under
+
+## REPOSITORY-FEAT-027
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-076
+- statement: sha256:5a044081fa74
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by find in a RepositoryDatabaseException when the adapter reports it
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by findOne in a RepositoryDatabaseException when the adapter reports it
+
+## REPOSITORY-FEAT-028
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-006, REPOSITORY-SEC-034, REPOSITORY-SEC-035, REPOSITORY-SEC-036, REPOSITORY-SEC-037
+- statement: sha256:7bf7846dc9e9
+- covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should govern a repository end to end
+
+## REPOSITORY-FEAT-029
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-033, REPOSITORY-SEC-077, REPOSITORY-SEC-078, REPOSITORY-SEC-079
+- statement: sha256:562abee1a428
+- covers:
+  - packages/nestjs-repository/src/conformance/__tests__/run-repository-conformance.spec.ts › runRepositoryConformance > registers every section under the harness name
+
+## REPOSITORY-FEAT-030
+
+- kind: FEAT · status: observed
+- statement: sha256:0b6352e91fd5
+- covers:
+  - packages/nestjs-repository/src/__tests__/manifest.spec.ts › the repository manifest > passes the strict manifest schema
+
+## REPOSITORY-FEAT-031
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-020, REPOSITORY-SEC-021, REPOSITORY-SEC-022
+- statement: sha256:733beecf93b9
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should read the columns within it the actor may read, leaving out the rest
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > passes own columns and joined relations to the adapter
+
+## REPOSITORY-FEAT-032
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-043
+- statement: sha256:581b76b71d50
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match
+
+## REPOSITORY-FEAT-033
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-INV-002
+- statement: sha256:6e7a4b732c44
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > delete > should delegate to doDelete when expectedVersion matches
+
+## REPOSITORY-FEAT-034
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-019
+- statement: sha256:553aa8df1d30
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > a write naming its domain operation > should refuse it when the authority refuses the operation, its own action allowed
+
+## REPOSITORY-FEAT-035
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-016, REPOSITORY-SEC-041
+- statement: sha256:7b699fdc71a0
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for reads
+
+## REPOSITORY-FEAT-036
+
+- kind: FEAT · status: observed
+- boundedBy: REPOSITORY-SEC-012, REPOSITORY-SEC-049, REPOSITORY-SEC-065
+- statement: sha256:a81ed58a98fb
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an undeclared entity when declarations are required
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > declaration completeness > fails an entity with no declaration
+  - packages/nestjs-repository/src/write-policy/__tests__/write-policy-boot-checks.spec.ts › write policy boot checks > declaration completeness > fails on an undeclared entity
+
+## REPOSITORY-FEAT-037
+
+- kind: FEAT · status: candidate
+- boundedBy: REPOSITORY-INV-022, REPOSITORY-SEC-001, REPOSITORY-SEC-003, REPOSITORY-SEC-004, REPOSITORY-SEC-005, REPOSITORY-SEC-006, REPOSITORY-SEC-009, REPOSITORY-SEC-015, REPOSITORY-SEC-051, REPOSITORY-SEC-064
+- statement: sha256:d6a8a3ed237e
 - covers: none
 
 ## REPOSITORY-INV-001

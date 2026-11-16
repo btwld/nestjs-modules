@@ -178,7 +178,7 @@ describe('authority binding', () => {
     it.for(OPERATIONS)(
       '$name: should run when the actor may take $actions',
       covers(
-        ['REPOSITORY-SEC-015', 'REPOSITORY-SEC-018'],
+        ['REPOSITORY-SEC-015', 'REPOSITORY-SEC-018', 'REPOSITORY-FEAT-022'],
         async ({ actions, run }) => {
           const { orders, authority } = await ordersWith(
             allow('role:clerk', ORDER_TOKEN, actions),
@@ -490,7 +490,7 @@ describe('authority binding', () => {
 
     it(
       'should refuse an undeclared entity when declarations are required',
-      covers('REPOSITORY-SEC-012', async () => {
+      covers(['REPOSITORY-SEC-012', 'REPOSITORY-FEAT-036'], async () => {
         await expect(
           compile(
             [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],

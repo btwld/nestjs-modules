@@ -501,23 +501,26 @@ describe('repository hooks', () => {
       expect(created.tenantId).toBe('caller');
     });
 
-    it("lets a { replace: true } hook override the caller's value", async () => {
-      @RepoHook()
-      class StampHook {
-        @BeforeCreate({ replace: true })
-        async stamp(data: DeepPartial<Order>) {
-          return { ...data, tenantId: 'hook' };
+    it(
+      "lets a { replace: true } hook override the caller's value",
+      covers('REPOSITORY-FEAT-020', async () => {
+        @RepoHook()
+        class StampHook {
+          @BeforeCreate({ replace: true })
+          async stamp(data: DeepPartial<Order>) {
+            return { ...data, tenantId: 'hook' };
+          }
         }
-      }
-      await boot(StampHook);
+        await boot(StampHook);
 
-      const created = await orders.create(
-        { description: 'new', tenantId: 'caller' },
-        { ctx: ctxWithHooks(StampHook) },
-      );
+        const created = await orders.create(
+          { description: 'new', tenantId: 'caller' },
+          { ctx: ctxWithHooks(StampHook) },
+        );
 
-      expect(created.tenantId).toBe('hook');
-    });
+        expect(created.tenantId).toBe('hook');
+      }),
+    );
 
     it('applies a default hook and a { replace: true } hook together', async () => {
       // `calls` proves both ran: a default hook losing to the caller looks the

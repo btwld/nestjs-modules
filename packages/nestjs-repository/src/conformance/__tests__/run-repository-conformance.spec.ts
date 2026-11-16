@@ -2,6 +2,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 
 import { type DynamicRepositoryModule } from '../../interfaces/repository-module.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { type ConformanceAuthorInterface } from '../interfaces/conformance-author.interface.js';
 import { type ConformanceAwardInterface } from '../interfaces/conformance-award.interface.js';
 import { type ConformanceBookWithEagerAuthorInterface } from '../interfaces/conformance-book-with-eager-author.interface.js';
@@ -182,24 +183,27 @@ const caseNames = (cases: string[][], section: string): string[] =>
     .map((path) => path[path.length - 1]);
 
 describe(runRepositoryConformance.name, () => {
-  it('registers every section under the harness name', () => {
-    const { describes } = register(ALL_SUPPORTED);
+  it(
+    'registers every section under the harness name',
+    covers('REPOSITORY-FEAT-029', () => {
+      const { describes } = register(ALL_SUPPORTED);
 
-    expect(
-      describes
-        .filter((path) => path.length <= 2)
-        .map((path) => path.join(' > ')),
-    ).toEqual([
-      'repository conformance: stub',
-      'repository conformance: stub > metadata',
-      'repository conformance: stub > read translation',
-      'repository conformance: stub > counts',
-      'repository conformance: stub > writes',
-      'repository conformance: stub > transactions',
-      'repository conformance: stub > eager results',
-      'repository conformance: stub > errors',
-    ]);
-  });
+      expect(
+        describes
+          .filter((path) => path.length <= 2)
+          .map((path) => path.join(' > ')),
+      ).toEqual([
+        'repository conformance: stub',
+        'repository conformance: stub > metadata',
+        'repository conformance: stub > read translation',
+        'repository conformance: stub > counts',
+        'repository conformance: stub > writes',
+        'repository conformance: stub > transactions',
+        'repository conformance: stub > eager results',
+        'repository conformance: stub > errors',
+      ]);
+    }),
+  );
 
   it('builds the application once and resets it before every case', () => {
     const { hooks } = register(ALL_SUPPORTED);

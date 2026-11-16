@@ -116,7 +116,7 @@ describe(DurableMessaging.name, () => {
 
     it(
       'writes the messages in the scope, and they commit with it',
-      covers('REPOSITORY-INV-023', async () => {
+      covers(['REPOSITORY-INV-023', 'REPOSITORY-FEAT-006'], async () => {
         await txScope.run(new AppContextHost(), async (txCtx) => {
           await durable.publish(txCtx, [message('a'), message('b')]);
         });

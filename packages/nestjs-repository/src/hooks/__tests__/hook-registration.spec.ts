@@ -170,7 +170,7 @@ describe('repository hook registration', () => {
   // if resolution stopped depending on the context.
   it(
     'runs a registered hook on a context that carries none of its own',
-    covers('REPOSITORY-SEC-061', async () => {
+    covers(['REPOSITORY-SEC-061', 'REPOSITORY-FEAT-020'], async () => {
       const adapter = bound(StampHook);
 
       await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks() });

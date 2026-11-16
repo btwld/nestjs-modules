@@ -514,7 +514,7 @@ describe(CaslAuthority.name, () => {
 
   it(
     'should govern a repository end to end',
-    covers('REPOSITORY-INV-006', async () => {
+    covers(['REPOSITORY-INV-006', 'REPOSITORY-FEAT-028'], async () => {
       const rules = new RulesFixture({
         'role:admin': [{ action: ['create', 'read'], subject: ORDER_TOKEN }],
         'role:clerk': [

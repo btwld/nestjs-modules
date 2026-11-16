@@ -77,26 +77,41 @@ async function refusal(read: Promise<unknown>): Promise<unknown> {
 
 describe('what a read may name', () => {
   describe.each(ROW_READS)('%s', (_name, read) => {
-    it('passes own columns and joined relations to the adapter', async () => {
-      const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
-      const options: RepositoryFindOptions<EmployeeFixture> = {
-        select: ['id', 'name'],
-        join: JOIN_DEPARTMENT,
-        where: Where.and(
-          Where.eq('name', 'Ada'),
-          Where.rel('department', Where.eq('title', 'R&D')),
-        ),
-        order: [
-          { field: 'id', order: SortOrder.ASC },
-          { field: 'title', order: SortOrder.DESC, relation: 'department' },
+    it(
+      'passes own columns and joined relations to the adapter',
+      covers(
+        [
+          'REPOSITORY-FEAT-008',
+          'REPOSITORY-FEAT-009',
+          'REPOSITORY-FEAT-010',
+          'REPOSITORY-FEAT-031',
         ],
-      };
+        async () => {
+          const repo = new ReadRecordingFixture('employees');
+          repo.bind({});
+          const options: RepositoryFindOptions<EmployeeFixture> = {
+            select: ['id', 'name'],
+            join: JOIN_DEPARTMENT,
+            where: Where.and(
+              Where.eq('name', 'Ada'),
+              Where.rel('department', Where.eq('title', 'R&D')),
+            ),
+            order: [
+              { field: 'id', order: SortOrder.ASC },
+              {
+                field: 'title',
+                order: SortOrder.DESC,
+                relation: 'department',
+              },
+            ],
+          };
 
-      await read(repo, options);
+          await read(repo, options);
 
-      expect(repo.reads).toEqual([options]);
-    });
+          expect(repo.reads).toEqual([options]);
+        },
+      ),
+    );
   });
 
   describe.each(READS)('%s', (_name, read) => {
@@ -244,7 +259,7 @@ describe('what a count may take', () => {
 
   it(
     'hands the adapter only which rows match',
-    covers('REPOSITORY-INV-004', async () => {
+    covers(['REPOSITORY-INV-004', 'REPOSITORY-FEAT-032'], async () => {
       const repo = new ReadRecordingFixture('employees');
       repo.bind({});
 

@@ -231,17 +231,20 @@ describe('append-only guard', () => {
      * `create` is how an append-only record gets written, and how a
      * correction gets appended, so it has to stay open.
      */
-    it('allows create', async () => {
-      const adapter = new RecordingAdapter(appendOnly);
+    it(
+      'allows create',
+      covers('REPOSITORY-FEAT-023', async () => {
+        const adapter = new RecordingAdapter(appendOnly);
 
-      await adapter.create({ id: 'b', name: 'new' });
+        await adapter.create({ id: 'b', name: 'new' });
 
-      // A `findOne` precedes it: that is `assertNotExisting`, the existing
-      // guarantee that create inserts rather than updates. Worth noting here
-      // because it is a check-then-write, so an append-only entity with
-      // caller-supplied keys inherits that race — use generated keys.
-      expect(adapter.reached).toContain('create');
-    });
+        // A `findOne` precedes it: that is `assertNotExisting`, the existing
+        // guarantee that create inserts rather than updates. Worth noting here
+        // because it is a check-then-write, so an append-only entity with
+        // caller-supplied keys inherits that race — use generated keys.
+        expect(adapter.reached).toContain('create');
+      }),
+    );
 
     /**
      * The default duplicate-key message suggests `upsert`, which is refused

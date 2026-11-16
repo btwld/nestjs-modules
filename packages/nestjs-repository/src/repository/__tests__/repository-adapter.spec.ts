@@ -205,36 +205,41 @@ describe(RepositoryAdapter.name, () => {
 
     it.for(reads)(
       'is wrapped by %s in a RepositoryDatabaseException when the adapter reports it',
-      covers('REPOSITORY-SEC-076', async ([_, run]) => {
-        class ReportingAdapter extends TestRepositoryAdapter {
-          protected override describeDatabaseError(error: unknown) {
-            return error instanceof Error
-              ? { database: 'testdb', code: 'E42', message: error.message }
-              : undefined;
+      covers(
+        ['REPOSITORY-SEC-076', 'REPOSITORY-FEAT-027'],
+        async ([_, run]) => {
+          class ReportingAdapter extends TestRepositoryAdapter {
+            protected override describeDatabaseError(error: unknown) {
+              return error instanceof Error
+                ? { database: 'testdb', code: 'E42', message: error.message }
+                : undefined;
+            }
           }
-        }
 
-        const reporting = new ReportingAdapter('test-entity');
-        reporting.bind({});
-        const failure = run(reporting);
+          const reporting = new ReportingAdapter('test-entity');
+          reporting.bind({});
+          const failure = run(reporting);
 
-        await expect(failure).rejects.toBeInstanceOf(RepositoryQueryException);
-        await expect(failure).rejects.toThrow(
-          expect.objectContaining({
-            name: RepositoryDatabaseException.name,
-            errorCode: 'REPOSITORY_DATABASE_ERROR',
-            fault: 'internal',
-            message:
-              'The testdb database failed a query on the test-entity ' +
-              'repository: not implemented',
-            context: expect.objectContaining({
-              entityName: 'test-entity',
-              database: 'testdb',
-              code: 'E42',
+          await expect(failure).rejects.toBeInstanceOf(
+            RepositoryQueryException,
+          );
+          await expect(failure).rejects.toThrow(
+            expect.objectContaining({
+              name: RepositoryDatabaseException.name,
+              errorCode: 'REPOSITORY_DATABASE_ERROR',
+              fault: 'internal',
+              message:
+                'The testdb database failed a query on the test-entity ' +
+                'repository: not implemented',
+              context: expect.objectContaining({
+                entityName: 'test-entity',
+                database: 'testdb',
+                code: 'E42',
+              }),
             }),
-          }),
-        );
-      }),
+          );
+        },
+      ),
     );
   });
 

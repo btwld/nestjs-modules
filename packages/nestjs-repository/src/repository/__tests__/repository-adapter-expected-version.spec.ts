@@ -141,11 +141,14 @@ describe('RepositoryAdapter expected version', () => {
   });
 
   describe('delete', () => {
-    it('should delegate to doDelete when expectedVersion matches', async () => {
-      await adapter.delete(entityWithVersion(1), { expectedVersion: 1 });
+    it(
+      'should delegate to doDelete when expectedVersion matches',
+      covers(['REPOSITORY-FEAT-014', 'REPOSITORY-FEAT-033'], async () => {
+        await adapter.delete(entityWithVersion(1), { expectedVersion: 1 });
 
-      expect(adapter.doDeleteCalls).toEqual(1);
-    });
+        expect(adapter.doDeleteCalls).toEqual(1);
+      }),
+    );
 
     it(
       'should reject without calling doDelete when expectedVersion mismatches',

@@ -13,6 +13,7 @@ import {
 } from '@concepta/nestjs-core';
 
 import { TransactionFactoryInterface } from '../../interfaces/transaction-factory.interface.js';
+import { covers } from '../../manifest.covers.js';
 import { REPOSITORY_MODULE_OPTIONS } from '../../repository.constants.js';
 import { TrxCtx } from '../interfaces/transaction-context.interface.js';
 import { TransactionInterface } from '../interfaces/transaction.interface.js';
@@ -119,21 +120,24 @@ describe(TransactionalRunner.name, () => {
       expect(result).toBe('result');
     });
 
-    it('should wrap operation in transaction when @Transactional present', async () => {
-      class TestHandler {
-        @Transactional()
-        handle() {
-          return 'result';
+    it(
+      'should wrap operation in transaction when @Transactional present',
+      covers('REPOSITORY-FEAT-003', async () => {
+        class TestHandler {
+          @Transactional()
+          handle() {
+            return 'result';
+          }
         }
-      }
 
-      const handler = new TestHandler();
-      const context = createMockExecutionContext(handler.handle, TestHandler);
-      const operation = vi.fn().mockReturnValue(of('result'));
+        const handler = new TestHandler();
+        const context = createMockExecutionContext(handler.handle, TestHandler);
+        const operation = vi.fn().mockReturnValue(of('result'));
 
-      const result = await lastValueFrom(runner.run(context, operation));
-      expect(result).toBe('result');
-    });
+        const result = await lastValueFrom(runner.run(context, operation));
+        expect(result).toBe('result');
+      }),
+    );
 
     it('should handle errors from operation', async () => {
       class TestHandler {

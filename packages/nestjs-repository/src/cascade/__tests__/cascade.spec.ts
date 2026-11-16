@@ -197,7 +197,7 @@ describe('cascading writes', () => {
 
     it(
       'sets the foreign key to the parent, whatever the payload held',
-      covers('REPOSITORY-SEC-050', async () => {
+      covers(['REPOSITORY-SEC-050', 'REPOSITORY-FEAT-025'], async () => {
         const invoice = await invoices.create(
           { number: 'A-1', lines: [{ sku: 'widget', invoiceId: 'elsewhere' }] },
           { ctx: ACME },

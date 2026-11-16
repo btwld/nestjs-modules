@@ -2571,6 +2571,842 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-003',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Transactional handlers',
+      statement:
+        '@Transactional() on a handler or its class runs the handler in a ' +
+        'transaction scope through TransactionInterceptor and ' +
+        'TransactionalRunner, with its readOnly and timeout options; ' +
+        '@Transactional(false) opts a method out.',
+      boundedBy: [
+        'REPOSITORY-INV-009',
+        'REPOSITORY-INV-015',
+        'REPOSITORY-INV-016',
+        'REPOSITORY-INV-017',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transactional.decorator.ts',
+            symbol: 'Transactional',
+          },
+          {
+            file: 'src/transaction/transactional-runner.ts',
+            symbol: 'TransactionalRunner',
+          },
+          {
+            file: 'src/interceptors/transaction.interceptor.ts',
+            symbol: 'TransactionInterceptor',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-005',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Testing helpers',
+      statement:
+        'The ./testing entry point provides createMockRepository and ' +
+        'createMockTransaction for an implementer’s unit tests.',
+      evidence: {
+        code: [
+          {
+            file: 'src/testing/create-mock-repository.ts',
+            symbol: 'createMockRepository',
+          },
+          {
+            file: 'src/testing/create-mock-transaction.ts',
+            symbol: 'createMockTransaction',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-006',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Durable messaging',
+      statement:
+        'The ./optional/outbox entry point registers the outbox and inbox on ' +
+        'a repository registration with DurableMessagingModule.forRoot; ' +
+        'DurableMessaging.publish and once run in that registration’s ' +
+        'transaction.',
+      boundedBy: [
+        'REPOSITORY-INV-023',
+        'REPOSITORY-INV-024',
+        'REPOSITORY-INV-027',
+        'REPOSITORY-INV-029',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/durable/durable-messaging.module.ts',
+            symbol: 'DurableMessagingModule',
+          },
+          {
+            file: 'src/durable/durable-messaging.service.ts',
+            symbol: 'DurableMessaging#publish',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-008',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Read rows',
+      statement:
+        'find, findOne, findAndCount and count read an entity’s rows, ' +
+        'filtered by where, sorted by order and paged by skip and take.',
+      boundedBy: [
+        'REPOSITORY-SEC-006',
+        'REPOSITORY-SEC-007',
+        'REPOSITORY-SEC-008',
+        'REPOSITORY-SEC-009',
+        'REPOSITORY-SEC-015',
+        'REPOSITORY-SEC-020',
+        'REPOSITORY-SEC-038',
+        'REPOSITORY-SEC-043',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#find',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#findOne',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#findAndCount',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#count',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-009',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The query model',
+      statement:
+        'Where and OrderBy build filters and sorts from the operators, ' +
+        'compound and never clauses, with type guards for each clause kind.',
+      boundedBy: ['REPOSITORY-SEC-006', 'REPOSITORY-SEC-008'],
+      evidence: {
+        code: [
+          { file: 'src/repository/where.helpers.ts', symbol: 'Where' },
+          { file: 'src/repository/order-by.helpers.ts', symbol: 'OrderBy' },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-010',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Join declared relations',
+      statement:
+        'A read names the declared relations it joins in join, and filters ' +
+        'or sorts on their columns.',
+      boundedBy: [
+        'REPOSITORY-SEC-007',
+        'REPOSITORY-SEC-027',
+        'REPOSITORY-SEC-047',
+        'REPOSITORY-SEC-048',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/interfaces/join-clause.interface.ts',
+            symbol: 'JoinClause',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-011',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Create rows',
+      statement: 'create and createMany insert new rows.',
+      boundedBy: [
+        'REPOSITORY-SEC-001',
+        'REPOSITORY-SEC-004',
+        'REPOSITORY-SEC-024',
+        'REPOSITORY-SEC-045',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#create',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#createMany',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-012',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Change a row',
+      statement:
+        'update merges data onto a stored row; replace writes the row ' +
+        'whole.',
+      boundedBy: [
+        'REPOSITORY-SEC-001',
+        'REPOSITORY-SEC-002',
+        'REPOSITORY-SEC-003',
+        'REPOSITORY-SEC-024',
+        'REPOSITORY-SEC-044',
+        'REPOSITORY-INV-002',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#update',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#replace',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-013',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Insert or change by key',
+      statement: 'upsert inserts a row, or changes the row its key names.',
+      boundedBy: [
+        'REPOSITORY-SEC-001',
+        'REPOSITORY-SEC-003',
+        'REPOSITORY-SEC-005',
+        'REPOSITORY-SEC-044',
+        'REPOSITORY-SEC-045',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#upsert',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-014',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Delete rows',
+      statement: 'delete and deleteMany remove stored rows.',
+      boundedBy: [
+        'REPOSITORY-SEC-002',
+        'REPOSITORY-SEC-044',
+        'REPOSITORY-SEC-054',
+        'REPOSITORY-SEC-055',
+        'REPOSITORY-INV-003',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#delete',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#deleteMany',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-015',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Soft delete and restore',
+      statement: 'softDelete sets a row’s delete date; restore clears it.',
+      boundedBy: [
+        'REPOSITORY-SEC-002',
+        'REPOSITORY-SEC-015',
+        'REPOSITORY-SEC-039',
+        'REPOSITORY-INV-001',
+        'REPOSITORY-INV-002',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#softDelete',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#restore',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-016',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Reported entity metadata',
+      statement:
+        'A repository’s metadata reports the entity’s name, type, URN, own ' +
+        'columns and declared relations.',
+      boundedBy: ['REPOSITORY-SEC-077'],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/interfaces/repository-metadata.interface.ts',
+            symbol: 'RepositoryMetadataInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-017',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Register entities with adapters',
+      statement:
+        'RepositoryModule.forRoot and forRootAsync register each adapter ' +
+        'with its entities, imports and module options, and bind every ' +
+        'repository at startup.',
+      boundedBy: [
+        'REPOSITORY-SEC-067',
+        'REPOSITORY-SEC-068',
+        'REPOSITORY-SEC-071',
+        'REPOSITORY-SEC-072',
+        'REPOSITORY-SEC-073',
+      ],
+      evidence: {
+        code: [
+          { file: 'src/repository.module.ts', symbol: 'RepositoryModule' },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-018',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Inject a repository by key',
+      statement:
+        'RepositoryModule.forFeature exposes repositories by key to a ' +
+        'module, injected with @InjectDynamicRepository or the token from ' +
+        'getDynamicRepositoryToken.',
+      boundedBy: ['REPOSITORY-SEC-075'],
+      evidence: {
+        code: [
+          {
+            file: 'src/decorators/inject-dynamic-repository.decorator.ts',
+            symbol: 'InjectDynamicRepository',
+          },
+          {
+            file: 'src/utils/get-dynamic-repository-token.ts',
+            symbol: 'getDynamicRepositoryToken',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-019',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Write an adapter',
+      statement:
+        'An adapter extends RepositoryAdapter, implements its do* methods ' +
+        'and metadata, and registers its entities through ' +
+        'RepositoryAdapterInterface.',
+      boundedBy: [
+        'REPOSITORY-SEC-077',
+        'REPOSITORY-SEC-078',
+        'REPOSITORY-SEC-079',
+        'REPOSITORY-INV-032',
+        'REPOSITORY-INV-033',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter',
+          },
+          {
+            file: 'src/interfaces/repository-module.interface.ts',
+            symbol: 'RepositoryAdapterInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-020',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Repository hooks',
+      statement:
+        'Hook classes decorated with RepoHook and @Before…/@After… methods ' +
+        'run around repository operations, registered per entity in forRoot ' +
+        'or carried by a call’s ctx; a write hook with replace overrides ' +
+        'the caller’s values.',
+      boundedBy: [
+        'REPOSITORY-SEC-061',
+        'REPOSITORY-SEC-062',
+        'REPOSITORY-SEC-063',
+        'REPOSITORY-INV-008',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/hooks/repository-hook.decorators.ts',
+            symbol: 'RepoHook',
+          },
+          {
+            file: 'src/hooks/repo-permeator-factory.ts',
+            symbol: 'RepoPermeatorFactory',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-021',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Row scope',
+      statement:
+        'An entity declared scoped has its rows scoped by a resolver, built ' +
+        'on RowScopeBase or written to RowScopeInterface, from the scope on ' +
+        'the caller’s RowScopeCtx.',
+      boundedBy: [
+        'REPOSITORY-SEC-038',
+        'REPOSITORY-SEC-040',
+        'REPOSITORY-SEC-041',
+        'REPOSITORY-SEC-042',
+        'REPOSITORY-SEC-043',
+        'REPOSITORY-SEC-044',
+        'REPOSITORY-SEC-045',
+        'REPOSITORY-SEC-046',
+        'REPOSITORY-SEC-049',
+      ],
+      evidence: {
+        code: [
+          { file: 'src/row-scope/row-scope-base.ts', symbol: 'RowScopeBase' },
+          {
+            file: 'src/row-scope/interfaces/row-scope.interface.ts',
+            symbol: 'RowScopeInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-022',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Object authority',
+      statement:
+        'An entity declared governed has every call decided by its ' +
+        'authority from the caller’s actor, by action and by column; one ' +
+        'declared open records why.',
+      boundedBy: [
+        'REPOSITORY-SEC-013',
+        'REPOSITORY-SEC-014',
+        'REPOSITORY-SEC-015',
+        'REPOSITORY-SEC-016',
+        'REPOSITORY-SEC-017',
+        'REPOSITORY-SEC-020',
+        'REPOSITORY-SEC-024',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-023',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Append-only entities and correction chains',
+      statement:
+        'An entity with writePolicy append-only takes only creates; ' +
+        'resolveCorrectionChain follows the records that correct one to the ' +
+        'current one.',
+      boundedBy: [
+        'REPOSITORY-SEC-064',
+        'REPOSITORY-SEC-065',
+        'REPOSITORY-SEC-066',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/write-policy/resolve-correction-chain.ts',
+            symbol: 'resolveCorrectionChain',
+          },
+          {
+            file: 'src/write-policy/interfaces/write-policy-registration.interface.ts',
+            symbol: 'isAppendOnly',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-024',
+      status: 'observed',
+      commitment: 'will',
+      title: 'An activity record of every write',
+      statement:
+        'An entity registered with activity records each write in an ' +
+        'append-only store, with the changed columns’ values when values is ' +
+        'set, less those omit names.',
+      boundedBy: [
+        'REPOSITORY-SEC-029',
+        'REPOSITORY-SEC-058',
+        'REPOSITORY-SEC-059',
+        'REPOSITORY-SEC-060',
+        'REPOSITORY-INV-007',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/activity/activity-writer.ts',
+            symbol: 'ActivityWriter#record',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-025',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Cascade writes to child rows',
+      statement:
+        'A relation opted in to cascade has its child rows created, ' +
+        'updated, deleted, soft deleted and restored with the parent.',
+      boundedBy: [
+        'REPOSITORY-SEC-050',
+        'REPOSITORY-SEC-051',
+        'REPOSITORY-SEC-052',
+        'REPOSITORY-SEC-053',
+        'REPOSITORY-SEC-054',
+        'REPOSITORY-SEC-055',
+        'REPOSITORY-SEC-056',
+        'REPOSITORY-SEC-057',
+      ],
+      evidence: {
+        code: [
+          { file: 'src/cascade/cascade-writer.ts', symbol: 'CascadeWriter' },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-026',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Join the implementer’s transaction',
+      statement:
+        'TransactionScope.run opens a scope the repository joins through ' +
+        'TrxCtx, with getOrStart, onCommit and onRollback, under the ' +
+        'module’s defaultTimeout.',
+      boundedBy: [
+        'REPOSITORY-INV-009',
+        'REPOSITORY-INV-010',
+        'REPOSITORY-INV-011',
+        'REPOSITORY-INV-012',
+        'REPOSITORY-INV-019',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/transaction/transaction-scope.ts',
+            symbol: 'TransactionScope#run',
+          },
+          {
+            file: 'src/transaction/transaction-manager.ts',
+            symbol: 'TransactionManager#getOrStart',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-027',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Translated database errors',
+      statement:
+        'A database error the adapter describes reaches the caller as a ' +
+        'RepositoryDatabaseException naming the database and its own code.',
+      boundedBy: ['REPOSITORY-SEC-076'],
+      evidence: {
+        code: [
+          {
+            file: 'src/exceptions/repository-database.exception.ts',
+            symbol: 'RepositoryDatabaseException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-028',
+      status: 'observed',
+      commitment: 'will',
+      title: 'CASL rules as an authority',
+      statement:
+        'The ./optional/casl entry point’s CaslAuthority decides calls from ' +
+        'CASL rules, and lists rule problems and gaps, with the subjects and ' +
+        'actions it is given.',
+      boundedBy: [
+        'REPOSITORY-SEC-034',
+        'REPOSITORY-SEC-035',
+        'REPOSITORY-SEC-036',
+        'REPOSITORY-SEC-037',
+        'REPOSITORY-INV-006',
+      ],
+      evidence: {
+        code: [{ file: 'src/casl/casl-authority.ts', symbol: 'CaslAuthority' }],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-029',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The adapter conformance suite',
+      statement:
+        'The ./conformance/adapter entry point runs the adapter contract ' +
+        'against an adapter’s harness, fixtures and declared capabilities.',
+      boundedBy: [
+        'REPOSITORY-SEC-077',
+        'REPOSITORY-SEC-078',
+        'REPOSITORY-SEC-079',
+        'REPOSITORY-INV-033',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/conformance/run-repository-conformance.ts',
+            symbol: 'runRepositoryConformance',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-030',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The published manifest',
+      statement:
+        'The ./manifest entry point exports this manifest for tooling, ' +
+        'valid against the strict manifest schema.',
+      evidence: {
+        code: [{ file: 'src/manifest.ts', symbol: 'manifest' }],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-031',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Column selection',
+      statement:
+        'A read names, with select, the own columns the repository asks the ' +
+        'adapter for, or, with within, a ceiling that request never exceeds.',
+      boundedBy: [
+        'REPOSITORY-SEC-020',
+        'REPOSITORY-SEC-021',
+        'REPOSITORY-SEC-022',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#toReadableQuery',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-032',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Reading soft-deleted rows',
+      statement:
+        'A read or count with withDeleted includes soft-deleted rows, on the ' +
+        'entity and on every relation it joins.',
+      boundedBy: ['REPOSITORY-SEC-043'],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/interfaces/repository-options.interface.ts',
+            symbol: 'RepositoryFindOneOptions',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-033',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Cross-request optimistic locking',
+      statement:
+        'A write stating expectedVersion is refused when the row’s version ' +
+        'differs from it.',
+      boundedBy: ['REPOSITORY-INV-002'],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertExpectedVersion',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-034',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Domain actions on writes',
+      statement:
+        'A write names the domain operation it carries out with action, and ' +
+        'is decided as that action too.',
+      boundedBy: ['REPOSITORY-SEC-019'],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#authorize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-035',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Per-call context',
+      statement:
+        'Each call takes the caller’s ctx, which carries its actor, its row ' +
+        'scope, its transaction and its hooks.',
+      boundedBy: ['REPOSITORY-SEC-016', 'REPOSITORY-SEC-041'],
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#resolveActor',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#resolveRowScopeContext',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-036',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Startup refusal of undeclared entities',
+      statement:
+        'requireRowScopeDeclaration, requireWritePolicyDeclaration and ' +
+        'authority.required each make an entity without that declaration a ' +
+        'startup failure.',
+      boundedBy: [
+        'REPOSITORY-SEC-012',
+        'REPOSITORY-SEC-049',
+        'REPOSITORY-SEC-065',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/authority/authority-boot-checks.ts',
+            symbol: 'checkAuthorityDeclarationCompleteness',
+          },
+          {
+            file: 'src/row-scope/row-scope-boot-checks.ts',
+            symbol: 'checkDeclarationCompleteness',
+          },
+          {
+            file: 'src/write-policy/write-policy-boot-checks.ts',
+            symbol: 'checkWritePolicyCompleteness',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'REPOSITORY-FEAT-037',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Every refusal carries a stable errorCode',
+      statement:
+        'Every refusal the repository throws carries a fixed errorCode an ' +
+        'adopter can rely on.',
+      boundedBy: [
+        'REPOSITORY-INV-022',
+        'REPOSITORY-SEC-001',
+        'REPOSITORY-SEC-003',
+        'REPOSITORY-SEC-004',
+        'REPOSITORY-SEC-005',
+        'REPOSITORY-SEC-006',
+        'REPOSITORY-SEC-009',
+        'REPOSITORY-SEC-015',
+        'REPOSITORY-SEC-051',
+        'REPOSITORY-SEC-064',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/exceptions/repository-query.exception.ts',
+            symbol: 'RepositoryQueryException',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: {
@@ -2596,6 +3432,164 @@ export const manifest = defineManifest({
           '(REPOSITORY-SEC-009).',
         classification: 'override',
         entry: 'REPOSITORY-OVR-001',
+      },
+      {
+        path: 'call.select',
+        absentMeans:
+          'The repository asks the adapter for every own column, less those ' +
+          'the actor may not read.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-031',
+      },
+      {
+        path: 'call.within',
+        absentMeans:
+          'No ceiling: the repository asks the adapter for what select names, ' +
+          'or for every own column.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-031',
+      },
+      {
+        path: 'call.withDeleted',
+        absentMeans:
+          'Soft-deleted rows are left out, on the entity and on every ' +
+          'relation the read joins.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'call.expectedVersion',
+        absentMeans:
+          'update and replace still guard on the version of the row passed; ' +
+          'delete, softDelete and restore are not version-guarded.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-033',
+      },
+      {
+        path: 'call.action',
+        absentMeans:
+          'The write is decided only as its own action (create, update, …).',
+        classification: 'unclassified',
+      },
+      {
+        path: 'call.ctx',
+        absentMeans:
+          'No actor and no scope: a governed entity refuses the call, and the ' +
+          'row-scope resolver is handed no scope.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-035',
+      },
+      {
+        path: 'forRoot.defaultTimeout',
+        absentMeans: 'Transactions time out after 30000 ms.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-026',
+      },
+      {
+        path: 'forRoot.requireRowScopeDeclaration',
+        absentMeans: 'Off: an entity with no rowScope starts unscoped.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'forRoot.requireWritePolicyDeclaration',
+        absentMeans: 'Off: an entity with no writePolicy is mutable.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'forRoot.authority.required',
+        absentMeans:
+          'Off: an entity with no authority declaration is open, with nobody ' +
+          'having decided so.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'forRoot.entity.rowScope',
+        absentMeans:
+          'The entity is unscoped, unless requireRowScopeDeclaration is set.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-021',
+      },
+      {
+        path: 'forRoot.entity.authority',
+        absentMeans: 'The entity is open, unless authority.required is set.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-022',
+      },
+      {
+        path: 'forRoot.entity.writePolicy',
+        absentMeans:
+          'The entity is mutable, unless requireWritePolicyDeclaration is set.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-023',
+      },
+      {
+        path: 'forRoot.entity.activity',
+        absentMeans: 'No activity records are written.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-024',
+      },
+      {
+        path: 'forRoot.entity.activity.values',
+        absentMeans: 'Records name the changed columns, not their values.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-024',
+      },
+      {
+        path: 'forRoot.entity.activity.omit',
+        absentMeans: 'With values, every changed column’s value is recorded.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-024',
+      },
+      {
+        path: 'forRoot.entity.hooks',
+        absentMeans: 'Only the hooks a call’s ctx carries run.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-020',
+      },
+      {
+        path: 'hook.replace',
+        absentMeans:
+          'A write hook’s output is merged onto the payload, and the caller ' +
+          'wins on conflict.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-020',
+      },
+      {
+        path: 'forRoot.entity.relations.cascade',
+        absentMeans:
+          'The relation is not written with the entity; a payload holding it ' +
+          'is refused (REPOSITORY-SEC-001).',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-025',
+      },
+      {
+        path: 'Transactional.readOnly',
+        absentMeans: 'The transaction commits when the operation succeeds.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-003',
+      },
+      {
+        path: 'Transactional.timeout',
+        absentMeans: 'The module’s defaultTimeout applies.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-003',
+      },
+      {
+        path: 'CaslAuthority.subjects',
+        absentMeans: 'Rules may name only the entities it governs.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-028',
+      },
+      {
+        path: 'CaslAuthority.actions',
+        absentMeans: 'Rules may name only the six repository actions.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-028',
+      },
+      {
+        path: 'DurableMessaging.outbox',
+        absentMeans: 'OutboxModule.forRoot() runs with its own defaults.',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-006',
       },
     ],
   },

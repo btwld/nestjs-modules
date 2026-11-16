@@ -178,7 +178,7 @@ describe('create guard', () => {
 
   it(
     'allows a create with no primary key, without reading',
-    covers('REPOSITORY-SEC-004', async () => {
+    covers(['REPOSITORY-SEC-004', 'REPOSITORY-FEAT-011'], async () => {
       const adapter = new TestAdapter([EXISTING]);
 
       await expect(adapter.create({ name: 'New' })).resolves.toMatchObject({
