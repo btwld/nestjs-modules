@@ -150,7 +150,7 @@ const STORED_ROW_OPERATIONS: {
 
 describe('append-only guard', () => {
   describe('on an append-only entity', () => {
-    it.each(STORED_ROW_OPERATIONS)('refuses $operation', async ({ call }) => {
+    it.for(STORED_ROW_OPERATIONS)('refuses $operation', async ({ call }) => {
       const adapter = new RecordingAdapter(appendOnly);
 
       await expect(call(adapter)).rejects.toThrow(AppendOnlyViolationException);

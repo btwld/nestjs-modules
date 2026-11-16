@@ -554,7 +554,7 @@ describe('activity', () => {
       await compiled.close();
     };
 
-    it.each<[string, RepositoryProviderOptions[], RegExp]>([
+    it.for<[string, RepositoryProviderOptions[], RegExp]>([
       [
         'an unregistered store',
         [widgets({ store: 'nowhere' }), STORE],
@@ -636,7 +636,7 @@ describe('activity', () => {
         ],
         /cannot identify its rows: Pair has no primary key column/,
       ],
-    ])('refuses %s', async (_label, entities, message) => {
+    ])('refuses %s', async ([_label, entities, message]) => {
       const failure = boot(entities);
       await expect(failure).rejects.toThrow(ActivityBootException);
       await expect(failure).rejects.toThrow(message);

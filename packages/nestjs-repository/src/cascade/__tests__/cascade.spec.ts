@@ -235,10 +235,10 @@ describe('cascading writes', () => {
       expect(created.map((invoice) => invoice.lines?.length)).toEqual([1, 1]);
     });
 
-    it.each([
+    it.for<[string, PlainLiteralObject]>([
       ['an object for a to-many relation', { lines: { sku: 'widget' } }],
       ['a list for a to-one relation', { receipt: [{ total: 1 }] }],
-    ])('refuses %s', async (_name, payload) => {
+    ])('refuses %s', async ([_name, payload]) => {
       // As a request body would arrive: untyped.
       const untyped: MemoryRepositoryFixture<PlainLiteralObject> =
         moduleRef.get(getDynamicRepositoryToken(INVOICE_TOKEN));
