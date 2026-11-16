@@ -99,7 +99,7 @@ describe('what a read may name', () => {
   });
 
   describe.each(READS)('%s', (_name, read) => {
-    it.each<[string, RepositoryFindOptions<EmployeeFixture>, string[]]>([
+    it.for<[string, RepositoryFindOptions<EmployeeFixture>, string[]]>([
       [
         'a filter on a relation',
         { where: Where.gt('reports', 0) },
@@ -121,7 +121,7 @@ describe('what a read may name', () => {
         ['department'],
       ],
       ['a select of a relation', { select: ['id', 'reports'] }, ['reports']],
-    ])('refuses %s', async (_case, options, properties) => {
+    ])('refuses %s', async ([_case, options, properties]) => {
       const repo = new ReadRecordingFixture('employees');
       repo.bind({});
 
@@ -137,7 +137,7 @@ describe('what a read may name', () => {
       expect(repo.reads).toEqual([]);
     });
 
-    it.each<[string, RepositoryFindOptions<EmployeeFixture>, string]>([
+    it.for<[string, RepositoryFindOptions<EmployeeFixture>, string]>([
       [
         'a join on an unknown relation',
         { join: [{ relation: 'manager' }] },
@@ -186,7 +186,7 @@ describe('what a read may name', () => {
           'reports, so there is no one value to sort it by. Sort by a ' +
           'to-one relation or an own column',
       ],
-    ])('refuses %s', async (_case, options, message) => {
+    ])('refuses %s', async ([_case, options, message]) => {
       const repo = new ReadRecordingFixture('employees');
       repo.bind({});
 

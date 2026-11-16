@@ -182,10 +182,10 @@ describe('what a result may hold', () => {
       await expect(read(repo, JOIN_DEPARTMENT)).resolves.toEqual(repo.rows);
     });
 
-    it.each([
+    it.for<[string, EmployeeFixture]>([
       ['left off the row', { id: 'e1' }],
       ['set to undefined', { id: 'e1', department: undefined }],
-    ])('refuses a joined relation %s', async (_case, row) => {
+    ])('refuses a joined relation %s', async ([_case, row]) => {
       const repo = new ResultFixture('employees');
       repo.bind({});
       repo.rows = [row];
@@ -239,7 +239,7 @@ describe('what a result may hold', () => {
       dateDeleted: null,
     };
 
-    it.each([
+    it.for<[string, (repo: ResultFixture) => Promise<unknown>]>([
       ['create', (repo: ResultFixture) => repo.create({ id: 'e1' })],
       ['createMany', (repo: ResultFixture) => repo.createMany([{ id: 'e1' }])],
       [
@@ -261,7 +261,7 @@ describe('what a result may hold', () => {
       ],
     ])(
       'is refused on %s when it holds more than its columns',
-      async (_n, write) => {
+      async ([_n, write]) => {
         const repo = new ResultFixture('employees');
         repo.bind({});
         repo.writeResult = { id: 'e1', department: { id: 'd1' } };
