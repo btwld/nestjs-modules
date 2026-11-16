@@ -21,6 +21,10 @@
       "types": "./dist/optional-money.d.ts",
       "default": "./dist/optional-money.js"
     },
+    "./manifest-tools": {
+      "types": "./dist/manifest-tools.d.ts",
+      "default": "./dist/manifest-tools.js"
+    },
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"
