@@ -1,0 +1,55 @@
+---
+id: REPOSITORY-DEC-001
+status: proposed
+date: 2026-11-09
+decision-makers: [Marshall Sorenson]
+consulted: []
+informed: []
+affects: []
+---
+
+# An unresolved authority decision refuses; no `yield` setting
+
+## Context and Problem Statement
+
+The source states the constraint that matters most for the authority: a
+missing or unresolved decision must refuse, never default to allow.
+
+## Decision Drivers
+
+- Fail closed: no default may turn a missing decision into an allow.
+
+## Considered Options
+
+- Always refuse an unresolved decision.
+- A `yield` setting.
+
+## Decision Outcome
+
+Chosen option: "Always refuse an unresolved decision". There is no `yield`
+setting. An action with no decision, or with an unresolved one, is refused
+with an exception that names the object, action, actor and gate. No default
+rule set ships, and an empty one refuses everything it is asked about.
+
+### Consequences
+
+Not recorded in the source.
+
+### Confirmation
+
+None yet: the repository manifest has no entries.
+
+## Pros and Cons of the Options
+
+Not recorded in the source.
+
+## More Information
+
+Sources (local, untracked):
+`.claude/backup/object-authority-matrix-plan.md:34-35` and
+`.claude/backup/object-authority-matrix-handoff.md:37-38, 71-73`. Mined as
+OAM-05 and OAMH-02.
+
+The source speaks of the rows of an authority matrix; the home-built matrix
+was replaced by `CaslAuthority` (REPOSITORY-DEC-003). The later form of an
+unresolved deny is `pending` (SHARED-DEC-014).

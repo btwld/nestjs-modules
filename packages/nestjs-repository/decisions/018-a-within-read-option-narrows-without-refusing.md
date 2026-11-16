@@ -1,0 +1,53 @@
+---
+id: REPOSITORY-DEC-018
+status: proposed
+date: 2026-11-14
+decision-makers: [Marshall Sorenson]
+consulted: []
+informed: []
+affects: []
+---
+
+# A `within` read option narrows without refusing
+
+## Context and Problem Statement
+
+A review finding (HIGH): generated CRUD List sent every column as `select`,
+so a column-limited actor got a 403 on every list.
+
+## Decision Drivers
+
+Not recorded in the source.
+
+## Considered Options
+
+- Option A: not recorded in the source.
+- Option B: a repository read option, `within`.
+
+## Decision Outcome
+
+Chosen option: "Option B". `within` is a default the repository narrows and
+never refuses. CRUD List passes `?select=` as `select` and its route columns
+as `within`.
+
+### Consequences
+
+- A generated List passes its route's columns to the repository as
+  `within`, not `select`, so a `beforeFind` or `beforeFindAndCount` hook that
+  narrowed `select` on a List narrows `within` instead (the `cd2110d2`
+  commit's BREAKING CHANGE footer).
+
+### Confirmation
+
+None yet: the repository manifest has no entries.
+
+## Pros and Cons of the Options
+
+Not recorded in the source.
+
+## More Information
+
+Source (local, untracked):
+`.claude/backup/branch-followup-review.md:45-48`; commit `cd2110d2`. Mined as
+BFR-01. The source records a security review of the fix with no CRITICAL,
+HIGH or MEDIUM findings.

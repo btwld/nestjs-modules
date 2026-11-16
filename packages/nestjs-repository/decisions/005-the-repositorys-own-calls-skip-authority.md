@@ -1,0 +1,63 @@
+---
+id: REPOSITORY-DEC-005
+status: proposed
+date: 2026-11-10
+decision-makers: [Marshall Sorenson]
+consulted: []
+informed: []
+affects: []
+---
+
+# The repository's own calls skip authority
+
+## Context and Problem Statement
+
+The repository makes calls of its own, such as activity record writes and
+row scope's pre-check read. The question was how those calls are decided.
+
+## Decision Drivers
+
+- "If the call originates from the system, bypass" (the user).
+
+## Considered Options
+
+- Calls the system itself makes skip authority.
+- A declared system actor for those calls.
+
+## Decision Outcome
+
+Chosen option: "Calls the system itself makes skip authority".
+
+- Activity record writes and row scope's pre-check `findOne` skip authority.
+- Cascade child writes, hooks and `system:` actors are checked.
+- The adapter's pre-reads (`findByKey`, `assertNotExisting`,
+  `assertAllStored`) aren't repository calls, so there is nothing to check.
+- The marker is private to nestjs-repository and holds the options objects
+  the abstraction builds for its own calls.
+- CLAUDE.md's rule 5 records this as a sanctioned, abstraction-internal
+  exception.
+
+### Consequences
+
+Not recorded in the source.
+
+### Confirmation
+
+None yet: the repository manifest has no entries.
+
+## Pros and Cons of the Options
+
+### A declared system actor for those calls
+
+- Bad, because an immutable `ActorCtx` can't be redefined on a child ctx.
+- Bad, because a fresh ctx loses the caller's `TrxCtx` and row-scope keys.
+
+## More Information
+
+Source (local, untracked):
+`.claude/backup/object-authority-matrix-plan.md:248-259, 292-293`. Mined as
+OAM-13. The boundary was confirmed by the user on 2026-11-10.
+
+The source predates the adapter rename and says "driver". It describes the
+marker as a `WeakSet`; the marks were later tied to the one repository they
+were made for (REPOSITORY-DEC-016).
