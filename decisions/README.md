@@ -153,8 +153,10 @@ A fingerprint is a readable string, never a hash, and never includes wording, re
    `REPOSITORY|.:RepositoryAdapter#update|throws-code|REPOSITORY_ENTITY_NOT_FOUND_ERROR`.
    - The symbol is the **outermost public** one: the exported symbol a consumer calls that reaches
      the behaviour. It must appear in that entry point's API report.
-   - The subject is the first of these that applies, and only that one: the errorCode, the option
-     path, the column role (`own`, `relation`, `scope`), the doc file. Empty when none applies.
+   - The subject is the first of these that applies, and only that one: for an `api-change`
+     about a type the entry point reaches but doesn't export, that type's name; the errorCode,
+     the option path, the column role (`own`, `relation`, `scope`), the doc file. Empty when
+     none applies. For example, `REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|RunHooksFn`.
 3. **Assertions:** `refuses`, `allows`, `returns`, `persists`, `reports`, `throws-code`,
    `doc-claim`, `untested`, `api-change`.
 
