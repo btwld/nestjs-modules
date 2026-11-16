@@ -534,21 +534,24 @@ describe('authority binding', () => {
       }),
     );
 
-    it('should accept an open entity when declarations are required', async () => {
-      await expect(
-        compile(
-          [
-            {
-              key: ORDER_TOKEN,
-              entity: OrderEntityFixture,
-              authority: { access: 'open', reason: 'reference data' },
-            },
-          ],
-          new AuthorityFixture(),
-          { authority: { required: true } },
-        ),
-      ).resolves.toBeDefined();
-    });
+    it(
+      'should accept an open entity when declarations are required',
+      covers('REPOSITORY-FEAT-036', async () => {
+        await expect(
+          compile(
+            [
+              {
+                key: ORDER_TOKEN,
+                entity: OrderEntityFixture,
+                authority: { access: 'open', reason: 'reference data' },
+              },
+            ],
+            new AuthorityFixture(),
+            { authority: { required: true } },
+          ),
+        ).resolves.toBeDefined();
+      }),
+    );
 
     it(
       'should refuse an authority declared request-scoped',

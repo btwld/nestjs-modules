@@ -155,6 +155,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-INV-032, REPOSITORY-INV-033, REPOSITORY-SEC-077, REPOSITORY-SEC-078, REPOSITORY-SEC-079
 - statement: sha256:2301811659ff
 - covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > binds every adapter's repositories
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when an adapter registers something other than a RepositoryAdapter
 
 ## REPOSITORY-FEAT-020
@@ -293,6 +294,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-SEC-019
 - statement: sha256:553aa8df1d30
 - covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > a write naming its domain operation > should let it through when both allow it
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > a write naming its domain operation > should refuse it when the authority refuses the operation, its own action allowed
 
 ## REPOSITORY-FEAT-035
@@ -309,6 +311,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-SEC-012, REPOSITORY-SEC-049, REPOSITORY-SEC-065
 - statement: sha256:a81ed58a98fb
 - covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should accept an open entity when declarations are required
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an undeclared entity when declarations are required
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > declaration completeness > fails an entity with no declaration
   - packages/nestjs-repository/src/write-policy/__tests__/write-policy-boot-checks.spec.ts › write policy boot checks > declaration completeness > fails on an undeclared entity

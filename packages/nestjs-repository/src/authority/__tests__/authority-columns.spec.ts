@@ -1071,17 +1071,20 @@ describe('authority over columns', () => {
       }),
     );
 
-    it('should let it through when both allow it', async () => {
-      const orders = await ordersWith(VOIDS);
+    it(
+      'should let it through when both allow it',
+      covers('REPOSITORY-FEAT-034', async () => {
+        const orders = await ordersWith(VOIDS);
 
-      await orders.update(
-        ORDER,
-        { description: 'void' },
-        { ctx: ctxOf(SUPERVISOR), action: 'void' },
-      );
+        await orders.update(
+          ORDER,
+          { description: 'void' },
+          { ctx: ctxOf(SUPERVISOR), action: 'void' },
+        );
 
-      expect(orders.stored).toEqual([{ ...ORDER, description: 'void' }]);
-    });
+        expect(orders.stored).toEqual([{ ...ORDER, description: 'void' }]);
+      }),
+    );
 
     it('should hold the write to the columns the operation allows', async () => {
       const orders = await ordersWith(VOIDS);

@@ -598,42 +598,45 @@ describe('RepositoryModule.forFeature', () => {
 
   it(
     "binds every adapter's repositories",
-    covers(['REPOSITORY-FEAT-017', 'REPOSITORY-FEAT-018'], async () => {
-      @Injectable()
-      class BothService {
-        constructor(
-          @InjectDynamicRepository('pets')
-          readonly pets: MemoryRepositoryFixture<PlainLiteralObject>,
-          @InjectDynamicRepository('users')
-          readonly users: MemoryRepositoryFixture<PlainLiteralObject>,
-        ) {}
-      }
+    covers(
+      ['REPOSITORY-FEAT-017', 'REPOSITORY-FEAT-018', 'REPOSITORY-FEAT-019'],
+      async () => {
+        @Injectable()
+        class BothService {
+          constructor(
+            @InjectDynamicRepository('pets')
+            readonly pets: MemoryRepositoryFixture<PlainLiteralObject>,
+            @InjectDynamicRepository('users')
+            readonly users: MemoryRepositoryFixture<PlainLiteralObject>,
+          ) {}
+        }
 
-      const moduleRef = await Test.createTestingModule({
-        imports: [
-          RepositoryModule.forRoot({
-            adapters: [
-              {
-                adapter: MemoryRepositoryModuleFixture,
-                entities: [{ key: 'pets', entity: PetEntityFixture }],
-              },
-              {
-                adapter: MockRepositoryModule,
-                entities: [{ key: 'users', entity: UserEntity }],
-              },
-            ],
-          }),
-          RepositoryModule.forFeature(['pets', 'users']),
-        ],
-        providers: [BothService],
-      }).compile();
-      const { pets, users } = moduleRef.get(BothService);
+        const moduleRef = await Test.createTestingModule({
+          imports: [
+            RepositoryModule.forRoot({
+              adapters: [
+                {
+                  adapter: MemoryRepositoryModuleFixture,
+                  entities: [{ key: 'pets', entity: PetEntityFixture }],
+                },
+                {
+                  adapter: MockRepositoryModule,
+                  entities: [{ key: 'users', entity: UserEntity }],
+                },
+              ],
+            }),
+            RepositoryModule.forFeature(['pets', 'users']),
+          ],
+          providers: [BothService],
+        }).compile();
+        const { pets, users } = moduleRef.get(BothService);
 
-      await expect(pets.find({ ctx: {} })).resolves.toEqual([]);
-      await expect(users.find({ ctx: {} })).resolves.toEqual([]);
+        await expect(pets.find({ ctx: {} })).resolves.toEqual([]);
+        await expect(users.find({ ctx: {} })).resolves.toEqual([]);
 
-      await moduleRef.close();
-    }),
+        await moduleRef.close();
+      },
+    ),
   );
 
   describe('in a lazily loaded module', () => {
