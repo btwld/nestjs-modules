@@ -165,12 +165,12 @@ describe(RepositoryAdapter.name, () => {
         ['findOne', (repo) => repo.findOne({})],
       ];
 
-    it.each([
+    it.for<[string, boolean]>([
       ['fails', true],
       ['leaves', false],
     ])(
       '%s the caller’s transaction scope when the adapter reports it ended the transaction: %s',
-      async (_, ends) => {
+      async ([_, ends]) => {
         class EndingAdapter extends TestRepositoryAdapter {
           protected override endsTransaction(): boolean {
             return ends;
