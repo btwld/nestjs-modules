@@ -156,21 +156,24 @@ describe(DurableMessaging.name, () => {
       }),
     );
 
-    it('fails the scope when its transaction cannot start, even if the caller catches it', async () => {
-      const notify = vi.spyOn(app.get(Outbox), 'notify');
+    it(
+      'fails the scope when its transaction cannot start, even if the caller catches it',
+      covers('REPOSITORY-INV-027', async () => {
+        const notify = vi.spyOn(app.get(Outbox), 'notify');
 
-      await expect(
-        txScope.run(new AppContextHost(), async (txCtx) => {
-          vi.spyOn(txCtx.trx, 'getOrStart').mockRejectedValueOnce(
-            new Error('BEGIN refused'),
-          );
-          await durable.publish(txCtx, [message('a')]).catch(() => undefined);
-        }),
-      ).rejects.toThrow(TransactionScopeFailedException);
+        await expect(
+          txScope.run(new AppContextHost(), async (txCtx) => {
+            vi.spyOn(txCtx.trx, 'getOrStart').mockRejectedValueOnce(
+              new Error('BEGIN refused'),
+            );
+            await durable.publish(txCtx, [message('a')]).catch(() => undefined);
+          }),
+        ).rejects.toThrow(TransactionScopeFailedException);
 
-      expect(store.stats(Date.now()).pending).toBe(0);
-      expect(notify).not.toHaveBeenCalled();
-    });
+        expect(store.stats(Date.now()).pending).toBe(0);
+        expect(notify).not.toHaveBeenCalled();
+      }),
+    );
 
     it(
       'wakes the relay only after the scope commits',
@@ -186,18 +189,21 @@ describe(DurableMessaging.name, () => {
       }),
     );
 
-    it('does not wake the relay when the scope rolls back', async () => {
-      const notify = vi.spyOn(app.get(Outbox), 'notify');
+    it(
+      'does not wake the relay when the scope rolls back',
+      covers('REPOSITORY-INV-026', async () => {
+        const notify = vi.spyOn(app.get(Outbox), 'notify');
 
-      await expect(
-        txScope.run(new AppContextHost(), async (txCtx) => {
-          await durable.publish(txCtx, [message('a')]);
-          throw new Error('payment declined');
-        }),
-      ).rejects.toThrow('payment declined');
+        await expect(
+          txScope.run(new AppContextHost(), async (txCtx) => {
+            await durable.publish(txCtx, [message('a')]);
+            throw new Error('payment declined');
+          }),
+        ).rejects.toThrow('payment declined');
 
-      expect(notify).not.toHaveBeenCalled();
-    });
+        expect(notify).not.toHaveBeenCalled();
+      }),
+    );
   });
 
   describe('once', () => {
@@ -215,20 +221,23 @@ describe(DurableMessaging.name, () => {
       await app.close();
     });
 
-    it('refuses a call outside a run, without running the work', async () => {
-      const work = vi.fn(async () => 'done');
+    it(
+      'refuses a call outside a run, without running the work',
+      covers('REPOSITORY-INV-024', async () => {
+        const work = vi.fn(async () => 'done');
 
-      await expect(
-        durable.once(new AppContextHost(), 'billing', 'm1', work),
-      ).rejects.toThrow(RuntimeException);
+        await expect(
+          durable.once(new AppContextHost(), 'billing', 'm1', work),
+        ).rejects.toThrow(RuntimeException);
 
-      expect(work).not.toHaveBeenCalled();
-      expect(store.hasInbox('billing', 'm1')).toBe(false);
-    });
+        expect(work).not.toHaveBeenCalled();
+        expect(store.hasInbox('billing', 'm1')).toBe(false);
+      }),
+    );
 
     it(
       'records the message and runs the work once',
-      covers('REPOSITORY-INV-028', async () => {
+      covers(['REPOSITORY-INV-028', 'REPOSITORY-FEAT-006'], async () => {
         const work = vi.fn(async () => 'done');
         const deliver = () =>
           txScope.run(new AppContextHost(), (txCtx) =>
@@ -255,49 +264,58 @@ describe(DurableMessaging.name, () => {
       expect(store.stats(Date.now()).pending).toBe(1);
     });
 
-    it('drops the inbox record when the work throws', async () => {
-      await expect(
-        txScope.run(new AppContextHost(), (txCtx) =>
-          durable.once(txCtx, 'billing', 'm1', async () => {
-            throw new Error('handler failed');
-          }),
-        ),
-      ).rejects.toThrow('handler failed');
-
-      expect(store.hasInbox('billing', 'm1')).toBe(false);
-    });
-
-    it('fails the run when its transaction cannot start, even if the caller catches it', async () => {
-      const work = vi.fn(async () => 'done');
-
-      await expect(
-        txScope.run(new AppContextHost(), async (txCtx) => {
-          vi.spyOn(txCtx.trx, 'getOrStart').mockRejectedValueOnce(
-            new Error('BEGIN refused'),
-          );
-          await durable
-            .once(txCtx, 'billing', 'm1', work)
-            .catch(() => undefined);
-        }),
-      ).rejects.toThrow(TransactionScopeFailedException);
-
-      expect(work).not.toHaveBeenCalled();
-      expect(store.hasInbox('billing', 'm1')).toBe(false);
-    });
-
-    it('fails the run when the work throws, even if the caller catches it', async () => {
-      await expect(
-        txScope.run(new AppContextHost(), async (txCtx) => {
-          await durable
-            .once(txCtx, 'billing', 'm1', async () => {
+    it(
+      'drops the inbox record when the work throws',
+      covers('REPOSITORY-INV-025', async () => {
+        await expect(
+          txScope.run(new AppContextHost(), (txCtx) =>
+            durable.once(txCtx, 'billing', 'm1', async () => {
               throw new Error('handler failed');
-            })
-            .catch(() => undefined);
-        }),
-      ).rejects.toThrow(TransactionScopeFailedException);
+            }),
+          ),
+        ).rejects.toThrow('handler failed');
 
-      expect(store.hasInbox('billing', 'm1')).toBe(false);
-    });
+        expect(store.hasInbox('billing', 'm1')).toBe(false);
+      }),
+    );
+
+    it(
+      'fails the run when its transaction cannot start, even if the caller catches it',
+      covers('REPOSITORY-INV-027', async () => {
+        const work = vi.fn(async () => 'done');
+
+        await expect(
+          txScope.run(new AppContextHost(), async (txCtx) => {
+            vi.spyOn(txCtx.trx, 'getOrStart').mockRejectedValueOnce(
+              new Error('BEGIN refused'),
+            );
+            await durable
+              .once(txCtx, 'billing', 'm1', work)
+              .catch(() => undefined);
+          }),
+        ).rejects.toThrow(TransactionScopeFailedException);
+
+        expect(work).not.toHaveBeenCalled();
+        expect(store.hasInbox('billing', 'm1')).toBe(false);
+      }),
+    );
+
+    it(
+      'fails the run when the work throws, even if the caller catches it',
+      covers('REPOSITORY-INV-027', async () => {
+        await expect(
+          txScope.run(new AppContextHost(), async (txCtx) => {
+            await durable
+              .once(txCtx, 'billing', 'm1', async () => {
+                throw new Error('handler failed');
+              })
+              .catch(() => undefined);
+          }),
+        ).rejects.toThrow(TransactionScopeFailedException);
+
+        expect(store.hasInbox('billing', 'm1')).toBe(false);
+      }),
+    );
 
     it("fails a joined caller's whole scope when the work throws", async () => {
       await expect(
@@ -361,12 +379,15 @@ describe(DurableMessaging.name, () => {
       }),
     );
 
-    it('fails startup on a second forRoot() with the same outbox options too', async () => {
-      // Nest dedupes the identical OutboxModule, so @nestjs/outbox refuses
-      // the second store registration before DurableMessaging's own check.
-      await expect(
-        createApp({ twice: 'same-outbox-options' }),
-      ).rejects.toThrow();
-    });
+    it(
+      'fails startup on a second forRoot() with the same outbox options too',
+      covers('REPOSITORY-INV-031', async () => {
+        // Nest dedupes the identical OutboxModule, so @nestjs/outbox refuses
+        // the second store registration before DurableMessaging's own check.
+        await expect(
+          createApp({ twice: 'same-outbox-options' }),
+        ).rejects.toThrow();
+      }),
+    );
   });
 });

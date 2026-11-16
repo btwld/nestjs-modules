@@ -32,6 +32,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: FEAT · status: observed
 - statement: sha256:65da3be32961
 - covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onApplicationBootstrap > should also warn from the first run() call, as a fallback for a boot-time warning that never reached its logger transport
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onApplicationBootstrap > should warn when no transaction factory is registered
 
 ## REPOSITORY-FEAT-005
@@ -46,6 +47,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-INV-023, REPOSITORY-INV-024, REPOSITORY-INV-027, REPOSITORY-INV-029
 - statement: sha256:b019a01aa582
 - covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > once > records the message and runs the work once
   - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > writes the messages in the scope, and they commit with it
 
 ## REPOSITORY-FEAT-007
@@ -57,7 +59,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-008
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: candidate
 - boundedBy: REPOSITORY-SEC-006, REPOSITORY-SEC-007, REPOSITORY-SEC-008, REPOSITORY-SEC-009, REPOSITORY-SEC-015, REPOSITORY-SEC-020, REPOSITORY-SEC-038, REPOSITORY-SEC-043
 - statement: sha256:ce99d62dd08b
 - covers:
@@ -74,6 +76,8 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > passes own columns and joined relations to the adapter
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/where.helpers.spec.ts › Where > instance API > never() should delegate to Where.never
+  - packages/nestjs-repository/src/repository/__tests__/where.helpers.spec.ts › Where > type guards > isWhereCondition() > should return false for a compound clause
 
 ## REPOSITORY-FEAT-010
 
@@ -91,6 +95,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-SEC-001, REPOSITORY-SEC-004, REPOSITORY-SEC-024, REPOSITORY-SEC-045
 - statement: sha256:d213b1d32991
 - covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records each row of a createMany and a deleteMany, by its own key
   - packages/nestjs-repository/src/repository/__tests__/create-guard.spec.ts › create guard > allows a create with no primary key, without reading
 
 ## REPOSITORY-FEAT-012
@@ -99,6 +104,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-INV-002, REPOSITORY-SEC-001, REPOSITORY-SEC-002, REPOSITORY-SEC-003, REPOSITORY-SEC-024, REPOSITORY-SEC-044
 - statement: sha256:fb802b573a1b
 - covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a replace with every own column of the replaced row
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > allows data that repeats the same primary key
 
 ## REPOSITORY-FEAT-013
@@ -108,6 +114,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:ad5da577fc43
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should allow upsert when no existing row is found
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope bound through RepositoryModule.forRoot > writes to the caller's own row > upserts onto it
 
 ## REPOSITORY-FEAT-014
 
@@ -115,6 +122,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-INV-003, REPOSITORY-SEC-002, REPOSITORY-SEC-044, REPOSITORY-SEC-054, REPOSITORY-SEC-055
 - statement: sha256:9d868ec6d238
 - covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records each row of a createMany and a deleteMany, by its own key
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > delete > should delegate to doDelete when expectedVersion matches
 
 ## REPOSITORY-FEAT-015
@@ -123,6 +131,7 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-INV-001, REPOSITORY-INV-002, REPOSITORY-SEC-002, REPOSITORY-SEC-015, REPOSITORY-SEC-039
 - statement: sha256:2b21fe18d4eb
 - covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a soft delete and a restore by the delete-date column
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > softDelete > should delegate to doSoftDelete for a live entity
 
 ## REPOSITORY-FEAT-016
@@ -134,7 +143,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-017
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: candidate
 - boundedBy: REPOSITORY-SEC-067, REPOSITORY-SEC-068, REPOSITORY-SEC-071, REPOSITORY-SEC-072, REPOSITORY-SEC-073
 - statement: sha256:c264361aca93
 - covers:
@@ -174,6 +183,8 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:577d0277cb72
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > adds an eq predicate for the scope column
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > declared but unbound > does not refuse an entity declared open
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for reads
 
 ## REPOSITORY-FEAT-022
 
@@ -220,10 +231,13 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:171c02e55094
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > sets the foreign key to the parent, whatever the payload held
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > delete > deletes related rows first, at every depth
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > soft deletes and restores related rows at every depth
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > update > updates listed rows, creates new ones, and leaves the rest
 
 ## REPOSITORY-FEAT-026
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: candidate
 - boundedBy: REPOSITORY-INV-009, REPOSITORY-INV-010, REPOSITORY-INV-011, REPOSITORY-INV-012, REPOSITORY-INV-019
 - statement: sha256:df7225f39b96
 - covers:
@@ -244,6 +258,8 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-INV-006, REPOSITORY-SEC-034, REPOSITORY-SEC-035, REPOSITORY-SEC-036, REPOSITORY-SEC-037
 - statement: sha256:7bf7846dc9e9
 - covers:
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > names a rule may use > should list the same problems for rules checked before saving
+  - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > ruleGaps > should list each action on each subject it knows that no rule decides
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should govern a repository end to end
 
 ## REPOSITORY-FEAT-029
@@ -274,7 +290,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-032
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: candidate
 - boundedBy: REPOSITORY-SEC-043
 - statement: sha256:581b76b71d50
 - covers:
@@ -287,6 +303,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:6e7a4b732c44
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > delete > should delegate to doDelete when expectedVersion matches
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > update > should reject without calling doUpdate when expectedVersion mismatches
 
 ## REPOSITORY-FEAT-034
 
@@ -299,10 +316,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-035
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: candidate
 - boundedBy: REPOSITORY-SEC-016, REPOSITORY-SEC-041
 - statement: sha256:7b699fdc71a0
 - covers:
+  - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > still runs a route-declared hook that was never registered
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > fails the caller’s transaction scope when the adapter reports it ended the transaction: true
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > leaves the caller’s transaction scope when the adapter reports it ended the transaction: false
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for reads
 
 ## REPOSITORY-FEAT-036
@@ -343,7 +363,10 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > delete > should skip the versionGuard when expectedVersion is omitted
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > replace > should pass a versionGuard to doReplace even with no expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > replace > should reject without calling doReplace when expectedVersion mismatches
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should pass a versionGuard when expectedVersion is supplied
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should skip the versionGuard when expectedVersion is omitted
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > softDelete > should conflict rather than no-op on an already-soft-deleted entity with a stale expectedVersion
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > softDelete > should skip the versionGuard when expectedVersion is omitted
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > update > should overwrite a caller-supplied versionGuard rather than honor it
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > update > should pass a versionGuard to doUpdate even with no expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > update > should reject without calling doUpdate when expectedVersion mismatches
@@ -377,8 +400,10 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a create with every own column it stored
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a delete with no changed columns
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a replace with every own column of the replaced row
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records a soft delete and a restore by the delete-date column
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records an update with the columns its payload named, less the key
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records an upsert with the columns its payload named, less the key
 
 ## REPOSITORY-INV-008
 
@@ -416,6 +441,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:2a4047a4a6bd
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > getOrStart > should throw TransactionClosedException once the scope is closed
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > lifecycle state > should throw TransactionClosedException from enter() once closed
 
 ## REPOSITORY-INV-013
 
@@ -436,6 +462,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:b5166baeb6d2
 - covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > readOnly transactions > should join a read-write scope silently when the joining run does not specify readOnly
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > readOnly transactions > should join a readOnly scope silently when the joining run does not specify readOnly
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > readOnly transactions > should throw TransactionReadOnlyConflictException when a read-write run joins a readOnly scope
 
 ## REPOSITORY-INV-016
@@ -443,6 +471,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:6ee3abd24164
 - covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > timeout handling > should abort the signal with a TransactionTimeoutException on timeout
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > timeout handling > should throw TransactionTimeoutException on timeout
 
 ## REPOSITORY-INV-017
@@ -458,6 +487,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:89d8acc07b86
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onCommit / onRollback callbacks > should flush onCommit callbacks after successful commit
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > onCommit / onRollback callbacks > should flush onRollback callbacks after error rollback
 
 ## REPOSITORY-INV-019
 
@@ -465,6 +495,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:094054002376
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > rollbackAll > should never reject, even when a rollback fails
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > rollbackAll > should still roll back the other transactions when one rollback fails
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > commit and rollback lifecycle > should surface the operation error, not a rollback failure that happens while handling it
 
 ## REPOSITORY-INV-020
@@ -570,6 +601,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:af5c564d0ef0
 - covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > once > refuses a call outside a run, without running the work
   - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > refuses a call outside a run, writing nothing
 
 ## REPOSITORY-INV-025
@@ -577,6 +609,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:ee88b5a780db
 - covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > once > drops the inbox record when the work throws
   - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > leaves nothing behind when the scope rolls back
 
 ## REPOSITORY-INV-026
@@ -584,6 +617,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:b597861441fe
 - covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > does not wake the relay when the scope rolls back
   - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > wakes the relay only after the scope commits
 
 ## REPOSITORY-INV-027
@@ -591,6 +625,9 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:bd382f46504b
 - covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > once > fails the run when its transaction cannot start, even if the caller catches it
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > once > fails the run when the work throws, even if the caller catches it
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > fails the scope when its transaction cannot start, even if the caller catches it
   - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > publish > fails the scope when its write fails, even if the caller catches it
 
 ## REPOSITORY-INV-028
@@ -619,6 +656,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: observed
 - statement: sha256:c9d947e2630a
 - covers:
+  - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > startup > fails startup on a second forRoot() with the same outbox options too
   - packages/nestjs-repository/src/durable/__tests__/durable-messaging.spec.ts › DurableMessaging > startup > refuses a second forRoot() in the same application
 
 ## REPOSITORY-INV-032

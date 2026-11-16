@@ -1748,7 +1748,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-008";
-        readonly status: "observed";
+        readonly status: "candidate";
         readonly commitment: "will";
         readonly title: "Read rows";
         readonly statement: string;
@@ -1898,7 +1898,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-017";
-        readonly status: "observed";
+        readonly status: "candidate";
         readonly commitment: "will";
         readonly title: "Register entities with adapters";
         readonly statement: string;
@@ -2039,7 +2039,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-026";
-        readonly status: "observed";
+        readonly status: "candidate";
         readonly commitment: "will";
         readonly title: "Join the implementer’s transaction";
         readonly statement: string;
@@ -2125,7 +2125,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-032";
-        readonly status: "observed";
+        readonly status: "candidate";
         readonly commitment: "will";
         readonly title: "Reading soft-deleted rows";
         readonly statement: string;
@@ -2167,7 +2167,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-035";
-        readonly status: "observed";
+        readonly status: "candidate";
         readonly commitment: "will";
         readonly title: "Per-call context";
         readonly statement: string;

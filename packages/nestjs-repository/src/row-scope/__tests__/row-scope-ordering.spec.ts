@@ -366,11 +366,14 @@ describe('row scope ordering guarantees', () => {
   describe('scope comes from the RowScopeCtx overlay', () => {
     it(
       'resolves the overlay for reads',
-      covers(['REPOSITORY-SEC-041', 'REPOSITORY-FEAT-035'], async () => {
-        await repo.find({ ctx: callerCtx('acme') });
+      covers(
+        ['REPOSITORY-SEC-041', 'REPOSITORY-FEAT-021', 'REPOSITORY-FEAT-035'],
+        async () => {
+          await repo.find({ ctx: callerCtx('acme') });
 
-        expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
-      }),
+          expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
+        },
+      ),
     );
 
     it(
@@ -476,14 +479,17 @@ describe('row scope ordering guarantees', () => {
       await expect(declared.find({})).resolves.toEqual([]);
     });
 
-    it('does not refuse an entity declared open', async () => {
-      const openRepo = new TestAdapter('rows');
-      openRepo.bind({
-        rowScope: { access: 'open', reason: 'shared reference data' },
-      });
+    it(
+      'does not refuse an entity declared open',
+      covers('REPOSITORY-FEAT-021', async () => {
+        const openRepo = new TestAdapter('rows');
+        openRepo.bind({
+          rowScope: { access: 'open', reason: 'shared reference data' },
+        });
 
-      await expect(openRepo.find({})).resolves.toEqual([]);
-    });
+        await expect(openRepo.find({})).resolves.toEqual([]);
+      }),
+    );
   });
 
   describe('a hook that reassigns options.ctx', () => {

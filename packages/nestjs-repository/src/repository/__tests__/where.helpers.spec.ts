@@ -1,3 +1,4 @@
+import { covers } from '../../manifest.covers.js';
 import {
   isWhereCondition,
   isWhereCompound,
@@ -510,10 +511,13 @@ describe('Where', () => {
       );
     });
 
-    it('never() should delegate to Where.never', () => {
-      expect(w.never()).toEqual({ never: true });
-      expect(w.never()).toBe(Where.never());
-    });
+    it(
+      'never() should delegate to Where.never',
+      covers('REPOSITORY-FEAT-009', () => {
+        expect(w.never()).toEqual({ never: true });
+        expect(w.never()).toBe(Where.never());
+      }),
+    );
 
     it('rel() should delegate to Where.rel', () => {
       const condition = w.eq('status', 'active');
@@ -587,13 +591,16 @@ describe('Where', () => {
         );
       });
 
-      it('should return false for a compound clause', () => {
-        const compound = Where.and(
-          Where.eq<TestEntity>('name', 'Alice'),
-          Where.eq<TestEntity>('status', 'active'),
-        );
-        expect(isWhereCondition(compound)).toBe(false);
-      });
+      it(
+        'should return false for a compound clause',
+        covers('REPOSITORY-FEAT-009', () => {
+          const compound = Where.and(
+            Where.eq<TestEntity>('name', 'Alice'),
+            Where.eq<TestEntity>('status', 'active'),
+          );
+          expect(isWhereCondition(compound)).toBe(false);
+        }),
+      );
 
       it('should return false for the never node', () => {
         expect(isWhereCondition(Where.never())).toBe(false);

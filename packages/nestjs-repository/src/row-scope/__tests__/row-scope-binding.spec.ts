@@ -200,17 +200,20 @@ describe('row scope bound through RepositoryModule.forRoot', () => {
       ]);
     });
 
-    it('upserts onto it', async () => {
-      await orders.upsert(
-        { id: acmeOrder.id, description: 'revised' },
-        { ctx: ACME },
-      );
+    it(
+      'upserts onto it',
+      covers('REPOSITORY-FEAT-013', async () => {
+        await orders.upsert(
+          { id: acmeOrder.id, description: 'revised' },
+          { ctx: ACME },
+        );
 
-      expect(storedOrders()).toEqual([
-        { description: 'revised', tenantId: 'acme' },
-        { description: 'globex', tenantId: 'globex' },
-      ]);
-    });
+        expect(storedOrders()).toEqual([
+          { description: 'revised', tenantId: 'acme' },
+          { description: 'globex', tenantId: 'globex' },
+        ]);
+      }),
+    );
 
     it('upserts a key that names no row as a stamped insert', async () => {
       await orders.upsert(

@@ -393,10 +393,13 @@ describe(TransactionManager.name, () => {
       expect(manager.isClosed).toBe(true);
     });
 
-    it('should throw TransactionClosedException from enter() once closed', () => {
-      manager.close();
-      expect(() => manager.enter()).toThrow(TransactionClosedException);
-    });
+    it(
+      'should throw TransactionClosedException from enter() once closed',
+      covers('REPOSITORY-INV-012', () => {
+        manager.close();
+        expect(() => manager.enter()).toThrow(TransactionClosedException);
+      }),
+    );
   });
 
   describe('commitAll', () => {
@@ -623,20 +626,23 @@ describe(TransactionManager.name, () => {
       expect(inactiveTx.rollback).not.toHaveBeenCalled();
     });
 
-    it('should still roll back the other transactions when one rollback fails', async () => {
-      const failingTx = createMockTransaction({
-        isActive: true,
-        rollback: vi.fn().mockRejectedValue(new Error('rollback failed')),
-      });
-      const otherTx = createMockTransaction({ isActive: true });
+    it(
+      'should still roll back the other transactions when one rollback fails',
+      covers('REPOSITORY-INV-019', async () => {
+        const failingTx = createMockTransaction({
+          isActive: true,
+          rollback: vi.fn().mockRejectedValue(new Error('rollback failed')),
+        });
+        const otherTx = createMockTransaction({ isActive: true });
 
-      await seed(manager, registry, 'typeorm:failing', failingTx);
-      await seed(manager, registry, 'typeorm:other', otherTx);
+        await seed(manager, registry, 'typeorm:failing', failingTx);
+        await seed(manager, registry, 'typeorm:other', otherTx);
 
-      await manager.rollbackAll();
+        await manager.rollbackAll();
 
-      expect(otherTx.rollback).toHaveBeenCalledTimes(1);
-    });
+        expect(otherTx.rollback).toHaveBeenCalledTimes(1);
+      }),
+    );
 
     it(
       'should never reject, even when a rollback fails',

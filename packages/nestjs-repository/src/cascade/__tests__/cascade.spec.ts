@@ -267,22 +267,25 @@ describe('cascading writes', () => {
   });
 
   describe('update', () => {
-    it('updates listed rows, creates new ones, and leaves the rest', async () => {
-      const invoice = await seed();
-      const [widget] = invoice.lines ?? [];
+    it(
+      'updates listed rows, creates new ones, and leaves the rest',
+      covers('REPOSITORY-FEAT-025', async () => {
+        const invoice = await seed();
+        const [widget] = invoice.lines ?? [];
 
-      const updated = await invoices.update(
-        invoice,
-        { lines: [{ id: widget?.id, sku: 'widget-2' }, { sku: 'bolt' }] },
-        { ctx: ACME },
-      );
+        const updated = await invoices.update(
+          invoice,
+          { lines: [{ id: widget?.id, sku: 'widget-2' }, { sku: 'bolt' }] },
+          { ctx: ACME },
+        );
 
-      expect(skus()).toEqual(['widget-2', 'gear', 'bolt']);
-      expect(updated.lines?.map(({ sku }) => sku)).toEqual([
-        'widget-2',
-        'bolt',
-      ]);
-    });
+        expect(skus()).toEqual(['widget-2', 'gear', 'bolt']);
+        expect(updated.lines?.map(({ sku }) => sku)).toEqual([
+          'widget-2',
+          'bolt',
+        ]);
+      }),
+    );
 
     it('leaves related rows alone when the payload does not name them', async () => {
       const invoice = await seed();
@@ -422,7 +425,7 @@ describe('cascading writes', () => {
   describe('delete', () => {
     it(
       'deletes related rows first, at every depth',
-      covers('REPOSITORY-SEC-055', async () => {
+      covers(['REPOSITORY-SEC-055', 'REPOSITORY-FEAT-025'], async () => {
         const invoice = await seed();
 
         await invoices.delete(invoice, { ctx: ACME });
@@ -455,22 +458,25 @@ describe('cascading writes', () => {
     });
   });
 
-  it('soft deletes and restores related rows at every depth', async () => {
-    const invoice = await seed();
+  it(
+    'soft deletes and restores related rows at every depth',
+    covers('REPOSITORY-FEAT-025', async () => {
+      const invoice = await seed();
 
-    await invoices.softDelete(invoice, { ctx: ACME });
+      await invoices.softDelete(invoice, { ctx: ACME });
 
-    expect(await lines.count({ ctx: ACME })).toBe(0);
-    expect(await notes.count({ ctx: ACME })).toBe(0);
-    expect(await receipts.count({ ctx: ACME })).toBe(0);
+      expect(await lines.count({ ctx: ACME })).toBe(0);
+      expect(await notes.count({ ctx: ACME })).toBe(0);
+      expect(await receipts.count({ ctx: ACME })).toBe(0);
 
-    const [deleted] = await invoices.find({ withDeleted: true, ctx: ACME });
-    await invoices.restore(deleted, { ctx: ACME });
+      const [deleted] = await invoices.find({ withDeleted: true, ctx: ACME });
+      await invoices.restore(deleted, { ctx: ACME });
 
-    expect(await lines.count({ ctx: ACME })).toBe(2);
-    expect(await notes.count({ ctx: ACME })).toBe(1);
-    expect(await receipts.count({ ctx: ACME })).toBe(1);
-  });
+      expect(await lines.count({ ctx: ACME })).toBe(2);
+      expect(await notes.count({ ctx: ACME })).toBe(1);
+      expect(await receipts.count({ ctx: ACME })).toBe(1);
+    }),
+  );
 });
 
 describe('cascading into an unscoped entity', () => {

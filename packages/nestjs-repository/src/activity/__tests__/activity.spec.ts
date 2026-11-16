@@ -195,26 +195,32 @@ describe('activity', () => {
       }),
     );
 
-    it('records an upsert with the columns its payload named, less the key', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
-      await widgetRepo.upsert({ id: widget.id, color: 'blue' });
+    it(
+      'records an upsert with the columns its payload named, less the key',
+      covers('REPOSITORY-INV-007', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        await widgetRepo.upsert({ id: widget.id, color: 'blue' });
 
-      expect(store.stored[1]).toEqual(
-        expect.objectContaining({ operation: 'upsert', changed: ['color'] }),
-      );
-    });
+        expect(store.stored[1]).toEqual(
+          expect.objectContaining({ operation: 'upsert', changed: ['color'] }),
+        );
+      }),
+    );
 
-    it('records a replace with every own column of the replaced row', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
-      await widgetRepo.replace(widget, { name: 'b', color: 'blue' });
+    it(
+      'records a replace with every own column of the replaced row',
+      covers(['REPOSITORY-INV-007', 'REPOSITORY-FEAT-012'], async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        await widgetRepo.replace(widget, { name: 'b', color: 'blue' });
 
-      expect(store.stored[1]).toEqual(
-        expect.objectContaining({
-          operation: 'replace',
-          changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
-        }),
-      );
-    });
+        expect(store.stored[1]).toEqual(
+          expect.objectContaining({
+            operation: 'replace',
+            changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
+          }),
+        );
+      }),
+    );
 
     it(
       'records a delete with no changed columns',
@@ -235,7 +241,7 @@ describe('activity', () => {
 
     it(
       'records a soft delete and a restore by the delete-date column',
-      covers('REPOSITORY-INV-007', async () => {
+      covers(['REPOSITORY-INV-007', 'REPOSITORY-FEAT-015'], async () => {
         const widget = await widgetRepo.create({ name: 'a' });
         const deleted = await widgetRepo.softDelete(widget);
         await widgetRepo.restore(deleted);
@@ -253,22 +259,25 @@ describe('activity', () => {
       }),
     );
 
-    it('records each row of a createMany and a deleteMany, by its own key', async () => {
-      const created = await widgetRepo.createMany([
-        { name: 'a' },
-        { name: 'b' },
-      ]);
-      await widgetRepo.deleteMany(created);
+    it(
+      'records each row of a createMany and a deleteMany, by its own key',
+      covers(['REPOSITORY-FEAT-011', 'REPOSITORY-FEAT-014'], async () => {
+        const created = await widgetRepo.createMany([
+          { name: 'a' },
+          { name: 'b' },
+        ]);
+        await widgetRepo.deleteMany(created);
 
-      expect(
-        store.stored.map(({ operation, recordId }) => [operation, recordId]),
-      ).toEqual([
-        ['create', created[0]?.id],
-        ['create', created[1]?.id],
-        ['delete', created[0]?.id],
-        ['delete', created[1]?.id],
-      ]);
-    });
+        expect(
+          store.stored.map(({ operation, recordId }) => [operation, recordId]),
+        ).toEqual([
+          ['create', created[0]?.id],
+          ['create', created[1]?.id],
+          ['delete', created[0]?.id],
+          ['delete', created[1]?.id],
+        ]);
+      }),
+    );
 
     it('records nothing for a read, a refused write, or an already soft-deleted row', async () => {
       const widget = await widgetRepo.create({ name: 'a' });

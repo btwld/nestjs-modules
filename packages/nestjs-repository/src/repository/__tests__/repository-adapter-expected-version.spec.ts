@@ -48,7 +48,7 @@ describe('RepositoryAdapter expected version', () => {
 
     it(
       'should reject without calling doUpdate when expectedVersion mismatches',
-      covers('REPOSITORY-INV-002', async () => {
+      covers(['REPOSITORY-INV-002', 'REPOSITORY-FEAT-033'], async () => {
         await expect(
           adapter.update(
             entityWithVersion(3),
@@ -226,11 +226,14 @@ describe('RepositoryAdapter expected version', () => {
       expect(adapter.doSoftDeleteCalls).toEqual(0);
     });
 
-    it('should skip the versionGuard when expectedVersion is omitted', async () => {
-      await adapter.softDelete(entityWithVersion(1));
+    it(
+      'should skip the versionGuard when expectedVersion is omitted',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.softDelete(entityWithVersion(1));
 
-      expect(adapter.lastSoftDeleteOptions?.versionGuard).toBeUndefined();
-    });
+        expect(adapter.lastSoftDeleteOptions?.versionGuard).toBeUndefined();
+      }),
+    );
   });
 
   describe('restore', () => {
@@ -252,22 +255,28 @@ describe('RepositoryAdapter expected version', () => {
       expect(adapter.doRestoreCalls).toEqual(0);
     });
 
-    it('should skip the versionGuard when expectedVersion is omitted', async () => {
-      await adapter.restore(entityWithVersion(1, new Date()));
+    it(
+      'should skip the versionGuard when expectedVersion is omitted',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.restore(entityWithVersion(1, new Date()));
 
-      expect(adapter.lastRestoreOptions?.versionGuard).toBeUndefined();
-    });
+        expect(adapter.lastRestoreOptions?.versionGuard).toBeUndefined();
+      }),
+    );
 
-    it('should pass a versionGuard when expectedVersion is supplied', async () => {
-      await adapter.restore(entityWithVersion(1, new Date()), {
-        expectedVersion: 1,
-      });
+    it(
+      'should pass a versionGuard when expectedVersion is supplied',
+      covers('REPOSITORY-INV-002', async () => {
+        await adapter.restore(entityWithVersion(1, new Date()), {
+          expectedVersion: 1,
+        });
 
-      expect(adapter.lastRestoreOptions?.versionGuard).toEqual({
-        column: 'version',
-        value: 1,
-      });
-    });
+        expect(adapter.lastRestoreOptions?.versionGuard).toEqual({
+          column: 'version',
+          value: 1,
+        });
+      }),
+    );
   });
 
   describe('a row passed without its version', () => {

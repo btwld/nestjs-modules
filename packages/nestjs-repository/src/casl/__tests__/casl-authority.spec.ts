@@ -695,11 +695,14 @@ describe(CaslAuthority.name, () => {
       ).resolves.toEqual({ effect: 'allow' });
     });
 
-    it('should list the same problems for rules checked before saving', () => {
-      expect(
-        governing(new RulesFixture({})).ruleProblems([DENY_TYPO], 'body'),
-      ).toEqual(['body rule 0: subject "ordr" is not a known subject']);
-    });
+    it(
+      'should list the same problems for rules checked before saving',
+      covers('REPOSITORY-FEAT-028', () => {
+        expect(
+          governing(new RulesFixture({})).ruleProblems([DENY_TYPO], 'body'),
+        ).toEqual(['body rule 0: subject "ordr" is not a known subject']);
+      }),
+    );
   });
 
   describe('governs', () => {
@@ -715,34 +718,37 @@ describe(CaslAuthority.name, () => {
   });
 
   describe('ruleGaps', () => {
-    it('should list each action on each subject it knows that no rule decides', () => {
-      const authority = new CaslAuthority(new RulesFixture({}), {
-        subjects: ['report'],
-        actions: ['approve'],
-      });
-      authority.govern(ORDER_TOKEN, COLUMNS);
+    it(
+      'should list each action on each subject it knows that no rule decides',
+      covers('REPOSITORY-FEAT-028', () => {
+        const authority = new CaslAuthority(new RulesFixture({}), {
+          subjects: ['report'],
+          actions: ['approve'],
+        });
+        authority.govern(ORDER_TOKEN, COLUMNS);
 
-      expect(
-        authority.ruleGaps([
-          {
-            action: Object.values(ActionEnum).filter(
-              (action) => action !== ActionEnum.RESTORE,
-            ),
-            subject: ORDER_TOKEN,
-          },
-          { action: 'approve', subject: ORDER_TOKEN, inverted: true },
-          { action: 'read', subject: 'report', fields: ['id'] },
-          {
-            action: ['create', 'update', 'delete', 'softDelete', 'restore'],
-            subject: 'report',
-            inverted: true,
-          },
-        ]),
-      ).toEqual([
-        { subject: ORDER_TOKEN, action: 'restore' },
-        { subject: 'report', action: 'read', fields: ['id'] },
-        { subject: 'report', action: 'approve' },
-      ]);
-    });
+        expect(
+          authority.ruleGaps([
+            {
+              action: Object.values(ActionEnum).filter(
+                (action) => action !== ActionEnum.RESTORE,
+              ),
+              subject: ORDER_TOKEN,
+            },
+            { action: 'approve', subject: ORDER_TOKEN, inverted: true },
+            { action: 'read', subject: 'report', fields: ['id'] },
+            {
+              action: ['create', 'update', 'delete', 'softDelete', 'restore'],
+              subject: 'report',
+              inverted: true,
+            },
+          ]),
+        ).toEqual([
+          { subject: ORDER_TOKEN, action: 'restore' },
+          { subject: 'report', action: 'read', fields: ['id'] },
+          { subject: 'report', action: 'approve' },
+        ]);
+      }),
+    );
   });
 });

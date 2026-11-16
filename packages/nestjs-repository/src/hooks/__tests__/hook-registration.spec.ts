@@ -190,14 +190,17 @@ describe('repository hook registration', () => {
     }),
   );
 
-  it('still runs a route-declared hook that was never registered', async () => {
-    const adapter = new StampAdapter('rows', resolver);
-    adapter.bind({});
+  it(
+    'still runs a route-declared hook that was never registered',
+    covers('REPOSITORY-FEAT-035', async () => {
+      const adapter = new StampAdapter('rows', resolver);
+      adapter.bind({});
 
-    await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks(StampHook) });
+      await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks(StampHook) });
 
-    expect(adapter.created[0]?.owner).toBe('stamped');
-  });
+      expect(adapter.created[0]?.owner).toBe('stamped');
+    }),
+  );
 
   it('runs both a registered and a route-declared hook', async () => {
     const adapter = bound(StampHook);

@@ -170,7 +170,7 @@ describe(RepositoryAdapter.name, () => {
       ['leaves', false],
     ])(
       '%s the caller’s transaction scope when the adapter reports it ended the transaction: %s',
-      async ([_, ends]) => {
+      covers('REPOSITORY-FEAT-035', async ([_, ends]) => {
         class EndingAdapter extends TestRepositoryAdapter {
           protected override endsTransaction(): boolean {
             return ends;
@@ -187,7 +187,7 @@ describe(RepositoryAdapter.name, () => {
         );
 
         expect(trx.hasFailed).toBe(ends);
-      },
+      }),
     );
 
     it.for(reads)(

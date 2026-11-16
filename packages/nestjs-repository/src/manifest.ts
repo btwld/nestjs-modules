@@ -2660,7 +2660,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-008',
-      status: 'observed',
+      status: 'candidate',
       commitment: 'will',
       title: 'Read rows',
       statement:
@@ -2893,7 +2893,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-017',
-      status: 'observed',
+      status: 'candidate',
       commitment: 'will',
       title: 'Register entities with adapters',
       statement:
@@ -3138,7 +3138,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-026',
-      status: 'observed',
+      status: 'candidate',
       commitment: 'will',
       title: 'Join the implementer’s transaction',
       statement:
@@ -3268,7 +3268,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-032',
-      status: 'observed',
+      status: 'candidate',
       commitment: 'will',
       title: 'Reading soft-deleted rows',
       statement:
@@ -3325,7 +3325,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-035',
-      status: 'observed',
+      status: 'candidate',
       commitment: 'will',
       title: 'Per-call context',
       statement:
