@@ -189,9 +189,9 @@ describe(RepositoryAdapter.name, () => {
       },
     );
 
-    it.each(reads)(
+    it.for(reads)(
       'is wrapped by %s in a RepositoryQueryException that keeps it as the cause',
-      async (_, run) => {
+      async ([_, run]) => {
         const failure = run(adapter);
 
         await expect(failure).rejects.toBeInstanceOf(RepositoryQueryException);
@@ -202,9 +202,9 @@ describe(RepositoryAdapter.name, () => {
       },
     );
 
-    it.each(reads)(
+    it.for(reads)(
       'is wrapped by %s in a RepositoryDatabaseException when the adapter reports it',
-      async (_, run) => {
+      async ([_, run]) => {
         class ReportingAdapter extends TestRepositoryAdapter {
           protected override describeDatabaseError(error: unknown) {
             return error instanceof Error
