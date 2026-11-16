@@ -56,9 +56,9 @@ const operations: [
 ];
 
 describe('repository binding', () => {
-  it.each(operations)(
+  it.for(operations)(
     'refuses %s on a repository that was never bound',
-    async (_name, call) => {
+    async ([_name, call]) => {
       await expect(call(new TestRepositoryAdapter('rows'))).rejects.toThrow(
         RepositoryUnboundException,
       );

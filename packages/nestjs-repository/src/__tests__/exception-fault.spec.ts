@@ -296,11 +296,11 @@ const CASES: {
 const SRC_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 describe('exception fault classification', () => {
-  it.each(CASES)('$name has fault=$fault', ({ build, fault }) => {
+  it.for(CASES)('$name has fault=$fault', ({ build, fault }) => {
     expect(build().fault).toEqual(fault);
   });
 
-  it.each(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
+  it.for(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
     expect(build().errorCode).toEqual(errorCode);
   });
 
