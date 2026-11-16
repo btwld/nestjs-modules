@@ -12,7 +12,6 @@ export const PassportStrategyFactory = <T extends Strategy>(
   if (isExpress) {
     return PassportStrategy<Type<T>>(strategy, strategyName);
   } else {
-    // TODO: change to get from fastify
     throw new NotImplementedException();
   }
 };

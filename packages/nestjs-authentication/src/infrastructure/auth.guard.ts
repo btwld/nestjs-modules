@@ -52,7 +52,6 @@ export const AuthGuard = (
   strategyName: string,
   options: AuthGuardOptions = { canDisable: false },
 ) => {
-  // TODO: Add logic to get this information dynamically
   const isExpress = true;
 
   // the base class

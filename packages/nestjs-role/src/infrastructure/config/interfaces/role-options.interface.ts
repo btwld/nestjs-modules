@@ -1,7 +1,6 @@
 /**
- * Role module registration options. Currently empty — the v7-era
- * `settings.assignments` map was superseded by `RoleModule.forFeature`'s
- * `assignmentEntityKeys`. Kept as an extension point for genuinely
- * module-wide options, should one ever be needed.
+ * Role module registration options. Empty: assignments are configured per
+ * feature with `RoleModule.forFeature`'s `assignmentEntityKeys`. Kept as an
+ * extension point for genuinely module-wide options.
  */
 export interface RoleOptionsInterface {}

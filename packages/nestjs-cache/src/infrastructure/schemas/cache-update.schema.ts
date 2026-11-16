@@ -9,9 +9,8 @@ import { type CacheUpdatableInterface } from '../../domain/interfaces/cache-upda
  * `withNamedComponent`), so `crud-init-api-body.decorator.ts` documents it
  * inline.
  *
- * Both fields are optional — matching the legacy `CacheUpdateDto` class's
- * `IsOptional` decorator on both (e.g. a PATCH extending TTL without
- * resending `data`).
+ * Both fields are optional, so a PATCH can extend the TTL without resending
+ * `data`.
  * `expiresIn` is also request-only — see `cache.schema.ts` for why it
  * isn't part of the response schema.
  */

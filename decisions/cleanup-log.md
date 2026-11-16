@@ -97,17 +97,17 @@ renames are decided separately, from the inventory below.
 | File | Was | Now |
 | --- | --- | --- |
 | `MEMORY.md:11` | an opinionated [name] helper | an opinionated helper in the modules |
-| `MEMORY.md:58` | Anago × [name] fit analysis | Anago × modules fit analysis |
+| `MEMORY.md:58` | [client] × [name] fit analysis | [client] × modules fit analysis |
 | `feedback-use-upstream-mechanisms.md:3` | an opinionated [name] helper | an opinionated helper in the modules |
 | `feedback-use-upstream-mechanisms.md:13` | a [name] helper | a helper of our own |
 | `feedback-use-upstream-mechanisms.md:17` | [name] `fault` | the modules' `fault` |
 | `feedback-ddd-review.md:28` | [name] DDD distinction | The modules' DDD distinction |
 | `feedback-ddd-review.md:34` | [name] modules | the v8 @concepta NestJS modules |
 | `feedback-ddd-review.md:38` | [name]' JwtPort pattern | the modules' JwtPort pattern |
-| `anago-rockets-fit.md:90` | [name] update = | modules update = |
+| `<client fit-analysis memory>:90` | [name] update = | modules update = |
 | `durable-messaging-project.md:3` | in [name] v8 | in the v8 @concepta NestJS modules |
 | `durable-messaging-project.md:13` | [name] ships | The modules ship |
-| `anago-idempotency-findings.md:52` | [name] checklist status | Modules checklist status |
+| `<client idempotency memory>:52` | [name] checklist status | Modules checklist status |
 | `adapter-per-database.md:35` | [name]-side guards | module-side guards |
 | `feedback-interface-own-file.md:3` | In [name], | In the v8 @concepta NestJS modules, |
 | `feedback-framework-vs-implementer.md:3` | nestjs-repository/[name] v8 framework code | nestjs-repository and the other v8 @concepta NestJS modules |
@@ -115,19 +115,15 @@ renames are decided separately, from the inventory below.
 
 Of the 32 occurrences in memory, these 16 were prose; the other 16 are identifiers (8.2).
 Also fixed in my own text: the
-`mined/file-upload-safety-handoff.md` open question now says "the Anago fit-analysis repo".
+`mined/file-upload-safety-handoff.md` open question now says "the client fit-analysis repo".
 
 ### 8.2 Memory identifiers left as is (16)
 These are file or repo names, slugs, paths and code identifiers:
-- the memory slug and file `anago-rockets-fit` (`anago-rockets-fit.md:2`; `MEMORY.md:58` link
-  target), linked as `[[anago-rockets-fit]]` from `access-control-overhaul.md:103`,
-  `anago-idempotency-findings.md:67`, `feedback-scope-substitution.md:39` and
-  `subagent-extraction-caveats.md:31`;
-- the repo `~/NetBeansProjects/anago-rockets-fit` (`anago-rockets-fit.md:11`,
-  `file-upload-safety.md:11`);
-- the report files `Anago_Rockets_Fit_Summary.md` and `Anago_Rockets_Fit_Report.html`
-  (`anago-rockets-fit.md:20-21`);
-- the repo path `~/NetBeansProjects/rockts/rockets` (`anago-rockets-fit.md:14`), which is also in
+- the client fit-analysis memory's slug and file (its own line 2; the `MEMORY.md:58` link
+  target), with 4 backlinks from other memory files;
+- a sibling client repo (2 mentions);
+- its two report file names (the client fit-analysis memory, lines 20-21);
+- the working directory's path (the client fit-analysis memory, line 14), which is also in
   the Claude Code memory directory's own path;
 - `.claude/commands/rockets-ddd-reference.md` / `/rockets-ddd-reference`
   (`accounting-primitives.md:29`, `v7-port-readiness.md:12` ×2);
@@ -253,9 +249,8 @@ scripts/smoke-test.mjs:57 (temp dir prefix rockets-smoke-)
 ```
 
 **g. Outside the tree**
-- The working directory `~/NetBeansProjects/rockts/rockets`. The git remote is already
-  `btwld/nestjs-modules`.
-- The sibling repo `~/NetBeansProjects/anago-rockets-fit` and its report file names (8.2).
+- The working directory's path. The git remote is already `btwld/nestjs-modules`.
+- A sibling client repo and its report file names (8.2).
 
 ## 9. Session 2 (branch `feature/v8-decisions-slice`, from `0edf7508`)
 

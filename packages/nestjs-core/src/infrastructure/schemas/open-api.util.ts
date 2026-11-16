@@ -88,9 +88,8 @@ export function withOpenApi<T extends z.ZodType>(schema: T, id?: string): T {
 
 /**
  * Process-wide registry of schemas that should render as NAMED, reusable
- * `components.schemas` entries (the equivalent of the legacy
- * `ApiExtraModels`/`getSchemaPath` DTO-class dedup) rather than being
- * inlined at every call site. A schema converted alone via the native
+ * `components.schemas` entries rather than being inlined at every call
+ * site. A schema converted alone via the native
  * `~standard.jsonSchema` path always inlines as the JSON Schema root, even
  * with an `id` registered — `$defs`/`id` extraction only happens for
  * schemas nested inside a single conversion call, never for that call's

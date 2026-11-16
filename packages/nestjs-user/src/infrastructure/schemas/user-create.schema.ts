@@ -7,19 +7,14 @@ import { type UserCreatableInterface } from '../../domain/interfaces/user-creata
 /**
  * Used only as a request body — not a named OpenAPI component (no
  * `withNamedComponent`). Authored fresh (not `.pick()`-derived from
- * `userSchema`) because `email` here carries `.email()` format validation,
- * matching the legacy `@IsEmail()` on `UserCreateDto` — see `user.schema.ts`
- * for why the response schema deliberately does NOT share this check.
+ * `userSchema`) because `email` here carries `.email()` format validation —
+ * see `user.schema.ts` for why the response schema deliberately does NOT
+ * share this check.
  *
  * `password` (plaintext, optional) — NOT `passwordHash` — matching
- * `UserCreatableInterface`'s actual `Partial<PasswordPlainInterface>` and
- * what `CreateUserHandler` actually reads (`dto.password`). The legacy
- * `UserCreateDto` mistakenly exposed `passwordHash` instead, which combined
- * with `excludeAll`+`excludeExtraneousValues:true` silently stripped any
- * `password` an HTTP client sent — user creation via the CRUD endpoint never
- * actually set a password. Verified safe to fix: no code path anywhere
- * (seeding, federated provisioning, internal commands) ever supplies
- * `passwordHash` as external input — it's always computed internally via
+ * `UserCreatableInterface`'s `Partial<PasswordPlainInterface>` and what
+ * `CreateUserHandler` reads (`dto.password`). `passwordHash` is never
+ * external input; it's always computed internally via
  * `UserPasswordPort.create()`.
  */
 export const userCreateSchema = withOpenApi(

@@ -8,14 +8,10 @@ import { type InvitationInterface } from '../../domain/interfaces/invitation.int
 /**
  * `active` is not part of `InvitationInterface` — it's a derived getter on
  * the `Invitation` aggregate (true when both `dateAccepted` and
- * `dateRevoked` are null), never included in `aggregate.toPlain()`. The
- * legacy `InvitationDto` declared it anyway with a `= true` class-property
- * default, so Create/Delete responses (built from `toPlain()`) always
- * rendered the class default `true`, while List/Read responses (built from
- * the real persisted entity column) rendered the actual value.
- * `.default(true)` reproduces that exact behavior faithfully — not fixed
- * here, since no response has ever exercised a revoked/accepted invitation
- * through the Create/Delete path.
+ * `dateRevoked` are null), never included in `aggregate.toPlain()`. With
+ * `.default(true)`, Create/Delete responses (built from `toPlain()`) always
+ * report `true`, while List/Read responses (built from the persisted
+ * entity) report the stored value.
  */
 export const invitationSchema = withNamedComponent(
   conformsTo<InvitationInterface>()(
