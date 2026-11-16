@@ -13,6 +13,7 @@ export { defineManifest } from './manifest-tools/define-manifest.js';
 export { coversFor } from './manifest-tools/covers-for.js';
 export { checkManifest } from './manifest-tools/check/check-manifest.js';
 export { checkFindings } from './manifest-tools/check/check-findings.js';
+export { checkCoverOwnership } from './manifest-tools/check/check-cover-ownership.js';
 export { renderManifestLock } from './manifest-tools/check/render-manifest-lock.js';
 export {
   MANIFEST_COVERS_ANNOTATION,

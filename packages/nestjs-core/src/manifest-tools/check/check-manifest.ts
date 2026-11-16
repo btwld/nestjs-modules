@@ -247,7 +247,9 @@ function checkCovers(
  * 2. an accepted or observed entry has no passing cover (an accepted `wont`
  *    FEAT only when `enforcedBy` names its refusal);
  * 3. an accepted OVR's own id or the SEC it relaxes has no passing cover;
- * 4. a test covers an id of this module that isn't an active entry;
+ * 4. a test covers an id of this module that isn't an active entry (covers
+ *    of other modules are left to `checkCoverOwnership()`, which runs once
+ *    over every manifest);
  * 5. an id is duplicated, or reused from `retired`;
  * 6. a `decidedIn` doesn't name an accepted decision record, or another
  *    decision or `affects` reference doesn't resolve;

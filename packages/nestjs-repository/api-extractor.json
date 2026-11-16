@@ -1,0 +1,43 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
+  // One base config for every entry point. scripts/api-report.mjs reads the
+  // exports map and sets mainEntryPointFilePath, apiReport.reportFileName and
+  // compiler.overrideTsconfig.files per entry.
+  "projectFolder": ".",
+  "mainEntryPointFilePath": "<projectFolder>/dist/index.d.ts",
+  "compiler": {
+    "overrideTsconfig": {
+      "compilerOptions": {
+        "skipLibCheck": true,
+        "strict": true,
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "target": "es2022",
+        "experimentalDecorators": true
+      },
+      "files": []
+    }
+  },
+  "apiReport": {
+    "enabled": true,
+    "reportFolder": "<projectFolder>/review/",
+    "reportTempFolder": "<projectFolder>/dist/api-extractor/"
+  },
+  "docModel": { "enabled": false },
+  "dtsRollup": { "enabled": false },
+  "tsdocMetadata": { "enabled": false },
+  "messages": {
+    "compilerMessageReporting": {
+      "default": { "logLevel": "none", "addToApiReportFile": true }
+    },
+    "extractorMessageReporting": {
+      "default": { "logLevel": "none", "addToApiReportFile": true },
+      "ae-missing-release-tag": { "logLevel": "none", "addToApiReportFile": false },
+      // The report already marks an undocumented item "(undocumented)".
+      "ae-undocumented": { "logLevel": "none", "addToApiReportFile": false }
+    },
+    "tsdocMessageReporting": {
+      "default": { "logLevel": "none", "addToApiReportFile": false }
+    }
+  }
+}

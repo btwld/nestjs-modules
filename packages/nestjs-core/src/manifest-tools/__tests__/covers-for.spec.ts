@@ -1,11 +1,44 @@
 import { type TestContext } from 'vitest';
 
 import { coversFor } from '../covers-for.js';
+import { defineManifest } from '../define-manifest.js';
 import { MANIFEST_COVERS_ANNOTATION } from '../manifest-tools.constants.js';
 
 import { fixtureManifest } from '../__fixtures__/manifest.fixture.js';
 
 const covers = coversFor(fixtureManifest);
+
+const evidence = { code: [{ file: 'src/widget.ts', symbol: 'Widget' }] };
+
+/**
+ * The real-vitest cases below write their covers into the repo's JUnit
+ * output, which the manifest check reads. They use SHARED ids, which no
+ * package manifest owns, so they can never be mistaken for covers of one.
+ */
+const sharedCovers = coversFor(
+  defineManifest({
+    ...fixtureManifest,
+    module: 'SHARED',
+    entries: [
+      {
+        kind: 'SEC',
+        id: 'SHARED-SEC-001',
+        title: 'Probe',
+        statement: 'Probe.',
+        evidence,
+        status: 'candidate',
+      },
+      {
+        kind: 'INV',
+        id: 'SHARED-INV-001',
+        title: 'Probe',
+        statement: 'Probe.',
+        evidence,
+        status: 'candidate',
+      },
+    ],
+  }),
+);
 
 function recordingContext() {
   const recorded: string[] = [];
@@ -23,25 +56,22 @@ describe('coversFor', () => {
   describe('in vitest', () => {
     it(
       'records each id on the running test before the body runs',
-      covers(
-        ['REPOSITORY-SEC-001', 'REPOSITORY-INV-001'],
-        (ctx: TestContext) => {
-          expect(
-            ctx.task.annotations.map(({ type, message }) => [type, message]),
-          ).toEqual([
-            [MANIFEST_COVERS_ANNOTATION, 'REPOSITORY-SEC-001'],
-            [MANIFEST_COVERS_ANNOTATION, 'REPOSITORY-INV-001'],
-          ]);
-        },
-      ),
+      sharedCovers(['SHARED-SEC-001', 'SHARED-INV-001'], (ctx: TestContext) => {
+        expect(
+          ctx.task.annotations.map(({ type, message }) => [type, message]),
+        ).toEqual([
+          [MANIFEST_COVERS_ANNOTATION, 'SHARED-SEC-001'],
+          [MANIFEST_COVERS_ANNOTATION, 'SHARED-INV-001'],
+        ]);
+      }),
     );
 
     test.for([1, 2])(
       'records from the second argument under test.for (row %i)',
-      covers('REPOSITORY-SEC-001', (row: number, ctx: TestContext) => {
+      sharedCovers('SHARED-SEC-001', (row: number, ctx: TestContext) => {
         expect(row).toBeGreaterThan(0);
         expect(ctx.task.annotations.map(({ message }) => message)).toEqual([
-          'REPOSITORY-SEC-001',
+          'SHARED-SEC-001',
         ]);
       }),
     );

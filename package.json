@@ -16,6 +16,7 @@
     "@concepta/prettier-config": "2.0.0-alpha.4",
     "@darraghor/eslint-plugin-nestjs-typed": "^6.9.3",
     "@eslint/js": "^9.39.1",
+    "@microsoft/api-extractor": "7.60.1",
     "@nestjs/cli": "^12.0.0",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/schematics": "^12.0.0",
@@ -35,6 +36,7 @@
     "eslint-plugin-n": "^18.3.0",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-tsdoc": "^0.5.0",
+    "fast-xml-parser": "^5.12.1",
     "globals": "^16.5.0",
     "husky": "^7.0.4",
     "jsonc-eslint-parser": "^2.4.1",
@@ -76,6 +78,7 @@
     "typecheck:examples": "tsc -p packages/nestjs-repository/examples/tsconfig.json && tsc -p packages/nestjs-access-control/examples/tsconfig.json",
     "test:e2e": "vitest run --config ./vitest.config-e2e.ts",
     "test:all": "pnpm test && pnpm test:e2e",
+    "test:manifest": "node ./scripts/test-manifest.mjs",
     "pretest:docker": "tsc -b",
     "test:docker": "node ./scripts/test-docker.mjs",
     "pretest:docker:oracle": "tsc -b",
@@ -88,7 +91,9 @@
     "changelog": "standard-version",
     "changelog:minor": "standard-version --release-as minor",
     "changelog:patch": "standard-version --release-as patch",
-    "changelog:major": "standard-version --release-as major"
+    "changelog:major": "standard-version --release-as major",
+    "api:check": "tsc -b && node ./scripts/api-report.mjs",
+    "api:update": "tsc -b && node ./scripts/api-report.mjs --update"
   },
   "packageManager": "pnpm@12.3.4"
 }

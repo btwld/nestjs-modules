@@ -114,3 +114,6 @@ dist
 /docs
 
 .claude/settings.local.json
+
+# Vitest junit reporter output for the e2e run (pnpm test:manifest)
+junit-e2e.xml
