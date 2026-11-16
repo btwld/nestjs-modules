@@ -279,7 +279,7 @@ describe('authority over columns', () => {
       ).resolves.toEqual({ description: ORDER.description });
     });
 
-    it.each<{
+    it.for<{
       name: string;
       run: (
         orders: MemoryRepositoryFixture<OrderFixture>,

@@ -174,7 +174,7 @@ const OPERATIONS: {
 
 describe('authority binding', () => {
   describe('a governed entity', () => {
-    it.each(OPERATIONS)(
+    it.for(OPERATIONS)(
       '$name: should run when the actor may take $actions',
       async ({ actions, run }) => {
         const { orders, authority } = await ordersWith(
@@ -195,7 +195,7 @@ describe('authority binding', () => {
       },
     );
 
-    it.each(
+    it.for(
       OPERATIONS.flatMap(({ name, actions, run }) =>
         actions.map((missing) => ({ name, missing, actions, run })),
       ),
@@ -221,7 +221,7 @@ describe('authority binding', () => {
       },
     );
 
-    it.each(OPERATIONS)(
+    it.for(OPERATIONS)(
       '$name: should refuse a call with no actor',
       async ({ run }) => {
         const { orders, authority } = await ordersWith({});
