@@ -518,37 +518,46 @@ describe('a join between entities scoped on the same terms', () => {
     }
   }
 
-  it('reaches the adapter when both share a joinable resolver and the join matches its column', async () => {
-    await expect(
-      findLines(JoinableTenantRowScopeFixture, JoinableTenantRowScopeFixture),
-    ).rejects.toThrow(REACHED);
-  });
+  it(
+    'reaches the adapter when both share a joinable resolver and the join matches its column',
+    covers('REPOSITORY-OVR-002', async () => {
+      await expect(
+        findLines(JoinableTenantRowScopeFixture, JoinableTenantRowScopeFixture),
+      ).rejects.toThrow(REACHED);
+    }),
+  );
 
-  it('reaches the adapter between two joinable classes on the same column and key', async () => {
-    await expect(
-      findLines(
-        OtherJoinableTenantRowScopeFixture,
-        JoinableTenantRowScopeFixture,
-      ),
-    ).rejects.toThrow(REACHED);
-  });
+  it(
+    'reaches the adapter between two joinable classes on the same column and key',
+    covers('REPOSITORY-OVR-002', async () => {
+      await expect(
+        findLines(
+          OtherJoinableTenantRowScopeFixture,
+          JoinableTenantRowScopeFixture,
+        ),
+      ).rejects.toThrow(REACHED);
+    }),
+  );
 
-  it('is refused, with the fix, when the join leaves out the scope column', async () => {
-    await expect(
-      findLines(
-        JoinableTenantRowScopeFixture,
-        JoinableTenantRowScopeFixture,
-        OrderLineEntityFixture,
-      ),
-    ).rejects.toMatchObject({
-      httpStatus: HttpStatus.BAD_REQUEST,
-      fault: 'client',
-      message:
-        'Cannot join "order" of OrderLine: the rows it reads are scoped on ' +
-        'the same terms, but the join leaves out tenantId, so it could reach ' +
-        'rows outside that scope. Make the relation join on (tenantId, orderId).',
-    });
-  });
+  it(
+    'is refused, with the fix, when the join leaves out the scope column',
+    covers('REPOSITORY-SEC-048', async () => {
+      await expect(
+        findLines(
+          JoinableTenantRowScopeFixture,
+          JoinableTenantRowScopeFixture,
+          OrderLineEntityFixture,
+        ),
+      ).rejects.toMatchObject({
+        httpStatus: HttpStatus.BAD_REQUEST,
+        fault: 'client',
+        message:
+          'Cannot join "order" of OrderLine: the rows it reads are scoped on ' +
+          'the same terms, but the join leaves out tenantId, so it could reach ' +
+          'rows outside that scope. Make the relation join on (tenantId, orderId).',
+      });
+    }),
+  );
 
   // The line is the root, the order the target. Each pair is (root, target).
   it.each([
@@ -596,18 +605,21 @@ describe('a join between entities scoped on the same terms', () => {
   });
 
   // Its junction's rows would be read unscoped, whatever the join matches.
-  it('is refused through a junction, though it joins on the scope column', async () => {
-    await expect(
-      findLines(
-        JoinableTenantRowScopeFixture,
-        JoinableTenantRowScopeFixture,
-        LinkedOrderLineEntityFixture,
-      ),
-    ).rejects.toMatchObject({
-      ...JOIN_REFUSAL,
-      message: JOIN_REFUSAL.message.replace('OrderLine', 'LinkedOrderLine'),
-    });
-  });
+  it(
+    'is refused through a junction, though it joins on the scope column',
+    covers(['REPOSITORY-SEC-047', 'REPOSITORY-SEC-048'], async () => {
+      await expect(
+        findLines(
+          JoinableTenantRowScopeFixture,
+          JoinableTenantRowScopeFixture,
+          LinkedOrderLineEntityFixture,
+        ),
+      ).rejects.toMatchObject({
+        ...JOIN_REFUSAL,
+        message: JOIN_REFUSAL.message.replace('OrderLine', 'LinkedOrderLine'),
+      });
+    }),
+  );
 });
 
 describe('a caller relaxed on reads', () => {

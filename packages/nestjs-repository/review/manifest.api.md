@@ -655,10 +655,222 @@ export const manifest: {
                 readonly symbol: "CaslAuthority#govern";
             }];
         };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-038";
+        readonly status: "candidate";
+        readonly title: "Every operation consults the resolver before the adapter";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#applyQueryScope";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#applyWriteScope";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#applyWriteScopeMany";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-039";
+        readonly status: "candidate";
+        readonly title: "A soft delete of a soft-deleted row still consults the resolver";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#softDelete";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-040";
+        readonly status: "candidate";
+        readonly title: "A scoped entity with no resolver refuses every call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#requireRowScope";
+            }, {
+                readonly file: "src/row-scope/exceptions/row-scope-unbound.exception.ts";
+                readonly symbol: "RowScopeUnboundException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-041";
+        readonly status: "candidate";
+        readonly title: "The scope comes from the caller’s overlay, at entry";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#resolveRowScopeContext";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-042";
+        readonly status: "candidate";
+        readonly title: "What a resolver returns for a read or an update is checked";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#applyQueryScope";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReadable";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertKeyUnchanged";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-043";
+        readonly status: "candidate";
+        readonly title: "RowScopeBase reads add the scope columns";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#scopeQuery";
+            }, {
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#predicatesOf";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-044";
+        readonly status: "candidate";
+        readonly title: "RowScopeBase pre-checks a stored row a write names";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#precheck";
+            }, {
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#resolveKey";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-045";
+        readonly status: "candidate";
+        readonly title: "RowScopeBase stamps writes, and refuses a foreign scope";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#stampOrRefuse";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-046";
+        readonly status: "candidate";
+        readonly title: "Writes use every scope column";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#scopeWrite";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-047";
+        readonly status: "candidate";
+        readonly title: "A join into scoped rows refuses";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertReadable";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-048";
+        readonly status: "candidate";
+        readonly title: "The joinable exception and its conditions";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#sharedScopeJoin";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-049";
+        readonly status: "candidate";
+        readonly title: "Row-scope startup refusals";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-boot-checks.ts";
+                readonly symbol: "checkRelationsIntoScoped";
+            }, {
+                readonly file: "src/row-scope/row-scope-boot-checks.ts";
+                readonly symbol: "checkDeclarationCompleteness";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#setRowScopeResolver";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "REPOSITORY-OVR-002";
+        readonly status: "candidate";
+        readonly title: "joinable resolvers may join scoped rows";
+        readonly statement: string;
+        readonly relaxes: "REPOSITORY-SEC-047";
+        readonly option: "RowScopeBase.joinable";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#sharedScopeJoin";
+            }, {
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#joinable";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "REPOSITORY-OVR-003";
+        readonly status: "candidate";
+        readonly title: "relax lets a caller read past some scope columns";
+        readonly statement: string;
+        readonly relaxes: "REPOSITORY-SEC-043";
+        readonly option: "RowScopeBase.relax";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/row-scope/row-scope-base.ts";
+                readonly symbol: "RowScopeBase#relaxedColumns";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {
         readonly options: [{
+            readonly path: "RowScopeBase.joinable";
+            readonly absentMeans: "No join into or out of the scoped entity (REPOSITORY-SEC-047).";
+            readonly classification: "override";
+            readonly entry: "REPOSITORY-OVR-002";
+        }, {
+            readonly path: "RowScopeBase.relax";
+            readonly absentMeans: "Every scope column is enforced on reads (REPOSITORY-SEC-043).";
+            readonly classification: "override";
+            readonly entry: "REPOSITORY-OVR-003";
+        }, {
             readonly path: "forRoot.entity.allowEagerRelations";
             readonly absentMeans: string;
             readonly classification: "override";

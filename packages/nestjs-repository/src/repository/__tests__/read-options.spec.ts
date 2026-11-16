@@ -210,7 +210,7 @@ describe('what a read may name', () => {
 
   it(
     'checks what a row scope resolver returns',
-    covers('REPOSITORY-SEC-006', async () => {
+    covers(['REPOSITORY-SEC-006', 'REPOSITORY-SEC-042'], async () => {
       const repo = new ReadRecordingFixture('employees');
       class FiltersOnRelation implements RowScopeInterface {
         scopeQuery<Options extends { where?: WhereClause }>(

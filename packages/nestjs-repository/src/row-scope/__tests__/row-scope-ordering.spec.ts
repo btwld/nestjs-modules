@@ -12,6 +12,7 @@ import {
 } from '../../__fixtures__/column-metadata.fixture.js';
 import { SoftDeletedImmutableException } from '../../exceptions/soft-deleted-immutable.exception.js';
 import { RepoHookMethodKey } from '../../hooks/repository-hook.decorators.js';
+import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import {
   type RepositoryDeleteOneOptions,
@@ -226,16 +227,19 @@ describe('row scope ordering guarantees', () => {
   });
 
   describe('softDelete of an already soft-deleted row', () => {
-    it('still consults the resolver, even though the write is a no-op', async () => {
-      await repo.softDelete(row({ dateDeleted: new Date() }));
+    it(
+      'still consults the resolver, even though the write is a no-op',
+      covers('REPOSITORY-SEC-039', async () => {
+        await repo.softDelete(row({ dateDeleted: new Date() }));
 
-      expect(rowScope.writes.map((w) => w.operation)).toEqual([
-        RowScopeOperation.SOFT_DELETE,
-      ]);
-      // The idempotent early return means the adapter is never reached —
-      // which is exactly why the resolver has to be consulted before it.
-      expect(repo.adapterCalls).toEqual([]);
-    });
+        expect(rowScope.writes.map((w) => w.operation)).toEqual([
+          RowScopeOperation.SOFT_DELETE,
+        ]);
+        // The idempotent early return means the adapter is never reached —
+        // which is exactly why the resolver has to be consulted before it.
+        expect(repo.adapterCalls).toEqual([]);
+      }),
+    );
 
     it('leaves relations out before the resolver sees the row', async () => {
       // This branch returns before the permeator, so it is the one write path
@@ -360,17 +364,23 @@ describe('row scope ordering guarantees', () => {
   });
 
   describe('scope comes from the RowScopeCtx overlay', () => {
-    it('resolves the overlay for reads', async () => {
-      await repo.find({ ctx: callerCtx('acme') });
+    it(
+      'resolves the overlay for reads',
+      covers('REPOSITORY-SEC-041', async () => {
+        await repo.find({ ctx: callerCtx('acme') });
 
-      expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
-    });
+        expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
+      }),
+    );
 
-    it('resolves the overlay for writes', async () => {
-      await repo.softDelete(row(), { ctx: callerCtx('acme') });
+    it(
+      'resolves the overlay for writes',
+      covers('REPOSITORY-SEC-041', async () => {
+        await repo.softDelete(row(), { ctx: callerCtx('acme') });
 
-      expect(rowScope.writes[0]?.scope).toEqual({ tenantId: 'acme' });
-    });
+        expect(rowScope.writes[0]?.scope).toEqual({ tenantId: 'acme' });
+      }),
+    );
 
     it("holds only the overlay's own values, nothing else on the context", async () => {
       await repo.find({ ctx: callerCtx('acme') });
@@ -433,22 +443,30 @@ describe('row scope ordering guarantees', () => {
   });
 
   describe('declared but unbound', () => {
-    it('refuses reads rather than running them unscoped', async () => {
-      const declared = new TestAdapter('rows');
-      declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
+    it(
+      'refuses reads rather than running them unscoped',
+      covers('REPOSITORY-SEC-040', async () => {
+        const declared = new TestAdapter('rows');
+        declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
 
-      await expect(declared.find({})).rejects.toThrow(RowScopeUnboundException);
-      expect(declared.adapterCalls).toEqual([]);
-    });
+        await expect(declared.find({})).rejects.toThrow(
+          RowScopeUnboundException,
+        );
+        expect(declared.adapterCalls).toEqual([]);
+      }),
+    );
 
-    it('refuses writes rather than running them unscoped', async () => {
-      const declared = new TestAdapter('rows');
-      declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
+    it(
+      'refuses writes rather than running them unscoped',
+      covers('REPOSITORY-SEC-040', async () => {
+        const declared = new TestAdapter('rows');
+        declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
 
-      await expect(declared.softDelete(row())).rejects.toThrow(
-        RowScopeUnboundException,
-      );
-    });
+        await expect(declared.softDelete(row())).rejects.toThrow(
+          RowScopeUnboundException,
+        );
+      }),
+    );
 
     it('serves normally once a resolver is bound', async () => {
       const declared = new TestAdapter('rows');
@@ -497,13 +515,16 @@ describe('row scope ordering guarantees', () => {
       rewriting.setRowScopeResolver(rowScope);
     });
 
-    it('cannot change which principal the resolver enforces against', async () => {
-      await rewriting.find({ ctx: callerCtx('acme') });
+    it(
+      'cannot change which principal the resolver enforces against',
+      covers('REPOSITORY-SEC-041', async () => {
+        await rewriting.find({ ctx: callerCtx('acme') });
 
-      // The hook swapped in a context scoped to someone else; scope was
-      // already resolved from the caller's, before hooks ran.
-      expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
-    });
+        // The hook swapped in a context scoped to someone else; scope was
+        // already resolved from the caller's, before hooks ran.
+        expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
+      }),
+    );
 
     it('does change the ctx the operation runs under, which is its business', async () => {
       await rewriting.find({ ctx: callerCtx('acme') });

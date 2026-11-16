@@ -1026,10 +1026,329 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-038',
+      status: 'candidate',
+      title: 'Every operation consults the resolver before the adapter',
+      statement:
+        'Every operation on a scoped entity hands its call to the row-scope ' +
+        'resolver after hooks and before the adapter is handed that ' +
+        'operation; a batch write hands ' +
+        'each element on its own, and a refusal of any element writes none.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#applyQueryScope',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#applyWriteScope',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#applyWriteScopeMany',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-039',
+      status: 'candidate',
+      title: 'A soft delete of a soft-deleted row still consults the resolver',
+      statement:
+        'A softDelete of a row already soft-deleted, which writes nothing, ' +
+        'still hands the row to the resolver first.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#softDelete',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-040',
+      status: 'candidate',
+      title: 'A scoped entity with no resolver refuses every call',
+      statement:
+        'Every call to an entity declared scoped whose resolver is not ' +
+        'attached is refused with ROW_SCOPE_UNBOUND before the adapter.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#requireRowScope',
+          },
+          {
+            file: 'src/row-scope/exceptions/row-scope-unbound.exception.ts',
+            symbol: 'RowScopeUnboundException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-041',
+      status: 'candidate',
+      title: 'The scope comes from the caller’s overlay, at entry',
+      statement:
+        'The scope handed to the resolver is read from the RowScopeCtx ' +
+        'overlay on the ctx the caller passed, at the call’s entry and ' +
+        'before hooks, so a hook replacing the ctx cannot change it; with no ' +
+        'overlay or no ctx, the resolver is handed no scope.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#resolveRowScopeContext',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-042',
+      status: 'candidate',
+      title: 'What a resolver returns for a read or an update is checked',
+      statement:
+        'What the resolver returns for a read passes the same query checks ' +
+        'as the caller’s read (REPOSITORY-SEC-006, SEC-007, SEC-008); what it ' +
+        'returns for update, replace and upsert is reduced to own columns ' +
+        'and may not change the primary key.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#applyQueryScope',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReadable',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertKeyUnchanged',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-043',
+      status: 'candidate',
+      title: 'RowScopeBase reads add the scope columns',
+      statement:
+        'RowScopeBase adds to every read an equality on each scope column ' +
+        'the caller is held to, ANDed with the caller’s filter; a scope with ' +
+        'no columns reads nothing, and a missing or non-scalar scope value ' +
+        'is refused (403).',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#scopeQuery',
+          },
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#predicatesOf',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-044',
+      status: 'candidate',
+      title: 'RowScopeBase pre-checks a stored row a write names',
+      statement:
+        'Before update, replace, delete, deleteMany, softDelete, restore, and ' +
+        'an upsert whose key names a stored row, RowScopeBase reads that row ' +
+        'by its primary key and every scope column, soft-deleted rows ' +
+        'included; when none is found, or the key is missing, the write is ' +
+        'refused (404), and a key that is not a scalar is refused (400).',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#precheck',
+          },
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#resolveKey',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-045',
+      status: 'candidate',
+      title: 'RowScopeBase stamps writes, and refuses a foreign scope',
+      statement:
+        'RowScopeBase stamps every scope column onto the value of create, ' +
+        'createMany, update, replace and upsert, as a copy; a value holding ' +
+        'another scope’s value is refused (403), and so is every write when ' +
+        'the caller’s scope resolves to no columns.',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#stampOrRefuse',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-046',
+      status: 'candidate',
+      title: 'Writes use every scope column',
+      statement:
+        'RowScopeBase writes use every scope column, whatever relax returns: ' +
+        'a relaxed caller is still stamped with, and pre-checked against, its ' +
+        'full scope, and needs a value for each column.',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#scopeWrite',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-047',
+      status: 'candidate',
+      title: 'A join into scoped rows refuses',
+      statement:
+        'A read joining a relation whose rows have a row scope is refused ' +
+        '(400) before the adapter, unless both sides meet the joinable ' +
+        'conditions (REPOSITORY-SEC-048); a many-to-many through scoped ' +
+        'junction rows is always refused.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertReadable',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-048',
+      status: 'candidate',
+      title: 'The joinable exception and its conditions',
+      statement:
+        'A join into scoped rows is allowed only when both resolvers are ' +
+        'joinable, the relation is not a many-to-many, the target has scope ' +
+        'columns, every column the target enforces for the caller is ' +
+        'enforced by the root from the same key, and the join matches each ' +
+        'such column to itself; otherwise the read is refused (400).',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#sharedScopeJoin',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-049',
+      status: 'candidate',
+      title: 'Row-scope startup refusals',
+      statement:
+        'Startup fails with ROW_SCOPE_BOOT_CHECK_FAILED for an entity with no ' +
+        'row scope that relates to scoped rows or reads through scoped ' +
+        'junction rows; a scoped entity with no primary key, or whose ' +
+        'resolver scopes by a column it lacks; and, with ' +
+        'requireRowScopeDeclaration, an entity with no row scope declaration.',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-boot-checks.ts',
+            symbol: 'checkRelationsIntoScoped',
+          },
+          {
+            file: 'src/row-scope/row-scope-boot-checks.ts',
+            symbol: 'checkDeclarationCompleteness',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#setRowScopeResolver',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'REPOSITORY-OVR-002',
+      status: 'candidate',
+      title: 'joinable resolvers may join scoped rows',
+      statement:
+        'With joinable resolvers on both sides meeting the conditions of ' +
+        'REPOSITORY-SEC-048, a read may join a relation into scoped rows.',
+      relaxes: 'REPOSITORY-SEC-047',
+      option: 'RowScopeBase.joinable',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#sharedScopeJoin',
+          },
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#joinable',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'REPOSITORY-OVR-003',
+      status: 'candidate',
+      title: 'relax lets a caller read past some scope columns',
+      statement:
+        'A RowScopeBase relax function names the scope columns a caller is ' +
+        'not held to on reads; those columns add no equality to its reads. ' +
+        'Writes are not relaxed.',
+      relaxes: 'REPOSITORY-SEC-043',
+      option: 'RowScopeBase.relax',
+      evidence: {
+        code: [
+          {
+            file: 'src/row-scope/row-scope-base.ts',
+            symbol: 'RowScopeBase#relaxedColumns',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: {
     options: [
+      {
+        path: 'RowScopeBase.joinable',
+        absentMeans:
+          'No join into or out of the scoped entity (REPOSITORY-SEC-047).',
+        classification: 'override',
+        entry: 'REPOSITORY-OVR-002',
+      },
+      {
+        path: 'RowScopeBase.relax',
+        absentMeans:
+          'Every scope column is enforced on reads (REPOSITORY-SEC-043).',
+        classification: 'override',
+        entry: 'REPOSITORY-OVR-003',
+      },
       {
         path: 'forRoot.entity.allowEagerRelations',
         absentMeans:

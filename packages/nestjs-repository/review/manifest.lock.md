@@ -70,6 +70,22 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > returns a declared relation nobody joined, holding its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > still refuses a property that is not a relation
 
+## REPOSITORY-OVR-002
+
+- kind: OVR · status: candidate
+- statement: sha256:31f4391450bc
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > reaches the adapter between two joinable classes on the same column and key
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > reaches the adapter when both share a joinable resolver and the join matches its column
+
+## REPOSITORY-OVR-003
+
+- kind: OVR · status: candidate
+- statement: sha256:f9eedc9aa272
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > leaves the caller's clause alone when every column is relaxed
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > needs no value for a relaxed column on a read, but does on a write
+
 ## REPOSITORY-SEC-001
 
 - kind: SEC · status: candidate
@@ -524,3 +540,109 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should ask for the rules once per ctx, so every check in a call agrees
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should never answer one actor from the rules of another on the same ctx
+
+## REPOSITORY-SEC-038
+
+- kind: SEC · status: candidate
+- statement: sha256:f9077839693f
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-invocation.spec.ts › row scope invocation guarantee > batch operations > invokes the resolver once per createMany element
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-invocation.spec.ts › row scope invocation guarantee > batch operations > invokes the resolver once per deleteMany element, with each row as its own target
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-invocation.spec.ts › row scope invocation guarantee > batch operations > refuses the whole batch when any element is refused
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-invocation.spec.ts › row scope invocation guarantee > invokes the resolver before the adapter sees the call
+
+## REPOSITORY-SEC-039
+
+- kind: SEC · status: candidate
+- statement: sha256:950d6ba65eaa
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > softDelete of an already soft-deleted row > still consults the resolver, even though the write is a no-op
+
+## REPOSITORY-SEC-040
+
+- kind: SEC · status: candidate
+- statement: sha256:79d8baf99d7c
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > declared but unbound > refuses reads rather than running them unscoped
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > declared but unbound > refuses writes rather than running them unscoped
+
+## REPOSITORY-SEC-041
+
+- kind: SEC · status: candidate
+- statement: sha256:c3995cc22c9d
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > a hook that reassigns options.ctx > cannot change which principal the resolver enforces against
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for reads
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for writes
+
+## REPOSITORY-SEC-042
+
+- kind: SEC · status: candidate
+- statement: sha256:3b2ca9cd39b1
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > checks what a row scope resolver returns
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on replace
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on update
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on upsert
+
+## REPOSITORY-SEC-043
+
+- kind: SEC · status: candidate
+- statement: sha256:fc37aff63f19
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > adds an eq predicate for the scope column
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > conjoins onto the caller clause rather than replacing it
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > reads nothing when the scope resolves to no columns
+
+## REPOSITORY-SEC-044
+
+- kind: SEC · status: candidate
+- statement: sha256:aa171db3067f
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 2 — the write pre-check > queries on the primary key and the scope column together
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 2 — the write pre-check > refuses a target outside the scope
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 2 — the write pre-check > refuses a target with no resolvable key
+
+## REPOSITORY-SEC-045
+
+- kind: SEC · status: candidate
+- statement: sha256:44ded7103ed3
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 4 — the scope column takes precedence > refuses a value scoped elsewhere
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 4 — the scope column takes precedence > refuses every write when the scope resolves to no columns
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 4 — the scope column takes precedence > stamps when the value omits the column
+
+## REPOSITORY-SEC-046
+
+- kind: SEC · status: candidate
+- statement: sha256:5768c2189cad
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > needs no value for a relaxed column on a read, but does on a write
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > still cannot write outside its own scope
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > still stamps its full scope on a create
+
+## REPOSITORY-SEC-047
+
+- kind: SEC · status: candidate
+- statement: sha256:4f82fe5b8270
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > is refused through a junction, though it joins on the scope column
+
+## REPOSITORY-SEC-048
+
+- kind: SEC · status: candidate
+- statement: sha256:f9adcb1a1be6
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > is refused through a junction, though it joins on the scope column
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > is refused, with the fix, when the join leaves out the scope column
+
+## REPOSITORY-SEC-049
+
+- kind: SEC · status: candidate
+- statement: sha256:4dc90245ede9
+- covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > attaching a resolver > refuses a scope column the entity does not have, naming it
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > attaching a resolver > refuses an entity with no primary key, naming it
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > declaration completeness > fails an entity with no declaration
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > relations into a scoped entity > fails a many-to-many whose junction rows are scoped
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > relations into a scoped entity > fails an owning relation as well as an inverse one
