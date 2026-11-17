@@ -137,6 +137,7 @@ export interface ConformanceHarnessInterface<Adapter extends RepositoryAdapterIn
         tagId: string;
     }): Promise<void>;
     name: string;
+    removableItem?: ConformanceFixtureBinding<Adapter, ConformanceItemInterface>;
     reset(app: INestApplicationContext): Promise<void>;
 }
 

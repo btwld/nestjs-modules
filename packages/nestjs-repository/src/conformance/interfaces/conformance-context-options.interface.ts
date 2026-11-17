@@ -14,6 +14,8 @@ export interface ConformanceContextOptionsInterface {
     { key: string; entity: Type }
   >;
   createApp(): Promise<INestApplicationContext>;
+  /** Starts an application with the harness's `removableItem` alone. */
+  createRemovableApp?(): Promise<INestApplicationContext>;
   reset(app: INestApplicationContext): Promise<void>;
   linkBookTag?(
     app: INestApplicationContext,

@@ -481,7 +481,9 @@ runRepositoryConformance(
   `relations` reports none, so the repository refuses every read that joins,
   filters on or sorts by one. An adapter that refuses `softDelete` must refuse
   at startup an entity that declares a remove date; its harness binds the
-  fixtures to entities whose `removedAt` is an ordinary column.
+  fixtures to entities whose `removedAt` is an ordinary column, and gives
+  `removableItem`, an item entity declaring `removedAt` as its remove date,
+  which the suite starts an application with and expects refused.
   Every other case is required, including that your adapter describes the
   errors its store raises.
 - **Versions.** Every adapter is checked for changing the version on each

@@ -1,8 +1,16 @@
-import { type PlainLiteralObject } from '@nestjs/common';
+import {
+  type DynamicModule,
+  Module,
+  type PlainLiteralObject,
+} from '@nestjs/common';
 
+import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
+import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { type DynamicRepositoryModule } from '../../interfaces/repository-module.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
 import { covers } from '../../manifest.covers.js';
+import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
+import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { type ConformanceAuthorInterface } from '../interfaces/conformance-author.interface.js';
 import { type ConformanceAwardInterface } from '../interfaces/conformance-award.interface.js';
 import { type ConformanceBookWithEagerAuthorInterface } from '../interfaces/conformance-book-with-eager-author.interface.js';
@@ -114,6 +122,78 @@ function harness(
     reset: async () => undefined,
     linkBookTag: async () => undefined,
   };
+}
+
+/** An item whose `removedAt` is its remove date. */
+const REMOVABLE_ITEM_METADATA: RepositoryMetadataInterface<Item> = {
+  name: 'Item',
+  type: Item,
+  urn: 'urn:memory:RemovableItem',
+  columns: [
+    columnFixture('id', { isPrimary: true }),
+    columnFixture('name'),
+    columnFixture('rank'),
+    columnFixture('note'),
+    columnFixture('removedAt', { isRemoveDate: true }),
+    columnFixture('version', { isVersion: true }),
+  ],
+  relations: [],
+};
+
+/** An adapter that supports soft delete, so it starts with the entity. */
+@Module({})
+class SoftDeletingAdapter {
+  static register(entities: RepositoryProviderOptions[]): DynamicModule {
+    return {
+      module: SoftDeletingAdapter,
+      providers: entities.map(({ key }) => ({
+        provide: getDynamicRepositoryToken(key),
+        useFactory: () =>
+          new MemoryRepositoryFixture(key, REMOVABLE_ITEM_METADATA, {}),
+      })),
+    };
+  }
+}
+
+/** An adapter that refuses soft delete, and so the entity, as it registers. */
+class RefusingAdapter {
+  static register(entities: RepositoryProviderOptions[]): DynamicModule {
+    throw new Error(
+      `${entities.map(({ key }) => key).join(', ')} declares a remove date, ` +
+        'and this adapter refuses soft delete',
+    );
+  }
+}
+
+function removableHarness(
+  adapter: typeof SoftDeletingAdapter | typeof RefusingAdapter,
+): ConformanceHarnessInterface<typeof StubAdapter> {
+  return {
+    ...harness({ ...ALL_SUPPORTED, softDelete: 'refused' }),
+    adapter,
+    removableItem: { key: 'removable-item', entity: Item },
+  };
+}
+
+/** Register the suite against `subject`, then run the case named `name`. */
+async function runCase(
+  subject: ConformanceHarnessInterface<typeof StubAdapter>,
+  name: string,
+): Promise<void> {
+  const found = new Map<string, () => Promise<void> | void>();
+  runRepositoryConformance(subject, {
+    describe: (_name, fn) => fn(),
+    it: (caseName, fn) => {
+      found.set(caseName, fn);
+    },
+    beforeAll: () => undefined,
+    afterAll: () => undefined,
+    beforeEach: () => undefined,
+  });
+
+  const run = found.get(name);
+  if (!run) throw new Error(`No case "${name}"`);
+  await run();
 }
 
 interface Registered {
@@ -284,7 +364,41 @@ describe(runRepositoryConformance.name, () => {
       'transactions > doSoftDelete: changes the version, and refuses a stale row',
       'transactions > doRestore: changes the version, and refuses a stale row',
     ]);
-    expect(refused.filter((name) => !supported.includes(name))).toEqual([]);
+    expect(refused.filter((name) => !supported.includes(name))).toEqual([
+      'metadata > metadata: refuses at startup an entity declaring a remove date',
+    ]);
+  });
+
+  describe('when soft delete is refused', () => {
+    const CASE =
+      'metadata: refuses at startup an entity declaring a remove date';
+
+    it('passes for an adapter that refuses an entity declaring a remove date', async () => {
+      await expect(
+        runCase(removableHarness(RefusingAdapter), CASE),
+      ).resolves.toBeUndefined();
+    });
+
+    it('fails for an adapter that starts with one', async () => {
+      await expect(
+        runCase(removableHarness(SoftDeletingAdapter), CASE),
+      ).rejects.toThrow(
+        'An adapter that refuses soft delete started with an entity ' +
+          'declaring a remove date',
+      );
+    });
+
+    it('fails for a harness that gives no removableItem', async () => {
+      await expect(
+        runCase(
+          { ...harness({ ...ALL_SUPPORTED, softDelete: 'refused' }) },
+          CASE,
+        ),
+      ).rejects.toThrow(
+        'The conformance harness "stub" refuses softDelete, so it needs ' +
+          'removableItem',
+      );
+    });
   });
 
   it('leaves out exactly the relation cases when relations are refused', () => {
