@@ -65,6 +65,9 @@ export const manifest: {
                 readonly symbol: "RepositoryAdapter#assertNamesRow";
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertSameRowCount";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#sameKey";
             }, {
                 readonly file: "src/exceptions/primary-key-immutable.exception.ts";

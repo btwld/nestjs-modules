@@ -2283,6 +2283,9 @@ export abstract class RepositoryAdapter<
       entities,
       async (scoped) => {
         const stored = scoped.map((entity) => this.toStoredRow(entity));
+        // Hooks merge into each row with the caller winning, so they can't
+        // change which row it is; only how many there are.
+        this.assertSameRowCount(entities, stored);
         const values = (
           await this.applyWriteScopeMany(
             RowScopeOperation.DELETE_MANY,
@@ -2830,6 +2833,23 @@ export abstract class RepositoryAdapter<
       throw new PrimaryKeyImmutableException(this.metadata.name, [
         primaryColumn,
       ]);
+    }
+  }
+
+  /**
+   * Refuse a batch whose hooks handed on more or fewer rows than the caller
+   * named: an added row would be written too, a dropped one left out.
+   */
+  private assertSameRowCount(
+    named: readonly PlainLiteralObject[],
+    handed: readonly PlainLiteralObject[],
+  ): void {
+    if (handed.length !== named.length) {
+      throw new RuntimeException({
+        message: 'Cannot write "%s": its hooks changed how many rows it names',
+        messageParams: [this.metadata.name],
+        fault: 'usage',
+      });
     }
   }
 

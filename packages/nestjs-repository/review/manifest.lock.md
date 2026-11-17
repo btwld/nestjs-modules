@@ -761,8 +761,13 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-003
 
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-032
-- statement: sha256:56d823edbab0
+- statement: sha256:733b7e699271
 - covers:
+  - packages/nestjs-repository/src/hooks/__tests__/hook-retarget.spec.ts › a delete-family hook handing on another row > acts on the row delete names, whatever key its hook hands on
+  - packages/nestjs-repository/src/hooks/__tests__/hook-retarget.spec.ts › a delete-family hook handing on another row > acts on the row deleteMany names, whatever key its hook hands on
+  - packages/nestjs-repository/src/hooks/__tests__/hook-retarget.spec.ts › a delete-family hook handing on another row > acts on the row restore names, whatever key its hook hands on
+  - packages/nestjs-repository/src/hooks/__tests__/hook-retarget.spec.ts › a delete-family hook handing on another row > acts on the row softDelete names, whatever key its hook hands on
+  - packages/nestjs-repository/src/hooks/__tests__/hook-retarget.spec.ts › a delete-family hook handing on another row > is refused on deleteMany when it hands on more rows than were named
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > a hook that rewrites the primary key > is refused on replace, though the caller named no key
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > a hook that rewrites the primary key > is refused on update, though the caller named no key
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > a payload whose key changes between reads > writes on replace the key the check saw
@@ -1503,10 +1508,10 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-074
 
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
-- statement: sha256:8c7c2758d8d7
+- statement: sha256:688edaa13493
 - covers:
   - packages/nestjs-repository/src/__tests__/declaration-copy.spec.ts › declarations an adapter rewrites > binds the cascade forRoot was given, not the rewritten one
-  - packages/nestjs-repository/src/__tests__/declaration-copy.spec.ts › declarations an adapter rewrites > binds the hook entries forRoot was given, not the rewritten ones
+  - packages/nestjs-repository/src/__tests__/declaration-copy.spec.ts › declarations an adapter rewrites > binds the hooks forRoot was given, not the rewritten ones
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope declared through an adapter that rewrites its entries > binds the declaration forRoot was given, not the rewritten one
 
 ## REPOSITORY-SEC-075

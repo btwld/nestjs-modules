@@ -100,7 +100,9 @@ export const manifest = defineManifest({
         'allowed, and the key checked is the key written. The row update, ' +
         'replace and the delete family hand the adapter must hold its ' +
         'primary key, or the write is refused as a usage error before the ' +
-        'adapter.',
+        'adapter. A delete-family hook’s output is merged into the row the ' +
+        'caller named, the caller winning, and a deleteMany whose hooks ' +
+        'change how many rows it names is refused as a usage error.',
       evidence: {
         code: [
           {
@@ -110,6 +112,10 @@ export const manifest = defineManifest({
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#assertNamesRow',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertSameRowCount',
           },
           {
             file: 'src/repository/repository-adapter.ts',
@@ -2265,9 +2271,9 @@ export const manifest = defineManifest({
       title: 'An entity is bound with the declarations forRoot was given',
       statement:
         'Each entity is checked and bound with the declarations forRoot was ' +
-        'given (its row scope, authority, write policy, activity, hook ' +
-        'entries and each relation’s settings), whatever the adapter does ' +
-        'to the entries it is handed.',
+        'given (its row scope, authority, write policy, activity, hooks and ' +
+        'each relation’s settings), whatever the adapter does to the entries ' +
+        'it is handed.',
       evidence: {
         code: [
           {

@@ -61,9 +61,9 @@ export function createRepositoryRootModule(params: {
 }): DynamicModule {
   const { module, adapters, imports, optionsProvider } = params;
 
-  // Copied, down to each relation's settings and each hook entry, before any
-  // adapter sees the entries, so nothing an adapter does to them can change
-  // what is checked and bound.
+  // Copied, down to each relation's settings and the list of hooks, before
+  // any adapter sees the entries, so nothing an adapter does to them can
+  // change what is checked and bound.
   const entries: RepositoryBindingEntry[] = adapters.flatMap(
     ({ adapter, entities }) =>
       entities.map((options) => ({
@@ -73,11 +73,7 @@ export function createRepositoryRootModule(params: {
           relations: options.relations && copyRelations(options.relations),
           rowScope: options.rowScope && { ...options.rowScope },
           authority: options.authority && { ...options.authority },
-          hooks:
-            options.hooks &&
-            options.hooks.map((hook) =>
-              typeof hook === 'function' ? hook : { ...hook },
-            ),
+          hooks: options.hooks && [...options.hooks],
           writePolicy: options.writePolicy && { ...options.writePolicy },
           activity: options.activity && {
             ...options.activity,

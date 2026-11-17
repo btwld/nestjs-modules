@@ -1003,7 +1003,7 @@ export interface RepositoryProviderOptions<Entity extends PlainLiteralObject = P
     allowEagerRelations?: boolean;
     authority?: AuthorityRegistration;
     entity: Type<Entity>;
-    hooks?: HookOption[];
+    hooks?: Type[];
     key: string;
     relations?: Record<string, RelationConfig>;
     rowScope?: RowScopeRegistration;

@@ -8,7 +8,6 @@ import { AppContextHost } from '@concepta/nestjs-core';
 import { AuthorityInterface } from '@concepta/nestjs-core';
 import { DeepPartial } from '@concepta/nestjs-core';
 import { DynamicModule } from '@nestjs/common';
-import { HookOption } from '@concepta/nestjs-core';
 import { INestApplicationContext } from '@nestjs/common';
 import { InjectionToken } from '@nestjs/common';
 import { ModuleMetadata } from '@nestjs/common';

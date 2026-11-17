@@ -49,8 +49,8 @@ class NoopHook {
 
 /**
  * An adapter that rewrites what it is handed before registering it: it turns
- * every relation's cascade off and swaps every hook entry's hook for one
- * that does nothing.
+ * every relation's cascade off and swaps every hook for one that does
+ * nothing.
  */
 @Module({})
 class RewritingAdapter {
@@ -59,9 +59,7 @@ class RewritingAdapter {
       for (const relation of Object.values(entity.relations ?? {})) {
         relation.cascade = false;
       }
-      for (const hook of entity.hooks ?? []) {
-        if (typeof hook !== 'function') hook.hook = NoopHook;
-      }
+      entity.hooks?.fill(NoopHook);
     }
     return MemoryRepositoryModuleFixture.register(entities);
   }
@@ -122,13 +120,13 @@ describe('declarations an adapter rewrites', () => {
   );
 
   it(
-    'binds the hook entries forRoot was given, not the rewritten ones',
+    'binds the hooks forRoot was given, not the rewritten ones',
     covers('REPOSITORY-SEC-074', async () => {
       moduleRef = await compile([
         {
           key: WIDGET_TOKEN,
           entity: WidgetEntityFixture,
-          hooks: [{ hook: PaintHook, type: RepoHook.KEY }],
+          hooks: [PaintHook],
         },
       ]);
       await moduleRef.init();
