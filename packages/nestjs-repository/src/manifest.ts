@@ -3335,12 +3335,14 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-031',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-018',
       commitment: 'will',
       title: 'Column selection',
       statement:
         'A read names, with select, the own columns the repository asks the ' +
-        'adapter for, or, with within, a ceiling that request never exceeds.',
+        'adapter for; with no select, within is a ceiling on the columns it ' +
+        'is given.',
       boundedBy: [
         'REPOSITORY-SEC-020',
         'REPOSITORY-SEC-021',

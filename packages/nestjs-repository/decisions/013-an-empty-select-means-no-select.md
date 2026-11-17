@@ -36,8 +36,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-REPOSITORY-SEC-021, accepted in REPOSITORY-DEC-007, and REPOSITORY-FEAT-031.
-Their covering tests are listed in `review/manifest.lock.md`.
+REPOSITORY-SEC-021, accepted in REPOSITORY-DEC-007, and REPOSITORY-FEAT-031,
+accepted in REPOSITORY-DEC-018. Their covering tests are listed in
+`review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

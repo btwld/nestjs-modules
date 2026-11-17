@@ -2186,7 +2186,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-031";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-018";
         readonly commitment: "will";
         readonly title: "Column selection";
         readonly statement: string;

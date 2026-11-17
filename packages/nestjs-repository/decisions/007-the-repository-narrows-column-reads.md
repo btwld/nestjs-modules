@@ -45,7 +45,8 @@ Chosen option: "Narrow the query before the adapter".
   "extras throw" is about those, and is unchanged.
 - Access control's response filter stays silent.
 - An unknown column gets the same 403 as an unreadable one, for restricted
-  actors (2026-11-13).
+  actors (2026-11-13), except in `within`, whose names are checked first
+  (REPOSITORY-DEC-018).
 
 ### Consequences
 
@@ -64,7 +65,9 @@ narrowing holds whatever the adapter returns.
 
 ### A refusal that doesn't distinguish unknown from unreadable
 
-Closed on 2026-11-13 with no code change. The standards cited were RFC 9110
+Closed on 2026-11-13 with no code change: the code already refused an
+unknown column with the same 403 as an unreadable one. The standards cited
+were RFC 9110
 (400, 403, and 404 to hide), Google AIP-211 (permission before existence)
 and OWASP API3:2023.
 

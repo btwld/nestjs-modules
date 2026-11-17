@@ -279,9 +279,9 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-031
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-018
 - boundedBy: REPOSITORY-SEC-020, REPOSITORY-SEC-021, REPOSITORY-SEC-022
-- statement: sha256:733beecf93b9
+- statement: sha256:1ee29ddce913
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should read the columns within it the actor may read, leaving out the rest
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter

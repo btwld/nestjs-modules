@@ -48,7 +48,7 @@ CRUD List passes `?select=` as `select` and its route columns as `within`.
 
 ### Confirmation
 
-REPOSITORY-SEC-022, accepted in this record, and REPOSITORY-FEAT-031. Their
+REPOSITORY-SEC-022 and REPOSITORY-FEAT-031, accepted in this record. Their
 covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
