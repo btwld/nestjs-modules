@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-010
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-027
 ---
 
 # Joins are decided as the caller
@@ -43,7 +44,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-027, accepted in this record. Its covering tests are listed
+in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

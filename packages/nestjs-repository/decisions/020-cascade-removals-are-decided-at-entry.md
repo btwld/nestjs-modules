@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-020
-status: proposed
+status: accepted
 date: 2026-11-14
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-054
+  - REPOSITORY-SEC-056
 ---
 
 # Cascade removals are decided at each operation's entry
@@ -37,9 +39,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries. The source names the
-tests: a batch with a never-stored row, and a three-level refusal with
-nothing stored between.
+REPOSITORY-SEC-054 and SEC-056, accepted in this record. Their covering
+tests, including a batch with a never-stored row and a three-level refusal
+with nothing stored between, are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

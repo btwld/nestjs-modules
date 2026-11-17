@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-021
-status: proposed
+status: accepted
 date: 2026-11-14
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-025
 ---
 
 # A write whose row lacks a column it reads, which the actor can't read, is a 403
@@ -39,9 +40,10 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries. The source names the
-tests in `authority-columns.spec.ts`, "the columns a write reads from the row
-it is given", and an e2e PATCH by a role hiding `deletedAt` → 403.
+REPOSITORY-SEC-025, accepted in this record. Its covering tests are listed
+in `review/manifest.lock.md`. The source names the tests in
+`authority-columns.spec.ts`, "the columns a write reads from the row it is
+given", and an e2e PATCH by a role hiding `deletedAt` → 403.
 
 ## Pros and Cons of the Options
 

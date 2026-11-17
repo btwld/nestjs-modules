@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-016
-status: proposed
+status: accepted
 date: 2026-11-13
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-033
 ---
 
 # Internal-call marks are tied to one repository
@@ -35,8 +36,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries. The source names the test
-file `authority-internal-calls.spec.ts`.
+REPOSITORY-SEC-033, still a candidate. Its covering tests, in
+`authority-internal-calls.spec.ts`, are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

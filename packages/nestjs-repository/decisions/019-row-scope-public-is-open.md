@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-019
-status: proposed
+status: accepted
 date: 2026-11-14
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-FEAT-021
 ---
 
 # Row scope `{ access: 'public' }` becomes `'open'`
@@ -34,7 +35,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-FEAT-021, accepted in this record. Its covering tests are listed
+in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

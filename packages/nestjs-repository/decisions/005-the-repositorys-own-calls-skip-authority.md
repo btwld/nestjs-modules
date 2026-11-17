@@ -1,11 +1,15 @@
 ---
 id: REPOSITORY-DEC-005
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-029
+  - REPOSITORY-SEC-030
+  - REPOSITORY-SEC-031
+  - REPOSITORY-SEC-033
 ---
 
 # The repository's own calls skip authority
@@ -43,7 +47,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-029, SEC-030 and SEC-031, accepted in this record; SEC-033,
+still a candidate. Their covering tests are listed in
+`review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

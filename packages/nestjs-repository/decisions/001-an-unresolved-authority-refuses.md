@@ -1,11 +1,15 @@
 ---
 id: REPOSITORY-DEC-001
-status: proposed
+status: accepted
 date: 2026-11-09
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-014
+  - REPOSITORY-SEC-016
+  - REPOSITORY-SEC-028
+  - REPOSITORY-SEC-034
 ---
 
 # An unresolved authority decision refuses; no `yield` setting
@@ -38,7 +42,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-014, SEC-016, SEC-028 and SEC-034, accepted in this record.
+Their covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

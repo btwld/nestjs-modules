@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-015
-status: proposed
+status: accepted
 date: 2026-11-13
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-013
+  - REPOSITORY-SEC-070
 ---
 
 # No "not bound" throws on the attach methods
@@ -38,7 +40,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-013 and SEC-070, accepted in this record. Their covering tests
+are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

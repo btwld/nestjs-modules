@@ -14,7 +14,8 @@ export const manifest: {
     readonly entries: [{
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-001";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-032";
         readonly title: "A write payload holds only the entity’s own columns";
         readonly statement: string;
         readonly evidence: {
@@ -38,7 +39,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-002";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-032";
         readonly title: "The stored row a write names is reduced to its own columns";
         readonly statement: string;
         readonly evidence: {
@@ -146,7 +148,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-006";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-033";
         readonly title: "A read names only own columns and its relations’ own columns";
         readonly statement: string;
         readonly evidence: {
@@ -164,7 +167,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-007";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-033";
         readonly title: "A read reaches another table only through a declared, joined relation";
         readonly statement: string;
         readonly evidence: {
@@ -176,7 +180,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-008";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-033";
         readonly title: "A filter past the branch limit is refused, whatever the adapter";
         readonly statement: string;
         readonly evidence: {
@@ -209,7 +214,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-010";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-011";
         readonly title: "Eager results never reach governed or row-scoped rows";
         readonly statement: string;
         readonly evidence: {
@@ -224,7 +230,8 @@ export const manifest: {
     }, {
         readonly kind: "OVR";
         readonly id: "REPOSITORY-OVR-001";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-031";
         readonly title: "Eager results may hold unjoined declared relations";
         readonly statement: string;
         readonly relaxes: "REPOSITORY-SEC-009";
@@ -241,7 +248,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-001";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-026";
         readonly commitment: "wont";
         readonly title: "No eager loading unless opted in";
         readonly statement: string;
@@ -271,7 +279,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-011";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-034";
         readonly title: "An entity is governed, open or undeclared";
         readonly statement: string;
         readonly evidence: {
@@ -283,7 +292,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-012";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-022";
         readonly title: "authority.required fails startup on an undeclared entity";
         readonly statement: string;
         readonly evidence: {
@@ -295,7 +305,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-013";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-015";
         readonly title: "An authority is attached once, and never request-scoped";
         readonly statement: string;
         readonly evidence: {
@@ -313,7 +324,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-014";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-001";
         readonly title: "A governed call before its authority is attached refuses";
         readonly statement: string;
         readonly evidence: {
@@ -346,7 +358,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-016";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-001";
         readonly title: "A governed call with no actor refuses";
         readonly statement: string;
         readonly evidence: {
@@ -361,7 +374,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-017";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-034";
         readonly title: "Decided at entry, from the caller’s ctx";
         readonly statement: string;
         readonly evidence: {
@@ -373,7 +387,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-018";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-014";
         readonly title: "The authority is asked with every own column";
         readonly statement: string;
         readonly evidence: {
@@ -385,7 +400,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-019";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-024";
         readonly title: "A domain action is decided too, and only narrows";
         readonly statement: string;
         readonly evidence: {
@@ -412,7 +428,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-021";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-007";
         readonly title: "A read with no select is handed a select of readable columns";
         readonly statement: string;
         readonly evidence: {
@@ -424,7 +441,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-022";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-018";
         readonly title: "within becomes a select of readable columns";
         readonly statement: string;
         readonly evidence: {
@@ -436,7 +454,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-023";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-006";
         readonly title: "Column checks see the caller’s columns, not row scope’s";
         readonly statement: string;
         readonly evidence: {
@@ -451,7 +470,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-024";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-009";
         readonly title: "A write’s columns must be allowed for every decided action";
         readonly statement: string;
         readonly evidence: {
@@ -466,7 +486,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-025";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-021";
         readonly title: "A write whose row lacks a column it reads refuses when unreadable";
         readonly statement: string;
         readonly evidence: {
@@ -478,7 +499,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-026";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-008";
         readonly title: "A write result holds the primary key and readable columns";
         readonly statement: string;
         readonly evidence: {
@@ -490,7 +512,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-027";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-010";
         readonly title: "Joins into governed rows are decided as the caller";
         readonly statement: string;
         readonly evidence: {
@@ -505,7 +528,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-028";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-001";
         readonly title: "A refusal’s message names only the action and entity";
         readonly statement: string;
         readonly evidence: {
@@ -517,7 +541,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-029";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-005";
         readonly title: "An activity record is not decided by the store’s authority";
         readonly statement: string;
         readonly evidence: {
@@ -532,7 +557,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-030";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-005";
         readonly title: "Row scope’s check that a row is the caller’s is not decided";
         readonly statement: string;
         readonly evidence: {
@@ -547,7 +573,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-031";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-005";
         readonly title: "A cascade’s reads of related rows are not decided";
         readonly statement: string;
         readonly evidence: {
@@ -562,7 +589,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-032";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-012";
         readonly title: "A cascade’s linking foreign key is not counted against the actor";
         readonly statement: string;
         readonly evidence: {
@@ -592,7 +620,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-034";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-001";
         readonly title: "CaslAuthority: a deny wins; no allow refuses";
         readonly statement: string;
         readonly evidence: {
@@ -607,7 +636,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-035";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-034";
         readonly title: "CaslAuthority: a gate only when every applicable deny is pending";
         readonly statement: string;
         readonly evidence: {
@@ -619,7 +649,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-036";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-023";
         readonly title: "CaslAuthority: rules it cannot read or interpret fail the call";
         readonly statement: string;
         readonly evidence: {
@@ -634,7 +665,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-037";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-034";
         readonly title: "CaslAuthority: one snapshot per ctx and actor";
         readonly statement: string;
         readonly evidence: {
@@ -658,7 +690,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-038";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "Every operation consults the resolver before the adapter";
         readonly statement: string;
         readonly evidence: {
@@ -676,7 +709,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-039";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "A soft delete of a soft-deleted row still consults the resolver";
         readonly statement: string;
         readonly evidence: {
@@ -688,7 +722,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-040";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "A scoped entity with no resolver refuses every call";
         readonly statement: string;
         readonly evidence: {
@@ -703,7 +738,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-041";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "The scope comes from the caller’s overlay, at entry";
         readonly statement: string;
         readonly evidence: {
@@ -715,7 +751,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-043";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "RowScopeBase reads add the scope columns";
         readonly statement: string;
         readonly evidence: {
@@ -730,7 +767,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-044";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "RowScopeBase pre-checks a stored row a write names";
         readonly statement: string;
         readonly evidence: {
@@ -745,7 +783,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-045";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "RowScopeBase stamps writes, and refuses a foreign scope";
         readonly statement: string;
         readonly evidence: {
@@ -757,7 +796,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-046";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "Writes use every scope column";
         readonly statement: string;
         readonly evidence: {
@@ -769,7 +809,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-047";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "A join into scoped rows refuses";
         readonly statement: string;
         readonly evidence: {
@@ -793,7 +834,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-049";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "Row-scope startup refusals";
         readonly statement: string;
         readonly evidence: {
@@ -811,7 +853,8 @@ export const manifest: {
     }, {
         readonly kind: "OVR";
         readonly id: "REPOSITORY-OVR-002";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-031";
         readonly title: "joinable resolvers may join scoped rows";
         readonly statement: string;
         readonly relaxes: "REPOSITORY-SEC-047";
@@ -828,7 +871,8 @@ export const manifest: {
     }, {
         readonly kind: "OVR";
         readonly id: "REPOSITORY-OVR-003";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-031";
         readonly title: "relax lets a caller read past some scope columns";
         readonly statement: string;
         readonly relaxes: "REPOSITORY-SEC-043";
@@ -842,7 +886,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-050";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "A cascade relation is written through the related repository";
         readonly statement: string;
         readonly evidence: {
@@ -860,7 +905,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-051";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "A cascade value of the wrong shape refuses";
         readonly statement: string;
         readonly evidence: {
@@ -875,7 +921,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-052";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-012";
         readonly title: "Every action a cascade write could take is decided first";
         readonly statement: string;
         readonly evidence: {
@@ -887,7 +934,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-053";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-017";
         readonly title: "Related rows’ columns are checked before the parent write";
         readonly statement: string;
         readonly evidence: {
@@ -899,7 +947,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-054";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-020";
         readonly title: "Cascading removals are decided at entry";
         readonly statement: string;
         readonly evidence: {
@@ -911,7 +960,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-055";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "Related rows are removed before their parent";
         readonly statement: string;
         readonly evidence: {
@@ -923,7 +973,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-056";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-020";
         readonly title: "Cascade startup refusals";
         readonly statement: string;
         readonly evidence: {
@@ -938,7 +989,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-057";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "A mutable entity cannot cascade into append-only rows";
         readonly statement: string;
         readonly evidence: {
@@ -950,7 +1002,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-058";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-029";
         readonly title: "Activity records go through the store with the caller’s ctx";
         readonly statement: string;
         readonly evidence: {
@@ -962,7 +1015,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-059";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "A record that cannot be stored fails the write";
         readonly statement: string;
         readonly evidence: {
@@ -977,7 +1031,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-060";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "Activity startup refusals";
         readonly statement: string;
         readonly evidence: {
@@ -992,7 +1047,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-061";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "Hooks registered for an entity run on every call";
         readonly statement: string;
         readonly evidence: {
@@ -1004,7 +1060,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-062";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "Hooks cannot change who a call is decided for";
         readonly statement: string;
         readonly evidence: {
@@ -1019,7 +1076,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-063";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "Hook startup refusals";
         readonly statement: string;
         readonly evidence: {
@@ -1034,7 +1092,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-064";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-029";
         readonly title: "Append-only entities refuse every change";
         readonly statement: string;
         readonly evidence: {
@@ -1049,7 +1108,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-065";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "Write-policy startup refusals";
         readonly statement: string;
         readonly evidence: {
@@ -1064,7 +1124,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-066";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-036";
         readonly title: "A correction chain past its depth throws";
         readonly statement: string;
         readonly evidence: {
@@ -1303,7 +1364,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-067";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "Duplicate repository keys refuse";
         readonly statement: string;
         readonly evidence: {
@@ -1318,7 +1380,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-068";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "Duplicate URNs refuse";
         readonly statement: string;
         readonly evidence: {
@@ -1333,7 +1396,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-069";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "An unbound repository refuses every call";
         readonly statement: string;
         readonly evidence: {
@@ -1348,7 +1412,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-070";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-015";
         readonly title: "Bind and attach once";
         readonly statement: string;
         readonly evidence: {
@@ -1363,7 +1428,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-071";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "Registration-shape refusals";
         readonly statement: string;
         readonly evidence: {
@@ -1378,7 +1444,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-072";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "Structural entity checks";
         readonly statement: string;
         readonly evidence: {
@@ -1426,7 +1493,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-075";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "Repositories are handed out only from the binding, where imported";
         readonly statement: string;
         readonly evidence: {
@@ -1945,7 +2013,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-021";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-019";
         readonly commitment: "will";
         readonly title: "Row scope";
         readonly statement: string;
@@ -2052,7 +2121,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-028";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-003";
         readonly commitment: "will";
         readonly title: "CASL rules as an authority";
         readonly statement: string;
@@ -2135,7 +2205,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-034";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-024";
         readonly commitment: "will";
         readonly title: "Domain actions on writes";
         readonly statement: string;
@@ -2166,7 +2237,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-036";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-022";
         readonly commitment: "will";
         readonly title: "Startup refusal of undeclared entities";
         readonly statement: string;
@@ -2241,7 +2313,8 @@ export const manifest: {
         }, {
             readonly path: "call.action";
             readonly absentMeans: "The write is decided only as its own action (create, update, …).";
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-034";
         }, {
             readonly path: "call.ctx";
             readonly absentMeans: string;
@@ -2255,15 +2328,18 @@ export const manifest: {
         }, {
             readonly path: "forRoot.requireRowScopeDeclaration";
             readonly absentMeans: "Off: an entity with no rowScope starts unscoped.";
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-036";
         }, {
             readonly path: "forRoot.requireWritePolicyDeclaration";
             readonly absentMeans: "Off: an entity with no writePolicy is mutable.";
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-036";
         }, {
             readonly path: "forRoot.authority.required";
             readonly absentMeans: string;
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "REPOSITORY-FEAT-036";
         }, {
             readonly path: "forRoot.entity.rowScope";
             readonly absentMeans: "The entity is unscoped, unless requireRowScopeDeclaration is set.";

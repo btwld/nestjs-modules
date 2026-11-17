@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-013
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-021
+  - REPOSITORY-FEAT-031
 ---
 
 # An empty `select` means no `select`
@@ -34,7 +36,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-021, accepted in REPOSITORY-DEC-007, and REPOSITORY-FEAT-031.
+Their covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

@@ -1,11 +1,14 @@
 ---
 id: REPOSITORY-DEC-012
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-031
+  - REPOSITORY-SEC-032
+  - REPOSITORY-SEC-052
 ---
 
 # A cascade is decided before the parent is written
@@ -47,7 +50,9 @@ Chosen option: the cascade is decided before the parent is written
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-032 and SEC-052, accepted in this record; SEC-031, accepted
+in REPOSITORY-DEC-005. Their covering tests are listed in
+`review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

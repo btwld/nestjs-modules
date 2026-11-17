@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-014
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-018
 ---
 
 # The authority request carries the entity's columns
@@ -34,7 +35,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-018, accepted in this record. Its covering tests are listed
+in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

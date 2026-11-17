@@ -226,6 +226,10 @@ among many does not — see [Row Scope](#row-scope).
 [Write Policy](#write-policy) — and `authority: { required: true }` for
 `authority` — see [Object Authority](#object-authority).
 
+In production, turn on each one that applies to your application. With it
+on, every entity says what it is (scoped or open, append-only or mutable,
+governed or open) and nothing is left that way by default.
+
 ## Architecture Overview
 
 ```text

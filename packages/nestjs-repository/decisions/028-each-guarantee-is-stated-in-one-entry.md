@@ -1,11 +1,16 @@
 ---
 id: REPOSITORY-DEC-028
-status: proposed
+status: accepted
 date: 2026-11-17
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-009
+  - REPOSITORY-SEC-013
+  - REPOSITORY-SEC-042
+  - REPOSITORY-OVR-003
+  - REPOSITORY-FEAT-001
 ---
 
 # Each guarantee is stated in one entry

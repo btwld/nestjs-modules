@@ -19,7 +19,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-001',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-032',
       title: 'A write payload holds only the entity’s own columns',
       statement:
         'The data of create, createMany, update, replace and upsert, after ' +
@@ -61,7 +62,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-002',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-032',
       title: 'The stored row a write names is reduced to its own columns',
       statement:
         'The row update and replace target, and the row delete, deleteMany, ' +
@@ -236,7 +238,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-006',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-033',
       title: 'A read names only own columns and its relations’ own columns',
       statement:
         'find, findOne, findAndCount and count check the read after hooks ' +
@@ -266,7 +269,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-007',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-033',
       title:
         'A read reaches another table only through a declared, joined relation',
       statement:
@@ -288,7 +292,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-008',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-033',
       title: 'A filter past the branch limit is refused, whatever the adapter',
       statement:
         'A read whose where clause expands to more than 50 AND-branches ' +
@@ -343,7 +348,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-010',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-011',
       title: 'Eager results never reach governed or row-scoped rows',
       statement:
         'An entity registered with allowEagerRelations that has a relation ' +
@@ -367,7 +373,8 @@ export const manifest = defineManifest({
     {
       kind: 'OVR',
       id: 'REPOSITORY-OVR-001',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-031',
       title: 'Eager results may hold unjoined declared relations',
       statement:
         'With allowEagerRelations, a result row may also hold declared ' +
@@ -392,7 +399,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-001',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-026',
       commitment: 'wont',
       title: 'No eager loading unless opted in',
       statement:
@@ -433,7 +441,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-011',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-034',
       title: 'An entity is governed, open or undeclared',
       statement:
         'Each entity is governed by the authority it names, declared open ' +
@@ -451,7 +460,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-012',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-022',
       title: 'authority.required fails startup on an undeclared entity',
       statement:
         'With authority.required, through forRoot or forRootAsync, an entity ' +
@@ -470,7 +480,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-013',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-015',
       title: 'An authority is attached once, and never request-scoped',
       statement:
         'A second attach of an authority to a repository fails with ' +
@@ -497,7 +508,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-014',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-001',
       title: 'A governed call before its authority is attached refuses',
       statement:
         'Every call to a governed entity whose authority is not attached is ' +
@@ -549,7 +561,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-016',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-001',
       title: 'A governed call with no actor refuses',
       statement:
         'A call to a governed entity with no ctx, or no actor on it, is ' +
@@ -570,7 +583,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-017',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-034',
       title: 'Decided at entry, from the caller’s ctx',
       statement:
         'A governed call is decided at its entry, before hooks and before ' +
@@ -589,7 +603,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-018',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-014',
       title: 'The authority is asked with every own column',
       statement:
         'Every request to the authority names the actor, the entity key, the ' +
@@ -607,7 +622,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-019',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-024',
       title: 'A domain action is decided too, and only narrows',
       statement:
         'A write naming its domain action (action) is decided as that action ' +
@@ -648,7 +664,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-021',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-007',
       title: 'A read with no select is handed a select of readable columns',
       statement:
         'On a governed entity, a read that selects nothing, or selects an ' +
@@ -668,7 +685,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-022',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-018',
       title: 'within becomes a select of readable columns',
       statement:
         'A read with within and no select is given a select of the columns ' +
@@ -689,7 +707,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-023',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-006',
       title: 'Column checks see the caller’s columns, not row scope’s',
       statement:
         'Read and write column checks run on the call as the caller and its ' +
@@ -711,7 +730,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-024',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-009',
       title: 'A write’s columns must be allowed for every decided action',
       statement:
         'On a governed entity, each column a write sets, other than the ' +
@@ -736,7 +756,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-025',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-021',
       title:
         'A write whose row lacks a column it reads refuses when unreadable',
       statement:
@@ -755,7 +776,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-026',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-008',
       title: 'A write result holds the primary key and readable columns',
       statement:
         'On a governed entity, each row the adapter returns for a write is ' +
@@ -773,7 +795,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-027',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-010',
       title: 'Joins into governed rows are decided as the caller',
       statement:
         'A read joining a relation whose rows an authority governs is ' +
@@ -797,7 +820,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-028',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-001',
       title: 'A refusal’s message names only the action and entity',
       statement:
         'An AUTHORITY_REFUSED_ERROR message names only the action and the ' +
@@ -815,7 +839,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-029',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-005',
       title: 'An activity record is not decided by the store’s authority',
       statement:
         'The activity record of a decided write is written to its store ' +
@@ -837,7 +862,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-030',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-005',
       title: 'Row scope’s check that a row is the caller’s is not decided',
       statement:
         'The read RowScopeBase makes to check that a row a write names is ' +
@@ -860,7 +886,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-031',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-005',
       title: 'A cascade’s reads of related rows are not decided',
       statement:
         'The reads a cascade makes to find the related rows it writes or ' +
@@ -882,7 +909,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-032',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-012',
       title: 'A cascade’s linking foreign key is not counted against the actor',
       statement:
         'On a cascade’s create or update of a related row, the foreign key ' +
@@ -928,7 +956,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-034',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-001',
       title: 'CaslAuthority: a deny wins; no allow refuses',
       statement:
         'CaslAuthority refuses when no rule allows, lets a deny win whatever ' +
@@ -950,7 +979,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-035',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-034',
       title: 'CaslAuthority: a gate only when every applicable deny is pending',
       statement:
         'CaslAuthority reports a refusal as pending, with a gate, only when ' +
@@ -968,7 +998,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-036',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-023',
       title: 'CaslAuthority: rules it cannot read or interpret fail the call',
       statement:
         'When the rules cannot be read, every call on that ctx for that ' +
@@ -991,7 +1022,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-037',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-034',
       title: 'CaslAuthority: one snapshot per ctx and actor',
       statement:
         'CaslAuthority asks for the rules once per ctx and actor, so every ' +
@@ -1027,7 +1059,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-038',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'Every operation consults the resolver before the adapter',
       statement:
         'Every operation on a scoped entity hands its call to the row-scope ' +
@@ -1054,7 +1087,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-039',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'A soft delete of a soft-deleted row still consults the resolver',
       statement:
         'A softDelete of a row already soft-deleted, which writes nothing, ' +
@@ -1071,7 +1105,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-040',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'A scoped entity with no resolver refuses every call',
       statement:
         'Every call to an entity declared scoped whose resolver is not ' +
@@ -1092,7 +1127,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-041',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'The scope comes from the caller’s overlay, at entry',
       statement:
         'The scope handed to the resolver is read from the RowScopeCtx ' +
@@ -1111,7 +1147,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-043',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'RowScopeBase reads add the scope columns',
       statement:
         'RowScopeBase adds to every read an equality on each scope column ' +
@@ -1134,7 +1171,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-044',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'RowScopeBase pre-checks a stored row a write names',
       statement:
         'Before update, replace, delete, deleteMany, softDelete, restore, and ' +
@@ -1158,7 +1196,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-045',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'RowScopeBase stamps writes, and refuses a foreign scope',
       statement:
         'RowScopeBase stamps every scope column onto the value of create, ' +
@@ -1177,7 +1216,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-046',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'Writes use every scope column',
       statement:
         'RowScopeBase writes use every scope column, whatever relax returns: ' +
@@ -1195,7 +1235,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-047',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'A join into scoped rows refuses',
       statement:
         'A read joining a relation whose rows have a row scope is refused ' +
@@ -1234,7 +1275,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-049',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'Row-scope startup refusals',
       statement:
         'Startup fails with ROW_SCOPE_BOOT_CHECK_FAILED for an entity with no ' +
@@ -1262,7 +1304,8 @@ export const manifest = defineManifest({
     {
       kind: 'OVR',
       id: 'REPOSITORY-OVR-002',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-031',
       title: 'joinable resolvers may join scoped rows',
       statement:
         'With joinable resolvers on both sides meeting the conditions of ' +
@@ -1285,7 +1328,8 @@ export const manifest = defineManifest({
     {
       kind: 'OVR',
       id: 'REPOSITORY-OVR-003',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-031',
       title: 'relax lets a caller read past some scope columns',
       statement:
         'A RowScopeBase relax function names the scope columns a caller is ' +
@@ -1304,7 +1348,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-050',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'A cascade relation is written through the related repository',
       statement:
         'A relation opted in to cascade is taken out of the parent’s ' +
@@ -1331,7 +1376,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-051',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'A cascade value of the wrong shape refuses',
       statement:
         'A cascade value that is not a list for a to-many relation, or not ' +
@@ -1355,7 +1401,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-052',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-012',
       title: 'Every action a cascade write could take is decided first',
       statement:
         'Before the parent is written, every action a cascade write could ' +
@@ -1375,7 +1422,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-053',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-017',
       title: 'Related rows’ columns are checked before the parent write',
       statement:
         'The columns each related row would write, after its own hooks, are ' +
@@ -1393,7 +1441,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-054',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-020',
       title: 'Cascading removals are decided at entry',
       statement:
         'A delete, soft delete or restore of a parent is decided, at its ' +
@@ -1412,7 +1461,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-055',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'Related rows are removed before their parent',
       statement:
         'A cascading delete, soft delete or restore finds every related row ' +
@@ -1430,7 +1480,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-056',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-020',
       title: 'Cascade startup refusals',
       statement:
         'Startup fails for a cascade relation whose foreign key the entity ' +
@@ -1455,7 +1506,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-057',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'A mutable entity cannot cascade into append-only rows',
       statement:
         'Startup fails for a cascade relation from an entity that can change ' +
@@ -1473,7 +1525,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-058',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-029',
       title: 'Activity records go through the store with the caller’s ctx',
       statement:
         'An entity registered with activity records every write through the ' +
@@ -1491,7 +1544,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-059',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'A record that cannot be stored fails the write',
       statement:
         'When the store refuses or fails to store a record, the write fails ' +
@@ -1513,7 +1567,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-060',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'Activity startup refusals',
       statement:
         'Startup fails with ACTIVITY_BOOT_CHECK_FAILED for an activity ' +
@@ -1538,7 +1593,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-061',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'Hooks registered for an entity run on every call',
       statement:
         'Hooks registered for an entity in forRoot run on every call to it, ' +
@@ -1557,7 +1613,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-062',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'Hooks cannot change who a call is decided for',
       statement:
         'A call is decided, and its scope resolved, before its hooks run, so ' +
@@ -1581,7 +1638,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-063',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'Hook startup refusals',
       statement:
         'Startup fails with HOOK_BOOT_CHECK_FAILED for a hook with no ' +
@@ -1604,7 +1662,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-064',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-029',
       title: 'Append-only entities refuse every change',
       statement:
         'On an entity with writePolicy append-only, update, replace, upsert, ' +
@@ -1627,7 +1686,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-065',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'Write-policy startup refusals',
       statement:
         'Startup fails with WRITE_POLICY_BOOT_CHECK_FAILED for an append-only ' +
@@ -1649,7 +1709,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-066',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-036',
       title: 'A correction chain past its depth throws',
       statement:
         'resolveCorrectionChain follows a record’s corrections, with the ' +
@@ -2000,7 +2061,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-067',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title: 'Duplicate repository keys refuse',
       statement:
         'Two registrations under one key fail with DUPLICATE_REPOSITORY_KEY ' +
@@ -2021,7 +2083,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-068',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title: 'Duplicate URNs refuse',
       statement:
         'Two registrations that read the same rows (the same URN), under ' +
@@ -2042,7 +2105,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-069',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title: 'An unbound repository refuses every call',
       statement:
         'Every operation on a repository that was never bound is refused ' +
@@ -2063,7 +2127,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-070',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-015',
       title: 'Bind and attach once',
       statement:
         'A repository is bound once and a row-scope resolver attached once; ' +
@@ -2085,7 +2150,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-071',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title: 'Registration-shape refusals',
       statement:
         'Startup fails with REPOSITORY_BOOT_CHECK_FAILED for an adapter ' +
@@ -2107,7 +2173,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-072',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title: 'Structural entity checks',
       statement:
         'Startup fails with REPOSITORY_BOOT_CHECK_FAILED for a composite ' +
@@ -2179,7 +2246,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-075',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title:
         'Repositories are handed out only from the binding, where imported',
       statement:
@@ -2970,7 +3038,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-021',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-019',
       commitment: 'will',
       title: 'Row scope',
       statement:
@@ -3161,7 +3230,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-028',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-003',
       commitment: 'will',
       title: 'CASL rules as an authority',
       statement:
@@ -3280,7 +3350,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-034',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-024',
       commitment: 'will',
       title: 'Domain actions on writes',
       statement:
@@ -3322,7 +3393,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-036',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-022',
       commitment: 'will',
       title: 'Startup refusal of undeclared entities',
       statement:
@@ -3450,7 +3522,8 @@ export const manifest = defineManifest({
         path: 'call.action',
         absentMeans:
           'The write is decided only as its own action (create, update, …).',
-        classification: 'unclassified',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-034',
       },
       {
         path: 'call.ctx',
@@ -3469,19 +3542,22 @@ export const manifest = defineManifest({
       {
         path: 'forRoot.requireRowScopeDeclaration',
         absentMeans: 'Off: an entity with no rowScope starts unscoped.',
-        classification: 'unclassified',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-036',
       },
       {
         path: 'forRoot.requireWritePolicyDeclaration',
         absentMeans: 'Off: an entity with no writePolicy is mutable.',
-        classification: 'unclassified',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-036',
       },
       {
         path: 'forRoot.authority.required',
         absentMeans:
           'Off: an entity with no authority declaration is open, with nobody ' +
           'having decided so.',
-        classification: 'unclassified',
+        classification: 'feature-switch',
+        entry: 'REPOSITORY-FEAT-036',
       },
       {
         path: 'forRoot.entity.rowScope',

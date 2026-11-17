@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-008
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-026
 ---
 
 # The primary key is always on a narrowed write result
@@ -35,7 +36,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-026, accepted in this record. Its covering tests are listed
+in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

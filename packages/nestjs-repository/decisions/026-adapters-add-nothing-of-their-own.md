@@ -1,11 +1,16 @@
 ---
 id: REPOSITORY-DEC-026
-status: proposed
+status: accepted
 date: 2026-11-16
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-FEAT-001
+  - REPOSITORY-FEAT-007
+  - REPOSITORY-SEC-077
+  - REPOSITORY-SEC-078
+  - REPOSITORY-SEC-079
 ---
 
 # Adapters add nothing of their own
@@ -38,7 +43,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: REPOSITORY-FEAT-007 states it and has no covering test.
+REPOSITORY-FEAT-001, accepted in this record; its covering tests are listed
+in `review/manifest.lock.md`. REPOSITORY-FEAT-007 and SEC-077 to SEC-079
+state the adapter contract and have no covering test (REPOSITORY-DEC-027).
 
 ## Pros and Cons of the Options
 

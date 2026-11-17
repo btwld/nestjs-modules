@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-007
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-020
+  - REPOSITORY-SEC-021
 ---
 
 # Root reads narrow in the query; write results and joined rows are trimmed
@@ -53,7 +55,8 @@ Chosen option: "Narrow the query before the adapter".
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-021, accepted in this record; SEC-020, still a candidate.
+Their covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

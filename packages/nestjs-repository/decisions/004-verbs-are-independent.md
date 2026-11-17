@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-004
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-015
 ---
 
 # Verbs are independent
@@ -35,7 +36,7 @@ feature.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-015, still a candidate.
 
 ## Pros and Cons of the Options
 

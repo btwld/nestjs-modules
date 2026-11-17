@@ -1,11 +1,17 @@
 ---
 id: REPOSITORY-DEC-027
-status: proposed
+status: accepted
 date: 2026-11-16
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-INV-032
+  - REPOSITORY-INV-033
+  - REPOSITORY-SEC-077
+  - REPOSITORY-SEC-078
+  - REPOSITORY-SEC-079
+  - REPOSITORY-FEAT-007
 ---
 
 # Conformance cases carry no manifest covers
@@ -42,7 +48,7 @@ SEC-079 and FEAT-007) stay `candidate` with no covering test.
 
 ### Confirmation
 
-None yet.
+`pnpm test:manifest` lists the six entries as untested candidates.
 
 ## Pros and Cons of the Options
 

@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-024
-status: proposed
+status: accepted
 date: 2026-11-15
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-019
+  - REPOSITORY-FEAT-034
 ---
 
 # Domain verbs narrow writes
@@ -36,7 +38,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-019 and REPOSITORY-FEAT-034, accepted in this record. Their
+covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

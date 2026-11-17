@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-018
-status: proposed
+status: accepted
 date: 2026-11-14
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-022
+  - REPOSITORY-FEAT-031
 ---
 
 # A `within` read option narrows the default selection
@@ -46,7 +48,8 @@ CRUD List passes `?select=` as `select` and its route columns as `within`.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-022, accepted in this record, and REPOSITORY-FEAT-031. Their
+covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

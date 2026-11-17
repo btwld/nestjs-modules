@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-002
-status: proposed
+status: rejected
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-FEAT-032
 ---
 
 # Soft-deleted rows are the implementer's concern
@@ -34,7 +35,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+Rejected on 2026-11-17: the authority decides reading soft-deleted rows as
+its own action (REPOSITORY-DEC-030). The option this record calls
+`includeDeleted` is `withDeleted`.
 
 ## Pros and Cons of the Options
 

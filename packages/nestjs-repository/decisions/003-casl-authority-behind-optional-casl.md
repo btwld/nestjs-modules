@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-003
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-FEAT-028
 ---
 
 # `CaslAuthority` behind `optional/casl`, no home-built matrix engine
@@ -53,7 +54,8 @@ home-built engine reinvents the wheel.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-FEAT-028, accepted in this record. Its covering tests are listed
+in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

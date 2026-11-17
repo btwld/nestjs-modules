@@ -1,11 +1,12 @@
 ---
 id: REPOSITORY-DEC-017
-status: proposed
+status: accepted
 date: 2026-11-13
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-053
 ---
 
 # Related rows' columns are decided before the parent write
@@ -43,8 +44,9 @@ Accepted LOW findings:
 
 ### Confirmation
 
-None yet: the repository manifest has no entries. The source names the
-tests in `authority-relations.spec.ts`, "the columns of related rows".
+REPOSITORY-SEC-053, accepted in this record. Its covering tests, in
+`authority-relations.spec.ts` ("the columns of related rows"), are listed in
+`review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

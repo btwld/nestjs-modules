@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-025
-status: proposed
+status: accepted
 date: 2026-11-16
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-FEAT-002
+  - REPOSITORY-FEAT-026
 ---
 
 # The repository opens no transaction of its own
@@ -35,7 +37,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: REPOSITORY-FEAT-002 states it and has no covering test.
+None yet: REPOSITORY-FEAT-002 states it and has no covering test, and
+REPOSITORY-FEAT-026 is a candidate until a call joining a transaction is
+covered.
 
 ## Pros and Cons of the Options
 

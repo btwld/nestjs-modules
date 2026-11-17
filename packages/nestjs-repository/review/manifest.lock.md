@@ -4,7 +4,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-001
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-026
 - boundedBy: REPOSITORY-SEC-009, REPOSITORY-SEC-010
 - statement: sha256:cfa989b9e506
 - covers:
@@ -178,7 +178,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-021
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-019
 - boundedBy: REPOSITORY-SEC-001, REPOSITORY-SEC-003, REPOSITORY-SEC-006, REPOSITORY-SEC-007, REPOSITORY-SEC-008, REPOSITORY-SEC-038, REPOSITORY-SEC-040, REPOSITORY-SEC-041, REPOSITORY-SEC-043, REPOSITORY-SEC-044, REPOSITORY-SEC-045, REPOSITORY-SEC-046, REPOSITORY-SEC-049
 - statement: sha256:577d0277cb72
 - covers:
@@ -254,7 +254,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-028
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-003
 - boundedBy: REPOSITORY-INV-006, REPOSITORY-SEC-034, REPOSITORY-SEC-035, REPOSITORY-SEC-036, REPOSITORY-SEC-037
 - statement: sha256:7bf7846dc9e9
 - covers:
@@ -307,7 +307,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-034
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-024
 - boundedBy: REPOSITORY-SEC-019
 - statement: sha256:553aa8df1d30
 - covers:
@@ -327,7 +327,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-036
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-022
 - boundedBy: REPOSITORY-SEC-012, REPOSITORY-SEC-049, REPOSITORY-SEC-065
 - statement: sha256:a81ed58a98fb
 - covers:
@@ -680,7 +680,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-OVR-001
 
-- kind: OVR · status: candidate
+- kind: OVR · status: accepted · decidedIn: REPOSITORY-DEC-031
 - statement: sha256:ca0fe06dbc20
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > with allowEagerRelations > refuses a relation loaded eagerly inside an unjoined relation
@@ -691,7 +691,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-OVR-002
 
-- kind: OVR · status: candidate
+- kind: OVR · status: accepted · decidedIn: REPOSITORY-DEC-031
 - statement: sha256:31f4391450bc
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > reaches the adapter between two joinable classes on the same column and key
@@ -699,7 +699,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-OVR-003
 
-- kind: OVR · status: candidate
+- kind: OVR · status: accepted · decidedIn: REPOSITORY-DEC-031
 - statement: sha256:8963c16e4a04
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > leaves the caller's clause alone when every column is relaxed
@@ -707,7 +707,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-001
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-032
 - statement: sha256:31ef28059679
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/create-guard.spec.ts › create guard > a primary key that is also a join column > refuses a key supplied through the relation object
@@ -738,7 +738,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-002
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-032
 - statement: sha256:f5d4fd4d60f9
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > a relation on the entity argument > is left out of replace
@@ -799,7 +799,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-006
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-033
 - statement: sha256:cfa62bc04660
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > checks what a row scope resolver returns
@@ -829,7 +829,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-007
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-033
 - statement: sha256:91e196a1a7f6
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > count > refuses a filter on a relation it does not join
@@ -859,7 +859,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-008
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-033
 - statement: sha256:36f3b3da0d5f
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a read may name about a joined relation > refuses a filter too complex to translate, whatever the adapter
@@ -900,7 +900,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-010
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-011
 - statement: sha256:70d38af32a79
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a junction an authority governs > should refuse at startup an eager entity with a relation through it
@@ -909,21 +909,21 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-011
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-034
 - statement: sha256:366384f42679
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should accept an undeclared entity when declarations are not required
 
 ## REPOSITORY-SEC-012
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-022
 - statement: sha256:3b55364f82ad
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an undeclared entity when declarations are required
 
 ## REPOSITORY-SEC-013
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-015
 - statement: sha256:01274db8d07f
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority declared request-scoped
@@ -932,7 +932,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-014
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-001
 - statement: sha256:5bf4b7e0493c
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse every call before its authority is attached
@@ -972,7 +972,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-016
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-001
 - statement: sha256:19293a4008be
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should refuse a call with no actor
@@ -991,7 +991,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-017
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-034
 - statement: sha256:901889201d5a
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > should refuse a create naming a stored key before revealing it is taken
@@ -999,7 +999,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-018
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-014
 - statement: sha256:e9c330a9f7a0
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should run when the actor may take [ 'read' ]
@@ -1018,7 +1018,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-019
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-024
 - statement: sha256:09fd27c78913
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > a write naming its domain operation > should refuse it when the authority refuses the operation, its own action allowed
@@ -1036,7 +1036,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-021
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-007
 - statement: sha256:23a0490729f7
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should read only the readable columns when the caller selects none
@@ -1044,42 +1044,42 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-022
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-018
 - statement: sha256:4cf74dae57ee
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should read the columns within it the actor may read, leaving out the rest
 
 ## REPOSITORY-SEC-023
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-006
 - statement: sha256:b75e681c2130
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should not count the columns row scope adds against the caller
 
 ## REPOSITORY-SEC-024
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-009
 - statement: sha256:86ed30098656
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse a replace when any column is not writable, since it erases what it omits
 
 ## REPOSITORY-SEC-025
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-021
 - statement: sha256:bd8b1db82cd6
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > the columns a write reads from the row it is given > should refuse before any hook or read runs
 
 ## REPOSITORY-SEC-026
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-008
 - statement: sha256:b2692f427ff3
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > write results > should return only the primary key to an actor who may not read
 
 ## REPOSITORY-SEC-027
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-010
 - statement: sha256:2d8b8dd864c6
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > joins > should hold only the readable columns of joined rows
@@ -1087,35 +1087,35 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-028
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-001
 - statement: sha256:e76c19ebe0a0
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > should name the action and entity key in the message, and why and who in the context
 
 ## REPOSITORY-SEC-029
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-005
 - statement: sha256:3b19f42368ab
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > activity records > should record a decided write without deciding the record
 
 ## REPOSITORY-SEC-030
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-005
 - statement: sha256:ff4de7213938
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should let an actor who may only update update a row of theirs
 
 ## REPOSITORY-SEC-031
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-005
 - statement: sha256:58aba91facf0
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > should delete related rows without reading them
 
 ## REPOSITORY-SEC-032
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-012
 - statement: sha256:952f375ad475
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the foreign key a cascade links a related row by > should not be counted against the actor on a cascaded create
@@ -1132,7 +1132,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-034
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-001
 - statement: sha256:ed8186745a0c
 - covers:
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should let a deny win whatever order the rules come in
@@ -1140,14 +1140,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-035
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-034
 - statement: sha256:6b763057766d
 - covers:
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should report a pending decision only when every deny that applies is one
 
 ## REPOSITORY-SEC-036
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-023
 - statement: sha256:126d3a5c3eb3
 - covers:
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > names a rule may use > should refuse rules naming a subject it neither governs nor declares
@@ -1155,7 +1155,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-037
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-034
 - statement: sha256:8b9b65b825b1
 - covers:
   - packages/nestjs-repository/src/casl/__tests__/casl-authority.spec.ts › CaslAuthority > should ask for the rules once per ctx, so every check in a call agrees
@@ -1163,7 +1163,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-038
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:f9077839693f
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-invocation.spec.ts › row scope invocation guarantee > batch operations > invokes the resolver once per createMany element
@@ -1173,14 +1173,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-039
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:950d6ba65eaa
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > softDelete of an already soft-deleted row > still consults the resolver, even though the write is a no-op
 
 ## REPOSITORY-SEC-040
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:79d8baf99d7c
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > declared but unbound > refuses reads rather than running them unscoped
@@ -1188,7 +1188,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-041
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:c3995cc22c9d
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > a hook that reassigns options.ctx > cannot change which principal the resolver enforces against
@@ -1197,7 +1197,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-043
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:fc37aff63f19
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > adds an eq predicate for the scope column
@@ -1206,7 +1206,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-044
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:aa171db3067f
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 2 — the write pre-check > queries on the primary key and the scope column together
@@ -1215,7 +1215,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-045
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:44ded7103ed3
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 4 — the scope column takes precedence > refuses a value scoped elsewhere
@@ -1224,7 +1224,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-046
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:5768c2189cad
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > needs no value for a relaxed column on a read, but does on a write
@@ -1233,7 +1233,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-047
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:4f82fe5b8270
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > is refused through a junction, though it joins on the scope column
@@ -1248,7 +1248,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-049
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
 - statement: sha256:4dc90245ede9
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-boot-checks.spec.ts › row scope boot checks > attaching a resolver > refuses a scope column the entity does not have, naming it
@@ -1259,14 +1259,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-050
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:fcabfef41aec
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > sets the foreign key to the parent, whatever the payload held
 
 ## REPOSITORY-SEC-051
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:4279d5606eab
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > refuses a list for a to-one relation
@@ -1274,7 +1274,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-052
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-012
 - statement: sha256:47d6a8e0643d
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > should create nothing when a related entity refuses the create
@@ -1282,7 +1282,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-053
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-017
 - statement: sha256:738e9e794941
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should create nothing when a related row writes a column the actor may not create
@@ -1290,21 +1290,21 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-054
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-020
 - statement: sha256:3c2303a1edfe
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > a parent without related rows > should delete nothing when a related entity refuses the delete
 
 ## REPOSITORY-SEC-055
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:f44f4f3898e7
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > delete > deletes related rows first, at every depth
 
 ## REPOSITORY-SEC-056
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-020
 - statement: sha256:486457062efd
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > refuses a many-to-many relation
@@ -1315,7 +1315,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-057
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:d42de111eb8d
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascade startup checks > into append-only rows > is allowed from an append-only entity, whose creates cascade
@@ -1323,14 +1323,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-058
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-029
 - statement: sha256:5e1c3fa0c59c
 - covers:
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > writes the record with the caller's ctx
 
 ## REPOSITORY-SEC-059
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:aa79f6a86732
 - covers:
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > a record that cannot be stored > fails the write as a server error when the store breaks
@@ -1338,7 +1338,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-060
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:371e68067b78
 - covers:
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > startup refusals > refuses a store that is itself recorded
@@ -1353,7 +1353,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-061
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:20a393460278
 - covers:
   - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > declared with no hook resolver at all > refuses to bind, so no row can be written unhooked
@@ -1362,7 +1362,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-062
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:1079cad1a608
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide another repository handed the check’s options by a hook
@@ -1370,7 +1370,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-063
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:fbeb77712e30
 - covers:
   - packages/nestjs-repository/src/hooks/__tests__/hook-boot-checks.spec.ts › hook boot checks > checkHooksUsable > fails a hook decorated for another subsystem
@@ -1381,7 +1381,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-064
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-029
 - statement: sha256:1950368520a5
 - covers:
   - packages/nestjs-repository/src/write-policy/__tests__/append-only-guard.spec.ts › append-only guard > on an append-only entity > refuses 'delete'
@@ -1394,7 +1394,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-065
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:7c38dc72d8d5
 - covers:
   - packages/nestjs-repository/src/write-policy/__tests__/write-policy-boot-checks.spec.ts › write policy boot checks > declaration completeness > fails on an undeclared entity
@@ -1402,28 +1402,28 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-066
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
 - statement: sha256:015c9f0d56dc
 - covers:
   - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a chain longer than maxDepth corrections
 
 ## REPOSITORY-SEC-067
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:53c4ccbf2a27
 - covers:
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw on duplicate keys
 
 ## REPOSITORY-SEC-068
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:36487f266bce
 - covers:
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when two keys register the same rows
 
 ## REPOSITORY-SEC-069
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:50b83f01c23c
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > refuses count on a repository that was never bound
@@ -1442,7 +1442,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-070
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-015
 - statement: sha256:0482af58d549
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/repository-binding.spec.ts › repository binding > attaches a resolver once
@@ -1450,7 +1450,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-071
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:a7ae5aee1936
 - covers:
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw when an adapter registers something other than a RepositoryAdapter
@@ -1459,7 +1459,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-072
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:32e6a9a1cbf3
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/repository-boot-checks.spec.ts › checkColumnsAreNotRelations > refuses a column carrying a relation name
@@ -1484,7 +1484,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-075
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:63966ccc46f4
 - covers:
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > keeps a repository out of a module that did not ask for it

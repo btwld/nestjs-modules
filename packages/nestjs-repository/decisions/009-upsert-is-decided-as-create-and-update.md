@@ -1,11 +1,13 @@
 ---
 id: REPOSITORY-DEC-009
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-015
+  - REPOSITORY-SEC-024
 ---
 
 # Upsert is decided as create and update
@@ -36,7 +38,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: the repository manifest has no entries.
+REPOSITORY-SEC-024, accepted in this record; SEC-015, still a candidate.
+Their covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
