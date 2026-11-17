@@ -1804,13 +1804,25 @@ export abstract class RepositoryAdapter<
 
   // Query operations
 
+  /**
+   * A copy of a read's options for its hooks. The call was decided on the
+   * caller's own object, which may carry a mark for a call the repository
+   * makes itself; a hook is handed the copy, unmarked, so passing it to
+   * any repository, this one included, is decided as its caller.
+   */
+  private hookOptions<Options extends PlainLiteralObject>(
+    options: Options,
+  ): Options {
+    return { ...options };
+  }
+
   async find(options: RepositoryFindOptions<Entity> = {}): Promise<Entity[]> {
     this.requireBinding();
     const call = await this.authorize([ActionEnum.READ], options);
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.find.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.FIND,
@@ -1843,7 +1855,7 @@ export abstract class RepositoryAdapter<
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.findOne.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.FIND_ONE,
@@ -1874,7 +1886,7 @@ export abstract class RepositoryAdapter<
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.count.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.COUNT,
@@ -1908,7 +1920,7 @@ export abstract class RepositoryAdapter<
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.findAndCount.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.FIND_AND_COUNT,

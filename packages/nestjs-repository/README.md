@@ -2897,8 +2897,9 @@ Only the repository's own calls skip authority: the activity record of a
 write already decided, the read `RowScopeBase` makes to check a row is the
 caller's before writing it, and a cascade's reads finding the related rows
 to write. You cannot make a call skip authority. Everything else is decided
-as its caller, including cascade writes and hooks calling other
-repositories, even with the options object they were handed.
+as its caller, including cascade writes and hooks calling any repository,
+the same one included: a hook is handed a copy of a read's options, so
+passing them on carries nothing of the call it came from.
 
 A cascade write is decided as its caller, with one column left out of its
 column check: the foreign key linking each related row to its parent. The

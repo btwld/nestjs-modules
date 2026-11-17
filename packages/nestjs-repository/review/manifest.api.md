@@ -614,13 +614,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-033";
-        readonly status: "candidate";
-        readonly title: "Marks are made only inside the package, for one repository";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-016";
+        readonly title: "Marks are made only inside the package, and never reach a hook";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/authority/internal-call.ts";
                 readonly symbol: "isInternalCall";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#hookOptions";
             }, {
                 readonly file: "src/authority/internal-call.ts";
                 readonly symbol: "linkedColumns";

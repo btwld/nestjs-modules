@@ -36,7 +36,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-REPOSITORY-SEC-033, still a candidate. Its covering tests, in
+REPOSITORY-SEC-033, accepted in this record. A read's hooks are handed a copy
+of its options, so the mark never reaches one. Its covering tests, in
 `authority-internal-calls.spec.ts`, are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options

@@ -353,5 +353,45 @@ describe('calls the repository makes itself', () => {
         );
       }),
     );
+
+    it(
+      'should decide the same repository handed the check’s options by a hook',
+      covers('REPOSITORY-SEC-033', async () => {
+        const authority = new AuthorityFixture({
+          ...allow('role:admin', ORDER_TOKEN, ['create']),
+          ...allow('role:clerk', ORDER_TOKEN, ['update']),
+        });
+        const moduleRef = await compile(
+          [
+            {
+              key: ORDER_TOKEN,
+              entity: OrderEntityFixture,
+              authority: GOVERNED,
+              rowScope: { access: 'scoped', resolver: OrderRowScopeFixture },
+              hooks: [KeepsReadOptionsHook],
+            },
+          ],
+          authority,
+        );
+        await moduleRef.init();
+        const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
+          getDynamicRepositoryToken(ORDER_TOKEN),
+        );
+        const hook = moduleRef.get(KeepsReadOptionsHook, { strict: false });
+        await orders.create(ORDER, { ctx: scopedCtx(ADMIN, 'acme') });
+
+        await orders.update(
+          ORDER,
+          { description: 'changed' },
+          { ctx: scopedCtx(CLERK, 'acme') },
+        );
+        const [checkOptions] = hook.seen;
+
+        expect(checkOptions).toBeDefined();
+        await expect(orders.findOne(checkOptions ?? {})).rejects.toThrow(
+          AuthorityRefusedException,
+        );
+      }),
+    );
   });
 });

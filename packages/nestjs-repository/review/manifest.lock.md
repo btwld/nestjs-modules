@@ -1147,11 +1147,12 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-033
 
-- kind: SEC · status: candidate
-- statement: sha256:4fb770ce6d0b
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-016
+- statement: sha256:1f2148db66c3
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide a later read on the same ctx as its caller
   - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide another repository handed the check’s options by a hook
+  - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide the same repository handed the check’s options by a hook
 
 ## REPOSITORY-SEC-034
 

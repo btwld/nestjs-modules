@@ -953,18 +953,25 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-033',
-      status: 'candidate',
-      title: 'Marks are made only inside the package, for one repository',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-016',
+      title: 'Marks are made only inside the package, and never reach a hook',
       statement:
         'internalCall and linkedCall are exported from no entry point. A ' +
         'mark applies only to the options object it was made with, and only ' +
-        'on the repository it names: a later call on the same ctx, or the ' +
-        'options handed to another repository, is decided as its caller.',
+        'on the repository it names: a later call on the same ctx is ' +
+        'decided as its caller. A read’s hooks are handed a copy of its ' +
+        'options, never the marked object, so options a hook passes to any ' +
+        'repository, the same one included, are decided as its caller.',
       evidence: {
         code: [
           {
             file: 'src/authority/internal-call.ts',
             symbol: 'isInternalCall',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#hookOptions',
           },
           {
             file: 'src/authority/internal-call.ts',

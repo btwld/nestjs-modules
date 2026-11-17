@@ -48,7 +48,7 @@ Not recorded in the source.
 ### Confirmation
 
 REPOSITORY-SEC-029, SEC-030 and SEC-031, accepted in this record; SEC-033,
-still a candidate. Their covering tests are listed in
+accepted in REPOSITORY-DEC-016. Their covering tests are listed in
 `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
