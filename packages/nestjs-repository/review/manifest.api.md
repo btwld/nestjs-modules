@@ -1495,8 +1495,9 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-074";
-        readonly status: "candidate";
-        readonly title: "An entity is bound with the row scope forRoot was given";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
+        readonly title: "An entity is bound with the declarations forRoot was given";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{

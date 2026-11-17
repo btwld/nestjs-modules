@@ -2257,12 +2257,14 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-074',
-      status: 'candidate',
-      title: 'An entity is bound with the row scope forRoot was given',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
+      title: 'An entity is bound with the declarations forRoot was given',
       statement:
-        'The row-scope declaration each entity is bound with is the one ' +
-        'forRoot was given, whatever the adapter does to the entries it is ' +
-        'handed.',
+        'Each entity is checked and bound with the declarations forRoot was ' +
+        'given (its row scope, authority, write policy, activity, hook ' +
+        'entries and each relation’s settings), whatever the adapter does ' +
+        'to the entries it is handed.',
       evidence: {
         code: [
           {

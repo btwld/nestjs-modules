@@ -1502,9 +1502,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-074
 
-- kind: SEC · status: candidate
-- statement: sha256:579c1aba1f45
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
+- statement: sha256:8c7c2758d8d7
 - covers:
+  - packages/nestjs-repository/src/__tests__/declaration-copy.spec.ts › declarations an adapter rewrites > binds the cascade forRoot was given, not the rewritten one
+  - packages/nestjs-repository/src/__tests__/declaration-copy.spec.ts › declarations an adapter rewrites > binds the hook entries forRoot was given, not the rewritten ones
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope declared through an adapter that rewrites its entries > binds the declaration forRoot was given, not the rewritten one
 
 ## REPOSITORY-SEC-075

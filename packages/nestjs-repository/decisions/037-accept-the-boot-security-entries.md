@@ -11,6 +11,7 @@ affects:
   - REPOSITORY-SEC-069
   - REPOSITORY-SEC-071
   - REPOSITORY-SEC-072
+  - REPOSITORY-SEC-074
   - REPOSITORY-SEC-075
 ---
 
@@ -36,18 +37,20 @@ registration, binding and startup.
 ## Decision Outcome
 
 Chosen option: "Accept the area's entries in one record":
-REPOSITORY-SEC-067 to SEC-069, SEC-071, SEC-072 and SEC-075.
+REPOSITORY-SEC-067 to SEC-069, SEC-071, SEC-072, SEC-074 and SEC-075.
 
 ### Consequences
 
 - REPOSITORY-SEC-070 is accepted in REPOSITORY-DEC-015.
-- REPOSITORY-SEC-073, SEC-074 and SEC-076 stay candidates for now.
+- What each entity is checked and bound with is copied before any adapter
+  sees it (REPOSITORY-SEC-074).
+- REPOSITORY-SEC-073 and SEC-076 stay candidates for now.
 - The adapter-contract entries, REPOSITORY-SEC-077 to SEC-079, stay
   candidates (REPOSITORY-DEC-027).
 
 ### Confirmation
 
-The six entries above, accepted in this record. Their covering tests are
+The seven entries above, accepted in this record. Their covering tests are
 listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options

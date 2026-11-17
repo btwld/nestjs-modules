@@ -20,6 +20,7 @@ import {
 } from './federation/federation-reader.service.js';
 import { TransactionInterceptor } from './interceptors/transaction.interceptor.js';
 import { type RepositoryModuleOptionsInterface } from './interfaces/repository-module-options.interface.js';
+import { type RelationConfig } from './interfaces/repository-provider-options.interface.js';
 import { type RepositoryAdapterRegistration } from './interfaces/repository-root-options.interface.js';
 import { RepositoryBindingCheck } from './repository-binding.check.js';
 import {
@@ -60,17 +61,23 @@ export function createRepositoryRootModule(params: {
 }): DynamicModule {
   const { module, adapters, imports, optionsProvider } = params;
 
-  // Copied before any adapter sees the entries, so nothing an adapter does to
-  // them can change what is checked and bound.
+  // Copied, down to each relation's settings and each hook entry, before any
+  // adapter sees the entries, so nothing an adapter does to them can change
+  // what is checked and bound.
   const entries: RepositoryBindingEntry[] = adapters.flatMap(
     ({ adapter, entities }) =>
       entities.map((options) => ({
         adapterName: adapter.name,
         options: {
           ...options,
+          relations: options.relations && copyRelations(options.relations),
           rowScope: options.rowScope && { ...options.rowScope },
           authority: options.authority && { ...options.authority },
-          hooks: options.hooks && [...options.hooks],
+          hooks:
+            options.hooks &&
+            options.hooks.map((hook) =>
+              typeof hook === 'function' ? hook : { ...hook },
+            ),
           writePolicy: options.writePolicy && { ...options.writePolicy },
           activity: options.activity && {
             ...options.activity,
@@ -208,6 +215,25 @@ export function createRepositoryRootModule(params: {
     providers,
     exports: [...createRepositoryExports(), REPOSITORY_BINDING],
   };
+}
+
+/**
+ * `relations` with each relation's settings copied, its `distinctFilter`
+ * included, so changing the original reaches none of them.
+ */
+function copyRelations(
+  relations: Record<string, RelationConfig>,
+): Record<string, RelationConfig> {
+  return Object.fromEntries(
+    Object.entries(relations).map(([name, config]) => [
+      name,
+      {
+        ...config,
+        distinctFilter:
+          config.distinctFilter && structuredClone(config.distinctFilter),
+      },
+    ]),
+  );
 }
 
 function assertDistinctAdapters(
