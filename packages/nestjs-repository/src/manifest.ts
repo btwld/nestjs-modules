@@ -471,14 +471,12 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-013',
       status: 'candidate',
-      title:
-        'An authority is attached once, and a governed entity has one at startup',
+      title: 'An authority is attached once, and never request-scoped',
       statement:
         'A second attach of an authority to a repository fails with ' +
         'AUTHORITY_BOOT_CHECK_FAILED_ERROR and the first keeps deciding. An ' +
         'authority declared request-scoped, or request-scoped through a ' +
-        'dependency, fails startup, and so does a governed entity with no ' +
-        'authority attached when the module initializes.',
+        'dependency, fails startup.',
       evidence: {
         code: [
           {
@@ -1112,33 +1110,6 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
-      id: 'REPOSITORY-SEC-042',
-      status: 'candidate',
-      title: 'What a resolver returns for a read or an update is checked',
-      statement:
-        'What the resolver returns for a read passes the same query checks ' +
-        'as the caller’s read (REPOSITORY-SEC-006, SEC-007, SEC-008); what it ' +
-        'returns for update, replace and upsert is reduced to own columns ' +
-        'and may not change the primary key.',
-      evidence: {
-        code: [
-          {
-            file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#applyQueryScope',
-          },
-          {
-            file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#assertReadable',
-          },
-          {
-            file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#assertKeyUnchanged',
-          },
-        ],
-      },
-    },
-    {
-      kind: 'SEC',
       id: 'REPOSITORY-SEC-043',
       status: 'candidate',
       title: 'RowScopeBase reads add the scope columns',
@@ -1318,8 +1289,7 @@ export const manifest = defineManifest({
       title: 'relax lets a caller read past some scope columns',
       statement:
         'A RowScopeBase relax function names the scope columns a caller is ' +
-        'not held to on reads; those columns add no equality to its reads. ' +
-        'Writes are not relaxed.',
+        'not held to on reads; those columns add no equality to its reads.',
       relaxes: 'REPOSITORY-SEC-043',
       option: 'RowScopeBase.relax',
       evidence: {
@@ -3008,10 +2978,14 @@ export const manifest = defineManifest({
         'on RowScopeBase or written to RowScopeInterface, from the scope on ' +
         'the caller’s RowScopeCtx.',
       boundedBy: [
+        'REPOSITORY-SEC-001',
+        'REPOSITORY-SEC-003',
+        'REPOSITORY-SEC-006',
+        'REPOSITORY-SEC-007',
+        'REPOSITORY-SEC-008',
         'REPOSITORY-SEC-038',
         'REPOSITORY-SEC-040',
         'REPOSITORY-SEC-041',
-        'REPOSITORY-SEC-042',
         'REPOSITORY-SEC-043',
         'REPOSITORY-SEC-044',
         'REPOSITORY-SEC-045',
@@ -3408,7 +3382,15 @@ export const manifest = defineManifest({
       },
     },
   ],
-  retired: [],
+  retired: [
+    {
+      id: 'REPOSITORY-SEC-042',
+      retiredIn: 'REPOSITORY-DEC-028',
+      reason:
+        'Stated twice: REPOSITORY-SEC-001, SEC-003, SEC-006, SEC-007 and ' +
+        'SEC-008 each apply their check after the row-scope resolver.',
+    },
+  ],
   expectations: {
     options: [
       {

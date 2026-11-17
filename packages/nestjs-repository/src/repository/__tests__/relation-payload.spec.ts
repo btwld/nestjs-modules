@@ -385,19 +385,14 @@ describe('relations in write payloads', () => {
       ],
     ])(
       'is refused on %s',
-      covers(
-        ['REPOSITORY-SEC-003', 'REPOSITORY-SEC-042'],
-        async ([_op, write]) => {
-          const repo = new RecordingRepositoryFixture('employees');
-          repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
-          repo.setRowScopeResolver(new ChangesKey());
+      covers('REPOSITORY-SEC-003', async ([_op, write]) => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
+        repo.setRowScopeResolver(new ChangesKey());
 
-          await expect(write(repo)).rejects.toThrow(
-            PrimaryKeyImmutableException,
-          );
-          expect(repo.written).toEqual([]);
-        },
-      ),
+        await expect(write(repo)).rejects.toThrow(PrimaryKeyImmutableException);
+        expect(repo.written).toEqual([]);
+      }),
     );
   });
 

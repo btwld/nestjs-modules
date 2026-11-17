@@ -179,7 +179,7 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-FEAT-021
 
 - kind: FEAT · status: observed
-- boundedBy: REPOSITORY-SEC-038, REPOSITORY-SEC-040, REPOSITORY-SEC-041, REPOSITORY-SEC-042, REPOSITORY-SEC-043, REPOSITORY-SEC-044, REPOSITORY-SEC-045, REPOSITORY-SEC-046, REPOSITORY-SEC-049
+- boundedBy: REPOSITORY-SEC-001, REPOSITORY-SEC-003, REPOSITORY-SEC-006, REPOSITORY-SEC-007, REPOSITORY-SEC-008, REPOSITORY-SEC-038, REPOSITORY-SEC-040, REPOSITORY-SEC-041, REPOSITORY-SEC-043, REPOSITORY-SEC-044, REPOSITORY-SEC-045, REPOSITORY-SEC-046, REPOSITORY-SEC-049
 - statement: sha256:577d0277cb72
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > rule 1 — reads inject the scope columns > adds an eq predicate for the scope column
@@ -700,7 +700,7 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-OVR-003
 
 - kind: OVR · status: candidate
-- statement: sha256:f9eedc9aa272
+- statement: sha256:8963c16e4a04
 - covers:
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > leaves the caller's clause alone when every column is relaxed
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-base.spec.ts › RowScopeBase > relax — a caller that reads more broadly than it writes > needs no value for a relaxed column on a read, but does on a write
@@ -924,7 +924,7 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-013
 
 - kind: SEC · status: candidate
-- statement: sha256:9aef542747d6
+- statement: sha256:01274db8d07f
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority declared request-scoped
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority request-scoped through a dependency
@@ -1194,16 +1194,6 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > a hook that reassigns options.ctx > cannot change which principal the resolver enforces against
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for reads
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for writes
-
-## REPOSITORY-SEC-042
-
-- kind: SEC · status: candidate
-- statement: sha256:3b2ca9cd39b1
-- covers:
-  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > checks what a row scope resolver returns
-  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on replace
-  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on update
-  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on upsert
 
 ## REPOSITORY-SEC-043
 

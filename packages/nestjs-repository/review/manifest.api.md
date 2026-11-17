@@ -296,7 +296,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-013";
         readonly status: "candidate";
-        readonly title: "An authority is attached once, and a governed entity has one at startup";
+        readonly title: "An authority is attached once, and never request-scoped";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -710,24 +710,6 @@ export const manifest: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#resolveRowScopeContext";
-            }];
-        };
-    }, {
-        readonly kind: "SEC";
-        readonly id: "REPOSITORY-SEC-042";
-        readonly status: "candidate";
-        readonly title: "What a resolver returns for a read or an update is checked";
-        readonly statement: string;
-        readonly evidence: {
-            readonly code: [{
-                readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#applyQueryScope";
-            }, {
-                readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#assertReadable";
-            }, {
-                readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#assertKeyUnchanged";
             }];
         };
     }, {
@@ -1967,7 +1949,7 @@ export const manifest: {
         readonly commitment: "will";
         readonly title: "Row scope";
         readonly statement: string;
-        readonly boundedBy: ["REPOSITORY-SEC-038", "REPOSITORY-SEC-040", "REPOSITORY-SEC-041", "REPOSITORY-SEC-042", "REPOSITORY-SEC-043", "REPOSITORY-SEC-044", "REPOSITORY-SEC-045", "REPOSITORY-SEC-046", "REPOSITORY-SEC-049"];
+        readonly boundedBy: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-003", "REPOSITORY-SEC-006", "REPOSITORY-SEC-007", "REPOSITORY-SEC-008", "REPOSITORY-SEC-038", "REPOSITORY-SEC-040", "REPOSITORY-SEC-041", "REPOSITORY-SEC-043", "REPOSITORY-SEC-044", "REPOSITORY-SEC-045", "REPOSITORY-SEC-046", "REPOSITORY-SEC-049"];
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/row-scope/row-scope-base.ts";
@@ -2216,7 +2198,11 @@ export const manifest: {
             }];
         };
     }];
-    readonly retired: [];
+    readonly retired: [{
+        readonly id: "REPOSITORY-SEC-042";
+        readonly retiredIn: "REPOSITORY-DEC-028";
+        readonly reason: string;
+    }];
     readonly expectations: {
         readonly options: [{
             readonly path: "RowScopeBase.joinable";
