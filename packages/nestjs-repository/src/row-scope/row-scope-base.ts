@@ -282,8 +282,8 @@ export abstract class RowScopeBase<
     const found = await repository.findOne(
       internalCall(
         {
-          // A write with no scope columns was refused before this read, so
-          // there is always the key and at least one scope column.
+          // The key, and one equality per scope column; with no scope
+          // columns, a condition no row matches, so the write is a 404.
           where: Where.and(...conditions),
           withDeleted: true,
           ctx,

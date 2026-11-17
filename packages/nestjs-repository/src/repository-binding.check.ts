@@ -46,7 +46,8 @@ export class RepositoryBindingCheck implements OnModuleInit {
         `"${key}" declares the resolver ${declaration.resolver.name}, which ` +
           'was never built at startup because it, or something it depends ' +
           'on, is request-scoped. Keep the resolver and its dependencies ' +
-          'singleton-scoped and read the caller from ctx.',
+          'singleton-scoped and read the caller from the scope each call ' +
+          'hands it.',
       ];
     });
 

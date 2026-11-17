@@ -7,7 +7,8 @@ import {
 
 /**
  * Exception thrown when `update` or `replace` is given data that would change
- * the primary key of the entity it was called on.
+ * the primary key of the entity it was called on, or when a row scope
+ * resolver changes the primary key an `upsert` names.
  *
  * Both take the row to write as their first argument; `data` supplies field
  * values, not a target. A primary key in `data` would otherwise decide the row

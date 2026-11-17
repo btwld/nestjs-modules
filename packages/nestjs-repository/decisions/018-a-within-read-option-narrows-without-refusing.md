@@ -8,7 +8,7 @@ informed: []
 affects: []
 ---
 
-# A `within` read option narrows without refusing
+# A `within` read option narrows the default selection
 
 ## Context and Problem Statement
 
@@ -26,9 +26,16 @@ Not recorded in the source.
 
 ## Decision Outcome
 
-Chosen option: "Option B". `within` is a default the repository narrows and
-never refuses. CRUD List passes `?select=` as `select` and its route columns
-as `within`.
+Chosen option: "Option B". When a read names no `select`, `within` limits
+the default selection: the repository selects the columns `within` names
+that the actor may read, and drops the rest without refusing. It refuses
+only a `within` that can't be narrowed:
+
+- a name that is not a column of the entity (400);
+- a `within` that leaves nothing to read: a 403 when none of its columns is
+  readable, or a usage error when it names no column at all.
+
+CRUD List passes `?select=` as `select` and its route columns as `within`.
 
 ### Consequences
 

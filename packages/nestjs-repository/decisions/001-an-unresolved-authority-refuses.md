@@ -28,7 +28,8 @@ missing or unresolved decision must refuse, never default to allow.
 
 Chosen option: "Always refuse an unresolved decision". There is no `yield`
 setting. An action with no decision, or with an unresolved one, is refused
-with an exception that names the object, action, actor and gate. No default
+with an exception whose message names the action and entity; the actor and
+gate are in its context (SHARED-DEC-011). No default
 rule set ships, and an empty one refuses everything it is asked about.
 
 ### Consequences

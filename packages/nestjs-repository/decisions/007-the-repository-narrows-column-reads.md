@@ -8,7 +8,7 @@ informed: []
 affects: []
 ---
 
-# The repository narrows column reads; it never strips results
+# Root reads narrow in the query; write results and joined rows are trimmed
 
 ## Context and Problem Statement
 
@@ -34,7 +34,13 @@ Chosen option: "Narrow the query before the adapter".
 - An explicit `select` of an unreadable column is a 403.
 - `where`, `order` and joins on unreadable columns refuse, since filtering
   would reveal their values.
-- Write results narrow to readable columns the same way.
+- Write results can't be narrowed in a query, so they are trimmed to
+  readable columns after the adapter, keeping the primary key
+  (REPOSITORY-DEC-008). Joined rows are trimmed the same way, since a join
+  can't name its columns (REPOSITORY-DEC-010).
+- Trimming applies only to own columns the actor may not read. Any property
+  that is not an own column, or a joined relation's own column, still throws:
+  "extras throw" is about those, and is unchanged.
 - Access control's response filter stays silent.
 - An unknown column gets the same 403 as an unreadable one, for restricted
   actors (2026-11-13).

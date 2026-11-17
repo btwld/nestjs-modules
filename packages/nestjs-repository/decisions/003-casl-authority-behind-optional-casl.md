@@ -41,7 +41,8 @@ home-built engine reinvents the wheel.
 - The ability is cached per ctx and actor: one snapshot per call.
 - Denies are sorted last, so deny wins. The field matcher is exact, with no
   wildcards.
-- A rule with conditions is refused by CASL itself, with no extra guard.
+- A rule with conditions is refused by `CaslAuthority`'s rule check
+  (REPOSITORY-DEC-023): which rows a caller reaches is row scope's.
 - There is no bespoke engine, `validateMatrix` or revision system:
   governance and storage (revisions, approvals) are the app's.
 - The README shows how to write another adapter (Casbin or a hosted engine).

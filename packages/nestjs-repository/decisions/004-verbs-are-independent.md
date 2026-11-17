@@ -29,8 +29,9 @@ feature.
 
 ### Consequences
 
-- Row scope's pre-read is a public `findOne`, so on a scoped entity a
-  write-only actor fails there, which is expected.
+- Row scope's pre-read is a call the repository makes itself, which no
+  authority decides (REPOSITORY-DEC-005), so on a scoped entity a write-only
+  actor can still write its own rows.
 
 ### Confirmation
 

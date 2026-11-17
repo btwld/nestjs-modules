@@ -28,10 +28,12 @@ Chosen option: the cascade is decided before the parent is written
 (`CascadeWriter.authorize`), with conservative verbs.
 
 - create → create; merge → update and create (plus delete for a to-one set
-  to `null`); replace → update, create and delete.
-- `remove` finds every child first (internal reads), decides only relations
-  with rows, then writes. `deleteMany` finds and decides every parent's
-  children before writing any.
+  to `null`); replace → update and create, plus delete for a to-many, or
+  for a to-one set to `null`.
+- Removals are decided at each operation's entry, on every cascade relation
+  (REPOSITORY-DEC-020). `remove` then finds every child (internal reads)
+  before it writes; `deleteMany` finds every parent's children before
+  writing any.
 - The cascade's child-locating finds are internal calls.
 - `authorizeCascade` checks each child's own columns, and its own cascades,
   before the parent write.

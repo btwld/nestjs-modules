@@ -320,7 +320,7 @@ export abstract class RepositoryAdapter<
 
   /**
    * Whether a result may hold declared relations nobody joined, loaded by the
-   * driver on its own. Drivers read this to decide whether to load them.
+   * adapter on its own. Adapters read this to decide whether to load them.
    */
   get allowsEagerRelations(): boolean {
     return this._binding?.allowEagerRelations ?? false;
@@ -1156,8 +1156,7 @@ export abstract class RepositoryAdapter<
    *
    * Called from inside each operation's permeate callback, so scoping lands
    * after hooks and immediately before `do*` — a hook cannot run after scope
-   * has been applied. Whatever the resolver returns goes to the driver
-   * untouched.
+   * has been applied.
    *
    * `scope` is resolved from the caller's context *before* hooks ran, which is
    * what stops a hook returning `{ ...options, ctx: other }` from choosing
@@ -2410,11 +2409,6 @@ export abstract class RepositoryAdapter<
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * A soft-deleted row is immutable everywhere except through `restore()`.
-   * Enforced here — once, for every driver — rather than per-implementation,
-   * so no driver can forget or diverge from the invariant. See #471.
-   */
-  /**
    * Whether a row is soft-deleted is read from the row passed, so it must
    * hold the column: without it a soft-deleted row would pass as live.
    */
@@ -2467,6 +2461,10 @@ export abstract class RepositoryAdapter<
   /**
    * Throw `SoftDeletedImmutableException` if `entity` is currently
    * soft-deleted. `restore()` is the only way back.
+   *
+   * A soft-deleted row is immutable everywhere except through `restore()`.
+   * Enforced here — once, for every driver — rather than per-implementation,
+   * so no driver can forget or diverge from the invariant. See #471.
    */
   private assertMutable(entity: Entity): void {
     const deleteDateColumn = this.getDeleteDateColumn();
@@ -2516,10 +2514,6 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * An equality clause on the primary key, read as given, or `undefined` when
-   * the key is absent — nothing to identify a row with.
-   */
-  /**
    * Refuse a `deleteMany` naming a row that is no longer stored before its
    * cascade runs: the cascade removes each row's related rows first, so a
    * refusal from the driver would come after the others' were gone. Reads
@@ -2544,6 +2538,10 @@ export abstract class RepositoryAdapter<
     }
   }
 
+  /**
+   * An equality clause on the primary key, read as given, or `undefined` when
+   * the key is absent — nothing to identify a row with.
+   */
   private keyClause(entity: DeepPartial<Entity>): WhereClause | undefined {
     const primaryColumn = this.getPrimaryColumn();
     if (primaryColumn === undefined || !isObject(entity)) return undefined;

@@ -46,7 +46,8 @@ function gateOf(
  * - A rule naming `fields` covers those columns only, by exact name; one
  *   naming none covers every column.
  * - Rules are checked before use (`ruleProblems`): rules with a problem
- *   refuse the call, as does every other call on the same ctx. A rule may
+ *   refuse the call, as does every other call on the same ctx for that
+ *   actor. A rule may
  *   name only an entity this authority governs, which each repository it
  *   is attached to tells it at startup with its columns, or a subject in
  *   `options.subjects`; only one of the six actions a repository asks, or a

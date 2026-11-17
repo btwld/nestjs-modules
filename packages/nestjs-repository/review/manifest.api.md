@@ -1484,7 +1484,7 @@ export const manifest: {
         readonly kind: "INV";
         readonly id: "REPOSITORY-INV-022";
         readonly status: "observed";
-        readonly title: "Every exception class has a fault and an errorCode";
+        readonly title: "Every non-federated exception class has a fault and an errorCode";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{

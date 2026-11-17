@@ -515,7 +515,7 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-INV-022
 
 - kind: INV · status: observed
-- statement: sha256:3f9372aaa96d
+- statement: sha256:6d8607342786
 - covers:
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ActivityBootException' has errorCode='ACTIVITY_BOOT_CHECK_FAILED'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ActivityBootException' has fault='usage'

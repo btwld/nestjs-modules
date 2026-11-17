@@ -6,7 +6,7 @@ import {
 /**
  * Thrown when the rules `CaslAuthority` is given for an actor cannot be
  * used, listing every problem found. Refuses the call, and every other call
- * on the same ctx.
+ * on the same ctx for that actor.
  */
 export class CaslAuthorityRulesInvalidException extends RuntimeException {
   declare context: RuntimeException['context'] & { problems: string[] };

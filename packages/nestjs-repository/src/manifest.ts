@@ -2270,10 +2270,10 @@ export const manifest = defineManifest({
       kind: 'INV',
       id: 'REPOSITORY-INV-022',
       status: 'observed',
-      title: 'Every exception class has a fault and an errorCode',
+      title: 'Every non-federated exception class has a fault and an errorCode',
       statement:
-        'Every RuntimeException subclass the package defines carries a fault ' +
-        'and its own errorCode.',
+        'Every non-federated RuntimeException subclass the package defines ' +
+        'carries a fault and its own errorCode.',
       evidence: {
         code: [
           {

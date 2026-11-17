@@ -266,7 +266,8 @@ function assertResolversNotRequestScoped(
     return [
       `"${options.key}" declares the request-scoped resolver ` +
         `${registration.resolver.name}. Resolvers are bound once, at ` +
-        'startup; make it singleton-scoped and read the caller from ctx.',
+        'startup; make it singleton-scoped and read the caller from the ' +
+        'scope each call hands it.',
     ];
   });
 

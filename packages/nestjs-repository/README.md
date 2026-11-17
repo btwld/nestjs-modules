@@ -105,9 +105,12 @@ export class AppModule {}
 Each entry is checked against its adapter's options, so a misspelled option,
 or one only another adapter understands, does not compile.
 
-Every repository is checked while the application is created: a
-misconfigured entity stops `NestFactory.create()` (or `Test.compile()`) with an
-exception naming it. A second registration that reads the same rows, under
+Every repository is checked at startup, with an exception naming the
+misconfigured entity. Most checks stop `NestFactory.create()` (or
+`Test.compile()`). The ones that need every provider resolved (repositories
+never bound, a scoped entity with no resolver attached, a governed entity
+with no authority attached) fail when the application initializes, at
+`app.init()` or `app.listen()`. A second registration that reads the same rows, under
 any key or entity class, fails with `RepositoryDuplicateUrnException`, because
 its row scope, authority, write policy and hooks could otherwise disagree
 with the first.
@@ -416,8 +419,10 @@ same way.
 `@concepta/nestjs-repository/conformance/adapter` is the adapter contract as a test
 suite: what your adapter reports, how it translates every read, what each
 write persists, and which database errors it reports. Run it once per
-database your adapter supports. You give it a harness, and it registers its
-own cases with your test runner:
+database your adapter supports. An adapter your application writes for
+itself runs it exactly as a published one does: the repository's guarantees
+hold over an adapter only as far as it passes. You give it a harness, and it
+registers its own cases with your test runner:
 
 ```ts
 import { runRepositoryConformance } from '@concepta/nestjs-repository/conformance/adapter';
@@ -1946,11 +1951,13 @@ repository calls, not only to calls that pass through a controller.
 
 **The division of labour is the thing to understand first.** The implementer
 owns all enforcement: the read predicate, stamping a write, refusing one, any
-visibility read. The framework owns exactly one guarantee — that your callback
-is invoked at every repository entry point, with that operation's real input,
-before the adapter sees it. It never inspects or second-guesses what you
-return. There is deliberately no read-side guard: if your resolver returns an
-unscoped query, it runs.
+visibility read. The framework guarantees that your callback is invoked at
+every repository entry point, with that operation's real input, before the
+adapter sees it. What you return still passes the repository's own checks: a
+read is checked like the caller's (own columns, declared and joined relations,
+the filter limit), and the data of a write is reduced to own columns.
+Whether it is *scoped* is yours: there is deliberately no read-side guard, so
+if your resolver returns an unscoped query, it runs.
 
 For scope expressible as column equality — one column or several — extend
 [`RowScopeBase`](#rowscopebase) rather than writing that enforcement
@@ -2675,7 +2682,8 @@ export class AuthorityModule {}
   [Actor and Authority](../nestjs-core/README.md#actor-and-authority)), plus
   any name the authority doesn't know: the call fails with
   `CaslAuthorityRulesInvalidException`, a `500` (fault `usage`) listing
-  every problem, and every later call on that `ctx` fails the same way.
+  every problem, and every later call on that `ctx` for that actor fails the
+  same way.
   Check stored rules before saving them with the authority's own
   `ruleProblems(rules)`, which runs the same check, names included.
   `ruleGaps(rules)` lists, for the same names, every action on every
@@ -2881,6 +2889,11 @@ caller's before writing it, and a cascade's reads finding the related rows
 to write. You cannot make a call skip authority. Everything else is decided
 as its caller, including cascade writes and hooks calling other
 repositories, even with the options object they were handed.
+
+A cascade write is decided as its caller, with one column left out of its
+column check: the foreign key linking each related row to its parent. The
+repository sets that value to the parent's key, so the actor never chooses
+it and needs no write right on it.
 
 As with row scope, the adapter's own client used directly, or SQL that
 bypasses the repository, is outside it.
@@ -3500,7 +3513,7 @@ also exported for manual provider wiring.
 | `EntityAlreadyExistsException` | A `create`/`createMany` supplied a primary key that already names a row — create inserts, it never updates. Use `upsert` for insert-or-update |
 | `EntityNotFoundException` | An `update` or `replace` on an entity without a version column, or a `delete` or `deleteMany` without `expectedVersion`, named a row that is no longer stored, such as one another request deleted after it was read (HTTP 404). A `deleteMany` naming one deletes none of the others, nor their cascaded rows |
 | `SoftDeletedImmutableException` | An `update`, `replace` or `upsert` targeted a soft-deleted row (409 Conflict). `restore` it first — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
-| `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names (400). Delete and create to move a record to a new key |
+| `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, or a row scope resolver changed the key an `upsert` names (400). Delete and create to move a record to a new key |
 | `RelationWriteException` | A write payload carried a relation not marked `cascade: true`. An owning relation is written through its foreign key column; any other through the related entity's own repository — see [Writing relations](#writing-relations) |
 | `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one — see [Cascading writes](#cascading-writes) |
 | `UnknownColumnException` | A write payload, or a read's `select`, `within`, `where` or `order`, named a property that is not a column of the entity; the message lists them (for an actor an authority limits to some columns, a `select`, `where` or `order` gets `AuthorityRefusedException` instead) — see [Writing relations](#writing-relations) and [What a read may name](#what-a-read-may-name) |
@@ -3521,7 +3534,7 @@ also exported for manual provider wiring.
 | `AuthorityRefusedException` | The authority governing an entity refused the caller's action or a column it names, or the call carried no actor (403). The message names the action and entity key only; `context.refusal`, `context.actor`, `context.columns`, `context.gate` and `context.gates` are for logs — see [Refusals](#refusals) |
 | `AuthorityUnboundException` | A governed entity was asked to serve an operation before its authority was attached — used from another provider's constructor during startup. It refuses rather than running undecided |
 | `AuthorityBootException` | One or more authority checks failed at startup; the message lists every failure — see [Authority startup checks](#authority-startup-checks) |
-| `CaslAuthorityRulesInvalidException` | From `optional/casl`: the rules `rulesFor` returned for an actor cannot be used (500, fault `usage`); the message lists every problem, and every later call on the same `ctx` fails too — see [Rules with CASL](#rules-with-casl) |
+| `CaslAuthorityRulesInvalidException` | From `optional/casl`: the rules `rulesFor` returned for an actor cannot be used (500, fault `usage`); the message lists every problem, and every later call on the same `ctx` for that actor fails too — see [Rules with CASL](#rules-with-casl) |
 | `AppendOnlyViolationException` | An operation would have changed a stored row on an entity declared append-only. Append a correcting record instead |
 | `WritePolicyBootException` | One or more structural write-policy checks failed at startup; the message lists every failure |
 | `ActivityWriteException` | A write's activity record couldn't be stored. A refusal by the store, such as its row scope, keeps its status (a `403` stays a `403`); anything else is a `500`. Without a transaction, the write itself is already stored — see [Transactions](#transactions) |

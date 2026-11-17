@@ -6,8 +6,8 @@ import {
 } from '@concepta/nestjs-core';
 
 /**
- * Exception thrown when a write payload, or a read's select, filter or sort,
- * names a property that is not one of the entity's own columns.
+ * Exception thrown when a write payload, or a read's select, within, filter
+ * or sort, names a property that is not one of the entity's own columns.
  *
  * Only the entity's own columns reach the adapter, so nothing an adapter
  * might make of another property can write or read past the repository's
