@@ -792,8 +792,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-004
 
-- kind: SEC · status: candidate
-- statement: sha256:0bfdfa2ce0e8
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-032
+- statement: sha256:6eac1f1b4e76
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/create-guard.spec.ts › create guard > a primary key that is also a join column > reads the key column
   - packages/nestjs-repository/src/repository/__tests__/create-guard.spec.ts › create guard > allows a create with no primary key, without reading

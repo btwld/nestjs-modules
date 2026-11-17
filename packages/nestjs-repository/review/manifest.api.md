@@ -74,7 +74,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-004";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-032";
         readonly title: "A create naming a stored row is refused";
         readonly statement: string;
         readonly evidence: {

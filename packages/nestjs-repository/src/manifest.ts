@@ -125,14 +125,17 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-004',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-032',
       title: 'A create naming a stored row is refused',
       statement:
-        'A create or createMany whose primary key names a stored row, ' +
-        'soft-deleted rows included, is refused with ENTITY_ALREADY_EXISTS ' +
-        '(409) before anything is written. The check reads by key after the ' +
-        'row-scope resolver, on the key that will be written; a create with ' +
-        'no primary key reads nothing.',
+        'A create or createMany whose primary key names a row stored when ' +
+        'it is checked, soft-deleted rows included, is refused with ' +
+        'ENTITY_ALREADY_EXISTS (409) before anything is written. The check ' +
+        'reads by key after the row-scope resolver, on the key that will be ' +
+        'written; a create with no primary key reads nothing. The check and ' +
+        'the write are atomic only as the caller’s transaction makes them, ' +
+        'as the repository opens none.',
       evidence: {
         code: [
           {

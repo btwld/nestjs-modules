@@ -9,6 +9,7 @@ affects:
   - REPOSITORY-SEC-001
   - REPOSITORY-SEC-002
   - REPOSITORY-SEC-003
+  - REPOSITORY-SEC-004
 ---
 
 # Accept the data-in security entries
@@ -33,18 +34,21 @@ what a write may hand the adapter.
 ## Decision Outcome
 
 Chosen option: "Accept the area's entries in one record":
-REPOSITORY-SEC-001, SEC-002 and SEC-003.
+REPOSITORY-SEC-001 to SEC-004.
 
 ### Consequences
 
 - Every write naming a stored row keeps to the row it names, and names it
   by its primary key (REPOSITORY-SEC-003).
-- REPOSITORY-SEC-004 and SEC-005 stay candidates for now.
+- A create's check that its key is free is atomic with the write only as
+  the caller's transaction makes it (REPOSITORY-SEC-004,
+  REPOSITORY-DEC-025).
+- REPOSITORY-SEC-005 stays a candidate for now.
 
 ### Confirmation
 
-REPOSITORY-SEC-001, SEC-002 and SEC-003, accepted in this record. Their
-covering tests are listed in `review/manifest.lock.md`.
+REPOSITORY-SEC-001 to SEC-004, accepted in this record. Their covering tests
+are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

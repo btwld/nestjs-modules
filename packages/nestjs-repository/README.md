@@ -325,13 +325,16 @@ Caller-supplied primary keys are otherwise fine. A key is only checked when it
 is present; leaving it out is the ordinary generated-key create and is
 untouched.
 
-**This is a check-then-write with a real race.** A row inserted between the
-check and the write is *overwritten* rather than rejected, because an adapter
-implementing create as a write-by-key re-reads and updates — so no uniqueness
-constraint catches it. A transaction narrows the window but does not close it
-at READ COMMITTED, where the adapter's own re-read sees the committed row.
-Losing the race requires a concurrent insert of the *same* primary key:
-unreachable for generated keys, narrow for caller-supplied ones.
+**The check and the write are atomic only as your transaction makes them.**
+The repository opens no transaction of its own, so atomicity is yours. Run
+the create in a transaction at REPEATABLE READ or stronger, and a row
+inserted after the check stays invisible to the adapter's write too: the
+write inserts, and the database's uniqueness constraint refuses it. Outside
+a transaction, or at READ COMMITTED, a row inserted between the check and
+the write is *overwritten* rather than rejected, because an adapter
+implementing create as a write-by-key re-reads and updates. Losing the race
+needs a concurrent insert of the *same* primary key: unreachable for
+generated keys, narrow for caller-supplied ones.
 
 ### Concrete Members
 
