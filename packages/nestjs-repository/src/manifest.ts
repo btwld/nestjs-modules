@@ -316,9 +316,10 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-009',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-033',
       title:
-        'A result property that is not an own column or a joined relation throws',
+        'A result property that is not a selected own column or a joined relation throws',
       statement:
         'Every row the adapter returns to find, findOne, findAndCount and ' +
         'each write is checked before it reaches the caller: every ' +
@@ -326,13 +327,21 @@ export const manifest = defineManifest({
         'of a result row, and of each relation it holds, must be an own ' +
         'column, or a joined relation holding only that relation’s own ' +
         'columns; anything else throws REPOSITORY_QUERY_ERROR, and so does a ' +
-        'joined relation missing from a row. A property whose value is ' +
-        'undefined is not counted.',
+        'joined relation missing from a row. On a read that selects columns, ' +
+        'a row’s own columns must be among them, or it throws the same way. ' +
+        'A row-scope resolver that hands back a read selecting more than it ' +
+        'was handed, or nothing, is refused with REPOSITORY_QUERY_ERROR ' +
+        'before the adapter. A property whose value is undefined is not ' +
+        'counted.',
       evidence: {
         code: [
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#assertRows',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertSelectKept',
           },
           {
             file: 'src/repository/repository-adapter.ts',
@@ -645,7 +654,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-020',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-007',
       title: 'A read naming a column the actor may not read refuses',
       statement:
         'On a governed entity, a read that selects, filters or sorts on a ' +

@@ -9,6 +9,7 @@ affects:
   - REPOSITORY-SEC-006
   - REPOSITORY-SEC-007
   - REPOSITORY-SEC-008
+  - REPOSITORY-SEC-009
 ---
 
 # Accept the data-out security entries
@@ -33,17 +34,18 @@ what a read may name and what a result may hold.
 ## Decision Outcome
 
 Chosen option: "Accept the area's entries in one record":
-REPOSITORY-SEC-006, SEC-007 and SEC-008.
+REPOSITORY-SEC-006, SEC-007, SEC-008 and SEC-009.
 
 ### Consequences
 
 - REPOSITORY-SEC-010 is accepted in REPOSITORY-DEC-011.
-- REPOSITORY-SEC-009 stays a candidate for now.
+- A read's result is checked against the columns it selects
+  (REPOSITORY-SEC-009).
 
 ### Confirmation
 
-REPOSITORY-SEC-006, SEC-007 and SEC-008, accepted in this record. Their
-covering tests are listed in `review/manifest.lock.md`.
+REPOSITORY-SEC-006, SEC-007, SEC-008 and SEC-009, accepted in this record.
+Their covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

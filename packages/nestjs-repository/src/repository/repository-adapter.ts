@@ -1186,8 +1186,36 @@ export abstract class RepositoryAdapter<
       : readable;
 
     this.assertReadable(scoped, operation, scope);
+    this.assertSelectKept(readable, scoped);
 
     return scoped;
+  }
+
+  /**
+   * Refuse a resolver's read that selects more than the read it was handed.
+   * With no select, or a column outside the one it was handed, it would read
+   * columns the caller's read left out.
+   */
+  private assertSelectKept(
+    handed: RepositoryFindOneOptions<Entity>,
+    returned: RepositoryFindOneOptions<Entity>,
+  ): void {
+    const narrowed = (handed.select ?? []).map(String);
+    if (narrowed.length === 0) return;
+
+    const selected = (returned.select ?? []).map(String);
+    const added = selected.filter((column) => !narrowed.includes(column));
+    if (selected.length > 0 && added.length === 0) return;
+
+    throw new RepositoryQueryException(this.metadata.name, {
+      message:
+        'The row scope resolver of %s widened the columns a read selects: %s',
+      messageParams: [
+        this.metadata.name,
+        added.length > 0 ? added.join(', ') : 'every column',
+      ],
+      fault: 'usage',
+    });
   }
 
   /**
@@ -1554,13 +1582,19 @@ export abstract class RepositoryAdapter<
   /**
    * Throw when a row the driver returned is not what the call asked for. A row
    * holds each relation in `join`, holding that relation's own columns, and may
-   * hold its own columns; with `allowEagerRelations`, also any other declared
-   * relation, holding its own columns too. A joined relation that is absent or
-   * `undefined` is refused; any other property whose value is `undefined`
-   * carries nothing and is not counted.
+   * hold its own columns, only those in `select` when it names any; with
+   * `allowEagerRelations`, also any other declared relation, holding its own
+   * columns too. A joined relation that is absent or `undefined` is refused;
+   * any other property whose value is `undefined` carries nothing and is not
+   * counted.
    */
-  private assertRows(rows: (Entity | null)[], join: JoinClause[] = []): void {
+  private assertRows(
+    rows: (Entity | null)[],
+    join: JoinClause[] = [],
+    select: readonly unknown[] = [],
+  ): void {
     const columns = new Set(this.metadata.columns.map((column) => column.name));
+    const selected = new Set(select.map(String));
     const relationColumns = new Map(
       (this.metadata.relations ?? []).map((relation) => [
         relation.name,
@@ -1581,7 +1615,11 @@ export abstract class RepositoryAdapter<
 
       for (const key of Object.keys(values)) {
         const value: unknown = values[key];
-        if (value === undefined || columns.has(key)) continue;
+        if (value === undefined) continue;
+        if (columns.has(key)) {
+          if (selected.size > 0 && !selected.has(key)) unexpected.add(key);
+          continue;
+        }
 
         const targetColumns = relationColumns.get(key);
         if (targetColumns && (joined.has(key) || this.allowsEagerRelations)) {
@@ -1620,7 +1658,7 @@ export abstract class RepositoryAdapter<
       throw new RepositoryQueryException(this.metadata.name, {
         message:
           'The driver returned %s properties nothing asked for: %s. A result ' +
-          'holds its own columns and the relations its read joins',
+          'holds the own columns its read selects and the relations it joins',
         messageParams: [this.metadata.name, [...unexpected].join(', ')],
       });
     }
@@ -1771,7 +1809,7 @@ export abstract class RepositoryAdapter<
           await this.toDriverQuery(query, { ctx: options.ctx, scope }),
         );
         await this.attachFederated(rows, query, { ctx: options.ctx, scope });
-        this.assertRows(rows, query.join);
+        this.assertRows(rows, query.join, query.select);
         this.toReadableJoins(rows, joins);
         return rows;
       },
@@ -1804,7 +1842,7 @@ export abstract class RepositoryAdapter<
           await this.toDriverQuery(query, { ctx: options.ctx, scope }),
         );
         await this.attachFederated([row], query, { ctx: options.ctx, scope });
-        this.assertRows([row], query.join);
+        this.assertRows([row], query.join, query.select);
         this.toReadableJoins([row], joins);
         return row;
       },
@@ -1869,7 +1907,7 @@ export abstract class RepositoryAdapter<
           await this.toDriverQuery(query, { ctx: options.ctx, scope }),
         );
         await this.attachFederated(rows, query, { ctx: options.ctx, scope });
-        this.assertRows(rows, query.join);
+        this.assertRows(rows, query.join, query.select);
         this.toReadableJoins(rows, joins);
         return [rows, total];
       },

@@ -1,4 +1,4 @@
-import { HttpStatus } from '@nestjs/common';
+import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
 import { type DeepPartial } from '@concepta/nestjs-core';
 
@@ -13,9 +13,15 @@ import { RepositoryBootException } from '../../exceptions/repository-boot.except
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
 import { covers } from '../../manifest.covers.js';
+import {
+  type RowScopeInterface,
+  type RowScopeQueryParams,
+  type RowScopeWriteParams,
+} from '../../row-scope/interfaces/row-scope.interface.js';
 import { type JoinClause } from '../interfaces/join-clause.interface.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type RepositoryFindOptions } from '../interfaces/repository-options.interface.js';
+import { type WhereClause } from '../interfaces/where-clause.interface.js';
 import { SortOrder } from '../repository.types.js';
 import { Where } from '../where.helpers.js';
 
@@ -106,16 +112,49 @@ const JOIN_DEPARTMENT: JoinClause[] = [{ relation: 'department' }];
 type Read = (
   repo: ResultFixture,
   join?: JoinClause[],
+  select?: (keyof EmployeeFixture)[],
 ) => Promise<(EmployeeFixture | null)[]>;
 
 const READS: [string, Read][] = [
-  ['find', (repo, join) => repo.find({ join })],
-  ['findOne', async (repo, join) => [await repo.findOne({ join })]],
+  ['find', (repo, join, select) => repo.find({ join, select })],
+  [
+    'findOne',
+    async (repo, join, select) => [await repo.findOne({ join, select })],
+  ],
   [
     'findAndCount',
-    async (repo, join) => (await repo.findAndCount({ join }))[0],
+    async (repo, join, select) =>
+      (await repo.findAndCount({ join, select }))[0],
   ],
 ];
+
+/** Hands back the read without its select, so it would read every column. */
+class DropsSelect implements RowScopeInterface {
+  scopeQuery<Options extends { where?: WhereClause }>(
+    params: RowScopeQueryParams<Options, PlainLiteralObject>,
+  ): Options {
+    return { ...params.options, select: undefined };
+  }
+  scopeWrite<Value extends PlainLiteralObject>(
+    params: RowScopeWriteParams<Value>,
+  ): Value {
+    return params.value;
+  }
+}
+
+/** Hands back the read selecting one more column than it was handed. */
+class WidensSelect implements RowScopeInterface {
+  scopeQuery<Options extends { where?: WhereClause }>(
+    params: RowScopeQueryParams<Options, PlainLiteralObject>,
+  ): Options {
+    return { ...params.options, select: ['id', 'name', 'departmentId'] };
+  }
+  scopeWrite<Value extends PlainLiteralObject>(
+    params: RowScopeWriteParams<Value>,
+  ): Value {
+    return params.value;
+  }
+}
 
 async function refusal(call: Promise<unknown>): Promise<unknown> {
   return call.then(
@@ -135,8 +174,8 @@ async function expectUnasked(
     expect(error.fault).toBe('internal');
     expect(error.message).toBe(
       'The driver returned Employee properties nothing asked for: ' +
-        `${properties}. A result holds its own columns and the relations its ` +
-        'read joins',
+        `${properties}. A result holds the own columns its read selects and ` +
+        'the relations it joins',
     );
   }
 }
@@ -159,6 +198,55 @@ describe('what a result may hold', () => {
         repo.rows = [{ id: 'e1', nickname: 'Ace' }];
 
         await expectUnasked(read(repo), 'nickname');
+      }),
+    );
+
+    it('returns a row holding the columns its read selects', async () => {
+      const repo = new ResultFixture('employees');
+      repo.bind({});
+      repo.rows = [{ id: 'e1', name: 'Ada' }];
+
+      await expect(read(repo, undefined, ['id', 'name'])).resolves.toEqual(
+        repo.rows,
+      );
+    });
+
+    it(
+      'refuses a row holding an own column its read did not select',
+      covers('REPOSITORY-SEC-009', async () => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        // An adapter that ignored the select.
+        repo.rows = [{ id: 'e1', name: 'Ada', departmentId: 'd1' }];
+
+        await expectUnasked(
+          read(repo, undefined, ['id', 'name']),
+          'departmentId',
+        );
+      }),
+    );
+
+    it.for<[string, new () => RowScopeInterface, string]>([
+      ['drops the select', DropsSelect, 'every column'],
+      ['selects a column it was not handed', WidensSelect, 'departmentId'],
+    ])(
+      'refuses a row scope resolver that %s',
+      covers('REPOSITORY-SEC-009', async ([_case, resolver, widened]) => {
+        const repo = new ResultFixture('employees');
+        repo.bind({ rowScope: { access: 'scoped', resolver } });
+        repo.setRowScopeResolver(new resolver());
+
+        const error = await refusal(read(repo, undefined, ['id', 'name']));
+
+        expect(error).toBeInstanceOf(RepositoryQueryException);
+        if (error instanceof RepositoryQueryException) {
+          expect(error.fault).toBe('usage');
+          expect(error.message).toBe(
+            'The row scope resolver of Employee widened the columns a read ' +
+              `selects: ${widened}`,
+          );
+        }
+        expect(repo.reads).toEqual([]);
       }),
     );
 

@@ -196,13 +196,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-009";
-        readonly status: "candidate";
-        readonly title: "A result property that is not an own column or a joined relation throws";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-033";
+        readonly title: "A result property that is not a selected own column or a joined relation throws";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#assertRows";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertSelectKept";
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#checkedRow";
@@ -416,7 +420,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-020";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-007";
         readonly title: "A read naming a column the actor may not read refuses";
         readonly statement: string;
         readonly evidence: {

@@ -867,8 +867,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-009
 
-- kind: SEC · status: candidate
-- statement: sha256:15ac46a18134
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-033
+- statement: sha256:c7acf4e84132
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on create when it holds more than its columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > a write result > is refused on createMany when it holds more than its columns
@@ -885,18 +885,27 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a joined to-many relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a relation the read did not join
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row holding a property that is not a column
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row holding an own column its read did not select
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row scope resolver that drops the select
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row scope resolver that selects a column it was not handed
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation left off the row
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation set to undefined
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined to-many relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a relation the read did not join
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row holding a property that is not a column
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row holding an own column its read did not select
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row scope resolver that drops the select
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row scope resolver that selects a column it was not handed
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation left off the row
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation set to undefined
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined to-many relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a relation the read did not join
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row holding a property that is not a column
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row holding an own column its read did not select
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row scope resolver that drops the select
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row scope resolver that selects a column it was not handed
 
 ## REPOSITORY-SEC-010
 
@@ -1025,7 +1034,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-020
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-007
 - statement: sha256:0100b8e79bbc
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > should refuse 'counting by' a column the actor may not read

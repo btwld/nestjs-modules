@@ -930,8 +930,10 @@ related row its `where` keeps.
 
 A row comes back holding its own columns and the relations its read joined,
 each of those holding the related entity's own columns. That holds for the
-rows a write returns too. If the adapter hands back anything else, the call
-throws `RepositoryQueryException` instead of returning it.
+rows a write returns too. A read that selects columns gets only those. If
+the adapter hands back anything else, the call throws
+`RepositoryQueryException` instead of returning it. So does a row scope
+resolver that hands back a read selecting more columns than it was handed.
 
 Every own column is there, `null` where the row holds no value. A write that
 leaves the row stored returns it as it is now stored; `delete` and

@@ -40,11 +40,11 @@ REPOSITORY-SEC-011, SEC-017, SEC-035 and SEC-037.
 
 - The area's other entries are accepted in the records that decide them:
   REPOSITORY-DEC-001 (SEC-014, 016, 028, 034), DEC-005 (SEC-029, 030, 031),
-  DEC-006 (SEC-023), DEC-007 (SEC-021), DEC-008 (SEC-026), DEC-009
+  DEC-006 (SEC-023), DEC-007 (SEC-020, 021), DEC-008 (SEC-026), DEC-009
   (SEC-024), DEC-010 (SEC-027), DEC-012 (SEC-032), DEC-014 (SEC-018),
   DEC-015 (SEC-013), DEC-018 (SEC-022), DEC-021 (SEC-025), DEC-022
   (SEC-012), DEC-023 (SEC-036) and DEC-024 (SEC-019).
-- REPOSITORY-SEC-015, SEC-020 and SEC-033 stay candidates for now.
+- REPOSITORY-SEC-015 and SEC-033 stay candidates for now.
 
 ### Confirmation
 

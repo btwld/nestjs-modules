@@ -55,8 +55,10 @@ Chosen option: "Narrow the query before the adapter".
 
 ### Confirmation
 
-REPOSITORY-SEC-021, accepted in this record; SEC-020, still a candidate.
-Their covering tests are listed in `review/manifest.lock.md`.
+REPOSITORY-SEC-020 and SEC-021, accepted in this record. Their covering
+tests are listed in `review/manifest.lock.md`. A root read's result is
+checked against the columns it selects (REPOSITORY-SEC-009), so the
+narrowing holds whatever the adapter returns.
 
 ## Pros and Cons of the Options
 
