@@ -389,6 +389,12 @@ does.
   Write listeners receive an entity built without running its constructor,
   so they can't rely on state the constructor sets, and reading an ES
   `#private` field throws.
+- **Lazy relations and getters.** A relation TypeORM loads lazily (typed
+  `Promise<…>`, or `lazy: true`) is read when your code first touches it,
+  straight through TypeORM, after the repository has checked the result:
+  its rows are not row-scoped, not decided by any authority, and not
+  checked. The same holds for any getter you declare on the entity class.
+  Join a relation to read it through the repository.
 - **`update` and `replace`** `save()` only the row's key and the columns in
   `data`: a stale `entity` never overwrites a later writer's change, and
   your listeners see just those columns. TypeORM writes a column only when

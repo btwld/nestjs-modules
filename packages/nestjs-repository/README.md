@@ -824,7 +824,8 @@ row (replaces it, on a `replace` or `upsert`), or creates it if there is
 none, and `null` deletes it. A payload with a
 different key is refused by the related repository
 (`PrimaryKeyImmutableException`). A to-one with more than one stored row is
-refused with `CascadeWriteException` (`409`). A soft-deleted row is not the one
+refused with `CascadeWriteException` (`409`), whose message says how many
+rows it found. A soft-deleted row is not the one
 the entity has, so a new one is created beside it.
 
 A `create`, `update`, `replace` or `upsert` returns the entity with the related
@@ -2832,7 +2833,9 @@ core's [`assertAuthority`](../nestjs-core/README.md#actor-and-authority).
   `within`; narrow it there. Only a `RepositoryInterface` implementation
   outside `forRoot()`, such as a test double, has to honour `within` itself.
 - **Writes.** Every column a write sets must be writable; the primary key is
-  not checked, since it names the row. A `replace` erases what it leaves out,
+  not checked, since it names the row. That holds for a key a caller supplies
+  on a `create` or `upsert` too: where an actor must not choose a row's key,
+  let the database generate it. A `replace` erases what it leaves out,
   so it needs every column writable, scope columns and the delete date
   included. A column a hook stamps is decided as the caller's, such as
   `createdBy` in [Defining a Hook](#defining-a-hook); on any other write,
@@ -2970,7 +2973,8 @@ RepositoryModule.forRoot({
 — `update`, `replace`, `upsert`, `delete`, `deleteMany`, `softDelete`,
 `restore` — is refused with `AppendOnlyViolationException` (`409`), even
 when the version is stale, so you never see a misleading optimistic-lock
-conflict.
+conflict. It is refused before any authority decision too, so every caller
+gets the same answer, whatever they may do: that the entity is append-only.
 
 `reason` is required so the decision is written down; nothing reads it.
 Declare other entities `{ access: 'mutable' }`, which behaves like no
@@ -3117,6 +3121,11 @@ as the version and dates. On an update or upsert, it doesn't, unless you sent
 them. An
 `upsert` doesn't say whether it inserted or updated. A column's old value is in
 the row's previous record.
+
+With `values: true`, a record copies each changed value into the store,
+whatever the writer may read of the recorded entity. Who may read the
+records is the store's own authority to decide; leave out any column no
+reader of the store should see with `omit`.
 
 ### Adding the actor
 
