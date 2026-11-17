@@ -1299,7 +1299,10 @@ export abstract class RepositoryAdapter<
         ? undefined
         : this.sharedScopeJoin(intoScoped, scope);
     if (intoScoped !== undefined && shared !== undefined) {
-      throw new RuntimeException({
+      const joinOn = [...new Set([...shared.missing, ...shared.columns])];
+      // The response names no scope column, as RowScopeBase's refusals
+      // don't; the message and context name them for the logs.
+      const refusal = new RuntimeException({
         message:
           'Cannot join "%s" of %s: the rows it reads are scoped on the same ' +
           'terms, but the join leaves out %s, so it could reach rows outside ' +
@@ -1308,11 +1311,22 @@ export abstract class RepositoryAdapter<
           intoScoped,
           this.metadata.name,
           shared.missing.join(', '),
-          [...new Set([...shared.missing, ...shared.columns])].join(', '),
+          joinOn.join(', '),
         ],
+        safeMessage:
+          'Cannot join "%s" of %s: the join could reach rows outside the ' +
+          'scope of the rows it reads',
+        safeMessageParams: [intoScoped, this.metadata.name],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
+      refusal.context = {
+        ...refusal.context,
+        relation: intoScoped,
+        missing: shared.missing,
+        joinOn,
+      };
+      throw refusal;
     }
     if (intoScoped !== undefined) {
       throw new RuntimeException({

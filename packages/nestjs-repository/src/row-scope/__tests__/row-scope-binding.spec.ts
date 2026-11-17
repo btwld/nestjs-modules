@@ -9,7 +9,11 @@ import {
 } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import {
+  AppContextHost,
+  CoreModule,
+  RuntimeException,
+} from '@concepta/nestjs-core';
 
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
@@ -559,6 +563,39 @@ describe('a join between entities scoped on the same terms', () => {
           'the same terms, but the join leaves out tenantId, so it could reach ' +
           'rows outside that scope. Make the relation join on (tenantId, orderId).',
       });
+    }),
+  );
+
+  it(
+    'answers the client without naming a scope column',
+    covers('REPOSITORY-SEC-048', async () => {
+      const error = await findLines(
+        JoinableTenantRowScopeFixture,
+        JoinableTenantRowScopeFixture,
+        OrderLineEntityFixture,
+      ).then(
+        () => undefined,
+        (caught: unknown) => caught,
+      );
+
+      expect(error).toBeInstanceOf(RuntimeException);
+      if (error instanceof RuntimeException) {
+        expect(error.getResponse()).toEqual({
+          statusCode: HttpStatus.BAD_REQUEST,
+          message:
+            'Cannot join "order" of OrderLine: the join could reach rows ' +
+            'outside the scope of the rows it reads',
+          errorCode: error.errorCode,
+          error: 'Bad Request',
+        });
+        expect(error.context).toEqual(
+          expect.objectContaining({
+            relation: 'order',
+            missing: ['tenantId'],
+            joinOn: ['tenantId', 'orderId'],
+          }),
+        );
+      }
     }),
   );
 

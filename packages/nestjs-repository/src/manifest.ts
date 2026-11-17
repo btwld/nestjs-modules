@@ -1275,14 +1275,16 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-048',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-035',
       title: 'The joinable exception and its conditions',
       statement:
         'A join into scoped rows is allowed only when both resolvers are ' +
         'joinable, the relation is not a many-to-many, the target has scope ' +
         'columns, every column the target enforces for the caller is ' +
         'enforced by the root from the same key, and the join matches each ' +
-        'such column to itself; otherwise the read is refused (400).',
+        'such column to itself; otherwise the read is refused (400). The ' +
+        'response names no scope column.',
       evidence: {
         code: [
           {

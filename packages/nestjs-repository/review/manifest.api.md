@@ -831,7 +831,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-048";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-035";
         readonly title: "The joinable exception and its conditions";
         readonly statement: string;
         readonly evidence: {

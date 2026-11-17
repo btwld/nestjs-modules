@@ -1263,9 +1263,10 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-048
 
-- kind: SEC · status: candidate
-- statement: sha256:f9adcb1a1be6
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
+- statement: sha256:087184931f41
 - covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > answers the client without naming a scope column
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > is refused through a junction, though it joins on the scope column
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a join between entities scoped on the same terms > is refused, with the fix, when the join leaves out the scope column
 

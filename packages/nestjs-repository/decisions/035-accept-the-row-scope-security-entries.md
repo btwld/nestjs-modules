@@ -15,6 +15,7 @@ affects:
   - REPOSITORY-SEC-045
   - REPOSITORY-SEC-046
   - REPOSITORY-SEC-047
+  - REPOSITORY-SEC-048
   - REPOSITORY-SEC-049
 ---
 
@@ -40,16 +41,17 @@ row scope.
 ## Decision Outcome
 
 Chosen option: "Accept the area's entries in one record":
-REPOSITORY-SEC-038 to SEC-041, SEC-043 to SEC-047, and SEC-049.
+REPOSITORY-SEC-038 to SEC-041, and SEC-043 to SEC-049.
 
 ### Consequences
 
 - REPOSITORY-SEC-042 is retired (REPOSITORY-DEC-028).
-- REPOSITORY-SEC-048 stays a candidate for now.
+- The refusal of a join that fails the joinable conditions names no scope
+  column to the client (REPOSITORY-SEC-048).
 
 ### Confirmation
 
-The ten entries above, accepted in this record. Their covering tests are
+The eleven entries above, accepted in this record. Their covering tests are
 listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
