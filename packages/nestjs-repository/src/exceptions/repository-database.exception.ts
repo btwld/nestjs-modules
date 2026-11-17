@@ -6,13 +6,17 @@ import { RepositoryQueryException } from './repository-query.exception.js';
 
 /**
  * Exception thrown when the database raised an error during a repository
- * call, carrying what the adapter reported about it: the database, its own
- * error code and its message, for logs and diagnosis.
+ * call, carrying what the adapter reported about it in its context: the
+ * database, its own error code and its own message, for logs and diagnosis.
+ * The database's message is kept out of this exception's message, and none
+ * of it is in the response, which carries `RepositoryQueryException`'s
+ * generic message.
  */
 export class RepositoryDatabaseException extends RepositoryQueryException {
   declare context: RepositoryQueryException['context'] & {
     database: string;
     code?: string | number;
+    databaseMessage: string;
   };
 
   constructor(
@@ -21,8 +25,8 @@ export class RepositoryDatabaseException extends RepositoryQueryException {
     options?: RuntimeExceptionOptions,
   ) {
     super(entityName, {
-      message: 'The %s database failed a query on the %s repository: %s',
-      messageParams: [error.database, entityName, error.message],
+      message: 'The %s database failed a query on the %s repository',
+      messageParams: [error.database, entityName],
       ...options,
     });
 
@@ -30,6 +34,7 @@ export class RepositoryDatabaseException extends RepositoryQueryException {
       ...this.context,
       database: error.database,
       code: error.code,
+      databaseMessage: error.message,
     };
     this.errorCode = 'REPOSITORY_DATABASE_ERROR';
   }

@@ -1521,13 +1521,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-076";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-037";
         readonly title: "A driver error reaches the caller as an internal fault";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/hooks/repo-permeator-factory.ts";
                 readonly symbol: "RepoPermeatorFactory";
+            }, {
+                readonly file: "src/exceptions/repository-query.exception.ts";
+                readonly symbol: "RepositoryQueryException";
             }, {
                 readonly file: "src/exceptions/repository-database.exception.ts";
                 readonly symbol: "RepositoryDatabaseException";

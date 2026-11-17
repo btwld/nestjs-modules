@@ -80,12 +80,11 @@ describe('DrizzlePostgresRepository reporting a failed query', () => {
     expect(error).toBeInstanceOf(RepositoryDatabaseException);
     expect(error).toEqual(
       expect.objectContaining({
-        message:
-          'The postgres database failed a query on the note repository: ' +
-          'relation "error_note" is gone',
+        message: 'The postgres database failed a query on the note repository',
         context: expect.objectContaining({
           database: 'postgres',
           code: '42P01',
+          databaseMessage: 'relation "error_note" is gone',
         }),
       }),
     );
@@ -105,11 +104,11 @@ describe('DrizzlePostgresRepository reporting a failed query', () => {
       expect(error).toEqual(
         expect.objectContaining({
           message:
-            'The postgres database failed a query on the note repository: ' +
-            'the database client gave no error',
+            'The postgres database failed a query on the note repository',
           context: expect.objectContaining({
             database: 'postgres',
             code: undefined,
+            databaseMessage: 'the database client gave no error',
           }),
         }),
       );

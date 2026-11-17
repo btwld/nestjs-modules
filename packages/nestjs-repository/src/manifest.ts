@@ -2297,19 +2297,25 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-076',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-037',
       title: 'A driver error reaches the caller as an internal fault',
       statement:
         'An error the adapter throws during a call reaches the caller as ' +
         'REPOSITORY_DATABASE_ERROR when the adapter describes it, else ' +
         'REPOSITORY_QUERY_ERROR: an internal fault with status 500 that ' +
-        'keeps the error as its cause. Where 5xx responses carry the core ' +
-        'exception’s generic body, the error’s detail is not in the response.',
+        'keeps the error as its cause. Its response carries a generic ' +
+        'message of its own, never the error’s detail, and the database’s ' +
+        'own message is held in its context, not its message.',
       evidence: {
         code: [
           {
             file: 'src/hooks/repo-permeator-factory.ts',
             symbol: 'RepoPermeatorFactory',
+          },
+          {
+            file: 'src/exceptions/repository-query.exception.ts',
+            symbol: 'RepositoryQueryException',
           },
           {
             file: 'src/exceptions/repository-database.exception.ts',

@@ -230,16 +230,48 @@ describe(RepositoryAdapter.name, () => {
               fault: 'internal',
               message:
                 'The testdb database failed a query on the test-entity ' +
-                'repository: not implemented',
+                'repository',
               context: expect.objectContaining({
                 entityName: 'test-entity',
                 database: 'testdb',
                 code: 'E42',
+                databaseMessage: 'not implemented',
               }),
             }),
           );
         },
       ),
+    );
+
+    it.for(reads)(
+      'answers %s with a generic message, never the database’s own',
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
+        class ReportingAdapter extends TestRepositoryAdapter {
+          protected override describeDatabaseError(error: unknown) {
+            return error instanceof Error
+              ? { database: 'testdb', code: 'E42', message: error.message }
+              : undefined;
+          }
+        }
+        const reporting = new ReportingAdapter('test-entity');
+        reporting.bind({});
+
+        for (const repository of [adapter, reporting]) {
+          const error = await run(repository).catch(
+            (caught: unknown) => caught,
+          );
+
+          expect(error).toBeInstanceOf(RepositoryQueryException);
+          if (error instanceof RepositoryQueryException) {
+            expect(error.getResponse()).toEqual({
+              statusCode: 500,
+              message: 'The repository could not complete the request',
+              errorCode: error.errorCode,
+              error: 'Internal Server Error',
+            });
+          }
+        }
+      }),
     );
   });
 

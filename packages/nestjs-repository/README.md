@@ -294,11 +294,12 @@ the `metadata` property:
 
 Override `describeDatabaseError(error)` to report an error your database raised
 as `{ database, code?, message }`; the caller then receives a
-`RepositoryDatabaseException` carrying them. Every adapter overrides it, so
-that an error its store raised, such as a duplicate key, says which store
-and what failed. Return `undefined` for any error that isn't the store's; it
-then arrives as a plain `RepositoryQueryException`, as it does from the
-default.
+`RepositoryDatabaseException` carrying them in its context. Every adapter
+overrides it, so that an error its store raised, such as a duplicate key,
+says which store and what failed. The store's message goes to the context
+only: never into the exception's message, nor into the response. Return
+`undefined` for any error that isn't the store's; it then arrives as a plain
+`RepositoryQueryException`, as it does from the default.
 
 ### Create Inserts, It Never Updates
 
@@ -3516,8 +3517,8 @@ also exported for manual provider wiring.
 
 | Exception | Description |
 | --- | --- |
-| `RepositoryQueryException` | Wraps any opaque error thrown by a repository operation or its hook pipeline, and is thrown when an adapter returns a property the call did not ask for — see [What a result holds](#what-a-result-holds) — or a `createMany`/`deleteMany` result without one row per input. `RuntimeException` subclasses (e.g. `OptimisticLockException`) pass through unwrapped |
-| `RepositoryDatabaseException` | A `RepositoryQueryException` for an error the database raised, such as a foreign key or unique constraint it refused. `context.database` and `context.code` name the database and its own error code, for logs and diagnosis |
+| `RepositoryQueryException` | Wraps any opaque error thrown by a repository operation or its hook pipeline, and is thrown when an adapter returns a property the call did not ask for — see [What a result holds](#what-a-result-holds) — or a `createMany`/`deleteMany` result without one row per input. `RuntimeException` subclasses (e.g. `OptimisticLockException`) pass through unwrapped. Its response (500) carries a generic `safeMessage`; the message, for logs, says what failed |
+| `RepositoryDatabaseException` | A `RepositoryQueryException` for an error the database raised, such as a foreign key or unique constraint it refused. `context.database`, `context.code` and `context.databaseMessage` hold the database, its own error code and its own message, for logs and diagnosis. The exception's message names only the database and repository, and none of it is in the response |
 | `OptimisticLockException` | An `update`, `replace`, `delete`, `softDelete` or `restore` targeted a stale version — the row was modified, or deleted, by another request since it was read |
 | `RepositoryDuplicateKeyException` | Two `forRoot()` entries share a key |
 | `RepositoryDuplicateUrnException` | Two registrations read the same rows (the same URN), detected at startup |

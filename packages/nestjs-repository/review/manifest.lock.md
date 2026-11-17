@@ -1519,9 +1519,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-076
 
-- kind: SEC · status: candidate
-- statement: sha256:6d2282c471c2
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
+- statement: sha256:ca2ab7ee0d05
 - covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > answers find with a generic message, never the database’s own
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > answers findOne with a generic message, never the database’s own
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by find in a RepositoryDatabaseException when the adapter reports it
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by find in a RepositoryQueryException that keeps it as the cause
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by findOne in a RepositoryDatabaseException when the adapter reports it

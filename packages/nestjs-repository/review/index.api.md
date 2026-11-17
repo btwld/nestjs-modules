@@ -885,6 +885,7 @@ export class RepositoryDatabaseException extends RepositoryQueryException {
     context: RepositoryQueryException['context'] & {
         database: string;
         code?: string | number;
+        databaseMessage: string;
     };
 }
 
@@ -1009,7 +1010,7 @@ export interface RepositoryProviderOptions<Entity extends PlainLiteralObject = P
     writePolicy?: WritePolicyRegistration;
 }
 
-// @public (undocumented)
+// @public
 export class RepositoryQueryException extends RuntimeException {
     constructor(entityName: string, options?: RuntimeExceptionOptions);
     // (undocumented)
