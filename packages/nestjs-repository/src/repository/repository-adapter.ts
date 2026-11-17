@@ -2034,6 +2034,7 @@ export abstract class RepositoryAdapter<
       options?.action,
     );
     const stored = this.toStoredRow(entity);
+    this.assertNamesRow(stored, 'update');
     this.assertReadsHeld(call, stored, { version: true, deleteDate: true });
     const versionGuard = this.resolveVersionGuard(stored, options, 'guard');
     this.assertMutable(stored);
@@ -2147,6 +2148,7 @@ export abstract class RepositoryAdapter<
     );
     this.assertReplaceable(call);
     const stored = this.toStoredRow(entity);
+    this.assertNamesRow(stored, 'replace');
     this.assertReadsHeld(call, stored, { version: true, deleteDate: true });
     const versionGuard = this.resolveVersionGuard(stored, options, 'guard');
     this.assertMutable(stored);
@@ -2220,6 +2222,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertKeyUnchanged(stored, value);
+        this.assertNamesRow(value, 'delete');
         await this.cascade.remove([value], 'delete', options?.ctx);
         const row = this.checkedRow(
           await this.doDelete(value, { ...options, versionGuard }),
@@ -2261,6 +2265,10 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           )
         ).map((entity) => this.toStoredRow(entity));
+        values.forEach((value, index) => {
+          this.assertKeyUnchanged(stored[index], value);
+          this.assertNamesRow(value, 'deleteMany');
+        });
         if (this.cascadeRelations.size > 0) {
           await this.assertAllStored(values, options?.ctx);
         }
@@ -2337,6 +2345,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertKeyUnchanged(stored, value);
+        this.assertNamesRow(value, 'softDelete');
         await this.cascade.remove([value], 'softDelete', options?.ctx);
         const row = this.checkedRow(
           await this.doSoftDelete(value, { ...options, versionGuard }),
@@ -2384,6 +2394,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertKeyUnchanged(stored, value);
+        this.assertNamesRow(value, 'restore');
         await this.cascade.remove([value], 'restore', options?.ctx);
         const row = this.checkedRow(
           await this.doRestore(value, { ...options, versionGuard }),
@@ -2438,6 +2450,24 @@ export abstract class RepositoryAdapter<
     throw new RuntimeException({
       message: 'Cannot %s %s: the entity has no soft-delete column',
       messageParams: [operation, this.metadata.name],
+      fault: 'usage',
+    });
+  }
+
+  /**
+   * A write naming a stored row identifies it by its primary key, so the row
+   * handed to the adapter must hold one: without it, which row is written
+   * would be up to the adapter.
+   */
+  private assertNamesRow(entity: PlainLiteralObject, operation: string): void {
+    const primaryColumn = this.getPrimaryColumn();
+    if (primaryColumn === undefined || entity[primaryColumn] != null) return;
+
+    throw new RuntimeException({
+      message:
+        'Cannot %s "%s": the row passed holds no "%s". ' +
+        'Pass the row as read, with its primary key',
+      messageParams: [operation, this.metadata.name, primaryColumn],
       fault: 'usage',
     });
   }
@@ -2755,7 +2785,8 @@ export abstract class RepositoryAdapter<
    * their data carries field values, not a target. A primary key arriving
    * through the data decides the row instead — the write lands on a row the
    * caller never named. For `upsert`, `target` is the payload whose key the
-   * row scope resolver checked, so its output cannot move the write either.
+   * row scope resolver checked, so its output cannot move the write either;
+   * for the delete family, it is the row the resolver was handed.
    *
    * Both arguments are already checked to hold only their own columns.
    */

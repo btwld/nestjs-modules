@@ -760,8 +760,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-003
 
-- kind: SEC · status: candidate
-- statement: sha256:2ae3e0329c98
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-032
+- statement: sha256:56d823edbab0
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > a hook that rewrites the primary key > is refused on replace, though the caller named no key
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > a hook that rewrites the primary key > is refused on update, though the caller named no key
@@ -772,7 +772,21 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > compares a date primary key by its time
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > refuses a replace whose data names a different row
   - packages/nestjs-repository/src/repository/__tests__/key-immutable.spec.ts › primary key immutability on update and replace > refuses an update whose data names a different row
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on delete
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on delete when the row scope resolver drops it
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on deleteMany
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on deleteMany when the row scope resolver drops it
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on replace
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on restore
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on restore when the row scope resolver drops it
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on softDelete
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on softDelete when the row scope resolver drops it
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a named row without its primary key > is refused on update
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on delete
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on deleteMany
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on replace
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on restore
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on softDelete
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on update
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a primary key a row-scope resolver changes > is refused on upsert
 

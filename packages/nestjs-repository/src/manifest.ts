@@ -85,21 +85,31 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-003',
-      status: 'candidate',
-      title: 'Update, replace and upsert data cannot name another row',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-032',
+      title:
+        'A write cannot move to another row, or name a row without its key',
       statement:
         'The data of update and replace, after hooks and again after the ' +
         'row-scope resolver, may not hold a primary key other than the ' +
-        'named row’s, and the resolver may not change the key an upsert ' +
-        'names; otherwise the write is refused with PRIMARY_KEY_IMMUTABLE ' +
+        'named row’s; the resolver may not change the key an upsert names, ' +
+        'nor the key of the row delete, deleteMany, softDelete or restore ' +
+        'acts on. Otherwise the write is refused with PRIMARY_KEY_IMMUTABLE ' +
         '(400) and nothing is written. Keys compare by value (a date by its ' +
         'time, binary by its bytes), so data repeating the same key is ' +
-        'allowed, and the key checked is the key written.',
+        'allowed, and the key checked is the key written. The row update, ' +
+        'replace and the delete family hand the adapter must hold its ' +
+        'primary key, or the write is refused as a usage error before the ' +
+        'adapter.',
       evidence: {
         code: [
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#assertKeyUnchanged',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertNamesRow',
           },
           {
             file: 'src/repository/repository-adapter.ts',

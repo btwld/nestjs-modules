@@ -52,13 +52,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-003";
-        readonly status: "candidate";
-        readonly title: "Update, replace and upsert data cannot name another row";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-032";
+        readonly title: "A write cannot move to another row, or name a row without its key";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#assertKeyUnchanged";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertNamesRow";
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#sameKey";

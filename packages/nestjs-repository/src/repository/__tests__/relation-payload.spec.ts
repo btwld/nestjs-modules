@@ -1,5 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
+import { RuntimeException } from '@concepta/nestjs-core';
+
 import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
 import {
   EMPLOYEE_COLUMNS,
@@ -21,6 +23,30 @@ import { type RepositoryMetadataInterface } from '../interfaces/repository-metad
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
 
 const employee: EmployeeFixture = { id: 'e1' };
+
+/** Employees with a delete date, so the whole delete family applies. */
+class SoftDeletingRepository extends RecordingRepositoryFixture {
+  override readonly metadata: RepositoryMetadataInterface<EmployeeFixture> = {
+    ...EMPLOYEE_METADATA,
+    columns: [
+      ...EMPLOYEE_COLUMNS,
+      columnFixture('dateDeleted', { isRemoveDate: true }),
+    ],
+  };
+}
+
+/** A write naming the stored row `row`, by each verb that names one. */
+const NAMING_WRITES: [
+  string,
+  (repo: RecordingRepositoryFixture, row: EmployeeFixture) => Promise<unknown>,
+][] = [
+  ['update', (repo, row) => repo.update(row, { name: 'x' })],
+  ['replace', (repo, row) => repo.replace(row, { name: 'x' })],
+  ['delete', (repo, row) => repo.delete(row)],
+  ['deleteMany', (repo, row) => repo.deleteMany([row])],
+  ['softDelete', (repo, row) => repo.softDelete({ ...row, dateDeleted: null })],
+  ['restore', (repo, row) => repo.restore(row)],
+];
 
 async function refusal(write: Promise<unknown>): Promise<unknown> {
   return write.then(
@@ -392,6 +418,75 @@ describe('relations in write payloads', () => {
 
         await expect(write(repo)).rejects.toThrow(PrimaryKeyImmutableException);
         expect(repo.written).toEqual([]);
+      }),
+    );
+
+    it.for(NAMING_WRITES.filter(([op]) => op !== 'update' && op !== 'replace'))(
+      'is refused on %s',
+      covers('REPOSITORY-SEC-003', async ([_op, write]) => {
+        const repo = new SoftDeletingRepository('employees');
+        repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
+        repo.setRowScopeResolver(new ChangesKey());
+
+        await expect(write(repo, employee)).rejects.toThrow(
+          PrimaryKeyImmutableException,
+        );
+        expect(repo.removed).toEqual([]);
+      }),
+    );
+  });
+
+  /**
+   * A write naming a stored row identifies it by its primary key, so one
+   * without it is refused rather than left to the adapter to place.
+   */
+  describe('a named row without its primary key', () => {
+    class DropsKey implements RowScopeInterface {
+      scopeQuery<Options extends { where?: WhereClause }>(
+        params: RowScopeQueryParams<Options>,
+      ): Options {
+        return params.options;
+      }
+      scopeWrite<Value extends PlainLiteralObject>(
+        params: RowScopeWriteParams<Value>,
+      ): Value {
+        return { ...params.value, id: undefined };
+      }
+    }
+
+    it.for(NAMING_WRITES)(
+      'is refused on %s',
+      covers('REPOSITORY-SEC-003', async ([op, write]) => {
+        const repo = new SoftDeletingRepository('employees');
+        repo.bind({});
+        // A row as an untyped caller could pass it, its key left off.
+        const keyless: EmployeeFixture = { id: 'e1', name: 'Ada' };
+        Reflect.deleteProperty(keyless, 'id');
+
+        const error = await refusal(write(repo, keyless));
+
+        expect(error).toBeInstanceOf(RuntimeException);
+        if (error instanceof RuntimeException) {
+          expect(error.fault).toBe('usage');
+          expect(error.message).toBe(
+            `Cannot ${op} "Employee": the row passed holds no "id". ` +
+              'Pass the row as read, with its primary key',
+          );
+        }
+        expect(repo.written).toEqual([]);
+        expect(repo.removed).toEqual([]);
+      }),
+    );
+
+    it.for(NAMING_WRITES.filter(([op]) => op !== 'update' && op !== 'replace'))(
+      'is refused on %s when the row scope resolver drops it',
+      covers('REPOSITORY-SEC-003', async ([_op, write]) => {
+        const repo = new SoftDeletingRepository('employees');
+        repo.bind({ rowScope: { access: 'scoped', resolver: DropsKey } });
+        repo.setRowScopeResolver(new DropsKey());
+
+        await expect(write(repo, employee)).rejects.toThrow(RuntimeException);
+        expect(repo.removed).toEqual([]);
       }),
     );
   });

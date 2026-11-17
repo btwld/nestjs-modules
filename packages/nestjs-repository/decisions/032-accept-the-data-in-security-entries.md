@@ -8,6 +8,7 @@ informed: []
 affects:
   - REPOSITORY-SEC-001
   - REPOSITORY-SEC-002
+  - REPOSITORY-SEC-003
 ---
 
 # Accept the data-in security entries
@@ -32,16 +33,18 @@ what a write may hand the adapter.
 ## Decision Outcome
 
 Chosen option: "Accept the area's entries in one record":
-REPOSITORY-SEC-001 and SEC-002.
+REPOSITORY-SEC-001, SEC-002 and SEC-003.
 
 ### Consequences
 
-- REPOSITORY-SEC-003, SEC-004 and SEC-005 stay candidates for now.
+- Every write naming a stored row keeps to the row it names, and names it
+  by its primary key (REPOSITORY-SEC-003).
+- REPOSITORY-SEC-004 and SEC-005 stay candidates for now.
 
 ### Confirmation
 
-REPOSITORY-SEC-001 and SEC-002, accepted in this record. Their covering tests
-are listed in `review/manifest.lock.md`.
+REPOSITORY-SEC-001, SEC-002 and SEC-003, accepted in this record. Their
+covering tests are listed in `review/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
