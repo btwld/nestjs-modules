@@ -239,7 +239,7 @@ describe('append-only guard', () => {
         await adapter.create({ id: 'b', name: 'new' });
 
         // A `findOne` precedes it: that is `assertNotExisting`, the existing
-        // guarantee that create inserts rather than updates. Worth noting here
+        // refusal of a create naming a stored row. Worth noting here
         // because it is a check-then-write, so an append-only entity with
         // caller-supplied keys inherits that race — use generated keys.
         expect(adapter.reached).toContain('create');

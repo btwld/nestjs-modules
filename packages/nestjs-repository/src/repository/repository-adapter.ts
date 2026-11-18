@@ -2604,14 +2604,15 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * Enforce that a create inserts rather than updates, whatever the driver's
-   * write primitive does with a key that names a row.
+   * Refuse a create whose key names a stored row, whatever the adapter's
+   * write primitive does with a key that names a row. The check and the write
+   * are atomic only as the caller's transaction makes them.
    *
    * Reads via `doFindOne`, bypassing hooks and row scope: the question is
    * whether the key is taken, not whether the caller may see the row. A key is
    * only checkable when the primary key is present. `withDeleted` because
-   * a soft-deleted row still occupies its key. See "Create Inserts, It Never
-   * Updates" in the README.
+   * a soft-deleted row still occupies its key. See "At Repeatable Read or
+   * Stronger, a Create Naming a Stored Row Is Refused" in the README.
    */
   private async assertNotExisting(
     entity: DeepPartial<Entity>,

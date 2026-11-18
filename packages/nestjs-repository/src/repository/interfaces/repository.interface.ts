@@ -68,12 +68,15 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
   /**
    * Create a single entity.
    *
-   * **An insert, never an update.** A primary key that already names a row
-   * throws `EntityAlreadyExistsException` rather than overwriting it — use
-   * `upsert` for insert-or-update. Enforced by `RepositoryAdapter` before the
-   * adapter is called, because a save-by-primary-key implementation would
-   * otherwise let a caller supplying someone else's key overwrite that row,
-   * and no permission check above this layer could see it happen.
+   * **A create naming a stored row is refused.** A primary key that already
+   * names a row throws `EntityAlreadyExistsException` rather than overwriting
+   * it — use `upsert` for insert-or-update. Enforced by `RepositoryAdapter`
+   * before the adapter is called, because a save-by-primary-key
+   * implementation would otherwise let a caller supplying someone else's key
+   * overwrite that row, and no permission check above this layer could see
+   * it happen. The check and the write are atomic only as the caller's
+   * transaction makes them: at repeatable read or stronger, a row inserted
+   * after the check is refused by the database.
    *
    * Caller-supplied primary keys are otherwise fine; the key space is the
    * database's to enforce.
@@ -91,7 +94,8 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
   /**
    * Create multiple entities.
    *
-   * Inserts, never updates — see {@link RepositoryInterface.create}. A
+   * Refuses a row naming a stored one, on the same terms as
+   * {@link RepositoryInterface.create}. A
    * duplicate primary key anywhere in the batch fails the call. Inside the
    * caller's transaction no row of the batch stays; without one, rows
    * written before the failure may.
