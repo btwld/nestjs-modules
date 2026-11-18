@@ -2715,7 +2715,8 @@ export abstract class RepositoryAdapter<
    *
    * A property whose value is `undefined` carries nothing and is left off, so it
    * neither reaches the driver nor fails a check — an entity class compiled
-   * with standard class fields defines every declared property that way.
+   * with standard class fields defines every declared property that way. A
+   * symbol-keyed property names no column and is left off too.
    *
    * Checks the payload of every write; see `toStoredRow` for the row a
    * write names.
@@ -2724,6 +2725,11 @@ export abstract class RepositoryAdapter<
     if (!isObject(payload)) return payload;
 
     const owned = { ...payload };
+    // A column is named by a string; a spread also copies symbol keys, which
+    // no check below reads.
+    for (const symbol of Object.getOwnPropertySymbols(owned)) {
+      Reflect.deleteProperty(owned, symbol);
+    }
     const values: PlainLiteralObject = owned;
     for (const key of Object.keys(values)) {
       if (values[key] === undefined) delete values[key];

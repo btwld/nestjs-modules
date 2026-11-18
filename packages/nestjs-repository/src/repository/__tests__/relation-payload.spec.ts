@@ -326,6 +326,42 @@ describe('relations in write payloads', () => {
     );
 
     it(
+      'never passes on a symbol-keyed property of the payload',
+      covers('REPOSITORY-SEC-001', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
+        const payload: EmployeeFixture = {
+          id: 'e1',
+          [Symbol('reports')]: [{ id: 'e2' }],
+        };
+
+        await repo.create(payload);
+
+        expect(
+          repo.written.map((row) => Object.getOwnPropertySymbols(row)),
+        ).toEqual([[]]);
+      }),
+    );
+
+    it(
+      'never passes on a symbol-keyed property of the row an update targets',
+      covers('REPOSITORY-SEC-002', async () => {
+        const repo = new RecordingRepositoryFixture('employees');
+        repo.bind({});
+        const stored: EmployeeFixture = {
+          id: 'e1',
+          [Symbol('reports')]: [{ id: 'e2' }],
+        };
+
+        await repo.update(stored, { name: 'y' });
+
+        expect(
+          repo.targets.map((row) => Object.getOwnPropertySymbols(row)),
+        ).toEqual([[]]);
+      }),
+    );
+
+    it(
       'reduces the row an update targets to its columns',
       covers('REPOSITORY-SEC-002', async () => {
         const repo = new RecordingRepositoryFixture('employees');

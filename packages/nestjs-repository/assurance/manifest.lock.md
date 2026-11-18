@@ -738,6 +738,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > names the foreign key column to send instead
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > leaves off a property with no value
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > never passes on a property inherited from the payload’s prototype
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > never passes on a symbol-keyed property of the payload
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > refuses a function in place of a column value
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > refuses a property that is not a column
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > refuses a one-to-many
@@ -770,6 +771,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a relation a row-scope resolver adds > is removed before restore reaches the adapter
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > a relation a row-scope resolver adds > is removed before softDelete reaches the adapter
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > adds nothing an entity class initializes to the target
+  - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > never passes on a symbol-keyed property of the row an update targets
   - packages/nestjs-repository/src/repository/__tests__/relation-payload.spec.ts › relations in write payloads > only the entity’s own columns reach the adapter > reduces the row an update targets to its columns
 
 ## REPOSITORY-SEC-003

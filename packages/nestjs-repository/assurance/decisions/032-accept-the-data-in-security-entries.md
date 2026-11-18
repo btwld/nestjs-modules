@@ -38,6 +38,9 @@ REPOSITORY-SEC-001 to SEC-004.
 
 ### Consequences
 
+- Own columns are named by strings: a symbol-keyed property of a payload
+  or of a named row never reaches the adapter (REPOSITORY-SEC-001,
+  REPOSITORY-SEC-002; added 2026-11-18).
 - Every write naming a stored row keeps to the row it names, and names it
   by its primary key (REPOSITORY-SEC-003).
 - A create's check that its key is free is atomic with the write only as
