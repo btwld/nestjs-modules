@@ -6,7 +6,8 @@
  *   pnpm test:manifest --update  also rewrite each assurance/manifest.lock.md
  *
  * 1. Deletes assurance/.covers.json, so a stale file can never pass.
- * 2. Builds (tsc -b).
+ * 2. Builds (tsc -b), then each entry point's API model
+ *    (scripts/api-report.mjs --model), which the check reads API symbols from.
  * 3. Runs the unit tests and then the e2e tests under one run id, with
  *    scripts/covers-reporter.mjs writing both into assurance/.covers.json,
  *    coverage off. Docker specs aren't run: a cover from them doesn't count.
@@ -45,6 +46,12 @@ rmSync(COVERS_FILE, { force: true });
 
 if (!run(bin('tsc'), ['-b'])) {
   process.stderr.write('test:manifest: tsc -b failed\n');
+  process.exit(1);
+}
+
+// The API models the check reads its API symbols from, built from this dist/.
+if (!run(process.execPath, [join(ROOT, 'scripts', 'api-report.mjs'), '--model'])) {
+  process.stderr.write('test:manifest: the API models were not written\n');
   process.exit(1);
 }
 

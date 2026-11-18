@@ -1,7 +1,8 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/api-extractor/v7/api-extractor.schema.json",
   // One base config for every entry point. scripts/api-report.mjs reads the
-  // exports map and sets mainEntryPointFilePath, apiReport.reportFileName and
+  // exports map and sets mainEntryPointFilePath, apiReport.reportFileName,
+  // docModel (the model the manifest check reads, under dist/) and
   // compiler.overrideTsconfig.files per entry.
   "projectFolder": "..",
   "mainEntryPointFilePath": "<projectFolder>/dist/index.d.ts",

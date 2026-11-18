@@ -141,6 +141,9 @@ importers:
       '@microsoft/api-extractor':
         specifier: 7.60.1
         version: 7.60.1(@types/node@20.19.43)
+      '@microsoft/api-extractor-model':
+        specifier: 7.33.16
+        version: 7.33.16(@types/node@20.19.43)
       '@nestjs/cli':
         specifier: ^12.0.0
         version: 12.0.0(@types/node@20.19.43)(prettier@3.9.6)

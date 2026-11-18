@@ -3,6 +3,12 @@
  *
  *   node scripts/api-report.mjs           check: fail if any report changed
  *   node scripts/api-report.mjs --update  rewrite the reports
+ *   node scripts/api-report.mjs --model   write only the API models
+ *
+ * Every mode also writes each entry's API model to
+ * dist/api-extractor/<report>.api.json, which the manifest check reads its
+ * API symbols from. It isn't committed: `--model` (run by test:manifest)
+ * rebuilds it from the current dist/.
  *
  * A package opts in with an `assurance/api-extractor.json` (the one base
  * config). The entry list is generated from the package's `exports`
@@ -23,6 +29,7 @@ import { Extractor, ExtractorConfig } from '@microsoft/api-extractor';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const update = process.argv.includes('--update');
+const modelOnly = process.argv.includes('--model');
 
 const packageDirs = readdirSync(join(ROOT, 'packages'))
   .map((name) => join(ROOT, 'packages', name))
@@ -55,7 +62,16 @@ for (const pkgDir of packageDirs) {
       configObject: {
         ...base,
         mainEntryPointFilePath: entryFile,
-        apiReport: { ...base.apiReport, reportFileName: report },
+        apiReport: {
+          ...base.apiReport,
+          enabled: !modelOnly,
+          reportFileName: report,
+        },
+        docModel: {
+          ...base.docModel,
+          enabled: true,
+          apiJsonFilePath: join(pkgDir, 'dist', 'api-extractor', `${report}.api.json`),
+        },
         compiler: {
           ...base.compiler,
           overrideTsconfig: {
@@ -69,7 +85,7 @@ for (const pkgDir of packageDirs) {
     });
 
     const result = Extractor.invoke(config, {
-      localBuild: update,
+      localBuild: update || modelOnly,
       showVerboseMessages: false,
       messageCallback: (message) => {
         // Messages are written into the report; keep the console for results.
@@ -82,7 +98,9 @@ for (const pkgDir of packageDirs) {
       },
     });
 
-    const where = `${pkg.name} ${subpath} → assurance/api/${report}.api.md`;
+    const where = modelOnly
+      ? `${pkg.name} ${subpath} → dist/api-extractor/${report}.api.json`
+      : `${pkg.name} ${subpath} → assurance/api/${report}.api.md`;
     if (result.apiReportChanged) changed++;
     if (!result.succeeded) {
       process.stderr.write(

@@ -24,8 +24,9 @@
  * SHARED ids to exercise covers() without claiming a package's entry.
  *
  * The lookups the checks need are supplied here: code symbols through the
- * TypeScript compiler API, API symbols from the assurance/api/*.api.md
- * reports, and decision records from the front matter of NNN-*.md in
+ * TypeScript compiler API, API symbols from each entry point's API Extractor
+ * model (dist/api-extractor/*.api.json, rebuilt by test:manifest), and
+ * decision records from the front matter of NNN-*.md in
  * assurance/decisions/, at the root and in each package.
  */
 import { createHash } from 'crypto';
@@ -33,6 +34,11 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
+import {
+  ApiItemContainerMixin,
+  ApiItemKind,
+  ApiModel,
+} from '@microsoft/api-extractor-model';
 import ts from 'typescript';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -184,42 +190,54 @@ function codeLookup(pkgDir) {
   };
 }
 
-// --- API symbols (assurance/api/*.api.md) --------------------------------
+// --- API symbols (dist/api-extractor/*.api.json) -------------------------
 
-const escapeName = (text) => text.replace(/[$]/g, '\\$');
+/** Kinds a `#constructor` member names: a class's and an interface's. */
+const CONSTRUCTOR_KINDS = new Set([
+  ApiItemKind.Constructor,
+  ApiItemKind.ConstructSignature,
+]);
 
+/**
+ * Whether `item` has a member named `member`. A constructor has no name in
+ * the model, so `#constructor` matches one by kind.
+ */
+function hasMember(item, member) {
+  if (!ApiItemContainerMixin.isBaseClassOf(item)) return false;
+  if (member === 'constructor') {
+    return item.members.some((child) => CONSTRUCTOR_KINDS.has(child.kind));
+  }
+  return item.findMembersByName(member).length > 0;
+}
+
+/**
+ * Look API symbols up in each entry point's API Extractor model, written by
+ * `scripts/api-report.mjs` (`--model` in test:manifest) from the current
+ * dist/. The model knows what is a member, so a parameter of the same name
+ * no longer passes for one.
+ */
 function apiLookup(pkgDir, pkg) {
-  const reports = new Map();
+  const entryPoints = new Map();
   for (const [subpath, entry] of Object.entries(pkg.exports ?? {})) {
     if (!entry?.types) continue;
     const path = join(
       pkgDir,
-      'assurance',
-      'api',
-      `${basename(entry.types, '.d.ts')}.api.md`,
+      'dist',
+      'api-extractor',
+      `${basename(entry.types, '.d.ts')}.api.json`,
     );
-    if (existsSync(path)) reports.set(subpath, readFileSync(path, 'utf8'));
+    if (existsSync(path)) {
+      const [entryPoint] = new ApiModel().loadPackage(path).entryPoints;
+      if (entryPoint) entryPoints.set(subpath, entryPoint);
+    }
   }
   return (entryPoint, symbol) => {
-    const report = reports.get(entryPoint);
-    if (!report) return false;
-    const [name, member] = symbol.split('#');
-    const declaration = report.match(
-      new RegExp(
-        `\\b(?:class|interface|type|function|const|let|enum|namespace)\\s+${escapeName(name)}\\b`,
-      ),
+    const items = entryPoints.get(entryPoint)?.findMembersByName(
+      symbol.split('#')[0],
     );
-    if (!declaration || declaration.index === undefined) return false;
-    if (member === undefined) return true;
-    // The declaration runs until the next item's `// @…` comment or the end
-    // of the code block.
-    const rest = report.slice(declaration.index);
-    const end = rest.search(/\n\/\/ @|\n```/);
-    const body = end === -1 ? rest : rest.slice(0, end);
-    return new RegExp(
-      `(?:^|[\\s;{])(?:get |set |static |readonly |protected |abstract )*${escapeName(member)}\\??\\s*[(:<]`,
-      'm',
-    ).test(body);
+    if (!items || items.length === 0) return false;
+    const member = symbol.split('#')[1];
+    return member === undefined || items.some((item) => hasMember(item, member));
   };
 }
 

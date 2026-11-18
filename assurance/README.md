@@ -48,6 +48,11 @@ entry point but not exported from it, is written into the report rather than fai
 so the only failure is a changed report. The reports and the lock are generated, so `lint:md`
 skips `**/assurance/api/*.md` and `**/assurance/manifest.lock.md`.
 
+Each run also writes the entry's API Extractor model to `dist/api-extractor/<stem>.api.json`
+(not committed). The manifest check looks API symbols up there, not in the report text, so a
+parameter that happens to share a member's name doesn't pass for the member;
+`pnpm test:manifest` rebuilds the models (`api-report.mjs --model`) before the check.
+
 ## Decision records
 
 The format is [MADR](https://adr.github.io/madr/) 4.0 with two keys of our own in the front
