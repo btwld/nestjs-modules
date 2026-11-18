@@ -6,8 +6,10 @@ import {
 /**
  * Exception thrown when a repository call failed for a reason that is not
  * the caller's, such as a driver error or a result the adapter should not
- * have returned. Its message is for logs; the response carries a generic
- * one, whatever exception filter the application uses.
+ * have returned. Its message is for logs; an exception filter that sends
+ * `safeMessage` responds with a generic one instead. Its context is for logs
+ * too: on `RepositoryDatabaseException`, `context.databaseMessage` holds the
+ * database's own text as it came, so a filter must not send the context.
  */
 export class RepositoryQueryException extends RuntimeException {
   declare context: RuntimeException['context'] & { entityName: string };
