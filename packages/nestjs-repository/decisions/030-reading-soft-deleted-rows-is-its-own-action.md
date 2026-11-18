@@ -36,6 +36,9 @@ as for `read`, on the entity and on each relation it joins. A refusal is a
 403. An entity no authority governs is not decided, as for every other
 action.
 
+Not yet built (session 6): until it is, a read that sets `withDeleted` is
+decided for `read` only.
+
 ### Consequences
 
 - A new action joins the shared vocabulary (SHARED-DEC-010). `CaslAuthority`
