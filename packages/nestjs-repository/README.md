@@ -301,7 +301,7 @@ only: never into the exception's message, nor into the response. Return
 `undefined` for any error that isn't the store's; it then arrives as a plain
 `RepositoryQueryException`, as it does from the default.
 
-### Create Inserts, It Never Updates
+### At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused
 
 `create` and `createMany` are inserts. A primary key that already names a row
 is an error (`EntityAlreadyExistsException`), not an instruction to overwrite
@@ -2101,7 +2101,8 @@ It implements four rules and nothing else:
    write.
 3. **`create` is new data** — the scope columns are stamped onto it. There is no
    pre-check: a create names no existing row, and the adapter
-   [already refuses](#create-inserts-it-never-updates) one whose key is taken,
+   [already refuses](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused)
+   one whose key is taken,
    whatever scope owns it. An `upsert` whose key names no stored row is new data
    on the same reasoning, and is stamped rather than pre-checked; one whose key
    names a row falls under rule 2.
@@ -2376,7 +2377,7 @@ reproduced overwriting and re-scoping the new owner's row. Use generated keys
 for scoped entities, or run scoped writes in a serializable transaction.
 
 The create guard has the same race on the same terms; see
-[Create Inserts, It Never Updates](#create-inserts-it-never-updates).
+[At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused).
 
 #### When not to use it
 
@@ -3031,8 +3032,8 @@ the key exists.
 such as `randomUUID()` in an aggregate's factory, is fine. An id from the
 request body lets two concurrent creates with the same `id` both pass
 `create`'s existence check
-([Create Inserts, It Never Updates](#create-inserts-it-never-updates)), and
-the second can overwrite the first.
+([At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused)),
+and the second can overwrite the first.
 
 ### What the guarantee covers
 
@@ -3534,7 +3535,7 @@ also exported for manual provider wiring.
 | `OptimisticLockException` | An `update`, `replace`, `delete`, `softDelete` or `restore` targeted a stale version — the row was modified, or deleted, by another request since it was read |
 | `RepositoryDuplicateKeyException` | Two `forRoot()` entries share a key |
 | `RepositoryDuplicateUrnException` | Two registrations read the same rows (the same URN), detected at startup |
-| `EntityAlreadyExistsException` | A `create`/`createMany` supplied a primary key that already names a row — create inserts, it never updates. Use `upsert` for insert-or-update |
+| `EntityAlreadyExistsException` | A `create`/`createMany` supplied a primary key that already names a row when checked; the check and the write are atomic only at repeatable read or stronger. Use `upsert` for insert-or-update |
 | `EntityNotFoundException` | An `update` or `replace` on an entity without a version column, or a `delete` or `deleteMany` without `expectedVersion`, named a row that is no longer stored, such as one another request deleted after it was read (HTTP 404). A `deleteMany` naming one deletes none of the others, nor their cascaded rows |
 | `SoftDeletedImmutableException` | An `update`, `replace` or `upsert` targeted a soft-deleted row (409 Conflict). `restore` it first — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
 | `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, or a row scope resolver changed the key an `upsert`, `delete`, `deleteMany`, `softDelete` or `restore` names (400). Delete and create to move a record to a new key |
