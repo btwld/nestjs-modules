@@ -388,6 +388,16 @@ export interface CorrectionChainRecord extends PlainLiteralObject {
 }
 
 // @public
+export class DeleteDateWriteException extends RuntimeException {
+    constructor(entityName: string, column: string, options?: RuntimeExceptionOptions);
+    // (undocumented)
+    context: RuntimeException['context'] & {
+        entityName: string;
+        column: string;
+    };
+}
+
+// @public
 export interface DynamicRepositoryModule extends Pick<DynamicModule, 'module' | 'imports' | 'providers'> {
     transactionFactories?: TransactionFactoryDescriptor[];
 }

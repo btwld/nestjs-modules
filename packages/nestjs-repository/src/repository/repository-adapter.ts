@@ -40,6 +40,7 @@ import {
   CascadeWriter,
 } from '../cascade/cascade-writer.js';
 import { RepoCtx } from '../context/interfaces/repository-context.interface.js';
+import { DeleteDateWriteException } from '../exceptions/delete-date-write.exception.js';
 import { EntityAlreadyExistsException } from '../exceptions/entity-already-exists.exception.js';
 import { EntityNotFoundException } from '../exceptions/entity-not-found.exception.js';
 import { HookBootException } from '../exceptions/hook-boot.exception.js';
@@ -445,11 +446,7 @@ export abstract class RepositoryAdapter<
         primaryColumn === undefined ||
         named[primaryColumn] !== undefined;
 
-      await this.authorizeDeleteDate(
-        call,
-        [named],
-        linkedCall({ ctx }, this, linked),
-      );
+      this.assertNoDeleteDate([named]);
 
       if (!mayBeStored) {
         this.assertWritable(only([ActionEnum.CREATE]), [named]);
@@ -960,20 +957,17 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * Refuse `values` setting the delete date unless the actor may also soft
-   * delete: a write that sets it soft deletes the row, whatever the write is
-   * called. Decided as the call's own actions are, from `options`.
+   * Refuse `values` setting the delete date to anything but `null`: a write
+   * that set it would soft delete the row without the cascade, row-scope
+   * operation or activity record of `softDelete`, which is the one write
+   * that sets it. Governed or not, as the other data-in checks are.
    */
-  private async authorizeDeleteDate(
-    call: AuthorizedCallInterface | undefined,
-    values: PlainLiteralObject[],
-    options: PlainLiteralObject | undefined,
-  ): Promise<void> {
+  private assertNoDeleteDate(values: PlainLiteralObject[]): void {
     const column = this.getDeleteDateColumn();
-    if (!call || column === undefined) return;
+    if (column === undefined) return;
 
-    if (values.some((value) => value[column] != null)) {
-      await this.authorize([ActionEnum.SOFT_DELETE], options);
+    if (values.some((value) => isObject(value) && value[column] != null)) {
+      throw new DeleteDateWriteException(this.metadata.name, column);
     }
   }
 
@@ -1962,8 +1956,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const { own, children } = this.cascade.peel(scoped);
         const values = this.toOwnColumns(own);
+        this.assertNoDeleteDate([values]);
         this.assertWritable(call, [values]);
-        await this.authorizeDeleteDate(call, [values], options);
         await this.cascade.authorize(children, 'create', options?.ctx);
         const value = this.toOwnColumns(
           await this.applyWriteScope(
@@ -1973,6 +1967,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([value]);
         await this.assertNotExisting(value, options?.ctx);
         const row = this.checkedRow(await this.doCreate(value, options));
         await this.activity?.record('create', [row], options?.ctx);
@@ -2003,8 +1998,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const peeled = scoped.map((entity) => this.cascade.peel(entity));
         const owned = peeled.map(({ own }) => this.toOwnColumns(own));
+        this.assertNoDeleteDate(owned);
         this.assertWritable(call, owned);
-        await this.authorizeDeleteDate(call, owned, options);
         for (const { children } of peeled) {
           await this.cascade.authorize(children, 'create', options?.ctx);
         }
@@ -2016,6 +2011,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           )
         ).map((entity) => this.toOwnColumns(entity));
+        this.assertNoDeleteDate(values);
         this.assertDistinctNewKeys(values);
         for (const value of values) {
           await this.assertNotExisting(value, options?.ctx);
@@ -2072,9 +2068,9 @@ export abstract class RepositoryAdapter<
         // Checked on the hooks' output and again on the resolver's, since
         // either could move the write to another row.
         const values = this.toOwnColumns(own);
+        this.assertNoDeleteDate([values]);
         this.assertKeyUnchanged(stored, values);
         this.assertWritable(call, [values]);
-        await this.authorizeDeleteDate(call, [values], options);
         await this.cascade.authorize(children, 'merge', options?.ctx);
         const written = this.toOwnColumns(
           await this.applyWriteScope(
@@ -2084,6 +2080,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([written]);
         this.assertKeyUnchanged(stored, written);
         await this.assertStoredMutable(stored, options?.ctx);
         const row = this.checkedRow(
@@ -2126,8 +2123,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const { own, children } = this.cascade.peel(scoped);
         const reduced = this.toOwnColumns(own);
+        this.assertNoDeleteDate([reduced]);
         this.assertWritable(call, [reduced]);
-        await this.authorizeDeleteDate(call, [reduced], options);
         await this.cascade.authorize(children, 'replace', options?.ctx);
         // After hooks, so the row found is the row the payload now names.
         const stored = await this.findByKey(reduced, options?.ctx);
@@ -2139,6 +2136,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([written]);
         // After row scope, so a soft-deleted row in another scope is not found
         // rather than reported as soft-deleted.
         if (stored) this.assertMutable(stored);
@@ -2185,8 +2183,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const { own, children } = this.cascade.peel(scoped);
         const values = this.toOwnColumns(own);
+        this.assertNoDeleteDate([values]);
         this.assertKeyUnchanged(stored, values);
-        await this.authorizeDeleteDate(call, [values], options);
         await this.cascade.authorize(children, 'replace', options?.ctx);
         const written = this.toOwnColumns(
           await this.applyWriteScope(
@@ -2196,6 +2194,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([written]);
         this.assertKeyUnchanged(stored, written);
         await this.assertStoredMutable(stored, options?.ctx);
         const row = this.checkedRow(

@@ -576,26 +576,20 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-015',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-039',
+      decidedIn: 'REPOSITORY-DEC-044',
       title: 'Each operation is decided by its own action',
       statement:
         'On a governed entity, find, findOne, findAndCount and count are ' +
         'decided as read; create and createMany as create; update and ' +
         'replace as update; upsert as both create and update; delete and ' +
         'deleteMany as delete; softDelete as soft delete; restore as ' +
-        'restore. A write that sets the delete date to a non-null value is ' +
-        'also decided as soft delete. A refusal is AUTHORITY_REFUSED_ERROR ' +
-        '(403), and nothing is ' +
-        'written.',
+        'restore. A refusal is AUTHORITY_REFUSED_ERROR (403), and nothing ' +
+        'is written.',
       evidence: {
         code: [
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#authorize',
-          },
-          {
-            file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#authorizeDeleteDate',
           },
           {
             file: 'src/authority/exceptions/authority-refused.exception.ts',
@@ -2624,6 +2618,33 @@ export const manifest = defineManifest({
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#doCount',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-080',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-044',
+      title: 'Only softDelete sets the delete date',
+      statement:
+        'On an entity with a delete date column, the data of create, ' +
+        'createMany, update, replace and upsert, after hooks, and the ' +
+        'row-scope resolver’s value, are refused with ' +
+        'DELETE_DATE_WRITE_REFUSED_ERROR (400) when they set the delete ' +
+        'date to anything but null, before the adapter; a cascade’s ' +
+        'related rows are refused the same way before the parent is ' +
+        'written. Nothing is written when it fails.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertNoDeleteDate',
+          },
+          {
+            file: 'src/exceptions/delete-date-write.exception.ts',
+            symbol: 'DeleteDateWriteException',
           },
         ],
       },

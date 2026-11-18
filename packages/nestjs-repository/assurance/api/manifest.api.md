@@ -360,16 +360,13 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-015";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-039";
+        readonly decidedIn: "REPOSITORY-DEC-044";
         readonly title: "Each operation is decided by its own action";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#authorize";
-            }, {
-                readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#authorizeDeleteDate";
             }, {
                 readonly file: "src/authority/exceptions/authority-refused.exception.ts";
                 readonly symbol: "AuthorityRefusedException";
@@ -1736,6 +1733,22 @@ export const manifest: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#doCount";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-080";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-044";
+        readonly title: "Only softDelete sets the delete date";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertNoDeleteDate";
+            }, {
+                readonly file: "src/exceptions/delete-date-write.exception.ts";
+                readonly symbol: "DeleteDateWriteException";
             }];
         };
     }, {

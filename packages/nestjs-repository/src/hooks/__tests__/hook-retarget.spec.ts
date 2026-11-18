@@ -43,6 +43,12 @@ class RetargetHook {
   }
 }
 
+/**
+ * Set while `start()` seeds soft-deleted rows, which it soft deletes through
+ * the repository, so the hook under test acts only on the call under test.
+ */
+const seeding = { now: false };
+
 /** Changes the key of the row each delete-family call names, in place. */
 @RepoHook()
 class MutatesKeyHook {
@@ -53,7 +59,7 @@ class MutatesKeyHook {
     for (const entity of entities) entity.id = OTHER;
   }
   @BeforeSoftDelete() beforeSoftDelete(entity: WidgetFixture): void {
-    entity.id = OTHER;
+    if (!seeding.now) entity.id = OTHER;
   }
   @BeforeRestore() beforeRestore(entity: WidgetFixture): void {
     entity.id = OTHER;
@@ -121,14 +127,19 @@ async function start(
   const widgets: MemoryRepositoryFixture<WidgetFixture> = moduleRef.get(
     getDynamicRepositoryToken(WIDGET_TOKEN),
   );
-  const dateDeleted = deleted ? new Date() : null;
-  const named = await widgets.create({
-    id: 'w-named',
-    name: 'named',
-    dateDeleted,
-  });
-  await widgets.create({ id: OTHER, name: 'other', dateDeleted });
-  return { moduleRef, widgets, named: { ...named, dateDeleted } };
+  // Created live, then soft deleted: only softDelete sets the delete date.
+  let named = await widgets.create({ id: 'w-named', name: 'named' });
+  const other = await widgets.create({ id: OTHER, name: 'other' });
+  if (deleted) {
+    seeding.now = true;
+    try {
+      named = await widgets.softDelete(named);
+      await widgets.softDelete(other);
+    } finally {
+      seeding.now = false;
+    }
+  }
+  return { moduleRef, widgets, named };
 }
 
 describe('a delete-family hook handing on another row', () => {

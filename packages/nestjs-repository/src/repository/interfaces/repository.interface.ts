@@ -81,6 +81,10 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
    * Caller-supplied primary keys are otherwise fine; the key space is the
    * database's to enforce.
    *
+   * Data setting the delete date to a value throws `DeleteDateWriteException`;
+   * only {@link RepositoryInterface.softDelete} sets it. The same holds for
+   * `createMany`, `update`, `replace` and `upsert`.
+   *
    * @param entity - Partial entity data to create
    * @param options - Create options
    * @returns The created entity, including database defaults and generated
@@ -94,8 +98,8 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
   /**
    * Create multiple entities.
    *
-   * Refuses a row naming a stored one, on the same terms as
-   * {@link RepositoryInterface.create}. A
+   * Refuses a row naming a stored one, or setting the delete date, on the
+   * same terms as {@link RepositoryInterface.create}. A
    * duplicate primary key anywhere in the batch fails the call. Inside the
    * caller's transaction no row of the batch stays; without one, rows
    * written before the failure may.
@@ -118,7 +122,8 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
    * stored row. A row deleted since it was read throws
    * `EntityNotFoundException`, or `OptimisticLockException` on an entity
    * with a version column, whose guard can't tell a deleted row from a
-   * changed one.
+   * changed one. Data setting the delete date to a value throws
+   * `DeleteDateWriteException`.
    *
    * @param entity - Existing entity to update (primary keys used for identification)
    * @param data - Partial data to merge into entity
@@ -138,6 +143,7 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
    * insert as a row, such as one leaving out a required column, may be
    * refused even when the row exists, as may concurrent upserts of one key:
    * either way the call fails with the store's error and changes nothing.
+   * Data setting the delete date to a value throws `DeleteDateWriteException`.
    *
    * @param entity - Entity data, with or without its primary key
    * @param options - Upsert options
@@ -155,7 +161,8 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
    * stored value. That `data` supplies every field is the caller's to
    * validate, e.g. with a schema that requires the whole body. A row deleted
    * since it was read throws `EntityNotFoundException`, or
-   * `OptimisticLockException` on an entity with a version column.
+   * `OptimisticLockException` on an entity with a version column. Data
+   * setting the delete date to a value throws `DeleteDateWriteException`.
    *
    * @param entity - Existing entity to replace (primary keys used for identification)
    * @param data - New data to replace entity with

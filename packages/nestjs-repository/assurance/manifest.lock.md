@@ -554,6 +554,8 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainCycleException' has fault='internal'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainDepthException' has errorCode='CORRECTION_CHAIN_DEPTH'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainDepthException' has fault='internal'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'DeleteDateWriteException' has errorCode='DELETE_DATE_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'DeleteDateWriteException' has fault='client'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityAlreadyExistsException' has errorCode='ENTITY_ALREADY_EXISTS'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityAlreadyExistsException' has fault='client'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityNotFoundException' has errorCode='ENTITY_NOT_FOUND'
@@ -1006,8 +1008,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-015
 
-- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-039
-- statement: sha256:0d3c81253eda
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-044
+- statement: sha256:9c79630206e0
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should refuse, writing nothing, without 'read'
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should run when the actor may take [ 'read' ]
@@ -1038,12 +1040,6 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should run when the actor may take [ 'create', 'update' ]
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > restore: should refuse the same whether the stored row is deleted or not
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > softDelete: should refuse the same whether the stored row is deleted or not
-  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should let an actor who may soft delete write the delete date
-  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a batch create, on any of its rows' soft deleting a row the actor may not soft delete
-  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a create' soft deleting a row the actor may not soft delete
-  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a replace' soft deleting a row the actor may not soft delete
-  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'an update' soft deleting a row the actor may not soft delete
-  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'an upsert' soft deleting a row the actor may not soft delete
 
 ## REPOSITORY-SEC-016
 
@@ -1626,3 +1622,22 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: candidate
 - statement: sha256:8a442f62ea13
 - covers: none
+
+## REPOSITORY-SEC-080
+
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-044
+- statement: sha256:66dbb80f94e8
+- covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a batch create, on any of its rows' setting the delete date, even for an actor who may soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a create' setting the delete date, even for an actor who may soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a replace' setting the delete date, even for an actor who may soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'an update' setting the delete date, even for an actor who may soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'an upsert' setting the delete date, even for an actor who may soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse a delete date as data, before the columns the actor may write
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should create nothing when a related row sets its delete date
+  - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > create: refuses a delete date with a value, writing nothing
+  - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > createMany: refuses a delete date with a value, writing nothing
+  - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > refuses a delete date a row-scope resolver sets
+  - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > replace: refuses a delete date with a value, writing nothing
+  - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > update: refuses a delete date with a value, writing nothing
+  - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > upsert: refuses a delete date with a value, writing nothing

@@ -14,6 +14,7 @@ import { AuthorityUnboundException } from '../authority/exceptions/authority-unb
 import { CaslAuthorityRulesInvalidException } from '../casl/exceptions/casl-authority-rules-invalid.exception.js';
 import { UnsupportedDurableDriverException } from '../durable/exceptions/unsupported-durable-driver.exception.js';
 import { CascadeWriteException } from '../exceptions/cascade-write.exception.js';
+import { DeleteDateWriteException } from '../exceptions/delete-date-write.exception.js';
 import { EntityAlreadyExistsException } from '../exceptions/entity-already-exists.exception.js';
 import { EntityNotFoundException } from '../exceptions/entity-not-found.exception.js';
 import { HookBootException } from '../exceptions/hook-boot.exception.js';
@@ -119,6 +120,12 @@ const CASES: ExceptionCase[] = [
     name: 'RelationWriteException',
     errorCode: 'RELATION_WRITE_REFUSED',
     build: () => new RelationWriteException('SomeEntity', 'children', []),
+    fault: 'client',
+  },
+  {
+    name: 'DeleteDateWriteException',
+    errorCode: 'DELETE_DATE_WRITE_REFUSED_ERROR',
+    build: () => new DeleteDateWriteException('SomeEntity', 'dateDeleted'),
     fault: 'client',
   },
   {

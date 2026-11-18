@@ -61,3 +61,4 @@ covering tests are listed in `assurance/manifest.lock.md`.
 ## More Information
 
 Built in commit `43269009`. Decided by Marshall Sorenson on 2026-11-18.
+Superseded for REPOSITORY-SEC-015 only by REPOSITORY-DEC-044.

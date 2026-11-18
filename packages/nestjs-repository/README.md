@@ -525,6 +525,15 @@ the guard lives in `RepositoryAdapter` itself, above the `do*` methods, so no
 adapter implementation can forget it or diverge from it. `restore()` is the
 sanctioned way back, and `delete` and `deleteMany` still remove it for good.
 
+`softDelete()` is the only way in. `create`, `createMany`, `update`,
+`replace` and `upsert` refuse data that sets the delete date to a value,
+after hooks and after the row-scope resolver, with `DeleteDateWriteException`
+(`400`), and a cascade refuses a related row that sets it before the parent
+is written: such a write would soft delete the row without the cascade,
+row-scope operation and activity record of `softDelete`. `null` is still
+written. To create a row that starts soft-deleted, such as in a seed or an
+import, create it, then soft delete it.
+
 The guard reads the delete date from the row you pass, and `update`,
 `replace` and `upsert` read it from the stored row too, so a row you read
 before someone else soft deleted it is refused as well: setting the delete
@@ -754,6 +763,7 @@ adapter:
 | any other relation, e.g. `{ company: { id: 7 } }` or `{ users: [...] }` | refused with `RelationWriteException` (`400`), naming the foreign key column to send instead where there is one |
 | any other property that is not a column | refused with `UnknownColumnException` (`400`) |
 | a function in place of a column value, or an object in a key column | refused with `InvalidColumnValueException` (`400`) |
+| the delete date set to a value, e.g. `{ dateDeleted: new Date() }` | refused with `DeleteDateWriteException` (`400`); soft delete with `softDelete()`. `null` is written |
 | a property whose value is `undefined` | left out; it carries no value |
 
 The entity that names the stored row in `update`, `replace`, `delete`,
@@ -2850,8 +2860,8 @@ core's [`assertAuthority`](../nestjs-core/README.md#actor-and-authority).
   `createdBy` in [Defining a Hook](#defining-a-hook); on any other write,
   only the columns row scope stamps (a tenant id) are not counted against
   the actor.
-  A write that sets the delete date soft deletes the row, so it also needs
-  `softDelete`.
+  A write never sets the delete date to a value: only `softDelete` does
+  (see [Soft-Deleted Immutability](#soft-deleted-immutability)).
 - **Columns a write reads from the row you pass.** `update` and `replace`
   check the row's version, and so do `delete`, `softDelete` and `restore`
   given an `expectedVersion`; `update`, `replace` and `softDelete` read its
@@ -3549,6 +3559,7 @@ also exported for manual provider wiring.
 | `EntityNotFoundException` | An `update` or `replace` on an entity without a version column, or a `delete` or `deleteMany` without `expectedVersion`, named a row that is no longer stored, such as one another request deleted after it was read (HTTP 404). A `deleteMany` naming one deletes none of the others, nor their cascaded rows |
 | `SoftDeletedImmutableException` | An `update`, `replace` or `upsert` targeted a soft-deleted row (409 Conflict). `restore` it first — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
 | `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, a row scope resolver changed the key an `upsert` names, or a hook or row scope resolver changed the key of the row a `delete`, `deleteMany`, `softDelete` or `restore` names (400). Delete and create to move a record to a new key |
+| `DeleteDateWriteException` | A `create`, `createMany`, `update`, `replace` or `upsert` set the delete date to a value (400 Bad Request). Only `softDelete()` sets it — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
 | `RelationWriteException` | A write payload carried a relation not marked `cascade: true`. An owning relation is written through its foreign key column; any other through the related entity's own repository — see [Writing relations](#writing-relations) |
 | `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one — see [Cascading writes](#cascading-writes) |
 | `UnknownColumnException` | A write payload, or a read's `select`, `within`, `where` or `order`, named a property that is not a column of the entity; the message lists them (for an actor an authority limits to some columns, a `select`, `where` or `order` gets `AuthorityRefusedException` instead) — see [Writing relations](#writing-relations) and [What a read may name](#what-a-read-may-name) |

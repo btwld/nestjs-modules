@@ -50,6 +50,7 @@ import {
   type EmployeeFixture,
 } from '../../__fixtures__/relation/employee.fixture.js';
 import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recording-repository.fixture.js';
+import { DeleteDateWriteException } from '../../exceptions/delete-date-write.exception.js';
 import {
   BeforeCreate,
   BeforeRead,
@@ -1580,24 +1581,29 @@ describe('authority over related rows', () => {
         expect(lines.stored).toEqual([LINE]);
       });
 
-      it('should create nothing when a related row sets its delete date and the actor may not soft delete it', async () => {
-        const { invoices, lines } = await start({
-          ...allow('role:clerk', INVOICE_TOKEN, ['create']),
-          ...allow('role:clerk', INVOICE_LINE_TOKEN, ['create']),
-        });
+      it(
+        'should create nothing when a related row sets its delete date',
+        covers('REPOSITORY-SEC-080', async () => {
+          const { invoices, lines } = await start({
+            ...allow('role:clerk', INVOICE_TOKEN, ['create']),
+            ...allow('role:clerk', INVOICE_LINE_TOKEN, [
+              'create',
+              'softDelete',
+            ]),
+          });
 
-        const error = await invoices
-          .create(
-            { ...INVOICE, lines: [{ ...LINE, dateDeleted: new Date() }] },
-            { ctx: actorCtx(CLERK) },
-          )
-          .catch((e: unknown) => e);
+          const error = await invoices
+            .create(
+              { ...INVOICE, lines: [{ ...LINE, dateDeleted: new Date() }] },
+              { ctx: actorCtx(CLERK) },
+            )
+            .catch((e: unknown) => e);
 
-        expect(error).toBeInstanceOf(AuthorityRefusedException);
-        expect(error).toMatchObject({ context: { action: 'softDelete' } });
-        expect(invoices.stored).toEqual([]);
-        expect(lines.stored).toEqual([]);
-      });
+          expect(error).toBeInstanceOf(DeleteDateWriteException);
+          expect(invoices.stored).toEqual([]);
+          expect(lines.stored).toEqual([]);
+        }),
+      );
 
       it('should not count a delete’s columns against the rows a write sets', async () => {
         const { invoices, receipts } = await seeded({

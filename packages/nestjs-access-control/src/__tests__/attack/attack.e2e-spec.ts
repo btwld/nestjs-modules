@@ -793,12 +793,14 @@ describe('Attack round: one application, every layer', () => {
           .expect(403);
       });
 
+      // Only softDelete sets the delete date, so the write is refused as
+      // data, before any authority decision, whoever sends it.
       it('a clerk may not soft delete by writing the delete date', async () => {
         await http()
           .patch(`/invoices/${acmeId}`)
           .set(as('alice'))
           .send({ deletedAt: new Date().toISOString() })
-          .expect(403);
+          .expect(400);
 
         expect((await managerRead()).deletedAt).toEqual(null);
       });

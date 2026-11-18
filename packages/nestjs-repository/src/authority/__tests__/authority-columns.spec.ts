@@ -26,6 +26,7 @@ import {
   VersionedOrderEntityFixture,
   type VersionedOrderFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
+import { DeleteDateWriteException } from '../../exceptions/delete-date-write.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
@@ -494,7 +495,7 @@ describe('authority over columns', () => {
         orders.createMany(
           [
             { id: 'order-2', tenantId: 'acme', description: 'second' },
-            { id: 'order-3', description: 'third', dateDeleted: new Date() },
+            { id: 'order-3', description: 'third', dateDeleted: null },
           ],
           { ctx: ctxOf(CLERK) },
         ),
@@ -565,34 +566,34 @@ describe('authority over columns', () => {
           orders.replace(ORDER, { ...ORDER, dateDeleted: new Date() }, { ctx }),
       },
     ])(
-      'should refuse $name soft deleting a row the actor may not soft delete',
-      covers('REPOSITORY-SEC-015', async ({ write, actions }) => {
+      'should refuse $name setting the delete date, even for an actor who may soft delete',
+      covers('REPOSITORY-SEC-080', async ({ write, actions }) => {
         const orders = await ordersWith(
-          allow('role:clerk', ORDER_TOKEN, actions),
+          allow('role:clerk', ORDER_TOKEN, [...actions, 'softDelete']),
         );
 
-        const error = await refusal(write(orders, ctxOf(CLERK)));
+        const error = await write(orders, ctxOf(CLERK)).catch(
+          (caught: unknown) => caught,
+        );
 
-        expect(error).toMatchObject({ context: { action: 'softDelete' } });
+        expect(error).toBeInstanceOf(DeleteDateWriteException);
         expect(orders.stored).toEqual([ORDER]);
       }),
     );
 
     it(
-      'should let an actor who may soft delete write the delete date',
-      covers('REPOSITORY-SEC-015', async () => {
+      'should refuse a delete date as data, before the columns the actor may write',
+      covers('REPOSITORY-SEC-080', async () => {
         const orders = await ordersWith(
-          allow('role:clerk', ORDER_TOKEN, ['update', 'softDelete']),
-        );
-        const deleted = new Date();
-
-        await orders.update(
-          ORDER,
-          { dateDeleted: deleted },
-          { ctx: ctxOf(CLERK) },
+          only('role:clerk', 'update', ['description']),
         );
 
-        expect(orders.stored).toEqual([{ ...ORDER, dateDeleted: deleted }]);
+        const error = await orders
+          .update(ORDER, { dateDeleted: new Date() }, { ctx: ctxOf(CLERK) })
+          .catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(DeleteDateWriteException);
+        expect(orders.stored).toEqual([ORDER]);
       }),
     );
 
