@@ -60,4 +60,5 @@ Not recorded in the source.
 
 ## More Information
 
-Decided by Marshall Sorenson on 2026-11-17.
+Decided by Marshall Sorenson on 2026-11-17. Superseded for
+REPOSITORY-SEC-039 only by REPOSITORY-DEC-042.

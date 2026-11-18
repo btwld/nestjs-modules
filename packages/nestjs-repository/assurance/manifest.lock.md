@@ -234,10 +234,11 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: FEAT · status: observed
 - boundedBy: REPOSITORY-SEC-050, REPOSITORY-SEC-051, REPOSITORY-SEC-052, REPOSITORY-SEC-053, REPOSITORY-SEC-054, REPOSITORY-SEC-055, REPOSITORY-SEC-056, REPOSITORY-SEC-057
-- statement: sha256:171c02e55094
+- statement: sha256:5425e673f5e3
 - covers:
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > create > sets the foreign key to the parent, whatever the payload held
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > delete > deletes related rows first, at every depth
+  - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > restores no related row when the parent is not deleted
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > soft deletes and restores related rows at every depth
   - packages/nestjs-repository/src/cascade/__tests__/cascade.spec.ts › cascading writes > update > updates listed rows, creates new ones, and leaves the rest
 
@@ -377,6 +378,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > delete > should skip the versionGuard when expectedVersion is omitted
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > replace > should pass a versionGuard to doReplace even with no expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > replace > should reject without calling doReplace when expectedVersion mismatches
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should conflict rather than no-op on a stored row restored since, with a stale expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should pass a versionGuard when expectedVersion is supplied
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should skip the versionGuard when expectedVersion is omitted
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > softDelete > should conflict rather than no-op on an already-soft-deleted entity with a stale expectedVersion
@@ -1250,9 +1252,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-039
 
-- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-035
-- statement: sha256:950d6ba65eaa
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-042
+- statement: sha256:11d7c2a552bb
 - covers:
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope bound through RepositoryModule.forRoot > refuses a restore of another tenant's row the same whether it is deleted or not
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > restore of a row that is not deleted > still consults the resolver, even though the write is a no-op
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > softDelete of an already soft-deleted row > still consults the resolver, even though the write is a no-op
 
 ## REPOSITORY-SEC-040
@@ -1401,12 +1405,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-058
 
-- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-029
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-042
 - statement: sha256:5e1c3fa0c59c
 - covers:
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > hooks > runs the store's own hooks on every record
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records each row of a createMany and a deleteMany, by its own key
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records nothing for a read, a refused write, or an already soft-deleted row
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records nothing for a restore of a row that was never deleted
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > writes the record with the caller's ctx
 
 ## REPOSITORY-SEC-059

@@ -204,8 +204,9 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
   ): Promise<Entity>;
 
   /**
-   * Restore a soft-deleted entity. A row that isn't soft-deleted is left as
-   * it is.
+   * Restore a soft-deleted entity. A row whose stored copy isn't soft-deleted
+   * is left as it is: nothing is written, recorded or cascaded, after the
+   * call has been authorized and scoped as a restore.
    *
    * @param entity - Soft-deleted entity to restore (primary keys used for identification)
    * @param options - Restore options

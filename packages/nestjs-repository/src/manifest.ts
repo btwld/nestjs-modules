@@ -1142,11 +1142,13 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-039',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-035',
-      title: 'A soft delete of a soft-deleted row still consults the resolver',
+      decidedIn: 'REPOSITORY-DEC-042',
+      title:
+        'A soft delete or restore that writes nothing still consults the resolver',
       statement:
-        'A softDelete of a row already soft-deleted, which writes nothing, ' +
-        'still hands the row to the resolver first.',
+        'A softDelete of a row already soft-deleted, or a restore of a row ' +
+        'whose stored copy is not soft-deleted, which writes nothing, still ' +
+        'hands the row to the resolver first.',
       evidence: {
         code: [
           {
@@ -1583,7 +1585,7 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-058',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-029',
+      decidedIn: 'REPOSITORY-DEC-042',
       title: 'Activity records go through the store with the caller’s ctx',
       statement:
         'An entity registered with activity records every write through the ' +
@@ -3231,7 +3233,8 @@ export const manifest = defineManifest({
       title: 'Cascade writes to child rows',
       statement:
         'A relation opted in to cascade has its child rows created, ' +
-        'updated, deleted, soft deleted and restored with the parent.',
+        'updated, deleted, soft deleted and restored with the parent; a ' +
+        'restore of a parent that is not deleted restores no child row.',
       boundedBy: [
         'REPOSITORY-SEC-050',
         'REPOSITORY-SEC-051',

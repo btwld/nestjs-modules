@@ -265,6 +265,32 @@ describe('RepositoryAdapter expected version', () => {
     );
 
     it(
+      'should conflict rather than no-op on a stored row restored since, with a stale expectedVersion',
+      covers('REPOSITORY-INV-002', async () => {
+        // Read while deleted at version 1; restored since, at version 2.
+        adapter.findOneResult = entityWithVersion(2);
+
+        await expect(
+          adapter.restore(entityWithVersion(1, new Date()), {
+            expectedVersion: 1,
+          }),
+        ).rejects.toThrow(OptimisticLockException);
+
+        expect(adapter.doRestoreCalls).toEqual(0);
+      }),
+    );
+
+    it('should no-op on a stored row that is not deleted when expectedVersion matches', async () => {
+      adapter.findOneResult = entityWithVersion(1);
+      const entity = entityWithVersion(1);
+
+      const result = await adapter.restore(entity, { expectedVersion: 1 });
+
+      expect(result).toBe(entity);
+      expect(adapter.doRestoreCalls).toEqual(0);
+    });
+
+    it(
       'should pass a versionGuard when expectedVersion is supplied',
       covers('REPOSITORY-INV-002', async () => {
         await adapter.restore(entityWithVersion(1, new Date()), {

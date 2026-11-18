@@ -190,6 +190,10 @@ class TestAdapter extends RepositoryAdapter<Row> {
     entity: Row,
     _options?: RepositoryRestoreOptions,
   ): Promise<Row> {
+    this.adapterCalls.push({
+      operation: RowScopeOperation.RESTORE,
+      payload: entity,
+    });
     return entity;
   }
 
@@ -270,6 +274,51 @@ describe('row scope ordering guarantees', () => {
       await expect(
         refusingRepo.softDelete(row({ dateDeleted: new Date() })),
       ).rejects.toThrow(SoftDeletedImmutableException);
+    });
+  });
+
+  describe('restore of a row that is not deleted', () => {
+    it(
+      'still consults the resolver, even though the write is a no-op',
+      covers('REPOSITORY-SEC-039', async () => {
+        repo.existing = row();
+
+        await repo.restore(row());
+
+        expect(rowScope.writes.map((w) => w.operation)).toEqual([
+          RowScopeOperation.RESTORE,
+        ]);
+        expect(repo.adapterCalls).toEqual([]);
+      }),
+    );
+
+    it('lets the resolver refuse a row the caller cannot touch', async () => {
+      class Refusing extends PassthroughRowScope {
+        scopeWrite<Value extends PlainLiteralObject>(
+          _params: RowScopeWriteParams<Value>,
+        ): Value {
+          throw new SoftDeletedImmutableException('Row');
+        }
+      }
+      const refusingRepo = new TestAdapter('rows');
+      refusingRepo.bind({ rowScope: scopedTo(Refusing) });
+      refusingRepo.setRowScopeResolver(new Refusing());
+      refusingRepo.existing = row();
+
+      await expect(refusingRepo.restore(row())).rejects.toThrow(
+        SoftDeletedImmutableException,
+      );
+    });
+
+    it('is decided from the stored row, not the caller’s copy', async () => {
+      // The caller's copy says live; the stored row was deleted since.
+      repo.existing = row({ dateDeleted: new Date() });
+
+      await repo.restore(row());
+
+      expect(repo.adapterCalls.map(({ operation }) => operation)).toEqual([
+        RowScopeOperation.RESTORE,
+      ]);
     });
   });
 

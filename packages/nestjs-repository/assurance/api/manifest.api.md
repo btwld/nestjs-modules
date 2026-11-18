@@ -735,8 +735,8 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-039";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-035";
-        readonly title: "A soft delete of a soft-deleted row still consults the resolver";
+        readonly decidedIn: "REPOSITORY-DEC-042";
+        readonly title: "A soft delete or restore that writes nothing still consults the resolver";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -1029,7 +1029,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-058";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-029";
+        readonly decidedIn: "REPOSITORY-DEC-042";
         readonly title: "Activity records go through the store with the caller’s ctx";
         readonly statement: string;
         readonly evidence: {

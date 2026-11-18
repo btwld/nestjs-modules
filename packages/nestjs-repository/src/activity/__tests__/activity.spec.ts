@@ -321,19 +321,18 @@ describe('activity', () => {
       ]);
     });
 
-    it('records a restore of a row that was never deleted', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
+    it(
+      'records nothing for a restore of a row that was never deleted',
+      covers('REPOSITORY-SEC-058', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
 
-      await widgetRepo.restore(widget);
+        await widgetRepo.restore(widget);
 
-      expect(store.stored[1]).toEqual(
-        expect.objectContaining({
-          operation: 'restore',
-          recordId: widget.id,
-          changed: ['dateDeleted'],
-        }),
-      );
-    });
+        expect(store.stored.map(({ operation }) => operation)).toEqual([
+          'create',
+        ]);
+      }),
+    );
 
     it('carries the correlation id the caller ctx holds', async () => {
       const ctx = new AppContextHost();

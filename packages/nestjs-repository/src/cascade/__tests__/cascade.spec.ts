@@ -47,6 +47,7 @@ import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immut
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
 import { covers } from '../../manifest.covers.js';
+import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
@@ -475,6 +476,26 @@ describe('cascading writes', () => {
       expect(await lines.count({ ctx: ACME })).toBe(2);
       expect(await notes.count({ ctx: ACME })).toBe(1);
       expect(await receipts.count({ ctx: ACME })).toBe(1);
+    }),
+  );
+
+  it(
+    'restores no related row when the parent is not deleted',
+    covers('REPOSITORY-FEAT-025', async () => {
+      const invoice = await seed();
+      const gear = await lines.findOne({
+        where: Where.eq('sku', 'gear'),
+        ctx: ACME,
+      });
+      if (!gear) throw new Error('seeded line missing');
+      await lines.softDelete(gear, { ctx: ACME });
+
+      await invoices.restore(invoice, { ctx: ACME });
+
+      expect(skus()).toEqual(['widget', 'gear']);
+      expect((await lines.find({ ctx: ACME })).map(({ sku }) => sku)).toEqual([
+        'widget',
+      ]);
     }),
   );
 });

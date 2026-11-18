@@ -289,6 +289,37 @@ describe('row scope bound through RepositoryModule.forRoot', () => {
     expect(orderLines.stored).toEqual([line]);
   });
 
+  /** What a caller can tell a refusal by. */
+  const refusalOf = async (write: Promise<unknown>) => {
+    const error = await write.then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    if (!(error instanceof RuntimeException)) {
+      throw new Error(`expected a refusal, got ${String(error)}`);
+    }
+    return {
+      httpStatus: error.httpStatus,
+      errorCode: error.errorCode,
+      message: error.message,
+      contextKeys: Object.keys(error.context ?? {}).sort(),
+    };
+  };
+
+  it(
+    "refuses a restore of another tenant's row the same whether it is deleted or not",
+    covers('REPOSITORY-SEC-039', async () => {
+      const live = await refusalOf(orders.restore(globexOrder, { ctx: ACME }));
+      const deleted = await orders.softDelete(globexOrder, { ctx: GLOBEX });
+      const softDeleted = await refusalOf(
+        orders.restore(deleted, { ctx: ACME }),
+      );
+
+      expect(live.httpStatus).toEqual(HttpStatus.NOT_FOUND);
+      expect(softDeleted).toEqual(live);
+    }),
+  );
+
   it("answers 404 to an upsert onto another tenant's soft-deleted row", async () => {
     await orders.softDelete(globexOrder, { ctx: GLOBEX });
 

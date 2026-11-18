@@ -2405,7 +2405,9 @@ export abstract class RepositoryAdapter<
   ): Promise<Entity> {
     this.requireBinding();
     this.assertAppendable('restore');
-    this.requireDeleteDateColumn('restore');
+    const deleteDateColumn = this.requireDeleteDateColumn('restore');
+    // Ahead of the no-op for a row that is not deleted, so that answer is
+    // given only to a caller allowed to restore.
     const call = await this.authorize(
       [ActionEnum.RESTORE],
       options,
@@ -2417,6 +2419,42 @@ export abstract class RepositoryAdapter<
     });
     await this.authorizeCascadeRemoval('restore', options?.ctx);
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
+
+    // Decided from the stored row, read by key with soft-deleted rows
+    // included, not from the caller's copy: a copy read before the row was
+    // deleted still shows it live. The read is the repository's own, like
+    // the create guard's, and decides nothing on its own.
+    const where = this.keyClause(entity);
+    const storedRow = where
+      ? await this.doFindOne({ where, withDeleted: true, ctx: options?.ctx })
+      : null;
+    if (storedRow && !this.isSoftDeleted(storedRow, deleteDateColumn)) {
+      // The no-op below returns without reaching the permeator, so scope is
+      // consulted here or not at all: "not deleted" must not become a way to
+      // learn about a row the caller was never allowed to touch. The
+      // resolver's value is discarded; nothing is written.
+      const stored = this.toStoredRow(entity);
+      await this.applyWriteScope(
+        RowScopeOperation.RESTORE,
+        stored,
+        stored,
+        options?.ctx,
+      );
+      // A guarded restore from a read the stored row has moved past
+      // conflicts, as the write would have, instead of quietly succeeding.
+      // Checked after the resolver, so a conflict never reveals a row it
+      // refuses.
+      if (
+        versionGuard &&
+        storedRow[versionGuard.column] !== versionGuard.value
+      ) {
+        throw new OptimisticLockException(this.metadata.name);
+      }
+
+      // Nothing to restore: nothing is written, recorded or cascaded.
+      return entity;
+    }
+
     const named = this.namedKey(entity);
     return this.permeator.restore.permeate(
       entity,

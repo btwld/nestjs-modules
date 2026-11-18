@@ -3204,8 +3204,10 @@ store's row scope and hooks apply as for any entity.
 ### What is not recorded
 
 - Refused or failed writes, and reads.
-- A `softDelete` of a row that is already soft-deleted. A `restore` is always
-  recorded, even of a row that wasn't deleted.
+- A `softDelete` of a row that is already soft-deleted, or a `restore` of a
+  row that isn't. Whether the stored row is deleted is read from the
+  database, so a copy of the row read before it was deleted still restores
+  it.
 - Writes outside the repository: migrations, raw SQL, your data-access
   library used directly. They leave gaps in a row's history.
 
