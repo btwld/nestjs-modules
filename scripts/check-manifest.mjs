@@ -11,11 +11,14 @@
  * rather than letting covers silently vanish.
  *
  * For each package whose exports map has `./manifest`:
+ * - fails if an assurance file is missing (scripts/lib/assurance-files.mjs):
+ *   its assurance/decisions/ or the root's, its assurance/findings.json, or
+ *   the assurance/api/ report of any entry point;
  * - loads the built manifest (dist/manifest.js) and runs checkManifest() from
  *   @concepta/nestjs-core/manifest-tools: the strict schema (including
  *   schemaVersion and the package name), ids, decision references, code and
  *   API references, and covers;
- * - runs checkFindings() on assurance/findings.json, when the package has one;
+ * - runs checkFindings() on assurance/findings.json;
  * - renders the lock file and compares it with assurance/manifest.lock.md.
  *
  * Then, once over all test cases, checkCoverOwnership(): a covered id whose
@@ -36,6 +39,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 import { loadApiLookup } from './lib/api-lookup.mjs';
+import { missingAssuranceFiles } from './lib/assurance-files.mjs';
 import { codeLookup } from './lib/code-lookup.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -153,6 +157,10 @@ const packages = readdirSync(join(ROOT, 'packages'))
 const manifestModules = [];
 
 for (const { dir, pkg } of packages) {
+  // The root's message is the same for every package: report it once.
+  missingAssuranceFiles(ROOT, dir, pkg)
+    .filter((message) => !errors.includes(message))
+    .forEach(fail);
   const manifestFile = join(dir, pkg.exports['./manifest'].default);
   if (!existsSync(manifestFile)) {
     fail(`${pkg.name}: ${pkg.exports['./manifest'].default} not built (run tsc -b)`);

@@ -31,6 +31,10 @@ defined, in `@concepta/nestjs-core/manifest-tools` (TSDoc and specs).
    or the e2e run, or holding a run from another run id. JUnit output (`pnpm test:ci`) is for
    CI display only.
 
+A package with a manifest must also hold `assurance/decisions/`, `assurance/findings.json` and
+an `assurance/api/` report for every entry point, and the root `assurance/decisions/`: the
+check fails on a missing one rather than skipping what it would have checked.
+
 `pnpm test:manifest --update` also rewrites each package's `assurance/manifest.lock.md`; review
 the diff before committing it.
 
