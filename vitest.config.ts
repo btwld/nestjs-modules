@@ -24,6 +24,13 @@ export default defineConfig({
       'scripts/**/*.spec.*',
     ],
     exclude: ['**/node_modules/**', '**/dist/**'],
+    // Type-level specs (*.test-d.ts), checked by tsc as part of the run: an
+    // unused @ts-expect-error or a type error fails its test.
+    typecheck: {
+      enabled: true,
+      include: ['packages/nestjs-core/**/*.test-d.ts'],
+      tsconfig: './packages/nestjs-core/tsconfig.json',
+    },
     testTimeout: 30000,
     hookTimeout: 30000,
     coverage: {
