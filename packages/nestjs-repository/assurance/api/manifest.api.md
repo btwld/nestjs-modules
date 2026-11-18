@@ -81,7 +81,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-004";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-032";
+        readonly decidedIn: "REPOSITORY-DEC-040";
         readonly title: "A create naming a stored row is refused";
         readonly statement: string;
         readonly evidence: {
@@ -1151,7 +1151,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-066";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-036";
+        readonly decidedIn: "REPOSITORY-DEC-041";
         readonly title: "A correction chain past its depth, or with a cycle, throws";
         readonly statement: string;
         readonly evidence: {

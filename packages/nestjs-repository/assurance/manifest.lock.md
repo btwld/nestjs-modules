@@ -823,7 +823,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-004
 
-- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-032
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-040
 - statement: sha256:3f8a46289e9b
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/create-guard.spec.ts › create guard > a primary key that is also a join column > reads the key column
@@ -1493,7 +1493,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-066
 
-- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-041
 - statement: sha256:b06a4cf5c15d
 - covers:
   - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a chain longer than maxDepth corrections

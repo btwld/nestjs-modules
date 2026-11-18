@@ -138,7 +138,7 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-004',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-032',
+      decidedIn: 'REPOSITORY-DEC-040',
       title: 'A create naming a stored row is refused',
       statement:
         'A create or createMany whose primary key names a row stored when ' +
@@ -1767,7 +1767,7 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-066',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-036',
+      decidedIn: 'REPOSITORY-DEC-041',
       title: 'A correction chain past its depth, or with a cycle, throws',
       statement:
         'resolveCorrectionChain follows a record’s corrections, with the ' +
