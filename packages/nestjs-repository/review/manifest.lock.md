@@ -816,8 +816,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-005
 
-- kind: SEC · status: candidate
-- statement: sha256:eeab30fdf182
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-039
+- statement: sha256:726d7509b001
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > is refused by replace with { name: 'x' }, without calling the adapter’s write
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > is refused by replace with { name: 'x', dateDeleted: null }, without calling the adapter’s write
@@ -828,6 +828,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the existing row with withDeleted: true
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the row a hook names, when the caller named a different key
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the row a hook names, when the caller named no key
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should reject one setting the delete date back to null
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should reject when the existing row at the primary key is soft-deleted
 
 ## REPOSITORY-SEC-006
@@ -983,7 +984,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-015
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-039
 - statement: sha256:0d3c81253eda
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'count': should refuse, writing nothing, without 'read'
@@ -1013,6 +1014,12 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse, writing nothing, without 'create'
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse, writing nothing, without 'update'
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should run when the actor may take [ 'create', 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should let an actor who may soft delete write the delete date
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a batch create, on any of its rows' soft deleting a row the actor may not soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a create' soft deleting a row the actor may not soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a replace' soft deleting a row the actor may not soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'an update' soft deleting a row the actor may not soft delete
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'an upsert' soft deleting a row the actor may not soft delete
 
 ## REPOSITORY-SEC-016
 

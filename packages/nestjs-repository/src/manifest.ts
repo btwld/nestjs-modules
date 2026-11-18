@@ -164,7 +164,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-005',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-039',
       title: 'A write naming a stored soft-deleted row is refused',
       statement:
         'On an entity with a delete date column, update, replace and ' +
@@ -173,7 +174,8 @@ export const manifest = defineManifest({
         'key they leave, update and replace after the row-scope resolver, ' +
         'whatever delete date the row passed holds. When that row is ' +
         'soft-deleted, the write is refused with SOFT_DELETED_IMMUTABLE ' +
-        '(409) and the adapter’s write is not called. The read and the ' +
+        '(409), a write setting the delete date to null included, and ' +
+        'the adapter’s write is not called. The read and the ' +
         'write are atomic only as the caller’s transaction makes them.',
       evidence: {
         code: [
@@ -571,7 +573,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-015',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-039',
       title: 'Each operation is decided by its own action',
       statement:
         'On a governed entity, find, findOne, findAndCount and count are ' +

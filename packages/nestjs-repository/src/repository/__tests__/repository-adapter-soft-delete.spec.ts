@@ -183,6 +183,19 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
     );
 
     it(
+      'should reject one setting the delete date back to null',
+      covers('REPOSITORY-SEC-005', async () => {
+        adapter.findOneResult = softDeletedEntity();
+
+        await expect(
+          adapter.upsert({ id: '1', name: 'x', dateDeleted: null }),
+        ).rejects.toThrow(SoftDeletedImmutableException);
+
+        expect(adapter.doUpsertCalls).toEqual(0);
+      }),
+    );
+
+    it(
       'should check the existing row with withDeleted: true',
       covers('REPOSITORY-SEC-005', async () => {
         adapter.findOneResult = null;

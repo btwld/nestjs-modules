@@ -471,7 +471,7 @@ describe('authority over columns', () => {
       expect(orders.stored).toEqual([ORDER]);
     });
 
-    it.each<{
+    it.for<{
       name: string;
       write: (
         orders: MemoryRepositoryFixture<OrderFixture>,
@@ -520,7 +520,7 @@ describe('authority over columns', () => {
       },
     ])(
       'should refuse $name soft deleting a row the actor may not soft delete',
-      async ({ write, actions }) => {
+      covers('REPOSITORY-SEC-015', async ({ write, actions }) => {
         const orders = await ordersWith(
           allow('role:clerk', ORDER_TOKEN, actions),
         );
@@ -529,23 +529,26 @@ describe('authority over columns', () => {
 
         expect(error).toMatchObject({ context: { action: 'softDelete' } });
         expect(orders.stored).toEqual([ORDER]);
-      },
+      }),
     );
 
-    it('should let an actor who may soft delete write the delete date', async () => {
-      const orders = await ordersWith(
-        allow('role:clerk', ORDER_TOKEN, ['update', 'softDelete']),
-      );
-      const deleted = new Date();
+    it(
+      'should let an actor who may soft delete write the delete date',
+      covers('REPOSITORY-SEC-015', async () => {
+        const orders = await ordersWith(
+          allow('role:clerk', ORDER_TOKEN, ['update', 'softDelete']),
+        );
+        const deleted = new Date();
 
-      await orders.update(
-        ORDER,
-        { dateDeleted: deleted },
-        { ctx: ctxOf(CLERK) },
-      );
+        await orders.update(
+          ORDER,
+          { dateDeleted: deleted },
+          { ctx: ctxOf(CLERK) },
+        );
 
-      expect(orders.stored).toEqual([{ ...ORDER, dateDeleted: deleted }]);
-    });
+        expect(orders.stored).toEqual([{ ...ORDER, dateDeleted: deleted }]);
+      }),
+    );
 
     it('should update the writable columns', async () => {
       const orders = await ordersWith({

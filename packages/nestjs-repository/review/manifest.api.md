@@ -96,7 +96,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-005";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-039";
         readonly title: "A write naming a stored soft-deleted row is refused";
         readonly statement: string;
         readonly evidence: {
@@ -358,7 +359,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-015";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-039";
         readonly title: "Each operation is decided by its own action";
         readonly statement: string;
         readonly evidence: {
