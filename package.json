@@ -36,7 +36,6 @@
     "eslint-plugin-n": "^18.3.0",
     "eslint-plugin-prettier": "^5.5.4",
     "eslint-plugin-tsdoc": "^0.5.0",
-    "fast-xml-parser": "^5.12.1",
     "globals": "^16.5.0",
     "husky": "^7.0.4",
     "jsonc-eslint-parser": "^2.4.1",

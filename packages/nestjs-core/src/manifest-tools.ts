@@ -15,6 +15,8 @@ export { checkManifest } from './manifest-tools/check/check-manifest.js';
 export { checkFindings } from './manifest-tools/check/check-findings.js';
 export { checkCoverOwnership } from './manifest-tools/check/check-cover-ownership.js';
 export { renderManifestLock } from './manifest-tools/check/render-manifest-lock.js';
+export { readCoversRun } from './manifest-tools/check/read-covers-run.js';
+export { coversRunSchema } from './manifest-tools/schemas/covers-run.schema.js';
 export {
   MANIFEST_COVERS_ANNOTATION,
   FINDING_ASSERTIONS,
@@ -59,3 +61,4 @@ export { ManifestDecisionRecordInterface } from './manifest-tools/interfaces/man
 export { ManifestCheckInputInterface } from './manifest-tools/interfaces/manifest-check-input.interface.js';
 export { ManifestCheckResultInterface } from './manifest-tools/interfaces/manifest-check-result.interface.js';
 export { ManifestFindingsCheckInputInterface } from './manifest-tools/interfaces/manifest-findings-check-input.interface.js';
+export { ManifestCoversRunResultInterface } from './manifest-tools/interfaces/manifest-covers-run-result.interface.js';

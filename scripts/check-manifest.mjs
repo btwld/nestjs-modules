@@ -5,9 +5,10 @@
  *   node scripts/check-manifest.mjs           check
  *   node scripts/check-manifest.mjs --update  also rewrite assurance/manifest.lock.md
  *
- * Normally run through `pnpm test:manifest`, which produces the two JUnit
- * files this reads. Both must exist: a missing file fails the check rather
- * than letting every cover in it silently vanish.
+ * Normally run through `pnpm test:manifest`, which produces the covers file
+ * this reads (assurance/.covers.json). It must hold the unit and the e2e
+ * run, both from the same run: a missing or mixed file fails the check
+ * rather than letting covers silently vanish.
  *
  * For each package whose exports map has `./manifest`:
  * - loads the built manifest (dist/manifest.js) and runs checkManifest() from
@@ -24,7 +25,7 @@
  *
  * The lookups the checks need are supplied here: code symbols through the
  * TypeScript compiler API, API symbols from the assurance/api/*.api.md
- * reports, and decision records from the front matter of NNN-*.md in the
+ * reports, and decision records from the front matter of NNN-*.md in
  * assurance/decisions/, at the root and in each package.
  */
 import { createHash } from 'crypto';
@@ -32,11 +33,11 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { basename, dirname, join } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-import { XMLParser } from 'fast-xml-parser';
 import ts from 'typescript';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const JUNIT_FILES = ['junit.xml', 'junit-e2e.xml'];
+const COVERS_FILE = join(ROOT, 'assurance', '.covers.json');
+const COVERS_PROJECTS = ['unit', 'e2e'];
 const RECORD_FILE = /^\d{3}-[a-z0-9-]+\.md$/;
 const update = process.argv.includes('--update');
 
@@ -44,6 +45,7 @@ const {
   checkManifest,
   checkFindings,
   checkCoverOwnership,
+  readCoversRun,
   renderManifestLock,
 } = await import(
   pathToFileURL(join(ROOT, 'packages/nestjs-core/dist/manifest-tools.js')).href
@@ -52,41 +54,23 @@ const {
 const errors = [];
 const fail = (message) => errors.push(message);
 
-// --- JUnit ---------------------------------------------------------------
+// --- Covers (assurance/.covers.json) -------------------------------------
 
-const xml = new XMLParser({
-  ignoreAttributes: false,
-  attributeNamePrefix: '',
-  isArray: (name) => ['testsuite', 'testcase', 'property'].includes(name),
-});
-
-function readCases(file) {
-  const doc = xml.parse(readFileSync(join(ROOT, file), 'utf8'));
-  return (doc.testsuites?.testsuite ?? []).flatMap((suite) =>
-    (suite.testcase ?? []).map((testCase) => ({
-      file: testCase.classname,
-      name: testCase.name,
-      covers: (testCase.properties?.property ?? [])
-        .filter((property) => property.name === 'covers')
-        .map((property) => property.value),
-      outcome:
-        'failure' in testCase || 'error' in testCase
-          ? 'failed'
-          : 'skipped' in testCase
-            ? 'skipped'
-            : 'passed',
-    })),
-  );
-}
-
-const missingJunit = JUNIT_FILES.filter((file) => !existsSync(join(ROOT, file)));
-if (missingJunit.length > 0) {
+if (!existsSync(COVERS_FILE)) {
   process.stderr.write(
-    `check-manifest: missing ${missingJunit.join(', ')}; run pnpm test:manifest\n`,
+    'check-manifest: missing assurance/.covers.json; run pnpm test:manifest\n',
   );
   process.exit(1);
 }
-const cases = JUNIT_FILES.flatMap(readCases);
+const coversRun = readCoversRun(
+  JSON.parse(readFileSync(COVERS_FILE, 'utf8')),
+  COVERS_PROJECTS,
+);
+if (coversRun.errors.length > 0) {
+  process.stderr.write(`check-manifest: ${coversRun.errors.join('\n')}\n`);
+  process.exit(1);
+}
+const cases = coversRun.cases;
 
 // --- Decision records ----------------------------------------------------
 

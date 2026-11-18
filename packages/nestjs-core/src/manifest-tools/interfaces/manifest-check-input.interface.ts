@@ -11,7 +11,7 @@ export interface ManifestCheckInputInterface {
   manifest: unknown;
   /** The `name` in the package's `package.json`. */
   packageName: string;
-  /** Every test case from the unit and e2e JUnit files. */
+  /** Every test case from the unit and e2e runs. */
   cases: ManifestTestCaseInterface[];
   /** The decision records of the module and of `SHARED`. */
   decisions: ManifestDecisionRecordInterface[];

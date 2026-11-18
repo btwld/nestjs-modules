@@ -1,4 +1,4 @@
-/** The annotation type `covers()` records, read back from the JUnit output. */
+/** The annotation type `covers()` records, which a reporter reads back. */
 export const MANIFEST_COVERS_ANNOTATION = 'covers';
 
 /** The closed list of assertion kinds a finding's fingerprint may name. */

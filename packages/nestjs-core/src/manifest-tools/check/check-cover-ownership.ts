@@ -16,7 +16,7 @@ import { moduleOf } from './manifest-check.helpers.js';
  * that exercises `covers()` itself records them without claiming to cover
  * any package's entry. They are ignored.
  *
- * @param cases - every test case from the unit and e2e JUnit files
+ * @param cases - every test case from the unit and e2e runs
  * @param manifestModules - the `module` of each package manifest checked
  */
 export function checkCoverOwnership(

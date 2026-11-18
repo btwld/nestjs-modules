@@ -25,8 +25,8 @@ function isAnnotatingContext(
  * Build the `covers()` test helper for one manifest.
  *
  * `covers(ids, fn)` wraps a test function. Before the body runs, the wrapper
- * records each id with the runner's `annotate(id, 'covers')`, which vitest's
- * JUnit reporter writes as a `<property name="covers">` on the test case.
+ * records each id with the runner's `annotate(id, 'covers')`, which a
+ * reporter reads from the test case's annotations.
  * A failing test still records its ids, and a skipped test records none.
  *
  * The wrapper behaves by the arguments the runner passes it:

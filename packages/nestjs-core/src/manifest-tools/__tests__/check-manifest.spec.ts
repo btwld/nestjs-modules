@@ -310,6 +310,26 @@ describe('checkManifest', () => {
       },
     );
 
+    it.each(['failed', 'skipped'] as const)(
+      'leaves an observed entry uncovered when only a %s test covers it',
+      (outcome) => {
+        expect(
+          checkManifest(
+            fixtureInput({
+              cases: [
+                ...fixtureCases.slice(0, 1),
+                {
+                  ...passingCase('returns own columns', 'REPOSITORY-INV-001'),
+                  outcome,
+                },
+                ...fixtureCases.slice(2),
+              ],
+            }),
+          ).errors,
+        ).toEqual(['entry REPOSITORY-INV-001: observed but no passing cover']);
+      },
+    );
+
     it("needs no cover for an accepted 'wont' FEAT with no refusal", () => {
       expect(checkManifest(fixtureInput()).errors).toEqual([]);
     });

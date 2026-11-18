@@ -11,8 +11,8 @@ const covers = coversFor(fixtureManifest);
 const evidence = { code: [{ file: 'src/widget.ts', symbol: 'Widget' }] };
 
 /**
- * The real-vitest cases below write their covers into the repo's JUnit
- * output, which the manifest check reads. They use SHARED ids, which no
+ * The real-vitest cases below write their covers into the repo's covers
+ * file, which the manifest check reads. They use SHARED ids, which no
  * package manifest owns, so they can never be mistaken for covers of one.
  */
 const sharedCovers = coversFor(

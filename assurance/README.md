@@ -21,12 +21,15 @@ defined, in `@concepta/nestjs-core/manifest-tools` (TSDoc and specs).
 
 **`pnpm test:manifest`**:
 
-1. deletes `junit.xml` and `junit-e2e.xml`, so a stale file can never pass;
+1. deletes `assurance/.covers.json`, so a stale file can never pass;
 2. builds (`tsc -b`);
-3. runs the unit tests into `junit.xml` and the e2e tests into `junit-e2e.xml`, with the JUnit
-   reporter and coverage off;
-4. fails if either file is missing, then runs the check (`scripts/check-manifest.mjs`), even
-   after a failed test, so the report is complete.
+3. runs the unit tests and then the e2e tests under one run id, with coverage off; a reporter
+   (`scripts/covers-reporter.mjs`) writes every test case, its outcome and its `covers()` ids
+   into `assurance/.covers.json` (git-ignored);
+4. fails if the file is missing, then runs the check (`scripts/check-manifest.mjs`), even
+   after a failed test, so the report is complete. The check refuses a file missing the unit
+   or the e2e run, or holding a run from another run id. JUnit output (`pnpm test:ci`) is for
+   CI display only.
 
 `pnpm test:manifest --update` also rewrites each package's `assurance/manifest.lock.md`; review
 the diff before committing it.
