@@ -7,7 +7,7 @@ import {
 
 /**
  * Exception thrown when `create` or `createMany` is given a primary key that
- * already names a row.
+ * already names a row, or a `createMany` names one primary key twice.
  *
  * A create naming a stored row is refused. Without this guard an adapter that
  * implements create as a save-by-primary-key would silently overwrite the row

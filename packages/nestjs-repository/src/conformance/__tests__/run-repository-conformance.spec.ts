@@ -335,12 +335,12 @@ describe(runRepositoryConformance.name, () => {
     ]);
 
     expect(caseNames(supported, 'errors')).toEqual([
-      'doCreateMany: a key given twice is refused',
+      'doCreateMany: a unique column given twice is refused',
       'doDelete: a row other rows refer to is not deleted',
       'doCreate: a reference naming no row is refused',
     ]);
     expect(caseNames(refused, 'errors')).toEqual([
-      'doCreateMany: a key given twice is refused',
+      'doCreateMany: a unique column given twice is refused',
     ]);
   });
 

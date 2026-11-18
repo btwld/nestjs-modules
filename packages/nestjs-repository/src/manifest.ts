@@ -143,9 +143,11 @@ export const manifest = defineManifest({
       statement:
         'A create or createMany whose primary key names a row stored when ' +
         'it is checked, soft-deleted rows included, is refused with ' +
-        'ENTITY_ALREADY_EXISTS (409) before anything is written. The check ' +
-        'reads by key after the row-scope resolver, on the key that will be ' +
-        'written; a create with no primary key reads nothing. The check and ' +
+        'ENTITY_ALREADY_EXISTS (409) before anything is written, as is a ' +
+        'createMany whose values name one primary key more than once. The ' +
+        'check reads by key after the row-scope resolver, on the key that ' +
+        'will be written; a create with no primary key reads nothing. The ' +
+        'check and ' +
         'the write are atomic only as the caller’s transaction makes them, ' +
         'as the repository opens none.',
       evidence: {

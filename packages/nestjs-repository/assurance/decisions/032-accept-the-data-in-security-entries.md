@@ -46,6 +46,10 @@ REPOSITORY-SEC-001 to SEC-004.
 - A create's check that its key is free is atomic with the write only as
   the caller's transaction makes it (REPOSITORY-SEC-004,
   REPOSITORY-DEC-025).
+- A createMany whose values name one primary key more than once is refused
+  as a create naming a stored row is, before the adapter: what an adapter
+  does with a repeated key is its own choice, and correctness doesn't rely
+  on it (REPOSITORY-SEC-004; added 2026-11-18).
 - REPOSITORY-SEC-005 stays a candidate for now.
 
 ### Confirmation

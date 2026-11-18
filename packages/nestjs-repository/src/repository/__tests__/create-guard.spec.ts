@@ -177,6 +177,39 @@ describe('create guard', () => {
   );
 
   it(
+    'refuses a createMany naming one new key twice, before anything is written',
+    covers('REPOSITORY-SEC-004', async () => {
+      const adapter = new TestAdapter([]);
+
+      await expect(
+        adapter.createMany([
+          { id: 'row-2', name: 'First' },
+          { id: 'row-2', name: 'Second' },
+        ]),
+      ).rejects.toThrow(EntityAlreadyExistsException);
+      expect(adapter.written).toEqual([]);
+    }),
+  );
+
+  it('allows a createMany naming distinct new keys and values with none', async () => {
+    const adapter = new TestAdapter([]);
+
+    await adapter.createMany([
+      { id: 'row-2', name: 'First' },
+      { id: 'row-3', name: 'Second' },
+      { name: 'Third' },
+      { name: 'Fourth' },
+    ]);
+
+    expect(adapter.written.map(({ name }) => name)).toEqual([
+      'First',
+      'Second',
+      'Third',
+      'Fourth',
+    ]);
+  });
+
+  it(
     'allows a create with no primary key, without reading',
     covers(['REPOSITORY-SEC-004', 'REPOSITORY-FEAT-011'], async () => {
       const adapter = new TestAdapter([EXISTING]);

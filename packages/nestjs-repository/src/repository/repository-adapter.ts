@@ -2016,6 +2016,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           )
         ).map((entity) => this.toOwnColumns(entity));
+        this.assertDistinctNewKeys(values);
         for (const value of values) {
           await this.assertNotExisting(value, options?.ctx);
         }
@@ -2638,6 +2639,33 @@ export abstract class RepositoryAdapter<
           : undefined,
       );
     }
+  }
+
+  /**
+   * Refuse a `createMany` whose values name one primary key more than once.
+   * Each value is checked against stored rows only, so two values naming the
+   * same new key would both pass, and what the adapter then does with the
+   * second is its own choice.
+   */
+  private assertDistinctNewKeys(values: DeepPartial<Entity>[]): void {
+    const primaryColumn = this.getPrimaryColumn();
+    if (primaryColumn === undefined) return;
+
+    // A value with no key reads nothing in the create guard (`keyClause`),
+    // so it names no key here either.
+    const keys = values
+      .filter((value) => isObject(value))
+      .map((value): unknown => {
+        const row: PlainLiteralObject = value;
+        return row[primaryColumn];
+      })
+      .filter((key) => key !== undefined);
+    if (this.distinctKeys(keys).length === keys.length) return;
+
+    throw new EntityAlreadyExistsException(this.metadata.name, {
+      message:
+        'Cannot create %s: two of the records given name the same primary key',
+    });
   }
 
   /**

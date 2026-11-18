@@ -22,11 +22,11 @@ export function errorsSection(ctx: ConformanceContext): void {
     return true;
   };
 
-  it('doCreateMany: a key given twice is refused', async () => {
+  it('doCreateMany: a unique column given twice is refused', async () => {
     await assert.rejects(
-      ctx.repo('tag').createMany([
-        { id: 'tag-same', label: 'first' },
-        { id: 'tag-same', label: 'second' },
+      ctx.repo('uniqueItem').createMany([
+        { id: 'unique-a', code: 'C', name: 'first' },
+        { id: 'unique-b', code: 'C', name: 'second' },
       ]),
       databaseError,
     );
