@@ -79,6 +79,7 @@
     "test:e2e": "vitest run --config ./vitest.config-e2e.ts",
     "test:all": "pnpm test && pnpm test:e2e",
     "test:manifest": "node ./scripts/test-manifest.mjs",
+    "review:check": "node ./scripts/review-check.mjs",
     "pretest:docker": "tsc -b",
     "test:docker": "node ./scripts/test-docker.mjs",
     "pretest:docker:oracle": "tsc -b",

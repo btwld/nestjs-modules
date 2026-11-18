@@ -19,6 +19,20 @@ defined, in `@concepta/nestjs-core/manifest-tools` (TSDoc and specs).
 
 ## Running the checks
 
+**`pnpm review:check`** runs every gate, check-only, in this order, and stops at the first that
+fails, printing the tail of its output and the path of its full log:
+
+1. `pnpm lint`, where a warning fails too;
+2. `pnpm lint:md`;
+3. `tsc -b`;
+4. `pnpm test:all`;
+5. `pnpm test:manifest`, without `--update`;
+6. `pnpm api:check`.
+
+Nothing is fixed or updated: to rewrite the lock or the API reports, run
+`pnpm test:manifest --update` or `pnpm api:update` yourself and review the diff. Searching the
+added lines for text that must not be committed stays a manual step before each commit.
+
 **`pnpm test:manifest`**:
 
 1. deletes `assurance/.covers.json`, so a stale file can never pass;
