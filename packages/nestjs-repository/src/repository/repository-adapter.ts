@@ -2236,6 +2236,7 @@ export abstract class RepositoryAdapter<
     });
     await this.authorizeCascadeRemoval('delete', options?.ctx);
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
+    const named = this.namedKey(entity);
     return this.permeator.delete.permeate(
       entity,
       async (scoped) => {
@@ -2248,7 +2249,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
-        this.assertKeyUnchanged(stored, value);
+        this.assertKeyUnchanged(named, value);
         this.assertNamesRow(value, 'delete');
         await this.cascade.remove([value], 'delete', options?.ctx);
         const row = this.checkedRow(
@@ -2279,13 +2280,14 @@ export abstract class RepositoryAdapter<
       options?.action,
     );
     await this.authorizeCascadeRemoval('delete', options?.ctx);
+    const named = entities.map((entity) => this.namedKey(entity));
     return this.permeator.deleteMany.permeate(
       entities,
       async (scoped) => {
         const stored = scoped.map((entity) => this.toStoredRow(entity));
-        // Hooks merge into each row with the caller winning, so they can't
-        // change which row it is; only how many there are.
-        this.assertSameRowCount(entities, stored);
+        // Against the count taken before hooks: each row's key is checked
+        // by index below, so an added or dropped row would shift them.
+        this.assertSameRowCount(named, stored);
         const values = (
           await this.applyWriteScopeMany(
             RowScopeOperation.DELETE_MANY,
@@ -2295,7 +2297,7 @@ export abstract class RepositoryAdapter<
           )
         ).map((entity) => this.toStoredRow(entity));
         values.forEach((value, index) => {
-          this.assertKeyUnchanged(stored[index], value);
+          this.assertKeyUnchanged(named[index] ?? {}, value);
           this.assertNamesRow(value, 'deleteMany');
         });
         if (this.cascadeRelations.size > 0) {
@@ -2362,6 +2364,7 @@ export abstract class RepositoryAdapter<
       return entity;
     }
 
+    const named = this.namedKey(entity);
     return this.permeator.softDelete.permeate(
       entity,
       async (scoped) => {
@@ -2374,7 +2377,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
-        this.assertKeyUnchanged(stored, value);
+        this.assertKeyUnchanged(named, value);
         this.assertNamesRow(value, 'softDelete');
         await this.cascade.remove([value], 'softDelete', options?.ctx);
         const row = this.checkedRow(
@@ -2411,6 +2414,7 @@ export abstract class RepositoryAdapter<
     });
     await this.authorizeCascadeRemoval('restore', options?.ctx);
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
+    const named = this.namedKey(entity);
     return this.permeator.restore.permeate(
       entity,
       async (scoped) => {
@@ -2423,7 +2427,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
-        this.assertKeyUnchanged(stored, value);
+        this.assertKeyUnchanged(named, value);
         this.assertNamesRow(value, 'restore');
         await this.cascade.remove([value], 'restore', options?.ctx);
         const row = this.checkedRow(
@@ -2815,7 +2819,8 @@ export abstract class RepositoryAdapter<
    * through the data decides the row instead — the write lands on a row the
    * caller never named. For `upsert`, `target` is the payload whose key the
    * row scope resolver checked, so its output cannot move the write either;
-   * for the delete family, it is the row the resolver was handed.
+   * for the delete family, it is the key the caller named, copied before
+   * hooks ran, so neither hooks nor the resolver can move the write.
    *
    * Both arguments are already checked to hold only their own columns.
    */
@@ -2834,6 +2839,28 @@ export abstract class RepositoryAdapter<
         primaryColumn,
       ]);
     }
+  }
+
+  /**
+   * The primary key of the row a delete-family call names, copied before its
+   * hooks run.
+   *
+   * Hooks receive the caller's row itself, so one can change its key in
+   * place; the copy keeps the key as the caller named it. A date or binary
+   * key is copied too, since either can be changed in place as well.
+   */
+  private namedKey(row: PlainLiteralObject): PlainLiteralObject {
+    const primaryColumn = this.getPrimaryColumn();
+    if (primaryColumn === undefined || !isObject(row)) return {};
+
+    const key: unknown = row[primaryColumn];
+    if (key instanceof Date) {
+      return { [primaryColumn]: new Date(key.getTime()) };
+    }
+    if (key instanceof Uint8Array) {
+      return { [primaryColumn]: new Uint8Array(key) };
+    }
+    return { [primaryColumn]: key };
   }
 
   /**

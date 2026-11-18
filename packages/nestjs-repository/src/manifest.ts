@@ -86,23 +86,25 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-003',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-032',
+      decidedIn: 'REPOSITORY-DEC-038',
       title:
         'A write cannot move to another row, or name a row without its key',
       statement:
         'The data of update and replace, after hooks and again after the ' +
         'row-scope resolver, may not hold a primary key other than the ' +
-        'named row’s; the resolver may not change the key an upsert names, ' +
-        'nor the key of the row delete, deleteMany, softDelete or restore ' +
-        'acts on. Otherwise the write is refused with PRIMARY_KEY_IMMUTABLE ' +
+        'named row’s; the resolver may not change the key an upsert names; ' +
+        'and the row delete, deleteMany, softDelete or restore acts on, ' +
+        'after hooks and the resolver, may not hold a key other than the ' +
+        'one the caller named, taken before hooks run (for deleteMany, ' +
+        'row by row), whether a hook changes it in place or in its output. ' +
+        'Otherwise the write is refused with PRIMARY_KEY_IMMUTABLE ' +
         '(400) and nothing is written. Keys compare by value (a date by its ' +
         'time, binary by its bytes), so data repeating the same key is ' +
         'allowed, and the key checked is the key written. The row update, ' +
         'replace and the delete family hand the adapter must hold its ' +
         'primary key, or the write is refused as a usage error before the ' +
-        'adapter. A delete-family hook’s output is merged into the row the ' +
-        'caller named, the caller winning, and a deleteMany whose hooks ' +
-        'change how many rows it names is refused as a usage error.',
+        'adapter. A deleteMany whose hooks change how many rows it names ' +
+        'is refused as a usage error.',
       evidence: {
         code: [
           {
@@ -120,6 +122,10 @@ export const manifest = defineManifest({
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#sameKey',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#namedKey',
           },
           {
             file: 'src/exceptions/primary-key-immutable.exception.ts',

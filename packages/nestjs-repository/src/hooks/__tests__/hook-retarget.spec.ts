@@ -9,6 +9,7 @@ import {
 } from '../../__fixtures__/memory/activity.fixture.js';
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
+import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
@@ -42,6 +43,42 @@ class RetargetHook {
   }
 }
 
+/** Changes the key of the row each delete-family call names, in place. */
+@RepoHook()
+class MutatesKeyHook {
+  @BeforeDelete() beforeDelete(entity: WidgetFixture): void {
+    entity.id = OTHER;
+  }
+  @BeforeDeleteMany() beforeDeleteMany(entities: WidgetFixture[]): void {
+    for (const entity of entities) entity.id = OTHER;
+  }
+  @BeforeSoftDelete() beforeSoftDelete(entity: WidgetFixture): void {
+    entity.id = OTHER;
+  }
+  @BeforeRestore() beforeRestore(entity: WidgetFixture): void {
+    entity.id = OTHER;
+  }
+}
+
+/** Hands on a key for a named row that holds none. */
+@RepoHook()
+class SuppliesKeyHook {
+  @BeforeDelete() beforeDelete(entity: WidgetFixture): WidgetFixture {
+    return { ...entity, id: OTHER };
+  }
+  @BeforeDeleteMany() beforeDeleteMany(
+    entities: WidgetFixture[],
+  ): WidgetFixture[] {
+    return entities.map((entity) => ({ ...entity, id: OTHER }));
+  }
+  @BeforeSoftDelete() beforeSoftDelete(entity: WidgetFixture): WidgetFixture {
+    return { ...entity, id: OTHER };
+  }
+  @BeforeRestore() beforeRestore(entity: WidgetFixture): WidgetFixture {
+    return { ...entity, id: OTHER };
+  }
+}
+
 /** Hands on one more row than a deleteMany names. */
 @RepoHook()
 class AddsRowHook {
@@ -52,7 +89,14 @@ class AddsRowHook {
   }
 }
 
-async function start(hook: typeof RetargetHook | typeof AddsRowHook): Promise<{
+async function start(
+  hook:
+    | typeof RetargetHook
+    | typeof MutatesKeyHook
+    | typeof SuppliesKeyHook
+    | typeof AddsRowHook,
+  deleted = false,
+): Promise<{
   moduleRef: TestingModule;
   widgets: MemoryRepositoryFixture<WidgetFixture>;
   named: WidgetFixture;
@@ -77,9 +121,14 @@ async function start(hook: typeof RetargetHook | typeof AddsRowHook): Promise<{
   const widgets: MemoryRepositoryFixture<WidgetFixture> = moduleRef.get(
     getDynamicRepositoryToken(WIDGET_TOKEN),
   );
-  const named = await widgets.create({ id: 'w-named', name: 'named' });
-  await widgets.create({ id: OTHER, name: 'other' });
-  return { moduleRef, widgets, named: { ...named, dateDeleted: null } };
+  const dateDeleted = deleted ? new Date() : null;
+  const named = await widgets.create({
+    id: 'w-named',
+    name: 'named',
+    dateDeleted,
+  });
+  await widgets.create({ id: OTHER, name: 'other', dateDeleted });
+  return { moduleRef, widgets, named: { ...named, dateDeleted } };
 }
 
 describe('a delete-family hook handing on another row', () => {
@@ -139,6 +188,68 @@ describe('a delete-family hook handing on another row', () => {
       expect(
         widgets.stored.map(({ id, dateDeleted }) => [id, dateDeleted != null]),
       ).toEqual(rows);
+    }),
+  );
+
+  // A soft-deleted named row for restore, a live one for the rest.
+  const calls: [
+    string,
+    (
+      widgets: MemoryRepositoryFixture<WidgetFixture>,
+      named: WidgetFixture,
+    ) => Promise<unknown>,
+  ][] = [
+    ['delete', (widgets, named) => widgets.delete(named)],
+    ['deleteMany', (widgets, named) => widgets.deleteMany([named])],
+    ['softDelete', (widgets, named) => widgets.softDelete(named)],
+    ['restore', (widgets, named) => widgets.restore(named)],
+  ];
+
+  it.for(calls)(
+    'is refused on %s when it changes the named row’s key in place',
+    covers('REPOSITORY-SEC-003', async ([op, write]) => {
+      const started = await start(MutatesKeyHook, op === 'restore');
+      moduleRef = started.moduleRef;
+      const { widgets, named } = started;
+      const before = widgets.stored.map(({ id, dateDeleted }) => [
+        id,
+        dateDeleted != null,
+      ]);
+
+      await expect(write(widgets, { ...named })).rejects.toThrow(
+        PrimaryKeyImmutableException,
+      );
+
+      expect(
+        widgets.stored.map(({ id, dateDeleted }) => [id, dateDeleted != null]),
+      ).toEqual(before);
+    }),
+  );
+
+  it.for(calls)(
+    'is refused on %s when it supplies a key the named row lacks',
+    covers('REPOSITORY-SEC-003', async ([op, write]) => {
+      const started = await start(SuppliesKeyHook, op === 'restore');
+      moduleRef = started.moduleRef;
+      const { widgets } = started;
+      const keyless = { ...started.named };
+      Reflect.deleteProperty(keyless, 'id');
+      const before = widgets.stored.map(({ id, dateDeleted }) => [
+        id,
+        dateDeleted != null,
+      ]);
+
+      // A deleteMany's hooks merge into each row it names, so the key they
+      // supply is not kept: the row is refused as naming no row.
+      await expect(write(widgets, keyless)).rejects.toThrow(
+        op === 'deleteMany'
+          ? 'Cannot deleteMany "Widget": the row passed holds no "id"'
+          : PrimaryKeyImmutableException,
+      );
+
+      expect(
+        widgets.stored.map(({ id, dateDeleted }) => [id, dateDeleted != null]),
+      ).toEqual(before);
     }),
   );
 

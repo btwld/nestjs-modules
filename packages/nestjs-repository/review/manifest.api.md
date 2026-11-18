@@ -53,7 +53,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-003";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-032";
+        readonly decidedIn: "REPOSITORY-DEC-038";
         readonly title: "A write cannot move to another row, or name a row without its key";
         readonly statement: string;
         readonly evidence: {
@@ -69,6 +69,9 @@ export const manifest: {
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#sameKey";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#namedKey";
             }, {
                 readonly file: "src/exceptions/primary-key-immutable.exception.ts";
                 readonly symbol: "PrimaryKeyImmutableException";
