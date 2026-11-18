@@ -8,6 +8,13 @@ import {
 import { LazyModuleLoader } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
+import { CoreModule } from '@concepta/nestjs-core';
+
+import {
+  actorCtx,
+  allow,
+  AuthorityFixture,
+} from '../../__fixtures__/memory/authority.fixture.js';
 import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import {
@@ -15,6 +22,7 @@ import {
   PET_METADATA,
   PetEntityFixture,
 } from '../../__fixtures__/memory/pet-note.fixture.js';
+import { AuthorityBootException } from '../../authority/exceptions/authority-boot.exception.js';
 import { InjectDynamicRepository } from '../../decorators/inject-dynamic-repository.decorator.js';
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryDuplicateKeyException } from '../../exceptions/repository-duplicate-key.exception.js';
@@ -88,6 +96,34 @@ describe('RepositoryRegistryService', () => {
 
     await moduleRef.close();
   });
+
+  it(
+    'should throw on a key registered by two adapters',
+    covers('REPOSITORY-SEC-067', () => {
+      expect(() =>
+        RepositoryModule.forRoot({
+          adapters: [
+            {
+              adapter: MemoryRepositoryModuleFixture,
+              entities: [{ key: 'users', entity: UserEntity }],
+            },
+            {
+              adapter: MockRepositoryModule,
+              entities: [{ key: 'users', entity: DuplicateUserEntity }],
+            },
+          ],
+        }),
+      ).toThrow(
+        new RepositoryDuplicateKeyException([
+          {
+            key: 'users',
+            existing: 'UserEntity',
+            attempted: 'DuplicateUserEntity',
+          },
+        ]),
+      );
+    }),
+  );
 
   it(
     'should throw on duplicate keys',
@@ -638,6 +674,112 @@ describe('RepositoryModule.forFeature', () => {
       },
     ),
   );
+
+  describe('registered with imports and module options', () => {
+    const SETTINGS = 'SETTINGS';
+
+    @Module({
+      providers: [{ provide: SETTINGS, useValue: { governed: true } }],
+      exports: [SETTINGS],
+    })
+    class SettingsModule {}
+
+    // The authority governing `pets` is only reachable through `imports`.
+    const authority = new AuthorityFixture(
+      allow('role:admin', 'pets', ['read']),
+    );
+
+    @Module({
+      providers: [{ provide: AuthorityFixture, useValue: authority }],
+      exports: [AuthorityFixture],
+    })
+    class AuthorityModule {}
+
+    @Injectable()
+    class BothService {
+      constructor(
+        @InjectDynamicRepository('pets')
+        readonly pets: MemoryRepositoryFixture<PlainLiteralObject>,
+        @InjectDynamicRepository('users')
+        readonly users: MemoryRepositoryFixture<PlainLiteralObject>,
+      ) {}
+    }
+
+    const pets: RepositoryProviderOptions = {
+      key: 'pets',
+      entity: PetEntityFixture,
+      authority: { access: 'governed', authority: AuthorityFixture },
+    };
+    const openUsers: RepositoryProviderOptions = {
+      key: 'users',
+      entity: UserEntity,
+      authority: { access: 'open', reason: 'test fixture' },
+    };
+    const ADMIN = actorCtx({ kind: 'role', roles: ['admin'] });
+
+    const roots: [
+      string,
+      (users: RepositoryProviderOptions) => DynamicRepositoryModule,
+    ][] = [
+      [
+        'forRoot',
+        (users) =>
+          RepositoryModule.forRoot({
+            imports: [AuthorityModule],
+            authority: { required: true },
+            adapters: [
+              { adapter: MemoryRepositoryModuleFixture, entities: [pets] },
+              { adapter: MockRepositoryModule, entities: [users] },
+            ],
+          }),
+      ],
+      [
+        'forRootAsync',
+        (users) =>
+          RepositoryModule.forRootAsync({
+            imports: [AuthorityModule, SettingsModule],
+            inject: [SETTINGS],
+            useFactory: (settings: { governed: boolean }) => ({
+              authority: { required: settings.governed },
+            }),
+            adapters: [
+              { adapter: MemoryRepositoryModuleFixture, entities: [pets] },
+              { adapter: MockRepositoryModule, entities: [users] },
+            ],
+          }),
+      ],
+    ];
+
+    it.for(roots)(
+      "%s binds every adapter's repositories, with its imports and module options",
+      covers('REPOSITORY-FEAT-017', async ([_root, root]) => {
+        const moduleRef = await Test.createTestingModule({
+          imports: [
+            CoreModule.forRoot({}),
+            root(openUsers),
+            RepositoryModule.forFeature(['pets', 'users']),
+          ],
+          providers: [BothService],
+        }).compile();
+        const both = moduleRef.get(BothService);
+
+        await expect(both.pets.find({ ctx: ADMIN })).resolves.toEqual([]);
+        await expect(both.users.find({ ctx: {} })).resolves.toEqual([]);
+        await moduleRef.close();
+
+        // The module options are the ones in force: with authority
+        // required, an entity that declares nothing refuses to start.
+        await expect(
+          Test.createTestingModule({
+            imports: [
+              CoreModule.forRoot({}),
+              root({ key: 'users', entity: UserEntity }),
+            ],
+          }).compile(),
+        ).rejects.toThrow(AuthorityBootException);
+      }),
+    );
+  });
 
   describe('in a lazily loaded module', () => {
     const loadLazy = async (

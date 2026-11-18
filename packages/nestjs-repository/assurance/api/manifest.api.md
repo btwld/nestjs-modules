@@ -1829,7 +1829,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-008";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Read rows";
         readonly statement: string;
@@ -1979,7 +1979,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-017";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Register entities with adapters";
         readonly statement: string;
@@ -2121,7 +2121,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-026";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Join the implementer’s transaction";
         readonly statement: string;

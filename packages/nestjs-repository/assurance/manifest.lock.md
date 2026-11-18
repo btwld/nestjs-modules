@@ -59,13 +59,17 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-008
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-SEC-006, REPOSITORY-SEC-007, REPOSITORY-SEC-008, REPOSITORY-SEC-009, REPOSITORY-SEC-015, REPOSITORY-SEC-020, REPOSITORY-SEC-038, REPOSITORY-SEC-043
 - statement: sha256:ce99d62dd08b
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > find > passes own columns and joined relations to the adapter
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findAndCount > passes own columns and joined relations to the adapter
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a read may name > findOne > passes own columns and joined relations to the adapter
+  - packages/nestjs-repository/src/repository/__tests__/read-rows.spec.ts › reading rows > count counts the rows where matches, whatever page is asked for
+  - packages/nestjs-repository/src/repository/__tests__/read-rows.spec.ts › reading rows > find reads the rows where matches, sorted by order and paged by skip and take
+  - packages/nestjs-repository/src/repository/__tests__/read-rows.spec.ts › reading rows > findAndCount reads a page of the rows where matches, with the count of all of them
+  - packages/nestjs-repository/src/repository/__tests__/read-rows.spec.ts › reading rows > findOne reads the first row where matches, by order
 
 ## REPOSITORY-FEAT-009
 
@@ -143,11 +147,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-017
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-SEC-067, REPOSITORY-SEC-068, REPOSITORY-SEC-071, REPOSITORY-SEC-072, REPOSITORY-SEC-073
 - statement: sha256:c264361aca93
 - covers:
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > binds every adapter's repositories
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > registered with imports and module options > forRoot binds every adapter's repositories, with its imports and module options
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryModule.forFeature > registered with imports and module options > forRootAsync binds every adapter's repositories, with its imports and module options
 
 ## REPOSITORY-FEAT-018
 
@@ -237,10 +243,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-026
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-INV-009, REPOSITORY-INV-010, REPOSITORY-INV-011, REPOSITORY-INV-012, REPOSITORY-INV-019
 - statement: sha256:df7225f39b96
 - covers:
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > a scope the repository joins > runs onCommit callbacks after a run commits, and onRollback ones after a run fails
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > a scope the repository joins > times out a run after 30000 ms when the module sets no defaultTimeout
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > a scope the repository joins > times out a run with no timeout of its own after the module's defaultTimeout
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > run > should create the adapter transaction once, with the context the scope runs under
 
 ## REPOSITORY-FEAT-027
@@ -294,7 +303,11 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: REPOSITORY-SEC-043
 - statement: sha256:581b76b71d50
 - covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › a read with withDeleted > find hands the adapter withDeleted with the relations it joins
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › a read with withDeleted > findAndCount hands the adapter withDeleted with the relations it joins
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › a read with withDeleted > findOne hands the adapter withDeleted with the relations it joins
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match
+  - packages/nestjs-repository/src/repository/__tests__/read-rows.spec.ts › reading rows > reads soft-deleted rows only when withDeleted is set
 
 ## REPOSITORY-FEAT-033
 
@@ -1481,6 +1494,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-037
 - statement: sha256:53c4ccbf2a27
 - covers:
+  - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw on a key registered by two adapters
   - packages/nestjs-repository/src/services/__tests__/repository-registry.service.spec.ts › RepositoryRegistryService > should throw on duplicate keys
 
 ## REPOSITORY-SEC-068

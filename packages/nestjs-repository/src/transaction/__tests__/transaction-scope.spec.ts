@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { AppContextHost, OverlayRef } from '@concepta/nestjs-core';
@@ -269,6 +269,96 @@ describe(TransactionScope.name, () => {
 
       warnSpy.mockRestore();
     });
+  });
+
+  describe('a scope the repository joins', () => {
+    /** A scope built with `moduleOptions`, or with none registered at all. */
+    async function scopeWith(
+      moduleOptions?: PlainLiteralObject,
+    ): Promise<TransactionScope> {
+      const registry = new TransactionFactoryRegistry();
+      registry.register('typeorm:default', { create: createMockTransaction });
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          TransactionScope,
+          { provide: TRANSACTION_FACTORY_REGISTRY, useValue: registry },
+          ...(moduleOptions
+            ? [{ provide: REPOSITORY_MODULE_OPTIONS, useValue: moduleOptions }]
+            : []),
+        ],
+      }).compile();
+      return moduleRef.get(TransactionScope);
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it(
+      'runs onCommit callbacks after a run commits, and onRollback ones after a run fails',
+      covers('REPOSITORY-FEAT-026', async () => {
+        const scope = await scopeWith({});
+        const committed = { onCommit: vi.fn(), onRollback: vi.fn() };
+        const failed = { onCommit: vi.fn(), onRollback: vi.fn() };
+
+        await scope.run(new AppContextHost(), async (txCtx) => {
+          await txCtx.trx.getOrStart('typeorm:default');
+          txCtx.trx.onCommit(committed.onCommit);
+          txCtx.trx.onRollback(committed.onRollback);
+        });
+        await expect(
+          scope.run(new AppContextHost(), async (txCtx) => {
+            await txCtx.trx.getOrStart('typeorm:default');
+            txCtx.trx.onCommit(failed.onCommit);
+            txCtx.trx.onRollback(failed.onRollback);
+            throw new Error('operation failed');
+          }),
+        ).rejects.toThrow('operation failed');
+
+        expect([
+          committed.onCommit.mock.calls.length,
+          committed.onRollback.mock.calls.length,
+          failed.onCommit.mock.calls.length,
+          failed.onRollback.mock.calls.length,
+        ]).toEqual([1, 0, 0, 1]);
+      }),
+    );
+
+    it(
+      "times out a run with no timeout of its own after the module's defaultTimeout",
+      covers('REPOSITORY-FEAT-026', async () => {
+        const scope = await scopeWith({ defaultTimeout: 50 });
+
+        await expect(
+          scope.run(
+            new AppContextHost(),
+            () => new Promise((resolve) => setTimeout(resolve, 200)),
+          ),
+        ).rejects.toThrow(new TransactionTimeoutException(50));
+      }),
+    );
+
+    it(
+      'times out a run after 30000 ms when the module sets no defaultTimeout',
+      covers('REPOSITORY-FEAT-026', async () => {
+        const scope = await scopeWith();
+        vi.useFakeTimers();
+
+        const run = scope
+          .run(new AppContextHost(), () => new Promise(() => undefined))
+          .catch((caught: unknown) => caught);
+        const settled = () => Promise.race([run, Promise.resolve('pending')]);
+        await vi.advanceTimersByTimeAsync(29_999);
+        const before = await settled();
+        await vi.advanceTimersByTimeAsync(1);
+        const after = await settled();
+
+        expect([before, after]).toEqual([
+          'pending',
+          new TransactionTimeoutException(30000),
+        ]);
+      }),
+    );
   });
 
   describe('commit and rollback lifecycle', () => {

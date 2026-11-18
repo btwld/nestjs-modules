@@ -250,6 +250,25 @@ describe('what a read may name', () => {
   );
 });
 
+describe('a read with withDeleted', () => {
+  // Whether the joined relation's soft-deleted rows come back is the
+  // adapter's translation, asserted by the conformance suite; here, that
+  // the repository hands withDeleted on with the join.
+  it.for(ROW_READS)(
+    '%s hands the adapter withDeleted with the relations it joins',
+    covers('REPOSITORY-FEAT-032', async ([_name, read]) => {
+      const repo = new ReadRecordingFixture('employees');
+      repo.bind({});
+
+      await read(repo, { join: JOIN_DEPARTMENT, withDeleted: true });
+
+      expect(repo.reads).toEqual([
+        expect.objectContaining({ join: JOIN_DEPARTMENT, withDeleted: true }),
+      ]);
+    }),
+  );
+});
+
 describe('what a count may take', () => {
   const MATCHING = {
     join: JOIN_DEPARTMENT,
