@@ -153,7 +153,7 @@ describe('checkManifest', () => {
           }),
         ).errors,
       ).toEqual([
-        'decision REPOSITORY-DEC-001: declared in more than one record (packages/nestjs-repository/decisions/001-baseline.md)',
+        'decision REPOSITORY-DEC-001: declared in more than one record (packages/nestjs-repository/assurance/decisions/001-baseline.md)',
       ]);
     });
   });

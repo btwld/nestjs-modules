@@ -3,7 +3,7 @@
  * records, its API reports, its findings ledger and the test results.
  *
  *   node scripts/check-manifest.mjs           check
- *   node scripts/check-manifest.mjs --update  also rewrite review/manifest.lock.md
+ *   node scripts/check-manifest.mjs --update  also rewrite assurance/manifest.lock.md
  *
  * Normally run through `pnpm test:manifest`, which produces the two JUnit
  * files this reads. Both must exist: a missing file fails the check rather
@@ -14,8 +14,8 @@
  *   @concepta/nestjs-core/manifest-tools: the strict schema (including
  *   schemaVersion and the package name), ids, decision references, code and
  *   API references, and covers;
- * - runs checkFindings() on review/findings.json, when the package has one;
- * - renders the lock file and compares it with review/manifest.lock.md.
+ * - runs checkFindings() on assurance/findings.json, when the package has one;
+ * - renders the lock file and compares it with assurance/manifest.lock.md.
  *
  * Then, once over all test cases, checkCoverOwnership(): a covered id whose
  * module has no package manifest fails. SHARED-* ids are the one exception
@@ -23,9 +23,9 @@
  * SHARED ids to exercise covers() without claiming a package's entry.
  *
  * The lookups the checks need are supplied here: code symbols through the
- * TypeScript compiler API, API symbols from the review/*.api.md reports, and
- * decision records from the front matter of decisions/NNN-*.md (root and
- * package).
+ * TypeScript compiler API, API symbols from the assurance/api/*.api.md
+ * reports, and decision records from the front matter of NNN-*.md in the
+ * root assurance/ and each package's assurance/decisions/.
  */
 import { createHash } from 'crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
@@ -200,7 +200,7 @@ function codeLookup(pkgDir) {
   };
 }
 
-// --- API symbols (review/*.api.md) ---------------------------------------
+// --- API symbols (assurance/api/*.api.md) --------------------------------
 
 const escapeName = (text) => text.replace(/[$]/g, '\\$');
 
@@ -208,7 +208,12 @@ function apiLookup(pkgDir, pkg) {
   const reports = new Map();
   for (const [subpath, entry] of Object.entries(pkg.exports ?? {})) {
     if (!entry?.types) continue;
-    const path = join(pkgDir, 'review', `${basename(entry.types, '.d.ts')}.api.md`);
+    const path = join(
+      pkgDir,
+      'assurance',
+      'api',
+      `${basename(entry.types, '.d.ts')}.api.md`,
+    );
     if (existsSync(path)) reports.set(subpath, readFileSync(path, 'utf8'));
   }
   return (entryPoint, symbol) => {
@@ -236,7 +241,7 @@ function apiLookup(pkgDir, pkg) {
 
 // --- Per package ---------------------------------------------------------
 
-const rootDecisions = readDecisions(join(ROOT, 'decisions'));
+const rootDecisions = readDecisions(join(ROOT, 'assurance'));
 const hash = (text) =>
   `sha256:${createHash('sha256').update(text).digest('hex').slice(0, 12)}`;
 
@@ -262,7 +267,10 @@ for (const { dir, pkg } of packages) {
   // Taken before the schema check, so a manifest that fails it still owns its
   // module's covers instead of turning each into a second error.
   if (typeof manifest?.module === 'string') manifestModules.push(manifest.module);
-  const decisions = [...rootDecisions, ...readDecisions(join(dir, 'decisions'))];
+  const decisions = [
+    ...rootDecisions,
+    ...readDecisions(join(dir, 'assurance', 'decisions')),
+  ];
   const apiSymbolExists = apiLookup(dir, pkg);
 
   const result = checkManifest({
@@ -276,7 +284,7 @@ for (const { dir, pkg } of packages) {
   result.errors.forEach((message) => fail(`${pkg.name}: ${message}`));
   if (!result.manifest) continue;
 
-  const findingsFile = join(dir, 'review', 'findings.json');
+  const findingsFile = join(dir, 'assurance', 'findings.json');
   if (existsSync(findingsFile)) {
     checkFindings({
       findings: JSON.parse(readFileSync(findingsFile, 'utf8')),
@@ -286,15 +294,15 @@ for (const { dir, pkg } of packages) {
     }).forEach((message) => fail(`${pkg.name}: ${message}`));
   }
 
-  const lockFile = join(dir, 'review', 'manifest.lock.md');
+  const lockFile = join(dir, 'assurance', 'manifest.lock.md');
   const lock = renderManifestLock(result.manifest, cases, hash);
   const current = existsSync(lockFile) ? readFileSync(lockFile, 'utf8') : undefined;
   if (update && current !== lock) {
     writeFileSync(lockFile, lock);
-    process.stdout.write(`  wrote ${pkg.name} review/manifest.lock.md\n`);
+    process.stdout.write(`  wrote ${pkg.name} assurance/manifest.lock.md\n`);
   } else if (current !== lock) {
     fail(
-      `${pkg.name}: review/manifest.lock.md is ${current === undefined ? 'missing' : 'out of date'} (run pnpm test:manifest --update and review the diff)`,
+      `${pkg.name}: assurance/manifest.lock.md is ${current === undefined ? 'missing' : 'out of date'} (run pnpm test:manifest --update and review the diff)`,
     );
   }
 

@@ -1,0 +1,642 @@
+[
+  {
+    "id": "REPOSITORY-FND-001",
+    "fingerprint": "REPOSITORY-FEAT-002|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-002",
+    "summary": "No test asserts that the repository and its adapters open no transaction of their own.",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-002",
+    "fingerprint": "REPOSITORY-FEAT-005|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-005",
+    "summary": "No spec uses createMockRepository; only createMockTransaction is exercised.",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-003",
+    "fingerprint": "REPOSITORY-FEAT-007|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-007",
+    "summary": "That adapters add nothing of their own is an adapter-contract rule; the conformance suite carries no covers, so the repository's tests do not cover it.",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-004",
+    "fingerprint": "REPOSITORY-FEAT-016|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-016",
+    "summary": "No test asserts what a repository's metadata reports.",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-005",
+    "fingerprint": "REPOSITORY-FEAT-037|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-037",
+    "summary": "No test asserts that every refusal carries a fixed errorCode; several refusals carry none (see the throws-code finding).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-006",
+    "fingerprint": "REPOSITORY-INV-032|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-INV-032",
+    "summary": "What an adapter's register returns is an adapter-contract rule; the conformance suite carries no covers.",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-007",
+    "fingerprint": "REPOSITORY-INV-033|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-INV-033",
+    "summary": "How an adapter persists each write is an adapter-contract rule; the conformance suite carries no covers.",
+    "evidence": [
+      "packages/nestjs-repository/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-008",
+    "fingerprint": "REPOSITORY-FEAT-037|throws-code",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-037",
+    "summary": "Several read refusals throw a plain RuntimeException with no errorCode of their own: an unknown relation, a filter or sort on a relation the read does not join, a sort through a to-many relation, a sort direction other than ASC or DESC, and a filter past the branch limit.",
+    "evidence": [
+      "src/repository/repository-adapter.ts:RepositoryAdapter#assertReadable",
+      "src/repository/repository-adapter.ts:RepositoryAdapter#assertDnfBranches"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-009",
+    "fingerprint": "REPOSITORY-INV-010|doc-claim",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "cites": "REPOSITORY-INV-010",
+    "summary": "README \"Cancellation and timeouts\" says a new run() on the same ctx while abandoned work runs rejects with TransactionScopeFailedException; one that makes a repository call rejects with TransactionDoomedException.",
+    "evidence": [
+      "README.md#cancellation-and-timeouts",
+      "src/transaction/__tests__/transaction-scope.spec.ts:should fail a run() retried on the same ctx while the timed-out work runs"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-010",
+    "fingerprint": "REPOSITORY|.:CascadeWriteException|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README Exceptions table's CascadeWriteException row leaves out the 409 for a to-one relation found with more than one stored row.",
+    "evidence": [
+      "README.md#exceptions",
+      "src/cascade/cascade-writer.ts:CascadeWriter#sync"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-011",
+    "fingerprint": "REPOSITORY|.:HookBootException|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README Exceptions table says HookBootException lists every failure; the bind-time refusals (the same class twice, no hook resolver) throw on the first offender.",
+    "evidence": [
+      "README.md#exceptions",
+      "src/repository/repository-adapter.ts:RepositoryAdapter#bind"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-012",
+    "fingerprint": "REPOSITORY|.:RepositoryModule#forRoot|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README's cascade startup list leaves out the refusal for a relation whose on.to is not a column of the related repository.",
+    "evidence": [
+      "README.md#cascading-writes",
+      "src/cascade/cascade-boot-checks.ts:cascadeRelationsOf"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-013",
+    "fingerprint": "REPOSITORY|.:RepositoryUnboundException|doc-claim|src/exceptions/repository-unbound.exception.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "RepositoryUnboundException's message and TSDoc list row scope, hooks and write policy as what an unbound repository lacks; authority, activity and cascade are bound too.",
+    "evidence": [
+      "src/exceptions/repository-unbound.exception.ts:RepositoryUnboundException"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-014",
+    "fingerprint": "REPOSITORY|.:TransactionScope#onApplicationBootstrap|doc-claim|src/transaction/transaction-scope.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "TransactionScope#onApplicationBootstrap's TSDoc says transaction factories register through forFeature; they register through forRoot.",
+    "evidence": [
+      "src/transaction/transaction-scope.ts:TransactionScope#onApplicationBootstrap",
+      "src/repository.module-definition.ts:createRepositoryRootModule"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-015",
+    "fingerprint": "REPOSITORY|.:WritePolicyBootException|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README write-policy startup-checks table leaves out the refusal of a cascade from a mutable entity into append-only rows; it appears only under Cascading writes.",
+    "evidence": [
+      "README.md#write-policy",
+      "src/cascade/cascade-boot-checks.ts:checkCascadeTargets"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-016",
+    "fingerprint": "REPOSITORY|.:WritePolicyBootException|doc-claim|src/write-policy/exceptions/write-policy-boot.exception.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "WritePolicyBootException's TSDoc lists a declaration that never reached the adapter, a check that no longer exists, and leaves out the checks it does carry.",
+    "evidence": [
+      "src/write-policy/exceptions/write-policy-boot.exception.ts:WritePolicyBootException",
+      "src/write-policy/write-policy-boot-checks.ts:checkWritePolicyCompleteness"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-017",
+    "fingerprint": "REPOSITORY|./optional/outbox:UnsupportedDurableDriverException|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "UnsupportedDurableDriverException (DURABLE_DRIVER_UNSUPPORTED) is missing from the README Exceptions table.",
+    "evidence": [
+      "README.md#exceptions",
+      "src/durable/exceptions/unsupported-durable-driver.exception.ts:UnsupportedDurableDriverException"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-018",
+    "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceFixtureBindings|doc-claim|README.md",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "summary": "The eager-results conformance cases need the book fixture's author relation declared eager; nothing documents or checks that requirement.",
+    "evidence": [
+      "README.md#testing-your-adapter",
+      "src/conformance/sections/eager-results.section.ts"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-019",
+    "fingerprint": "REPOSITORY|.:RepoCtx|api-change|RepositoryContextInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepoCtx reaches RepositoryContextInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryContextInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-020",
+    "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|RunHooksFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepoPermeatorFactory#constructor reaches RunHooksFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RunHooksFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-021",
+    "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|DescribeDatabaseErrorFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepoPermeatorFactory#constructor reaches DescribeDatabaseErrorFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export DescribeDatabaseErrorFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-022",
+    "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|FailedFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepoPermeatorFactory#constructor reaches FailedFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export FailedFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-023",
+    "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#find|api-change|RepoPermeator",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepoPermeatorFactory#find reaches RepoPermeator, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepoPermeator"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-024",
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter#authorizeCascade|api-change|CascadeSync",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryAdapter#authorizeCascade reaches CascadeSync, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export CascadeSync"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-025",
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter#authorizeReach|api-change|AuthorizedCallInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryAdapter#authorizeReach reaches AuthorizedCallInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export AuthorizedCallInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-026",
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter#authorizeRemovalReach|api-change|CascadeRemoval",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryAdapter#authorizeRemovalReach reaches CascadeRemoval, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export CascadeRemoval"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-027",
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter#cascadeRelations|api-change|CascadeRelation",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryAdapter#cascadeRelations reaches CascadeRelation, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export CascadeRelation"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-028",
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter#bind|api-change|ActivityBinding",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryAdapter#bind reaches ActivityBinding, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export ActivityBinding"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-029",
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter#find|api-change|RepositoryBaseOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryAdapter#find reaches RepositoryBaseOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryBaseOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-030",
+    "fingerprint": "REPOSITORY|.:RepositoryModule#forRoot|api-change|RepositoryRootRegistrationOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RepositoryModule#forRoot reaches RepositoryRootRegistrationOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryRootRegistrationOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-031",
+    "fingerprint": "REPOSITORY|.:TransactionManager|api-change|TransactionManagerInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "TransactionManager reaches TransactionManagerInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export TransactionManagerInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-032",
+    "fingerprint": "REPOSITORY|.:TransactionScope#constructor|api-change|TransactionFactoryRegistry",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "TransactionScope#constructor reaches TransactionFactoryRegistry, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export TransactionFactoryRegistry"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-033",
+    "fingerprint": "REPOSITORY|./testing:createMockRepository|api-change|RepositoryInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "createMockRepository reaches RepositoryInterface, which the ./testing entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/testing.api.md: ae-forgotten-export RepositoryInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-034",
+    "fingerprint": "REPOSITORY|./testing:createMockTransaction|api-change|TransactionScope",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "createMockTransaction reaches TransactionScope, which the ./testing entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/testing.api.md: ae-forgotten-export TransactionScope"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-035",
+    "fingerprint": "REPOSITORY|./conformance/adapter:runRepositoryConformance|api-change|RepositoryAdapterInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "runRepositoryConformance reaches RepositoryAdapterInterface, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/conformance-adapter.api.md: ae-forgotten-export RepositoryAdapterInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-036",
+    "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceHarnessInterface#fixtures|api-change|RepositoryAdapterEntityOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "ConformanceHarnessInterface#fixtures reaches RepositoryAdapterEntityOptions, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/conformance-adapter.api.md: ae-forgotten-export RepositoryAdapterEntityOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-037",
+    "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceHarnessInterface#adapterOptions|api-change|RepositoryAdapterOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "ConformanceHarnessInterface#adapterOptions reaches RepositoryAdapterOptions, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/conformance-adapter.api.md: ae-forgotten-export RepositoryAdapterOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-038",
+    "fingerprint": "REPOSITORY|./optional/outbox:DurableDriverInterface#bind|api-change|RepositoryAdapter",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "DurableDriverInterface#bind reaches RepositoryAdapter, which the ./optional/outbox entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/optional-outbox.api.md: ae-forgotten-export RepositoryAdapter"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-039",
+    "fingerprint": "REPOSITORY|./optional/outbox:DurableMessaging#once|api-change|TransactionContextInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "DurableMessaging#once reaches TransactionContextInterface, which the ./optional/outbox entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/optional-outbox.api.md: ae-forgotten-export TransactionContextInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-040",
+    "fingerprint": "REPOSITORY-FEAT-008|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-008",
+    "summary": "No test pages a read with skip and take; the covers assert where, order and join only.",
+    "evidence": [
+      "src/repository/__tests__/read-options.spec.ts:passes own columns and joined relations to the adapter"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-041",
+    "fingerprint": "REPOSITORY-FEAT-017|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-017",
+    "summary": "No test registers entities through forRootAsync and serves them; its only tests are startup refusals.",
+    "evidence": [
+      "src/write-policy/__tests__/write-policy-binding.spec.ts:reads the requirement from forRootAsync settings",
+      "src/authority/__tests__/authority-binding.spec.ts:should refuse an undeclared entity when forRootAsync requires declarations"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-042",
+    "fingerprint": "REPOSITORY-FEAT-026|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-026",
+    "summary": "No test asserts that a run without its own timeout uses the module's defaultTimeout (30000 ms when not set).",
+    "evidence": ["src/transaction/transaction-scope.ts:TransactionScope#run"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-043",
+    "fingerprint": "REPOSITORY-FEAT-032|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-032",
+    "summary": "No test asserts that withDeleted includes soft-deleted rows on the relations a read joins; the covers assert the count and the entity's own rows only.",
+    "evidence": [
+      "src/repository/__tests__/read-options.spec.ts:hands the adapter only which rows match",
+      "src/cascade/__tests__/cascade.spec.ts:soft deletes and restores related rows at every depth"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-044",
+    "fingerprint": "REPOSITORY-FEAT-035|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "REPOSITORY-FEAT-035",
+    "summary": "No test asserts that a call succeeds on a ctx carrying both the caller's actor and its transaction; the transaction cover asserts only a failing read.",
+    "evidence": [
+      "src/repository/__tests__/repository-adapter.spec.ts:the caller’s transaction scope when the adapter reports it ended the transaction"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-16",
+    "resolution": null
+  }
+]

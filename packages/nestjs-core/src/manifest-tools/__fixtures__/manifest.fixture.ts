@@ -92,7 +92,7 @@ export const fixtureDecisions: ManifestDecisionRecordInterface[] = [
     id: 'REPOSITORY-DEC-001',
     status: 'accepted',
     affects: ['REPOSITORY-SEC-001'],
-    path: 'packages/nestjs-repository/decisions/001-baseline.md',
+    path: 'packages/nestjs-repository/assurance/decisions/001-baseline.md',
   },
 ];
 

@@ -3,7 +3,7 @@
  * then run the manifest check against the results.
  *
  *   pnpm test:manifest           check
- *   pnpm test:manifest --update  also rewrite each review/manifest.lock.md
+ *   pnpm test:manifest --update  also rewrite each assurance/manifest.lock.md
  *
  * 1. Deletes junit.xml and junit-e2e.xml, so a stale file can never pass.
  * 2. Builds (tsc -b).
