@@ -32,7 +32,8 @@ const findingBase = {
 
 /**
  * One non-security finding in a package's ledger. Security findings never go
- * here; they live in private advisories until fixed.
+ * here, nor into any tracked file; a private advisory is opened for one only
+ * once it affects a stable release.
  */
 export const findingSchema = z.discriminatedUnion('status', [
   z.strictObject({
