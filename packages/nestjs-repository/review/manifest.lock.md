@@ -948,6 +948,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-034
 - statement: sha256:366384f42679
 - covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > an open or undeclared entity > 'open': should never consult an authority
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > an open or undeclared entity > 'undeclared': should never consult an authority
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should accept an undeclared entity when declarations are not required
 
 ## REPOSITORY-SEC-012
@@ -1084,6 +1086,10 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:4cf74dae57ee
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should read the columns within it the actor may read, leaving out the rest
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should refuse a read when the actor may read no column within it
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should refuse an empty one from an actor limited to some columns
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should refuse an empty one, rather than read every column
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should refuse one naming no column of the entity
 
 ## REPOSITORY-SEC-023
 
@@ -1364,6 +1370,9 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-029
 - statement: sha256:5e1c3fa0c59c
 - covers:
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > hooks > runs the store's own hooks on every record
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records each row of a createMany and a deleteMany, by its own key
+  - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > records nothing for a read, a refused write, or an already soft-deleted row
   - packages/nestjs-repository/src/activity/__tests__/activity.spec.ts › activity > one record per stored row a write altered > writes the record with the caller's ctx
 
 ## REPOSITORY-SEC-059
@@ -1404,7 +1413,16 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:1079cad1a608
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-internal-calls.spec.ts › calls the repository makes itself > row scope's check that a row is the caller's > should decide another repository handed the check’s options by a hook
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide a join as the caller on 'count'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide a join as the caller on 'find'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide a join as the caller on 'findAndCount'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide a join as the caller on 'findOne'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'count'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'find'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'findAndCount'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'findOne'
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should refuse a column a related row’s hook adds that the actor may not write
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a caller relaxed on reads > joins, judged per caller on the columns each enforces > refuses a user's join though a hook hands the read a tenant admin's ctx
 
 ## REPOSITORY-SEC-063
 

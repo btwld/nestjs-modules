@@ -247,40 +247,54 @@ describe('authority over columns', () => {
         );
       });
 
-      it('should refuse a read when the actor may read no column within it', async () => {
-        const orders = await ordersWith(READS);
+      it(
+        'should refuse a read when the actor may read no column within it',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith(READS);
 
-        await refusal(orders.find({ within: ['tenantId'], ctx: ctxOf(CLERK) }));
-        expect(orders.queries).toEqual([]);
-      });
+          await refusal(
+            orders.find({ within: ['tenantId'], ctx: ctxOf(CLERK) }),
+          );
+          expect(orders.queries).toEqual([]);
+        }),
+      );
 
-      it('should refuse one naming no column of the entity', async () => {
-        const orders = await ordersWith({});
-        // The types allow only columns; a caller building names at runtime
-        // can still send another.
-        const options = { ctx: ctxOf(ADMIN) };
-        Reflect.set(options, 'within', ['id', 'nope']);
+      it(
+        'should refuse one naming no column of the entity',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith({});
+          // The types allow only columns; a caller building names at runtime
+          // can still send another.
+          const options = { ctx: ctxOf(ADMIN) };
+          Reflect.set(options, 'within', ['id', 'nope']);
 
-        await expect(orders.find(options)).rejects.toThrow(
-          UnknownColumnException,
-        );
-      });
+          await expect(orders.find(options)).rejects.toThrow(
+            UnknownColumnException,
+          );
+        }),
+      );
 
-      it('should refuse an empty one, rather than read every column', async () => {
-        const orders = await ordersWith({});
+      it(
+        'should refuse an empty one, rather than read every column',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith({});
 
-        await expect(
-          orders.find({ within: [], ctx: ctxOf(ADMIN) }),
-        ).rejects.toThrow(RepositoryQueryException);
-        expect(orders.queries).toEqual([]);
-      });
+          await expect(
+            orders.find({ within: [], ctx: ctxOf(ADMIN) }),
+          ).rejects.toThrow(RepositoryQueryException);
+          expect(orders.queries).toEqual([]);
+        }),
+      );
 
-      it('should refuse an empty one from an actor limited to some columns', async () => {
-        const orders = await ordersWith(READS);
+      it(
+        'should refuse an empty one from an actor limited to some columns',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith(READS);
 
-        await refusal(orders.find({ within: [], ctx: ctxOf(CLERK) }));
-        expect(orders.queries).toEqual([]);
-      });
+          await refusal(orders.find({ within: [], ctx: ctxOf(CLERK) }));
+          expect(orders.queries).toEqual([]);
+        }),
+      );
     });
 
     it('should read the readable columns a caller selects', async () => {

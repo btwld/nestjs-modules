@@ -653,20 +653,20 @@ describe('authority over related rows', () => {
       { name: 'count', read: (l, o) => l.count(o) },
     ];
 
-    it.each(READS)(
+    it.for(READS)(
       'should decide the root as the caller on $name',
-      async ({ read }) => {
+      covers('REPOSITORY-SEC-062', async ({ read }) => {
         const lines = await compileLines(ADMIN_READS);
 
         await expect(read(lines, { ctx: actorCtx(CLERK) })).rejects.toThrow(
           AuthorityRefusedException,
         );
-      },
+      }),
     );
 
-    it.each(READS)(
+    it.for(READS)(
       'should decide a join as the caller on $name',
-      async ({ read }) => {
+      covers('REPOSITORY-SEC-062', async ({ read }) => {
         const lines = await compileLines({
           ...ADMIN_READS,
           ...allow('role:clerk', ORDER_LINE_TOKEN, ['read']),
@@ -678,7 +678,7 @@ describe('authority over related rows', () => {
             ctx: actorCtx(CLERK),
           }),
         ).rejects.toThrow(AuthorityRefusedException);
-      },
+      }),
     );
   });
 

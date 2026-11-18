@@ -884,12 +884,15 @@ describe('a caller relaxed on reads', () => {
 
     // A hook may change the ctx the read runs with, never the caller its
     // join is judged for.
-    it("refuses a user's join though a hook hands the read a tenant admin's ctx", async () => {
-      await start(ProjectRowScopeFixture, false, [ActsAsTenantAdminHook]);
-      await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
-        refused('drafts', 'Project'),
-      );
-    });
+    it(
+      "refuses a user's join though a hook hands the read a tenant admin's ctx",
+      covers('REPOSITORY-SEC-062', async () => {
+        await start(ProjectRowScopeFixture, false, [ActsAsTenantAdminHook]);
+        await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
+          refused('drafts', 'Project'),
+        );
+      }),
+    );
 
     it("lets a tenant admin join a project to its tenant's drafts", async () => {
       await start();

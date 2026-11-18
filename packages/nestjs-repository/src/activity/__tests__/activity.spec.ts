@@ -261,40 +261,49 @@ describe('activity', () => {
 
     it(
       'records each row of a createMany and a deleteMany, by its own key',
-      covers(['REPOSITORY-FEAT-011', 'REPOSITORY-FEAT-014'], async () => {
-        const created = await widgetRepo.createMany([
-          { name: 'a' },
-          { name: 'b' },
-        ]);
-        await widgetRepo.deleteMany(created);
+      covers(
+        ['REPOSITORY-FEAT-011', 'REPOSITORY-FEAT-014', 'REPOSITORY-SEC-058'],
+        async () => {
+          const created = await widgetRepo.createMany([
+            { name: 'a' },
+            { name: 'b' },
+          ]);
+          await widgetRepo.deleteMany(created);
 
-        expect(
-          store.stored.map(({ operation, recordId }) => [operation, recordId]),
-        ).toEqual([
-          ['create', created[0]?.id],
-          ['create', created[1]?.id],
-          ['delete', created[0]?.id],
-          ['delete', created[1]?.id],
+          expect(
+            store.stored.map(({ operation, recordId }) => [
+              operation,
+              recordId,
+            ]),
+          ).toEqual([
+            ['create', created[0]?.id],
+            ['create', created[1]?.id],
+            ['delete', created[0]?.id],
+            ['delete', created[1]?.id],
+          ]);
+        },
+      ),
+    );
+
+    it(
+      'records nothing for a read, a refused write, or an already soft-deleted row',
+      covers('REPOSITORY-SEC-058', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        const deleted = await widgetRepo.softDelete(widget);
+        const unknownColumn: PlainLiteralObject = { id: widget.id, size: 3 };
+
+        await widgetRepo.find();
+        await expect(widgetRepo.update(widget, unknownColumn)).rejects.toThrow(
+          UnknownColumnException,
+        );
+        await widgetRepo.softDelete(deleted);
+
+        expect(store.stored.map(({ operation }) => operation)).toEqual([
+          'create',
+          'softDelete',
         ]);
       }),
     );
-
-    it('records nothing for a read, a refused write, or an already soft-deleted row', async () => {
-      const widget = await widgetRepo.create({ name: 'a' });
-      const deleted = await widgetRepo.softDelete(widget);
-      const unknownColumn: PlainLiteralObject = { id: widget.id, size: 3 };
-
-      await widgetRepo.find();
-      await expect(widgetRepo.update(widget, unknownColumn)).rejects.toThrow(
-        UnknownColumnException,
-      );
-      await widgetRepo.softDelete(deleted);
-
-      expect(store.stored.map(({ operation }) => operation)).toEqual([
-        'create',
-        'softDelete',
-      ]);
-    });
 
     // A restore always writes, so it is always recorded: the row handed in
     // cannot say whether the stored row was deleted.
@@ -408,16 +417,22 @@ describe('activity', () => {
       expect(store.stored[1]?.changed).toEqual(['name', 'color']);
     });
 
-    it("runs the store's own hooks on every record", async () => {
-      await start(
-        [widgets({ store: ACTIVITY_TOKEN }), { ...STORE, hooks: [ActorHook] }],
-        [ActorHook],
-      );
+    it(
+      "runs the store's own hooks on every record",
+      covers('REPOSITORY-SEC-058', async () => {
+        await start(
+          [
+            widgets({ store: ACTIVITY_TOKEN }),
+            { ...STORE, hooks: [ActorHook] },
+          ],
+          [ActorHook],
+        );
 
-      await widgetRepo.create({ name: 'a' });
+        await widgetRepo.create({ name: 'a' });
 
-      expect(store.stored[0]?.actorId).toEqual('user-1');
-    });
+        expect(store.stored[0]?.actorId).toEqual('user-1');
+      }),
+    );
 
     it('runs a route hook the caller ctx carries on the store write too', async () => {
       await start([widgets({ store: ACTIVITY_TOKEN }), STORE], [ActorHook]);

@@ -426,7 +426,7 @@ describe('authority binding', () => {
   });
 
   describe('an open or undeclared entity', () => {
-    it.each([
+    it.for([
       {
         name: 'open',
         entity: {
@@ -442,17 +442,20 @@ describe('authority binding', () => {
           entity: OrderEntityFixture,
         } satisfies RepositoryProviderOptions,
       },
-    ])('$name: should never consult an authority', async ({ entity }) => {
-      const authority = new AuthorityFixture();
-      const moduleRef = await compile([entity], authority);
-      const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
-        getDynamicRepositoryToken(ORDER_TOKEN),
-      );
+    ])(
+      '$name: should never consult an authority',
+      covers('REPOSITORY-SEC-011', async ({ entity }) => {
+        const authority = new AuthorityFixture();
+        const moduleRef = await compile([entity], authority);
+        const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
+          getDynamicRepositoryToken(ORDER_TOKEN),
+        );
 
-      await orders.create(ORDER, { ctx: {} });
-      await expect(orders.find({})).resolves.toEqual([ORDER]);
-      expect(authority.requests).toEqual([]);
-    });
+        await orders.create(ORDER, { ctx: {} });
+        await expect(orders.find({})).resolves.toEqual([ORDER]);
+        expect(authority.requests).toEqual([]);
+      }),
+    );
   });
 
   describe('startup', () => {
