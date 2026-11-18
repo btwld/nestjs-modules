@@ -1,5 +1,5 @@
 ---
-id: REPOSITORY-DEC-001 # <MODULE>-DEC-<NNN>; SHARED-DEC-<NNN> in the root assurance/
+id: REPOSITORY-DEC-001 # <MODULE>-DEC-<NNN>; SHARED-DEC-<NNN> in the root assurance/decisions/
 status: proposed # proposed | accepted | rejected | deprecated | superseded by <id>
 date: 2026-11-15
 decision-makers: [Marshall Sorenson]

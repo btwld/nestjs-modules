@@ -7,8 +7,8 @@ together:
   security invariants (`SEC`), behavioural invariants (`INV`), feature commitments (`FEAT`) and
   registered overrides (`OVR`), with the options an app declares, the code an app supplies, and
   the adapter slots. Tests declare which entries they cover with `covers()`.
-- **Decision records** (this directory and `packages/<pkg>/assurance/decisions/`): why an entry
-  is what it is, including the options that were rejected.
+- **Decision records** (`assurance/decisions/` here and `packages/<pkg>/assurance/decisions/`):
+  why an entry is what it is, including the options that were rejected.
 - **Findings ledgers** (`packages/<pkg>/assurance/findings.json`): non-security findings from
   reviews, deduplicated by fingerprint.
 
@@ -53,10 +53,10 @@ matter, `id` and `affects`. Copy [template.md](template.md) to start one.
 | Scope | Directory | Id | File |
 | --- | --- | --- | --- |
 | One module | `packages/<pkg>/assurance/decisions/` | `REPOSITORY-DEC-001` | `001-<slug>.md` |
-| Cross-cutting | `assurance/` (here) | `SHARED-DEC-001` | `001-<slug>.md` |
+| Cross-cutting | `assurance/decisions/` (here) | `SHARED-DEC-001` | `001-<slug>.md` |
 
 - The file number is the id's number: three digits, never reused. Only files named
-  `NNN-<slug>.md` are records; this README, the template and `cleanup-log.md` are not.
+  `NNN-<slug>.md` in a `decisions/` folder are records; this README and the template are not.
 - `status` is `proposed`, `accepted`, `rejected`, `deprecated`, or `superseded by <id>`.
 - `affects` lists the manifest entry ids the record decides. The check fails on an id of the
   module's own manifest that doesn't exist.

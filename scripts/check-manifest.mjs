@@ -25,7 +25,7 @@
  * The lookups the checks need are supplied here: code symbols through the
  * TypeScript compiler API, API symbols from the assurance/api/*.api.md
  * reports, and decision records from the front matter of NNN-*.md in the
- * root assurance/ and each package's assurance/decisions/.
+ * assurance/decisions/, at the root and in each package.
  */
 import { createHash } from 'crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
@@ -241,7 +241,7 @@ function apiLookup(pkgDir, pkg) {
 
 // --- Per package ---------------------------------------------------------
 
-const rootDecisions = readDecisions(join(ROOT, 'assurance'));
+const rootDecisions = readDecisions(join(ROOT, 'assurance', 'decisions'));
 const hash = (text) =>
   `sha256:${createHash('sha256').update(text).digest('hex').slice(0, 12)}`;
 
