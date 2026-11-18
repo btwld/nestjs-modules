@@ -171,6 +171,30 @@ describe('checkManifest', () => {
       );
     });
 
+    it('fails when the refusal an enforcedBy names does not exist', () => {
+      expect(
+        checkManifest(
+          fixtureInput({
+            manifest: {
+              ...fixtureManifest,
+              entries: [
+                sec,
+                inv,
+                {
+                  ...feat,
+                  enforcedBy: { file: 'src/widget.ts', symbol: 'Widget#join' },
+                },
+                ovr,
+              ],
+            },
+            codeSymbolExists: (_file, symbol) => symbol !== 'Widget#join',
+          }),
+        ).errors,
+      ).toContain(
+        'entry REPOSITORY-FEAT-001 enforcedBy: Widget#join not found in src/widget.ts',
+      );
+    });
+
     it('fails when an adapter slot symbol is not in its API report', () => {
       expect(
         checkManifest(fixtureInput({ apiSymbolExists: () => false })).errors,

@@ -20,6 +20,8 @@ export default defineConfig({
       'packages/nestjs-authentication/**/*.spec.ts',
       'packages/nestjs-access-control/**/*.spec.ts',
       'packages/nestjs-file/**/*.spec.ts',
+      // Repo tooling; nothing under scripts/ ships.
+      'scripts/**/*.spec.*',
     ],
     exclude: ['**/node_modules/**', '**/dist/**'],
     testTimeout: 30000,

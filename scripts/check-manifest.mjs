@@ -24,22 +24,19 @@
  * SHARED ids to exercise covers() without claiming a package's entry.
  *
  * The lookups the checks need are supplied here: code symbols through the
- * TypeScript compiler API, API symbols from each entry point's API Extractor
- * model (dist/api-extractor/*.api.json, rebuilt by test:manifest), and
+ * TypeScript compiler API (scripts/lib/code-lookup.mjs), API symbols from
+ * each entry point's API Extractor model (scripts/lib/api-lookup.mjs; the
+ * models are rebuilt by test:manifest, and a missing one fails), and
  * decision records from the front matter of NNN-*.md in
  * assurance/decisions/, at the root and in each package.
  */
 import { createHash } from 'crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
-import { basename, dirname, join } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-import {
-  ApiItemContainerMixin,
-  ApiItemKind,
-  ApiModel,
-} from '@microsoft/api-extractor-model';
-import ts from 'typescript';
+import { loadApiLookup } from './lib/api-lookup.mjs';
+import { codeLookup } from './lib/code-lookup.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const COVERS_FILE = join(ROOT, 'assurance', '.covers.json');
@@ -136,110 +133,6 @@ function readDecisions(dir) {
     });
 }
 
-// --- Code symbols (TypeScript compiler API) ------------------------------
-
-function declaredSymbols(path) {
-  const source = ts.createSourceFile(
-    path,
-    readFileSync(path, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  const symbols = new Map();
-  const memberNames = (members) =>
-    new Set(
-      members
-        .map((member) => member.name)
-        .filter((name) => name && (ts.isIdentifier(name) || ts.isStringLiteral(name)))
-        .map((name) => name.text),
-    );
-  for (const statement of source.statements) {
-    if (
-      (ts.isClassDeclaration(statement) || ts.isInterfaceDeclaration(statement)) &&
-      statement.name
-    ) {
-      symbols.set(statement.name.text, memberNames(statement.members));
-    } else if (
-      (ts.isFunctionDeclaration(statement) ||
-        ts.isTypeAliasDeclaration(statement) ||
-        ts.isEnumDeclaration(statement) ||
-        ts.isModuleDeclaration(statement)) &&
-      statement.name
-    ) {
-      symbols.set(statement.name.text, new Set());
-    } else if (ts.isVariableStatement(statement)) {
-      for (const declaration of statement.declarationList.declarations) {
-        if (ts.isIdentifier(declaration.name)) {
-          symbols.set(declaration.name.text, new Set());
-        }
-      }
-    }
-  }
-  return symbols;
-}
-
-function codeLookup(pkgDir) {
-  const cache = new Map();
-  return (file, symbol) => {
-    const path = join(pkgDir, file);
-    if (!existsSync(path)) return false;
-    if (!cache.has(path)) cache.set(path, declaredSymbols(path));
-    const [name, member] = symbol.split('#');
-    const members = cache.get(path).get(name);
-    return members !== undefined && (member === undefined || members.has(member));
-  };
-}
-
-// --- API symbols (dist/api-extractor/*.api.json) -------------------------
-
-/** Kinds a `#constructor` member names: a class's and an interface's. */
-const CONSTRUCTOR_KINDS = new Set([
-  ApiItemKind.Constructor,
-  ApiItemKind.ConstructSignature,
-]);
-
-/**
- * Whether `item` has a member named `member`. A constructor has no name in
- * the model, so `#constructor` matches one by kind.
- */
-function hasMember(item, member) {
-  if (!ApiItemContainerMixin.isBaseClassOf(item)) return false;
-  if (member === 'constructor') {
-    return item.members.some((child) => CONSTRUCTOR_KINDS.has(child.kind));
-  }
-  return item.findMembersByName(member).length > 0;
-}
-
-/**
- * Look API symbols up in each entry point's API Extractor model, written by
- * `scripts/api-report.mjs` (`--model` in test:manifest) from the current
- * dist/. The model knows what is a member, so a parameter of the same name
- * no longer passes for one.
- */
-function apiLookup(pkgDir, pkg) {
-  const entryPoints = new Map();
-  for (const [subpath, entry] of Object.entries(pkg.exports ?? {})) {
-    if (!entry?.types) continue;
-    const path = join(
-      pkgDir,
-      'dist',
-      'api-extractor',
-      `${basename(entry.types, '.d.ts')}.api.json`,
-    );
-    if (existsSync(path)) {
-      const [entryPoint] = new ApiModel().loadPackage(path).entryPoints;
-      if (entryPoint) entryPoints.set(subpath, entryPoint);
-    }
-  }
-  return (entryPoint, symbol) => {
-    const items = entryPoints.get(entryPoint)?.findMembersByName(
-      symbol.split('#')[0],
-    );
-    if (!items || items.length === 0) return false;
-    const member = symbol.split('#')[1];
-    return member === undefined || items.some((item) => hasMember(item, member));
-  };
-}
 
 // --- Per package ---------------------------------------------------------
 
@@ -273,7 +166,9 @@ for (const { dir, pkg } of packages) {
     ...rootDecisions,
     ...readDecisions(join(dir, 'assurance', 'decisions')),
   ];
-  const apiSymbolExists = apiLookup(dir, pkg);
+  const api = loadApiLookup(dir, pkg);
+  api.errors.forEach(fail);
+  const { apiSymbolExists } = api;
 
   const result = checkManifest({
     manifest,
