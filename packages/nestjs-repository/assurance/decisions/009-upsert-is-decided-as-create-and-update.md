@@ -49,4 +49,3 @@ Not recorded in the source.
 
 Source (local, untracked):
 `.claude/backup/object-authority-matrix-plan.md:187-189, 241, 290-291`.
-Mined as OAM-17.

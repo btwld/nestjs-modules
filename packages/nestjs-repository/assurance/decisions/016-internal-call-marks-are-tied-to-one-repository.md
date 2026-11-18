@@ -47,4 +47,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-review-guide.md:218-221`.
-Mined as BRG-04. Refines REPOSITORY-DEC-005.
+Refines REPOSITORY-DEC-005.

@@ -52,5 +52,5 @@ with nothing stored between, are listed in `assurance/manifest.lock.md`.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/branch-followup-review.md:201-212`. Mined as part of BFR-10;
-the round's other decisions belong to crud and authentication.
+`.claude/backup/branch-followup-review.md:201-212`. The round's other
+decisions belong to crud and authentication.

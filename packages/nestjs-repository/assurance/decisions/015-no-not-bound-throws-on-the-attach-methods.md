@@ -50,4 +50,3 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-review-guide.md:203-208`.
-Mined as BRG-02.

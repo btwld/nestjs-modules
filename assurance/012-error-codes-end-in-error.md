@@ -46,5 +46,5 @@ Not recorded in the source.
 Sources (local, untracked):
 `.claude/backup/branch-followup-review.md:97, 108-109` and
 `.claude/backup/plans/branch-followup-handoff.md:145`; commit `14626ff8`.
-Mined as BFR-06. The review estimated the remaining codes at about 50 and
+The review estimated the remaining codes at about 50 and
 about 55; the specs counted 51.

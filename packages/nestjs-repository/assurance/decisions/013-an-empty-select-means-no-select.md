@@ -47,5 +47,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:334-335`. Mined as OAM-21.
+`.claude/backup/object-authority-matrix-plan.md:334-335`.
 The source predates the adapter rename and says "driver".

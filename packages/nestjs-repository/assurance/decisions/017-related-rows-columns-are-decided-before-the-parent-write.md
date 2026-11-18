@@ -55,4 +55,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-review-guide.md:222-232`.
-Mined as BRG-05. Extends REPOSITORY-DEC-012.
+Extends REPOSITORY-DEC-012.

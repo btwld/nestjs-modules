@@ -61,6 +61,6 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:319-327, 337-340`. Mined as
-OAM-20. The related rows' columns are also covered by REPOSITORY-DEC-017,
-and cascade removals by REPOSITORY-DEC-020.
+`.claude/backup/object-authority-matrix-plan.md:319-327, 337-340`. The
+related rows' columns are also covered by REPOSITORY-DEC-017, and cascade
+removals by REPOSITORY-DEC-020.

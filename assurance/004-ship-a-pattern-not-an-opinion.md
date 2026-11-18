@@ -45,5 +45,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/object-authority-matrix-plan.md:53-56`.
-Mined as OAM-10. The source's example of a fitting mechanism is the
+The source's example of a fitting mechanism is the
 home-built `MatrixAuthority`, which was not built (REPOSITORY-DEC-003).

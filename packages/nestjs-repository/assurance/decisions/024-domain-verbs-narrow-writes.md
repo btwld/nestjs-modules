@@ -48,8 +48,7 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/plans/branch-followup-handoff.md:220-223, 237-241`. Mined as
-BFH-06.
+`.claude/backup/plans/branch-followup-handoff.md:220-223, 237-241`.
 
 For a domain verb with no write (`approve`, `export`), nestjs-core provides
 `assertAuthority`, which throws `AuthorityActionRefusedException`

@@ -53,8 +53,7 @@ Not recorded in the source.
 
 Sources (local, untracked):
 `.claude/backup/object-authority-matrix-plan.md:34-35` and
-`.claude/backup/object-authority-matrix-handoff.md:37-38, 71-73`. Mined as
-OAM-05 and OAMH-02.
+`.claude/backup/object-authority-matrix-handoff.md:37-38, 71-73`.
 
 The source speaks of the rows of an authority matrix; the home-built matrix
 was replaced by `CaslAuthority` (REPOSITORY-DEC-003). The later form of an

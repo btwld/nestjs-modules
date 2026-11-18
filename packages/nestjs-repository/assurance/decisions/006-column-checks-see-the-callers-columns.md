@@ -49,5 +49,4 @@ in `assurance/manifest.lock.md`.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:175-179, 260`. Mined as
-OAM-14.
+`.claude/backup/object-authority-matrix-plan.md:175-179, 260`.

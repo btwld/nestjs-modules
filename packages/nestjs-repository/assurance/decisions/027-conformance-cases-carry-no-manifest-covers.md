@@ -56,5 +56,5 @@ Not recorded in the source.
 
 ## More Information
 
-Source (local, untracked): `.claude/plans/session-4-extraction-plan.md` §6
+Source (local, untracked): `.claude/backup/session-4-extraction-plan.md` §6
 (the conformance-sections item) and §12; decided 2026-11-16.

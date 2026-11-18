@@ -55,4 +55,4 @@ Not recorded in the source.
 
 Source (local, untracked):
 `.claude/backup/plans/branch-followup-handoff.md:189-194, 233-236`; commit
-`b951edec`. Mined as BFH-07.
+`b951edec`.

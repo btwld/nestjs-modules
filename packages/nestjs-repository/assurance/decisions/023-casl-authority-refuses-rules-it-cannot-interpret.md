@@ -57,5 +57,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/plans/branch-followup-handoff.md:195-202, 229-232`. Mined as
-BFH-05.
+`.claude/backup/plans/branch-followup-handoff.md:195-202, 229-232`.

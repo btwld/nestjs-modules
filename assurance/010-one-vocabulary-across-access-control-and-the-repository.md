@@ -52,4 +52,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-followup-review.md:86-91`;
-commit `267a0b95`. Mined as BFR-03.
+commit `267a0b95`.

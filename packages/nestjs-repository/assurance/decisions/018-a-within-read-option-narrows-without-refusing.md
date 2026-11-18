@@ -58,6 +58,6 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/branch-followup-review.md:45-48`; commit `cd2110d2`. Mined as
-BFR-01. The source records a security review of the fix with no CRITICAL,
-HIGH or MEDIUM findings.
+`.claude/backup/branch-followup-review.md:45-48`; commit `cd2110d2`. The
+source records a security review of the fix with no CRITICAL, HIGH or MEDIUM
+findings.

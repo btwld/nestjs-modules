@@ -44,6 +44,6 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/object-authority-matrix-handoff.md:75-76`.
-Mined as OAMH-03. The handoff is undated; the date is its file's last
+The handoff is undated; the date is its file's last
 modification. It is built as nestjs-core's `Actor`
 (`{ kind: 'system', name }`).

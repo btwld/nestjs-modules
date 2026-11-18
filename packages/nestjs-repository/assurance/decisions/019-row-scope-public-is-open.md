@@ -45,5 +45,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-followup-review.md:99`;
-built in commit `267a0b95`. Mined as BFR-05. The source records that the
-step carried no BREAKING CHANGE footers, by the user's decision.
+built in commit `267a0b95`. The source records that the step carried no
+BREAKING CHANGE footers, by Marshall Sorenson's decision.

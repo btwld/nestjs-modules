@@ -46,4 +46,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:267`. Mined as OAM-16.
+`.claude/backup/object-authority-matrix-plan.md:267`.

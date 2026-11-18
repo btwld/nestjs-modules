@@ -56,4 +56,3 @@ are recorded as not to be re-proposed.
 Sources (local, untracked):
 `.claude/backup/plans/branch-followup-handoff.md:208-210, 226-228`, and
 Claude Code memory `access-control-overhaul.md:105`; commit `79774d97`.
-Mined as BFH-04.

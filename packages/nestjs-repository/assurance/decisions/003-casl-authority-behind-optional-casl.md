@@ -66,7 +66,7 @@ Not recorded in the source.
 Sources (local, untracked):
 `.claude/backup/object-authority-matrix-plan.md:142-155, 343-365`, and
 Claude Code memory `access-control-overhaul.md:55` for "don't reinvent the
-wheel". Mined as OAM-11.
+wheel".
 
 The source also has a deny's `reason` become the gate; that was later
 replaced by `pending` (SHARED-DEC-014). `CaslAuthority` later gained rule

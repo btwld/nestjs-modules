@@ -46,6 +46,6 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:19-25, 38-42`. Mined as
-OAM-07. The source speaks of "the matrix"; the home-built matrix was
-replaced by `CaslAuthority` (REPOSITORY-DEC-003).
+`.claude/backup/object-authority-matrix-plan.md:19-25, 38-42`. The source
+speaks of "the matrix"; the home-built matrix was replaced by
+`CaslAuthority` (REPOSITORY-DEC-003).

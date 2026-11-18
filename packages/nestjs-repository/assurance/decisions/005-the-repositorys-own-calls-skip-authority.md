@@ -21,7 +21,7 @@ row scope's pre-check read. The question was how those calls are decided.
 
 ## Decision Drivers
 
-- "If the call originates from the system, bypass" (the user).
+- "If the call originates from the system, bypass" (Marshall Sorenson).
 
 ## Considered Options
 
@@ -61,8 +61,8 @@ accepted in REPOSITORY-DEC-016. Their covering tests are listed in
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:248-259, 292-293`. Mined as
-OAM-13. The boundary was confirmed by the user on 2026-11-10.
+`.claude/backup/object-authority-matrix-plan.md:248-259, 292-293`. The
+boundary was confirmed by Marshall Sorenson on 2026-11-10.
 
 The source predates the adapter rename and says "driver". It describes the
 marker as a `WeakSet`; the marks were later tied to the one repository they

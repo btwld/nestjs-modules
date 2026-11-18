@@ -44,4 +44,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/branch-followup-review.md:92-93, 113-117`. Mined as BFR-04.
+`.claude/backup/branch-followup-review.md:92-93, 113-117`.

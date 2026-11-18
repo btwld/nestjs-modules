@@ -62,5 +62,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/object-authority-matrix-plan.md:8-27`.
-Mined as OAM-01. The source calls the single rule source "the matrix"; the
+The source calls the single rule source "the matrix"; the
 home-built matrix was replaced by `CaslAuthority` (REPOSITORY-DEC-003).

@@ -16,7 +16,7 @@ A naming convention for entity keys and classes.
 
 ## Decision Drivers
 
-- The user's preference.
+- Marshall Sorenson's preference.
 
 ## Considered Options
 
@@ -29,8 +29,8 @@ Chosen option: entity keys and classes are singular. Examples and docs use
 
 ### Consequences
 
-- **Unresolved exception:** two names were left plural pending the user's
-  call, and the question is still open: `'user-rules'` (the per-user-grants
+- **Unresolved exception:** two names were left plural pending Marshall
+  Sorenson's call, and the question is still open: `'user-rules'` (the per-user-grants
   resource, which isn't an entity) and `'user-credentials'` (in the
   nestjs-user README, matching the `UserCredentials` aggregate).
 
@@ -46,5 +46,5 @@ Not recorded in the source.
 
 Source (local, untracked):
 `.claude/backup/branch-followup-review.md:100-101, 110-112`; commit
-`78063a55`. Mined as BFR-07. The open question is also recorded in
-`.claude/plans/branch-followup-handoff.md`.
+`78063a55`. The open question is also recorded in
+`.claude/backup/branch-followup-handoff.md`.

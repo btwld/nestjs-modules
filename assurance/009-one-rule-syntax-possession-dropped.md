@@ -17,7 +17,7 @@ separate layers (SHARED-DEC-008).
 
 ## Decision Drivers
 
-- "Separate layers, but the syntax is the same" (the user).
+- "Separate layers, but the syntax is the same" (Marshall Sorenson).
 
 ## Considered Options
 
@@ -57,7 +57,6 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-review-guide.md:244-262`.
-Mined as BRG-07.
 
 The source also has a deny's `reason` mean the decision still pending (the
 gate) in both layers; that was later replaced by `pending` (SHARED-DEC-014),

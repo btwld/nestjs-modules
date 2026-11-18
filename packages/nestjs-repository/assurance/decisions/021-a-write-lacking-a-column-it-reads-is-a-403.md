@@ -55,4 +55,4 @@ given", and an e2e PATCH by a role hiding `deletedAt` → 403.
 
 Source (local, untracked):
 `.claude/backup/plans/branch-followup-handoff.md:117-122, 182-183`; commit
-`9cfa65db`. Mined as BFH-02. The user chose a 403 on 2026-11-14.
+`9cfa65db`. Marshall Sorenson chose a 403 on 2026-11-14.

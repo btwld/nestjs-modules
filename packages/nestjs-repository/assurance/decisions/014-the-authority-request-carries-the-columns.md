@@ -45,6 +45,6 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:330-332`. Mined as OAM-22.
+`.claude/backup/object-authority-matrix-plan.md:330-332`.
 `AuthorityRequestInterface` is declared in nestjs-core; the repository fills
 it.

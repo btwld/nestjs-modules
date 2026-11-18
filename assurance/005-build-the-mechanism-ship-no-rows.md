@@ -45,5 +45,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/object-authority-matrix-handoff.md:8-13, 106-110`. Mined as
-OAMH-01. The handoff is undated; the date is its file's last modification.
+`.claude/backup/object-authority-matrix-handoff.md:8-13, 106-110`. The
+handoff is undated; the date is its file's last modification.

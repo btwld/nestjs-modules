@@ -16,7 +16,7 @@ Which action `softDelete` and `restore` ask the authority.
 
 ## Decision Drivers
 
-- "They should be separate actions" (the user).
+- "They should be separate actions" (Marshall Sorenson).
 
 ## Considered Options
 
@@ -48,4 +48,4 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked):
-`.claude/backup/branch-review-guide.md:182-185, 209-217`. Mined as BRG-03.
+`.claude/backup/branch-review-guide.md:182-185, 209-217`.

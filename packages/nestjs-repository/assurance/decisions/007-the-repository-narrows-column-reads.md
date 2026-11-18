@@ -75,5 +75,5 @@ and OWASP API3:2023.
 
 Sources (local, untracked):
 `.claude/backup/object-authority-matrix-plan.md:261-266` and
-`.claude/backup/branch-review-guide.md:270-277`. Mined as OAM-15. Decided by
-the user on 2026-11-10 and re-confirmed on 2026-11-13.
+`.claude/backup/branch-review-guide.md:270-277`. Decided by Marshall
+Sorenson on 2026-11-10 and re-confirmed on 2026-11-13.

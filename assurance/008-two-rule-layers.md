@@ -17,7 +17,7 @@ dialects.
 
 ## Decision Drivers
 
-- "Two layers, documented" (the user).
+- "Two layers, documented" (Marshall Sorenson).
 
 ## Considered Options
 
@@ -57,4 +57,3 @@ None yet: no manifest has entries.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-review-guide.md:233-243`.
-Mined as BRG-06.
