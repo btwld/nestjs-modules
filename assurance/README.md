@@ -17,6 +17,9 @@ code and the API reports (`pnpm api:check`); see [Running the checks](#running-t
 manifest schema, the status rules, `covers()` and the check rules are documented where they are
 defined, in `@concepta/nestjs-core/manifest-tools` (TSDoc and specs).
 
+A reviewer of a module with a manifest is handed [the review protocol](review-protocol.md): what
+to load first, how findings cite ids, and what each entry's status allows a finding to propose.
+
 ## Running the checks
 
 **`pnpm review:check`** runs every gate, check-only, in this order, and stops at the first that
