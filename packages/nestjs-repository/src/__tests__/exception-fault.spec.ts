@@ -41,6 +41,7 @@ import { covers } from '../manifest.covers.js';
 import { RowScopeBootException } from '../row-scope/exceptions/row-scope-boot.exception.js';
 import { RowScopeUnboundException } from '../row-scope/exceptions/row-scope-unbound.exception.js';
 import { AppendOnlyViolationException } from '../write-policy/exceptions/append-only-violation.exception.js';
+import { CorrectionChainCycleException } from '../write-policy/exceptions/correction-chain-cycle.exception.js';
 import { CorrectionChainDepthException } from '../write-policy/exceptions/correction-chain-depth.exception.js';
 import { WritePolicyBootException } from '../write-policy/exceptions/write-policy-boot.exception.js';
 
@@ -279,6 +280,14 @@ const CASES: ExceptionCase[] = [
     name: 'CorrectionChainDepthException',
     errorCode: 'CORRECTION_CHAIN_DEPTH',
     build: () => new CorrectionChainDepthException('some-id', 100),
+    fault: 'internal',
+  },
+  {
+    // Stored records correct each other; no request caused it and no retry
+    // fixes it.
+    name: 'CorrectionChainCycleException',
+    errorCode: 'CORRECTION_CHAIN_CYCLE_ERROR',
+    build: () => new CorrectionChainCycleException('some-id', 'some-id'),
     fault: 'internal',
   },
   {

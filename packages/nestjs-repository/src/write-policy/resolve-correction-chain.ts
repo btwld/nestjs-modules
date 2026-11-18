@@ -3,6 +3,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import { type RepositoryInterface } from '../repository/interfaces/repository.interface.js';
 import { Where } from '../repository/where.helpers.js';
 
+import { CorrectionChainCycleException } from './exceptions/correction-chain-cycle.exception.js';
 import { CorrectionChainDepthException } from './exceptions/correction-chain-depth.exception.js';
 
 /**
@@ -33,10 +34,10 @@ const DEFAULT_MAX_DEPTH = 100;
  * class cannot make"), so nothing stops a `correctedId` pointing across
  * scopes in the first place; override `scopeWrite` to police it.
  *
- * A cycle — reachable whenever ids are caller-supplied — ends the walk at the
- * last record before it repeats. A chain longer than `maxDepth` corrections
- * (default 100) throws {@link CorrectionChainDepthException} rather than
- * returning a record that something else supersedes.
+ * Neither of the following returns a record that something else supersedes. A
+ * cycle — reachable whenever ids are caller-supplied — throws
+ * {@link CorrectionChainCycleException}. A chain longer than `maxDepth`
+ * corrections (default 100) throws {@link CorrectionChainDepthException}.
  *
  * @param repository - The repository for the record's entity. Pass the
  *   caller's `ctx` so the read joins their transaction and scope.
@@ -64,10 +65,12 @@ export async function resolveCorrectionChain<
 
     if (!correction) return current;
 
-    // A self-reference or a loop. Returning what we have is the safe answer:
-    // the alternative is looping until the depth bound, which reports the
-    // same thing far later and far less clearly.
-    if (visited.has(correction.id)) return current;
+    // A self-reference or a loop: every record on it is corrected by another,
+    // so none is in effect. Refused here rather than at the depth bound,
+    // which would report it far later and far less clearly.
+    if (visited.has(correction.id)) {
+      throw new CorrectionChainCycleException(record.id, correction.id);
+    }
 
     if (depth === maxDepth) {
       throw new CorrectionChainDepthException(record.id, maxDepth);

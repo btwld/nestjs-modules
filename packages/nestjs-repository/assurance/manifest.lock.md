@@ -547,6 +547,8 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CascadeWriteException' has fault='client'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CaslAuthorityRulesInvalidException' has errorCode='CASL_AUTHORITY_RULES_INVALID_ERROR'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CaslAuthorityRulesInvalidException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainCycleException' has errorCode='CORRECTION_CHAIN_CYCLE_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainCycleException' has fault='internal'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainDepthException' has errorCode='CORRECTION_CHAIN_DEPTH'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'CorrectionChainDepthException' has fault='internal'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'EntityAlreadyExistsException' has errorCode='ENTITY_ALREADY_EXISTS'
@@ -1492,9 +1494,11 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-066
 
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-036
-- statement: sha256:015c9f0d56dc
+- statement: sha256:b06a4cf5c15d
 - covers:
   - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a chain longer than maxDepth corrections
+  - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a self-reference
+  - packages/nestjs-repository/src/write-policy/__tests__/resolve-correction-chain.spec.ts › resolveCorrectionChain > cycles > refuses a two-record cycle
 
 ## REPOSITORY-SEC-067
 

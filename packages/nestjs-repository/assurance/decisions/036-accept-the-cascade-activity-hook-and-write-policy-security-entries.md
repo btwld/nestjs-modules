@@ -44,6 +44,9 @@ and SEC-066.
 
 ### Consequences
 
+- A correction chain with a cycle throws, as one past its depth does:
+  every record on a cycle is corrected by another, so none of them may be
+  returned as the one in effect (REPOSITORY-SEC-066; added 2026-11-18).
 - The area's other entries are accepted in the records that decide them:
   REPOSITORY-DEC-012 (SEC-052), DEC-017 (SEC-053), DEC-020 (SEC-054,
   SEC-056) and DEC-029 (SEC-058, SEC-064).

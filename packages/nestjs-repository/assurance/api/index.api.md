@@ -360,6 +360,16 @@ export class CascadeWriteException extends RuntimeException {
 }
 
 // @public
+export class CorrectionChainCycleException extends RuntimeException {
+    constructor(recordId: string, repeatedId: string, options?: RuntimeExceptionOptions);
+    // (undocumented)
+    context: RuntimeException['context'] & {
+        recordId: string;
+        repeatedId: string;
+    };
+}
+
+// @public
 export class CorrectionChainDepthException extends RuntimeException {
     constructor(recordId: string, maxDepth: number, options?: RuntimeExceptionOptions);
     // (undocumented)

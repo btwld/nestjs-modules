@@ -1768,12 +1768,13 @@ export const manifest = defineManifest({
       id: 'REPOSITORY-SEC-066',
       status: 'accepted',
       decidedIn: 'REPOSITORY-DEC-036',
-      title: 'A correction chain past its depth throws',
+      title: 'A correction chain past its depth, or with a cycle, throws',
       statement:
         'resolveCorrectionChain follows a record’s corrections, with the ' +
-        'caller’s ctx, and throws CORRECTION_CHAIN_DEPTH rather than return ' +
-        'a superseded record when the chain is longer than maxDepth ' +
-        '(100 when not given).',
+        'caller’s ctx, and throws rather than return a superseded record: ' +
+        'CORRECTION_CHAIN_DEPTH when the chain is longer than maxDepth ' +
+        '(100 when not given), and CORRECTION_CHAIN_CYCLE_ERROR when a ' +
+        'correction it has already followed comes round again.',
       evidence: {
         code: [
           {
@@ -1783,6 +1784,10 @@ export const manifest = defineManifest({
           {
             file: 'src/write-policy/exceptions/correction-chain-depth.exception.ts',
             symbol: 'CorrectionChainDepthException',
+          },
+          {
+            file: 'src/write-policy/exceptions/correction-chain-cycle.exception.ts',
+            symbol: 'CorrectionChainCycleException',
           },
         ],
       },

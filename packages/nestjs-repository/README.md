@@ -3009,7 +3009,9 @@ await items.create({
 
 `resolveCorrectionChain` follows the corrections to the record currently in
 effect. It joins the caller's transaction, and under row scope it stops at
-the last record the caller can see:
+the last record the caller can see. When records correct each other in a
+cycle, none of them is in effect, so it throws
+`CorrectionChainCycleException`:
 
 ```ts
 const effective = await resolveCorrectionChain(items, original, { ctx });
@@ -3570,6 +3572,7 @@ also exported for manual provider wiring.
 | `ActivityWriteException` | A write's activity record couldn't be stored. A refusal by the store, such as its row scope, keeps its status (a `403` stays a `403`); anything else is a `500`. Without a transaction, the write itself is already stored — see [Transactions](#transactions) |
 | `ActivityBootException` | One or more activity checks failed at startup; the message lists every failure — see [Activity startup checks](#activity-startup-checks) |
 | `CorrectionChainDepthException` | `resolveCorrectionChain` found more corrections than `maxDepth` (default 100); raise `maxDepth` if the chain is genuinely that long |
+| `CorrectionChainCycleException` | `resolveCorrectionChain` found records correcting each other in a cycle, so none of them is in effect |
 
 ## Entry Points
 

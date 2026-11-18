@@ -114,6 +114,7 @@ export { AuthorityBootException } from './authority/exceptions/authority-boot.ex
 export { AppendOnlyViolationException } from './write-policy/exceptions/append-only-violation.exception.js';
 export { WritePolicyBootException } from './write-policy/exceptions/write-policy-boot.exception.js';
 export { CorrectionChainDepthException } from './write-policy/exceptions/correction-chain-depth.exception.js';
+export { CorrectionChainCycleException } from './write-policy/exceptions/correction-chain-cycle.exception.js';
 export { ActivityBootException } from './activity/exceptions/activity-boot.exception.js';
 export { ActivityWriteException } from './activity/exceptions/activity-write.exception.js';
 export { HookBootException } from './exceptions/hook-boot.exception.js';

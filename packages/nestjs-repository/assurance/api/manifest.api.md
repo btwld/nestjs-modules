@@ -1152,7 +1152,7 @@ export const manifest: {
         readonly id: "REPOSITORY-SEC-066";
         readonly status: "accepted";
         readonly decidedIn: "REPOSITORY-DEC-036";
-        readonly title: "A correction chain past its depth throws";
+        readonly title: "A correction chain past its depth, or with a cycle, throws";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -1161,6 +1161,9 @@ export const manifest: {
             }, {
                 readonly file: "src/write-policy/exceptions/correction-chain-depth.exception.ts";
                 readonly symbol: "CorrectionChainDepthException";
+            }, {
+                readonly file: "src/write-policy/exceptions/correction-chain-cycle.exception.ts";
+                readonly symbol: "CorrectionChainCycleException";
             }];
         };
     }, {
