@@ -3434,7 +3434,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-035',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Per-call context',
       statement:

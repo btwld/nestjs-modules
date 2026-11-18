@@ -682,6 +682,88 @@ describe('authority over related rows', () => {
     );
   });
 
+  describe('a write hook handing its ctx to another repository', () => {
+    let moduleRef: TestingModule;
+    afterEach(async () => {
+      await moduleRef.close();
+    });
+
+    it(
+      'should have the other repository decide it as the caller',
+      covers('REPOSITORY-SEC-062', async () => {
+        const clerkReadsLines: AuthorityDecision = {
+          effect: 'allow',
+          columns: ['id', 'sku'],
+        };
+        moduleRef = await Test.createTestingModule({
+          imports: [
+            CoreModule.forRoot({}),
+            RepositoryModule.forRoot({
+              imports: [
+                deciders(
+                  new AuthorityFixture({
+                    ...allow('role:admin', ORDER_LINE_TOKEN, [
+                      'create',
+                      'read',
+                    ]),
+                    ...allow('role:clerk', ORDER_TOKEN, ['create']),
+                    [`role:clerk ${ORDER_LINE_TOKEN} read`]: clerkReadsLines,
+                  }),
+                  [ReadsLinesHook],
+                ),
+              ],
+              adapters: [
+                {
+                  adapter: MemoryRepositoryModuleFixture,
+                  entities: [
+                    {
+                      key: ORDER_TOKEN,
+                      entity: OrderEntityFixture,
+                      authority: {
+                        access: 'governed',
+                        authority: AuthorityFixture,
+                      },
+                      hooks: [ReadsLinesHook],
+                    },
+                    {
+                      key: ORDER_LINE_TOKEN,
+                      entity: OrderLineEntityFixture,
+                      authority: {
+                        access: 'governed',
+                        authority: AuthorityFixture,
+                      },
+                    },
+                  ],
+                },
+              ],
+            }),
+          ],
+        }).compile();
+        await moduleRef.init();
+        const orders = moduleRef.get<
+          MemoryRepositoryFixture<PlainLiteralObject>
+        >(getDynamicRepositoryToken(ORDER_TOKEN));
+        const lines = moduleRef.get<
+          MemoryRepositoryFixture<PlainLiteralObject>
+        >(getDynamicRepositoryToken(ORDER_LINE_TOKEN));
+        const hook = moduleRef.get(ReadsLinesHook, { strict: false });
+        hook.lines = lines;
+        await lines.create(
+          { id: 'line-1', tenantId: 'acme', sku: 'S1', orderId: 'order-0' },
+          { ctx: actorCtx(ADMIN) },
+        );
+
+        await orders.create(
+          { id: 'order-1', tenantId: 'acme', description: 'new' },
+          { ctx: actorCtx(CLERK) },
+        );
+
+        // The clerk's columns of the lines, not every column.
+        expect(hook.read).toEqual([[{ id: 'line-1', sku: 'S1' }]]);
+      }),
+    );
+  });
+
   // Authors and tags are open; only the junction between them is governed.
   describe('a junction an authority governs', () => {
     async function compileAuthors(eager: boolean) {
@@ -1652,6 +1734,22 @@ class ReadsAsAdminHook {
   @BeforeRead()
   beforeRead(options: RepositoryFindOptions<PlainLiteralObject>) {
     return { ...options, ctx: actorCtx(ADMIN) };
+  }
+}
+
+/** Reads the lines with the ctx each order's create was handed. */
+@RepoHook()
+class ReadsLinesHook {
+  lines?: MemoryRepositoryFixture<PlainLiteralObject>;
+  readonly read: PlainLiteralObject[][] = [];
+
+  @BeforeCreate()
+  async beforeCreate(
+    data: PlainLiteralObject,
+    ctx?: PlainLiteralObject,
+  ): Promise<PlainLiteralObject> {
+    if (this.lines) this.read.push(await this.lines.find({ ctx }));
+    return data;
   }
 }
 

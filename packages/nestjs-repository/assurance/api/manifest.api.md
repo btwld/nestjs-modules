@@ -2252,7 +2252,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-035";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Per-call context";
         readonly statement: string;

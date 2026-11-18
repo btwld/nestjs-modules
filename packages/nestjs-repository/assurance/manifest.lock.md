@@ -329,11 +329,12 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-035
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-SEC-016, REPOSITORY-SEC-041
 - statement: sha256:7b699fdc71a0
 - covers:
   - packages/nestjs-repository/src/hooks/__tests__/hook-registration.spec.ts › repository hook registration > still runs a route-declared hook that was never registered
+  - packages/nestjs-repository/src/repository/__tests__/per-call-context.spec.ts › a call on the caller’s ctx > is decided for its actor, scoped to its tenant, run in its transaction and through its hooks
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > fails the caller’s transaction scope when the adapter reports it ended the transaction: true
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > leaves the caller’s transaction scope when the adapter reports it ended the transaction: false
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > scope comes from the RowScopeCtx overlay > resolves the overlay for reads
@@ -1111,6 +1112,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-018
 - statement: sha256:4cf74dae57ee
 - covers:
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should hand on no select when it names every column the actor may read
+  - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should hand the row scope resolver the read already narrowed
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should read the columns within it the actor may read, leaving out the rest
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should refuse a read when the actor may read no column within it
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > reads > within > should refuse an empty one from an actor limited to some columns
@@ -1447,6 +1450,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'find'
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'findAndCount'
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a hook handing the read another actor > should decide the root as the caller on 'findOne'
+  - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > a write hook handing its ctx to another repository > should have the other repository decide it as the caller
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should refuse a column a related row’s hook adds that the actor may not write
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › a caller relaxed on reads > joins, judged per caller on the columns each enforces > refuses a user's join though a hook hands the read a tenant admin's ctx
 

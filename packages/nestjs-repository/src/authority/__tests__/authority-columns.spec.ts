@@ -235,6 +235,52 @@ describe('authority over columns', () => {
         ).resolves.toEqual({ id: ORDER.id, description: ORDER.description });
       });
 
+      it(
+        'should hand on no select when it names every column the actor may read',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith({});
+
+          await expect(
+            orders.find({
+              within: ['id', 'tenantId', 'description', 'dateDeleted'],
+              ctx: ctxOf(ADMIN),
+            }),
+          ).resolves.toEqual([ORDER]);
+          expect(orders.queries.map(({ select }) => select)).toEqual([
+            undefined,
+          ]);
+          expect(orders.queries[0]).not.toHaveProperty('within');
+        }),
+      );
+
+      it(
+        'should hand the row scope resolver the read already narrowed',
+        covers('REPOSITORY-SEC-022', async () => {
+          const orders = await ordersWith(READS, { scoped: true });
+          const scopeQuery = vi.spyOn(
+            JoinableTenantRowScopeFixture.prototype,
+            'scopeQuery',
+          );
+
+          try {
+            await orders.find({
+              within: ['id', 'tenantId', 'description'],
+              ctx: ctxOf(CLERK, 'acme'),
+            });
+
+            const handed = scopeQuery.mock.calls.map(
+              ([{ options }]) => options,
+            );
+            expect(handed).toEqual([
+              expect.objectContaining({ select: ['id', 'description'] }),
+            ]);
+            expect(handed[0]).not.toHaveProperty('within');
+          } finally {
+            scopeQuery.mockRestore();
+          }
+        }),
+      );
+
       it('should leave it out of a read that selects, which stays strict', async () => {
         const orders = await ordersWith(READS);
 
