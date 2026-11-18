@@ -569,7 +569,7 @@
     "fingerprint": "REPOSITORY-FEAT-008|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-008",
     "summary": "No test pages a read with skip and take; the covers assert where, order and join only.",
     "evidence": [
@@ -577,14 +577,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "f414d6f0"
   },
   {
     "id": "REPOSITORY-FND-041",
     "fingerprint": "REPOSITORY-FEAT-017|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-017",
     "summary": "No test registers entities through forRootAsync and serves them; its only tests are startup refusals.",
     "evidence": [
@@ -593,20 +593,20 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "f414d6f0"
   },
   {
     "id": "REPOSITORY-FND-042",
     "fingerprint": "REPOSITORY-FEAT-026|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-026",
     "summary": "No test asserts that a run without its own timeout uses the module's defaultTimeout (30000 ms when not set).",
     "evidence": ["src/transaction/transaction-scope.ts:TransactionScope#run"],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "f414d6f0"
   },
   {
     "id": "REPOSITORY-FND-043",
@@ -629,7 +629,7 @@
     "fingerprint": "REPOSITORY-FEAT-035|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-035",
     "summary": "No test asserts that a call succeeds on a ctx carrying both the caller's actor and its transaction; the transaction cover asserts only a failing read.",
     "evidence": [
@@ -637,6 +637,6 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "e9d2f994"
   }
 ]
