@@ -320,6 +320,22 @@ describe('row scope bound through RepositoryModule.forRoot', () => {
     }),
   );
 
+  it(
+    "refuses a soft delete of another tenant's row the same whether it is deleted or not",
+    covers('REPOSITORY-SEC-039', async () => {
+      const live = await refusalOf(
+        orders.softDelete(globexOrder, { ctx: ACME }),
+      );
+      const deleted = await orders.softDelete(globexOrder, { ctx: GLOBEX });
+      const softDeleted = await refusalOf(
+        orders.softDelete(deleted, { ctx: ACME }),
+      );
+
+      expect(live.httpStatus).toEqual(HttpStatus.NOT_FOUND);
+      expect(softDeleted).toEqual(live);
+    }),
+  );
+
   it("answers 404 to an upsert onto another tenant's soft-deleted row", async () => {
     await orders.softDelete(globexOrder, { ctx: GLOBEX });
 

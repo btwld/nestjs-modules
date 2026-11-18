@@ -381,6 +381,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should conflict rather than no-op on a stored row restored since, with a stale expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should pass a versionGuard when expectedVersion is supplied
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > restore > should skip the versionGuard when expectedVersion is omitted
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > softDelete > should conflict rather than no-op on a stored row deleted again since, with a stale expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > softDelete > should conflict rather than no-op on an already-soft-deleted entity with a stale expectedVersion
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > softDelete > should skip the versionGuard when expectedVersion is omitted
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-expected-version.spec.ts › RepositoryAdapter expected version > update > should overwrite a caller-supplied versionGuard rather than honor it
@@ -1035,6 +1036,8 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse, writing nothing, without 'create'
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should refuse, writing nothing, without 'update'
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > 'upsert': should run when the actor may take [ 'create', 'update' ]
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > restore: should refuse the same whether the stored row is deleted or not
+  - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > a governed entity > softDelete: should refuse the same whether the stored row is deleted or not
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should let an actor who may soft delete write the delete date
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a batch create, on any of its rows' soft deleting a row the actor may not soft delete
   - packages/nestjs-repository/src/authority/__tests__/authority-columns.spec.ts › authority over columns > writes > should refuse 'a create' soft deleting a row the actor may not soft delete
@@ -1252,10 +1255,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-039
 
-- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-042
-- statement: sha256:11d7c2a552bb
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-043
+- statement: sha256:e93050cd46a2
 - covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > softDelete > should no-op on a stored row deleted since the caller read it live
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > softDelete > should soft delete a stored row restored since the caller read it deleted
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope bound through RepositoryModule.forRoot > refuses a restore of another tenant's row the same whether it is deleted or not
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope bound through RepositoryModule.forRoot > refuses a soft delete of another tenant's row the same whether it is deleted or not
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > restore of a row that is not deleted > still consults the resolver, even though the write is a no-op
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-ordering.spec.ts › row scope ordering guarantees > softDelete of an already soft-deleted row > still consults the resolver, even though the write is a no-op
 

@@ -76,4 +76,5 @@ is covered under REPOSITORY-FEAT-025. All are listed in
 Supersedes REPOSITORY-DEC-029 for REPOSITORY-SEC-058 only, and
 REPOSITORY-DEC-035 for REPOSITORY-SEC-039 only. Raised as a
 reopen request in a review of the module; decided by Marshall Sorenson on
-2026-11-18.
+2026-11-18. Superseded for REPOSITORY-SEC-039 only by REPOSITORY-DEC-043,
+which decides `softDelete`'s no-op from the stored row too.

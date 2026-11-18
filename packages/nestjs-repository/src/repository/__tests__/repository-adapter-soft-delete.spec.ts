@@ -229,6 +229,7 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
 
   describe('softDelete', () => {
     it('should no-op on an already-soft-deleted entity', async () => {
+      adapter.findOneResult = softDeletedEntity();
       const entity = softDeletedEntity();
 
       const result = await adapter.softDelete(entity);
@@ -236,6 +237,30 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       expect(result).toBe(entity);
       expect(adapter.doSoftDeleteCalls).toEqual(0);
     });
+
+    it(
+      'should soft delete a stored row restored since the caller read it deleted',
+      covers('REPOSITORY-SEC-039', async () => {
+        adapter.findOneResult = liveEntity();
+
+        await adapter.softDelete(softDeletedEntity());
+
+        expect(adapter.doSoftDeleteCalls).toEqual(1);
+      }),
+    );
+
+    it(
+      'should no-op on a stored row deleted since the caller read it live',
+      covers('REPOSITORY-SEC-039', async () => {
+        adapter.findOneResult = softDeletedEntity();
+        const entity = liveEntity();
+
+        const result = await adapter.softDelete(entity);
+
+        expect(result).toBe(entity);
+        expect(adapter.doSoftDeleteCalls).toEqual(0);
+      }),
+    );
 
     it(
       'should delegate to doSoftDelete for a live entity',

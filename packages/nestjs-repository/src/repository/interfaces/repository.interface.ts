@@ -192,7 +192,9 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
   ): Promise<Entity[]>;
 
   /**
-   * Soft delete an entity by setting its delete date.
+   * Soft delete an entity by setting its delete date. A row whose stored copy
+   * is already soft-deleted is left as it is: nothing is written, after the
+   * call has been authorized and scoped as a soft delete.
    *
    * @param entity - Entity to soft delete (primary keys used for identification)
    * @param options - Delete options

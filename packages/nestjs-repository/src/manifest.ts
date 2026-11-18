@@ -1142,13 +1142,14 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-039',
       status: 'accepted',
-      decidedIn: 'REPOSITORY-DEC-042',
+      decidedIn: 'REPOSITORY-DEC-043',
       title:
         'A soft delete or restore that writes nothing still consults the resolver',
       statement:
-        'A softDelete of a row already soft-deleted, or a restore of a row ' +
-        'whose stored copy is not soft-deleted, which writes nothing, still ' +
-        'hands the row to the resolver first.',
+        'A softDelete of a row whose stored copy is already soft-deleted, or ' +
+        'a restore of a row whose stored copy is not, writes nothing, and ' +
+        'still hands the row to the resolver first. Whether the stored copy ' +
+        'is soft-deleted is read by key, not taken from the row passed.',
       evidence: {
         code: [
           {

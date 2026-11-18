@@ -217,7 +217,24 @@ describe('RepositoryAdapter expected version', () => {
       }),
     );
 
+    it(
+      'should conflict rather than no-op on a stored row deleted again since, with a stale expectedVersion',
+      covers('REPOSITORY-INV-002', async () => {
+        // Read while deleted at version 1; restored and deleted again since.
+        adapter.findOneResult = entityWithVersion(3, new Date());
+
+        await expect(
+          adapter.softDelete(entityWithVersion(1, new Date()), {
+            expectedVersion: 1,
+          }),
+        ).rejects.toThrow(OptimisticLockException);
+
+        expect(adapter.doSoftDeleteCalls).toEqual(0);
+      }),
+    );
+
     it('should still no-op on an already-soft-deleted entity when expectedVersion matches', async () => {
+      adapter.findOneResult = entityWithVersion(1, new Date());
       const entity = entityWithVersion(1, new Date());
 
       const result = await adapter.softDelete(entity, { expectedVersion: 1 });

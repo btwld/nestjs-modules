@@ -231,6 +231,10 @@ describe('row scope ordering guarantees', () => {
   });
 
   describe('softDelete of an already soft-deleted row', () => {
+    beforeEach(() => {
+      repo.existing = row({ dateDeleted: new Date() });
+    });
+
     it(
       'still consults the resolver, even though the write is a no-op',
       covers('REPOSITORY-SEC-039', async () => {
@@ -270,6 +274,7 @@ describe('row scope ordering guarantees', () => {
       const refusingRepo = new TestAdapter('rows');
       refusingRepo.bind({ rowScope: scopedTo(Refusing) });
       refusingRepo.setRowScopeResolver(new Refusing());
+      refusingRepo.existing = row({ dateDeleted: new Date() });
 
       await expect(
         refusingRepo.softDelete(row({ dateDeleted: new Date() })),

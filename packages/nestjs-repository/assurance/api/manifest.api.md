@@ -735,7 +735,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-039";
         readonly status: "accepted";
-        readonly decidedIn: "REPOSITORY-DEC-042";
+        readonly decidedIn: "REPOSITORY-DEC-043";
         readonly title: "A soft delete or restore that writes nothing still consults the resolver";
         readonly statement: string;
         readonly evidence: {

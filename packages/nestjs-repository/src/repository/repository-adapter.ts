@@ -2349,7 +2349,16 @@ export abstract class RepositoryAdapter<
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
     this.assertHoldsDeleteDate(entity, deleteDateColumn);
 
-    if (this.isSoftDeleted(entity, deleteDateColumn)) {
+    // Decided from the stored row, read by key with soft-deleted rows
+    // included, not from the caller's copy: a copy read while the row was
+    // deleted still shows it deleted after a restore. The read is the
+    // repository's own, like the create guard's, and decides nothing on its
+    // own.
+    const where = this.keyClause(entity);
+    const storedRow = where
+      ? await this.doFindOne({ where, withDeleted: true, ctx: options?.ctx })
+      : null;
+    if (storedRow && this.isSoftDeleted(storedRow, deleteDateColumn)) {
       // The no-op below returns without reaching the permeator, so scope is
       // consulted here or not at all — and "already deleted" must not become a
       // way to soft-delete a row the caller was never allowed to touch. The
@@ -2362,6 +2371,16 @@ export abstract class RepositoryAdapter<
         stored,
         options?.ctx,
       );
+      // A guarded soft delete from a read the stored row has moved past
+      // conflicts, as the write would have, instead of quietly succeeding.
+      // Checked after the resolver, so a conflict never reveals a row it
+      // refuses.
+      if (
+        versionGuard &&
+        storedRow[versionGuard.column] !== versionGuard.value
+      ) {
+        throw new OptimisticLockException(this.metadata.name);
+      }
 
       // Idempotent rather than rejected: a retried delete must not fail.
       return entity;

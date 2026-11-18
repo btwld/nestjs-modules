@@ -227,6 +227,44 @@ describe('authority binding', () => {
       }),
     );
 
+    // A soft delete of a deleted row and a restore of a live one write
+    // nothing; the actor is still refused, as on the other row, before that.
+    it.for(['softDelete', 'restore'] as const)(
+      '%s: should refuse the same whether the stored row is deleted or not',
+      covers('REPOSITORY-SEC-015', async (operation) => {
+        const { orders } = await ordersWith(
+          allow(
+            'role:clerk',
+            ORDER_TOKEN,
+            ALL.filter((action) => action !== operation),
+          ),
+        );
+        const refusalOf = async (row: OrderFixture) => {
+          const error = await orders[operation](row, { ctx: CLERK }).then(
+            () => undefined,
+            (caught: unknown) => caught,
+          );
+          if (!(error instanceof AuthorityRefusedException)) {
+            throw new Error(`expected a refusal, got ${String(error)}`);
+          }
+          return {
+            httpStatus: error.httpStatus,
+            errorCode: error.errorCode,
+            message: error.message,
+            contextKeys: Object.keys(error.context ?? {}).sort(),
+          };
+        };
+
+        const onLive = await refusalOf(ORDER);
+        const deleted = await orders.softDelete(ORDER, { ctx: ADMIN });
+        const onDeleted = await refusalOf(deleted);
+
+        expect(onLive.httpStatus).toEqual(HttpStatus.FORBIDDEN);
+        expect(onDeleted).toEqual(onLive);
+        expect(orders.stored).toEqual([deleted]);
+      }),
+    );
+
     it.for(OPERATIONS)(
       '$name: should refuse a call with no actor',
       covers('REPOSITORY-SEC-016', async ({ run }) => {
