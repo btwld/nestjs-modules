@@ -27,6 +27,11 @@ done — see git history for what shipped. Reference notes that are not work liv
       failing spec to a single worker. Drop this item if neither recurs. Leaving it trains
       everyone to re-run a red suite rather than look.
 
+      Also flaky: `nestjs-otp` `otp.spec.ts` › "Otp > createWithId > should use the same
+      now for dateCreated and expirationDate" failed once in a full run (2026-11-18) and
+      passed on rerun. The test exists to catch two clock reads, so check that
+      `createWithId` takes one `now` before calling it load-related.
+
   3. **Investigate zod 4.5.x's OpenAPI `$ref`/`$defs` hoisting change** — all packages
       that depend on zod are pinned to `~4.4.3` (both the published range and a
       `pnpm-workspace.yaml` override) because 4.5.0 changes `z.toJSONSchema()`'s `$ref`

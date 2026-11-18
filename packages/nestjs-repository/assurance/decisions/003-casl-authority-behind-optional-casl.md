@@ -63,10 +63,10 @@ Not recorded in the source.
 
 ## More Information
 
-Sources (local, untracked):
-`.claude/backup/object-authority-matrix-plan.md:142-155, 343-365`, and
-Claude Code memory `access-control-overhaul.md:55` for "don't reinvent the
-wheel".
+Built in commit `b96290eb` (`src/casl/casl-authority.ts`). Sources (local,
+untracked): `.claude/backup/object-authority-matrix-plan.md:142-155,
+343-365`, and a local note, `access-control-overhaul.md:55`, for "don't
+reinvent the wheel".
 
 The source also has a deny's `reason` become the gate; that was later
 replaced by `pending` (SHARED-DEC-014). `CaslAuthority` later gained rule

@@ -53,6 +53,7 @@ are recorded as not to be re-proposed.
 
 ## More Information
 
-Sources (local, untracked):
-`.claude/backup/plans/branch-followup-handoff.md:208-210, 226-228`, and
-Claude Code memory `access-control-overhaul.md:105`; commit `79774d97`.
+Built in commit `79774d97`; the default is off in
+`src/interfaces/repository-authority-options.interface.ts:6-12`. Sources
+(local, untracked): `.claude/backup/plans/branch-followup-handoff.md:208-210,
+226-228`, and a local note, `access-control-overhaul.md:105`, for "for now".
