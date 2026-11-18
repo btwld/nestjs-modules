@@ -97,7 +97,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-005";
         readonly status: "candidate";
-        readonly title: "An upsert naming a stored soft-deleted row is refused";
+        readonly title: "A write naming a stored soft-deleted row is refused";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -106,6 +106,9 @@ export const manifest: {
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#findByKey";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertStoredMutable";
             }, {
                 readonly file: "src/exceptions/soft-deleted-immutable.exception.ts";
                 readonly symbol: "SoftDeletedImmutableException";

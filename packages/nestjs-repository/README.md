@@ -525,12 +525,17 @@ the guard lives in `RepositoryAdapter` itself, above the `do*` methods, so no
 adapter implementation can forget it or diverge from it. `restore()` is the
 sanctioned way back, and `delete` and `deleteMany` still remove it for good.
 
-The guard reads the delete date from the row you pass, so `update`,
-`replace` and `softDelete` refuse a row without it, such as `{ id }` or one
-read with a `select` that left the column out, with a `RuntimeException` of
-`fault: 'usage'`. Pass the row as read. Every write that names a stored row
-(`update`, `replace`, `delete`, `deleteMany`, `softDelete`, `restore`) names
-it by its primary key, so a row without one is refused the same way.
+The guard reads the delete date from the row you pass, and `update`,
+`replace` and `upsert` read it from the stored row too, so a row you read
+before someone else soft deleted it is refused as well: setting the delete
+date back to `null` is not a way around `restore()`. That stored read is
+atomic with the write only as your transaction makes it. `update`, `replace`
+and `softDelete` refuse a row passed without the delete date, such as
+`{ id }` or one read with a `select` that left the column out, with a
+`RuntimeException` of `fault: 'usage'`. Pass the row as read. Every write
+that names a stored row (`update`, `replace`, `delete`, `deleteMany`,
+`softDelete`, `restore`) names it by its primary key, so a row without one is
+refused the same way.
 
 ```ts
 import { SoftDeletedImmutableException } from '@concepta/nestjs-repository';

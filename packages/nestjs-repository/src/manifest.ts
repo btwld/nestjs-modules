@@ -165,13 +165,16 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-005',
       status: 'candidate',
-      title: 'An upsert naming a stored soft-deleted row is refused',
+      title: 'A write naming a stored soft-deleted row is refused',
       statement:
-        'On an entity with a delete date column, an upsert reads the stored ' +
-        'row its primary key names, by key alone and soft-deleted rows ' +
-        'included, after hooks and with the key they leave. When that row is ' +
-        'soft-deleted, the upsert is refused with SOFT_DELETED_IMMUTABLE ' +
-        '(409) and the adapter is not called.',
+        'On an entity with a delete date column, update, replace and ' +
+        'upsert read the stored row their primary key names, by key alone ' +
+        'and soft-deleted rows included: an upsert after hooks and with the ' +
+        'key they leave, update and replace after the row-scope resolver, ' +
+        'whatever delete date the row passed holds. When that row is ' +
+        'soft-deleted, the write is refused with SOFT_DELETED_IMMUTABLE ' +
+        '(409) and the adapter’s write is not called. The read and the ' +
+        'write are atomic only as the caller’s transaction makes them.',
       evidence: {
         code: [
           {
@@ -181,6 +184,10 @@ export const manifest = defineManifest({
           {
             file: 'src/repository/repository-adapter.ts',
             symbol: 'RepositoryAdapter#findByKey',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertStoredMutable',
           },
           {
             file: 'src/exceptions/soft-deleted-immutable.exception.ts',

@@ -62,6 +62,45 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
     });
   });
 
+  // The row passed was read live; the stored one was soft deleted since.
+  describe('a row soft deleted after it was read', () => {
+    it.for<[string, Partial<TestEntity>]>([
+      ['update', { name: 'x' }],
+      ['replace', { name: 'x' }],
+      ['update', { dateDeleted: null }],
+      ['replace', { name: 'x', dateDeleted: null }],
+    ])(
+      'is refused by %s with %o, without calling the adapter’s write',
+      covers('REPOSITORY-SEC-005', async ([op, data]) => {
+        adapter.findOneResult = softDeletedEntity();
+
+        await expect(
+          op === 'update'
+            ? adapter.update(liveEntity(), data)
+            : adapter.replace(liveEntity(), data),
+        ).rejects.toThrow(SoftDeletedImmutableException);
+
+        expect(adapter.doFindOneCalls).toEqual([
+          expect.objectContaining({ withDeleted: true }),
+        ]);
+        expect(adapter.doUpdateCalls + adapter.doReplaceCalls).toEqual(0);
+      }),
+    );
+
+    it.for(['update', 'replace'])(
+      'lets %s write a row that is still live',
+      covers('REPOSITORY-SEC-005', async (op) => {
+        adapter.findOneResult = liveEntity();
+
+        await (op === 'update'
+          ? adapter.update(liveEntity(), { name: 'x' })
+          : adapter.replace(liveEntity(), { name: 'x' }));
+
+        expect(adapter.doUpdateCalls + adapter.doReplaceCalls).toEqual(1);
+      }),
+    );
+  });
+
   describe('a row passed without its delete date', () => {
     const withoutDeleteDate = (): TestEntity => {
       const entity = new TestEntityClass();

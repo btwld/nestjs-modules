@@ -817,8 +817,14 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-005
 
 - kind: SEC · status: candidate
-- statement: sha256:d424ede12caa
+- statement: sha256:eeab30fdf182
 - covers:
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > is refused by replace with { name: 'x' }, without calling the adapter’s write
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > is refused by replace with { name: 'x', dateDeleted: null }, without calling the adapter’s write
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > is refused by update with { dateDeleted: null }, without calling the adapter’s write
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > is refused by update with { name: 'x' }, without calling the adapter’s write
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > lets replace write a row that is still live
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > a row soft deleted after it was read > lets update write a row that is still live
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the existing row with withDeleted: true
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the row a hook names, when the caller named a different key
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter-soft-delete.spec.ts › RepositoryAdapter soft-deleted immutability > upsert > should check the row a hook names, when the caller named no key

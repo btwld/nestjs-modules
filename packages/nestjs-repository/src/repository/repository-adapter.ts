@@ -2084,6 +2084,7 @@ export abstract class RepositoryAdapter<
           ),
         );
         this.assertKeyUnchanged(stored, written);
+        await this.assertStoredMutable(stored, options?.ctx);
         const row = this.checkedRow(
           await this.doUpdate(stored, written, { ...options, versionGuard }),
         );
@@ -2195,6 +2196,7 @@ export abstract class RepositoryAdapter<
           ),
         );
         this.assertKeyUnchanged(stored, written);
+        await this.assertStoredMutable(stored, options?.ctx);
         const row = this.checkedRow(
           await this.doReplace(stored, written, { ...options, versionGuard }),
         );
@@ -2576,6 +2578,29 @@ export abstract class RepositoryAdapter<
     if (this.isSoftDeleted(entity, deleteDateColumn)) {
       throw new SoftDeletedImmutableException(this.metadata.name);
     }
+  }
+
+  /**
+   * Throw `SoftDeletedImmutableException` if the stored row `row` names is
+   * soft-deleted, whatever the row passed says: it may have been read before
+   * the stored one was soft deleted.
+   *
+   * Reads via `doFindOne` by key alone, soft-deleted rows included, bypassing
+   * hooks and row scope; called after the row-scope resolver, so a row in
+   * another scope is refused there rather than reported here. Atomic with the
+   * write only as the caller's transaction makes it.
+   */
+  private async assertStoredMutable(
+    row: Entity,
+    ctx?: PlainLiteralObject,
+  ): Promise<void> {
+    if (!this.getDeleteDateColumn()) return;
+
+    const where = this.keyClause(row);
+    if (!where) return;
+
+    const current = await this.doFindOne({ where, withDeleted: true, ctx });
+    if (current) this.assertMutable(current);
   }
 
   /**
