@@ -1356,7 +1356,7 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-053
 
 - kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-017
-- statement: sha256:738e9e794941
+- statement: sha256:d0a3fb48a91f
 - covers:
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should create nothing when a related row writes a column the actor may not create
   - packages/nestjs-repository/src/authority/__tests__/authority-relations.spec.ts › authority over related rows > cascade > the columns of related rows > should refuse a column a related row’s hook adds that the actor may not write

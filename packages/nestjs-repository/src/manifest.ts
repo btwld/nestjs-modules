@@ -1478,11 +1478,12 @@ export const manifest = defineManifest({
       id: 'REPOSITORY-SEC-053',
       status: 'accepted',
       decidedIn: 'REPOSITORY-DEC-017',
-      title: 'Related rows’ columns are checked before the parent write',
+      title: 'Related rows’ own columns are checked before the parent write',
       statement:
-        'The columns each related row would write, after its own hooks, are ' +
-        'checked against the related entity’s authority before the parent ' +
-        'is written; a refusal writes nothing.',
+        'The own columns each related row names are checked against the ' +
+        'related entity’s authority before the parent is written; a refusal ' +
+        'there writes nothing. A column a related row’s hook adds is checked ' +
+        'at that row’s own write, after the parent is written.',
       evidence: {
         code: [
           {

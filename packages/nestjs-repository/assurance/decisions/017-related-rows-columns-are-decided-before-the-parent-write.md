@@ -44,8 +44,12 @@ Accepted LOW findings:
 
 ### Confirmation
 
-REPOSITORY-SEC-053, accepted in this record. Its covering tests, in
-`authority-relations.spec.ts` ("the columns of related rows"), are listed in
+REPOSITORY-SEC-053, accepted in this record, states both halves: own
+columns are checked before the parent is written, and a column a related
+row's hook adds is checked at that row's own write, after the parent is
+written. Its covering tests, in `authority-relations.spec.ts` ("the columns
+of related rows"), assert each half, including that the parent is stored
+when the related write refuses; they are listed in
 `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options

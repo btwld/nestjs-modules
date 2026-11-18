@@ -962,7 +962,7 @@ export const manifest: {
         readonly id: "REPOSITORY-SEC-053";
         readonly status: "accepted";
         readonly decidedIn: "REPOSITORY-DEC-017";
-        readonly title: "Related rows’ columns are checked before the parent write";
+        readonly title: "Related rows’ own columns are checked before the parent write";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{

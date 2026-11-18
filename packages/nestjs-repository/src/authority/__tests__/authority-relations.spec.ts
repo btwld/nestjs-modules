@@ -1548,6 +1548,9 @@ describe('authority over related rows', () => {
           expect(error).toBeInstanceOf(AuthorityRefusedException);
           expect(error).toMatchObject({ context: { columns: ['sku'] } });
           expect(lines.stored).toEqual([]);
+          // Refused at the line's own write, after the parent was written:
+          // keeping the parent out is the implementer's transaction.
+          expect(invoices.stored).toEqual([INVOICE]);
         }),
       );
 
