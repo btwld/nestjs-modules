@@ -38,8 +38,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-REPOSITORY-SEC-024, accepted in this record; SEC-015, still a candidate.
-Their covering tests are listed in `assurance/manifest.lock.md`.
+REPOSITORY-SEC-024, accepted in this record; SEC-015, accepted in
+REPOSITORY-DEC-039. Their covering tests are listed in
+`assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
