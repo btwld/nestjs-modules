@@ -68,5 +68,5 @@ in.
 
 ## More Information
 
-Decided by the user on 2026-11-17. Supersedes the proposal in
+Decided by Marshall Sorenson on 2026-11-17. Supersedes the proposal in
 REPOSITORY-DEC-002, which is rejected.
