@@ -35,20 +35,36 @@ The finding's action depends on the status of what it cites:
 A reopen request says what changed or what was missed, not that the decision was wrong in
 general. The maintainer decides whether it reopens.
 
-## 4. Security wins
+A finding cites every accepted entry or record its proposal would change, not only the one it
+starts from. A proposal that narrows, widens or contradicts an accepted entry it doesn't cite
+as a reopen request is counted as a re-raise of that entry.
+
+## 4. Misuse is not a finding
+
+An implementer or adapter author using the module wrongly is not a finding when the failure
+is closed: the call is refused, startup fails, or nothing is written. Proposing a guard that
+only turns one refusal into another earlier refusal re-raises this rule. A misuse that fails
+silently, losing data or returning or storing wrong data with no error, may be a finding.
+
+- Not a finding: an entity declared governed whose authority provider was never registered.
+  The application fails to start, so the mistake shows before any call.
+- May be a finding: an adapter that drops a column it doesn't support from a write, instead
+  of refusing it. The write succeeds, and the row is stored without that value.
+
+## 5. Security wins
 
 A `SEC` entry holds unless a registered `OVR` entry relaxes it. A finding never proposes
 weakening a `SEC` to make a feature work, and never proposes a fix that relaxes a `SEC` test.
 Changing either needs a decision record.
 
-## 5. Security findings stay out of the review
+## 6. Security findings stay out of the review
 
 A finding that could help someone attack an application built on the module is a security
 finding. The reviewer writes each one only to the untracked file named in the prompt, never
 into the review output, a ledger, a record or a commit message. The review output doesn't
 describe them. It ends with one line giving how many were written to that file.
 
-## 6. Output format
+## 7. Output format
 
 A walkthrough of the module's code in chunks, each a coherent piece of up to about 600 lines,
 in an order where each chunk builds only on those before it. Each chunk lists:
