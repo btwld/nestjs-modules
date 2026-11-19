@@ -1,1 +1,930 @@
-[]
+[
+  {
+    "id": "CRUD-FND-001",
+    "fingerprint": "CRUD-INV-010|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-010",
+    "summary": "No test asserts that a failure building the CRUD context becomes a 500 CRUD_CONTEXT_ERROR while an HTTP exception passes unchanged.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-002",
+    "fingerprint": "CRUD-INV-011|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-011",
+    "summary": "No test asserts that the CRUD context is attached only to handlers with an entity and a CRUD operation.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-003",
+    "fingerprint": "CRUD-INV-012|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-012",
+    "summary": "No test asserts that an unconfigured route throws before the request policy is asked.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-004",
+    "fingerprint": "CRUD-INV-013|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-013",
+    "summary": "No test asserts that each CRUD metadata decorator refuses a wrong target with CRUD_DECORATOR_ERROR.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-005",
+    "fingerprint": "CRUD-INV-018|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-018",
+    "summary": "No test asserts that ConfigurableCrudBuilder refuses options with neither a controller class nor an operations array.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-006",
+    "fingerprint": "CRUD-INV-019|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-019",
+    "summary": "No test asserts that CrudInit refuses an operation method whose query, command or handler cannot be resolved.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-007",
+    "fingerprint": "CRUD-INV-020|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-020",
+    "summary": "No test asserts that a documented schema without the JSON Schema bridge is refused.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-008",
+    "fingerprint": "CRUD-INV-021|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-021",
+    "summary": "No test asserts that CrudApiOperation refuses a property the target does not own.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-009",
+    "fingerprint": "CRUD-INV-022|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-022",
+    "summary": "No test asserts that CrudBody refuses a property that is not a method.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-010",
+    "fingerprint": "CRUD-INV-024|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-024",
+    "summary": "No test asserts how route metadata resolves between a method and its class hierarchy.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-011",
+    "fingerprint": "CRUD-INV-025|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-025",
+    "summary": "No test asserts the default path params (number with no CrudParams, string from @CrudController).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-012",
+    "fingerprint": "CRUD-INV-026|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-INV-026",
+    "summary": "No test asserts how a generated controller's transactional setting applies to its operations.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-013",
+    "fingerprint": "CRUD-FEAT-033|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-FEAT-033",
+    "summary": "No test asserts the @CrudController options as a whole; individual options are covered by their own entries.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-014",
+    "fingerprint": "CRUD-FEAT-040|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "CRUD-FEAT-040",
+    "summary": "No check asserts that @nestjs/cqrs is imported only from the ./optional/cqrs entry point.",
+    "evidence": [
+      "packages/nestjs-crud/assurance/manifest.lock.md"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-015",
+    "fingerprint": "CRUD|.:CrudCache|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README query-parameter table and the CrudCache TSDoc document a cache option; nothing in the package reads it.",
+    "evidence": [
+      "README.md#query-string-parameters",
+      "src/infrastructure/decorators/routes/crud-cache.decorator.ts:CrudCache"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-016",
+    "fingerprint": "CRUD|.:CrudParsedQueryInterface|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README says query parameters are parsed via CrudQueryParser, which the package does not export.",
+    "evidence": [
+      "README.md#query-string-parameters"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-017",
+    "fingerprint": "CRUD|.:CrudQueryParams|doc-claim|src/infrastructure/decorators/params/crud-query-params.decorator.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The CrudQueryParams TSDoc says malformed input throws CrudQueryParserException; operator, sort and numeric errors throw CrudQueryValidatorException.",
+    "evidence": [
+      "src/infrastructure/decorators/params/crud-query-params.decorator.ts:CrudQueryParams"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-018",
+    "fingerprint": "CRUD|.:CrudAdapter|doc-claim|src/infrastructure/request/crud-scondition.converter.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The search-condition converter TSDoc calls it a pure mapping with no validation; it throws 400s for malformed operator arguments.",
+    "evidence": [
+      "src/infrastructure/request/crud-scondition.converter.ts"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-019",
+    "fingerprint": "CRUD|.:CrudAdapter#createPageInfo|doc-claim|src/infrastructure/adapters/crud.adapter.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The createPageInfo TSDoc points to a serialize.list option; no such option exists (the paginated schema comes from response.paginated or serialization.paginated).",
+    "evidence": [
+      "src/infrastructure/adapters/crud.adapter.ts:CrudAdapter#createPageInfo"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-020",
+    "fingerprint": "CRUD|.:CrudResolver|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "README \"Choosing a Resolver\" and the CrudMetaview#getResolver TSDoc say @CrudResolver may go on a method; it is class-only and throws on a method.",
+    "evidence": [
+      "README.md#choosing-a-resolver",
+      "src/infrastructure/services/crud-metaview.service.ts:CrudMetaview#getResolver"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-021",
+    "fingerprint": "CRUD|.:CrudController|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "README \"Operation Options\" and the CrudTransactionalInterface TSDoc present transactional as a controller option; @CrudController ignores it (as it does version and durable); only the builder reads it.",
+    "evidence": [
+      "README.md#operation-options",
+      "src/infrastructure/decorators/controller/crud-controller.decorator.ts:CrudController"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-022",
+    "fingerprint": "CRUD|.:CrudController|doc-claim|src/infrastructure/decorators/controller/crud-init.decorator.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The CrudInit TSDoc says the ordering reason is in CrudInitSerialization's doc comment; it is in CrudETagInterceptor's.",
+    "evidence": [
+      "src/infrastructure/decorators/controller/crud-init.decorator.ts:CrudInit"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-023",
+    "fingerprint": "CRUD|.:ConfigurableCrudBuilder|doc-claim|README.md",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The README Hybrid example injects the resolver as resolver; generated methods call this.crudResolver, so the example's generated routes fail with a TypeError.",
+    "evidence": [
+      "README.md#hybrid",
+      "src/infrastructure/utils/configurable-crud.builder.ts:ConfigurableCrudBuilder#build"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-024",
+    "fingerprint": "CRUD|.:CrudContextInterface#versionColumn|doc-claim|src/infrastructure/interceptors/interfaces/crud-context.interface.ts",
+    "aliases": [],
+    "kind": "stale-doc",
+    "status": "open",
+    "summary": "The versionColumn TSDoc says it is resolved alongside precondition; it is resolved only when the request precondition carries a version.",
+    "evidence": [
+      "src/infrastructure/interceptors/interfaces/crud-context.interface.ts:CrudContextInterface#versionColumn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-025",
+    "fingerprint": "CRUD|.:ConfigurableCrudClassOptions#controller|api-change|CrudExtraDecoratorsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "ConfigurableCrudClassOptions#controller reaches CrudExtraDecoratorsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudExtraDecoratorsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-026",
+    "fingerprint": "CRUD|.:createCommandHandler|api-change|CreateCommandHandlerOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "createCommandHandler reaches CreateCommandHandlerOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CreateCommandHandlerOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-027",
+    "fingerprint": "CRUD|.:createCommandHandler|api-change|CrudCommandHandlerInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "createCommandHandler reaches CrudCommandHandlerInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudCommandHandlerInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-028",
+    "fingerprint": "CRUD|.:createCrudAdapterProvider|api-change|CreateCrudAdapterProviderConfig",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "createCrudAdapterProvider reaches CreateCrudAdapterProviderConfig, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CreateCrudAdapterProviderConfig"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-029",
+    "fingerprint": "CRUD|.:createQueryHandler|api-change|CreateQueryHandlerOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "createQueryHandler reaches CreateQueryHandlerOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CreateQueryHandlerOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-030",
+    "fingerprint": "CRUD|.:CrudAdapter#getPrimaryParams|api-change|CrudContextOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudAdapter#getPrimaryParams reaches CrudContextOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudContextOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-031",
+    "fingerprint": "CRUD|.:CrudAdapter#getTake|api-change|CrudQueryOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudAdapter#getTake reaches CrudQueryOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudQueryOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-032",
+    "fingerprint": "CRUD|.:CrudAllow|api-change|CrudDecoratorMetadata",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudAllow reaches CrudDecoratorMetadata, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudDecoratorMetadata"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-033",
+    "fingerprint": "CRUD|.:CrudApiBody|api-change|CrudReflectableDecorator",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiBody reaches CrudReflectableDecorator, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudReflectableDecorator"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-034",
+    "fingerprint": "CRUD|.:CrudApiParam|api-change|ApiParamDecoratorFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiParam reaches ApiParamDecoratorFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export ApiParamDecoratorFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-035",
+    "fingerprint": "CRUD|.:CrudApiParam|api-change|ApiParamMetadata",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiParam reaches ApiParamMetadata, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export ApiParamMetadata"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-036",
+    "fingerprint": "CRUD|.:CrudApiQuery|api-change|ApiQueryDecoratorFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiQuery reaches ApiQueryDecoratorFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export ApiQueryDecoratorFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-037",
+    "fingerprint": "CRUD|.:CrudApiQuery|api-change|ApiQueryMetadata",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiQuery reaches ApiQueryMetadata, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export ApiQueryMetadata"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-038",
+    "fingerprint": "CRUD|.:CrudApiResponse|api-change|ApiResponseDecoratorFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiResponse reaches ApiResponseDecoratorFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export ApiResponseDecoratorFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-039",
+    "fingerprint": "CRUD|.:CrudApiResponse|api-change|ApiResponseMetadata",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudApiResponse reaches ApiResponseMetadata, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export ApiResponseMetadata"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-040",
+    "fingerprint": "CRUD|.:CrudBody|api-change|CrudBodyDecoratorFn",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudBody reaches CrudBodyDecoratorFn, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudBodyDecoratorFn"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-041",
+    "fingerprint": "CRUD|.:CrudBody|api-change|CrudBodyMetadataInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudBody reaches CrudBodyMetadataInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudBodyMetadataInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-042",
+    "fingerprint": "CRUD|.:CrudCommand|api-change|CrudCommandOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCommand reaches CrudCommandOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudCommandOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-043",
+    "fingerprint": "CRUD|.:CrudCommandHandler|api-change|CrudCommandHandlerOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCommandHandler reaches CrudCommandHandlerOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudCommandHandlerOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-044",
+    "fingerprint": "CRUD|.:CrudContextOverlay#constructor|api-change|CrudMetaview",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudContextOverlay#constructor reaches CrudMetaview, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudMetaview"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-045",
+    "fingerprint": "CRUD|.:CrudControllerOptionsInterface|api-change|CrudControllerEntityInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudControllerOptionsInterface reaches CrudControllerEntityInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudControllerEntityInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-046",
+    "fingerprint": "CRUD|.:CrudControllerOptionsInterface|api-change|CrudTransactionalInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudControllerOptionsInterface reaches CrudTransactionalInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudTransactionalInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-047",
+    "fingerprint": "CRUD|.:CrudCreate|api-change|CrudRouteCommandOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCreate reaches CrudRouteCommandOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudRouteCommandOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-048",
+    "fingerprint": "CRUD|.:CrudCreateBatchHandler|api-change|CrudWithBodyCommandHandler",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCreateBatchHandler reaches CrudWithBodyCommandHandler, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudWithBodyCommandHandler"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-049",
+    "fingerprint": "CRUD|.:CrudList|api-change|CrudRouteQueryOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudList reaches CrudRouteQueryOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudRouteQueryOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-050",
+    "fingerprint": "CRUD|.:CrudModule|api-change|CrudModuleClass",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudModule reaches CrudModuleClass, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudModuleClass"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-051",
+    "fingerprint": "CRUD|.:CrudModule#register|api-change|CrudOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudModule#register reaches CrudOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-052",
+    "fingerprint": "CRUD|.:CrudModule#registerAsync|api-change|CrudAsyncOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudModule#registerAsync reaches CrudAsyncOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudAsyncOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-053",
+    "fingerprint": "CRUD|.:CrudModuleForFeatureOptionsInterface|api-change|CrudModuleOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudModuleForFeatureOptionsInterface reaches CrudModuleOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudModuleOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-054",
+    "fingerprint": "CRUD|.:CrudModuleForFeatureOptionsInterface#crud|api-change|CrudForFeatureOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudModuleForFeatureOptionsInterface#crud reaches CrudForFeatureOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudForFeatureOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-055",
+    "fingerprint": "CRUD|.:CrudParamOptionInterface#enum|api-change|SwaggerEnumType",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudParamOptionInterface#enum reaches SwaggerEnumType, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export SwaggerEnumType"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-056",
+    "fingerprint": "CRUD|.:CrudParsedQueryInterface#search|api-change|SCondition",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudParsedQueryInterface#search reaches SCondition, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export SCondition"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-057",
+    "fingerprint": "CRUD|.:CrudQuery|api-change|CrudQueryDecoratorOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudQuery reaches CrudQueryDecoratorOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudQueryDecoratorOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-058",
+    "fingerprint": "CRUD|.:CrudQueryBaseHandler|api-change|CrudQueryHandlerInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudQueryBaseHandler reaches CrudQueryHandlerInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudQueryHandlerInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-059",
+    "fingerprint": "CRUD|.:CrudQueryHandler|api-change|CrudQueryHandlerOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudQueryHandler reaches CrudQueryHandlerOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudQueryHandlerOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-060",
+    "fingerprint": "CRUD|.:CrudValidationOptions|api-change|CrudOptionsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudValidationOptions reaches CrudOptionsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudOptionsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-061",
+    "fingerprint": "CRUD|./optional/cqrs:CrudCqrsResolver|api-change|CrudResolverInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCqrsResolver reaches CrudResolverInterface, which the ./optional/cqrs entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/optional-cqrs.api.md: ae-forgotten-export CrudResolverInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-062",
+    "fingerprint": "CRUD|./optional/cqrs:CrudCqrsResolver#constructor|api-change|CrudRequestPolicyInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCqrsResolver#constructor reaches CrudRequestPolicyInterface, which the ./optional/cqrs entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/optional-cqrs.api.md: ae-forgotten-export CrudRequestPolicyInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-063",
+    "fingerprint": "CRUD|./optional/cqrs:CrudCqrsResolver#createBatch|api-change|CrudCreateBatchInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCqrsResolver#createBatch reaches CrudCreateBatchInterface, which the ./optional/cqrs entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/optional-cqrs.api.md: ae-forgotten-export CrudCreateBatchInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-064",
+    "fingerprint": "CRUD|./optional/cqrs:CrudCqrsResolver#list|api-change|CrudContextInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCqrsResolver#list reaches CrudContextInterface, which the ./optional/cqrs entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/optional-cqrs.api.md: ae-forgotten-export CrudContextInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-065",
+    "fingerprint": "CRUD|./optional/cqrs:CrudCqrsResolver#list|api-change|CrudResponsePaginatedInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudCqrsResolver#list reaches CrudResponsePaginatedInterface, which the ./optional/cqrs entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/optional-cqrs.api.md: ae-forgotten-export CrudResponsePaginatedInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-18",
+    "resolution": null
+  }
+]
