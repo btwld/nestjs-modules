@@ -89,7 +89,7 @@ describe('CRUD request policy registration', () => {
 
   it(
     'lets every request run without any policy',
-    covers('CRUD-SEC-003', async () => {
+    covers('CRUD-FEAT-028', async () => {
       expect(await probedWith([CrudModule.register({})])).toBeInstanceOf(
         CrudAllowAllPolicy,
       );

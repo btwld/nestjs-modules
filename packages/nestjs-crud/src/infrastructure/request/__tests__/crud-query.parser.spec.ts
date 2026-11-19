@@ -409,6 +409,26 @@ describe('#request-query', () => {
             ],
           });
         });
+        test.for([
+          { cond: 'filter', field: 'bar.name.foo' },
+          { cond: 'filter', field: '.name' },
+          { cond: 'filter', field: 'bar.' },
+          { cond: 'or', field: 'bar.name.foo' },
+          { cond: 'or', field: '.name' },
+          { cond: 'or', field: 'bar.' },
+        ])(
+          'should refuse $cond field $field: not relation.field',
+          covers('CRUD-SEC-010', ({ cond, field }) => {
+            expect(() =>
+              qp.parseQuery({ [cond]: [`${field}||$eq||test`] }),
+            ).toThrow(
+              expect.objectContaining({
+                errorCode: 'CRUD_QUERY_PARSER_ERROR',
+                httpStatus: 400,
+              }),
+            );
+          }),
+        );
       });
 
       describe('#parse or', () => {

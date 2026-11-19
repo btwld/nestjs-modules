@@ -535,6 +535,64 @@ describe('CrudAdapter', () => {
     );
   });
 
+  describe('repository calls', () => {
+    type Untyped = ReturnType<typeof untypedAdapter>['adapter'];
+    type Ctx = ReturnType<typeof mockCrudContext>;
+
+    test.for<{
+      operation: string;
+      run: (adapter: Untyped, ctx: Ctx) => Promise<unknown>;
+    }>([
+      { operation: 'create', run: (a, ctx) => a.create(ctx, { name: 'A' }) },
+      {
+        operation: 'createBatch',
+        run: (a, ctx) => a.createBatch(ctx, { bulk: [{ name: 'A' }] }),
+      },
+      { operation: 'update', run: (a, ctx) => a.update(ctx, { name: 'B' }) },
+      { operation: 'replace', run: (a, ctx) => a.replace(ctx, { name: 'B' }) },
+      { operation: 'delete', run: (a, ctx) => a.delete(ctx) },
+      { operation: 'softDelete', run: (a, ctx) => a.softDelete(ctx) },
+      { operation: 'restore', run: (a, ctx) => a.restore(ctx) },
+      { operation: 'list', run: (a, ctx) => a.list(ctx) },
+      { operation: 'read', run: (a, ctx) => a.read(ctx) },
+    ])(
+      '$operation: every repository call carries the request’s CRUD context as ctx',
+      covers('CRUD-SEC-023', async ({ run }) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        const row = { id: '1', name: 'Alice', age: 1 };
+        repository.findOne.mockResolvedValue(row);
+        repository.findAndCount.mockResolvedValue([[row], 1]);
+        repository.create.mockResolvedValue(row);
+        repository.createMany.mockResolvedValue([row]);
+        repository.update.mockResolvedValue(row);
+        repository.replace.mockResolvedValue(row);
+        repository.delete.mockResolvedValue(row);
+        repository.softDelete.mockResolvedValue(row);
+        repository.restore.mockResolvedValue(row);
+        const ctx = mockCrudContext({ params: { id: '1' } });
+
+        await run(untyped, ctx);
+
+        const calls = [
+          ...repository.findOne.mock.calls,
+          ...repository.findAndCount.mock.calls,
+          ...repository.create.mock.calls,
+          ...repository.createMany.mock.calls,
+          ...repository.update.mock.calls,
+          ...repository.replace.mock.calls,
+          ...repository.delete.mock.calls,
+          ...repository.softDelete.mock.calls,
+          ...repository.restore.mock.calls,
+        ];
+        expect(calls.length).toBeGreaterThan(0);
+        for (const args of calls) {
+          expect(args.at(-1)).toHaveProperty('ctx');
+          expect(Reflect.get(Object(args.at(-1)), 'ctx')).toBe(ctx);
+        }
+      }),
+    );
+  });
+
   describe('checkFilterIsArray', () => {
     it('should return true for non-empty array value', () => {
       const cond = {

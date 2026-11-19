@@ -283,8 +283,9 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: FEAT · status: observed
 - boundedBy: CRUD-SEC-001, CRUD-SEC-002, CRUD-SEC-003
-- statement: sha256:1b887ffc417a
+- statement: sha256:8a6365a5f1d7
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > lets every request run without any policy
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses a registered module’s own policy when it gives one
 
 ## CRUD-FEAT-029
@@ -607,7 +608,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-001
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-002
 - statement: sha256:9c9a680fb8d7
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'create': a refusal stops it before anything runs
@@ -667,7 +668,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-002
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-002
 - statement: sha256:f8f2c503119e
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'create': asks the policy, with the CRUD context and the body
@@ -727,16 +728,15 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-003
 
-- kind: SEC · status: candidate
-- statement: sha256:7e5fcee4ffb3
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-002
+- statement: sha256:fdfb37342edf
 - covers:
-  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > lets every request run without any policy
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses a registered module’s own policy when it gives one
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses the root policy in a module registering CRUD without one
 
 ## CRUD-SEC-004
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-001
 - dependsOn: REPOSITORY-SEC-006, REPOSITORY-SEC-007, REPOSITORY-SEC-020
 - statement: sha256:e40a61ea0d99
 - covers:
@@ -746,7 +746,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-005
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-001
 - dependsOn: REPOSITORY-SEC-006, REPOSITORY-SEC-007
 - statement: sha256:682133aabf8f
 - covers:
@@ -755,7 +755,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-006
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-001
+- dependsOn: REPOSITORY-SEC-020, REPOSITORY-SEC-022
 - statement: sha256:1924369ef1f9
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getSelectFields > should leave out a column the route does not allow
@@ -763,7 +764,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-007
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-005
 - dependsOn: REPOSITORY-FEAT-031, REPOSITORY-SEC-009, REPOSITORY-SEC-020, REPOSITORY-SEC-022
 - statement: sha256:cfc9a84a8092
 - covers:
@@ -772,27 +773,33 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-008
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
 - statement: sha256:13d12b34fb73
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should throw an error, 1
 
 ## CRUD-SEC-009
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
 - statement: sha256:130a5f68ffed
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should throw an error, 2
 
 ## CRUD-SEC-010
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-001
 - statement: sha256:dd46f0932b48
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should refuse 'filter' field '.name': not relation.field
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should refuse 'filter' field 'bar.': not relation.field
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should refuse 'filter' field 'bar.name.foo': not relation.field
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should refuse 'or' field '.name': not relation.field
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should refuse 'or' field 'bar.': not relation.field
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > should refuse 'or' field 'bar.name.foo': not relation.field
 
 ## CRUD-SEC-011
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
 - statement: sha256:30968fa5bb4f
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parse search > should throw an error, 1
@@ -800,7 +807,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-012
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
 - statement: sha256:e9f1ef9bc63d
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > validation errors > should throw BadRequestException for $between with single element
@@ -808,14 +815,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-013
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
 - statement: sha256:ca66ce83472a
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse limit > should throw an error
 
 ## CRUD-SEC-014
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-005
 - statement: sha256:d7cc01da207d
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getTake > should cap query.limit to maxLimit
@@ -823,16 +830,16 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-015
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-006
 - statement: sha256:f992d0c4bfe5
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseParams > should throw an error, 1
 
 ## CRUD-SEC-016
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-006
 - dependsOn: REPOSITORY-SEC-001, REPOSITORY-SEC-024
-- statement: sha256:83a259fa20b1
+- statement: sha256:135831faea07
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > buildWhere > should convert single param to eq condition
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > prepareEntityBeforeSave > should apply matching route params over the dto
@@ -845,7 +852,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-018
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-007
 - statement: sha256:2f9853027942
 - covers:
   - packages/nestjs-crud/src/application/queries/handlers/__tests__/crud-list.handler.spec.ts › CrudListHandler > execute > should re-throw HttpException as-is
@@ -853,7 +860,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-019
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-007
 - statement: sha256:2d762cd27468
 - covers:
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > shapes a valid response, stripping fields not in the schema
@@ -867,40 +874,107 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-021
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-007
 - statement: sha256:eabd40a12e6e
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > refuses an object response with no response schema with a 500 instead of sending it
 
 ## CRUD-SEC-022
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-007
 - statement: sha256:1075a0bf7df7
 - covers:
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > does not leak a resolved response resource across handlers sharing one class-level @CrudSerialize object
 
 ## CRUD-SEC-023
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-008
 - dependsOn: REPOSITORY-SEC-015, REPOSITORY-SEC-016, REPOSITORY-SEC-041
 - statement: sha256:94459d817544
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'create': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'createBatch': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'delete': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'list': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'read': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'replace': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'restore': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'softDelete': every repository call carries the request’s CRUD context as ctx
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > repository calls > 'update': every repository call carries the request’s CRUD context as ctx
 
 ## CRUD-SEC-024
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-008
 - statement: sha256:5d6d1fa72803
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'create': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'createBatch': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'delete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'list': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'read': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'replace': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'restore': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'softDelete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Generated') > 'update': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'create': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'createBatch': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'delete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'list': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'read': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'replace': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'restore': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'softDelete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Pre-decorated') > 'update': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'create': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'createBatch': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'delete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'list': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'read': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'replace': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'restore': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'softDelete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CCB Subclass') > 'update': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'create': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'createBatch': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'delete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'list': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'read': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'replace': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'restore': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'softDelete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('CQRS Resolver') > 'update': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'create': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'createBatch': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'delete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'list': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'read': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'replace': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'restore': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'softDelete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('Operation Resolver') > 'update': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'create': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'createBatch': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'delete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'list': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'read': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'replace': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'restore': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'softDelete': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.e2e-spec.ts › CRUD request policy ('forFeature') > 'update': the CRUD context’s action is the operation’s category
+  - packages/nestjs-crud/src/__tests__/crud-spec.factory.spec.ts › CrudSpec factory > CrudSpec.action() > should not take an authority action no category is
 
 ## CRUD-SEC-025
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-008
 - dependsOn: REPOSITORY-SEC-069, REPOSITORY-SEC-075
 - statement: sha256:2a83108acdcd
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > 100% configuration (generated controller) > should build the adapter over the repository registered under the entity key
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > an entity key the root does not register > should fail startup
 
 ## CRUD-SEC-026
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-006
 - dependsOn: REPOSITORY-SEC-001, REPOSITORY-SEC-024
 - statement: sha256:69da9ac9651a
 - covers:

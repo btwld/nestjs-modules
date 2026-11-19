@@ -1,12 +1,13 @@
 ---
 id: CRUD-DEC-002
-status: proposed
-date: 2026-11-18
+status: accepted
+date: 2026-11-19
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
 affects:
   - CRUD-SEC-001
+  - CRUD-SEC-002
   - CRUD-SEC-003
 ---
 
@@ -55,8 +56,9 @@ A custom resolver, or a handler called directly, is outside the policy.
 
 ### Confirmation
 
-CRUD-SEC-001 and CRUD-SEC-003 and their covering tests in
-`assurance/manifest.lock.md`.
+CRUD-SEC-001 to SEC-003, accepted in this record. Their covering tests are
+listed in `assurance/manifest.lock.md`. What runs when no policy is given
+anywhere is CRUD-FEAT-028, not a security entry.
 
 ## Pros and Cons of the Options
 
@@ -78,4 +80,5 @@ CRUD-SEC-001 and CRUD-SEC-003 and their covering tests in
 ## More Information
 
 Decided by Marshall Sorenson on 2026-11-10 and 2026-11-11; built in
-`17691522`. Proposed here for acceptance with CRUD's first `SEC` entries.
+`17691522`. Accepted on 2026-11-19 with the request policy entries,
+CRUD-SEC-001 to SEC-003.

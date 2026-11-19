@@ -144,6 +144,22 @@ describe('CrudModule.forFeature', () => {
       }),
     );
 
+    it(
+      'should build the adapter over the repository registered under the entity key',
+      covers('CRUD-SEC-025', () => {
+        const adapter = testModule.get(
+          getDynamicAdapterToken(CRUD_TEST_COMPANY_ENTITY_NAME),
+          { strict: false },
+        );
+        const repository = testModule.get(
+          getDynamicRepositoryToken(CRUD_TEST_COMPANY_ENTITY_NAME),
+          { strict: false },
+        );
+
+        expect(Reflect.get(adapter, 'repository')).toBe(repository);
+      }),
+    );
+
     it('should generate a controller class', () => {
       expect(generatedController).toBeDefined();
       expect(generatedController?.constructor?.name).toBe(
@@ -200,6 +216,62 @@ describe('CrudModule.forFeature', () => {
       expect(res.status).toBe(200);
       expect(res.body.id).toBe(1);
     });
+  });
+
+  describe('an entity key the root does not register', () => {
+    it(
+      'should fail startup',
+      covers('CRUD-SEC-025', async () => {
+        const start = async () => {
+          const moduleRef = await Test.createTestingModule({
+            imports: [
+              TypeOrmModule.forRoot(ormSqliteConfig),
+              RepositoryModule.forRoot({
+                adapters: [
+                  {
+                    adapter: TypeOrmSqliteRepositoryModule,
+                    entities: [
+                      {
+                        key: CRUD_TEST_COMPANY_ENTITY_NAME,
+                        entity: CompanyEntity,
+                      },
+                    ],
+                  },
+                ],
+              }),
+              CrudModule.forRoot({}),
+              CrudModule.forFeature<CompanyEntity>({
+                crud: {
+                  controller: {
+                    path: 'unregistered',
+                    entity: 'unregistered',
+                    adapter: CrudAdapter,
+                    request: { body: companySchema },
+                    response: {
+                      resource: companySchema,
+                      paginated: companyPaginatedSchema,
+                    },
+                  },
+                  operations: [{ operation: Operation.List }],
+                },
+              }),
+            ],
+          }).compile();
+          const app = moduleRef.createNestApplication();
+          try {
+            await app.init();
+          } finally {
+            await app.close();
+          }
+        };
+
+        await expect(start()).rejects.toThrow(
+          expect.objectContaining({
+            errorCode: 'REPOSITORY_BOOT_CHECK_FAILED',
+          }),
+        );
+      }),
+    );
   });
 
   /**

@@ -53,9 +53,19 @@ class WidgetsController {
   }
 }
 
+@Controller('unshaped')
+@CrudSerialize({})
+@UseInterceptors(CrudSerializeInterceptor)
+class UnshapedController {
+  @Get()
+  get() {
+    return { id: '1', secret: 'never-sent' };
+  }
+}
+
 @Module({
   imports: [CrudModule.forRoot({})],
-  controllers: [WidgetsController],
+  controllers: [WidgetsController, UnshapedController],
   providers: [],
 })
 class WidgetsModuleFixture {}
@@ -89,6 +99,21 @@ describe('CrudSerializeInterceptor schema path (e2e)', () => {
     'fails closed with a normalized 500 (not a raw Error) when the response does not match its schema',
     covers('CRUD-SEC-020', async () => {
       const res = await supertest(app.getHttpServer()).get('/widgets/invalid');
+
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({
+        statusCode: 500,
+        message: 'Internal Server Error',
+        error: 'Internal Server Error',
+        errorCode: 'CRUD_ERROR',
+      });
+    }),
+  );
+
+  it(
+    'refuses an object response with no response schema with a 500 instead of sending it',
+    covers('CRUD-SEC-021', async () => {
+      const res = await supertest(app.getHttpServer()).get('/unshaped');
 
       expect(res.status).toBe(500);
       expect(res.body).toEqual({

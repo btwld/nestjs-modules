@@ -14,7 +14,8 @@ export const manifest: {
     readonly entries: [{
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-001";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-002";
         readonly title: "The request policy is asked before every operation";
         readonly statement: string;
         readonly evidence: {
@@ -32,7 +33,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-002";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-002";
         readonly title: "What the request policy is handed";
         readonly statement: string;
         readonly evidence: {
@@ -47,8 +49,9 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-003";
-        readonly status: "candidate";
-        readonly title: "A registered CRUD module always provides a request policy";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-002";
+        readonly title: "A registered module’s own request policy replaces the root’s";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -62,7 +65,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-004";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-001";
         readonly title: "An unknown filter field is refused before the repository";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-006", "REPOSITORY-SEC-007", "REPOSITORY-SEC-020"];
@@ -75,7 +79,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-005";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-001";
         readonly title: "An unknown sort field is refused before the repository";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-006", "REPOSITORY-SEC-007"];
@@ -88,9 +93,11 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-006";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-001";
         readonly title: "An unknown select field is refused before the repository";
         readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-020", "REPOSITORY-SEC-022"];
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/infrastructure/adapters/crud.adapter.ts";
@@ -100,7 +107,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-007";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-005";
         readonly title: "List and read narrow through select or within";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-FEAT-031", "REPOSITORY-SEC-022", "REPOSITORY-SEC-020", "REPOSITORY-SEC-009"];
@@ -113,7 +121,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-008";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-004";
         readonly title: "Only supported filter operators are accepted";
         readonly statement: string;
         readonly evidence: {
@@ -128,7 +137,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-009";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-004";
         readonly title: "A filter value is required and typed";
         readonly statement: string;
         readonly evidence: {
@@ -140,7 +150,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-010";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-001";
         readonly title: "A dotted filter field names one relation and one field";
         readonly statement: string;
         readonly evidence: {
@@ -152,7 +163,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-011";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-004";
         readonly title: "A search must be a JSON object";
         readonly statement: string;
         readonly evidence: {
@@ -164,7 +176,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-012";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-004";
         readonly title: "Search operators take arguments of the right shape";
         readonly statement: string;
         readonly evidence: {
@@ -176,7 +189,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-013";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-004";
         readonly title: "Numeric query parameters must be numbers";
         readonly statement: string;
         readonly evidence: {
@@ -191,7 +205,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-014";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-005";
         readonly title: "A route maxLimit caps a larger limit";
         readonly statement: string;
         readonly evidence: {
@@ -203,7 +218,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-015";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-006";
         readonly title: "Path params must be configured and typed";
         readonly statement: string;
         readonly evidence: {
@@ -218,7 +234,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-016";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-006";
         readonly title: "Path params pin the row and override the body";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-024"];
@@ -246,7 +263,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-018";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-007";
         readonly title: "An unexpected handler error is an internal 500";
         readonly statement: string;
         readonly evidence: {
@@ -264,7 +282,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-019";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-007";
         readonly title: "An object response goes through its response schema";
         readonly statement: string;
         readonly evidence: {
@@ -291,7 +310,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-021";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-007";
         readonly title: "An object response with no schema is not sent";
         readonly statement: string;
         readonly evidence: {
@@ -303,7 +323,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-022";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-007";
         readonly title: "Serialization options resolve per handler";
         readonly statement: string;
         readonly evidence: {
@@ -315,7 +336,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-023";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-008";
         readonly title: "Repository calls carry the request’s CRUD context";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-015", "REPOSITORY-SEC-016", "REPOSITORY-SEC-041"];
@@ -328,7 +350,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-024";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-008";
         readonly title: "Each operation maps to one action category";
         readonly statement: string;
         readonly evidence: {
@@ -343,7 +366,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-025";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-008";
         readonly title: "forFeature builds its adapter over the entity’s repository";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-075", "REPOSITORY-SEC-069"];
@@ -359,7 +383,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-026";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-006";
         readonly title: "A CRUD body is validated against its resolved schema";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-024"];
@@ -1140,7 +1165,7 @@ export const manifest: {
         readonly status: "observed";
         readonly commitment: "will";
         readonly title: "requestPolicy option";
-        readonly statement: "forRoot, forRootAsync, register and registerAsync take a requestPolicy that decides whether each CRUD request may run.";
+        readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/crud.module-definition.ts";

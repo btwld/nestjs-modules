@@ -19,7 +19,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-001',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-002',
       title: 'The request policy is asked before every operation',
       statement:
         'Each built-in resolver (adapter, operation and CQRS) awaits the ' +
@@ -46,7 +47,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-002',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-002',
       title: 'What the request policy is handed',
       statement:
         'The policy is handed the CRUD context, whose operation is the ' +
@@ -69,13 +71,14 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-003',
-      status: 'candidate',
-      title: 'A registered CRUD module always provides a request policy',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-002',
+      title: 'A registered module’s own request policy replaces the root’s',
       statement:
         'A forRoot, forRootAsync, register or registerAsync module provides ' +
         'the request policy that the resolvers it provides require: its own ' +
-        'requestPolicy, else the root’s, else one that lets every request ' +
-        'run. Its own is used instead of the root’s, never combined with it.',
+        'requestPolicy, else the root’s. Its own is used instead of the ' +
+        'root’s, never combined with it.',
       evidence: {
         code: [
           {
@@ -92,7 +95,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-004',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-001',
       title: 'An unknown filter field is refused before the repository',
       statement:
         'In the CRUD adapter, a root field of filter, or, s, a path param or ' +
@@ -118,7 +122,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-005',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-001',
       title: 'An unknown sort field is refused before the repository',
       statement:
         'In the CRUD adapter, on list, a sort field, or the route’s default ' +
@@ -138,7 +143,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-006',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-001',
       title: 'An unknown select field is refused before the repository',
       statement:
         'In the CRUD adapter, on list and read, a select field that is not a ' +
@@ -146,6 +152,7 @@ export const manifest = defineManifest({
         'called. A selected column the route’s allow or exclude leaves out ' +
         'is not passed on, except the primary and persist columns, which are ' +
         'always added.',
+      dependsOn: ['REPOSITORY-SEC-020', 'REPOSITORY-SEC-022'],
       evidence: {
         code: [
           {
@@ -158,7 +165,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-007',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-005',
       title: 'List and read narrow through select or within',
       statement:
         'In the CRUD adapter, list and read pass a request’s select fields, ' +
@@ -183,7 +191,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-008',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-004',
       title: 'Only supported filter operators are accepted',
       statement:
         'A filter or or condition whose operator is not one of the ' +
@@ -205,7 +214,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-009',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-004',
       title: 'A filter value is required and typed',
       statement:
         'A filter or or condition must carry a value, except with $null and ' +
@@ -224,7 +234,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-010',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-001',
       title: 'A dotted filter field names one relation and one field',
       statement:
         'A dotted filter field must be exactly relation.field, both parts ' +
@@ -241,7 +252,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-011',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-004',
       title: 'A search must be a JSON object',
       statement:
         'An s parameter that is not valid JSON, or not a JSON object, is ' +
@@ -258,7 +270,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-012',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-004',
       title: 'Search operators take arguments of the right shape',
       statement:
         'In an s parameter, and in a default filter given in search form, ' +
@@ -277,7 +290,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-013',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-004',
       title: 'Numeric query parameters must be numbers',
       statement:
         'limit, offset, page, cache and includeDeleted must parse as numbers ' +
@@ -299,7 +313,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-014',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-005',
       title: 'A route maxLimit caps a larger limit',
       statement:
         'In the CRUD adapter, on a route with maxLimit, a limit (from the ' +
@@ -317,7 +332,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-015',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-006',
       title: 'Path params must be configured and typed',
       statement:
         'A path param must be configured with a field and a type through ' +
@@ -341,11 +357,13 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-016',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-006',
       title: 'Path params pin the row and override the body',
       statement:
         'In the CRUD adapter, each path param configured through @CrudParams ' +
-        'or the controller’s request.params is ANDed as an equality into ' +
+        'or the controller’s request.params, and not disabled, is ANDed as ' +
+        'an equality into ' +
         'the where of list, read and every write’s pre-read, and its value ' +
         'replaces the body’s value for the same key on create, createBatch, ' +
         'update and replace.',
@@ -384,7 +402,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-018',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-007',
       title: 'An unexpected handler error is an internal 500',
       statement:
         'The built-in list and read handlers rethrow an HTTP exception ' +
@@ -410,7 +429,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-019',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-007',
       title: 'An object response goes through its response schema',
       statement:
         'Every object response a CRUD route returns, other than a file ' +
@@ -452,7 +472,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-021',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-007',
       title: 'An object response with no schema is not sent',
       statement:
         'An object response for which no response schema resolves is ' +
@@ -469,7 +490,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-022',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-007',
       title: 'Serialization options resolve per handler',
       statement:
         'A handler’s serialization schemas resolve per call, an ' +
@@ -488,7 +510,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-023',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-008',
       title: 'Repository calls carry the request’s CRUD context',
       statement:
         'Every repository call the CRUD adapter makes carries the request’s ' +
@@ -510,7 +533,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-024',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-008',
       title: 'Each operation maps to one action category',
       statement:
         'operationToAction maps create and createBatch to CREATE, list and ' +
@@ -533,7 +557,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-025',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-008',
       title: 'forFeature builds its adapter over the entity’s repository',
       statement:
         'The adapter provider forFeature creates is constructed with the ' +
@@ -554,7 +579,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-026',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-006',
       title: 'A CRUD body is validated against its resolved schema',
       statement:
         'Each CrudBody parameter is validated against the schema its ' +
@@ -1649,7 +1675,9 @@ export const manifest = defineManifest({
       commitment: 'will',
       title: 'requestPolicy option',
       statement:
-        'forRoot, forRootAsync, register and registerAsync take a requestPolicy that decides whether each CRUD request may run.',
+        'forRoot, forRootAsync, register and registerAsync take a ' +
+        'requestPolicy that decides whether each CRUD request may run; with ' +
+        'none given anywhere, an allow-all policy lets every request run.',
       evidence: {
         code: [
           {

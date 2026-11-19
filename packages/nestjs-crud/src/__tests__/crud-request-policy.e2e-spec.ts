@@ -4,7 +4,7 @@ import { ForbiddenException, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
-import { Operation } from '@concepta/nestjs-core';
+import { ActionEnum, Operation } from '@concepta/nestjs-core';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';
@@ -71,6 +71,19 @@ const OPERATIONS: {
   },
 ];
 
+/** The category each operation's CRUD context carries as its action. */
+const CATEGORY: Record<Operation, ActionEnum> = {
+  [Operation.List]: ActionEnum.READ,
+  [Operation.Read]: ActionEnum.READ,
+  [Operation.Create]: ActionEnum.CREATE,
+  [Operation.CreateBatch]: ActionEnum.CREATE,
+  [Operation.Update]: ActionEnum.UPDATE,
+  [Operation.Replace]: ActionEnum.UPDATE,
+  [Operation.Restore]: ActionEnum.UPDATE,
+  [Operation.Delete]: ActionEnum.DELETE,
+  [Operation.SoftDelete]: ActionEnum.DELETE,
+};
+
 describe.each([
   { name: 'forFeature', testModule: AppModuleFixture },
   { name: 'CCB Generated', testModule: AppCcbModuleFixture },
@@ -121,6 +134,16 @@ describe.each([
       expect(requests).toHaveLength(1);
       expect(requests[0]?.ctx.operation).toEqual(operation);
       expect(requests[0]?.body).toEqual(body);
+    }),
+  );
+
+  test.for(OPERATIONS)(
+    '$operation: the CRUD context’s action is the operation’s category',
+    covers('CRUD-SEC-024', async ({ operation, send }) => {
+      await send(supertest(app.getHttpServer()), photo.id);
+
+      expect(requests).toHaveLength(1);
+      expect(requests[0]?.ctx.action).toEqual(CATEGORY[operation]);
     }),
   );
 

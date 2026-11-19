@@ -1,12 +1,15 @@
 ---
 id: CRUD-DEC-001
-status: proposed
-date: 2026-11-18
+status: accepted
+date: 2026-11-19
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
 affects:
   - CRUD-SEC-004
+  - CRUD-SEC-005
+  - CRUD-SEC-006
+  - CRUD-SEC-010
 ---
 
 # An unknown filter field is a 400
@@ -42,10 +45,17 @@ different things to the caller.
 - Good, because a client sees a request error it can fix.
 - Neutral, because a hidden column stays a `403` from the repository, so
   a caller learns nothing beyond what the OpenAPI document shows.
+- Sort and select fields are checked in CRUD the same way, before the
+  repository is called (CRUD-SEC-005, CRUD-SEC-006), and a dotted filter
+  field must name one relation and one field (CRUD-SEC-010).
+- The primary and persist columns CRUD adds to a select stay subject to
+  the repository's column checks (CRUD-SEC-006 depends on
+  REPOSITORY-SEC-020 and REPOSITORY-SEC-022).
 
 ### Confirmation
 
-CRUD-SEC-004 and its covering tests in `assurance/manifest.lock.md`.
+CRUD-SEC-004, SEC-005, SEC-006 and SEC-010, accepted in this record. Their
+covering tests are listed in `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -54,5 +64,5 @@ Not recorded in the source.
 ## More Information
 
 Decided by Marshall Sorenson on 2026-11-10 and confirmed again in review
-on 2026-11-13. Proposed here for acceptance with CRUD's first `SEC`
-entries.
+on 2026-11-13; checking sort fields in CRUD was decided on 2026-11-14.
+Accepted on 2026-11-19 with the entries on what a query may name.
