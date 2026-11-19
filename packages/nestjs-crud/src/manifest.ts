@@ -342,12 +342,12 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'CRUD-SEC-015',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-006',
+      decidedIn: 'CRUD-DEC-011',
       title: 'Path params must be configured and typed',
       statement:
         'A path param must be configured with a field and a type through ' +
-        '@CrudParams or the controller’s request.params, unless disabled, ' +
-        'or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR; a ' +
+        '@CrudParams or the controller’s request.params, or the request ' +
+        'is refused with 400 CRUD_QUERY_VALIDATOR_ERROR; a ' +
         'number or uuid param that does not parse as one is refused the ' +
         'same way.',
       evidence: {
@@ -367,12 +367,11 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'CRUD-SEC-016',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-006',
+      decidedIn: 'CRUD-DEC-011',
       title: 'Path params pin the row and override the body',
       statement:
         'In the CRUD adapter, each path param configured through @CrudParams ' +
-        'or the controller’s request.params, and not disabled, is ANDed as ' +
-        'an equality into ' +
+        'or the controller’s request.params is ANDed as an equality into ' +
         'the where of list, read and every write’s pre-read, and its value ' +
         'replaces the body’s value for the same key on create, createBatch, ' +
         'update and replace.',

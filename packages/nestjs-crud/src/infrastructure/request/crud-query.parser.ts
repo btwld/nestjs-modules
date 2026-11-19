@@ -372,11 +372,7 @@ export class CrudQueryParser<
     validateParamOption(paramsOptions, name);
     const option = paramsOptions[name];
 
-    if (
-      'field' in option &&
-      typeof option.field === 'string' &&
-      option.disabled !== true
-    ) {
+    if ('field' in option && typeof option.field === 'string') {
       let value = this._params[name];
 
       switch (option.type) {

@@ -829,18 +829,32 @@ describe('#request-query', () => {
           });
         }),
       );
-      it('should set routeParams with disabled validation', () => {
-        const params = {
-          foo: 'cb1751fd',
-          bar: '123',
-        };
-        const options: CrudParamsOptionsInterface<TestEntity> = {
-          foo: { disabled: true },
-          bar: { field: 'bar', type: 'number' },
-        };
-        const test = qp.parseParams(params, options);
-        expect(test.getRouteParams()).toEqual({ bar: 123 });
-      });
+      // Options written for an older version may still say `disabled`.
+      const legacy = { disabled: true };
+
+      it(
+        'pins a path param whose options still say disabled',
+        covers('CRUD-SEC-016', () => {
+          const options: CrudParamsOptionsInterface<TestEntity> = {
+            foo: { ...legacy, field: 'foo', type: 'string' },
+            bar: { field: 'bar', type: 'number' },
+          };
+          const test = qp.parseParams({ foo: 'cb1751fd', bar: '123' }, options);
+          expect(test.getRouteParams()).toEqual({ foo: 'cb1751fd', bar: 123 });
+        }),
+      );
+
+      it(
+        'refuses a path param that says disabled but has no field or type',
+        covers('CRUD-SEC-015', () => {
+          const options: CrudParamsOptionsInterface<TestEntity> = {
+            foo: { ...legacy, primary: true },
+          };
+          expect(() => qp.parseParams({ foo: 'cb1751fd' }, options)).toThrow(
+            CrudQueryValidatorException,
+          );
+        }),
+      );
     });
 
     describe('#getParsedQuery', () => {

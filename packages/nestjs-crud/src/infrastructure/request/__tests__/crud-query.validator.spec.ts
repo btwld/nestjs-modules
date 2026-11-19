@@ -196,11 +196,11 @@ describe('#request-query', () => {
         expect(validateParamOption(options, 'id')).toBeUndefined();
       });
 
-      it('should return early for disabled option', () => {
-        const options = {
-          id: { field: 'id', type: 'uuid' as const, disabled: true },
-        };
-        expect(validateParamOption(options, 'id')).toBeUndefined();
+      it('should throw for an option that says disabled but has no field or type', () => {
+        const legacy = { disabled: true };
+        expect(() =>
+          validateParamOption({ id: { ...legacy, primary: true } }, 'id'),
+        ).toThrow(CrudQueryValidatorException);
       });
 
       it('should throw for non-object options', () => {

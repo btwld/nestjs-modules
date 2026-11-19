@@ -225,7 +225,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-015";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-006";
+        readonly decidedIn: "CRUD-DEC-011";
         readonly title: "Path params must be configured and typed";
         readonly statement: string;
         readonly evidence: {
@@ -241,7 +241,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-016";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-006";
+        readonly decidedIn: "CRUD-DEC-011";
         readonly title: "Path params pin the row and override the body";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-024"];

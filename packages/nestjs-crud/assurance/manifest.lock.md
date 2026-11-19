@@ -872,19 +872,21 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-015
 
-- kind: SEC · status: accepted · decidedIn: CRUD-DEC-006
-- statement: sha256:f992d0c4bfe5
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-011
+- statement: sha256:723efee7fee4
 - covers:
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseParams > refuses a path param that says disabled but has no field or type
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseParams > should throw an error, 1
 
 ## CRUD-SEC-016
 
-- kind: SEC · status: accepted · decidedIn: CRUD-DEC-006
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-011
 - dependsOn: REPOSITORY-SEC-001, REPOSITORY-SEC-024
-- statement: sha256:135831faea07
+- statement: sha256:83a259fa20b1
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > buildWhere > should convert single param to eq condition
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > prepareEntityBeforeSave > should apply matching route params over the dto
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseParams > pins a path param whose options still say disabled
 
 ## CRUD-SEC-017
 

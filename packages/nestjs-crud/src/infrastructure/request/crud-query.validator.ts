@@ -101,9 +101,6 @@ export function validateParamOption<T extends PlainLiteralObject>(
     });
   }
   const option = options[name];
-  if (option && option.disabled) {
-    return;
-  }
   if (!isObject(option) || isNil(option.field) || isNil(option.type)) {
     throw new CrudQueryValidatorException({
       message: 'Invalid param option in Crud',

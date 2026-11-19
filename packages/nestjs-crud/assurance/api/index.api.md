@@ -508,8 +508,6 @@ export class CrudOperationResolver implements CrudResolverInterface {
 
 // @public (undocumented)
 export interface CrudParamOptionInterface<T extends PlainLiteralObject> {
-    // (undocumented)
-    disabled?: boolean;
     // Warning: (ae-forgotten-export) The symbol "SwaggerEnumType" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)

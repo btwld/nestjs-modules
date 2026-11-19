@@ -11,5 +11,4 @@ export interface CrudParamOptionInterface<T extends PlainLiteralObject> {
   type?: 'number' | 'string' | 'uuid';
   enum?: SwaggerEnumType;
   primary?: boolean;
-  disabled?: boolean;
 }
