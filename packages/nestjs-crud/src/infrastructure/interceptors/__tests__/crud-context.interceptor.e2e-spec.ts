@@ -293,7 +293,7 @@ describe('#crud', () => {
       expect(res.body.precondition).toEqual({});
     });
 
-    it.each(['W/"3"', '"3", "4"', '"abc"', '3'])(
+    test.for(['W/"3"', '"3", "4"', '"abc"', '3'])(
       'should reject %s with 400 (fails parsing)',
       async (value) => {
         await $.patch('/test/update/1').set('If-Match', value).expect(400);
