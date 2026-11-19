@@ -2025,10 +2025,11 @@ export const manifest = defineManifest({
       kind: 'INV',
       id: 'REPOSITORY-INV-017',
       status: 'observed',
-      title: 'A readOnly scope always rolls back',
+      title: 'A readOnly scope writes nothing',
       statement:
-        'A scope started readOnly rolls its transactions back when its ' +
-        'operation succeeds, and never commits them.',
+        'A repository write inside a scope started readOnly is refused ' +
+        '(REPOSITORY-SEC-081), and the scope rolls its transactions back ' +
+        'when its operation succeeds, never committing them.',
       evidence: {
         code: [
           {
@@ -2645,6 +2646,31 @@ export const manifest = defineManifest({
           {
             file: 'src/exceptions/delete-date-write.exception.ts',
             symbol: 'DeleteDateWriteException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'REPOSITORY-SEC-081',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-045',
+      title: 'No write runs inside a read-only scope',
+      statement:
+        'create, createMany, update, replace, upsert, delete, deleteMany, ' +
+        'softDelete and restore called with a ctx in a scope started ' +
+        'readOnly are refused with READ_ONLY_SCOPE_WRITE_ERROR at their ' +
+        'entry, before the adapter, the same whether or not a transaction ' +
+        'factory is registered. Nothing is written.',
+      evidence: {
+        code: [
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'RepositoryAdapter#assertNotReadOnly',
+          },
+          {
+            file: 'src/exceptions/read-only-scope-write.exception.ts',
+            symbol: 'ReadOnlyScopeWriteException',
           },
         ],
       },

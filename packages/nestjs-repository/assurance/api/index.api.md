@@ -607,6 +607,16 @@ export class PrimaryKeyImmutableException extends RuntimeException {
 }
 
 // @public
+export class ReadOnlyScopeWriteException extends RuntimeException {
+    constructor(entityName: string, operation: string, options?: RuntimeExceptionOptions);
+    // (undocumented)
+    context: RuntimeException['context'] & {
+        entityName: string;
+        operation: string;
+    };
+}
+
+// @public
 export interface RelationConfig {
     cascade?: boolean;
     distinctFilter?: WhereCondition<PlainLiteralObject>;

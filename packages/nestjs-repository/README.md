@@ -1431,8 +1431,10 @@ would be resolved through a resolver you write and would call a
 scope and the commit/rollback callbacks, not the repository shape.
 
 ```ts
-// Read-only transaction (always rolls back). onRollback callbacks run
-// (the scope did roll back); onCommit callbacks never run.
+// Read-only scope: a repository write in it throws
+// ReadOnlyScopeWriteException, whether or not a transaction factory is
+// registered, and its transactions always roll back. onRollback callbacks
+// run (the scope did roll back); onCommit callbacks never run.
 await this.txScope.runReadOnly(ctx, async (txCtx) => {
   return orderRepo.find({ ctx: txCtx });
 });
@@ -1495,6 +1497,11 @@ work that otherwise succeeded:
   the scope it's joining throws `TransactionReadOnlyConflictException`
   instead of silently discarding one side's intent. `timeout`, by contrast,
   is honored per participant, not scope-wide.
+- A repository write (`create`, `createMany`, `update`, `replace`, `upsert`,
+  `delete`, `deleteMany`, `softDelete`, `restore`) whose `ctx` is in a
+  read-only scope throws `ReadOnlyScopeWriteException` before it runs. That
+  holds with no transaction factory registered, where there is nothing to
+  roll back, and for a write a hook or cascade makes with the same `ctx`.
 
 ### TransactionManager
 
@@ -3570,6 +3577,7 @@ also exported for manual provider wiring.
 | `TransactionCommitException` | A `RepositoryDatabaseException` for a commit the database refused, such as over a reference it checks at commit. None of the run's writes were kept |
 | `TransactionHeuristicCommitException` | A multi-datasource commit failed after at least one datasource had already committed |
 | `TransactionReadOnlyConflictException` | A joining `run()`/`runReadOnly()` call's `readOnly` option conflicts with the scope it's joining |
+| `ReadOnlyScopeWriteException` | A repository write was called with a `ctx` in a read-only scope; refused before it runs, whether or not a transaction exists |
 | `TransactionScopeFailedException` | A participant's own operation succeeded, but its shared scope had already failed via a sibling |
 | `FederationException` | A federated read that cannot be answered exactly ([What is refused](#what-is-refused), [`maxKeys`](#maxkeys)), or a to-one that more than one related row points at. An error from the related repository reaches you as it threw it |
 | `RepositoryBootException` | One or more structural repository checks failed at startup, such as a composite primary key or a foreign key with no column of its own; the message lists every failure. Also thrown for a `forFeature()` key `forRoot()` did not register |

@@ -47,6 +47,7 @@ import { HookBootException } from '../exceptions/hook-boot.exception.js';
 import { InvalidColumnValueException } from '../exceptions/invalid-column-value.exception.js';
 import { OptimisticLockException } from '../exceptions/optimistic-lock.exception.js';
 import { PrimaryKeyImmutableException } from '../exceptions/primary-key-immutable.exception.js';
+import { ReadOnlyScopeWriteException } from '../exceptions/read-only-scope-write.exception.js';
 import { RelationWriteException } from '../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
 import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';
@@ -1085,6 +1086,21 @@ export abstract class RepositoryAdapter<
   }
 
   /**
+   * Refuse a write whose `ctx` is in a read-only transaction scope, at the
+   * write's entry: the scope's rollback keeps nothing out when no transaction
+   * factory is registered, so the write never runs.
+   */
+  private assertNotReadOnly(
+    operation: string,
+    ctx: PlainLiteralObject | undefined,
+  ): void {
+    const host = AppContextHost.from(ctx);
+    if (host.supports(TrxCtx) && host.with(TrxCtx).trx.isReadOnly) {
+      throw new ReadOnlyScopeWriteException(this.metadata.name, operation);
+    }
+  }
+
+  /**
    * Fail the caller's transaction scope when the database ended its
    * transaction, so no later call in the scope runs outside it.
    */
@@ -1946,6 +1962,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryCreateOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('create', options?.ctx);
     const call = await this.authorize(
       [ActionEnum.CREATE],
       options,
@@ -1988,6 +2005,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryCreateOptions,
   ): Promise<Entity[]> {
     this.requireBinding();
+    this.assertNotReadOnly('createMany', options?.ctx);
     const call = await this.authorize(
       [ActionEnum.CREATE],
       options,
@@ -2050,6 +2068,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryUpdateOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('update', options?.ctx);
     this.assertAppendable('update');
     const call = await this.authorize(
       [ActionEnum.UPDATE],
@@ -2110,6 +2129,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryUpsertOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('upsert', options?.ctx);
     this.assertAppendable('upsert');
     // Either, depending on what is stored: deciding both keeps the answer
     // from revealing which.
@@ -2166,6 +2186,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryUpdateOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('replace', options?.ctx);
     this.assertAppendable('replace');
     const call = await this.authorize(
       [ActionEnum.UPDATE],
@@ -2226,6 +2247,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryDeleteOneOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('delete', options?.ctx);
     this.assertAppendable('delete');
     const call = await this.authorize(
       [ActionEnum.DELETE],
@@ -2275,6 +2297,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryDeleteOptions,
   ): Promise<Entity[]> {
     this.requireBinding();
+    this.assertNotReadOnly('deleteMany', options?.ctx);
     this.assertAppendable('deleteMany');
     const call = await this.authorize(
       [ActionEnum.DELETE],
@@ -2328,6 +2351,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryDeleteOneOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('softDelete', options?.ctx);
     this.assertAppendable('softDelete');
     const deleteDateColumn = this.requireDeleteDateColumn('softDelete');
     // Ahead of the no-op for a row already deleted, so that answer is given
@@ -2422,6 +2446,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryRestoreOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('restore', options?.ctx);
     this.assertAppendable('restore');
     const deleteDateColumn = this.requireDeleteDateColumn('restore');
     // Ahead of the no-op for a row that is not deleted, so that answer is

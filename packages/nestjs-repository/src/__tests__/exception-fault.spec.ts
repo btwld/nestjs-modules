@@ -21,6 +21,7 @@ import { HookBootException } from '../exceptions/hook-boot.exception.js';
 import { InvalidColumnValueException } from '../exceptions/invalid-column-value.exception.js';
 import { OptimisticLockException } from '../exceptions/optimistic-lock.exception.js';
 import { PrimaryKeyImmutableException } from '../exceptions/primary-key-immutable.exception.js';
+import { ReadOnlyScopeWriteException } from '../exceptions/read-only-scope-write.exception.js';
 import { RelationWriteException } from '../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
 import { RepositoryDatabaseException } from '../exceptions/repository-database.exception.js';
@@ -127,6 +128,13 @@ const CASES: ExceptionCase[] = [
     errorCode: 'DELETE_DATE_WRITE_REFUSED_ERROR',
     build: () => new DeleteDateWriteException('SomeEntity', 'dateDeleted'),
     fault: 'client',
+  },
+  {
+    // The calling code wrote inside its own read-only scope.
+    name: 'ReadOnlyScopeWriteException',
+    errorCode: 'READ_ONLY_SCOPE_WRITE_ERROR',
+    build: () => new ReadOnlyScopeWriteException('SomeEntity', 'create'),
+    fault: 'usage',
   },
   {
     name: 'CascadeWriteException',

@@ -270,6 +270,11 @@ export class TransactionScope implements OnApplicationBootstrap {
   /**
    * Execute an operation in a read-only transaction scope.
    * Shorthand for `run(ctx, operation, { readOnly: true })`.
+   *
+   * A repository write with the scope's `ctx` throws
+   * `ReadOnlyScopeWriteException` before it runs, whether or not a
+   * transaction factory is registered; the transactions the scope holds
+   * always roll back.
    */
   async runReadOnly<T>(
     ctx: PlainLiteralObject,

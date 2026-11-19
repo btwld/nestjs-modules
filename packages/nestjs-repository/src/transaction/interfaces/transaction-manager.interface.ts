@@ -12,7 +12,8 @@ export interface TransactionManagerInterface {
   readonly isSupported: boolean;
 
   /**
-   * Whether this scope was opened with `readOnly: true`.
+   * Whether this scope was opened with `readOnly: true`, in which case a
+   * repository write with its `ctx` is refused.
    */
   readonly isReadOnly: boolean;
 

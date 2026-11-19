@@ -1324,7 +1324,7 @@ export const manifest: {
         readonly kind: "INV";
         readonly id: "REPOSITORY-INV-017";
         readonly status: "observed";
-        readonly title: "A readOnly scope always rolls back";
+        readonly title: "A readOnly scope writes nothing";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -1749,6 +1749,22 @@ export const manifest: {
             }, {
                 readonly file: "src/exceptions/delete-date-write.exception.ts";
                 readonly symbol: "DeleteDateWriteException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "REPOSITORY-SEC-081";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-045";
+        readonly title: "No write runs inside a read-only scope";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "RepositoryAdapter#assertNotReadOnly";
+            }, {
+                readonly file: "src/exceptions/read-only-scope-write.exception.ts";
+                readonly symbol: "ReadOnlyScopeWriteException";
             }];
         };
     }, {

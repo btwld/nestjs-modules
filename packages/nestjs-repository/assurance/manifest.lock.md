@@ -494,7 +494,7 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-INV-017
 
 - kind: INV · status: observed
-- statement: sha256:d0357e0ff106
+- statement: sha256:01e0400f8a87
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/transaction-scope.spec.ts › TransactionScope > readOnly transactions > should rollback on success when readOnly=true
 
@@ -568,6 +568,8 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'OptimisticLockException' has fault='client'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'PrimaryKeyImmutableException' has errorCode='PRIMARY_KEY_IMMUTABLE'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'PrimaryKeyImmutableException' has fault='client'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ReadOnlyScopeWriteException' has errorCode='READ_ONLY_SCOPE_WRITE_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'ReadOnlyScopeWriteException' has fault='usage'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RelationWriteException' has errorCode='RELATION_WRITE_REFUSED'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RelationWriteException' has fault='client'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryBootException' has errorCode='REPOSITORY_BOOT_CHECK_FAILED'
@@ -1641,3 +1643,27 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > replace: refuses a delete date with a value, writing nothing
   - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > update: refuses a delete date with a value, writing nothing
   - packages/nestjs-repository/src/repository/__tests__/delete-date-write.spec.ts › a delete date in the data of a write > upsert: refuses a delete date with a value, writing nothing
+
+## REPOSITORY-SEC-081
+
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-045
+- statement: sha256:e68f486e9607
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > create: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > create: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > createMany: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > createMany: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > delete: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > delete: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > deleteMany: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > deleteMany: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > replace: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > replace: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > restore: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > restore: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > softDelete: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > softDelete: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > update: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > update: is refused with no transaction factory registered, reaching nothing
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > upsert: is refused the same whether or not a transaction exists
+  - packages/nestjs-repository/src/transaction/__tests__/read-only-writes.spec.ts › a write inside a read-only scope > upsert: is refused with no transaction factory registered, reaching nothing
