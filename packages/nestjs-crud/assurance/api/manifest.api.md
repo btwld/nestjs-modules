@@ -754,6 +754,567 @@ export const manifest: {
                 readonly symbol: "CrudQueryParser#parseQuery";
             }];
         };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-001";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "List";
+        readonly statement: "A list route returns a page of rows with data, count, total, page, pageCount and limit.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-list.decorator.ts";
+                readonly symbol: "CrudList";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-004", "CRUD-SEC-005", "CRUD-SEC-007", "CRUD-SEC-014"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-002";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Read";
+        readonly statement: "A read route returns the one row its path params and query name.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-read.decorator.ts";
+                readonly symbol: "CrudRead";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-004", "CRUD-SEC-007", "CRUD-INV-001"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-003";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Create";
+        readonly statement: "A create route writes one row from the request body and returns it.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-create.decorator.ts";
+                readonly symbol: "CrudCreate";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-016", "CRUD-SEC-026", "CRUD-INV-003"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-004";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "CreateBatch";
+        readonly statement: "A createBatch route writes the rows of the request’s bulk and returns them.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-create-batch.decorator.ts";
+                readonly symbol: "CrudCreateBatch";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-016", "CRUD-SEC-026", "CRUD-INV-004"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-005";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Update";
+        readonly statement: "An update route merges the request body into the row it names and returns the row.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-update.decorator.ts";
+                readonly symbol: "CrudUpdate";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-016", "CRUD-SEC-027", "CRUD-INV-001"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-006";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Replace";
+        readonly statement: "A replace route writes the request body over the row it names and returns the row.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-replace.decorator.ts";
+                readonly symbol: "CrudReplace";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-016", "CRUD-SEC-027"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-007";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Delete";
+        readonly statement: "A delete route removes the row it names and answers 204.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-delete.decorator.ts";
+                readonly symbol: "CrudDelete";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-027"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-008";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "SoftDelete";
+        readonly statement: "A softDelete route soft deletes the row it names and answers 204.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-soft-delete.decorator.ts";
+                readonly symbol: "CrudSoftDelete";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-027"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-009";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Restore";
+        readonly statement: "A restore route restores the soft-deleted row it names.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/operations/crud-restore.decorator.ts";
+                readonly symbol: "CrudRestore";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-027", "CRUD-INV-002"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-010";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "filter and or query parameters";
+        readonly statement: "filter conditions (field||$operator||value) narrow a list, and or conditions widen it.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#conditionParser";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-004", "CRUD-SEC-008", "CRUD-SEC-009", "CRUD-SEC-010"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-011";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Search parameter";
+        readonly statement: "An s parameter gives a JSON condition for a list, in place of filter and or.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#parseSearchQueryParam";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-004", "CRUD-SEC-011", "CRUD-SEC-012", "CRUD-INV-028"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-012";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "sort query parameter";
+        readonly statement: "sort parameters (field,ASC|DESC) order a list.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#sortParser";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-005"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-013";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Paging";
+        readonly statement: "limit and page page a list, and the page envelope reports count, total, page and pageCount.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getTake";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-013", "CRUD-SEC-014"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-014";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "select query parameter";
+        readonly statement: "select fields narrow a list or read to those columns, with the primary and persist columns.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getSelectFields";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-006", "CRUD-SEC-007"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-015";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "allow and exclude";
+        readonly statement: "@CrudAllow and @CrudExclude narrow the columns a list or read returns.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-allow.decorator.ts";
+                readonly symbol: "CrudAllow";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-006", "CRUD-SEC-007"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-016";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "persist";
+        readonly statement: "@CrudPersist columns are always read by a list or read.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-persist.decorator.ts";
+                readonly symbol: "CrudPersist";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-007"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-017";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "includeDeleted";
+        readonly statement: "includeDeleted=1 includes soft-deleted rows in a list or read of an entity with a delete date column.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#buildFindOptions";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-013"];
+        readonly dependsOn: ["REPOSITORY-SEC-005"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-018";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Route default filter";
+        readonly statement: "@CrudFilter gives a condition that narrows a list.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-filter.decorator.ts";
+                readonly symbol: "CrudFilter";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-004", "CRUD-SEC-012"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-019";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Route joins";
+        readonly statement: "A route’s join option, set with @CrudJoin, joins the named relations into a list.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-join.decorator.ts";
+                readonly symbol: "CrudJoin";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-004"];
+        readonly dependsOn: ["REPOSITORY-SEC-007"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-020";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Path params";
+        readonly statement: "@CrudParams declares the path params, each with a field and a type, that name the row.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-params.decorator.ts";
+                readonly symbol: "CrudParams";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-015", "CRUD-SEC-016"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-021";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "If-Match";
+        readonly statement: "An update with an If-Match naming the row’s current version succeeds and advances the version.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-precondition.parser.ts";
+                readonly symbol: "parseIfMatch";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-005", "CRUD-INV-007", "CRUD-INV-008"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-022";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "requireVersion";
+        readonly statement: "@CrudRequireVersion makes a versioned If-Match required on a route’s writes; a write that sends one succeeds.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-require-version.decorator.ts";
+                readonly symbol: "CrudRequireVersion";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-006"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-023";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "ETag";
+        readonly statement: "A read of a versioned entity sends the row’s version as a strong ETag.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-etag.interceptor.ts";
+                readonly symbol: "CrudETagInterceptor#applyETag";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-009"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-024";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Response serialization";
+        readonly statement: "A route’s response is shaped by its resource or paginated schema.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-serialize.decorator.ts";
+                readonly symbol: "CrudSerialize";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-019", "CRUD-SEC-020", "CRUD-SEC-021", "CRUD-SEC-022"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-025";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Page and batch schemas";
+        readonly statement: "paginatedSchema builds a page schema from an item schema, and createBatchSchema a bulk body schema.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/schemas/crud-response-paginated.schema.ts";
+                readonly symbol: "paginatedSchema";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-027"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-026";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "returnDeleted and returnRestored";
+        readonly statement: "With returnDeleted, delete returns the row it removed; with returnRestored, restore returns the row.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-return-restored.decorator.ts";
+                readonly symbol: "CrudReturnRestored";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-027"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-027";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The CRUD context";
+        readonly statement: "A CRUD handler is given the CRUD context, with the path params parsed to their declared types.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudCtx";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-024", "CRUD-INV-011"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-028";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "requestPolicy option";
+        readonly statement: "forRoot, forRootAsync, register and registerAsync take a requestPolicy that decides whether each CRUD request may run.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudProviders";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-SEC-002", "CRUD-SEC-003"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-029";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Resolver kinds";
+        readonly statement: "A route dispatches through the adapter resolver, or the operation or CQRS resolver it names.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/routes/crud-resolver.decorator.ts";
+                readonly symbol: "CrudResolver";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-001", "CRUD-INV-012"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-030";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "forRoot and register";
+        readonly statement: "CrudModule.forRoot provides the CRUD module and its settings globally, and register provides the CRUD providers within one module.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/crud.module.ts";
+                readonly symbol: "CrudModule";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-003"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-031";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "forFeature";
+        readonly statement: "CrudModule.forFeature builds a controller from its crud options and imports the entity’s repository.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/crud.module.ts";
+                readonly symbol: "CrudModule";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-025"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-032";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "ConfigurableCrudBuilder";
+        readonly statement: "ConfigurableCrudBuilder generates a controller from options, completes a decorated one, or adds operations to one; setExtras transforms the options first.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-014", "CRUD-INV-015", "CRUD-INV-016", "CRUD-INV-017"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-033";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Controller options";
+        readonly statement: "@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/controller/crud-controller.decorator.ts";
+                readonly symbol: "CrudController";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-025"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-034";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Per-operation options";
+        readonly statement: "A generated operation can name its own command handler.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-016"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-035";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "OpenAPI documentation";
+        readonly statement: "The CRUD decorators document each route’s responses and body, and CrudApiBody adds body options.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/openapi/crud-api-body.decorator.ts";
+                readonly symbol: "CrudApiBody";
+            }];
+        };
+        readonly boundedBy: ["CRUD-INV-020"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-036";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "CrudSpec";
+        readonly statement: "CrudSpec gives hook specifications that match on a request’s operation or action.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/specifications/crud-spec.factory.ts";
+                readonly symbol: "CrudSpec";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-024"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-037";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Adapter wiring";
+        readonly statement: "createCrudAdapterProvider provides an entity’s CRUD adapter.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-crud-adapter-provider.ts";
+                readonly symbol: "createCrudAdapterProvider";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-025"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-038";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Body schemas";
+        readonly statement: "An operation’s body schema validates its request body.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/controller/crud-init-validation.decorator.ts";
+                readonly symbol: "CrudInitValidation";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-026"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-039";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "CrudQueryParams";
+        readonly statement: "@CrudQueryParams gives a hand-written route the parsed CRUD query.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/params/crud-query-params.decorator.ts";
+                readonly symbol: "CrudQueryParams";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-008", "CRUD-SEC-011", "CRUD-SEC-013"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-040";
+        readonly status: "candidate";
+        readonly commitment: "wont";
+        readonly title: "@nestjs/cqrs only behind optional/cqrs";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/resolvers/crud-cqrs.resolver.ts";
+                readonly symbol: "CrudCqrsResolver";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

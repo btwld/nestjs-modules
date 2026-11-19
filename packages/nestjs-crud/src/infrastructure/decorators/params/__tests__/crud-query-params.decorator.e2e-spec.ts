@@ -4,6 +4,7 @@ import { Controller, Get } from '@nestjs/common';
 import { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
+import { covers } from '../../../../manifest.covers.js';
 import { CrudQueryParams } from '../crud-query-params.decorator.js';
 
 // Proves `@CrudQueryParams()` works on a genuinely hand-written route: no
@@ -36,16 +37,19 @@ describe('#crud CrudQueryParams (decoupled from CrudController)', () => {
     await app.close();
   });
 
-  it('should parse a valid query string on a bare hand-written route', async () => {
-    const res = await $.get('/search')
-      .query({ filter: 'firstName||$eq||John', limit: '5' })
-      .expect(200);
+  it(
+    'should parse a valid query string on a bare hand-written route',
+    covers('CRUD-FEAT-039', async () => {
+      const res = await $.get('/search')
+        .query({ filter: 'firstName||$eq||John', limit: '5' })
+        .expect(200);
 
-    expect(res.body.query).toHaveProperty('limit', 5);
-    expect(res.body.query.filter).toEqual([
-      { field: 'firstName', operator: 'eq', value: 'John' },
-    ]);
-  });
+      expect(res.body.query).toHaveProperty('limit', 5);
+      expect(res.body.query.filter).toEqual([
+        { field: 'firstName', operator: 'eq', value: 'John' },
+      ]);
+    }),
+  );
 
   it('should reject a malformed query string with HTTP 400', async () => {
     await $.get('/search')

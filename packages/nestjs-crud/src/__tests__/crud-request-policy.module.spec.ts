@@ -31,7 +31,7 @@ async function probedWith(imports: DynamicModule[]) {
 describe('CRUD request policy registration', () => {
   it(
     'uses the root policy in a module registering CRUD without one',
-    covers('CRUD-SEC-003', async () => {
+    covers(['CRUD-SEC-003', 'CRUD-FEAT-030'], async () => {
       const root = policy();
 
       @Module({ imports: [CrudModule.register({})], providers: [PolicyProbe] })
@@ -67,7 +67,7 @@ describe('CRUD request policy registration', () => {
 
   it(
     'uses a registered module’s own policy when it gives one',
-    covers('CRUD-SEC-003', async () => {
+    covers(['CRUD-SEC-003', 'CRUD-FEAT-028'], async () => {
       const own = policy();
 
       @Module({

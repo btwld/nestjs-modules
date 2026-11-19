@@ -391,39 +391,42 @@ describe('ConfigurableCrudBuilder', () => {
   });
 
   describe('build() - Path 3: Hybrid', () => {
-    it('should augment existing methods and add new ones', () => {
-      @CrudController({
-        path: 'hybrid',
-        entity: 'Hybrid',
-      })
-      class HybridController {
-        constructor(
-          @Inject(CrudAdapterResolver)
-          protected readonly crudResolver: CrudResolverInterface,
-        ) {}
+    it(
+      'should augment existing methods and add new ones',
+      covers('CRUD-FEAT-032', () => {
+        @CrudController({
+          path: 'hybrid',
+          entity: 'Hybrid',
+        })
+        class HybridController {
+          constructor(
+            @Inject(CrudAdapterResolver)
+            protected readonly crudResolver: CrudResolverInterface,
+          ) {}
 
-        @CrudList()
-        async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
-          return this.crudResolver.list(ctx);
+          @CrudList()
+          async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
+            return this.crudResolver.list(ctx);
+          }
         }
-      }
 
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: { class: HybridController },
-        operations: [
-          // Augment existing method
-          { operation: Operation.List },
-          // Add new method
-          { operation: Operation.Create },
-        ],
-      });
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: HybridController },
+          operations: [
+            // Augment existing method
+            { operation: Operation.List },
+            // Add new method
+            { operation: Operation.Create },
+          ],
+        });
 
-      const result = builder.build();
+        const result = builder.build();
 
-      expect(result.controllers['HybridController']).toBe(HybridController);
-      expect(result.queryHandlers['Hybrid_list_Handler']).toBeDefined();
-      expect(result.commandHandlers['Hybrid_create_Handler']).toBeDefined();
-    });
+        expect(result.controllers['HybridController']).toBe(HybridController);
+        expect(result.queryHandlers['Hybrid_list_Handler']).toBeDefined();
+        expect(result.commandHandlers['Hybrid_create_Handler']).toBeDefined();
+      }),
+    );
 
     it(
       'should throw when method exists with mismatched operation',
@@ -482,25 +485,28 @@ describe('ConfigurableCrudBuilder', () => {
   });
 
   describe('setExtras()', () => {
-    it('should apply options transform during build', () => {
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: {
-          path: 'test-entity',
-          entity: 'TestEntity',
-        },
-        operations: [{ operation: Operation.List }],
-      });
+    it(
+      'should apply options transform during build',
+      covers('CRUD-FEAT-032', () => {
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: {
+            path: 'test-entity',
+            entity: 'TestEntity',
+          },
+          operations: [{ operation: Operation.List }],
+        });
 
-      const transform: ConfigurableCrudOptionsTransformer<
-        TestEntity,
-        PlainLiteralObject
-      > = vi.fn((options) => options);
-      builder.setExtras({ customPath: 'custom' }, transform);
+        const transform: ConfigurableCrudOptionsTransformer<
+          TestEntity,
+          PlainLiteralObject
+        > = vi.fn((options) => options);
+        builder.setExtras({ customPath: 'custom' }, transform);
 
-      const result = builder.build();
+        const result = builder.build();
 
-      expect(result.controllers['TestEntityController']).toBeDefined();
-    });
+        expect(result.controllers['TestEntityController']).toBeDefined();
+      }),
+    );
   });
 
   describe('validateOperations()', () => {

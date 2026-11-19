@@ -2,6 +2,406 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## CRUD-FEAT-001
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-001, CRUD-SEC-004, CRUD-SEC-005, CRUD-SEC-007, CRUD-SEC-014
+- statement: sha256:af2372f4acdf
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > List > GET /photo?limit=10
+
+## CRUD-FEAT-002
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-001, CRUD-SEC-001, CRUD-SEC-004, CRUD-SEC-007
+- statement: sha256:fb50ced49558
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > Read > GET /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > Read > GET /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > Read > GET /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > Read > GET /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > Read > GET /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > Read > GET /photo/:id
+
+## CRUD-FEAT-003
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-003, CRUD-SEC-001, CRUD-SEC-016, CRUD-SEC-026
+- statement: sha256:3791a4d8d26b
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > Create > POST /photo
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > Create > POST /photo
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > Create > POST /photo
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > Create > POST /photo
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > Create > POST /photo
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > Create > POST /photo
+
+## CRUD-FEAT-004
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-004, CRUD-SEC-001, CRUD-SEC-016, CRUD-SEC-026
+- statement: sha256:87cb949226ed
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > CreateBatch > POST /photo/bulk
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > CreateBatch > POST /photo/bulk
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > CreateBatch > POST /photo/bulk
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > CreateBatch > POST /photo/bulk
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > CreateBatch > POST /photo/bulk
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > CreateBatch > POST /photo/bulk
+
+## CRUD-FEAT-005
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-001, CRUD-SEC-001, CRUD-SEC-016, CRUD-SEC-027
+- statement: sha256:a5d5d3a7035f
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > Update > PATCH /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > Update > PATCH /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > Update > PATCH /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > Update > PATCH /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > Update > PATCH /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > Update > PATCH /photo/:id
+
+## CRUD-FEAT-006
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-001, CRUD-SEC-016, CRUD-SEC-027
+- statement: sha256:3ac01afbe53f
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > Replace > PUT /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > Replace > PUT /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > Replace > PUT /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > Replace > PUT /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > Replace > PUT /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > Replace > PUT /photo/:id
+
+## CRUD-FEAT-007
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-001, CRUD-SEC-027
+- statement: sha256:08117783b127
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > Delete (hard) > DELETE /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > Delete (hard) > DELETE /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > Delete (hard) > DELETE /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > Delete (hard) > DELETE /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > Delete (hard) > DELETE /photo/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > Delete (hard) > DELETE /photo/:id
+
+## CRUD-FEAT-008
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-001, CRUD-SEC-027
+- statement: sha256:b312a56be41b
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > SoftDelete > DELETE /photo/soft/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > SoftDelete > DELETE /photo/soft/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > SoftDelete > DELETE /photo/soft/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > SoftDelete > DELETE /photo/soft/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > SoftDelete > DELETE /photo/soft/:id
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > SoftDelete > DELETE /photo/soft/:id
+
+## CRUD-FEAT-009
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-002, CRUD-SEC-001, CRUD-SEC-027
+- statement: sha256:1e12c456ff10
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > Restore > PATCH /photo/restore/:id after soft delete
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > Restore > PATCH /photo/restore/:id after soft delete
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > Restore > PATCH /photo/restore/:id after soft delete
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > Restore > PATCH /photo/restore/:id after soft delete
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > Restore > PATCH /photo/restore/:id after soft delete
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > Restore > PATCH /photo/restore/:id after soft delete
+
+## CRUD-FEAT-010
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-004, CRUD-SEC-008, CRUD-SEC-009, CRUD-SEC-010
+- statement: sha256:a1253653da10
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #query filter > should return with filter and or, 1
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #query filter > should return with filter, 1
+
+## CRUD-FEAT-011
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-028, CRUD-SEC-004, CRUD-SEC-011, CRUD-SEC-012
+- statement: sha256:67750fd26a9a
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #search > should return with search, 1
+
+## CRUD-FEAT-012
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-005
+- statement: sha256:184218e037ea
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #sort > should sort by field
+
+## CRUD-FEAT-013
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-013, CRUD-SEC-014
+- statement: sha256:c1053ae3da53
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > List > GET /photo?limit=10&page=1
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > List > GET /photo?limit=10&page=1
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > List > GET /photo?limit=10&page=1
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > List > GET /photo?limit=10&page=1
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > List > GET /photo?limit=10&page=1
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > List > GET /photo?limit=10&page=1
+
+## CRUD-FEAT-014
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-006, CRUD-SEC-007
+- statement: sha256:5605c0e50cd0
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #field selection > should return only selected fields
+
+## CRUD-FEAT-015
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-006, CRUD-SEC-007
+- statement: sha256:82b3fb50c7ec
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #exclude and allow > should only return allowed fields in company list response
+
+## CRUD-FEAT-016
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-007
+- statement: sha256:d6608ca1dcdd
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #read field selection > should read only the selected columns, with the key and persisted columns
+
+## CRUD-FEAT-017
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-013
+- dependsOn: REPOSITORY-SEC-005
+- statement: sha256:7f528dc87996
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #includeDeleted > should return soft-deleted companies when includeDeleted is set
+
+## CRUD-FEAT-018
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-004, CRUD-SEC-012
+- statement: sha256:8049c03ebf23
+- covers:
+  - packages/nestjs-crud/src/__tests__/b.query-params.spec.ts › #crud-typeorm > #query params > #query filter > should apply default @CrudFilter and exclude company 1
+
+## CRUD-FEAT-019
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-004
+- dependsOn: REPOSITORY-SEC-007
+- statement: sha256:868328cee75c
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter relations (e2e) > list > should populate users with single join
+
+## CRUD-FEAT-020
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-015, CRUD-SEC-016
+- statement: sha256:10b7943192c9
+- covers:
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseParams > should set routeParams
+
+## CRUD-FEAT-021
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-005, CRUD-INV-007, CRUD-INV-008
+- statement: sha256:2a7267b84b01
+- covers:
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > update with If-Match > should succeed and advance the ETag when If-Match matches
+
+## CRUD-FEAT-022
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-006
+- statement: sha256:a490b45ece45
+- covers:
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > @CrudRequireVersion > should succeed when a valid If-Match is sent (controller-level, inherited by Update)
+
+## CRUD-FEAT-023
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-009
+- statement: sha256:ce0d6afd04ce
+- covers:
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > reading a resource > should return ETag and a body carrying version on Read
+
+## CRUD-FEAT-024
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-019, CRUD-SEC-020, CRUD-SEC-021, CRUD-SEC-022
+- statement: sha256:74f1291727f7
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > shapes a valid response, stripping fields not in the schema
+
+## CRUD-FEAT-025
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-027
+- statement: sha256:2cff7a32af29
+- covers:
+  - packages/nestjs-crud/src/infrastructure/schemas/__tests__/crud-create-batch.schema.spec.ts › createBatchSchema > accepts a bulk array of the item schema
+  - packages/nestjs-crud/src/infrastructure/schemas/__tests__/crud-response-paginated.schema.spec.ts › paginatedSchema > accepts a paginated shape with an array of the item schema
+
+## CRUD-FEAT-026
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-027
+- statement: sha256:d78fa102b7ea
+- covers:
+  - packages/nestjs-crud/src/__tests__/c.basic-crud.spec.ts › #crud-typeorm > #basic crud > #softDelete > should restore and return entity (returnRestored=true)
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > delete > should return entity when returnDeleted is true
+
+## CRUD-FEAT-027
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-011, CRUD-SEC-024
+- statement: sha256:e19c2d138797
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > #interceptor > should parse crud param and custom param
+
+## CRUD-FEAT-028
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-001, CRUD-SEC-002, CRUD-SEC-003
+- statement: sha256:1b887ffc417a
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses a registered module’s own policy when it gives one
+
+## CRUD-FEAT-029
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-012, CRUD-SEC-001
+- statement: sha256:099d1d66ee19
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > List > GET /photo?limit=10
+
+## CRUD-FEAT-030
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-003
+- statement: sha256:1e0fe7d7f2ac
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses the root policy in a module registering CRUD without one
+  - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > forRoot > providers should be loaded
+  - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > forRootAsync > providers should be loaded
+  - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > register > providers should be loaded
+  - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > registerAsync > providers should be loaded
+
+## CRUD-FEAT-031
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-025
+- statement: sha256:daea40d28222
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > List > GET /photo?limit=10
+
+## CRUD-FEAT-032
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-014, CRUD-INV-015, CRUD-INV-016, CRUD-INV-017
+- statement: sha256:11f99d97faa0
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Generated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Pre-decorated') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CCB Subclass') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('CQRS Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('Operation Resolver') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/__tests__/crud.operations.e2e-spec.ts › CRUD Operations ('forFeature') > List > GET /photo?limit=10
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > build() - Path 3: Hybrid > should augment existing methods and add new ones
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > setExtras() > should apply options transform during build
+
+## CRUD-FEAT-033
+
+- kind: FEAT · status: candidate
+- boundedBy: CRUD-INV-025
+- statement: sha256:212006127ea5
+- covers: none
+
+## CRUD-FEAT-034
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-016
+- statement: sha256:5ade6043057f
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > custom schema override in operations > should use custom command handler for update
+
+## CRUD-FEAT-035
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-INV-020
+- statement: sha256:cd45674a3396
+- covers:
+  - packages/nestjs-crud/src/__tests__/swagger-request-body.spec.ts › CrudApiBody carries ApiBodyOptions through to the resolved body (#api.body) > operation-level schema present > documents both the schema and the api.body overrides
+  - packages/nestjs-crud/src/__tests__/swagger.spec.ts › CrudModule swagger document > response schemas > Read 200 references Photo
+
+## CRUD-FEAT-036
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-024
+- statement: sha256:45864841ad7d
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-spec.factory.spec.ts › CrudSpec factory > operation group shortcuts > CrudSpec.isMutation() > should match SoftDelete operation
+
+## CRUD-FEAT-037
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-025
+- statement: sha256:eb2a053355d8
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > 100% configuration (generated controller) > should create adapter provider
+
+## CRUD-FEAT-038
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-026
+- statement: sha256:9cac49e001ef
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > custom schema override in operations > should reject data exceeding custom schema constraints
+
+## CRUD-FEAT-039
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-008, CRUD-SEC-011, CRUD-SEC-013
+- statement: sha256:b4000549e361
+- covers:
+  - packages/nestjs-crud/src/infrastructure/decorators/params/__tests__/crud-query-params.decorator.e2e-spec.ts › #crud CrudQueryParams (decoupled from CrudController) > should parse a valid query string on a bare hand-written route
+
+## CRUD-FEAT-040
+
+- kind: FEAT · status: candidate
+- statement: sha256:407d5756948a
+- covers: none
+
 ## CRUD-INV-001
 
 - kind: INV · status: observed

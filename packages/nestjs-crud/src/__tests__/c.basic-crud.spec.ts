@@ -43,6 +43,7 @@ import { CrudQueryBuilder } from '../infrastructure/request/crud-query.builder.j
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { createCrudAdapterProvider } from '../infrastructure/utils/create-crud-adapter-provider.js';
+import { covers } from '../manifest.covers.js';
 
 import { createCrudOperationClasses } from '../__fixtures__/crud/create-crud-operation-classes.fixture.js';
 import {
@@ -878,28 +879,31 @@ describe('#crud-typeorm', () => {
           description: null,
         });
       });
-      it('should restore and return entity (returnRestored=true)', async () => {
-        // Soft-delete company 6 first, then restore with body
-        await request(server).delete('/companies/6/soft').expect(200);
-        const res = await request(server)
-          .patch('/companies/6/restore-with-body')
-          .expect(200);
+      it(
+        'should restore and return entity (returnRestored=true)',
+        covers('CRUD-FEAT-026', async () => {
+          // Soft-delete company 6 first, then restore with body
+          await request(server).delete('/companies/6/soft').expect(200);
+          const res = await request(server)
+            .patch('/companies/6/restore-with-body')
+            .expect(200);
 
-        expect(res.body).toEqual({
-          id: 6,
-          name: 'Name6',
-          domain: 'Domain6',
-          description: null,
-        });
+          expect(res.body).toEqual({
+            id: 6,
+            name: 'Name6',
+            domain: 'Domain6',
+            description: null,
+          });
 
-        // Verify entity is actually restored (not stale soft-deleted data)
-        await request(server).get('/companies/6').expect(200).expect({
-          id: 6,
-          name: 'Name6',
-          domain: 'Domain6',
-          description: null,
-        });
-      });
+          // Verify entity is actually restored (not stale soft-deleted data)
+          await request(server).get('/companies/6').expect(200).expect({
+            id: 6,
+            name: 'Name6',
+            domain: 'Domain6',
+            description: null,
+          });
+        }),
+      );
     });
 
     describe('#device create (UUID primary key)', () => {

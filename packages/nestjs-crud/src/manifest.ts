@@ -1118,6 +1118,756 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-001',
+      status: 'observed',
+      commitment: 'will',
+      title: 'List',
+      statement:
+        'A list route returns a page of rows with data, count, total, page, pageCount and limit.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-list.decorator.ts',
+            symbol: 'CrudList',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-001',
+        'CRUD-SEC-004',
+        'CRUD-SEC-005',
+        'CRUD-SEC-007',
+        'CRUD-SEC-014',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-002',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Read',
+      statement:
+        'A read route returns the one row its path params and query name.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-read.decorator.ts',
+            symbol: 'CrudRead',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-001',
+        'CRUD-SEC-004',
+        'CRUD-SEC-007',
+        'CRUD-INV-001',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-003',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Create',
+      statement:
+        'A create route writes one row from the request body and returns it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-create.decorator.ts',
+            symbol: 'CrudCreate',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-001',
+        'CRUD-SEC-016',
+        'CRUD-SEC-026',
+        'CRUD-INV-003',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-004',
+      status: 'observed',
+      commitment: 'will',
+      title: 'CreateBatch',
+      statement:
+        'A createBatch route writes the rows of the request’s bulk and returns them.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-create-batch.decorator.ts',
+            symbol: 'CrudCreateBatch',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-001',
+        'CRUD-SEC-016',
+        'CRUD-SEC-026',
+        'CRUD-INV-004',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-005',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Update',
+      statement:
+        'An update route merges the request body into the row it names and returns the row.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-update.decorator.ts',
+            symbol: 'CrudUpdate',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-001',
+        'CRUD-SEC-016',
+        'CRUD-SEC-027',
+        'CRUD-INV-001',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-006',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Replace',
+      statement:
+        'A replace route writes the request body over the row it names and returns the row.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-replace.decorator.ts',
+            symbol: 'CrudReplace',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-001', 'CRUD-SEC-016', 'CRUD-SEC-027'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-007',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Delete',
+      statement: 'A delete route removes the row it names and answers 204.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-delete.decorator.ts',
+            symbol: 'CrudDelete',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-001', 'CRUD-SEC-027'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-008',
+      status: 'observed',
+      commitment: 'will',
+      title: 'SoftDelete',
+      statement:
+        'A softDelete route soft deletes the row it names and answers 204.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-soft-delete.decorator.ts',
+            symbol: 'CrudSoftDelete',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-001', 'CRUD-SEC-027'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-009',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Restore',
+      statement: 'A restore route restores the soft-deleted row it names.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/operations/crud-restore.decorator.ts',
+            symbol: 'CrudRestore',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-001', 'CRUD-SEC-027', 'CRUD-INV-002'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-010',
+      status: 'observed',
+      commitment: 'will',
+      title: 'filter and or query parameters',
+      statement:
+        'filter conditions (field||$operator||value) narrow a list, and or conditions widen it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#conditionParser',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-004',
+        'CRUD-SEC-008',
+        'CRUD-SEC-009',
+        'CRUD-SEC-010',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-011',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Search parameter',
+      statement:
+        'An s parameter gives a JSON condition for a list, in place of filter and or.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#parseSearchQueryParam',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-004',
+        'CRUD-SEC-011',
+        'CRUD-SEC-012',
+        'CRUD-INV-028',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-012',
+      status: 'observed',
+      commitment: 'will',
+      title: 'sort query parameter',
+      statement: 'sort parameters (field,ASC|DESC) order a list.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#sortParser',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-005'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-013',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Paging',
+      statement:
+        'limit and page page a list, and the page envelope reports count, total, page and pageCount.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getTake',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-013', 'CRUD-SEC-014'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-014',
+      status: 'observed',
+      commitment: 'will',
+      title: 'select query parameter',
+      statement:
+        'select fields narrow a list or read to those columns, with the primary and persist columns.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getSelectFields',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-006', 'CRUD-SEC-007'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-015',
+      status: 'observed',
+      commitment: 'will',
+      title: 'allow and exclude',
+      statement:
+        '@CrudAllow and @CrudExclude narrow the columns a list or read returns.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-allow.decorator.ts',
+            symbol: 'CrudAllow',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-006', 'CRUD-SEC-007'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-016',
+      status: 'observed',
+      commitment: 'will',
+      title: 'persist',
+      statement: '@CrudPersist columns are always read by a list or read.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-persist.decorator.ts',
+            symbol: 'CrudPersist',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-007'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-017',
+      status: 'observed',
+      commitment: 'will',
+      title: 'includeDeleted',
+      statement:
+        'includeDeleted=1 includes soft-deleted rows in a list or read of an entity with a delete date column.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#buildFindOptions',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-013'],
+      dependsOn: ['REPOSITORY-SEC-005'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-018',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Route default filter',
+      statement: '@CrudFilter gives a condition that narrows a list.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-filter.decorator.ts',
+            symbol: 'CrudFilter',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-004', 'CRUD-SEC-012'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-019',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Route joins',
+      statement:
+        'A route’s join option, set with @CrudJoin, joins the named relations into a list.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-join.decorator.ts',
+            symbol: 'CrudJoin',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-004'],
+      dependsOn: ['REPOSITORY-SEC-007'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-020',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Path params',
+      statement:
+        '@CrudParams declares the path params, each with a field and a type, that name the row.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-params.decorator.ts',
+            symbol: 'CrudParams',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-015', 'CRUD-SEC-016'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-021',
+      status: 'observed',
+      commitment: 'will',
+      title: 'If-Match',
+      statement:
+        'An update with an If-Match naming the row’s current version succeeds and advances the version.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-precondition.parser.ts',
+            symbol: 'parseIfMatch',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-005', 'CRUD-INV-007', 'CRUD-INV-008'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-022',
+      status: 'observed',
+      commitment: 'will',
+      title: 'requireVersion',
+      statement:
+        '@CrudRequireVersion makes a versioned If-Match required on a route’s writes; a write that sends one succeeds.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-require-version.decorator.ts',
+            symbol: 'CrudRequireVersion',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-006'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-023',
+      status: 'observed',
+      commitment: 'will',
+      title: 'ETag',
+      statement:
+        'A read of a versioned entity sends the row’s version as a strong ETag.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-etag.interceptor.ts',
+            symbol: 'CrudETagInterceptor#applyETag',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-009'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-024',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Response serialization',
+      statement:
+        'A route’s response is shaped by its resource or paginated schema.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-serialize.decorator.ts',
+            symbol: 'CrudSerialize',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-SEC-019',
+        'CRUD-SEC-020',
+        'CRUD-SEC-021',
+        'CRUD-SEC-022',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-025',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Page and batch schemas',
+      statement:
+        'paginatedSchema builds a page schema from an item schema, and createBatchSchema a bulk body schema.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/schemas/crud-response-paginated.schema.ts',
+            symbol: 'paginatedSchema',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-027'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-026',
+      status: 'observed',
+      commitment: 'will',
+      title: 'returnDeleted and returnRestored',
+      statement:
+        'With returnDeleted, delete returns the row it removed; with returnRestored, restore returns the row.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-return-restored.decorator.ts',
+            symbol: 'CrudReturnRestored',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-027'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-027',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The CRUD context',
+      statement:
+        'A CRUD handler is given the CRUD context, with the path params parsed to their declared types.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudCtx',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-024', 'CRUD-INV-011'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-028',
+      status: 'observed',
+      commitment: 'will',
+      title: 'requestPolicy option',
+      statement:
+        'forRoot, forRootAsync, register and registerAsync take a requestPolicy that decides whether each CRUD request may run.',
+      evidence: {
+        code: [
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudProviders',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-001', 'CRUD-SEC-002', 'CRUD-SEC-003'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-029',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Resolver kinds',
+      statement:
+        'A route dispatches through the adapter resolver, or the operation or CQRS resolver it names.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/routes/crud-resolver.decorator.ts',
+            symbol: 'CrudResolver',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-001', 'CRUD-INV-012'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-030',
+      status: 'observed',
+      commitment: 'will',
+      title: 'forRoot and register',
+      statement:
+        'CrudModule.forRoot provides the CRUD module and its settings globally, and register provides the CRUD providers within one module.',
+      evidence: {
+        code: [{ file: 'src/crud.module.ts', symbol: 'CrudModule' }],
+      },
+      boundedBy: ['CRUD-SEC-003'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-031',
+      status: 'observed',
+      commitment: 'will',
+      title: 'forFeature',
+      statement:
+        'CrudModule.forFeature builds a controller from its crud options and imports the entity’s repository.',
+      evidence: {
+        code: [{ file: 'src/crud.module.ts', symbol: 'CrudModule' }],
+      },
+      boundedBy: ['CRUD-SEC-025'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-032',
+      status: 'observed',
+      commitment: 'will',
+      title: 'ConfigurableCrudBuilder',
+      statement:
+        'ConfigurableCrudBuilder generates a controller from options, completes a decorated one, or adds operations to one; setExtras transforms the options first.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder',
+          },
+        ],
+      },
+      boundedBy: [
+        'CRUD-INV-014',
+        'CRUD-INV-015',
+        'CRUD-INV-016',
+        'CRUD-INV-017',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-033',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Controller options',
+      statement:
+        '@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/controller/crud-controller.decorator.ts',
+            symbol: 'CrudController',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-025'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-034',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Per-operation options',
+      statement: 'A generated operation can name its own command handler.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-016'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-035',
+      status: 'observed',
+      commitment: 'will',
+      title: 'OpenAPI documentation',
+      statement:
+        'The CRUD decorators document each route’s responses and body, and CrudApiBody adds body options.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/openapi/crud-api-body.decorator.ts',
+            symbol: 'CrudApiBody',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-INV-020'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-036',
+      status: 'observed',
+      commitment: 'will',
+      title: 'CrudSpec',
+      statement:
+        'CrudSpec gives hook specifications that match on a request’s operation or action.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/specifications/crud-spec.factory.ts',
+            symbol: 'CrudSpec',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-024'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-037',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Adapter wiring',
+      statement: 'createCrudAdapterProvider provides an entity’s CRUD adapter.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/create-crud-adapter-provider.ts',
+            symbol: 'createCrudAdapterProvider',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-025'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-038',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Body schemas',
+      statement: 'An operation’s body schema validates its request body.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/controller/crud-init-validation.decorator.ts',
+            symbol: 'CrudInitValidation',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-026'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-039',
+      status: 'observed',
+      commitment: 'will',
+      title: 'CrudQueryParams',
+      statement:
+        '@CrudQueryParams gives a hand-written route the parsed CRUD query.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/params/crud-query-params.decorator.ts',
+            symbol: 'CrudQueryParams',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-008', 'CRUD-SEC-011', 'CRUD-SEC-013'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-040',
+      status: 'candidate',
+      commitment: 'wont',
+      title: '@nestjs/cqrs only behind optional/cqrs',
+      statement:
+        'The package imports @nestjs/cqrs only from its ./optional/cqrs entry ' +
+        'point, where CrudCqrsResolver is exported.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/resolvers/crud-cqrs.resolver.ts',
+            symbol: 'CrudCqrsResolver',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: { options: [] },

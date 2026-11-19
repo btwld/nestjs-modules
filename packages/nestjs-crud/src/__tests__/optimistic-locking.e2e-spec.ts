@@ -51,7 +51,7 @@ describe('optimistic locking (If-Match / ETag)', () => {
   describe('reading a resource', () => {
     it(
       'should return ETag and a body carrying version on Read',
-      covers('CRUD-INV-009', async () => {
+      covers(['CRUD-INV-009', 'CRUD-FEAT-023'], async () => {
         const created = await createVersioned();
 
         const response = await request(server)
@@ -100,18 +100,21 @@ describe('optimistic locking (If-Match / ETag)', () => {
   });
 
   describe('update with If-Match', () => {
-    it('should succeed and advance the ETag when If-Match matches', async () => {
-      const created = await createVersioned();
+    it(
+      'should succeed and advance the ETag when If-Match matches',
+      covers('CRUD-FEAT-021', async () => {
+        const created = await createVersioned();
 
-      const response = await request(server)
-        .patch(`/versioned/${created.id}`)
-        .set('If-Match', `"${created.version}"`)
-        .send({ name: 'Bob' })
-        .expect(200);
+        const response = await request(server)
+          .patch(`/versioned/${created.id}`)
+          .set('If-Match', `"${created.version}"`)
+          .send({ name: 'Bob' })
+          .expect(200);
 
-      expect(response.headers.etag).toEqual(`"${created.version + 1}"`);
-      expect(response.body.name).toEqual('Bob');
-    });
+        expect(response.headers.etag).toEqual(`"${created.version + 1}"`);
+        expect(response.body.name).toEqual('Bob');
+      }),
+    );
 
     it(
       "should reproduce the #472 timeline: a concurrent write invalidates the first client's stale If-Match",
@@ -216,15 +219,18 @@ describe('optimistic locking (If-Match / ETag)', () => {
       }),
     );
 
-    it('should succeed when a valid If-Match is sent (controller-level, inherited by Update)', async () => {
-      const created = await createVersioned();
+    it(
+      'should succeed when a valid If-Match is sent (controller-level, inherited by Update)',
+      covers('CRUD-FEAT-022', async () => {
+        const created = await createVersioned();
 
-      await request(server)
-        .patch(`/versioned-required/${created.id}`)
-        .set('If-Match', `"${created.version}"`)
-        .send({ name: 'Bob' })
-        .expect(200);
-    });
+        await request(server)
+          .patch(`/versioned-required/${created.id}`)
+          .set('If-Match', `"${created.version}"`)
+          .send({ name: 'Bob' })
+          .expect(200);
+      }),
+    );
 
     it(
       'should reject with 428 on Delete (controller-level, inherited)',

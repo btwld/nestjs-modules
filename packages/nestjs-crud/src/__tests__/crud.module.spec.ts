@@ -3,6 +3,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { CRUD_MODULE_SETTINGS_TOKEN } from '../crud.constants.js';
 import { CrudModule } from '../crud.module.js';
 import { type CrudModuleSettingsInterface } from '../infrastructure/config/interfaces/crud-module-settings.interface.js';
+import { covers } from '../manifest.covers.js';
 
 describe(CrudModule, () => {
   let crudModule: CrudModule;
@@ -64,9 +65,12 @@ describe(CrudModule, () => {
   }
 
   function commonProviderTests() {
-    it('providers should be loaded', async () => {
-      expect(crudModule).toBeInstanceOf(CrudModule);
-      expect(crudSettings).toBeInstanceOf(Object);
-    });
+    it(
+      'providers should be loaded',
+      covers('CRUD-FEAT-030', async () => {
+        expect(crudModule).toBeInstanceOf(CrudModule);
+        expect(crudSettings).toBeInstanceOf(Object);
+      }),
+    );
   }
 });

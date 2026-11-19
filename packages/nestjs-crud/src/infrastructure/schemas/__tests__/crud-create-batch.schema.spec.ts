@@ -7,11 +7,14 @@ describe(createBatchSchema, () => {
   const itemSchema = z.object({ id: z.string(), name: z.string() });
   const schema = createBatchSchema(itemSchema);
 
-  it('accepts a bulk array of the item schema', () => {
-    const result = schema.parse({ bulk: [{ id: '1', name: 'a' }] });
+  it(
+    'accepts a bulk array of the item schema',
+    covers('CRUD-FEAT-025', () => {
+      const result = schema.parse({ bulk: [{ id: '1', name: 'a' }] });
 
-    expect(result).toEqual({ bulk: [{ id: '1', name: 'a' }] });
-  });
+      expect(result).toEqual({ bulk: [{ id: '1', name: 'a' }] });
+    }),
+  );
 
   it(
     'rejects an empty bulk array (matching legacy @ArrayNotEmpty())',

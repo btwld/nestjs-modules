@@ -14,6 +14,7 @@ import { standardSchemaConverter } from '@concepta/nestjs-core';
 import { CrudModule } from '../crud.module.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';
 import { CrudCreate } from '../infrastructure/decorators/operations/crud-create.decorator.js';
+import { covers } from '../manifest.covers.js';
 
 import { type OperationObject, type ParameterObject } from './openapi-types.js';
 
@@ -184,10 +185,13 @@ describe('CrudModule swagger document', () => {
       expect(JSON.stringify(resp)).toContain('PhotoPaginated');
     });
 
-    it('Read 200 references Photo', () => {
-      const resp = getOp(doc, '/photo/{id}', 'get')?.responses?.['200'];
-      expect(JSON.stringify(resp)).toContain('Photo');
-    });
+    it(
+      'Read 200 references Photo',
+      covers('CRUD-FEAT-035', () => {
+        const resp = getOp(doc, '/photo/{id}', 'get')?.responses?.['200'];
+        expect(JSON.stringify(resp)).toContain('Photo');
+      }),
+    );
   });
 
   // ── Component schemas ──────────────────────────────────────────────────

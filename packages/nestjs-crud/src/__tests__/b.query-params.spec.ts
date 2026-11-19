@@ -38,6 +38,7 @@ import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.re
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { paginatedSchema } from '../infrastructure/schemas/crud-response-paginated.schema.js';
 import { createCrudAdapterProvider } from '../infrastructure/utils/create-crud-adapter-provider.js';
+import { covers } from '../manifest.covers.js';
 
 import { createCrudOperationClasses } from '../__fixtures__/crud/create-crud-operation-classes.fixture.js';
 import {
@@ -487,18 +488,21 @@ describe('#crud-typeorm', () => {
           .expect(200);
         expect(res.body.data).toHaveLength(5);
       });
-      it('should return with filter and or, 1', async () => {
-        qb.setFilter({
-          field: 'name',
-          operator: 'nin',
-          value: ['Name2', 'Name3'],
-        }).setOr({ field: 'domain', operator: 'contains', value: '5' });
-        const res = await request(server)
-          .get('/companies')
-          .query(qb.queryObject)
-          .expect(200);
-        expect(res.body.data).toHaveLength(5);
-      });
+      it(
+        'should return with filter and or, 1',
+        covers('CRUD-FEAT-010', async () => {
+          qb.setFilter({
+            field: 'name',
+            operator: 'nin',
+            value: ['Name2', 'Name3'],
+          }).setOr({ field: 'domain', operator: 'contains', value: '5' });
+          const res = await request(server)
+            .get('/companies')
+            .query(qb.queryObject)
+            .expect(200);
+          expect(res.body.data).toHaveLength(5);
+        }),
+      );
       it('should return with filter and or, 2', async () => {
         qb.setFilter({ field: 'name', operator: 'ends', value: 'foo' })
           .setOr({ field: 'name', operator: 'starts', value: 'P' })
@@ -546,14 +550,17 @@ describe('#crud-typeorm', () => {
           .expect(200);
         expect(res.body.data).toHaveLength(10);
       });
-      it('should return with filter, 1', async () => {
-        qb.setOr({ field: 'companyId', operator: 'eq', value: 1 });
-        const res = await request(server)
-          .get('/projects')
-          .query(qb.queryObject)
-          .expect(200);
-        expect(res.body.data).toHaveLength(2);
-      });
+      it(
+        'should return with filter, 1',
+        covers('CRUD-FEAT-010', async () => {
+          qb.setOr({ field: 'companyId', operator: 'eq', value: 1 });
+          const res = await request(server)
+            .get('/projects')
+            .query(qb.queryObject)
+            .expect(200);
+          expect(res.body.data).toHaveLength(2);
+        }),
+      );
       it('should return with $ncontains filter', async () => {
         qb.setFilter({
           field: 'name',
@@ -568,11 +575,14 @@ describe('#crud-typeorm', () => {
           expect(e.name).not.toBe('Project1');
         });
       });
-      it('should apply default @CrudFilter and exclude company 1', async () => {
-        const res = await request(server).get('/companies').expect(200);
-        const ids = res.body.data.map((c: CompanyEntity) => c.id);
-        expect(ids).not.toContain(1);
-      });
+      it(
+        'should apply default @CrudFilter and exclude company 1',
+        covers('CRUD-FEAT-018', async () => {
+          const res = await request(server).get('/companies').expect(200);
+          const ids = res.body.data.map((c: CompanyEntity) => c.id);
+          expect(ids).not.toContain(1);
+        }),
+      );
       it('should apply default @CrudLimit when no limit param is set', async () => {
         const res = await request(server).get('/projects').expect(200);
         expect(res.body.data).toHaveLength(20);
@@ -706,15 +716,18 @@ describe('#crud-typeorm', () => {
     });
 
     describe('#sort', () => {
-      it('should sort by field', async () => {
-        qb.sortBy({ field: 'id', order: 'DESC' });
-        const res = await request(server)
-          .get('/users')
-          .query(qb.queryObject)
-          .expect(200);
-        expect(res.body.data[0]).toEqual(expect.objectContaining({ id: 21 }));
-        expect(res.body.data[1]).toEqual(expect.objectContaining({ id: 20 }));
-      });
+      it(
+        'should sort by field',
+        covers('CRUD-FEAT-012', async () => {
+          qb.sortBy({ field: 'id', order: 'DESC' });
+          const res = await request(server)
+            .get('/users')
+            .query(qb.queryObject)
+            .expect(200);
+          expect(res.body.data[0]).toEqual(expect.objectContaining({ id: 21 }));
+          expect(res.body.data[1]).toEqual(expect.objectContaining({ id: 20 }));
+        }),
+      );
 
       it('should throw 400 if SQL injection has been detected', async () => {
         qb.sortBy({
@@ -788,12 +801,15 @@ describe('#crud-typeorm', () => {
       const projects3 = () => request(server).get('/projects3');
       const projects4 = () => request(server).get('/projects4');
 
-      it('should return with search, 1', async () => {
-        const query = qb.search({ id: 1 }).query();
-        const res = await projects2().query(query).expect(200);
-        expect(res.body.data).toHaveLength(1);
-        expect(res.body.data[0]).toEqual(expect.objectContaining({ id: 1 }));
-      });
+      it(
+        'should return with search, 1',
+        covers('CRUD-FEAT-011', async () => {
+          const query = qb.search({ id: 1 }).query();
+          const res = await projects2().query(query).expect(200);
+          expect(res.body.data).toHaveLength(1);
+          expect(res.body.data[0]).toEqual(expect.objectContaining({ id: 1 }));
+        }),
+      );
       it('should return with search, 2', async () => {
         const query = qb.search({ id: 1, name: 'Project1' }).query();
         const res = await projects2().query(query).expect(200);
@@ -983,18 +999,21 @@ describe('#crud-typeorm', () => {
     });
 
     describe('#field selection', () => {
-      it('should return only selected fields', async () => {
-        qb.select(['id', 'name']);
-        const res = await request(server)
-          .get('/projects2')
-          .query(qb.queryObject)
-          .expect(200);
-        expect(res.body.data.length).toBeGreaterThan(0);
-        expect(res.body.data[0]).toEqual({
-          id: expect.any(Number),
-          name: expect.any(String),
-        });
-      });
+      it(
+        'should return only selected fields',
+        covers('CRUD-FEAT-014', async () => {
+          qb.select(['id', 'name']);
+          const res = await request(server)
+            .get('/projects2')
+            .query(qb.queryObject)
+            .expect(200);
+          expect(res.body.data.length).toBeGreaterThan(0);
+          expect(res.body.data[0]).toEqual({
+            id: expect.any(Number),
+            name: expect.any(String),
+          });
+        }),
+      );
       it('should return selected fields combined with filter', async () => {
         qb.select(['id', 'email']).setFilter({
           field: 'companyId',
@@ -1023,12 +1042,15 @@ describe('#crud-typeorm', () => {
         });
       });
 
-      it('should read only the selected columns, with the key and persisted columns', async () => {
-        await request(server)
-          .get('/projects5/1')
-          .query(qb.select(['name']).queryObject)
-          .expect(200, { id: 1, name: 'Project1', isActive: true });
-      });
+      it(
+        'should read only the selected columns, with the key and persisted columns',
+        covers('CRUD-FEAT-016', async () => {
+          await request(server)
+            .get('/projects5/1')
+            .query(qb.select(['name']).queryObject)
+            .expect(200, { id: 1, name: 'Project1', isActive: true });
+        }),
+      );
 
       it('should read only the selected columns and the key', async () => {
         await request(server)
@@ -1075,19 +1097,22 @@ describe('#crud-typeorm', () => {
           description: null,
         });
       });
-      it('should only return allowed fields in company list response', async () => {
-        qb.setLimit(1);
-        const res = await request(server)
-          .get('/companies')
-          .query(qb.queryObject)
-          .expect(200);
-        expect(res.body.data[0]).toEqual({
-          id: expect.any(Number),
-          name: expect.any(String),
-          domain: expect.any(String),
-          description: null,
-        });
-      });
+      it(
+        'should only return allowed fields in company list response',
+        covers('CRUD-FEAT-015', async () => {
+          qb.setLimit(1);
+          const res = await request(server)
+            .get('/companies')
+            .query(qb.queryObject)
+            .expect(200);
+          expect(res.body.data[0]).toEqual({
+            id: expect.any(Number),
+            name: expect.any(String),
+            domain: expect.any(String),
+            description: null,
+          });
+        }),
+      );
       it('should have all response fields when no exclude or allow decorators', async () => {
         qb.setLimit(1);
         const res = await request(server)
@@ -1105,14 +1130,17 @@ describe('#crud-typeorm', () => {
     });
 
     describe('#includeDeleted', () => {
-      it('should return soft-deleted companies when includeDeleted is set', async () => {
-        qb.setIncludeDeleted(1);
-        const res = await request(server)
-          .get('/companies')
-          .query(qb.queryObject)
-          .expect(200);
-        expect(res.body).toEqual(expect.objectContaining({ total: 9 }));
-      });
+      it(
+        'should return soft-deleted companies when includeDeleted is set',
+        covers('CRUD-FEAT-017', async () => {
+          qb.setIncludeDeleted(1);
+          const res = await request(server)
+            .get('/companies')
+            .query(qb.queryObject)
+            .expect(200);
+          expect(res.body).toEqual(expect.objectContaining({ total: 9 }));
+        }),
+      );
       it('should not return soft-deleted companies by default', async () => {
         const res = await request(server)
           .get('/companies')

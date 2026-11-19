@@ -77,7 +77,7 @@ describe('CrudSerializeInterceptor schema path (e2e)', () => {
 
   it(
     'shapes a valid response, stripping fields not in the schema',
-    covers('CRUD-SEC-019', async () => {
+    covers(['CRUD-SEC-019', 'CRUD-FEAT-024'], async () => {
       const res = await supertest(app.getHttpServer()).get('/widgets/valid');
 
       expect(res.status).toBe(200);

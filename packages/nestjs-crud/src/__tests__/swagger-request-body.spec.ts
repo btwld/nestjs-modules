@@ -19,6 +19,7 @@ import { CrudController } from '../infrastructure/decorators/controller/crud-con
 import { CrudInit } from '../infrastructure/decorators/controller/crud-init.decorator.js';
 import { CrudCreate } from '../infrastructure/decorators/operations/crud-create.decorator.js';
 import { CrudBody } from '../infrastructure/decorators/params/crud-body.decorator.js';
+import { covers } from '../manifest.covers.js';
 
 import { type OperationObject } from './openapi-types.js';
 
@@ -240,14 +241,17 @@ describe('CrudApiBody carries ApiBodyOptions through to the resolved body (#api.
       await app.close();
     });
 
-    it('documents both the schema and the api.body overrides', () => {
-      const rbJson = JSON.stringify(
-        doc.paths['/op-schema-probe']?.post?.requestBody,
-      );
-      expect(rbJson).toContain('"fromOperation"');
-      expect(rbJson).toContain('Custom body description');
-      expect(rbJson).toContain('"required":false');
-    });
+    it(
+      'documents both the schema and the api.body overrides',
+      covers('CRUD-FEAT-035', () => {
+        const rbJson = JSON.stringify(
+          doc.paths['/op-schema-probe']?.post?.requestBody,
+        );
+        expect(rbJson).toContain('"fromOperation"');
+        expect(rbJson).toContain('Custom body description');
+        expect(rbJson).toContain('"required":false');
+      }),
+    );
   });
 
   describe('controller-level default schema, no operation-level schema', () => {

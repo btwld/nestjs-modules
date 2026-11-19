@@ -7,25 +7,28 @@ describe(paginatedSchema, () => {
   const itemSchema = z.object({ id: z.string(), name: z.string() });
   const schema = paginatedSchema(itemSchema);
 
-  it('accepts a paginated shape with an array of the item schema', () => {
-    const result = schema.parse({
-      data: [{ id: '1', name: 'a' }],
-      limit: 10,
-      count: 1,
-      total: 1,
-      page: 1,
-      pageCount: 1,
-    });
+  it(
+    'accepts a paginated shape with an array of the item schema',
+    covers('CRUD-FEAT-025', () => {
+      const result = schema.parse({
+        data: [{ id: '1', name: 'a' }],
+        limit: 10,
+        count: 1,
+        total: 1,
+        page: 1,
+        pageCount: 1,
+      });
 
-    expect(result).toEqual({
-      data: [{ id: '1', name: 'a' }],
-      limit: 10,
-      count: 1,
-      total: 1,
-      page: 1,
-      pageCount: 1,
-    });
-  });
+      expect(result).toEqual({
+        data: [{ id: '1', name: 'a' }],
+        limit: 10,
+        count: 1,
+        total: 1,
+        page: 1,
+        pageCount: 1,
+      });
+    }),
+  );
 
   it(
     'strips unknown keys',

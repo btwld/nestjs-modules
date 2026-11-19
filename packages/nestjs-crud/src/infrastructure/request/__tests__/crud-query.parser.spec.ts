@@ -785,27 +785,30 @@ describe('#request-query', () => {
           CrudQueryValidatorException,
         );
       });
-      it('should set routeParams', () => {
-        const params = {
-          foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
-          bar: '1',
-          baz: 'string',
-          bigInt: '9007199254740999',
-        };
-        const options: CrudParamsOptionsInterface<TestEntity> = {
-          foo: { field: 'foo', type: 'uuid' },
-          bar: { field: 'bar', type: 'number' },
-          baz: { field: 'baz', type: 'string' },
-          bigInt: { field: 'bigInt', type: 'string' },
-        };
-        const test = qp.parseParams(params, options);
-        expect(test.getRouteParams()).toEqual({
-          foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
-          bar: 1,
-          baz: 'string',
-          bigInt: '9007199254740999',
-        });
-      });
+      it(
+        'should set routeParams',
+        covers('CRUD-FEAT-020', () => {
+          const params = {
+            foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
+            bar: '1',
+            baz: 'string',
+            bigInt: '9007199254740999',
+          };
+          const options: CrudParamsOptionsInterface<TestEntity> = {
+            foo: { field: 'foo', type: 'uuid' },
+            bar: { field: 'bar', type: 'number' },
+            baz: { field: 'baz', type: 'string' },
+            bigInt: { field: 'bigInt', type: 'string' },
+          };
+          const test = qp.parseParams(params, options);
+          expect(test.getRouteParams()).toEqual({
+            foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
+            bar: 1,
+            baz: 'string',
+            bigInt: '9007199254740999',
+          });
+        }),
+      );
       it('should set routeParams with disabled validation', () => {
         const params = {
           foo: 'cb1751fd',

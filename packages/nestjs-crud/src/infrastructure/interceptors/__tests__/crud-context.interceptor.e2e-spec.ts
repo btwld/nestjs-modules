@@ -249,11 +249,14 @@ describe('#crud', () => {
       expect(res.body.p).toBe(123);
     });
 
-    it('should parse crud param and custom param', async () => {
-      const res = await $.get('/test2/other2/1/twoParams/123').expect(200);
-      expect(res.body.params).toHaveProperty('id', 1);
-      expect(res.body.params).toHaveProperty('age', 123);
-    });
+    it(
+      'should parse crud param and custom param',
+      covers('CRUD-FEAT-027', async () => {
+        const res = await $.get('/test2/other2/1/twoParams/123').expect(200);
+        expect(res.body.params).toHaveProperty('id', 1);
+        expect(res.body.params).toHaveProperty('age', 123);
+      }),
+    );
 
     it('should work like before', async () => {
       const res = await $.get('/test2/normal/0').expect(200);

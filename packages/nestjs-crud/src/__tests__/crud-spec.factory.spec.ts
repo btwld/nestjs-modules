@@ -4,6 +4,7 @@ import { ActionSpecification } from '../infrastructure/specifications/action.spe
 import { CrudSpec } from '../infrastructure/specifications/crud-spec.factory.js';
 import { type CrudSpecContextInterface } from '../infrastructure/specifications/interfaces/crud-spec-context.interface.js';
 import { OperationSpecification } from '../infrastructure/specifications/operation.specification.js';
+import { covers } from '../manifest.covers.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Test Context Factory
@@ -373,15 +374,18 @@ describe('CrudSpec factory', () => {
         ).toBe(true);
       });
 
-      it('should match SoftDelete operation', () => {
-        const spec = CrudSpec.isMutation();
+      it(
+        'should match SoftDelete operation',
+        covers('CRUD-FEAT-036', () => {
+          const spec = CrudSpec.isMutation();
 
-        expect(
-          spec.isSatisfiedBy(
-            createContext(Operation.SoftDelete, ActionEnum.DELETE),
-          ),
-        ).toBe(true);
-      });
+          expect(
+            spec.isSatisfiedBy(
+              createContext(Operation.SoftDelete, ActionEnum.DELETE),
+            ),
+          ).toBe(true);
+        }),
+      );
 
       it('should match Restore operation', () => {
         const spec = CrudSpec.isMutation();

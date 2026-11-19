@@ -30,6 +30,7 @@ import { CrudOperationResolver } from '../infrastructure/resolvers/crud-operatio
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { CrudMetaview } from '../infrastructure/services/crud-metaview.service.js';
 import { getDynamicAdapterToken } from '../infrastructure/utils/crud-infra.utils.js';
+import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_COMPANY_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { CompanyEntity } from '../__fixtures__/typeorm/company/company.entity.js';
@@ -132,13 +133,16 @@ describe('CrudModule.forFeature', () => {
       await app?.close();
     });
 
-    it('should create adapter provider', () => {
-      const adapter = testModule.get(
-        getDynamicAdapterToken(CRUD_TEST_COMPANY_ENTITY_NAME),
-      );
-      expect(adapter).toBeDefined();
-      expect(adapter).toBeInstanceOf(CrudAdapter);
-    });
+    it(
+      'should create adapter provider',
+      covers('CRUD-FEAT-037', () => {
+        const adapter = testModule.get(
+          getDynamicAdapterToken(CRUD_TEST_COMPANY_ENTITY_NAME),
+        );
+        expect(adapter).toBeDefined();
+        expect(adapter).toBeInstanceOf(CrudAdapter);
+      }),
+    );
 
     it('should generate a controller class', () => {
       expect(generatedController).toBeDefined();
@@ -725,16 +729,19 @@ describe('CrudModule.forFeature', () => {
       expect(handlerOptions?.resolved).toBe(CustomListHandler);
     });
 
-    it('should reject data exceeding custom schema constraints', async () => {
-      const server = app.getHttpServer();
-      // Name is 20 chars - exceeds strictCompanyCreateSchema's max(10)
-      const dto = { name: 'This Name Is Too Long', domain: 'toolong.com' };
-      const res = await request(server).post('/company-d').send(dto);
-      expect(res.status).toBe(400);
-      expect(res.body.message).toContain(
-        'name: Too big: expected string to have <=10 characters',
-      );
-    });
+    it(
+      'should reject data exceeding custom schema constraints',
+      covers('CRUD-FEAT-038', async () => {
+        const server = app.getHttpServer();
+        // Name is 20 chars - exceeds strictCompanyCreateSchema's max(10)
+        const dto = { name: 'This Name Is Too Long', domain: 'toolong.com' };
+        const res = await request(server).post('/company-d').send(dto);
+        expect(res.status).toBe(400);
+        expect(res.body.message).toContain(
+          'name: Too big: expected string to have <=10 characters',
+        );
+      }),
+    );
 
     it('should accept valid data within custom schema constraints', async () => {
       const server = app.getHttpServer();
@@ -757,16 +764,19 @@ describe('CrudModule.forFeature', () => {
       );
     });
 
-    it('should use custom command handler for update', async () => {
-      const server = app.getHttpServer();
-      // Name is 5 chars - within MaxLength(5) limit for update
-      // Custom handler prefixes with "Updated: "
-      const dto = { name: 'Short', domain: 'updated.com' };
-      const res = await request(server).patch('/company-d/1').send(dto);
-      expect(res.status).toBe(200);
-      expect(res.body.id).toBe(1);
-      expect(res.body.name).toBe('Updated: Short');
-    });
+    it(
+      'should use custom command handler for update',
+      covers('CRUD-FEAT-034', async () => {
+        const server = app.getHttpServer();
+        // Name is 5 chars - within MaxLength(5) limit for update
+        // Custom handler prefixes with "Updated: "
+        const dto = { name: 'Short', domain: 'updated.com' };
+        const res = await request(server).patch('/company-d/1').send(dto);
+        expect(res.status).toBe(200);
+        expect(res.body.id).toBe(1);
+        expect(res.body.name).toBe('Updated: Short');
+      }),
+    );
 
     it('should use custom query handler for list', async () => {
       const server = app.getHttpServer();

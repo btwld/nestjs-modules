@@ -987,22 +987,25 @@ describe('CrudAdapter (e2e)', () => {
       expect(result).toBeNull();
     });
 
-    it('should return entity when returnDeleted is true', async () => {
-      const entity = await seed({ firstName: 'Alice' });
+    it(
+      'should return entity when returnDeleted is true',
+      covers('CRUD-FEAT-026', async () => {
+        const entity = await seed({ firstName: 'Alice' });
 
-      const result = await adapter.delete(
-        ctx({
-          query: {
-            ...mockCrudParsedQuery(),
-            filter: [Where.eq('id', entity.id)],
-          },
-          options: { route: { returnDeleted: true } },
-        }),
-      );
+        const result = await adapter.delete(
+          ctx({
+            query: {
+              ...mockCrudParsedQuery(),
+              filter: [Where.eq('id', entity.id)],
+            },
+            options: { route: { returnDeleted: true } },
+          }),
+        );
 
-      expect(result).not.toBeNull();
-      expect(result!.firstName).toBe('Alice');
-    });
+        expect(result).not.toBeNull();
+        expect(result!.firstName).toBe('Alice');
+      }),
+    );
 
     it('should permanently remove entity from database', async () => {
       const entity = await seed({ firstName: 'Alice' });
@@ -1278,18 +1281,21 @@ describe('CrudAdapter relations (e2e)', () => {
   }
 
   describe('list', () => {
-    it('should populate users with single join', async () => {
-      const company = await seedCompany('Acme', 'acme.com');
-      await seedUser('alice@acme.com', company.id!);
-      await seedUser('bob@acme.com', company.id!);
+    it(
+      'should populate users with single join',
+      covers('CRUD-FEAT-019', async () => {
+        const company = await seedCompany('Acme', 'acme.com');
+        await seedUser('alice@acme.com', company.id!);
+        await seedUser('bob@acme.com', company.id!);
 
-      const result = await adapter.list(relCtx(usersRelationCtx()));
+        const result = await adapter.list(relCtx(usersRelationCtx()));
 
-      expect(result.data).toHaveLength(1);
-      expect(result.data[0].users).toHaveLength(2);
-      const emails = result.data[0].users!.map((u) => u.email).sort();
-      expect(emails).toEqual(['alice@acme.com', 'bob@acme.com']);
-    });
+        expect(result.data).toHaveLength(1);
+        expect(result.data[0].users).toHaveLength(2);
+        const emails = result.data[0].users!.map((u) => u.email).sort();
+        expect(emails).toEqual(['alice@acme.com', 'bob@acme.com']);
+      }),
+    );
 
     it('should populate projects with single join', async () => {
       const company = await seedCompany('Acme', 'acme.com');
