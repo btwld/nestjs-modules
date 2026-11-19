@@ -431,6 +431,38 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "CRUD-SEC-031";
+        readonly status: "candidate";
+        readonly title: "A list is capped at 100 unless opted out";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getTake";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "CRUD-OVR-001";
+        readonly status: "candidate";
+        readonly title: "A maxLimit of false leaves a list uncapped";
+        readonly statement: string;
+        readonly relaxes: "CRUD-SEC-031";
+        readonly option: "forRoot.settings.maxLimit";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getTake";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "CRUD-SEC-030";
         readonly status: "candidate";
         readonly title: "A soft delete or restore answers with a narrowed read";
@@ -1427,6 +1459,11 @@ export const manifest: {
             readonly classification: "feature-switch";
             readonly entry: "CRUD-FEAT-028";
         }, {
+            readonly path: "forRoot.settings.maxLimit";
+            readonly absentMeans: string;
+            readonly classification: "override";
+            readonly entry: "CRUD-OVR-001";
+        }, {
             readonly path: "register.requestPolicy";
             readonly absentMeans: string;
             readonly classification: "feature-switch";
@@ -1439,7 +1476,8 @@ export const manifest: {
         }, {
             readonly path: "route.query.maxLimit";
             readonly absentMeans: string;
-            readonly classification: "unclassified";
+            readonly classification: "override";
+            readonly entry: "CRUD-OVR-001";
         }, {
             readonly path: "query.includeDeleted";
             readonly absentMeans: string;
@@ -1476,7 +1514,7 @@ export const manifest: {
             readonly entry: "CRUD-FEAT-012";
         }, {
             readonly path: "route.query.limit";
-            readonly absentMeans: "A list with no ?limit= takes maxLimit, if set.";
+            readonly absentMeans: string;
             readonly classification: "feature-switch";
             readonly entry: "CRUD-FEAT-013";
         }, {

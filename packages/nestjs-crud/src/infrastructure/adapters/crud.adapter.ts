@@ -114,19 +114,18 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     query: CrudParsedQueryInterface<Entity>,
     options: CrudQueryOptionsInterface<Entity>,
   ): number | null {
+    // `false` is an explicit opt-out: the route is uncapped.
+    const maxLimit = options.maxLimit === false ? undefined : options.maxLimit;
+
     if (query.limit) {
-      return options.maxLimit
-        ? Math.min(query.limit, options.maxLimit)
-        : query.limit;
+      return maxLimit ? Math.min(query.limit, maxLimit) : query.limit;
     }
 
     if (options.limit) {
-      return options.maxLimit
-        ? Math.min(options.limit, options.maxLimit)
-        : options.limit;
+      return maxLimit ? Math.min(options.limit, maxLimit) : options.limit;
     }
 
-    return options.maxLimit ?? null;
+    return maxLimit ?? null;
   }
 
   /**

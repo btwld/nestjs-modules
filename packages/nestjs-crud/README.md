@@ -883,7 +883,7 @@ Method-level settings override controller-level defaults.
 | `@CrudSort(sort)` | Default sort order |
 | `@CrudJoin(join)` | Relations to join |
 | `@CrudLimit(n)` | Default page size |
-| `@CrudMaxLimit(n)` | Maximum allowed page size |
+| `@CrudMaxLimit(n)` | Maximum page size (pass `false` for none) |
 | `@CrudAllow(columns)` | Whitelist query-accessible columns |
 | `@CrudExclude(columns)` | Blacklist columns from queries |
 | `@CrudPersist(columns)` | Always include these columns in select |
@@ -932,7 +932,7 @@ interface CrudQueryOptionsInterface<T> {
   filter?: QueryFilterOption<T>;
   sort?: OrderSortKey<T>[];
   limit?: number;
-  maxLimit?: number;
+  maxLimit?: number | false;
   cache?: number | false;
   join?: JoinClause[];
 }
@@ -1038,6 +1038,27 @@ interface CrudResponsePaginatedInterface<T> {
 ```
 
 It is exported from `@concepta/nestjs-crud`.
+
+### Page size
+
+A list returns at most 100 rows. A larger `?limit=` gets 100, and so does a
+request with no `limit` on a route without `@CrudLimit`. Change the cap for
+every route in `forRoot`, or for one route with `@CrudMaxLimit`:
+
+```ts
+CrudModule.forRoot({ settings: { maxLimit: 500 } });
+
+export class PhotoController {
+  @CrudList()
+  @CrudMaxLimit(20)
+  async list(@Ctx(CrudCtx) ctx: CrudContextInterface<PhotoEntity>) {
+    return this.resolver.list(ctx);
+  }
+}
+```
+
+`false` in either place leaves those lists uncapped, so a request with no
+`limit` gets every row. Do this only for a table that stays small.
 
 ### Paginated Response Schema
 

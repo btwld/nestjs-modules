@@ -653,6 +653,53 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
+      id: 'CRUD-SEC-031',
+      status: 'candidate',
+      title: 'A list is capped at 100 unless opted out',
+      statement:
+        'A list route with no maxLimit of its own takes the maxLimit in the ' +
+        'module’s settings, else 100. A maxLimit of false, on the route or ' +
+        'in the settings, is the only way a list is left uncapped.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getTake',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'CRUD-OVR-001',
+      status: 'candidate',
+      title: 'A maxLimit of false leaves a list uncapped',
+      statement:
+        'A maxLimit of false in the module’s settings leaves every list ' +
+        'route with no maxLimit of its own uncapped; @CrudMaxLimit(false) ' +
+        'leaves its route uncapped. A list with no limit then returns every ' +
+        'row.',
+      relaxes: 'CRUD-SEC-031',
+      option: 'forRoot.settings.maxLimit',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getTake',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
       id: 'CRUD-SEC-030',
       status: 'candidate',
       title: 'A soft delete or restore answers with a narrowed read',
@@ -2035,6 +2082,14 @@ export const manifest = defineManifest({
         entry: 'CRUD-FEAT-028',
       },
       {
+        path: 'forRoot.settings.maxLimit',
+        absentMeans:
+          'A list route with no maxLimit of its own is capped at 100 ' +
+          '(CRUD-SEC-031).',
+        classification: 'override',
+        entry: 'CRUD-OVR-001',
+      },
+      {
         path: 'register.requestPolicy',
         absentMeans:
           'The module’s resolvers use the root’s policy (CRUD-SEC-003), ' +
@@ -2053,9 +2108,10 @@ export const manifest = defineManifest({
       {
         path: 'route.query.maxLimit',
         absentMeans:
-          'A ?limit= or the route limit is taken as given; with neither, no ' +
-          'take is passed (CRUD-SEC-014).',
-        classification: 'unclassified',
+          'The settings’ maxLimit applies, else 100 (CRUD-SEC-014, ' +
+          'CRUD-SEC-031).',
+        classification: 'override',
+        entry: 'CRUD-OVR-001',
       },
       {
         path: 'query.includeDeleted',
@@ -2105,7 +2161,9 @@ export const manifest = defineManifest({
       },
       {
         path: 'route.query.limit',
-        absentMeans: 'A list with no ?limit= takes maxLimit, if set.',
+        absentMeans:
+          'A list with no ?limit= takes its maxLimit (100 by default), or ' +
+          'every row when maxLimit is false.',
         classification: 'feature-switch',
         entry: 'CRUD-FEAT-013',
       },

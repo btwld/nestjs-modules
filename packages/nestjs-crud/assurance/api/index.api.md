@@ -308,7 +308,8 @@ export interface CrudContextInterface<T extends PlainLiteralObject = PlainLitera
 // @public (undocumented)
 export class CrudContextOverlay<T extends PlainLiteralObject = PlainLiteralObject> extends ContextOverlayInterceptor {
     // Warning: (ae-forgotten-export) The symbol "CrudMetaview" needs to be exported by the entry point index.d.ts
-    constructor(reflectionService: CrudMetaview<T>, moduleRef: ModuleRef);
+    // Warning: (ae-forgotten-export) The symbol "CrudModuleSettingsInterface" needs to be exported by the entry point index.d.ts
+    constructor(reflectionService: CrudMetaview<T>, moduleRef: ModuleRef, settings: CrudModuleSettingsInterface);
     // (undocumented)
     attach(context: ExecutionContext): void;
     // (undocumented)

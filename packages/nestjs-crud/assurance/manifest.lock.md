@@ -637,6 +637,14 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'softDelete': is refused by the read it makes first, and writes nothing
   - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'update': is refused by the read it makes first, and writes nothing
 
+## CRUD-OVR-001
+
+- kind: OVR · status: candidate
+- statement: sha256:25ae0a4f95ca
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > lists every row on a route that opts out, under the default
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > lists every row when forRoot opts out
+
 ## CRUD-SEC-001
 
 - kind: SEC · status: accepted · decidedIn: CRUD-DEC-002
@@ -858,6 +866,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: CRUD-DEC-005
 - statement: sha256:d7cc01da207d
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the route’s own maxLimit over the default
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getTake > should cap query.limit to maxLimit
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getTake > should return maxLimit when no query.limit and no options.limit
 
@@ -1099,3 +1108,13 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > 'softDelete': is a read narrowed by the route, never the row read first
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > restore: reads nothing more when the route returns nothing
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > softDelete: reads nothing more when the route returns nothing
+
+## CRUD-SEC-031
+
+- kind: SEC · status: candidate
+- statement: sha256:e833f31528af
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the maxLimit forRoot gives
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the route’s own maxLimit over the default
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'no settings', a list is capped at 100
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'settings without maxLimit', a list is capped at 100

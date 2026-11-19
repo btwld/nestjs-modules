@@ -15,7 +15,12 @@ export interface CrudQueryOptionsInterface<T extends PlainLiteralObject> {
   filter?: QueryFilterOption<T>;
   sort?: OrderSortKey<T>[];
   limit?: number;
-  maxLimit?: number;
+  /**
+   * The most rows a list returns; a larger limit is taken as this. With
+   * none, the module's settings give it (100 by default). `false` leaves the
+   * route uncapped.
+   */
+  maxLimit?: number | false;
   cache?: number | false;
   join?: JoinClause[];
 }

@@ -289,7 +289,7 @@ describe('#crud-typeorm', () => {
           total: 9,
           page: 1,
           pageCount: 1,
-          limit: 9,
+          limit: 100,
         });
         expect(res.body.data).toHaveLength(9);
       });
@@ -577,7 +577,7 @@ describe('#crud-typeorm', () => {
           total: 10,
           page: 1,
           pageCount: 1,
-          limit: 10,
+          limit: 100,
         });
         expect(res.body.data).toHaveLength(10);
       });
@@ -644,7 +644,7 @@ describe('#crud-typeorm', () => {
             total: 9,
             page: 1,
             pageCount: 1,
-            limit: 9,
+            limit: 100,
           });
           expect(res.body.data).toHaveLength(6);
         }
