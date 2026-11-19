@@ -411,6 +411,18 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-028";
+        readonly status: "candidate";
+        readonly title: "A search keeps every key of every branch";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-scondition.converter.ts";
+                readonly symbol: "SConditionConverter";
+            }];
+        };
+    }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-001";
         readonly status: "observed";

@@ -621,6 +621,26 @@ export const manifest = defineManifest({
       },
     },
     {
+      kind: 'SEC',
+      id: 'CRUD-SEC-028',
+      status: 'candidate',
+      title: 'A search keeps every key of every branch',
+      statement:
+        'In an s parameter, and in a default filter given in search form, ' +
+        'the keys of an object, of each $and branch and of each $or branch ' +
+        'are ANDed; $and branches are ANDed together and $or branches ORed, ' +
+        'and keys beside $or are ANDed with it. $and and $or that are not ' +
+        'arrays, and any key beside $and, are refused with 400.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-scondition.converter.ts',
+            symbol: 'SConditionConverter',
+          },
+        ],
+      },
+    },
+    {
       kind: 'INV',
       id: 'CRUD-INV-001',
       status: 'observed',

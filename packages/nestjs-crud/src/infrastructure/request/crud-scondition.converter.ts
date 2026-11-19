@@ -45,54 +45,63 @@ export class SConditionConverter {
       return [];
     }
 
-    // Handle $and conditions
-    if (search.$and && Array.isArray(search.$and) && search.$and.length) {
-      const andBranches = search.$and.map((s) => this.toWhereClauses(s));
-      const nonEmptyBranches = andBranches.filter((b) => b.length > 0);
+    const { $and, $or } = search;
 
-      if (nonEmptyBranches.length === 0) {
-        return [];
-      }
-
-      if (nonEmptyBranches.length === 1) {
-        return nonEmptyBranches[0];
-      }
-
-      return [
-        Where.and(
-          ...nonEmptyBranches.map((branch) =>
-            branch.length === 1 ? branch[0] : Where.or(...branch),
-          ),
-        ),
-      ];
+    if ($and !== undefined && !Array.isArray($and)) {
+      throw new BadRequestException('Invalid search: $and must be an array');
     }
 
-    // Handle $or conditions
-    if (search.$or && Array.isArray(search.$or) && search.$or.length) {
-      const orConditions = search.$or.flatMap((s) => this.toWhereClauses(s));
+    if ($or !== undefined && !Array.isArray($or)) {
+      throw new BadRequestException('Invalid search: $or must be an array');
+    }
 
-      const keys = Object.keys(search);
-      const otherKeys = keys.filter((k) => k !== '$or');
-      if (otherKeys.length > 0) {
-        const fieldClauses = this.fieldConditions(search);
-        if (fieldClauses.length > 0 && orConditions.length > 0) {
-          return [Where.and(...fieldClauses, Where.or(...orConditions))];
-        }
-        if (orConditions.length > 0) {
-          return [Where.or(...orConditions)];
-        }
+    // $and stands alone: each branch is ANDed, and so are the branches
+    if ($and !== undefined) {
+      if (Object.keys(search).length > 1) {
+        throw new BadRequestException(
+          'Invalid search: $and cannot have other keys beside it',
+        );
+      }
+      return this.branches($and);
+    }
+
+    // $or: each branch is ANDed, the branches ORed, and keys beside it ANDed
+    if ($or !== undefined) {
+      const fieldClauses = this.fieldConditions(search);
+      const orBranches = this.branches($or);
+
+      if (orBranches.length === 0) {
         return fieldClauses;
       }
 
-      if (orConditions.length === 0) {
-        return [];
-      }
-
-      return [Where.or(...orConditions)];
+      return [
+        ...fieldClauses,
+        orBranches.length === 1 ? orBranches[0] : Where.or(...orBranches),
+      ];
     }
 
     // Simple field conditions
     return this.fieldConditions(search);
+  }
+
+  /**
+   * One clause per non-empty branch, holding every key of that branch.
+   */
+  private static branches<T extends PlainLiteralObject>(
+    branches: SCondition<T>[],
+  ): WhereClause[] {
+    const clauses: WhereClause[] = [];
+
+    for (const branch of branches) {
+      const branchClauses = this.toWhereClauses(branch);
+      if (branchClauses.length === 1) {
+        clauses.push(branchClauses[0]);
+      } else if (branchClauses.length > 1) {
+        clauses.push(Where.and(...branchClauses));
+      }
+    }
+
+    return clauses;
   }
 
   /**

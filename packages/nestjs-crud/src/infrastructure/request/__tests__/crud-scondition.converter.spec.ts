@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 
 import {
+  Where,
   WhereCompoundOperator,
   WhereOperator,
 } from '@concepta/nestjs-repository';
@@ -410,6 +411,76 @@ describe('SConditionConverter', () => {
         value: 'active',
       });
     });
+  });
+
+  describe('branches keep every key they hold', () => {
+    it(
+      'should AND the keys of each $and branch',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $and: [{ name: 'Alice', status: 'active' }, { age: 3 }],
+        });
+        expect(result).toEqual(
+          Where.and(
+            Where.and(Where.eq('name', 'Alice'), Where.eq('status', 'active')),
+            Where.eq('age', 3),
+          ),
+        );
+      }),
+    );
+
+    it(
+      'should AND the keys of each $or branch, and OR the branches',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $or: [{ name: 'Alice', status: 'active' }, { name: 'Bob' }],
+        });
+        expect(result).toEqual(
+          Where.or(
+            Where.and(Where.eq('name', 'Alice'), Where.eq('status', 'active')),
+            Where.eq('name', 'Bob'),
+          ),
+        );
+      }),
+    );
+
+    it(
+      'should keep a nested branch’s keys together',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $or: [
+            { $and: [{ name: 'Alice' }, { status: 'active' }] },
+            { name: 'Bob', age: 3 },
+          ],
+        });
+        expect(result).toEqual(
+          Where.or(
+            Where.and(Where.eq('name', 'Alice'), Where.eq('status', 'active')),
+            Where.and(Where.eq('name', 'Bob'), Where.eq('age', 3)),
+          ),
+        );
+      }),
+    );
+
+    test.for([
+      {
+        name: 'a field beside $and',
+        json: '{"$and":[{"name":"Alice"}],"status":"active"}',
+      },
+      {
+        name: '$or beside $and',
+        json: '{"$and":[{"name":"Alice"}],"$or":[{"status":"active"}]}',
+      },
+      { name: '$and that is not an array', json: '{"$and":{"name":"A"}}' },
+      { name: '$or that is not an array', json: '{"$or":{"name":"A"}}' },
+    ])(
+      'should refuse $name with 400',
+      covers('CRUD-SEC-028', ({ json }) => {
+        expect(() =>
+          SConditionConverter.convert<TestEntity>(JSON.parse(json)),
+        ).toThrow(BadRequestException);
+      }),
+    );
   });
 
   describe('nested $or within field operators', () => {

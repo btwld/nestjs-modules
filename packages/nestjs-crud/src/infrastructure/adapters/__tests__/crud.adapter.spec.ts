@@ -722,6 +722,34 @@ describe('CrudAdapter', () => {
         );
       });
 
+      it(
+        'should keep each branch of a search-form default filter whole, ANDed with the caller’s search',
+        covers('CRUD-SEC-028', () => {
+          const ctx = mockCrudContext({
+            query: mockCrudParsedQuery({ search: { age: 3 } }),
+            options: {
+              query: {
+                filter: {
+                  $or: [{ name: 'admin', status: 'active' }, { name: 'owner' }],
+                },
+              },
+            },
+          });
+          expect(adapter.exposedBuildWhere(ctx)).toEqual(
+            Where.and(
+              Where.or(
+                Where.and(
+                  Where.eq('name', 'admin'),
+                  Where.eq('status', 'active'),
+                ),
+                Where.eq('name', 'owner'),
+              ),
+              Where.eq('age', 3),
+            ),
+          );
+        }),
+      );
+
       it('should ignore empty WhereCondition[] options filter', () => {
         const ctx = mockCrudContext({
           options: { query: { filter: [] } },

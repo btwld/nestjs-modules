@@ -518,7 +518,7 @@ describe('Attack round: one application, every layer', () => {
       {
         name: 'search, nested in $and,',
         query: `s=${encodeURIComponent(
-          '{"number":"A-1","$and":[{"internalNotes":{"$contains":"payer"}}]}',
+          '{"$and":[{"number":"A-1"},{"internalNotes":{"$contains":"payer"}}]}',
         )}`,
       },
     ])(

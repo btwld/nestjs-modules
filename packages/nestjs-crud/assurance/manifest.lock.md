@@ -1001,3 +1001,17 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:e468375b9a33
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > should not narrow the row a write reads first
+
+## CRUD-SEC-028
+
+- kind: SEC · status: candidate
+- statement: sha256:64e13e07e7b9
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > buildWhere > options.query.filter > should keep each branch of a search-form default filter whole, ANDed with the caller’s search
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should AND the keys of each $and branch
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should AND the keys of each $or branch, and OR the branches
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should keep a nested branch’s keys together
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$and that is not an array' with 400
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$or beside $and' with 400
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$or that is not an array' with 400
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse 'a field beside $and' with 400
