@@ -112,7 +112,7 @@ describe.each([
 
   afterEach(() => app.close());
 
-  it.each(OPERATIONS)(
+  test.for(OPERATIONS)(
     '$operation: asks the policy, with the CRUD context and the body',
     async ({ operation, send, body }) => {
       await send(supertest(app.getHttpServer()), photo.id);
@@ -123,7 +123,7 @@ describe.each([
     },
   );
 
-  it.each(OPERATIONS)(
+  test.for(OPERATIONS)(
     '$operation: a refusal stops it before anything runs',
     async ({ send }) => {
       const photos = app.get(getDataSourceToken()).getRepository(PhotoFixture);
