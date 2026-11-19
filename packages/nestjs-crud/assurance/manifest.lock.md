@@ -283,10 +283,12 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: FEAT · status: observed
 - boundedBy: CRUD-SEC-001, CRUD-SEC-002, CRUD-SEC-003
-- statement: sha256:8a6365a5f1d7
+- statement: sha256:cbefe762326b
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > lets every request run without any policy
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses a registered module’s own policy when it gives one
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > the request policy its controllers run > runs the policy given to forFeature, instead of the root one
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > the request policy its controllers run > with no policy anywhere > lets every request run and warns once at startup
 
 ## CRUD-FEAT-029
 
@@ -308,6 +310,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:1e0fe7d7f2ac
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses the root policy in a module registering CRUD without one
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > the request policy its controllers run > runs the root policy when forFeature gives none
   - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > forRoot > providers should be loaded
   - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > forRootAsync > providers should be loaded
   - packages/nestjs-crud/src/__tests__/crud.module.spec.ts › CrudModule > register > providers should be loaded
@@ -415,6 +418,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > warns once at startup: 'forRoot alone'
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > warns once at startup: 'forRoot and register'
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > warns once at startup: 'register alone'
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > the request policy its controllers run > with no policy anywhere > lets every request run and warns once at startup
 
 ## CRUD-INV-001
 
@@ -741,11 +745,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-003
 
-- kind: SEC · status: accepted · decidedIn: CRUD-DEC-002
-- statement: sha256:fdfb37342edf
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-009
+- statement: sha256:d29ac3cd8ba4
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses a registered module’s own policy when it gives one
   - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > uses the root policy in a module registering CRUD without one
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > the request policy its controllers run > runs the policy given to forFeature, instead of the root one
+  - packages/nestjs-crud/src/__tests__/crud.module.forfeature.spec.ts › CrudModule.forFeature > the request policy its controllers run > runs the root policy when forFeature gives none
 
 ## CRUD-SEC-004
 

@@ -50,7 +50,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-003";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-002";
+        readonly decidedIn: "CRUD-DEC-009";
         readonly title: "A registered module’s own request policy replaces the root’s";
         readonly statement: string;
         readonly evidence: {
@@ -60,6 +60,12 @@ export const manifest: {
             }, {
                 readonly file: "src/crud.module-definition.ts";
                 readonly symbol: "createCrudRootRequestPolicyProvider";
+            }, {
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudFeatureRequestPolicyProvider";
+            }, {
+                readonly file: "src/crud.module.ts";
+                readonly symbol: "CrudModule#forFeature";
             }];
         };
     }, {
@@ -1382,6 +1388,11 @@ export const manifest: {
         }, {
             readonly path: "register.requestPolicy";
             readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-028";
+        }, {
+            readonly path: "forFeature.requestPolicy";
+            readonly absentMeans: "The feature’s controllers run the root’s policy (CRUD-SEC-003).";
             readonly classification: "feature-switch";
             readonly entry: "CRUD-FEAT-028";
         }, {

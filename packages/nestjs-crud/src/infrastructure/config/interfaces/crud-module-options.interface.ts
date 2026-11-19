@@ -10,7 +10,8 @@ export interface CrudModuleOptionsInterface {
 
   /**
    * Decides whether each CRUD request may run, before it is dispatched.
-   * Defaults to letting every request run.
+   * A module without one uses the root's. With none given anywhere, every
+   * request runs and startup logs a warning.
    */
   requestPolicy?: CrudRequestPolicyInterface;
 }

@@ -139,6 +139,21 @@ export function createCrudProviders(options: {
   ];
 }
 
+/**
+ * The policy a `forFeature()` module's resolvers ask: the one it was given,
+ * else the root's. A `forFeature()` module needs `forRoot()`, so the root's
+ * is always there.
+ */
+export function createCrudFeatureRequestPolicyProvider(
+  requestPolicy?: CrudRequestPolicyInterface,
+): Provider {
+  return {
+    provide: CRUD_REQUEST_POLICY_TOKEN,
+    inject: [CRUD_ROOT_REQUEST_POLICY_TOKEN],
+    useFactory: (root: CrudRequestPolicyInterface) => requestPolicy ?? root,
+  };
+}
+
 export function createCrudSettingsProvider(
   optionsOverrides?: CrudOptions,
 ): Provider {

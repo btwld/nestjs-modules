@@ -2,7 +2,15 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
 
-import { Get, Inject, INestApplication } from '@nestjs/common';
+import {
+  type DynamicModule,
+  ForbiddenException,
+  Get,
+  Inject,
+  INestApplication,
+  Logger,
+  Module,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 
@@ -16,6 +24,7 @@ import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeo
 import { CrudUpdateHandler } from '../application/commands/handlers/crud-update.handler.js';
 import { CrudListHandler } from '../application/queries/handlers/crud-list.handler.js';
 import { CrudListQuery } from '../application/queries/impl/crud-list.query.js';
+import { CRUD_NO_REQUEST_POLICY_WARNING } from '../crud.constants.js';
 import { CrudModule } from '../crud.module.js';
 import { CrudAdapter } from '../infrastructure/adapters/crud.adapter.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';
@@ -25,6 +34,8 @@ import { CrudRead } from '../infrastructure/decorators/operations/crud-read.deco
 import { CrudUpdate } from '../infrastructure/decorators/operations/crud-update.decorator.js';
 import { CrudCtx } from '../infrastructure/interceptors/crud-context.overlay.js';
 import { CrudContextInterface } from '../infrastructure/interceptors/interfaces/crud-context.interface.js';
+import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
+import { type CrudRequestPolicyInterface } from '../infrastructure/policies/interfaces/crud-request-policy.interface.js';
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { CrudOperationResolver } from '../infrastructure/resolvers/crud-operation.resolver.js';
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
@@ -272,6 +283,103 @@ describe('CrudModule.forFeature', () => {
         );
       }),
     );
+  });
+
+  describe('the request policy its controllers run', () => {
+    const refusing = (): CrudRequestPolicyInterface => ({
+      check: () => {
+        throw new ForbiddenException();
+      },
+    });
+
+    const feature = (requestPolicy?: CrudRequestPolicyInterface) =>
+      CrudModule.forFeature<CompanyEntity>({
+        requestPolicy,
+        crud: {
+          controller: {
+            path: 'companies',
+            entity: CRUD_TEST_COMPANY_ENTITY_NAME,
+            adapter: CrudAdapter,
+            request: { body: companySchema },
+            response: {
+              resource: companySchema,
+              paginated: companyPaginatedSchema,
+            },
+          },
+          operations: [{ operation: Operation.List }],
+        },
+      });
+
+    async function listStatus(imports: DynamicModule[]) {
+      @Module({ imports })
+      class FeatureModule {}
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          TypeOrmModule.forRoot(ormSqliteConfig),
+          RepositoryModule.forRoot({
+            adapters: [
+              {
+                adapter: TypeOrmSqliteRepositoryModule,
+                entities: [
+                  { key: CRUD_TEST_COMPANY_ENTITY_NAME, entity: CompanyEntity },
+                ],
+              },
+            ],
+          }),
+          FeatureModule,
+        ],
+      }).compile();
+      const app = moduleRef.createNestApplication();
+      try {
+        await app.init();
+        const res = await request(app.getHttpServer()).get('/companies');
+        return res.status;
+      } finally {
+        await app.close();
+      }
+    }
+
+    it(
+      'runs the policy given to forFeature, instead of the root one',
+      covers(['CRUD-SEC-003', 'CRUD-FEAT-028'], async () => {
+        expect(
+          await listStatus([
+            CrudModule.forRoot({ requestPolicy: new CrudAllowAllPolicy() }),
+            feature(refusing()),
+          ]),
+        ).toEqual(403);
+      }),
+    );
+
+    it(
+      'runs the root policy when forFeature gives none',
+      covers(['CRUD-SEC-003', 'CRUD-FEAT-030'], async () => {
+        expect(
+          await listStatus([
+            CrudModule.forRoot({ requestPolicy: refusing() }),
+            feature(),
+          ]),
+        ).toEqual(403);
+      }),
+    );
+
+    describe('with no policy anywhere', () => {
+      afterEach(() => vi.restoreAllMocks());
+
+      it(
+        'lets every request run and warns once at startup',
+        covers(['CRUD-FEAT-028', 'CRUD-FEAT-041'], async () => {
+          const warn = vi.spyOn(Logger.prototype, 'warn');
+
+          expect(await listStatus([CrudModule.forRoot({}), feature()])).toEqual(
+            200,
+          );
+          expect(warn).toHaveBeenCalledTimes(1);
+          expect(warn).toHaveBeenCalledWith(CRUD_NO_REQUEST_POLICY_WARNING);
+        }),
+      );
+    });
   });
 
   /**

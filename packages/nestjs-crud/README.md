@@ -1229,9 +1229,10 @@ CrudModule.forRoot({ requestPolicy: new BatchLimitPolicy() });
 
 | Where you give `requestPolicy` | Policy a module's requests run |
 | --- | --- |
-| `forRoot` (or `forRootAsync`) | The root one, in every module importing `CrudModule.register()` without its own |
-| A module's own `CrudModule.register()` | That module's, instead of the root's, not added to it; to keep both, compose them into one policy |
-| Neither | `CrudAllowAllPolicy`: every request goes through, and startup logs a warning |
+| `forRoot` (or `forRootAsync`) | The root one, in every module importing `CrudModule.register()` or `CrudModule.forFeature()` without its own |
+| A module's own `CrudModule.register()` | That module's, for the controllers it declares, instead of the root's, not added to it; to keep both, compose them into one policy. It does not reach the controllers of a `forFeature()` imported beside it |
+| `CrudModule.forFeature()` | That feature's, for its own controllers, instead of the root's |
+| None of these | `CrudAllowAllPolicy`: every request goes through, and startup logs a warning |
 
 Give `forRoot` a `requestPolicy` in production. To let every request run on
 purpose, give it `new CrudAllowAllPolicy()`: the same policy, without the

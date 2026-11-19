@@ -19,6 +19,12 @@ export interface CrudModuleForFeatureOptionsInterface<
   Entity extends PlainLiteralObject = PlainLiteralObject,
 > extends CrudModuleOptionsInterface {
   /**
+   * Decides whether each request to this module's controllers may run,
+   * instead of the root's. Without one, the root's decides.
+   */
+  requestPolicy?: CrudModuleOptionsInterface['requestPolicy'];
+
+  /**
    * CRUD configuration for a single entity type.
    */
   crud: CrudForFeatureOptionsInterface<Entity>;

@@ -449,15 +449,12 @@ export const CrudMaxLimit: (<Entity extends PlainLiteralObject = PlainLiteralObj
 //
 // @public (undocumented)
 export class CrudModule extends CrudModuleClass {
-    // (undocumented)
     static forFeature<Entity extends PlainLiteralObject = PlainLiteralObject>(options: CrudModuleForFeatureOptionsInterface<Entity>): DynamicModule;
     // (undocumented)
     static forRoot(options: CrudOptions): DynamicModule;
     // (undocumented)
     static forRootAsync(options: CrudAsyncOptions): DynamicModule;
     // Warning: (ae-forgotten-export) The symbol "CrudOptions" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     static register(options: CrudOptions): DynamicModule;
     // Warning: (ae-forgotten-export) The symbol "CrudAsyncOptions" needs to be exported by the entry point index.d.ts
     //
@@ -471,6 +468,7 @@ export class CrudModule extends CrudModuleClass {
 export interface CrudModuleForFeatureOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> extends CrudModuleOptionsInterface {
     // Warning: (ae-forgotten-export) The symbol "CrudForFeatureOptionsInterface" needs to be exported by the entry point index.d.ts
     crud: CrudForFeatureOptionsInterface<Entity>;
+    requestPolicy?: CrudModuleOptionsInterface['requestPolicy'];
 }
 
 // @public

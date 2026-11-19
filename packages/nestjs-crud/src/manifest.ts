@@ -72,11 +72,12 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'CRUD-SEC-003',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-002',
+      decidedIn: 'CRUD-DEC-009',
       title: 'A registered module’s own request policy replaces the root’s',
       statement:
-        'A forRoot, forRootAsync, register or registerAsync module provides ' +
-        'the request policy that the resolvers it provides require: its own ' +
+        'A forRoot, forRootAsync, register, registerAsync or forFeature ' +
+        'module provides the request policy that the resolvers it provides ' +
+        'require, the default resolver included for forFeature: its own ' +
         'requestPolicy, else the root’s. Its own is used instead of the ' +
         'root’s, never combined with it.',
       evidence: {
@@ -88,6 +89,14 @@ export const manifest = defineManifest({
           {
             file: 'src/crud.module-definition.ts',
             symbol: 'createCrudRootRequestPolicyProvider',
+          },
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudFeatureRequestPolicyProvider',
+          },
+          {
+            file: 'src/crud.module.ts',
+            symbol: 'CrudModule#forFeature',
           },
         ],
       },
@@ -1698,8 +1707,8 @@ export const manifest = defineManifest({
       commitment: 'will',
       title: 'requestPolicy option',
       statement:
-        'forRoot, forRootAsync, register and registerAsync take a ' +
-        'requestPolicy that decides whether each CRUD request may run; with ' +
+        'forRoot, forRootAsync, register, registerAsync and forFeature take ' +
+        'a requestPolicy that decides whether each CRUD request may run; with ' +
         'none given anywhere, an allow-all policy lets every request run.',
       evidence: {
         code: [
@@ -1963,6 +1972,13 @@ export const manifest = defineManifest({
           'The module’s resolvers use the root’s policy (CRUD-SEC-003), ' +
           'else an allow-all policy, and startup warns (CRUD-FEAT-028, ' +
           'CRUD-FEAT-041).',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-028',
+      },
+      {
+        path: 'forFeature.requestPolicy',
+        absentMeans:
+          'The feature’s controllers run the root’s policy (CRUD-SEC-003).',
         classification: 'feature-switch',
         entry: 'CRUD-FEAT-028',
       },
