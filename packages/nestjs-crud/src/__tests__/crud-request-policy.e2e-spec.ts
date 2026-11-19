@@ -9,6 +9,7 @@ import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';
 import { type CrudRequestInterface } from '../infrastructure/policies/interfaces/crud-request.interface.js';
+import { covers } from '../manifest.covers.js';
 
 import { AppCcbCustomModuleFixture } from '../__fixtures__/app-ccb-custom.module.fixture.js';
 import { AppCcbSubModuleFixture } from '../__fixtures__/app-ccb-sub.module.fixture.js';
@@ -114,18 +115,18 @@ describe.each([
 
   test.for(OPERATIONS)(
     '$operation: asks the policy, with the CRUD context and the body',
-    async ({ operation, send, body }) => {
+    covers('CRUD-SEC-002', async ({ operation, send, body }) => {
       await send(supertest(app.getHttpServer()), photo.id);
 
       expect(requests).toHaveLength(1);
       expect(requests[0]?.ctx.operation).toEqual(operation);
       expect(requests[0]?.body).toEqual(body);
-    },
+    }),
   );
 
   test.for(OPERATIONS)(
     '$operation: a refusal stops it before anything runs',
-    async ({ send }) => {
+    covers('CRUD-SEC-001', async ({ send }) => {
       const photos = app.get(getDataSourceToken()).getRepository(PhotoFixture);
       const before = await photos.find({ withDeleted: true });
       refuse = true;
@@ -133,6 +134,6 @@ describe.each([
       await send(supertest(app.getHttpServer()), photo.id).expect(403);
 
       expect(await photos.find({ withDeleted: true })).toEqual(before);
-    },
+    }),
   );
 });

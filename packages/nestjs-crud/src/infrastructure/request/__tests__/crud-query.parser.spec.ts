@@ -1,3 +1,4 @@
+import { covers } from '../../../manifest.covers.js';
 import { type CrudParamsOptionsInterface } from '../../interfaces/crud-params-options.interface.js';
 import { CrudQueryParser } from '../crud-query.parser.js';
 import { CrudQueryParserException } from '../exceptions/crud-query-parser.exception.js';
@@ -72,16 +73,22 @@ describe('#request-query', () => {
           const test = qp.parseQuery({ foo: '' });
           expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
         });
-        it('should throw an error, 1', () => {
-          expect(
-            qp.parseQuery.bind(qp, { filter: 'foo||$invalid||bar' }),
-          ).toThrow(CrudQueryValidatorException);
-        });
-        it('should throw an error, 2', () => {
-          expect(qp.parseQuery.bind(qp, { filter: 'foo||$eq' })).toThrow(
-            CrudQueryParserException,
-          );
-        });
+        it(
+          'should throw an error, 1',
+          covers('CRUD-SEC-008', () => {
+            expect(
+              qp.parseQuery.bind(qp, { filter: 'foo||$invalid||bar' }),
+            ).toThrow(CrudQueryValidatorException);
+          }),
+        );
+        it(
+          'should throw an error, 2',
+          covers('CRUD-SEC-009', () => {
+            expect(qp.parseQuery.bind(qp, { filter: 'foo||$eq' })).toThrow(
+              CrudQueryParserException,
+            );
+          }),
+        );
         it('should set array, 1', () => {
           const test = qp.parseQuery({ filter: 'foo||$eq||bar' });
           expect(test.getParsedQuery()).toEqual({
@@ -569,11 +576,14 @@ describe('#request-query', () => {
           const test = qp.parseQuery({ foo: '' });
           expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
         });
-        it('should throw an error', () => {
-          expect(qp.parseQuery.bind(qp, { limit: 'a' })).toThrow(
-            CrudQueryValidatorException,
-          );
-        });
+        it(
+          'should throw an error',
+          covers('CRUD-SEC-013', () => {
+            expect(qp.parseQuery.bind(qp, { limit: 'a' })).toThrow(
+              CrudQueryValidatorException,
+            );
+          }),
+        );
         it('should set value', () => {
           const test = qp.parseQuery({ limit: '10' });
           expect(test.getParsedQuery()).toEqual({
@@ -681,16 +691,22 @@ describe('#request-query', () => {
         const test = qp.parseQuery({ foo: '' });
         expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
       });
-      it('should throw an error, 1', () => {
-        expect(qp.parseQuery.bind(qp, { s: 'invalid' })).toThrow(
-          CrudQueryParserException,
-        );
-      });
-      it('should throw an error, 2', () => {
-        expect(qp.parseQuery.bind(qp, { s: 'true' })).toThrow(
-          CrudQueryParserException,
-        );
-      });
+      it(
+        'should throw an error, 1',
+        covers('CRUD-SEC-011', () => {
+          expect(qp.parseQuery.bind(qp, { s: 'invalid' })).toThrow(
+            CrudQueryParserException,
+          );
+        }),
+      );
+      it(
+        'should throw an error, 2',
+        covers('CRUD-SEC-011', () => {
+          expect(qp.parseQuery.bind(qp, { s: 'true' })).toThrow(
+            CrudQueryParserException,
+          );
+        }),
+      );
       it('should parse search', () => {
         const test = qp.parseQuery({ s: '{"$or":[{"id":1},{"name":"foo"}]}' });
         expect(test.getParsedQuery()).toEqual({
@@ -715,13 +731,16 @@ describe('#request-query', () => {
       it('should return instance of CrudQueryParser', () => {
         expect(qp.parseParams({}, {})).toBeInstanceOf(CrudQueryParser);
       });
-      it('should throw an error, 1', () => {
-        const params = { foo: 'bar' };
-        const options: CrudParamsOptionsInterface<TestEntity> = {};
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
+      it(
+        'should throw an error, 1',
+        covers('CRUD-SEC-015', () => {
+          const params = { foo: 'bar' };
+          const options: CrudParamsOptionsInterface<TestEntity> = {};
+          expect(qp.parseParams.bind(qp, params, options)).toThrow(
+            CrudQueryValidatorException,
+          );
+        }),
+      );
       it('should throw an error, 2', () => {
         const params = { foo: 'bar' };
         const options = {};

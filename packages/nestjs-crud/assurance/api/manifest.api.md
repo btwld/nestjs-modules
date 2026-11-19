@@ -11,7 +11,257 @@ export const manifest: {
     readonly package: "@concepta/nestjs-crud";
     readonly baseline: "adc089af12af44e088b92f3b674d09c1963ebe08";
     readonly asvsVersion: "5.0.0";
-    readonly entries: [];
+    readonly entries: [{
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-001";
+        readonly status: "candidate";
+        readonly title: "The request policy is asked before every operation";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/resolvers/crud-adapter.resolver.ts";
+                readonly symbol: "CrudAdapterResolver";
+            }, {
+                readonly file: "src/infrastructure/resolvers/crud-operation.resolver.ts";
+                readonly symbol: "CrudOperationResolver";
+            }, {
+                readonly file: "src/infrastructure/resolvers/crud-cqrs.resolver.ts";
+                readonly symbol: "CrudCqrsResolver";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-002";
+        readonly status: "candidate";
+        readonly title: "What the request policy is handed";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/policies/interfaces/crud-request.interface.ts";
+                readonly symbol: "CrudRequestInterface";
+            }, {
+                readonly file: "src/infrastructure/resolvers/crud-adapter.resolver.ts";
+                readonly symbol: "CrudAdapterResolver";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-003";
+        readonly status: "candidate";
+        readonly title: "A registered CRUD module always provides a request policy";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudProviders";
+            }, {
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudRootRequestPolicyProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-004";
+        readonly status: "candidate";
+        readonly title: "An unknown filter field is refused before the repository";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-006", "REPOSITORY-SEC-007", "REPOSITORY-SEC-020"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#validateWhereFields";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-005";
+        readonly status: "candidate";
+        readonly title: "An unknown sort field is refused before the repository";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-006", "REPOSITORY-SEC-007"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#validateSortFields";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-006";
+        readonly status: "candidate";
+        readonly title: "An unknown select field is refused before the repository";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getSelectFields";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-007";
+        readonly status: "candidate";
+        readonly title: "List and read narrow through select or within";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-FEAT-031", "REPOSITORY-SEC-022", "REPOSITORY-SEC-020", "REPOSITORY-SEC-009"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getReadColumns";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-008";
+        readonly status: "candidate";
+        readonly title: "Only supported filter operators are accepted";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.validator.ts";
+                readonly symbol: "validateComparisonOperator";
+            }, {
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#conditionParser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-009";
+        readonly status: "candidate";
+        readonly title: "A filter value is required and typed";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#conditionParser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-010";
+        readonly status: "candidate";
+        readonly title: "A dotted filter field names one relation and one field";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#conditionParser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-011";
+        readonly status: "candidate";
+        readonly title: "A search must be a JSON object";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#parseSearchQueryParam";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-012";
+        readonly status: "candidate";
+        readonly title: "Search operators take arguments of the right shape";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-scondition.converter.ts";
+                readonly symbol: "SConditionConverter";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-013";
+        readonly status: "candidate";
+        readonly title: "Numeric query parameters must be numbers";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#numericParser";
+            }, {
+                readonly file: "src/infrastructure/request/crud-query.validator.ts";
+                readonly symbol: "validateNumeric";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-014";
+        readonly status: "candidate";
+        readonly title: "A route maxLimit caps a larger limit";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getTake";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-015";
+        readonly status: "candidate";
+        readonly title: "Path params must be configured and typed";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#paramParser";
+            }, {
+                readonly file: "src/infrastructure/request/crud-query.validator.ts";
+                readonly symbol: "validateParamOption";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-016";
+        readonly status: "candidate";
+        readonly title: "Path params pin the row and override the body";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-024"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#buildWhere";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#prepareEntityBeforeSave";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-017";
+        readonly status: "candidate";
+        readonly title: "Caller text in a refusal message is sanitized";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/validation.ts";
+                readonly symbol: "sanitizeForMessage";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-018";
+        readonly status: "candidate";
+        readonly title: "An unexpected handler error is an internal 500";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/queries/handlers/crud-list.handler.ts";
+                readonly symbol: "CrudListHandler";
+            }, {
+                readonly file: "src/application/queries/handlers/crud-read.handler.ts";
+                readonly symbol: "CrudReadHandler";
+            }, {
+                readonly file: "src/infrastructure/exceptions/crud-query.exception.ts";
+                readonly symbol: "CrudQueryException";
+            }];
+        };
+    }];
     readonly retired: [];
     readonly expectations: {
         readonly options: [];

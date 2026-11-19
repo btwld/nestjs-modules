@@ -5,6 +5,7 @@ import {
   WhereOperator,
 } from '@concepta/nestjs-repository';
 
+import { covers } from '../../../manifest.covers.js';
 import { type SCondition } from '../crud-query.types.js';
 import { SConditionConverter } from '../crud-scondition.converter.js';
 
@@ -457,13 +458,16 @@ describe('SConditionConverter', () => {
   });
 
   describe('validation errors', () => {
-    it('should throw BadRequestException for $in with non-array value', () => {
-      expect(() =>
-        SConditionConverter.convert<TestEntity>({
-          status: { $in: 'not-array' },
-        }),
-      ).toThrow(BadRequestException);
-    });
+    it(
+      'should throw BadRequestException for $in with non-array value',
+      covers('CRUD-SEC-012', () => {
+        expect(() =>
+          SConditionConverter.convert<TestEntity>({
+            status: { $in: 'not-array' },
+          }),
+        ).toThrow(BadRequestException);
+      }),
+    );
 
     it('should throw BadRequestException for $nin with non-array value', () => {
       expect(() =>
@@ -481,13 +485,16 @@ describe('SConditionConverter', () => {
       ).toThrow(/requires array/);
     });
 
-    it('should throw BadRequestException for $between with single element', () => {
-      expect(() =>
-        SConditionConverter.convert<TestEntity>({
-          age: { $between: [1] as unknown as number },
-        }),
-      ).toThrow(BadRequestException);
-    });
+    it(
+      'should throw BadRequestException for $between with single element',
+      covers('CRUD-SEC-012', () => {
+        expect(() =>
+          SConditionConverter.convert<TestEntity>({
+            age: { $between: [1] as unknown as number },
+          }),
+        ).toThrow(BadRequestException);
+      }),
+    );
 
     it('should throw BadRequestException for $between with non-array', () => {
       expect(() =>

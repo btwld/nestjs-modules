@@ -15,7 +15,399 @@ export const manifest = defineManifest({
   package: '@concepta/nestjs-crud',
   baseline: 'adc089af12af44e088b92f3b674d09c1963ebe08',
   asvsVersion: '5.0.0',
-  entries: [],
+  entries: [
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-001',
+      status: 'candidate',
+      title: 'The request policy is asked before every operation',
+      statement:
+        'Each built-in resolver (adapter, operation and CQRS) awaits the ' +
+        'request policy before dispatching list, read, create, createBatch, ' +
+        'update, replace, delete, softDelete or restore. A policy that throws ' +
+        'stops the operation with its own status, and nothing is written.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/resolvers/crud-adapter.resolver.ts',
+            symbol: 'CrudAdapterResolver',
+          },
+          {
+            file: 'src/infrastructure/resolvers/crud-operation.resolver.ts',
+            symbol: 'CrudOperationResolver',
+          },
+          {
+            file: 'src/infrastructure/resolvers/crud-cqrs.resolver.ts',
+            symbol: 'CrudCqrsResolver',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-002',
+      status: 'candidate',
+      title: 'What the request policy is handed',
+      statement:
+        'The policy is handed the CRUD context, whose operation is the ' +
+        'route’s, and the request body on create, update and replace, or ' +
+        '{ bulk } on createBatch; no body on list, read, delete, softDelete ' +
+        'or restore.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/policies/interfaces/crud-request.interface.ts',
+            symbol: 'CrudRequestInterface',
+          },
+          {
+            file: 'src/infrastructure/resolvers/crud-adapter.resolver.ts',
+            symbol: 'CrudAdapterResolver',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-003',
+      status: 'candidate',
+      title: 'A registered CRUD module always provides a request policy',
+      statement:
+        'A forRoot, forRootAsync, register or registerAsync module provides ' +
+        'the request policy that the resolvers it provides require: its own ' +
+        'requestPolicy, else the root’s, else one that lets every request ' +
+        'run. Its own is used instead of the root’s, never combined with it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudProviders',
+          },
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudRootRequestPolicyProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-004',
+      status: 'candidate',
+      title: 'An unknown filter field is refused before the repository',
+      statement:
+        'In the CRUD adapter, a root field of filter, or, s, a path param or ' +
+        'the route’s default filter that is not a reported column of the ' +
+        'entity is refused with 400 before the repository is called, on ' +
+        'list, read and every write’s pre-read, inside compound conditions ' +
+        'too. A relation-tagged field, and a column the caller may not read, ' +
+        'are left to the repository to refuse.',
+      dependsOn: [
+        'REPOSITORY-SEC-006',
+        'REPOSITORY-SEC-007',
+        'REPOSITORY-SEC-020',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#validateWhereFields',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-005',
+      status: 'candidate',
+      title: 'An unknown sort field is refused before the repository',
+      statement:
+        'In the CRUD adapter, on list, a sort field, or the route’s default ' +
+        'sort field, that is not a reported column of the entity is refused ' +
+        'with 400 before the repository is called. A relation-tagged sort ' +
+        'key is left to the repository to refuse.',
+      dependsOn: ['REPOSITORY-SEC-006', 'REPOSITORY-SEC-007'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#validateSortFields',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-006',
+      status: 'candidate',
+      title: 'An unknown select field is refused before the repository',
+      statement:
+        'In the CRUD adapter, on list and read, a select field that is not a ' +
+        'column of the entity is refused with 400 before the repository is ' +
+        'called. A selected column the route’s allow or exclude leaves out ' +
+        'is not passed on, except the primary and persist columns, which are ' +
+        'always added.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getSelectFields',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-007',
+      status: 'candidate',
+      title: 'List and read narrow through select or within',
+      statement:
+        'In the CRUD adapter, list and read pass a request’s select fields, ' +
+        'with the persist and primary columns, to the repository as select. ' +
+        'Without select fields they pass the route’s columns, with the ' +
+        'persist and primary columns, as within, when that list is not empty.',
+      dependsOn: [
+        'REPOSITORY-FEAT-031',
+        'REPOSITORY-SEC-022',
+        'REPOSITORY-SEC-020',
+        'REPOSITORY-SEC-009',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getReadColumns',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-008',
+      status: 'candidate',
+      title: 'Only supported filter operators are accepted',
+      statement:
+        'A filter or or condition whose operator is not one of the ' +
+        'supported comparison operators is refused with 400 ' +
+        'CRUD_QUERY_VALIDATOR_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.validator.ts',
+            symbol: 'validateComparisonOperator',
+          },
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#conditionParser',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-009',
+      status: 'candidate',
+      title: 'A filter value is required and typed',
+      statement:
+        'A filter or or condition must carry a value, except with $null and ' +
+        '$nnull, and each value must be a non-empty string, a number, a ' +
+        'boolean or an ISO date, or it is refused with 400 ' +
+        'CRUD_QUERY_PARSER_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#conditionParser',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-010',
+      status: 'candidate',
+      title: 'A dotted filter field names one relation and one field',
+      statement:
+        'A dotted filter field must be exactly relation.field, both parts ' +
+        'non-empty, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#conditionParser',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-011',
+      status: 'candidate',
+      title: 'A search must be a JSON object',
+      statement:
+        'An s parameter that is not valid JSON, or not a JSON object, is ' +
+        'refused with 400 CRUD_QUERY_PARSER_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#parseSearchQueryParam',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-012',
+      status: 'candidate',
+      title: 'Search operators take arguments of the right shape',
+      statement:
+        'In an s parameter, and in a default filter given in search form, ' +
+        '$in and $nin need an array, $between a two-element array, and a ' +
+        'field’s operator object a known operator, or the request is ' +
+        'refused with 400.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-scondition.converter.ts',
+            symbol: 'SConditionConverter',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-013',
+      status: 'candidate',
+      title: 'Numeric query parameters must be numbers',
+      statement:
+        'limit, offset, page, cache and includeDeleted must parse as numbers ' +
+        'that read back exactly as given, or the request is refused with 400 ' +
+        'CRUD_QUERY_VALIDATOR_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#numericParser',
+          },
+          {
+            file: 'src/infrastructure/request/crud-query.validator.ts',
+            symbol: 'validateNumeric',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-014',
+      status: 'candidate',
+      title: 'A route maxLimit caps a larger limit',
+      statement:
+        'In the CRUD adapter, on a route with maxLimit, a limit (from the ' +
+        'request, else the route) above maxLimit is taken as maxLimit, and ' +
+        'list takes maxLimit when neither gives one.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getTake',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-015',
+      status: 'candidate',
+      title: 'Path params must be configured and typed',
+      statement:
+        'A path param must be configured with a field and a type through ' +
+        '@CrudParams or the controller’s request.params, unless disabled, ' +
+        'or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR; a ' +
+        'number or uuid param that does not parse as one is refused the ' +
+        'same way.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#paramParser',
+          },
+          {
+            file: 'src/infrastructure/request/crud-query.validator.ts',
+            symbol: 'validateParamOption',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-016',
+      status: 'candidate',
+      title: 'Path params pin the row and override the body',
+      statement:
+        'In the CRUD adapter, each path param configured through @CrudParams ' +
+        'or the controller’s request.params is ANDed as an equality into ' +
+        'the where of list, read and every write’s pre-read, and its value ' +
+        'replaces the body’s value for the same key on create, createBatch, ' +
+        'update and replace.',
+      dependsOn: ['REPOSITORY-SEC-001', 'REPOSITORY-SEC-024'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#buildWhere',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#prepareEntityBeforeSave',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-017',
+      status: 'candidate',
+      title: 'Caller text in a refusal message is sanitized',
+      statement:
+        'Caller text echoed in a CRUD 400 message is passed through ' +
+        'sanitizeForMessage, which removes markup, quote and control ' +
+        'characters and keeps at most 100 characters.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/validation.ts',
+            symbol: 'sanitizeForMessage',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-018',
+      status: 'candidate',
+      title: 'An unexpected handler error is an internal 500',
+      statement:
+        'The built-in list and read handlers rethrow an HTTP exception ' +
+        'unchanged and wrap any other error as CRUD_QUERY_ERROR, a 500 with ' +
+        'fault internal.',
+      evidence: {
+        code: [
+          {
+            file: 'src/application/queries/handlers/crud-list.handler.ts',
+            symbol: 'CrudListHandler',
+          },
+          {
+            file: 'src/application/queries/handlers/crud-read.handler.ts',
+            symbol: 'CrudReadHandler',
+          },
+          {
+            file: 'src/infrastructure/exceptions/crud-query.exception.ts',
+            symbol: 'CrudQueryException',
+          },
+        ],
+      },
+    },
+  ],
   retired: [],
   expectations: { options: [] },
   ports: [],

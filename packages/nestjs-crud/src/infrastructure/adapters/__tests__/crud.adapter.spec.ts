@@ -6,6 +6,7 @@ import { createMockRepository } from '@concepta/nestjs-repository/testing';
 import { TestCrudAdapter } from '../../../__fixtures__/crud/adapters/test-crud.adapter.js';
 import { mockCrudContext } from '../../../__fixtures__/crud/mocks/crud-context.mock.js';
 import { mockCrudParsedQuery } from '../../../__fixtures__/crud/mocks/crud-parsed-query.mock.js';
+import { covers } from '../../../manifest.covers.js';
 import { type CrudContextOptionsInterface } from '../../interceptors/interfaces/crud-context-options.interface.js';
 
 interface TestEntity {
@@ -130,11 +131,16 @@ describe('CrudAdapter', () => {
       );
     });
 
-    it('should cap query.limit to maxLimit', () => {
-      expect(
-        adapter.getTake(mockCrudParsedQuery({ limit: 100 }), { maxLimit: 50 }),
-      ).toEqual(50);
-    });
+    it(
+      'should cap query.limit to maxLimit',
+      covers('CRUD-SEC-014', () => {
+        expect(
+          adapter.getTake(mockCrudParsedQuery({ limit: 100 }), {
+            maxLimit: 50,
+          }),
+        ).toEqual(50);
+      }),
+    );
 
     it('should return query.limit when under maxLimit', () => {
       expect(
@@ -158,11 +164,14 @@ describe('CrudAdapter', () => {
       ).toEqual(10);
     });
 
-    it('should return maxLimit when no query.limit and no options.limit', () => {
-      expect(adapter.getTake(mockCrudParsedQuery(), { maxLimit: 50 })).toEqual(
-        50,
-      );
-    });
+    it(
+      'should return maxLimit when no query.limit and no options.limit',
+      covers('CRUD-SEC-014', () => {
+        expect(
+          adapter.getTake(mockCrudParsedQuery(), { maxLimit: 50 }),
+        ).toEqual(50);
+      }),
+    );
 
     it('should return null when no limits set', () => {
       expect(adapter.getTake(mockCrudParsedQuery(), {})).toBeNull();
@@ -261,49 +270,55 @@ describe('CrudAdapter', () => {
   });
 
   describe('getSelectFields', () => {
-    it('should refuse a field that is not a column', () => {
-      // Parsed from a query string, so any field name can arrive.
-      const untyped = new TestCrudAdapter<PlainLiteralObject>(
-        createMockRepository<PlainLiteralObject>({
-          name: 'TestEntity',
-          type: TestEntityClass,
-          columns: [
-            {
-              name: 'id',
-              isPrimary: true,
-              isRemoveDate: false,
-              isVersion: false,
-            },
-            {
-              name: 'name',
-              isPrimary: false,
-              isRemoveDate: false,
-              isVersion: false,
-            },
-          ],
-        }),
-      );
+    it(
+      'should refuse a field that is not a column',
+      covers('CRUD-SEC-006', () => {
+        // Parsed from a query string, so any field name can arrive.
+        const untyped = new TestCrudAdapter<PlainLiteralObject>(
+          createMockRepository<PlainLiteralObject>({
+            name: 'TestEntity',
+            type: TestEntityClass,
+            columns: [
+              {
+                name: 'id',
+                isPrimary: true,
+                isRemoveDate: false,
+                isVersion: false,
+              },
+              {
+                name: 'name',
+                isPrimary: false,
+                isRemoveDate: false,
+                isVersion: false,
+              },
+            ],
+          }),
+        );
 
-      expect(() =>
-        untyped.exposedGetSelectFields(
-          { ...mockCrudParsedQuery(), fields: ['name', 'nickname'] },
-          {},
-        ),
-      ).toThrow(
-        new BadRequestException(
-          "Invalid select field 'nickname' for entity 'TestEntity'",
-        ),
-      );
-    });
+        expect(() =>
+          untyped.exposedGetSelectFields(
+            { ...mockCrudParsedQuery(), fields: ['name', 'nickname'] },
+            {},
+          ),
+        ).toThrow(
+          new BadRequestException(
+            "Invalid select field 'nickname' for entity 'TestEntity'",
+          ),
+        );
+      }),
+    );
 
-    it('should leave out a column the route does not allow', () => {
-      expect(
-        adapter.exposedGetSelectFields(
-          { ...mockCrudParsedQuery(), fields: ['name', 'age'] },
-          { exclude: ['age'] },
-        ),
-      ).toEqual(['name', 'id']);
-    });
+    it(
+      'should leave out a column the route does not allow',
+      covers('CRUD-SEC-006', () => {
+        expect(
+          adapter.exposedGetSelectFields(
+            { ...mockCrudParsedQuery(), fields: ['name', 'age'] },
+            { exclude: ['age'] },
+          ),
+        ).toEqual(['name', 'id']);
+      }),
+    );
   });
 
   describe('buildFindOptions', () => {
@@ -318,12 +333,15 @@ describe('CrudAdapter', () => {
         }),
       );
 
-    it('should leave the route’s columns to the repository to narrow when the caller selects none', () => {
-      const options = optionsFor([]);
+    it(
+      'should leave the route’s columns to the repository to narrow when the caller selects none',
+      covers('CRUD-SEC-007', () => {
+        const options = optionsFor([]);
 
-      expect(options.select).toBeUndefined();
-      expect(options.within).toEqual(['id', 'name', 'age']);
-    });
+        expect(options.select).toBeUndefined();
+        expect(options.within).toEqual(['id', 'name', 'age']);
+      }),
+    );
 
     it('should keep the route’s own narrowing in what the repository narrows within', () => {
       const options = optionsFor([], { exclude: ['age'] });
@@ -332,31 +350,37 @@ describe('CrudAdapter', () => {
       expect(options.within).toEqual(['id', 'name']);
     });
 
-    it('should select what the caller asks for, which the repository checks strictly', () => {
-      const options = optionsFor(['name']);
+    it(
+      'should select what the caller asks for, which the repository checks strictly',
+      covers('CRUD-SEC-007', () => {
+        const options = optionsFor(['name']);
 
-      expect(options.select).toEqual(['name', 'id']);
-      expect(options.within).toBeUndefined();
-    });
+        expect(options.select).toEqual(['name', 'id']);
+        expect(options.within).toBeUndefined();
+      }),
+    );
 
-    it('should refuse a sort field that is not a column', () => {
-      const { adapter: untyped } = untypedAdapter();
+    it(
+      'should refuse a sort field that is not a column',
+      covers('CRUD-SEC-005', () => {
+        const { adapter: untyped } = untypedAdapter();
 
-      expect(() =>
-        untyped.exposedBuildFindOptions(
-          mockCrudContext({
-            query: {
-              ...mockCrudParsedQuery(),
-              sort: [{ field: 'nickname', order: 'ASC' }],
-            },
-          }),
-        ),
-      ).toThrow(
-        new BadRequestException(
-          "Invalid sort field 'nickname' for entity 'TestEntity'",
-        ),
-      );
-    });
+        expect(() =>
+          untyped.exposedBuildFindOptions(
+            mockCrudContext({
+              query: {
+                ...mockCrudParsedQuery(),
+                sort: [{ field: 'nickname', order: 'ASC' }],
+              },
+            }),
+          ),
+        ).toThrow(
+          new BadRequestException(
+            "Invalid sort field 'nickname' for entity 'TestEntity'",
+          ),
+        );
+      }),
+    );
 
     it('should refuse a route default sort field that is not a column', () => {
       const { adapter: untyped } = untypedAdapter();
@@ -408,25 +432,28 @@ describe('CrudAdapter', () => {
   });
 
   describe('list', () => {
-    it('should refuse an unknown sort field before the repository is called', async () => {
-      const { adapter: untyped, repository } = untypedAdapter();
+    it(
+      'should refuse an unknown sort field before the repository is called',
+      covers('CRUD-SEC-005', async () => {
+        const { adapter: untyped, repository } = untypedAdapter();
 
-      await expect(
-        untyped.list(
-          mockCrudContext({
-            query: {
-              ...mockCrudParsedQuery(),
-              sort: [{ field: 'nickname', order: 'ASC' }],
-            },
-          }),
-        ),
-      ).rejects.toThrow(
-        new BadRequestException(
-          "Invalid sort field 'nickname' for entity 'TestEntity'",
-        ),
-      );
-      expect(repository.findAndCount).not.toHaveBeenCalled();
-    });
+        await expect(
+          untyped.list(
+            mockCrudContext({
+              query: {
+                ...mockCrudParsedQuery(),
+                sort: [{ field: 'nickname', order: 'ASC' }],
+              },
+            }),
+          ),
+        ).rejects.toThrow(
+          new BadRequestException(
+            "Invalid sort field 'nickname' for entity 'TestEntity'",
+          ),
+        );
+        expect(repository.findAndCount).not.toHaveBeenCalled();
+      }),
+    );
   });
 
   describe('read', () => {
@@ -549,13 +576,16 @@ describe('CrudAdapter', () => {
       expect(result?.name).toEqual('Test');
     });
 
-    it('should apply matching route params over the dto', () => {
-      const dto = { id: '1', name: 'Test' } as TestEntity;
-      const context = mockCrudContext({ params: { id: 'overridden' } });
-      const result = adapter.prepareEntityBeforeSave(dto, context);
-      expect(result).toBeDefined();
-      expect(result?.id).toEqual('overridden');
-    });
+    it(
+      'should apply matching route params over the dto',
+      covers('CRUD-SEC-016', () => {
+        const dto = { id: '1', name: 'Test' } as TestEntity;
+        const context = mockCrudContext({ params: { id: 'overridden' } });
+        const result = adapter.prepareEntityBeforeSave(dto, context);
+        expect(result).toBeDefined();
+        expect(result?.id).toEqual('overridden');
+      }),
+    );
 
     it('should apply route params not present in dto (matches update/replace)', () => {
       const dto = { name: 'Test' } as TestEntity;
@@ -575,10 +605,13 @@ describe('CrudAdapter', () => {
       expect(adapter.exposedBuildWhere(ctx)).toBeUndefined();
     });
 
-    it('should convert single param to eq condition', () => {
-      const ctx = mockCrudContext({ params: { id: '5' } });
-      expect(adapter.exposedBuildWhere(ctx)).toEqual(Where.eq('id', '5'));
-    });
+    it(
+      'should convert single param to eq condition',
+      covers('CRUD-SEC-016', () => {
+        const ctx = mockCrudContext({ params: { id: '5' } });
+        expect(adapter.exposedBuildWhere(ctx)).toEqual(Where.eq('id', '5'));
+      }),
+    );
 
     it('should combine multiple params with and', () => {
       const ctx = mockCrudContext({ params: { id: '1', name: 'test' } });
@@ -749,26 +782,37 @@ describe('CrudAdapter', () => {
       ).not.toThrow();
     });
 
-    it('should throw for invalid root entity field', () => {
-      expect(() =>
-        adapter.exposedValidateWhereFields(Where.eq('unknown', 'foo')),
-      ).toThrow(BadRequestException);
-    });
+    it(
+      'should throw for invalid root entity field',
+      covers('CRUD-SEC-004', () => {
+        expect(() =>
+          adapter.exposedValidateWhereFields(Where.eq('unknown', 'foo')),
+        ).toThrow(BadRequestException);
+      }),
+    );
 
-    it('should skip validation for relation-tagged condition', () => {
-      const condition = Where.rel('posts', Where.eq('title', 'hello'));
-      expect(() => adapter.exposedValidateWhereFields(condition)).not.toThrow();
-    });
+    it(
+      'should skip validation for relation-tagged condition',
+      covers('CRUD-SEC-004', () => {
+        const condition = Where.rel('posts', Where.eq('title', 'hello'));
+        expect(() =>
+          adapter.exposedValidateWhereFields(condition),
+        ).not.toThrow();
+      }),
+    );
 
-    it('should validate compound clause recursively', () => {
-      const clause = Where.and(
-        Where.eq('name', 'foo'),
-        Where.eq('invalid', 'bar'),
-      );
-      expect(() => adapter.exposedValidateWhereFields(clause)).toThrow(
-        BadRequestException,
-      );
-    });
+    it(
+      'should validate compound clause recursively',
+      covers('CRUD-SEC-004', () => {
+        const clause = Where.and(
+          Where.eq('name', 'foo'),
+          Where.eq('invalid', 'bar'),
+        );
+        expect(() => adapter.exposedValidateWhereFields(clause)).toThrow(
+          BadRequestException,
+        );
+      }),
+    );
 
     it('should pass compound clause mixing relation and valid root conditions', () => {
       const clause = Where.and(

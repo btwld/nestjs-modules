@@ -3,6 +3,7 @@ import { BadRequestException } from '@nestjs/common';
 import { mockCrudContext } from '../../../../__fixtures__/crud/mocks/crud-context.mock.js';
 import { createPaginatedResponse } from '../../../../__fixtures__/crud/mocks/crud-paginated-response.mock.js';
 import { CrudQueryException } from '../../../../infrastructure/exceptions/crud-query.exception.js';
+import { covers } from '../../../../manifest.covers.js';
 import { CrudListQuery } from '../../impl/crud-list.query.js';
 import { CrudListHandler } from '../crud-list.handler.js';
 
@@ -35,30 +36,36 @@ describe('CrudListHandler', () => {
       expect(adapter.list).toHaveBeenCalledWith(context);
     });
 
-    it('should re-throw HttpException as-is', async () => {
-      const handler = new CrudListHandler<TestEntity>(adapter);
-      const context = mockCrudContext<TestEntity>();
-      const httpError = new BadRequestException('Invalid query');
+    it(
+      'should re-throw HttpException as-is',
+      covers('CRUD-SEC-018', async () => {
+        const handler = new CrudListHandler<TestEntity>(adapter);
+        const context = mockCrudContext<TestEntity>();
+        const httpError = new BadRequestException('Invalid query');
 
-      vi.spyOn(adapter, 'list').mockRejectedValueOnce(httpError);
+        vi.spyOn(adapter, 'list').mockRejectedValueOnce(httpError);
 
-      await expect(handler.execute(new CrudListQuery(context))).rejects.toThrow(
-        httpError,
-      );
-    });
+        await expect(
+          handler.execute(new CrudListQuery(context)),
+        ).rejects.toThrow(httpError);
+      }),
+    );
 
-    it('should wrap non-Http errors in CrudQueryException', async () => {
-      const handler = new CrudListHandler<TestEntity>(adapter);
-      const context = mockCrudContext<TestEntity>();
+    it(
+      'should wrap non-Http errors in CrudQueryException',
+      covers('CRUD-SEC-018', async () => {
+        const handler = new CrudListHandler<TestEntity>(adapter);
+        const context = mockCrudContext<TestEntity>();
 
-      vi.spyOn(adapter, 'list').mockRejectedValueOnce(
-        new Error('database timeout'),
-      );
+        vi.spyOn(adapter, 'list').mockRejectedValueOnce(
+          new Error('database timeout'),
+        );
 
-      await expect(handler.execute(new CrudListQuery(context))).rejects.toThrow(
-        CrudQueryException,
-      );
-    });
+        await expect(
+          handler.execute(new CrudListQuery(context)),
+        ).rejects.toThrow(CrudQueryException);
+      }),
+    );
 
     it('should include entity name in CrudQueryException', async () => {
       const handler = new CrudListHandler<TestEntity>(adapter);
