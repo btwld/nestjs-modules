@@ -1,3 +1,4 @@
+import { covers } from '../../../manifest.covers.js';
 import {
   CrudMetadata,
   CrudMetadataLookupTarget,
@@ -666,31 +667,34 @@ describe('CrudMetadata', () => {
   });
 
   describe('deduplicateByProperty - error handling', () => {
-    it('should throw TypeError when array contains non-object items', () => {
-      // Create a decorator with dedupeBy that stores primitive values
-      // We force this by manually constructing metadata with DEDUPE_BY
-      const PrimitiveWithDedupeDecorator = CrudMetadata.createDecorator<
-        string[]
-      >({
-        key: 'test:primitive-dedupe',
-        lookupTarget: CrudMetadataLookupTarget.MethodAndClass,
-        dedupeBy: 'field',
-      });
+    it(
+      'should throw TypeError when array contains non-object items',
+      covers('CRUD-INV-023', () => {
+        // Create a decorator with dedupeBy that stores primitive values
+        // We force this by manually constructing metadata with DEDUPE_BY
+        const PrimitiveWithDedupeDecorator = CrudMetadata.createDecorator<
+          string[]
+        >({
+          key: 'test:primitive-dedupe',
+          lookupTarget: CrudMetadataLookupTarget.MethodAndClass,
+          dedupeBy: 'field',
+        });
 
-      @PrimitiveWithDedupeDecorator(['a', 'b'])
-      class TestClass {
-        testMethod() {}
-      }
+        @PrimitiveWithDedupeDecorator(['a', 'b'])
+        class TestClass {
+          testMethod() {}
+        }
 
-      const handler = TestClass.prototype.testMethod;
-      expect(() =>
-        CrudMetadata.getHierarchyArray(
-          PrimitiveWithDedupeDecorator,
-          handler,
-          TestClass,
-        ),
-      ).toThrow(TypeError);
-    });
+        const handler = TestClass.prototype.testMethod;
+        expect(() =>
+          CrudMetadata.getHierarchyArray(
+            PrimitiveWithDedupeDecorator,
+            handler,
+            TestClass,
+          ),
+        ).toThrow(TypeError);
+      }),
+    );
   });
 
   describe('edge cases', () => {

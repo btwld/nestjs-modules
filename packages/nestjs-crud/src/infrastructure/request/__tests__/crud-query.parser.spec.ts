@@ -714,17 +714,20 @@ describe('#request-query', () => {
           search: { $or: [{ id: 1 }, { name: 'foo' }] },
         });
       });
-      it('should suppress filter and or when search is present', () => {
-        const test = qp.parseQuery({
-          s: '{"$or":[{"id":1}]}',
-          filter: 'foo||$eq||bar',
-          or: 'foo||$ne||baz',
-        });
-        expect(test.getParsedQuery()).toEqual({
-          ...EMPTY_PARSED,
-          search: { $or: [{ id: 1 }] },
-        });
-      });
+      it(
+        'should suppress filter and or when search is present',
+        covers('CRUD-INV-028', () => {
+          const test = qp.parseQuery({
+            s: '{"$or":[{"id":1}]}',
+            filter: 'foo||$eq||bar',
+            or: 'foo||$ne||baz',
+          });
+          expect(test.getParsedQuery()).toEqual({
+            ...EMPTY_PARSED,
+            search: { $or: [{ id: 1 }] },
+          });
+        }),
+      );
     });
 
     describe('#parseParams', () => {

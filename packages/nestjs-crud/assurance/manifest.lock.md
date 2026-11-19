@@ -2,6 +2,209 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## CRUD-INV-001
+
+- kind: INV · status: observed
+- statement: sha256:f05ee8d09709
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > read > should throw NotFoundException when not found
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > update > should throw NotFoundException when entity not found
+
+## CRUD-INV-002
+
+- kind: INV · status: observed
+- dependsOn: REPOSITORY-SEC-039
+- statement: sha256:032684fa6ce5
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > restore > should clear dateDeleted in database
+
+## CRUD-INV-003
+
+- kind: INV · status: observed
+- statement: sha256:2870e73f728f
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > create > should throw BadRequestException for null dto
+
+## CRUD-INV-004
+
+- kind: INV · status: observed
+- statement: sha256:1e87e9ecb662
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should throw BadRequestException for empty bulk
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should throw BadRequestException for null dto
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should throw BadRequestException when all items are invalid
+
+## CRUD-INV-005
+
+- kind: INV · status: observed
+- statement: sha256:51e6a46bdaa6
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > If-Match precondition parsing > should never compute precondition on a read route, even with a header sent
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > If-Match precondition parsing > should reject "3", "4" with 400 (fails parsing)
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > If-Match precondition parsing > should reject "abc" with 400 (fails parsing)
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > If-Match precondition parsing > should reject 3 with 400 (fails parsing)
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > If-Match precondition parsing > should reject W/"3" with 400 (fails parsing)
+
+## CRUD-INV-006
+
+- kind: INV · status: observed
+- statement: sha256:09da1405a0f1
+- covers:
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > @CrudRequireVersion > should reject with 428 on Delete (controller-level, inherited)
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > @CrudRequireVersion > should reject with 428 when If-Match: * is sent — it states no version
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > @CrudRequireVersion > should reject with 428 when no If-Match is sent (controller-level, inherited by Update)
+
+## CRUD-INV-007
+
+- kind: INV · status: observed
+- statement: sha256:07c7b1112adc
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-context.interceptor.e2e-spec.ts › #crud > If-Match precondition parsing > should reject a well-formed "3" with 400 (parses fine, but no version column)
+
+## CRUD-INV-008
+
+- kind: INV · status: observed
+- dependsOn: REPOSITORY-FEAT-033, REPOSITORY-INV-002
+- statement: sha256:5165b9c97b9d
+- covers:
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > delete and soft-delete with a stale If-Match > should reject DELETE with a stale If-Match
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > delete and soft-delete with a stale If-Match > should reject soft-delete with a stale If-Match
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > update with If-Match > should reproduce the #472 timeline: a concurrent write invalidates the first client's stale If-Match
+
+## CRUD-INV-009
+
+- kind: INV · status: observed
+- statement: sha256:a13ce2bb5b10
+- covers:
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > reading a resource > should carry version per item and no strong ETag on List
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > reading a resource > should omit the strong ETag when the response is narrowed with select
+  - packages/nestjs-crud/src/__tests__/optimistic-locking.e2e-spec.ts › optimistic locking (If-Match / ETag) > reading a resource > should return ETag and a body carrying version on Read
+
+## CRUD-INV-010
+
+- kind: INV · status: candidate
+- statement: sha256:a320f9c8b252
+- covers: none
+
+## CRUD-INV-011
+
+- kind: INV · status: candidate
+- statement: sha256:222e7e6b2f55
+- covers: none
+
+## CRUD-INV-012
+
+- kind: INV · status: candidate
+- statement: sha256:fb5fe3ef9205
+- covers: none
+
+## CRUD-INV-013
+
+- kind: INV · status: candidate
+- statement: sha256:b61dc57cbe98
+- covers: none
+
+## CRUD-INV-014
+
+- kind: INV · status: observed
+- statement: sha256:f48acddc203a
+- covers:
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > build() - Path 1: Pre-decorated class > should throw when entity metadata is missing
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > build() - Path 3: Hybrid > should throw when entity metadata is missing
+
+## CRUD-INV-015
+
+- kind: INV · status: observed
+- statement: sha256:8ded53338fb5
+- covers:
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > build() - Path 1: Pre-decorated class > should throw when @CrudEntity is applied without @CrudController
+
+## CRUD-INV-016
+
+- kind: INV · status: observed
+- statement: sha256:0c20b7a63875
+- covers:
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > validateOperations() > should throw on duplicate method names
+
+## CRUD-INV-017
+
+- kind: INV · status: observed
+- statement: sha256:b87c81a50fd0
+- covers:
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > build() - Path 3: Hybrid > should throw when method exists with mismatched operation
+
+## CRUD-INV-018
+
+- kind: INV · status: candidate
+- statement: sha256:9f37ae688024
+- covers: none
+
+## CRUD-INV-019
+
+- kind: INV · status: candidate
+- statement: sha256:71f79c4072a6
+- covers: none
+
+## CRUD-INV-020
+
+- kind: INV · status: candidate
+- statement: sha256:76ed7bbb2e2d
+- covers: none
+
+## CRUD-INV-021
+
+- kind: INV · status: candidate
+- statement: sha256:b14f887d3b0d
+- covers: none
+
+## CRUD-INV-022
+
+- kind: INV · status: candidate
+- statement: sha256:f06738b94a90
+- covers: none
+
+## CRUD-INV-023
+
+- kind: INV · status: observed
+- statement: sha256:a8b5432dccc4
+- covers:
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metadata.service.spec.ts › CrudMetadata > deduplicateByProperty - error handling > should throw TypeError when array contains non-object items
+
+## CRUD-INV-024
+
+- kind: INV · status: candidate
+- statement: sha256:42ef7a3da3ef
+- covers: none
+
+## CRUD-INV-025
+
+- kind: INV · status: candidate
+- statement: sha256:3b3f303d2404
+- covers: none
+
+## CRUD-INV-026
+
+- kind: INV · status: candidate
+- dependsOn: REPOSITORY-SEC-081
+- statement: sha256:c673240bfe71
+- covers: none
+
+## CRUD-INV-027
+
+- kind: INV · status: observed
+- statement: sha256:65fab61beff9
+- covers:
+  - packages/nestjs-crud/src/infrastructure/schemas/__tests__/crud-create-batch.schema.spec.ts › createBatchSchema > rejects an empty bulk array (matching legacy @ArrayNotEmpty())
+  - packages/nestjs-crud/src/infrastructure/schemas/__tests__/crud-response-paginated.schema.spec.ts › paginatedSchema > rejects an item that does not match the item schema
+  - packages/nestjs-crud/src/infrastructure/schemas/__tests__/crud-response-paginated.schema.spec.ts › paginatedSchema > strips unknown keys
+
+## CRUD-INV-028
+
+- kind: INV · status: observed
+- statement: sha256:875f88133a48
+- covers:
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parse search > should suppress filter and or when search is present
+
 ## CRUD-SEC-001
 
 - kind: SEC · status: candidate

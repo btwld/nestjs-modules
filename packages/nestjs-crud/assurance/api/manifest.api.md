@@ -385,6 +385,375 @@ export const manifest: {
                 readonly symbol: "CrudAdapter#getOneOrFail";
             }];
         };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-001";
+        readonly status: "observed";
+        readonly title: "A missing row is a 404 on update and read";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getOneOrFail";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-002";
+        readonly status: "observed";
+        readonly title: "Restore finds a soft-deleted row";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-039"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#restore";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-003";
+        readonly status: "observed";
+        readonly title: "Create needs an object body";
+        readonly statement: "Create refuses a body that is not an object with a 400.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#create";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-004";
+        readonly status: "observed";
+        readonly title: "CreateBatch needs a non-empty bulk";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#createBatch";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-005";
+        readonly status: "observed";
+        readonly title: "If-Match is checked only on writes";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-precondition.parser.ts";
+                readonly symbol: "parseIfMatch";
+            }, {
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay#resolve";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-006";
+        readonly status: "observed";
+        readonly title: "requireVersion needs a versioned If-Match";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay#resolve";
+            }, {
+                readonly file: "src/infrastructure/exceptions/crud-precondition-required.exception.ts";
+                readonly symbol: "CrudPreconditionRequiredException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-007";
+        readonly status: "observed";
+        readonly title: "A versioned If-Match needs a version column";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay#resolve";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-008";
+        readonly status: "observed";
+        readonly title: "A stale If-Match conflicts";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-INV-002", "REPOSITORY-FEAT-033"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#update";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#delete";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#softDelete";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-009";
+        readonly status: "observed";
+        readonly title: "A strong ETag only on a single resource";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-etag.interceptor.ts";
+                readonly symbol: "CrudETagInterceptor#applyETag";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-010";
+        readonly status: "candidate";
+        readonly title: "A context failure is an internal 500";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay#resolve";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-011";
+        readonly status: "candidate";
+        readonly title: "The CRUD context exists only on CRUD handlers";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay#attach";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-012";
+        readonly status: "candidate";
+        readonly title: "An unconfigured route fails before the policy";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/resolvers/crud-operation.resolver.ts";
+                readonly symbol: "CrudOperationResolver";
+            }, {
+                readonly file: "src/infrastructure/resolvers/crud-cqrs.resolver.ts";
+                readonly symbol: "CrudCqrsResolver";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-013";
+        readonly status: "candidate";
+        readonly title: "CRUD decorators refuse a wrong target";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/util/apply-assert-target.decorator.ts";
+                readonly symbol: "applyAssertTarget";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-014";
+        readonly status: "observed";
+        readonly title: "The builder needs an entity";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#build";
+            }, {
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#buildHybrid";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-015";
+        readonly status: "observed";
+        readonly title: "The builder needs CRUD operations or an adapter";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#build";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-016";
+        readonly status: "observed";
+        readonly title: "One method per generated operation";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#validateOperations";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-017";
+        readonly status: "observed";
+        readonly title: "A hybrid entry may not take over another operation’s method";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#buildHybrid";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-018";
+        readonly status: "candidate";
+        readonly title: "Builder options need a class or operations";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#build";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-019";
+        readonly status: "candidate";
+        readonly title: "Every operation method resolves its query or command";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/controller/crud-init-query.decorator.ts";
+                readonly symbol: "CrudInitQuery";
+            }, {
+                readonly file: "src/infrastructure/decorators/controller/crud-init-command.decorator.ts";
+                readonly symbol: "CrudInitCommand";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-020";
+        readonly status: "candidate";
+        readonly title: "Documented schemas need the JSON Schema bridge";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/util/apply-api-response.decorator.ts";
+                readonly symbol: "applyApiResponse";
+            }, {
+                readonly file: "src/infrastructure/decorators/controller/crud-init-api-body.decorator.ts";
+                readonly symbol: "CrudInitApiBody";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-021";
+        readonly status: "candidate";
+        readonly title: "CrudApiOperation needs an own property";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/openapi/crud-api-operation.decorator.ts";
+                readonly symbol: "CrudApiOperation";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-022";
+        readonly status: "candidate";
+        readonly title: "CrudBody needs a method";
+        readonly statement: "CrudBody refuses a property that is not a method.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/crud-infra.utils.ts";
+                readonly symbol: "getMethodHandler";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-023";
+        readonly status: "observed";
+        readonly title: "Deduplicated metadata needs objects";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/services/crud-metadata.service.ts";
+                readonly symbol: "CrudMetadata";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-024";
+        readonly status: "candidate";
+        readonly title: "How route metadata resolves";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/services/crud-metaview.service.ts";
+                readonly symbol: "CrudMetaview#getContextOptions";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-025";
+        readonly status: "candidate";
+        readonly title: "Default path params";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/services/crud-metaview.service.ts";
+                readonly symbol: "CrudMetaview#getContextOptions";
+            }, {
+                readonly file: "src/infrastructure/decorators/controller/crud-controller.decorator.ts";
+                readonly symbol: "CrudController";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-026";
+        readonly status: "candidate";
+        readonly title: "A generated controller’s transactional setting";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-081"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#getTransactionalDecorator";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-027";
+        readonly status: "observed";
+        readonly title: "Page and batch schema shapes";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/schemas/crud-response-paginated.schema.ts";
+                readonly symbol: "paginatedSchema";
+            }, {
+                readonly file: "src/infrastructure/schemas/crud-create-batch.schema.ts";
+                readonly symbol: "createBatchSchema";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-028";
+        readonly status: "observed";
+        readonly title: "A search replaces filter and or";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#parseQuery";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

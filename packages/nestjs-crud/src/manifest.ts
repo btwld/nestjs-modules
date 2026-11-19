@@ -594,6 +594,530 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-001',
+      status: 'observed',
+      title: 'A missing row is a 404 on update and read',
+      statement:
+        'Update and read answer with a 404 NotFoundException when no row ' +
+        'matches the request.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getOneOrFail',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-002',
+      status: 'observed',
+      title: 'Restore finds a soft-deleted row',
+      statement:
+        'Restore looks up its row with soft-deleted rows included, without ' +
+        'includeDeleted being sent.',
+      dependsOn: ['REPOSITORY-SEC-039'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#restore',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-003',
+      status: 'observed',
+      title: 'Create needs an object body',
+      statement: 'Create refuses a body that is not an object with a 400.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#create',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-004',
+      status: 'observed',
+      title: 'CreateBatch needs a non-empty bulk',
+      statement:
+        'CreateBatch refuses with a 400 a body that is not an object, a bulk ' +
+        'that is empty, and a bulk none of whose elements is an object.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#createBatch',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-005',
+      status: 'observed',
+      title: 'If-Match is checked only on writes',
+      statement:
+        'If-Match is not evaluated on a read. On update, a weak tag, a tag ' +
+        'list, a non-numeric tag or an unquoted value is refused with 400.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-precondition.parser.ts',
+            symbol: 'parseIfMatch',
+          },
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay#resolve',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-006',
+      status: 'observed',
+      title: 'requireVersion needs a versioned If-Match',
+      statement:
+        'On a route with requireVersion, a write without an If-Match naming ' +
+        'a version is refused with 428; If-Match: * names none.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay#resolve',
+          },
+          {
+            file: 'src/infrastructure/exceptions/crud-precondition-required.exception.ts',
+            symbol: 'CrudPreconditionRequiredException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-007',
+      status: 'observed',
+      title: 'A versioned If-Match needs a version column',
+      statement:
+        'An If-Match naming a version on an entity with no version column ' +
+        'is refused with 400.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay#resolve',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-008',
+      status: 'observed',
+      title: 'A stale If-Match conflicts',
+      statement:
+        'On update, delete and softDelete, an If-Match naming a version the ' +
+        'row has moved past is refused with 409.',
+      dependsOn: ['REPOSITORY-INV-002', 'REPOSITORY-FEAT-033'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#update',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#delete',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#softDelete',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-009',
+      status: 'observed',
+      title: 'A strong ETag only on a single resource',
+      statement:
+        'Read sends a strong ETag of the row’s version; list, and a read ' +
+        'narrowed with select, send no strong ETag.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-etag.interceptor.ts',
+            symbol: 'CrudETagInterceptor#applyETag',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-010',
+      status: 'candidate',
+      title: 'A context failure is an internal 500',
+      statement:
+        'A failure that is not an HTTP exception while the CRUD context is ' +
+        'built is a 500 CRUD_CONTEXT_ERROR; an HTTP exception passes ' +
+        'unchanged.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay#resolve',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-011',
+      status: 'candidate',
+      title: 'The CRUD context exists only on CRUD handlers',
+      statement:
+        'The CRUD context is attached only to a handler whose controller ' +
+        'has an entity and which has a CRUD operation.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay#attach',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-012',
+      status: 'candidate',
+      title: 'An unconfigured route fails before the policy',
+      statement:
+        'The operation and CQRS resolvers throw, before asking the request ' +
+        'policy, for a route whose query or command (or handler) is not ' +
+        'configured.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/resolvers/crud-operation.resolver.ts',
+            symbol: 'CrudOperationResolver',
+          },
+          {
+            file: 'src/infrastructure/resolvers/crud-cqrs.resolver.ts',
+            symbol: 'CrudCqrsResolver',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-013',
+      status: 'candidate',
+      title: 'CRUD decorators refuse a wrong target',
+      statement:
+        'Each CRUD metadata decorator refuses, with CRUD_DECORATOR_ERROR, a ' +
+        'target it does not apply to (class, method or parameter).',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/util/apply-assert-target.decorator.ts',
+            symbol: 'applyAssertTarget',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-014',
+      status: 'observed',
+      title: 'The builder needs an entity',
+      statement:
+        'ConfigurableCrudBuilder refuses, with CRUD_DECORATOR_ERROR, a ' +
+        'controller class with no entity metadata.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#build',
+          },
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#buildHybrid',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-015',
+      status: 'observed',
+      title: 'The builder needs CRUD operations or an adapter',
+      statement:
+        'ConfigurableCrudBuilder refuses, with CRUD_DECORATOR_ERROR, a ' +
+        'controller class with an entity but no resolved CRUD operations and ' +
+        'no adapter, as @CrudEntity without @CrudController leaves it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#build',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-016',
+      status: 'observed',
+      title: 'One method per generated operation',
+      statement:
+        'ConfigurableCrudBuilder refuses generated operations that resolve ' +
+        'to the same method name.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#validateOperations',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-017',
+      status: 'observed',
+      title: 'A hybrid entry may not take over another operation’s method',
+      statement:
+        'ConfigurableCrudBuilder refuses a hybrid operations entry whose ' +
+        'method already exists with a different operation.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#buildHybrid',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-018',
+      status: 'candidate',
+      title: 'Builder options need a class or operations',
+      statement:
+        'ConfigurableCrudBuilder refuses options that give neither a ' +
+        'controller class nor an operations array.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#build',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-019',
+      status: 'candidate',
+      title: 'Every operation method resolves its query or command',
+      statement:
+        'CrudInit refuses an operation method whose query or command class, ' +
+        'or handler, cannot be resolved.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/controller/crud-init-query.decorator.ts',
+            symbol: 'CrudInitQuery',
+          },
+          {
+            file: 'src/infrastructure/decorators/controller/crud-init-command.decorator.ts',
+            symbol: 'CrudInitCommand',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-020',
+      status: 'candidate',
+      title: 'Documented schemas need the JSON Schema bridge',
+      statement:
+        'A response schema, or (with @nestjs/swagger installed) a request ' +
+        'body schema, without the JSON Schema bridge is refused when the ' +
+        'decorators are applied.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/util/apply-api-response.decorator.ts',
+            symbol: 'applyApiResponse',
+          },
+          {
+            file: 'src/infrastructure/decorators/controller/crud-init-api-body.decorator.ts',
+            symbol: 'CrudInitApiBody',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-021',
+      status: 'candidate',
+      title: 'CrudApiOperation needs an own property',
+      statement:
+        'CrudApiOperation refuses a property the decorated target does not ' +
+        'own.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/openapi/crud-api-operation.decorator.ts',
+            symbol: 'CrudApiOperation',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-022',
+      status: 'candidate',
+      title: 'CrudBody needs a method',
+      statement: 'CrudBody refuses a property that is not a method.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/crud-infra.utils.ts',
+            symbol: 'getMethodHandler',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-023',
+      status: 'observed',
+      title: 'Deduplicated metadata needs objects',
+      statement:
+        'Reading metadata deduplicated by a property (joins by relation, ' +
+        'sorts by field) refuses an element that is not an object.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/services/crud-metadata.service.ts',
+            symbol: 'CrudMetadata',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-024',
+      status: 'candidate',
+      title: 'How route metadata resolves',
+      statement:
+        'A route’s scalar options resolve from the method, then the class ' +
+        'and its ancestors, the first defined winning; allow, exclude, ' +
+        'persist, sort and join are the union of the method’s and the class ' +
+        'hierarchy’s.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/services/crud-metaview.service.ts',
+            symbol: 'CrudMetaview#getContextOptions',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-025',
+      status: 'candidate',
+      title: 'Default path params',
+      statement:
+        'With no CrudParams, the context uses an id param of type number as ' +
+        'the primary key; @CrudController without request.params uses an id ' +
+        'param of type string.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/services/crud-metaview.service.ts',
+            symbol: 'CrudMetaview#getContextOptions',
+          },
+          {
+            file: 'src/infrastructure/decorators/controller/crud-controller.decorator.ts',
+            symbol: 'CrudController',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-026',
+      status: 'candidate',
+      title: 'A generated controller’s transactional setting',
+      statement:
+        'A generated controller with transactional set makes its operations ' +
+        'transactional and its list and read not; an operation’s own ' +
+        'transactional setting wins.',
+      dependsOn: ['REPOSITORY-SEC-081'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#getTransactionalDecorator',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-027',
+      status: 'observed',
+      title: 'Page and batch schema shapes',
+      statement:
+        'paginatedSchema strips keys it does not declare and refuses an item ' +
+        'that fails the item schema; createBatchSchema refuses an empty ' +
+        'bulk.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/schemas/crud-response-paginated.schema.ts',
+            symbol: 'paginatedSchema',
+          },
+          {
+            file: 'src/infrastructure/schemas/crud-create-batch.schema.ts',
+            symbol: 'createBatchSchema',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-028',
+      status: 'observed',
+      title: 'A search replaces filter and or',
+      statement:
+        'When an s parameter is present, the filter and or parameters are ' +
+        'not parsed.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#parseQuery',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: { options: [] },

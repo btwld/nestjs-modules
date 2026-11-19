@@ -28,6 +28,7 @@ import { mockCrudParsedQuery } from '../../../__fixtures__/crud/mocks/crud-parse
 import { CompanyEntity } from '../../../__fixtures__/typeorm/company/company.entity.js';
 import { ProjectEntity } from '../../../__fixtures__/typeorm/project/project.entity.js';
 import { UserEntity } from '../../../__fixtures__/typeorm/users/user.entity.js';
+import { covers } from '../../../manifest.covers.js';
 import { CrudCtx } from '../../interceptors/crud-context.overlay.js';
 import { CrudContextInterface } from '../../interceptors/interfaces/crud-context.interface.js';
 import { CrudAdapter } from '../crud.adapter.js';
@@ -724,18 +725,21 @@ describe('CrudAdapter (e2e)', () => {
       expect(result.firstName).toBe('Alice');
     });
 
-    it('should throw NotFoundException when not found', async () => {
-      await expect(
-        adapter.read(
-          ctx({
-            query: {
-              ...mockCrudParsedQuery(),
-              filter: [Where.eq('id', 'nonexistent-id')],
-            },
-          }),
-        ),
-      ).rejects.toThrow(NotFoundException);
-    });
+    it(
+      'should throw NotFoundException when not found',
+      covers('CRUD-INV-001', async () => {
+        await expect(
+          adapter.read(
+            ctx({
+              query: {
+                ...mockCrudParsedQuery(),
+                filter: [Where.eq('id', 'nonexistent-id')],
+              },
+            }),
+          ),
+        ).rejects.toThrow(NotFoundException);
+      }),
+    );
 
     it('should include soft-deleted via includeDeleted=1', async () => {
       const entity = await seed({ firstName: 'Alice' });
@@ -784,11 +788,14 @@ describe('CrudAdapter (e2e)', () => {
       expect(result.firstName).toBe('Alice');
     });
 
-    it('should throw BadRequestException for null dto', async () => {
-      await expect(
-        adapter.create(ctx(), null as unknown as PlainLiteralObject),
-      ).rejects.toThrow(BadRequestException);
-    });
+    it(
+      'should throw BadRequestException for null dto',
+      covers('CRUD-INV-003', async () => {
+        await expect(
+          adapter.create(ctx(), null as unknown as PlainLiteralObject),
+        ).rejects.toThrow(BadRequestException);
+      }),
+    );
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -806,28 +813,37 @@ describe('CrudAdapter (e2e)', () => {
       expect(names).toEqual(['Alice', 'Bob']);
     });
 
-    it('should throw BadRequestException for empty bulk', async () => {
-      await expect(adapter.createBatch(ctx(), { bulk: [] })).rejects.toThrow(
-        BadRequestException,
-      );
-    });
+    it(
+      'should throw BadRequestException for empty bulk',
+      covers('CRUD-INV-004', async () => {
+        await expect(adapter.createBatch(ctx(), { bulk: [] })).rejects.toThrow(
+          BadRequestException,
+        );
+      }),
+    );
 
-    it('should throw BadRequestException for null dto', async () => {
-      await expect(
-        adapter.createBatch(
-          ctx(),
-          null as unknown as { bulk: PlainLiteralObject[] },
-        ),
-      ).rejects.toThrow(BadRequestException);
-    });
+    it(
+      'should throw BadRequestException for null dto',
+      covers('CRUD-INV-004', async () => {
+        await expect(
+          adapter.createBatch(
+            ctx(),
+            null as unknown as { bulk: PlainLiteralObject[] },
+          ),
+        ).rejects.toThrow(BadRequestException);
+      }),
+    );
 
-    it('should throw BadRequestException when all items are invalid', async () => {
-      await expect(
-        adapter.createBatch(ctx(), {
-          bulk: [null as unknown as PlainLiteralObject],
-        }),
-      ).rejects.toThrow(BadRequestException);
-    });
+    it(
+      'should throw BadRequestException when all items are invalid',
+      covers('CRUD-INV-004', async () => {
+        await expect(
+          adapter.createBatch(ctx(), {
+            bulk: [null as unknown as PlainLiteralObject],
+          }),
+        ).rejects.toThrow(BadRequestException);
+      }),
+    );
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -853,20 +869,23 @@ describe('CrudAdapter (e2e)', () => {
       expect(result.lastName).toBe('Smith');
     });
 
-    it('should throw NotFoundException when entity not found', async () => {
-      await expect(
-        adapter.update(
-          ctx({
-            params: { id: 'nonexistent' },
-            query: {
-              ...mockCrudParsedQuery(),
-              filter: [Where.eq('id', 'nonexistent')],
-            },
-          }),
-          { firstName: 'X' },
-        ),
-      ).rejects.toThrow(NotFoundException);
-    });
+    it(
+      'should throw NotFoundException when entity not found',
+      covers('CRUD-INV-001', async () => {
+        await expect(
+          adapter.update(
+            ctx({
+              params: { id: 'nonexistent' },
+              query: {
+                ...mockCrudParsedQuery(),
+                filter: [Where.eq('id', 'nonexistent')],
+              },
+            }),
+            { firstName: 'X' },
+          ),
+        ).rejects.toThrow(NotFoundException);
+      }),
+    );
 
     it('should reject updating a soft-deleted entity via includeDeleted=1', async () => {
       const entity = await seed({ firstName: 'Alice' });
@@ -1102,25 +1121,28 @@ describe('CrudAdapter (e2e)', () => {
       expect(result!.dateDeleted).toBeNull();
     });
 
-    it('should clear dateDeleted in database', async () => {
-      const entity = await seed({ firstName: 'Alice' });
-      await repository.softDelete(entity);
+    it(
+      'should clear dateDeleted in database',
+      covers('CRUD-INV-002', async () => {
+        const entity = await seed({ firstName: 'Alice' });
+        await repository.softDelete(entity);
 
-      await adapter.restore(
-        ctx({
-          query: {
-            ...mockCrudParsedQuery(),
-            filter: [Where.eq('id', entity.id)],
-          },
-        }),
-      );
+        await adapter.restore(
+          ctx({
+            query: {
+              ...mockCrudParsedQuery(),
+              filter: [Where.eq('id', entity.id)],
+            },
+          }),
+        );
 
-      const found = await repository.findOne({
-        where: Where.eq('id', entity.id),
-      });
-      expect(found).not.toBeNull();
-      expect(found!.dateDeleted).toBeNull();
-    });
+        const found = await repository.findOne({
+          where: Where.eq('id', entity.id),
+        });
+        expect(found).not.toBeNull();
+        expect(found!.dateDeleted).toBeNull();
+      }),
+    );
   });
 });
 

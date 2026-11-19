@@ -3,6 +3,7 @@ import { Controller, Inject, PlainLiteralObject } from '@nestjs/common';
 import { Ctx, Operation } from '@concepta/nestjs-core';
 
 import { ConfigurableCrudOptionsTransformer } from '../../../crud.types.js';
+import { covers } from '../../../manifest.covers.js';
 import { CrudAdapter } from '../../adapters/crud.adapter.js';
 import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudCreate } from '../../decorators/operations/crud-create.decorator.js';
@@ -70,42 +71,48 @@ describe('ConfigurableCrudBuilder', () => {
       expect(result.commandHandlers['Decorated_create_Handler']).toBeDefined();
     });
 
-    it('should throw when entity metadata is missing', () => {
-      // Controller without @CrudController decorator → no entity metadata
-      class BareController {
-        async list() {
-          return [];
+    it(
+      'should throw when entity metadata is missing',
+      covers('CRUD-INV-014', () => {
+        // Controller without @CrudController decorator → no entity metadata
+        class BareController {
+          async list() {
+            return [];
+          }
         }
-      }
 
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: { class: BareController },
-      });
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: BareController },
+        });
 
-      expect(() => builder.build()).toThrow(
-        'Controller BareController must have @CrudEntity or @CrudController with entity specified',
-      );
-    });
+        expect(() => builder.build()).toThrow(
+          'Controller BareController must have @CrudEntity or @CrudController with entity specified',
+        );
+      }),
+    );
 
-    it('should throw when @CrudEntity is applied without @CrudController', () => {
-      // Realistic mistake: @CrudEntity alone never applies @CrudInit, so no
-      // query/command classes get resolved and no adapter is registered —
-      // this would otherwise boot clean and 500 on every request.
-      @Controller('entity-only')
-      @CrudEntity('TestEntity')
-      class EntityOnlyController {
-        @CrudList()
-        async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
-          return ctx;
+    it(
+      'should throw when @CrudEntity is applied without @CrudController',
+      covers('CRUD-INV-015', () => {
+        // Realistic mistake: @CrudEntity alone never applies @CrudInit, so no
+        // query/command classes get resolved and no adapter is registered —
+        // this would otherwise boot clean and 500 on every request.
+        @Controller('entity-only')
+        @CrudEntity('TestEntity')
+        class EntityOnlyController {
+          @CrudList()
+          async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
+            return ctx;
+          }
         }
-      }
 
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: { class: EntityOnlyController },
-      });
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: EntityOnlyController },
+        });
 
-      expect(() => builder.build()).toThrow(CrudDecoratorException);
-    });
+        expect(() => builder.build()).toThrow(CrudDecoratorException);
+      }),
+    );
   });
 
   describe('build() - Path 2: Generated controller', () => {
@@ -418,54 +425,60 @@ describe('ConfigurableCrudBuilder', () => {
       expect(result.commandHandlers['Hybrid_create_Handler']).toBeDefined();
     });
 
-    it('should throw when method exists with mismatched operation', () => {
-      @CrudController({
-        path: 'conflict',
-        entity: 'Conflict',
-      })
-      class ConflictController {
-        constructor(
-          @Inject(CrudAdapterResolver)
-          protected readonly crudResolver: CrudResolverInterface,
-        ) {}
+    it(
+      'should throw when method exists with mismatched operation',
+      covers('CRUD-INV-017', () => {
+        @CrudController({
+          path: 'conflict',
+          entity: 'Conflict',
+        })
+        class ConflictController {
+          constructor(
+            @Inject(CrudAdapterResolver)
+            protected readonly crudResolver: CrudResolverInterface,
+          ) {}
 
-        @CrudList()
-        async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
-          return this.crudResolver.list(ctx);
+          @CrudList()
+          async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
+            return this.crudResolver.list(ctx);
+          }
         }
-      }
 
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: { class: ConflictController },
-        operations: [
-          // "list" method exists but is decorated with List, not Read
-          { operation: Operation.Read, methodName: 'list' },
-        ],
-      });
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: ConflictController },
+          operations: [
+            // "list" method exists but is decorated with List, not Read
+            { operation: Operation.Read, methodName: 'list' },
+          ],
+        });
 
-      expect(() => builder.build()).toThrow(
-        /Method "list" on ConflictController is decorated with operation "list" but operations array specifies "read"/,
-      );
-    });
+        expect(() => builder.build()).toThrow(
+          /Method "list" on ConflictController is decorated with operation "list" but operations array specifies "read"/,
+        );
+      }),
+    );
 
-    it('should throw when entity metadata is missing', () => {
-      // Controller without @CrudController decorator → no entity metadata
-      class BareController {
-        async list() {
-          return [];
+    it(
+      'should throw when entity metadata is missing',
+      covers('CRUD-INV-014', () => {
+        // Controller without @CrudController decorator → no entity metadata
+        class BareController {
+          async list() {
+            return [];
+          }
         }
-      }
 
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: { class: BareController },
-        operations: [{ operation: Operation.List }],
-      });
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: BareController },
+          operations: [{ operation: Operation.List }],
+        });
 
-      expect(() => builder.build()).toThrow(CrudDecoratorException);
-      expect(() => builder.build()).toThrow(
-        'Controller BareController must have @CrudEntity or @CrudController with entity specified',
-      );
-    });
+        expect(() => builder.build()).toThrow(CrudDecoratorException);
+        expect(() => builder.build()).toThrow(
+          'Controller BareController must have @CrudEntity or @CrudController with entity specified',
+        );
+      }),
+    );
   });
 
   describe('setExtras()', () => {
@@ -491,22 +504,25 @@ describe('ConfigurableCrudBuilder', () => {
   });
 
   describe('validateOperations()', () => {
-    it('should throw on duplicate method names', () => {
-      const builder = new ConfigurableCrudBuilder<TestEntity>({
-        controller: {
-          path: 'test-entity',
-          entity: 'TestEntity',
-        },
-        operations: [
-          { operation: Operation.List },
-          { operation: Operation.List },
-        ],
-      });
+    it(
+      'should throw on duplicate method names',
+      covers('CRUD-INV-016', () => {
+        const builder = new ConfigurableCrudBuilder<TestEntity>({
+          controller: {
+            path: 'test-entity',
+            entity: 'TestEntity',
+          },
+          operations: [
+            { operation: Operation.List },
+            { operation: Operation.List },
+          ],
+        });
 
-      expect(() => builder.build()).toThrow(
-        /Duplicate method name "list" in operations/,
-      );
-    });
+        expect(() => builder.build()).toThrow(
+          /Duplicate method name "list" in operations/,
+        );
+      }),
+    );
 
     it('should throw on duplicate custom method names', () => {
       const builder = new ConfigurableCrudBuilder<TestEntity>({

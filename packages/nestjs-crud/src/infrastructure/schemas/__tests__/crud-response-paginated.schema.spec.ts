@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { covers } from '../../../manifest.covers.js';
 import { paginatedSchema } from '../crud-response-paginated.schema.js';
 
 describe(paginatedSchema, () => {
@@ -26,30 +27,36 @@ describe(paginatedSchema, () => {
     });
   });
 
-  it('strips unknown keys', () => {
-    const result = schema.parse({
-      data: [],
-      limit: 0,
-      count: 0,
-      total: 0,
-      page: 0,
-      pageCount: 0,
-      extra: 1,
-    });
+  it(
+    'strips unknown keys',
+    covers('CRUD-INV-027', () => {
+      const result = schema.parse({
+        data: [],
+        limit: 0,
+        count: 0,
+        total: 0,
+        page: 0,
+        pageCount: 0,
+        extra: 1,
+      });
 
-    expect(result).not.toHaveProperty('extra');
-  });
+      expect(result).not.toHaveProperty('extra');
+    }),
+  );
 
-  it('rejects an item that does not match the item schema', () => {
-    const result = schema.safeParse({
-      data: [{ id: 1, name: 'a' }],
-      limit: 0,
-      count: 0,
-      total: 0,
-      page: 0,
-      pageCount: 0,
-    });
+  it(
+    'rejects an item that does not match the item schema',
+    covers('CRUD-INV-027', () => {
+      const result = schema.safeParse({
+        data: [{ id: 1, name: 'a' }],
+        limit: 0,
+        count: 0,
+        total: 0,
+        page: 0,
+        pageCount: 0,
+      });
 
-    expect(result.success).toBe(false);
-  });
+      expect(result.success).toBe(false);
+    }),
+  );
 });

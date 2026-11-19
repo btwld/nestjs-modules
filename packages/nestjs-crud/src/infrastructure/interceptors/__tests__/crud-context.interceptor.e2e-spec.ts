@@ -15,6 +15,7 @@ import { TestCrudAdapter } from '../../../__fixtures__/crud/adapters/test-crud.a
 import { TestModel } from '../../../__fixtures__/crud/models/test.model.js';
 import { testModelSchema } from '../../../__fixtures__/crud/schemas/test-model.schema.js';
 import { CrudModule } from '../../../crud.module.js';
+import { covers } from '../../../manifest.covers.js';
 import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudList } from '../../decorators/operations/crud-list.decorator.js';
 import { CrudRead } from '../../decorators/operations/crud-read.decorator.js';
@@ -265,12 +266,15 @@ describe('#crud', () => {
     // read route never computes `precondition` at all, regardless of what
     // header is sent, so a stale or malformed `If-Match` on a GET is
     // simply not evaluated rather than rejected.
-    it('should never compute precondition on a read route, even with a header sent', async () => {
-      const res = await $.get('/test/precondition/1')
-        .set('If-Match', '"3"')
-        .expect(200);
-      expect(res.body.precondition).toBeUndefined();
-    });
+    it(
+      'should never compute precondition on a read route, even with a header sent',
+      covers('CRUD-INV-005', async () => {
+        const res = await $.get('/test/precondition/1')
+          .set('If-Match', '"3"')
+          .expect(200);
+        expect(res.body.precondition).toBeUndefined();
+      }),
+    );
 
     // This fixture's mock metadata marks every column `isVersion: false`
     // (see the module setup above) — so a *well-formed* entity-tag on the
@@ -295,13 +299,16 @@ describe('#crud', () => {
 
     test.for(['W/"3"', '"3", "4"', '"abc"', '3'])(
       'should reject %s with 400 (fails parsing)',
-      async (value) => {
+      covers('CRUD-INV-005', async (value) => {
         await $.patch('/test/update/1').set('If-Match', value).expect(400);
-      },
+      }),
     );
 
-    it('should reject a well-formed "3" with 400 (parses fine, but no version column)', async () => {
-      await $.patch('/test/update/1').set('If-Match', '"3"').expect(400);
-    });
+    it(
+      'should reject a well-formed "3" with 400 (parses fine, but no version column)',
+      covers('CRUD-INV-007', async () => {
+        await $.patch('/test/update/1').set('If-Match', '"3"').expect(400);
+      }),
+    );
   });
 });
