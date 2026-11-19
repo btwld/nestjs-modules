@@ -430,6 +430,18 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-029";
+        readonly status: "candidate";
+        readonly title: "The builder applies every option it is given";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder";
+            }];
+        };
+    }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-001";
         readonly status: "observed";

@@ -3,8 +3,11 @@ import {
   Inject,
   PlainLiteralObject,
   Provider,
+  RequestMapping,
+  RequestMethod,
   Type,
 } from '@nestjs/common';
+import { METHOD_METADATA } from '@nestjs/common/constants.js';
 
 import { DeepPartial, Operation, Ctx } from '@concepta/nestjs-core';
 import {
@@ -16,6 +19,11 @@ import { ConfigurableCrudOptionsTransformer } from '../../crud.types.js';
 import { CrudAdapter } from '../adapters/crud.adapter.js';
 import { CrudController } from '../decorators/controller/crud-controller.decorator.js';
 import { CrudInit } from '../decorators/controller/crud-init.decorator.js';
+import { CrudApiBody } from '../decorators/openapi/crud-api-body.decorator.js';
+import { CrudApiOperation } from '../decorators/openapi/crud-api-operation.decorator.js';
+import { CrudApiParam } from '../decorators/openapi/crud-api-param.decorator.js';
+import { CrudApiQuery } from '../decorators/openapi/crud-api-query.decorator.js';
+import { CrudApiResponse } from '../decorators/openapi/crud-api-response.decorator.js';
 import { CrudCreateBatch } from '../decorators/operations/crud-create-batch.decorator.js';
 import { CrudCreate } from '../decorators/operations/crud-create.decorator.js';
 import { CrudDelete } from '../decorators/operations/crud-delete.decorator.js';
@@ -27,7 +35,14 @@ import { CrudSoftDelete } from '../decorators/operations/crud-soft-delete.decora
 import { CrudUpdate } from '../decorators/operations/crud-update.decorator.js';
 import { CrudBody } from '../decorators/params/crud-body.decorator.js';
 import { CrudCommandHandler } from '../decorators/routes/crud-command-handler.decorator.js';
+import { CrudCommand } from '../decorators/routes/crud-command.decorator.js';
 import { CrudQueryHandler } from '../decorators/routes/crud-query-handler.decorator.js';
+import { CrudQuery } from '../decorators/routes/crud-query.decorator.js';
+import { CrudRequestBodyBatch } from '../decorators/routes/crud-request-body-batch.decorator.js';
+import { CrudRequestBody } from '../decorators/routes/crud-request-body.decorator.js';
+import { CrudRequireVersion } from '../decorators/routes/crud-require-version.decorator.js';
+import { CrudSerialize } from '../decorators/routes/crud-serialize.decorator.js';
+import { CrudValidate } from '../decorators/routes/crud-validate.decorator.js';
 import { CrudDecoratorException } from '../exceptions/crud-decorator.exception.js';
 import { CrudCtx } from '../interceptors/crud-context.overlay.js';
 import { CrudContextInterface } from '../interceptors/interfaces/crud-context.interface.js';
@@ -52,6 +67,7 @@ import {
   isAdapterType,
 } from './crud-infra.utils.js';
 import { CrudOperationOptions } from './crud-operation-options.type.js';
+import { getTransactionalDecorators } from './get-transactional-decorators.js';
 import {
   ConfigurableCrudClassesMap,
   ConfigurableCrudHost,
@@ -61,6 +77,12 @@ import {
   ConfigurableCrudHybridOptions,
   ConfigurableCrudOptions,
 } from './interfaces/configurable-crud-options.interface.js';
+import { CrudExtraDecoratorsInterface } from './interfaces/crud-extra-decorators.interface.js';
+
+/** Whether a route's stored HTTP method is one Nest knows. */
+function isRequestMethod(value: unknown): value is RequestMethod {
+  return typeof value === 'number' && value in RequestMethod;
+}
 
 export class ConfigurableCrudBuilder<
   Entity extends PlainLiteralObject,
@@ -120,12 +142,18 @@ export class ConfigurableCrudBuilder<
 
     // Path 3: Hybrid - class with operations
     if (this.isHybridOptions(options)) {
+      applyDecorators(...(options.controller.extraDecorators ?? []))(
+        options.controller.class,
+      );
       return this.buildHybrid(options.controller.class, options.operations);
     }
 
     if (this.isControllerClassOptions(options.controller)) {
       // Path 1: Pre-decorated class - generate handlers and adapter provider
       const controllerClass = options.controller.class;
+      applyDecorators(...(options.controller.extraDecorators ?? []))(
+        controllerClass,
+      );
       const {
         handlers,
         resolvers,
@@ -368,6 +396,82 @@ export class ConfigurableCrudBuilder<
   }
 
   /**
+   * Apply each route option a hybrid entry gives to a method the class
+   * already has, one metadata decorator per option. An option the entry
+   * doesn't give is left as the method's own decorators set it.
+   */
+  private applyGivenOptions(
+    controllerClass: Type,
+    methodName: string,
+    op: CrudOperationOptions<Entity>,
+  ): void {
+    const { extraDecorators = [], transactional, path, request, response } = op;
+    const api = op.api ?? {};
+    const proto = controllerClass.prototype;
+    const decorators: MethodDecorator[] = [];
+
+    if (path !== undefined) {
+      const method: unknown = Reflect.getMetadata(
+        METHOD_METADATA,
+        proto[methodName],
+      );
+      if (!isRequestMethod(method)) {
+        throw new CrudDecoratorException({
+          message: `Method "${methodName}" on ${controllerClass.name} has no HTTP method to give the path "${String(path)}" to.`,
+        });
+      }
+      decorators.push(RequestMapping({ path, method }));
+    }
+    if ('query' in op && op.query) {
+      decorators.push(CrudQuery<Entity>({ query: op.query }));
+    }
+    if ('command' in op && op.command) {
+      decorators.push(CrudCommand<Entity>({ command: op.command }));
+    }
+    if (request?.body !== undefined) {
+      decorators.push(CrudRequestBody(request.body));
+    }
+    if (request?.bodyBatch !== undefined) {
+      decorators.push(CrudRequestBodyBatch(request.bodyBatch));
+    }
+    if (request?.validation !== undefined) {
+      decorators.push(CrudValidate(request.validation));
+    }
+    if (request?.requireVersion !== undefined) {
+      decorators.push(CrudRequireVersion(request.requireVersion));
+    }
+    if (response?.serialization !== undefined) {
+      decorators.push(CrudSerialize(response.serialization));
+    }
+    if (api.operation !== undefined) {
+      decorators.push(CrudApiOperation(api.operation));
+    }
+    if (api.query !== undefined) decorators.push(CrudApiQuery(api.query));
+    if (api.params !== undefined) decorators.push(CrudApiParam(api.params));
+    if (api.body !== undefined) decorators.push(CrudApiBody(api.body));
+    if (api.response !== undefined) {
+      decorators.push(CrudApiResponse(api.response));
+    }
+    if (transactional !== undefined) {
+      decorators.push(...getTransactionalDecorators(transactional));
+    }
+    decorators.push(...extraDecorators);
+    if (decorators.length === 0) return;
+
+    // Options are not applied implicitly to an inherited method, since that
+    // would change the base class's method for every class extending it;
+    // declare the method on the class.
+    const descriptor = Object.getOwnPropertyDescriptor(proto, methodName);
+    if (!descriptor) {
+      throw new CrudDecoratorException({
+        message: `Method "${methodName}" on ${controllerClass.name} is inherited, and the options its operations entry gives are not applied implicitly to an inherited method. Declare the method on ${controllerClass.name}, or give the options on its decorator.`,
+      });
+    }
+
+    applyDecorators(...decorators)(proto, methodName, descriptor);
+  }
+
+  /**
    * Apply only parameter decorators (CrudContext, CrudBody) without operation decorator.
    * Also applies handler overrides if specified in the operation.
    * Used for hybrid controllers where the method already has the operation decorator applied.
@@ -597,7 +701,8 @@ export class ConfigurableCrudBuilder<
    */
   private generateClass(
     operations: CrudOperationOptions<Entity>[],
-    controller: CrudControllerOptionsInterface<Entity>,
+    controller: CrudControllerOptionsInterface<Entity> &
+      CrudExtraDecoratorsInterface,
   ): Type {
     // Get the resolver class (defaults to CrudAdapterResolver)
     const ResolverClass = controller.resolver ?? CrudAdapterResolver;
@@ -650,7 +755,7 @@ export class ConfigurableCrudBuilder<
       classDecorators.push(Transactional(txOptions));
     }
 
-    classDecorators.push(...(this.options.controller?.extraDecorators ?? []));
+    classDecorators.push(...(controller.extraDecorators ?? []));
 
     applyDecorators(...classDecorators)(GeneratedController);
 
@@ -662,7 +767,7 @@ export class ConfigurableCrudBuilder<
    *
    * For each operation:
    * - Determine method name (explicit or default for operation)
-   * - If method exists with matching operation → augment/override its options
+   * - If method exists with matching operation → apply the options given
    * - If method doesn't exist → create new method with implementation + decorators
    */
   private buildHybrid(
@@ -696,8 +801,9 @@ export class ConfigurableCrudBuilder<
           reflectionService.getOperation(existingMethod);
 
         if (existingOperation === op.operation) {
-          // Operation matches - only apply parameter decorators
-          // Do NOT re-apply operation decorator as it would overwrite resolved query/command metadata
+          // Operation matches: apply only the options the entry gives, so
+          // the method keeps its own setting for every other one.
+          this.applyGivenOptions(controllerClass, methodName, op);
           this.applyParameterDecorators(controllerClass, methodName, op);
         } else {
           throw new Error(

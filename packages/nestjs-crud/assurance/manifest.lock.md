@@ -1044,3 +1044,29 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$or beside $and' with 400
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$or that is not an array' with 400
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse 'a field beside $and' with 400
+
+## CRUD-SEC-029
+
+- kind: SEC · status: candidate
+- statement: sha256:c1c071ce6e08
+- covers:
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'api.body'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'api.operation'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'api.params'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'api.query'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'api.response'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'request.body'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'request.bodyBatch'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'response.serialization'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'transactional'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its command class
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its extraDecorators
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its path
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its query class
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its requireVersion
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its validation
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > keeps the method’s own setting for an option it doesn’t give
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > refuses options for a method the class inherits
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > applies the controller’s extraDecorators to a hybrid class
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > applies the controller’s extraDecorators to a pre-decorated class
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > applies the extraDecorators setExtras adds to a generated class

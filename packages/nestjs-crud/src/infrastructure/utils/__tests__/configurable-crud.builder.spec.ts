@@ -1,14 +1,31 @@
-import { Controller, Inject, PlainLiteralObject } from '@nestjs/common';
+import { z } from 'zod';
+
+import {
+  Controller,
+  Inject,
+  PlainLiteralObject,
+  RequestMethod,
+  SetMetadata,
+  Type,
+} from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 
 import { Ctx, Operation } from '@concepta/nestjs-core';
+import { getTransactionalOptions } from '@concepta/nestjs-repository';
 
-import { ConfigurableCrudOptionsTransformer } from '../../../crud.types.js';
+import { CrudUpdateCommand } from '../../../application/commands/impl/crud-update.command.js';
+import { CrudListQuery } from '../../../application/queries/impl/crud-list.query.js';
+import {
+  ConfigurableCrudOptionsTransformer,
+  MethodHandler,
+} from '../../../crud.types.js';
 import { covers } from '../../../manifest.covers.js';
 import { CrudAdapter } from '../../adapters/crud.adapter.js';
 import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudCreate } from '../../decorators/operations/crud-create.decorator.js';
 import { CrudList } from '../../decorators/operations/crud-list.decorator.js';
 import { CrudRead } from '../../decorators/operations/crud-read.decorator.js';
+import { CrudUpdate } from '../../decorators/operations/crud-update.decorator.js';
 import { CrudBody } from '../../decorators/params/crud-body.decorator.js';
 import { CrudEntity } from '../../decorators/routes/crud-entity.decorator.js';
 import { CrudDecoratorException } from '../../exceptions/crud-decorator.exception.js';
@@ -16,7 +33,10 @@ import { CrudCtx } from '../../interceptors/crud-context.overlay.js';
 import { CrudContextInterface } from '../../interceptors/interfaces/crud-context.interface.js';
 import { CrudAdapterResolver } from '../../resolvers/crud-adapter.resolver.js';
 import { CrudResolverInterface } from '../../resolvers/interfaces/crud-resolver.interface.js';
+import { CrudMetaview } from '../../services/crud-metaview.service.js';
 import { ConfigurableCrudBuilder } from '../configurable-crud.builder.js';
+import { CrudOperationOptions } from '../crud-operation-options.type.js';
+import { ConfigurableCrudGeneratedOptions } from '../interfaces/configurable-crud-options.interface.js';
 
 interface TestEntity {
   id: string;
@@ -507,6 +527,298 @@ describe('ConfigurableCrudBuilder', () => {
         expect(result.controllers['TestEntityController']).toBeDefined();
       }),
     );
+  });
+
+  describe('the options each path applies', () => {
+    const PROBE = 'crud-builder-spec:probe';
+    const probe = (value: string) => SetMetadata(PROBE, value);
+    const metaview = new CrudMetaview<TestEntity>();
+
+    @CrudController({ path: 'applied', entity: 'Applied' })
+    class AppliedBase {
+      constructor(
+        @Inject(CrudAdapterResolver)
+        protected readonly crudResolver: CrudResolverInterface,
+      ) {}
+    }
+
+    it(
+      'applies the controller’s extraDecorators to a pre-decorated class',
+      covers('CRUD-SEC-029', () => {
+        class Decorated extends AppliedBase {
+          @CrudList()
+          async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
+            return this.crudResolver.list(ctx);
+          }
+        }
+
+        new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: Decorated, extraDecorators: [probe('class')] },
+        }).build();
+
+        expect(Reflect.getMetadata(PROBE, Decorated)).toEqual('class');
+      }),
+    );
+
+    it(
+      'applies the controller’s extraDecorators to a hybrid class',
+      covers('CRUD-SEC-029', () => {
+        class Hybrid extends AppliedBase {}
+
+        new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: Hybrid, extraDecorators: [probe('class')] },
+          operations: [{ operation: Operation.List }],
+        }).build();
+
+        expect(Reflect.getMetadata(PROBE, Hybrid)).toEqual('class');
+      }),
+    );
+
+    it(
+      'applies the extraDecorators setExtras adds to a generated class',
+      covers('CRUD-SEC-029', () => {
+        const generated: ConfigurableCrudGeneratedOptions<TestEntity> = {
+          controller: { path: 'generated', entity: 'Generated' },
+          operations: [{ operation: Operation.List }],
+        };
+        const { controllers } = new ConfigurableCrudBuilder<TestEntity>(
+          generated,
+        )
+          .setExtras({}, () => ({
+            ...generated,
+            controller: {
+              ...generated.controller,
+              extraDecorators: [probe('class')],
+            },
+          }))
+          .build();
+
+        expect(
+          Reflect.getMetadata(PROBE, controllers['GeneratedController']),
+        ).toEqual('class');
+      }),
+    );
+
+    describe('a hybrid entry for a method the class already has', () => {
+      class OwnCommand extends CrudUpdateCommand<TestEntity> {}
+      class MethodCommand extends CrudUpdateCommand<TestEntity> {}
+
+      function hybrid(entry: Partial<CrudOperationOptions<TestEntity>>) {
+        class Existing extends AppliedBase {
+          @CrudUpdate({
+            command: MethodCommand,
+            request: { requireVersion: true },
+          })
+          async update(
+            @Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>,
+            @CrudBody() dto: TestEntity,
+          ) {
+            return this.crudResolver.update(ctx, dto);
+          }
+        }
+
+        new ConfigurableCrudBuilder<TestEntity>({
+          controller: { class: Existing },
+          operations: [{ ...entry, operation: Operation.Update }],
+        }).build();
+
+        return { target: Existing, method: Existing.prototype.update };
+      }
+
+      it(
+        'applies its extraDecorators',
+        covers('CRUD-SEC-029', () => {
+          const { method } = hybrid({ extraDecorators: [probe('method')] });
+
+          expect(Reflect.getMetadata(PROBE, method)).toEqual('method');
+        }),
+      );
+
+      it(
+        'applies its requireVersion',
+        covers('CRUD-SEC-029', () => {
+          const { target, method } = hybrid({
+            request: { requireVersion: false },
+          });
+
+          expect(metaview.getRequireVersion(target, method)).toEqual(false);
+        }),
+      );
+
+      it(
+        'applies its validation',
+        covers('CRUD-SEC-029', () => {
+          const { target, method } = hybrid({
+            request: { validation: { transform: false } },
+          });
+
+          expect(metaview.getValidationOptions(target, method)).toEqual({
+            transform: false,
+          });
+        }),
+      );
+
+      it(
+        'applies its path',
+        covers('CRUD-SEC-029', () => {
+          const { method } = hybrid({ path: 'other/:id' });
+
+          expect(Reflect.getMetadata(PATH_METADATA, method)).toEqual(
+            'other/:id',
+          );
+          expect(Reflect.getMetadata(METHOD_METADATA, method)).toEqual(
+            RequestMethod.PATCH,
+          );
+        }),
+      );
+
+      it(
+        'applies its command class',
+        covers('CRUD-SEC-029', () => {
+          const { method } = hybrid({ command: OwnCommand });
+
+          expect(metaview.getCommand(method)?.resolved).toBe(OwnCommand);
+        }),
+      );
+
+      const schema = z.object({ name: z.string() });
+
+      test.for([
+        {
+          name: 'request.body',
+          entry: { request: { body: schema } },
+          read: (target: Type, method: MethodHandler) =>
+            metaview.getRequestBody(target, method),
+          expected: schema,
+        },
+        {
+          name: 'request.bodyBatch',
+          entry: { request: { bodyBatch: schema } },
+          read: (target: Type, method: MethodHandler) =>
+            metaview.getRequestBodyBatch(target, method),
+          expected: schema,
+        },
+        {
+          name: 'response.serialization',
+          entry: { response: { serialization: { resource: schema } } },
+          read: (target: Type, method: MethodHandler) =>
+            metaview.getAllSerializationOptions(target, method),
+          expected: { resource: schema },
+        },
+        {
+          name: 'api.operation',
+          entry: { api: { operation: { summary: 'given' } } },
+          read: (_target: Type, method: MethodHandler): unknown =>
+            Reflect.getMetadata('swagger/apiOperation', method)?.summary,
+          expected: 'given',
+        },
+        {
+          name: 'api.query',
+          entry: { api: { query: [{ name: 'given' }] } },
+          read: (_target: Type, method: MethodHandler) =>
+            metaview.getApiQueryOptions(method),
+          expected: [[{ name: 'given' }]],
+        },
+        {
+          name: 'api.params',
+          entry: { api: { params: { name: 'given' } } },
+          read: (_target: Type, method: MethodHandler) =>
+            metaview.getApiParamsOptions(method)?.at(-1),
+          expected: { name: 'given' },
+        },
+        {
+          name: 'api.body',
+          entry: { api: { body: { description: 'given' } } },
+          read: (_target: Type, method: MethodHandler) =>
+            metaview.getApiBodyOptions(method),
+          expected: { description: 'given' },
+        },
+        {
+          name: 'api.response',
+          entry: { api: { response: { description: 'given' } } },
+          read: (_target: Type, method: MethodHandler) =>
+            metaview.getApiResponseOptions(method)?.at(-1),
+          expected: { description: 'given' },
+        },
+        {
+          name: 'transactional',
+          entry: { transactional: { timeout: 1234 } },
+          read: (_target: Type, method: MethodHandler) =>
+            getTransactionalOptions(method),
+          expected: { readOnly: false, timeout: 1234 },
+        },
+      ])(
+        'applies its $name',
+        covers('CRUD-SEC-029', ({ entry, read, expected }) => {
+          const { target, method } = hybrid(entry);
+
+          expect(read(target, method)).toEqual(expected);
+        }),
+      );
+
+      it(
+        'applies its query class',
+        covers('CRUD-SEC-029', () => {
+          class OwnQuery extends CrudListQuery<TestEntity> {}
+          class ExistingList extends AppliedBase {
+            @CrudList()
+            async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
+              return this.crudResolver.list(ctx);
+            }
+          }
+
+          new ConfigurableCrudBuilder<TestEntity>({
+            controller: { class: ExistingList },
+            operations: [{ operation: Operation.List, query: OwnQuery }],
+          }).build();
+
+          expect(metaview.getQuery(ExistingList.prototype.list)?.resolved).toBe(
+            OwnQuery,
+          );
+        }),
+      );
+
+      it(
+        'refuses options for a method the class inherits',
+        covers('CRUD-SEC-029', () => {
+          class Base extends AppliedBase {
+            @CrudList()
+            async list(@Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>) {
+              return this.crudResolver.list(ctx);
+            }
+          }
+          class Inheriting extends Base {}
+
+          const build = () =>
+            new ConfigurableCrudBuilder<TestEntity>({
+              controller: { class: Inheriting },
+              operations: [
+                {
+                  operation: Operation.List,
+                  extraDecorators: [probe('method')],
+                },
+              ],
+            }).build();
+
+          expect(build).toThrow(CrudDecoratorException);
+          expect(build).toThrow(
+            'Method "list" on Inheriting is inherited, and the options its ' +
+              'operations entry gives are not applied implicitly to an ' +
+              'inherited method. Declare the method on Inheriting',
+          );
+        }),
+      );
+
+      it(
+        'keeps the method’s own setting for an option it doesn’t give',
+        covers('CRUD-SEC-029', () => {
+          const { target, method } = hybrid({});
+
+          expect(metaview.getRequireVersion(target, method)).toEqual(true);
+          expect(metaview.getCommand(method)?.resolved).toBe(MethodCommand);
+        }),
+      );
+    });
   });
 
   describe('validateOperations()', () => {

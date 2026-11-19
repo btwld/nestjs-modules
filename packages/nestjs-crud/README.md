@@ -708,8 +708,12 @@ those with no friction.
 
 ### Hybrid
 
-Provide a base class and an operations array. Existing methods are augmented
-with decorator metadata; missing methods are generated.
+Provide a base class and an operations array. Missing methods are
+generated. For a method the class already declares, each option its entry
+gives is applied, and every other option stays as the method's own
+decorators set it. Options are not applied implicitly to a method the class
+inherits: an entry giving any is refused at startup; declare the method on
+the class, or give the options on its decorator.
 
 ```ts
 @CrudController({
@@ -754,7 +758,7 @@ write yourself need the explicit parameter decorators.
 | --- | --- | --- | --- |
 | Controller class | Auto-generated | You write it | You write base |
 | Method implementations | Auto-generated | You write them | Mix of both |
-| Decorator application | Automatic | Manual | Automatic for new |
+| Decorator application | Automatic | Manual | Automatic for new; given options for existing |
 | Best for | Standard CRUD | Full customization | Partial customization |
 
 ## Operation Decorators
@@ -838,6 +842,9 @@ options object:
   overrides for response serialization.
 - `methodName` targets (or names) a specific controller method in
   hybrid/generated mode, allowing multiple operations of the same type.
+- `extraDecorators` on an operation are applied to its method. Given on
+  the builder's `controller`, they are applied to the controller class in
+  every build mode, including the options a `setExtras` transform returns.
 - `transactional` is also accepted in `controller`, where it covers every
   write operation at once; read operations are opted out. An operation's own
   setting overrides it either way.

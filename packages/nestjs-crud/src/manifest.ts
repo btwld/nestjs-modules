@@ -652,6 +652,29 @@ export const manifest = defineManifest({
       },
     },
     {
+      kind: 'SEC',
+      id: 'CRUD-SEC-029',
+      status: 'candidate',
+      title: 'The builder applies every option it is given',
+      statement:
+        'ConfigurableCrudBuilder applies the controller’s extraDecorators ' +
+        'on every path, after setExtras transforms the options. A hybrid ' +
+        'entry for a method the class already has applies each route option ' +
+        'it gives (extraDecorators, path, request body, validation, ' +
+        'requireVersion, serialization, transactional, API docs, query or ' +
+        'command class and handler) and keeps the method’s own setting for ' +
+        'each option it doesn’t give. Options for a method the class ' +
+        'inherits are refused at startup with CRUD_DECORATOR_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder',
+          },
+        ],
+      },
+    },
+    {
       kind: 'INV',
       id: 'CRUD-INV-001',
       status: 'observed',

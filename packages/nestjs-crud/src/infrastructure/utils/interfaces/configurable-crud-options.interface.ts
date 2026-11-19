@@ -10,7 +10,8 @@ import { type CrudExtraDecoratorsInterface } from './crud-extra-decorators.inter
 
 /**
  * Options for pre-decorated controller class.
- * Operations are read from class metadata.
+ * Operations are read from class metadata; the controller's
+ * `extraDecorators` are applied to the class.
  */
 export interface ConfigurableCrudClassOptions {
   controller: CrudControllerClassOptionsInterface &
@@ -22,8 +23,16 @@ export interface ConfigurableCrudClassOptions {
  *
  * The class provides the base controller, and operations define which methods
  * to augment or create:
- * - If method exists with matching operation → augment/override its options
- * - If method doesn't exist → create new method with implementation + decorators
+ * - If the class declares the method, with the same operation: each option
+ *   the entry gives is applied to it; every other option stays as the
+ *   method's own decorators set it.
+ * - If the class inherits the method: options are not applied implicitly,
+ *   and an entry giving any is refused at startup; declare the method on
+ *   the class.
+ * - If the method doesn't exist: it is created with its implementation and
+ *   decorators.
+ *
+ * The controller's `extraDecorators` are applied to the class.
  */
 export interface ConfigurableCrudHybridOptions<
   Entity extends PlainLiteralObject,
