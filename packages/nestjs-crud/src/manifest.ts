@@ -468,9 +468,9 @@ export const manifest = defineManifest({
       title: 'A response that fails its schema is an internal 500',
       statement:
         'A response that fails its schema is refused with a 500 CRUD_ERROR ' +
-        'of fault internal and is not sent; where 5xx responses carry the ' +
-        'core exception’s generic body, the schema’s issues are not sent ' +
-        'either.',
+        'of fault internal and is not sent. The schema’s issues are in ' +
+        'neither its message nor its safe message, only in its original ' +
+        'error.',
       evidence: {
         code: [
           {

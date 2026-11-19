@@ -924,8 +924,9 @@ Generated from the manifest and the test results. Do not edit.
 ## CRUD-SEC-020
 
 - kind: SEC · status: candidate
-- statement: sha256:1ab0f7f4cdab
+- statement: sha256:0ae7c1b1e75c
 - covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema failure under an app filter (e2e) > keeps the schema’s issues out of the message and the safe message
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > fails closed with a normalized 500 (not a raw Error) when the response does not match its schema
 
 ## CRUD-SEC-021

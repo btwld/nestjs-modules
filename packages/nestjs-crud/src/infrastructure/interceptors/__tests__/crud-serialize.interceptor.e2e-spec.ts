@@ -2,15 +2,19 @@ import supertest from 'supertest';
 import { z } from 'zod';
 
 import {
+  type ArgumentsHost,
+  Catch,
   Controller,
+  type ExceptionFilter,
   Get,
   type INestApplication,
   Module,
   UseInterceptors,
 } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { withNamedComponent } from '@concepta/nestjs-core';
+import { RuntimeException, withNamedComponent } from '@concepta/nestjs-core';
 
 import { CrudModule } from '../../../crud.module.js';
 import { covers } from '../../../manifest.covers.js';
@@ -103,7 +107,7 @@ describe('CrudSerializeInterceptor schema path (e2e)', () => {
       expect(res.status).toBe(500);
       expect(res.body).toEqual({
         statusCode: 500,
-        message: 'Internal Server Error',
+        message: 'The response could not be sent',
         error: 'Internal Server Error',
         errorCode: 'CRUD_ERROR',
       });
@@ -142,6 +146,66 @@ describe('CrudSerializeInterceptor schema path (e2e)', () => {
       );
       expect(second.status).toBe(200);
       expect(second.body).toEqual({ id: '1', title: 'g' });
+    }),
+  );
+});
+
+describe('CrudSerializeInterceptor schema failure under an app filter (e2e)', () => {
+  const strictSchema = withNamedComponent(
+    z.object({ id: z.string() }).strict(),
+    'SerializerSpecStrict',
+  );
+
+  @Controller('strict')
+  @CrudSerialize({ resource: strictSchema })
+  @UseInterceptors(CrudSerializeInterceptor)
+  class StrictController {
+    @Get()
+    get() {
+      return { id: '1', hiddenColumnKey: 'x' };
+    }
+  }
+
+  /** An app filter that sends what an exception says, as some apps do. */
+  @Catch()
+  class MessageFilter implements ExceptionFilter {
+    catch(exception: unknown, host: ArgumentsHost) {
+      const message = exception instanceof Error ? exception.message : '';
+      const safeMessage =
+        exception instanceof RuntimeException ? exception.safeMessage : '';
+      host
+        .switchToHttp()
+        .getResponse<{
+          status(code: number): { json(body: unknown): void };
+        }>()
+        .status(500)
+        .json({ message, safeMessage });
+    }
+  }
+
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [CrudModule.forRoot({})],
+      controllers: [StrictController],
+      providers: [{ provide: APP_FILTER, useClass: MessageFilter }],
+    }).compile();
+    app = moduleFixture.createNestApplication();
+    await app.init();
+  });
+
+  afterEach(() => app.close());
+
+  it(
+    'keeps the schema’s issues out of the message and the safe message',
+    covers('CRUD-SEC-020', async () => {
+      const res = await supertest(app.getHttpServer()).get('/strict');
+
+      expect(res.body).toEqual({
+        message: 'Response failed schema validation',
+        safeMessage: 'The response could not be sent',
+      });
     }),
   );
 });

@@ -1103,7 +1103,9 @@ Serialization is fail-closed:
 - Keys not declared in the schema are stripped — undeclared fields never
   leak into responses.
 - If the payload does not satisfy the schema, parsing throws instead of
-  returning a partially-valid response.
+  returning a partially-valid response: a `500` whose message and safe
+  message are generic. The schema's issues, which can name a hidden
+  column, are kept only on the exception's original error, for logs.
 - A response may hold fewer fields than the entity: `?select=`,
   `allow`/`exclude`, and an authority hiding columns all leave fields out.
   Mark every field that can be left out `.optional()` in the response

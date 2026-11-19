@@ -94,9 +94,11 @@ export class CrudSerializeInterceptor<
   ): Promise<unknown> {
     const result = await schema['~standard'].validate(response);
     if (result.issues) {
+      // The issues can name a column the caller may not see, so they go only
+      // to the original error, for logs; neither message carries them.
       throw new CrudException({
-        message: 'Response failed schema validation: %s',
-        messageParams: [result.issues.map((issue) => issue.message).join('; ')],
+        message: 'Response failed schema validation',
+        safeMessage: 'The response could not be sent',
         originalError: new Error(JSON.stringify(result.issues)),
         fault: 'internal',
       });
