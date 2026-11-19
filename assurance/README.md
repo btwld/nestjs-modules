@@ -99,6 +99,9 @@ An entry that is `accepted` or `rejected` names the record that decided it in `d
 that record must be `accepted`: rejecting an entry is still an accepted decision. One record can
 decide many entries, for example a batch accepting a module's first `SEC` entries.
 
+An entry accepted after its batch record is already `accepted` (because it waited for a test or a
+change) gets its own small record. The accepted batch record is not edited to add it.
+
 To **reopen one entry** that a batch record decided (say `REPOSITORY-SEC-004` in
 `REPOSITORY-DEC-005`):
 

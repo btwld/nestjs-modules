@@ -1,7 +1,7 @@
 ---
 id: CRUD-DEC-003
-status: proposed
-date: 2026-11-18
+status: accepted
+date: 2026-11-19
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
@@ -49,7 +49,8 @@ for `read` only.
 
 ### Confirmation
 
-CRUD-FEAT-017 and its covering test in `assurance/manifest.lock.md`.
+CRUD-FEAT-017, accepted in this record. Its covering test is listed in
+`assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -61,5 +62,6 @@ CRUD-FEAT-017 and its covering test in `assurance/manifest.lock.md`.
 ## More Information
 
 An earlier decision of 2026-11-10 left `includeDeleted` ungated as the
-implementer's concern; REPOSITORY-DEC-030 replaced that reasoning. Proposed
-here with CRUD's first records.
+implementer's concern; REPOSITORY-DEC-030 replaced that reasoning.
+Accepted by Marshall Sorenson on 2026-11-19. `query.includeDeleted` stays
+an unclassified option until REPOSITORY-DEC-030 is built.

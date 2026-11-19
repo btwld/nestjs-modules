@@ -1489,7 +1489,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'CRUD-FEAT-017',
-      status: 'observed',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-003',
       commitment: 'will',
       title: 'includeDeleted',
       statement:

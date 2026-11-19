@@ -189,7 +189,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-FEAT-017
 
-- kind: FEAT · status: observed
+- kind: FEAT · status: accepted · decidedIn: CRUD-DEC-003
 - boundedBy: CRUD-SEC-013
 - dependsOn: REPOSITORY-SEC-005
 - statement: sha256:7f528dc87996

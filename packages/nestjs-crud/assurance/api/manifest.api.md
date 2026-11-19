@@ -1019,7 +1019,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "CRUD-FEAT-017";
-        readonly status: "observed";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-003";
         readonly commitment: "will";
         readonly title: "includeDeleted";
         readonly statement: "includeDeleted=1 includes soft-deleted rows in a list or read of an entity with a delete date column.";
