@@ -513,23 +513,26 @@ describe('CrudAdapter', () => {
       expect(repository.findOne).not.toHaveBeenCalled();
     });
 
-    it('should not narrow the row a write reads first', async () => {
-      const { adapter: untyped, repository } = untypedAdapter();
-      repository.findOne.mockResolvedValue({ id: '1', name: 'Alice' });
-      repository.update.mockResolvedValue({ id: '1', name: 'Bob' });
+    it(
+      'should not narrow the row a write reads first',
+      covers('CRUD-SEC-027', async () => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        repository.findOne.mockResolvedValue({ id: '1', name: 'Alice' });
+        repository.update.mockResolvedValue({ id: '1', name: 'Bob' });
 
-      await untyped.update(
-        mockCrudContext({
-          query: { ...mockCrudParsedQuery(), fields: ['name'] },
-          options: { query: { exclude: ['name'] } },
-        }),
-        { name: 'Bob' },
-      );
+        await untyped.update(
+          mockCrudContext({
+            query: { ...mockCrudParsedQuery(), fields: ['name'] },
+            options: { query: { exclude: ['name'] } },
+          }),
+          { name: 'Bob' },
+        );
 
-      const options = repository.findOne.mock.calls[0][0];
-      expect(options.select).toBeUndefined();
-      expect(options.within).toBeUndefined();
-    });
+        const options = repository.findOne.mock.calls[0][0];
+        expect(options.select).toBeUndefined();
+        expect(options.within).toBeUndefined();
+      }),
+    );
   });
 
   describe('checkFilterIsArray', () => {

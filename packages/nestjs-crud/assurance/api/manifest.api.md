@@ -261,6 +261,130 @@ export const manifest: {
                 readonly symbol: "CrudQueryException";
             }];
         };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-019";
+        readonly status: "candidate";
+        readonly title: "An object response goes through its response schema";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-serialize.interceptor.ts";
+                readonly symbol: "CrudSerializeInterceptor#serialize";
+            }, {
+                readonly file: "src/infrastructure/interceptors/crud-serialize.interceptor.ts";
+                readonly symbol: "CrudSerializeInterceptor#toSchema";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-020";
+        readonly status: "candidate";
+        readonly title: "A response that fails its schema is an internal 500";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-serialize.interceptor.ts";
+                readonly symbol: "CrudSerializeInterceptor#toSchema";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-021";
+        readonly status: "candidate";
+        readonly title: "An object response with no schema is not sent";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-serialize.interceptor.ts";
+                readonly symbol: "CrudSerializeInterceptor#serialize";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-022";
+        readonly status: "candidate";
+        readonly title: "Serialization options resolve per handler";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-serialize.interceptor.ts";
+                readonly symbol: "CrudSerializeInterceptor#getOptions";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-023";
+        readonly status: "candidate";
+        readonly title: "Repository calls carry the request’s CRUD context";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-015", "REPOSITORY-SEC-016", "REPOSITORY-SEC-041"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-024";
+        readonly status: "candidate";
+        readonly title: "Each operation maps to one action category";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/crud-infra.utils.ts";
+                readonly symbol: "operationToAction";
+            }, {
+                readonly file: "src/infrastructure/specifications/interfaces/crud-action-category.type.ts";
+                readonly symbol: "CrudActionCategory";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-025";
+        readonly status: "candidate";
+        readonly title: "forFeature builds its adapter over the entity’s repository";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-075", "REPOSITORY-SEC-069"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/crud.module.ts";
+                readonly symbol: "CrudModule";
+            }, {
+                readonly file: "src/infrastructure/utils/create-crud-adapter-provider.ts";
+                readonly symbol: "createCrudAdapterProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-026";
+        readonly status: "candidate";
+        readonly title: "A CRUD body is validated against its resolved schema";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-001", "REPOSITORY-SEC-024"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/controller/crud-init-validation.decorator.ts";
+                readonly symbol: "CrudInitValidation";
+            }, {
+                readonly file: "src/infrastructure/utils/crud-empty-body-guard.util.ts";
+                readonly symbol: "withEmptyBodyGuard";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-027";
+        readonly status: "candidate";
+        readonly title: "A write’s pre-read is not narrowed";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-002"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getOneOrFail";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

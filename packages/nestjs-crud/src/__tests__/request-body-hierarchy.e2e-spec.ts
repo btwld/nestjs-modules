@@ -11,6 +11,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { standardSchemaConverter } from '@concepta/nestjs-core';
 
+import { covers } from '../manifest.covers.js';
+
 import { type OperationObject } from './openapi-types.js';
 
 import { AppPhotoBodyFallbackModuleFixture } from '../__fixtures__/app-photo-body-fallback.module.fixture.js';
@@ -90,23 +92,26 @@ describe('CRUD request body — controller-level-only schema (#467)', () => {
     expect(refCount).toBeGreaterThanOrEqual(2);
   });
 
-  it('validates the create body against the controller-level schema, not just documents it', async () => {
-    const server = app.getHttpServer();
+  it(
+    'validates the create body against the controller-level schema, not just documents it',
+    covers('CRUD-SEC-026', async () => {
+      const server = app.getHttpServer();
 
-    await request(server).post('/photo-body-fallback').send({}).expect(400);
+      await request(server).post('/photo-body-fallback').send({}).expect(400);
 
-    const validBody = {
-      id: '11111111-1111-1111-1111-111111111111',
-      name: 'test photo',
-      description: 'a photo',
-      filename: 'test.jpg',
-      views: 0,
-      isPublished: true,
-      deletedAt: null,
-    };
-    await request(server)
-      .post('/photo-body-fallback')
-      .send(validBody)
-      .expect(201);
-  });
+      const validBody = {
+        id: '11111111-1111-1111-1111-111111111111',
+        name: 'test photo',
+        description: 'a photo',
+        filename: 'test.jpg',
+        views: 0,
+        isPublished: true,
+        deletedAt: null,
+      };
+      await request(server)
+        .post('/photo-body-fallback')
+        .send(validBody)
+        .expect(201);
+    }),
+  );
 });

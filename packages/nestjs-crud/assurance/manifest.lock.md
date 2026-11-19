@@ -247,3 +247,67 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-crud/src/application/queries/handlers/__tests__/crud-list.handler.spec.ts › CrudListHandler > execute > should re-throw HttpException as-is
   - packages/nestjs-crud/src/application/queries/handlers/__tests__/crud-list.handler.spec.ts › CrudListHandler > execute > should wrap non-Http errors in CrudQueryException
+
+## CRUD-SEC-019
+
+- kind: SEC · status: candidate
+- statement: sha256:2d762cd27468
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > shapes a valid response, stripping fields not in the schema
+
+## CRUD-SEC-020
+
+- kind: SEC · status: candidate
+- statement: sha256:1ab0f7f4cdab
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > fails closed with a normalized 500 (not a raw Error) when the response does not match its schema
+
+## CRUD-SEC-021
+
+- kind: SEC · status: candidate
+- statement: sha256:eabd40a12e6e
+- covers: none
+
+## CRUD-SEC-022
+
+- kind: SEC · status: candidate
+- statement: sha256:1075a0bf7df7
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > does not leak a resolved response resource across handlers sharing one class-level @CrudSerialize object
+
+## CRUD-SEC-023
+
+- kind: SEC · status: candidate
+- dependsOn: REPOSITORY-SEC-015, REPOSITORY-SEC-016, REPOSITORY-SEC-041
+- statement: sha256:94459d817544
+- covers: none
+
+## CRUD-SEC-024
+
+- kind: SEC · status: candidate
+- statement: sha256:5d6d1fa72803
+- covers: none
+
+## CRUD-SEC-025
+
+- kind: SEC · status: candidate
+- dependsOn: REPOSITORY-SEC-069, REPOSITORY-SEC-075
+- statement: sha256:2a83108acdcd
+- covers: none
+
+## CRUD-SEC-026
+
+- kind: SEC · status: candidate
+- dependsOn: REPOSITORY-SEC-001, REPOSITORY-SEC-024
+- statement: sha256:69da9ac9651a
+- covers:
+  - packages/nestjs-crud/src/__tests__/request-body-hierarchy.e2e-spec.ts › CRUD request body — controller-level-only schema (#467) > validates the create body against the controller-level schema, not just documents it
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/crud-empty-body-guard.util.spec.ts › withEmptyBodyGuard > rejects an empty object when allowEmptyBody is false
+
+## CRUD-SEC-027
+
+- kind: SEC · status: candidate
+- dependsOn: REPOSITORY-SEC-002
+- statement: sha256:e468375b9a33
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > should not narrow the row a write reads first

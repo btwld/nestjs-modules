@@ -407,6 +407,193 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-019',
+      status: 'candidate',
+      title: 'An object response goes through its response schema',
+      statement:
+        'Every object response a CRUD route returns, other than a file ' +
+        'stream, is validated against the route’s response schema (the ' +
+        'paginated one for a page, else the resource one), and the ' +
+        'schema’s validated output is what is sent.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-serialize.interceptor.ts',
+            symbol: 'CrudSerializeInterceptor#serialize',
+          },
+          {
+            file: 'src/infrastructure/interceptors/crud-serialize.interceptor.ts',
+            symbol: 'CrudSerializeInterceptor#toSchema',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-020',
+      status: 'candidate',
+      title: 'A response that fails its schema is an internal 500',
+      statement:
+        'A response that fails its schema is refused with a 500 CRUD_ERROR ' +
+        'of fault internal and is not sent; where 5xx responses carry the ' +
+        'core exception’s generic body, the schema’s issues are not sent ' +
+        'either.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-serialize.interceptor.ts',
+            symbol: 'CrudSerializeInterceptor#toSchema',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-021',
+      status: 'candidate',
+      title: 'An object response with no schema is not sent',
+      statement:
+        'An object response for which no response schema resolves is ' +
+        'refused with a 500 CRUD_ERROR instead of being sent.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-serialize.interceptor.ts',
+            symbol: 'CrudSerializeInterceptor#serialize',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-022',
+      status: 'candidate',
+      title: 'Serialization options resolve per handler',
+      statement:
+        'A handler’s serialization schemas resolve per call, an ' +
+        'operation’s own over the controller’s, without changing the stored ' +
+        'decorator metadata, so one handler’s resolution never reaches ' +
+        'another.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-serialize.interceptor.ts',
+            symbol: 'CrudSerializeInterceptor#getOptions',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-023',
+      status: 'candidate',
+      title: 'Repository calls carry the request’s CRUD context',
+      statement:
+        'Every repository call the CRUD adapter makes carries the request’s ' +
+        'CRUD context as ctx.',
+      dependsOn: [
+        'REPOSITORY-SEC-015',
+        'REPOSITORY-SEC-016',
+        'REPOSITORY-SEC-041',
+      ],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-024',
+      status: 'candidate',
+      title: 'Each operation maps to one action category',
+      statement:
+        'operationToAction maps create and createBatch to CREATE, list and ' +
+        'read to READ, update, replace and restore to UPDATE, and delete and ' +
+        'softDelete to DELETE; the CRUD context’s action is set from it, and ' +
+        'CrudActionCategory admits only those four.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/crud-infra.utils.ts',
+            symbol: 'operationToAction',
+          },
+          {
+            file: 'src/infrastructure/specifications/interfaces/crud-action-category.type.ts',
+            symbol: 'CrudActionCategory',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-025',
+      status: 'candidate',
+      title: 'forFeature builds its adapter over the entity’s repository',
+      statement:
+        'The adapter provider forFeature creates is constructed with the ' +
+        'repository registered under the controller’s entity key, and that ' +
+        'key is imported from the repository module; a key the root does not ' +
+        'register fails startup.',
+      dependsOn: ['REPOSITORY-SEC-075', 'REPOSITORY-SEC-069'],
+      evidence: {
+        code: [
+          { file: 'src/crud.module.ts', symbol: 'CrudModule' },
+          {
+            file: 'src/infrastructure/utils/create-crud-adapter-provider.ts',
+            symbol: 'createCrudAdapterProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-026',
+      status: 'candidate',
+      title: 'A CRUD body is validated against its resolved schema',
+      statement:
+        'Each CrudBody parameter is validated against the schema its ' +
+        'decorator metadata resolves (the parameter’s own, else the ' +
+        'method’s, else the class’s; the batch schema on createBatch), with ' +
+        'the validation options resolved the same way; allowEmpty: false ' +
+        'refuses an empty object.',
+      dependsOn: ['REPOSITORY-SEC-001', 'REPOSITORY-SEC-024'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/controller/crud-init-validation.decorator.ts',
+            symbol: 'CrudInitValidation',
+          },
+          {
+            file: 'src/infrastructure/utils/crud-empty-body-guard.util.ts',
+            symbol: 'withEmptyBodyGuard',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-027',
+      status: 'candidate',
+      title: 'A write’s pre-read is not narrowed',
+      statement:
+        'The row update, replace, delete, softDelete and restore read ' +
+        'before writing is read with no select, within or join.',
+      dependsOn: ['REPOSITORY-SEC-002'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getOneOrFail',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: { options: [] },
