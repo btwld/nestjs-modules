@@ -38,6 +38,9 @@ function untypedAdapter() {
   return { repository, adapter: new TestCrudAdapter(repository) };
 }
 
+type Untyped = ReturnType<typeof untypedAdapter>['adapter'];
+type Context = ReturnType<typeof mockCrudContext>;
+
 describe('CrudAdapter', () => {
   let adapter: TestCrudAdapter<TestEntity>;
 
@@ -513,24 +516,115 @@ describe('CrudAdapter', () => {
       expect(repository.findOne).not.toHaveBeenCalled();
     });
 
-    it(
-      'should not narrow the row a write reads first',
-      covers('CRUD-SEC-027', async () => {
+    test.for([
+      {
+        operation: 'update',
+        run: (a: Untyped, ctx: Context) => a.update(ctx, { name: 'Bob' }),
+      },
+      {
+        operation: 'replace',
+        run: (a: Untyped, ctx: Context) => a.replace(ctx, { name: 'Bob' }),
+      },
+      {
+        operation: 'delete',
+        run: (a: Untyped, ctx: Context) => a.delete(ctx),
+      },
+      {
+        operation: 'softDelete',
+        run: (a: Untyped, ctx: Context) => a.softDelete(ctx),
+      },
+      {
+        operation: 'restore',
+        run: (a: Untyped, ctx: Context) => a.restore(ctx),
+      },
+    ])(
+      '$operation: should not narrow the row it reads first',
+      covers('CRUD-SEC-027', async ({ run }) => {
         const { adapter: untyped, repository } = untypedAdapter();
-        repository.findOne.mockResolvedValue({ id: '1', name: 'Alice' });
-        repository.update.mockResolvedValue({ id: '1', name: 'Bob' });
+        const row = { id: '1', name: 'Alice' };
+        repository.findOne.mockResolvedValue(row);
+        repository.update.mockResolvedValue(row);
+        repository.replace.mockResolvedValue(row);
+        repository.delete.mockResolvedValue(row);
+        repository.softDelete.mockResolvedValue(row);
+        repository.restore.mockResolvedValue(row);
 
-        await untyped.update(
+        await run(
+          untyped,
           mockCrudContext({
             query: { ...mockCrudParsedQuery(), fields: ['name'] },
-            options: { query: { exclude: ['name'] } },
+            options: {
+              query: { exclude: ['name'], join: [{ relation: 'owner' }] },
+            },
           }),
-          { name: 'Bob' },
         );
 
         const options = repository.findOne.mock.calls[0][0];
         expect(options.select).toBeUndefined();
         expect(options.within).toBeUndefined();
+        expect(options.join).toBeUndefined();
+      }),
+    );
+  });
+
+  describe('the answer of a soft delete or restore', () => {
+    const stored = { id: '1', name: 'Alice', age: 30 };
+    const narrowed = { id: '1', name: 'Alice' };
+
+    test.for([
+      {
+        operation: 'softDelete',
+        route: { returnDeleted: true },
+        withDeleted: true,
+      },
+      {
+        operation: 'restore',
+        route: { returnRestored: true },
+        withDeleted: undefined,
+      },
+    ])(
+      '$operation: is a read narrowed by the route, never the row read first',
+      covers('CRUD-SEC-030', async ({ operation, route, withDeleted }) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        repository.findOne
+          .mockResolvedValueOnce({ ...stored })
+          .mockResolvedValueOnce(narrowed);
+        // A no-op write answers with the row it was given.
+        repository.softDelete.mockImplementation(async (row) => row);
+        repository.restore.mockImplementation(async (row) => row);
+
+        const context = mockCrudContext({
+          options: { route, query: { exclude: ['age'] } },
+        });
+        const answer =
+          operation === 'softDelete'
+            ? await untyped.softDelete(context)
+            : await untyped.restore(context);
+
+        expect(answer).toBe(narrowed);
+        expect(repository.findOne).toHaveBeenCalledTimes(2);
+        const options = repository.findOne.mock.calls[1][0];
+        expect(options.within).toEqual(['id', 'name']);
+        expect(options.withDeleted).toEqual(withDeleted);
+      }),
+    );
+
+    test.for(['softDelete', 'restore'])(
+      '%s: reads nothing more when the route returns nothing',
+      covers('CRUD-SEC-030', async (operation) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        repository.findOne.mockResolvedValue({ ...stored });
+        repository.softDelete.mockImplementation(async (row) => row);
+        repository.restore.mockImplementation(async (row) => row);
+
+        const context = mockCrudContext();
+        const answer =
+          operation === 'softDelete'
+            ? await untyped.softDelete(context)
+            : await untyped.restore(context);
+
+        expect(answer).toBeNull();
+        expect(repository.findOne).toHaveBeenCalledTimes(1);
       }),
     );
   });

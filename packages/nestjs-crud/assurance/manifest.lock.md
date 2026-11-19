@@ -623,6 +623,20 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parse search > should suppress filter and or when search is present
 
+## CRUD-INV-029
+
+- kind: INV · status: accepted · decidedIn: CRUD-DEC-010
+- dependsOn: REPOSITORY-SEC-015
+- statement: sha256:4225319cbc83
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'delete': is refused by the read it makes first, and writes nothing
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'replace': is refused by the read it makes first, and writes nothing
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'restore with returnRestored': is refused by the read it makes first, and writes nothing
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'restore': is refused by the read it makes first, and writes nothing
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'softDelete with returnDeleted': is refused by the read it makes first, and writes nothing
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'softDelete': is refused by the read it makes first, and writes nothing
+  - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'update': is refused by the read it makes first, and writes nothing
+
 ## CRUD-SEC-001
 
 - kind: SEC · status: accepted · decidedIn: CRUD-DEC-002
@@ -1029,7 +1043,11 @@ Generated from the manifest and the test results. Do not edit.
 - dependsOn: REPOSITORY-SEC-002
 - statement: sha256:e468375b9a33
 - covers:
-  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > should not narrow the row a write reads first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > 'delete': should not narrow the row it reads first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > 'replace': should not narrow the row it reads first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > 'restore': should not narrow the row it reads first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > 'softDelete': should not narrow the row it reads first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > read > 'update': should not narrow the row it reads first
 
 ## CRUD-SEC-028
 
@@ -1070,3 +1088,13 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > applies the controller’s extraDecorators to a hybrid class
   - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > applies the controller’s extraDecorators to a pre-decorated class
   - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > applies the extraDecorators setExtras adds to a generated class
+
+## CRUD-SEC-030
+
+- kind: SEC · status: candidate
+- statement: sha256:3fcf7d541d3f
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > 'restore': is a read narrowed by the route, never the row read first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > 'softDelete': is a read narrowed by the route, never the row read first
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > restore: reads nothing more when the route returns nothing
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > softDelete: reads nothing more when the route returns nothing

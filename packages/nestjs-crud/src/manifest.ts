@@ -653,6 +653,29 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
+      id: 'CRUD-SEC-030',
+      status: 'candidate',
+      title: 'A soft delete or restore answers with a narrowed read',
+      statement:
+        'With returnDeleted or returnRestored, softDelete and restore answer ' +
+        'with the row read again after the write, narrowed by the route as a ' +
+        'read is, never with the row read before it. Without them, nothing ' +
+        'more is read.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#softDelete',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#restore',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
       id: 'CRUD-SEC-029',
       status: 'candidate',
       title: 'The builder applies every option it is given',
@@ -1194,6 +1217,28 @@ export const manifest = defineManifest({
           {
             file: 'src/infrastructure/request/crud-query.parser.ts',
             symbol: 'CrudQueryParser#parseQuery',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'CRUD-INV-029',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-010',
+      title: 'A CRUD write that names a row needs read permission',
+      statement:
+        'Update, replace, delete, softDelete and restore read the row they ' +
+        'name before writing it, as the caller, so the caller needs read ' +
+        'permission as well as the write’s own action. Without it, the read ' +
+        'is refused and nothing is written, whether or not the route returns ' +
+        'the row.',
+      dependsOn: ['REPOSITORY-SEC-015'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getOneOrFail',
           },
         ],
       },

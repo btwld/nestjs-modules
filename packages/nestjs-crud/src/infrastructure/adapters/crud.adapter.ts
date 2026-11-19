@@ -393,6 +393,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   /**
    * Soft delete one entity by setting its delete date.
    *
+   * A soft delete of a row already deleted writes nothing and would answer
+   * with the row read first, which the route doesn't narrow; so the answer
+   * is the row read again after the write, narrowed by the route.
+   *
    * @param context - The CRUD context interface.
    * @returns A promise resolving to the soft-deleted entity, or null if returnDeleted is false.
    */
@@ -401,16 +405,21 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   ): Promise<Entity | null> {
     const { returnDeleted = false } = context.options?.route ?? {};
     const found = await this.getOneOrFail(context);
-    const deleted = await this.repository.softDelete(found, {
+    await this.repository.softDelete(found, {
       ctx: context,
       expectedVersion: context.precondition?.version,
     });
 
-    return returnDeleted ? deleted : null;
+    return returnDeleted
+      ? this.getOneOrFail(context, { withDeleted: true, narrow: true })
+      : null;
   }
 
   /**
    * Restore one soft-deleted entity.
+   *
+   * As for a soft delete, the answer is the row read again after the write,
+   * narrowed by the route, never the row read first.
    *
    * @param context - The CRUD context interface.
    * @returns A promise resolving to the restored entity, or null if returnRestored is false.
@@ -418,12 +427,12 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   async restore(context: CrudContextInterface<Entity>): Promise<Entity | null> {
     const { returnRestored = false } = context.options?.route ?? {};
     const found = await this.getOneOrFail(context, { withDeleted: true });
-    const restored = await this.repository.restore(found, {
+    await this.repository.restore(found, {
       ctx: context,
       expectedVersion: context.precondition?.version,
     });
 
-    return returnRestored ? restored : null;
+    return returnRestored ? this.getOneOrFail(context, { narrow: true }) : null;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

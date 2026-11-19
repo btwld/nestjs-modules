@@ -431,6 +431,21 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "CRUD-SEC-030";
+        readonly status: "candidate";
+        readonly title: "A soft delete or restore answers with a narrowed read";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#softDelete";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#restore";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "CRUD-SEC-029";
         readonly status: "candidate";
         readonly title: "The builder applies every option it is given";
@@ -808,6 +823,20 @@ export const manifest: {
             readonly code: [{
                 readonly file: "src/infrastructure/request/crud-query.parser.ts";
                 readonly symbol: "CrudQueryParser#parseQuery";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-029";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-010";
+        readonly title: "A CRUD write that names a row needs read permission";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-015"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getOneOrFail";
             }];
         };
     }, {

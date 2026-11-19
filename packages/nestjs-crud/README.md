@@ -861,6 +861,17 @@ entity body:
 { operation: Operation.Restore, response: { returnRestored: true } }
 ```
 
+SoftDelete and Restore answer with the row read again after the write,
+narrowed by the route's columns and `?select=` as a Read is, so a soft
+delete of a row already deleted, or a restore of a live one, answers the
+same way.
+
+Every CRUD write that names a row (Update, Replace, Delete, SoftDelete,
+Restore) reads it first, as the caller, so on a governed entity it needs
+read permission as well as its own action. Without it, the request is
+refused and nothing is written, with or without `returnDeleted` or
+`returnRestored`.
+
 ## Route Option Decorators
 
 Route option decorators configure query behavior on a per-method basis.
