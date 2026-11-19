@@ -28,9 +28,12 @@ done — see git history for what shipped. Reference notes that are not work liv
       everyone to re-run a red suite rather than look.
 
       Also flaky: `nestjs-otp` `otp.spec.ts` › "Otp > createWithId > should use the same
-      now for dateCreated and expirationDate" failed once in a full run (2026-11-18) and
-      passed on rerun. The test exists to catch two clock reads, so check that
-      `createWithId` takes one `now` before calling it load-related.
+      now for dateCreated and expirationDate" failed in a full run (2026-11-18) and again
+      in `review:check`'s `test:manifest` gate (2026-11-19, `expected 3599999 to be
+      3600000`); both passed on rerun. Not load: it is two clock reads. `createWithId`
+      takes `now` for `expirationDate`, but the `MutableAggregate` constructor reads the
+      clock again for `dateCreated` (and a third time for `dateUpdated`); fix by passing
+      one `now` through.
 
   3. **Investigate zod 4.5.x's OpenAPI `$ref`/`$defs` hoisting change** — all packages
       that depend on zod are pinned to `~4.4.3` (both the published range and a
