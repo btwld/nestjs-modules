@@ -11,6 +11,7 @@ affects:
   - CRUD-SEC-011
   - CRUD-SEC-012
   - CRUD-SEC-013
+  - CRUD-SEC-017
 ---
 
 # Accept the query value and parsing security entries
@@ -36,7 +37,7 @@ query string's values and operators must be before a query is built.
 ## Decision Outcome
 
 Chosen option: "Accept the area's entries in one record":
-CRUD-SEC-008, SEC-009, SEC-011, SEC-012 and SEC-013.
+CRUD-SEC-008, SEC-009, SEC-011, SEC-012, SEC-013 and SEC-017.
 
 ### Consequences
 
@@ -44,12 +45,15 @@ CRUD-SEC-008, SEC-009, SEC-011, SEC-012 and SEC-013.
   arguments are checked before a query is built (CRUD-SEC-008,
   CRUD-SEC-009, CRUD-SEC-011, CRUD-SEC-012).
 - Numeric query parameters must be numbers (CRUD-SEC-013).
-- CRUD-SEC-017 stays a candidate for now.
+- Caller text a refusal message repeats is sanitized, including every
+  control character (CRUD-SEC-017; added 2026-11-19, with the change that
+  made it remove them all).
 
 ### Confirmation
 
-CRUD-SEC-008, SEC-009, SEC-011, SEC-012 and SEC-013, accepted in this
-record. Their covering tests are listed in `assurance/manifest.lock.md`.
+CRUD-SEC-008, SEC-009, SEC-011, SEC-012, SEC-013 and SEC-017, accepted in
+this record. Their covering tests are listed in
+`assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 

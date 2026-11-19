@@ -25,9 +25,10 @@ export const isDateString = (val: string): boolean =>
 
 /**
  * Sanitize a user-supplied value for safe inclusion in error messages.
- * Strips HTML-sensitive characters and truncates to a reasonable length.
+ * Strips markup and quote characters, every control character and the line
+ * and paragraph separators, and truncates to a reasonable length.
  */
 export const sanitizeForMessage = (val: unknown, maxLength = 100): string =>
   String(val)
-    .replace(/[<>"'&`\r\n\0]/g, '')
+    .replace(/[<>"'&`\p{Cc}\p{Zl}\p{Zp}]/gu, '')
     .substring(0, maxLength);

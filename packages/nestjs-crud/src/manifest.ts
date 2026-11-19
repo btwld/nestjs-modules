@@ -384,12 +384,14 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-017',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-004',
       title: 'Caller text in a refusal message is sanitized',
       statement:
         'Caller text echoed in a CRUD 400 message is passed through ' +
-        'sanitizeForMessage, which removes markup, quote and control ' +
-        'characters and keeps at most 100 characters.',
+        'sanitizeForMessage, which removes markup and quote characters, ' +
+        'every control character and the line and paragraph separators, ' +
+        'and keeps at most 100 characters.',
       evidence: {
         code: [
           {

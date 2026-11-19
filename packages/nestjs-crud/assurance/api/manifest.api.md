@@ -251,7 +251,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-017";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-004";
         readonly title: "Caller text in a refusal message is sanitized";
         readonly statement: string;
         readonly evidence: {

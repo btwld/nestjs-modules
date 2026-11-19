@@ -535,6 +535,75 @@ describe('CrudAdapter', () => {
     );
   });
 
+  describe('caller text in refusal messages', () => {
+    /** A field name carrying markup, a quote and an escape character. */
+    const tainted = `na<m>e'${String.fromCharCode(0x1b)}`;
+
+    test.for<{
+      name: string;
+      run: (a: ReturnType<typeof untypedAdapter>['adapter']) => unknown;
+      message: string;
+    }>([
+      {
+        name: 'a select field',
+        run: (a) =>
+          a.read(
+            mockCrudContext({
+              query: { ...mockCrudParsedQuery(), fields: [tainted] },
+            }),
+          ),
+        message: "Invalid select field 'name' for entity 'TestEntity'",
+      },
+      {
+        name: 'a filter field',
+        run: (a) =>
+          a.list(
+            mockCrudContext({
+              query: {
+                ...mockCrudParsedQuery(),
+                filter: [
+                  { field: tainted, operator: WhereOperator.EQ, value: 'x' },
+                ],
+              },
+            }),
+          ),
+        message: "Invalid filter field 'name' for entity 'TestEntity'",
+      },
+      {
+        name: 'a sort field',
+        run: (a) =>
+          a.list(
+            mockCrudContext({
+              query: {
+                ...mockCrudParsedQuery(),
+                sort: [{ field: tainted, order: 'ASC' }],
+              },
+            }),
+          ),
+        message: "Invalid sort field 'name' for entity 'TestEntity'",
+      },
+      {
+        name: 'an array filter value',
+        run: (a) =>
+          a.checkFilterIsArray({
+            field: tainted,
+            operator: WhereOperator.IN,
+            value: [],
+          }),
+        message: "Invalid column 'name' value",
+      },
+    ])(
+      'should sanitize $name it echoes',
+      covers('CRUD-SEC-017', async ({ run, message }) => {
+        const { adapter: untyped } = untypedAdapter();
+
+        await expect(async () => run(untyped)).rejects.toThrow(
+          new BadRequestException(message),
+        );
+      }),
+    );
+  });
+
   describe('repository calls', () => {
     type Untyped = ReturnType<typeof untypedAdapter>['adapter'];
     type Ctx = ReturnType<typeof mockCrudContext>;

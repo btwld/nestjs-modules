@@ -859,9 +859,32 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-017
 
-- kind: SEC · status: candidate
-- statement: sha256:3bf30d821f5e
-- covers: none
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
+- statement: sha256:c60e99c3899b
+- covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > caller text in refusal messages > should sanitize 'a filter field' it echoes
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > caller text in refusal messages > should sanitize 'a select field' it echoes
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > caller text in refusal messages > should sanitize 'a sort field' it echoes
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > caller text in refusal messages > should sanitize 'an array filter value' it echoes
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-precondition.parser.spec.ts › parseIfMatch > should sanitize the header value it echoes
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should keep at most 100 characters
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'NUL'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'ampersand'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'backtick'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'carriage return'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'control U+009F'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'delete'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'double quote'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'escape'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'greater-than'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'less-than'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'line feed'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'line separator'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'next line'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'paragraph separator'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'single quote'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'tab'
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/validation.spec.ts › sanitizeForMessage > should remove 'unit separator'
 
 ## CRUD-SEC-018
 
