@@ -1896,6 +1896,31 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'FEAT',
+      id: 'CRUD-FEAT-041',
+      status: 'observed',
+      commitment: 'will',
+      title: 'A startup warning when no request policy is set',
+      statement:
+        'When neither forRoot nor a module registering CRUD gives a ' +
+        'requestPolicy, startup logs one warning that every CRUD request ' +
+        'runs. A policy given anywhere, including an allow-all one, logs ' +
+        'none.',
+      evidence: {
+        code: [
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudProviders',
+          },
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudRootRequestPolicyProvider',
+          },
+        ],
+      },
+      boundedBy: ['CRUD-SEC-003'],
+    },
   ],
   retired: [],
   expectations: {
@@ -1904,15 +1929,19 @@ export const manifest = defineManifest({
         path: 'forRoot.requestPolicy',
         absentMeans:
           'The root provides an allow-all policy: every CRUD request runs ' +
-          'unless a module registering CRUD gives its own (CRUD-SEC-003).',
-        classification: 'unclassified',
+          'unless a module registering CRUD gives its own, and startup ' +
+          'warns (CRUD-FEAT-028, CRUD-FEAT-041).',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-028',
       },
       {
         path: 'register.requestPolicy',
         absentMeans:
-          'The module’s resolvers use the root’s policy, else an allow-all ' +
-          'policy (CRUD-SEC-003).',
-        classification: 'unclassified',
+          'The module’s resolvers use the root’s policy (CRUD-SEC-003), ' +
+          'else an allow-all policy, and startup warns (CRUD-FEAT-028, ' +
+          'CRUD-FEAT-041).',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-028',
       },
       {
         path: 'route.query.maxLimit',

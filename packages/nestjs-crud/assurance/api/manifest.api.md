@@ -1340,17 +1340,36 @@ export const manifest: {
                 readonly symbol: "CrudCqrsResolver";
             }];
         };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "CRUD-FEAT-041";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "A startup warning when no request policy is set";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudProviders";
+            }, {
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudRootRequestPolicyProvider";
+            }];
+        };
+        readonly boundedBy: ["CRUD-SEC-003"];
     }];
     readonly retired: [];
     readonly expectations: {
         readonly options: [{
             readonly path: "forRoot.requestPolicy";
             readonly absentMeans: string;
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-028";
         }, {
             readonly path: "register.requestPolicy";
             readonly absentMeans: string;
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-028";
         }, {
             readonly path: "route.query.maxLimit";
             readonly absentMeans: string;

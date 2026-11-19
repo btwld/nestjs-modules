@@ -403,6 +403,19 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:407d5756948a
 - covers: none
 
+## CRUD-FEAT-041
+
+- kind: FEAT · status: observed
+- boundedBy: CRUD-SEC-003
+- statement: sha256:b003bcde30c9
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > does not warn when a policy is given: 'allow-all given on purpose'
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > does not warn when a policy is given: 'forRoot gives one'
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > does not warn when a policy is given: 'register gives one'
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > warns once at startup: 'forRoot alone'
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > warns once at startup: 'forRoot and register'
+  - packages/nestjs-crud/src/__tests__/crud-request-policy.module.spec.ts › CRUD request policy registration > the warning when no policy is set anywhere > warns once at startup: 'register alone'
+
 ## CRUD-INV-001
 
 - kind: INV · status: observed

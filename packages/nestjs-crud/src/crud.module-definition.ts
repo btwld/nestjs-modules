@@ -1,6 +1,7 @@
 import {
   ConfigurableModuleBuilder,
   type DynamicModule,
+  Logger,
   type Provider,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -10,6 +11,7 @@ import { createSettingsProvider } from '@concepta/nestjs-core';
 
 import {
   CRUD_MODULE_SETTINGS_TOKEN,
+  CRUD_NO_REQUEST_POLICY_WARNING,
   CRUD_REQUEST_POLICY_TOKEN,
   CRUD_ROOT_REQUEST_POLICY_TOKEN,
 } from './crud.constants.js';
@@ -67,13 +69,21 @@ function definitionTransform(
   };
 }
 
+const logger = new Logger('CrudModule');
+
+/** The policy used when none is given anywhere: every request runs. */
+function noRequestPolicy(): CrudRequestPolicyInterface {
+  logger.warn(CRUD_NO_REQUEST_POLICY_WARNING);
+  return new CrudAllowAllPolicy();
+}
+
 /** The policy `forRoot()` was given, for every module registering CRUD. */
 function createCrudRootRequestPolicyProvider(): Provider {
   return {
     provide: CRUD_ROOT_REQUEST_POLICY_TOKEN,
     inject: [RAW_OPTIONS_TOKEN],
     useFactory: (options: CrudModuleOptionsInterface) =>
-      options.requestPolicy ?? new CrudAllowAllPolicy(),
+      options.requestPolicy ?? noRequestPolicy(),
   };
 }
 
@@ -123,7 +133,7 @@ export function createCrudProviders(options: {
       useFactory: (
         options: CrudModuleOptionsInterface,
         root?: CrudRequestPolicyInterface,
-      ) => options.requestPolicy ?? root ?? new CrudAllowAllPolicy(),
+      ) => options.requestPolicy ?? root ?? noRequestPolicy(),
     },
     { provide: APP_INTERCEPTOR, useClass: CrudContextOverlay },
   ];

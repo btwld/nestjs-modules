@@ -1231,7 +1231,11 @@ CrudModule.forRoot({ requestPolicy: new BatchLimitPolicy() });
 | --- | --- |
 | `forRoot` (or `forRootAsync`) | The root one, in every module importing `CrudModule.register()` without its own |
 | A module's own `CrudModule.register()` | That module's, instead of the root's, not added to it; to keep both, compose them into one policy |
-| Neither | `CrudAllowAllPolicy`: every request goes through |
+| Neither | `CrudAllowAllPolicy`: every request goes through, and startup logs a warning |
+
+Give `forRoot` a `requestPolicy` in production. To let every request run on
+purpose, give it `new CrudAllowAllPolicy()`: the same policy, without the
+warning.
 
 What it checks for is yours; CRUD knows nothing of who is asking. For
 grants, use `AccessControlCrudPolicy` from

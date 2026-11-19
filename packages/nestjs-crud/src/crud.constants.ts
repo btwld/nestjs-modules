@@ -11,6 +11,11 @@ export const CRUD_REQUEST_POLICY_TOKEN = 'CRUD_REQUEST_POLICY_TOKEN';
  */
 export const CRUD_ROOT_REQUEST_POLICY_TOKEN = 'CRUD_ROOT_REQUEST_POLICY_TOKEN';
 
+/** Logged at startup when no request policy is given anywhere. */
+export const CRUD_NO_REQUEST_POLICY_WARNING =
+  'No CRUD request policy is set, so every CRUD request runs. Give forRoot ' +
+  'a requestPolicy, or CrudAllowAllPolicy to allow every request on purpose.';
+
 export const CRUD_MODULE_DEFAULT_SETTINGS_TOKEN =
   'CRUD_MODULE_DEFAULT_SETTINGS_TOKEN';
 

@@ -1,7 +1,16 @@
-import { Inject, Injectable, Module, type DynamicModule } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  Module,
+  type DynamicModule,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';
+import {
+  CRUD_NO_REQUEST_POLICY_WARNING,
+  CRUD_REQUEST_POLICY_TOKEN,
+} from '../crud.constants.js';
 import { CrudModule } from '../crud.module.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
 import { type CrudRequestPolicyInterface } from '../infrastructure/policies/interfaces/crud-request-policy.interface.js';
@@ -95,4 +104,56 @@ describe('CRUD request policy registration', () => {
       );
     }),
   );
+
+  describe('the warning when no policy is set anywhere', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    test.for([
+      { name: 'forRoot alone', imports: () => [CrudModule.forRoot({})] },
+      { name: 'register alone', imports: () => [CrudModule.register({})] },
+      {
+        name: 'forRoot and register',
+        imports: () => [CrudModule.forRoot({}), CrudModule.register({})],
+      },
+    ])(
+      'warns once at startup: $name',
+      covers('CRUD-FEAT-041', async ({ imports }) => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await probedWith(imports());
+
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledWith(CRUD_NO_REQUEST_POLICY_WARNING);
+      }),
+    );
+
+    test.for([
+      {
+        name: 'forRoot gives one',
+        imports: () => [
+          CrudModule.forRoot({ requestPolicy: policy() }),
+          CrudModule.register({}),
+        ],
+      },
+      {
+        name: 'register gives one',
+        imports: () => [CrudModule.register({ requestPolicy: policy() })],
+      },
+      {
+        name: 'allow-all given on purpose',
+        imports: () => [
+          CrudModule.forRoot({ requestPolicy: new CrudAllowAllPolicy() }),
+        ],
+      },
+    ])(
+      'does not warn when a policy is given: $name',
+      covers('CRUD-FEAT-041', async ({ imports }) => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await probedWith(imports());
+
+        expect(warn).not.toHaveBeenCalled();
+      }),
+    );
+  });
 });
