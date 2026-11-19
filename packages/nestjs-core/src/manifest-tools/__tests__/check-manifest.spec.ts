@@ -263,6 +263,57 @@ describe('checkManifest', () => {
       });
     });
 
+    describe('an entry that depends on another package’s entries', () => {
+      const depending = (dependsOn: string[]) => ({
+        ...fixtureManifest,
+        entries: [sec, { ...inv, dependsOn }, feat, ovr],
+      });
+      const statuses: Record<string, string> = {
+        'CORE-SEC-001': 'accepted',
+        'CORE-INV-001': 'observed',
+        'CORE-SEC-002': 'candidate',
+        'CORE-SEC-003': 'rejected',
+      };
+      const errorsDepending = (dependsOn: string[]) =>
+        checkManifest(
+          fixtureInput({
+            manifest: depending(dependsOn),
+            foreignEntryStatus: (id) => statuses[id],
+          }),
+        ).errors;
+
+      it('passes when dependsOn names accepted and observed entries of another manifest', () => {
+        expect(errorsDepending(['CORE-SEC-001', 'CORE-INV-001'])).toEqual([]);
+      });
+
+      it('fails when dependsOn names an entry no other manifest declares', () => {
+        expect(errorsDepending(['CORE-SEC-009'])).toEqual([
+          'entry REPOSITORY-INV-001 dependsOn: CORE-SEC-009 is not an entry of another manifest',
+        ]);
+      });
+
+      it.for([
+        ['a candidate', 'CORE-SEC-002', 'candidate'],
+        ['a rejected', 'CORE-SEC-003', 'rejected'],
+      ])('fails when dependsOn names %s entry', ([_kind, id, status]) => {
+        expect(errorsDepending([id])).toEqual([
+          `entry REPOSITORY-INV-001 dependsOn: ${id} is ${status}, not accepted or observed`,
+        ]);
+      });
+
+      it('fails when dependsOn names an entry of its own manifest', () => {
+        expect(errorsDepending([sec.id])).toEqual([
+          'entry REPOSITORY-INV-001 dependsOn: REPOSITORY-SEC-001 is a REPOSITORY id; name it in boundedBy',
+        ]);
+      });
+
+      it('rejects an empty dependsOn', () => {
+        const result = checkManifest(fixtureInput({ manifest: depending([]) }));
+        expect(result.manifest).toBeUndefined();
+        expect(result.errors[0]).toMatch(/^manifest\.entries\.1\.dependsOn: /);
+      });
+    });
+
     it('fails when an OVR relaxes a SEC the manifest lacks', () => {
       expect(
         errorsWith({

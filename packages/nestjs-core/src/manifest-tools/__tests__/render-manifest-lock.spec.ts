@@ -1,4 +1,5 @@
 import { renderManifestLock } from '../check/render-manifest-lock.js';
+import { type ManifestAnyEntryId } from '../interfaces/manifest-id.type.js';
 
 import {
   fixtureCases,
@@ -58,6 +59,26 @@ describe('renderManifestLock', () => {
         '- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-001',
         '- boundedBy: REPOSITORY-INV-001, REPOSITORY-SEC-001',
         '- statement: len:62',
+      ].join('\n'),
+    );
+  });
+
+  it('renders an entry’s dependsOn, sorted, so a changed dependency shows', () => {
+    const [sec, inv, feat, ovr] = fixtureManifest.entries;
+    const dependsOn: ManifestAnyEntryId[] = [
+      'CORE-SEC-002',
+      'CORE-INV-001',
+      'CORE-SEC-002',
+    ];
+    const manifest = {
+      ...fixtureManifest,
+      entries: [sec, { ...inv, dependsOn }, feat, ovr],
+    };
+    expect(renderManifestLock(manifest, fixtureCases, hash)).toContain(
+      [
+        '- kind: INV · status: observed',
+        '- dependsOn: CORE-INV-001, CORE-SEC-002',
+        '- statement: len:50',
       ].join('\n'),
     );
   });

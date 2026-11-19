@@ -41,10 +41,17 @@ export const evidenceSchema = z.strictObject({
   findings: z.array(fndIdSchema).optional(),
 });
 
+/**
+ * `dependsOn` names entries of another package's manifest that this entry
+ * relies on, such as a guarantee the package's own code doesn't enforce.
+ * Each must exist there and be accepted or observed. Entries of the same
+ * manifest go in `boundedBy` instead.
+ */
 const entryBase = {
   title: text,
   statement: text,
   evidence: evidenceSchema,
+  dependsOn: z.array(entryIdSchema).min(1).optional(),
 };
 
 const decided = {

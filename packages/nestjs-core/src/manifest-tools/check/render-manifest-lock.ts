@@ -3,8 +3,8 @@ import { type Manifest } from '../interfaces/manifest.type.js';
 
 /**
  * Render a manifest's lock file: one section per entry, sorted by id, with
- * its kind, status, deciding record, a FEAT's `boundedBy`, a hash of its
- * statement, and the names of the passing tests that cover it.
+ * its kind, status, deciding record, a FEAT's `boundedBy`, its `dependsOn`, a
+ * hash of its statement, and the names of the passing tests that cover it.
  *
  * Committed and compared like an API report, so a reworded statement, a
  * status change, a different deciding record, a changed bound, or a covering
@@ -48,6 +48,9 @@ export function renderManifestLock(
       entry.kind === 'FEAT' && entry.boundedBy
         ? [`- boundedBy: ${[...new Set(entry.boundedBy)].sort().join(', ')}`]
         : [];
+    const dependencies = entry.dependsOn
+      ? [`- dependsOn: ${[...new Set(entry.dependsOn)].sort().join(', ')}`]
+      : [];
 
     lines.push(
       '',
@@ -55,6 +58,7 @@ export function renderManifestLock(
       '',
       `- kind: ${entry.kind} · status: ${entry.status}${decided}`,
       ...bounds,
+      ...dependencies,
       `- statement: ${hash(entry.statement)}`,
       covers.length === 0 ? '- covers: none' : '- covers:',
       ...covers.map((name) => `  - ${name}`),

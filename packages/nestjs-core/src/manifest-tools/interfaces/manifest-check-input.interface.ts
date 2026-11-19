@@ -19,4 +19,9 @@ export interface ManifestCheckInputInterface {
   codeSymbolExists: (file: string, symbol: string) => boolean;
   /** Whether `symbol` appears in the API report of `entryPoint`. */
   apiSymbolExists: (entryPoint: string, symbol: string) => boolean;
+  /**
+   * The status of an entry declared in another package's manifest, or
+   * `undefined` when no other manifest declares `id`. Resolves `dependsOn`.
+   */
+  foreignEntryStatus: (id: string) => string | undefined;
 }

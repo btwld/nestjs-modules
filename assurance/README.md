@@ -128,6 +128,17 @@ for example an upsert bounded by the data-in checks and the row-scope pre-check.
 - Accepting a FEAT doesn't accept its bounds, and accepting a bound doesn't accept the FEAT. Each
   entry is decided on its own.
 
+Any entry's **`dependsOn`** lists entries of *another* package's manifest that it relies on, for
+example a CRUD guarantee that holds because the repository refuses something. Rules:
+
+- It names only ids of another module; an id of the entry's own manifest belongs in
+  `boundedBy`. `pnpm test:manifest` refuses an id no other built manifest declares, and one
+  whose entry there is `candidate` or `rejected`: a dependency must be `accepted` or
+  `observed`.
+- The lock lists it, sorted, under the entry. A change to the depended-on entry itself shows in
+  its own package's lock.
+- A dependency is not a cover, and its tests stay in its own package (rule 6).
+
 ### Writing a record from existing material
 
 When a record is written from a plan, a review or a commit rather than as a new decision:

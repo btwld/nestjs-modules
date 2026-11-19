@@ -171,6 +171,24 @@ function checkReferences(
         }
       }
     }
+    for (const id of entry.dependsOn ?? []) {
+      if (moduleOf(id) === manifest.module) {
+        errors.push(
+          `entry ${entry.id} dependsOn: ${id} is a ${manifest.module} id; name it in boundedBy`,
+        );
+        continue;
+      }
+      const status = input.foreignEntryStatus(id);
+      if (status === undefined) {
+        errors.push(
+          `entry ${entry.id} dependsOn: ${id} is not an entry of another manifest`,
+        );
+      } else if (status !== 'accepted' && status !== 'observed') {
+        errors.push(
+          `entry ${entry.id} dependsOn: ${id} is ${status}, not accepted or observed`,
+        );
+      }
+    }
     if (entry.kind === 'OVR') {
       if (byId.get(entry.relaxes)?.kind !== 'SEC') {
         errors.push(
@@ -268,8 +286,10 @@ function checkCovers(
  *    decision or `affects` reference doesn't resolve;
  * 7. a code reference's file or symbol doesn't exist;
  * 8. an OVR doesn't relax a SEC in the manifest, a FEAT's `boundedBy` names
- *    anything but a SEC or INV entry in the manifest, or an expectations
- *    option names the wrong kind of entry;
+ *    anything but a SEC or INV entry in the manifest, an entry's `dependsOn`
+ *    names one of its own manifest, or one no other manifest declares as
+ *    accepted or observed, or an expectations option names the wrong kind of
+ *    entry;
  * 9. a port or adapter slot names a symbol missing from its API report.
  *
  * A candidate with no passing cover isn't a failure: it is listed in

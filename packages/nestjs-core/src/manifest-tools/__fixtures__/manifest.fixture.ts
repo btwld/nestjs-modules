@@ -127,6 +127,7 @@ export function fixtureInput(
     decisions: fixtureDecisions,
     codeSymbolExists: () => true,
     apiSymbolExists: () => true,
+    foreignEntryStatus: () => undefined,
     ...overrides,
   };
 }

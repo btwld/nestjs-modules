@@ -17,7 +17,8 @@
  * - loads the built manifest (dist/manifest.js) and runs checkManifest() from
  *   @concepta/nestjs-core/manifest-tools: the strict schema (including
  *   schemaVersion and the package name), ids, decision references, code and
- *   API references, and covers;
+ *   API references, an entry's dependsOn against the other packages'
+ *   manifests (all loaded before any is checked), and covers;
  * - runs checkFindings() on assurance/findings.json;
  * - renders the lock file and compares it with assurance/manifest.lock.md.
  *
@@ -156,17 +157,38 @@ const packages = readdirSync(join(ROOT, 'packages'))
 /** The module of every package manifest, for checkCoverOwnership(). */
 const manifestModules = [];
 
+/** Every built manifest, loaded before any is checked, by package name. */
+const built = new Map();
+for (const { dir, pkg } of packages) {
+  const manifestFile = join(dir, pkg.exports['./manifest'].default);
+  if (existsSync(manifestFile)) {
+    const { manifest } = await import(pathToFileURL(manifestFile).href);
+    built.set(pkg.name, manifest);
+  }
+}
+
+/**
+ * The status of every entry of every built manifest, by id, so a check can
+ * resolve an entry's dependsOn in another package's manifest.
+ */
+const entryStatus = new Map(
+  [...built.values()].flatMap((manifest) =>
+    Array.isArray(manifest?.entries)
+      ? manifest.entries.map((entry) => [entry.id, entry.status])
+      : [],
+  ),
+);
+
 for (const { dir, pkg } of packages) {
   // The root's message is the same for every package: report it once.
   missingAssuranceFiles(ROOT, dir, pkg)
     .filter((message) => !errors.includes(message))
     .forEach(fail);
-  const manifestFile = join(dir, pkg.exports['./manifest'].default);
-  if (!existsSync(manifestFile)) {
+  if (!built.has(pkg.name)) {
     fail(`${pkg.name}: ${pkg.exports['./manifest'].default} not built (run tsc -b)`);
     continue;
   }
-  const { manifest } = await import(pathToFileURL(manifestFile).href);
+  const manifest = built.get(pkg.name);
   // Taken before the schema check, so a manifest that fails it still owns its
   // module's covers instead of turning each into a second error.
   if (typeof manifest?.module === 'string') manifestModules.push(manifest.module);
@@ -185,6 +207,7 @@ for (const { dir, pkg } of packages) {
     decisions,
     codeSymbolExists: codeLookup(dir),
     apiSymbolExists,
+    foreignEntryStatus: (id) => entryStatus.get(id),
   });
   result.errors.forEach((message) => fail(`${pkg.name}: ${message}`));
   if (!result.manifest) continue;
