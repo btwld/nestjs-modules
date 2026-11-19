@@ -77,6 +77,10 @@
     "./optional/cqrs": {
       "types": "./dist/optional-cqrs.d.ts",
       "default": "./dist/optional-cqrs.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "default": "./dist/manifest.js"
     }
   }
 }
