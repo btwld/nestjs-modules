@@ -1870,7 +1870,107 @@ export const manifest = defineManifest({
     },
   ],
   retired: [],
-  expectations: { options: [] },
+  expectations: {
+    options: [
+      {
+        path: 'forRoot.requestPolicy',
+        absentMeans:
+          'The root provides an allow-all policy: every CRUD request runs ' +
+          'unless a module registering CRUD gives its own (CRUD-SEC-003).',
+        classification: 'unclassified',
+      },
+      {
+        path: 'register.requestPolicy',
+        absentMeans:
+          'The module’s resolvers use the root’s policy, else an allow-all ' +
+          'policy (CRUD-SEC-003).',
+        classification: 'unclassified',
+      },
+      {
+        path: 'route.query.maxLimit',
+        absentMeans:
+          'A ?limit= or the route limit is taken as given; with neither, no ' +
+          'take is passed (CRUD-SEC-014).',
+        classification: 'unclassified',
+      },
+      {
+        path: 'query.includeDeleted',
+        absentMeans:
+          'Soft-deleted rows are left out of a list or read; with ' +
+          'includeDeleted=1 they are read on any route of an entity with a ' +
+          'delete date column.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'route.query.allow',
+        absentMeans:
+          'The route’s columns are every reported column of the entity, less ' +
+          'exclude.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-015',
+      },
+      {
+        path: 'route.query.exclude',
+        absentMeans: 'No column is taken out of the route’s columns.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-015',
+      },
+      {
+        path: 'route.query.persist',
+        absentMeans: 'Only the primary columns are added to a narrowed read.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-016',
+      },
+      {
+        path: 'route.query.join',
+        absentMeans: 'A list or read joins no relation.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-019',
+      },
+      {
+        path: 'route.query.filter',
+        absentMeans: 'No route filter is added to a read’s where.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-018',
+      },
+      {
+        path: 'route.query.sort',
+        absentMeans: 'A list with no ?sort= passes no order.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-012',
+      },
+      {
+        path: 'route.query.limit',
+        absentMeans: 'A list with no ?limit= takes maxLimit, if set.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-013',
+      },
+      {
+        path: 'route.request.requireVersion',
+        absentMeans: 'If-Match is optional.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-022',
+      },
+      {
+        path: 'route.response.returnDeleted',
+        absentMeans: 'Delete and soft delete answer 204 with no body.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-026',
+      },
+      {
+        path: 'route.response.returnRestored',
+        absentMeans: 'Restore answers 204 with no body.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-026',
+      },
+      {
+        path: 'route.transactional',
+        absentMeans: 'The operation adds no transactional decorator.',
+        classification: 'feature-switch',
+        entry: 'CRUD-FEAT-034',
+      },
+    ],
+  },
   ports: [],
   adapterSlots: [],
 });

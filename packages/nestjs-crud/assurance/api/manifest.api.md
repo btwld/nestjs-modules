@@ -1318,7 +1318,78 @@ export const manifest: {
     }];
     readonly retired: [];
     readonly expectations: {
-        readonly options: [];
+        readonly options: [{
+            readonly path: "forRoot.requestPolicy";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "register.requestPolicy";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "route.query.maxLimit";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "query.includeDeleted";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "route.query.allow";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-015";
+        }, {
+            readonly path: "route.query.exclude";
+            readonly absentMeans: "No column is taken out of the route’s columns.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-015";
+        }, {
+            readonly path: "route.query.persist";
+            readonly absentMeans: "Only the primary columns are added to a narrowed read.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-016";
+        }, {
+            readonly path: "route.query.join";
+            readonly absentMeans: "A list or read joins no relation.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-019";
+        }, {
+            readonly path: "route.query.filter";
+            readonly absentMeans: "No route filter is added to a read’s where.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-018";
+        }, {
+            readonly path: "route.query.sort";
+            readonly absentMeans: "A list with no ?sort= passes no order.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-012";
+        }, {
+            readonly path: "route.query.limit";
+            readonly absentMeans: "A list with no ?limit= takes maxLimit, if set.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-013";
+        }, {
+            readonly path: "route.request.requireVersion";
+            readonly absentMeans: "If-Match is optional.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-022";
+        }, {
+            readonly path: "route.response.returnDeleted";
+            readonly absentMeans: "Delete and soft delete answer 204 with no body.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-026";
+        }, {
+            readonly path: "route.response.returnRestored";
+            readonly absentMeans: "Restore answers 204 with no body.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-026";
+        }, {
+            readonly path: "route.transactional";
+            readonly absentMeans: "The operation adds no transactional decorator.";
+            readonly classification: "feature-switch";
+            readonly entry: "CRUD-FEAT-034";
+        }];
     };
     readonly ports: [];
     readonly adapterSlots: [];
