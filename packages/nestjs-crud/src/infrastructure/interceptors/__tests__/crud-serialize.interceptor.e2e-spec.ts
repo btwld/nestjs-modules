@@ -166,10 +166,13 @@ describe('CrudSerializeInterceptor schema failure under an app filter (e2e)', ()
     }
   }
 
+  let caught: unknown;
+
   /** An app filter that sends what an exception says, as some apps do. */
   @Catch()
   class MessageFilter implements ExceptionFilter {
     catch(exception: unknown, host: ArgumentsHost) {
+      caught = exception;
       const message = exception instanceof Error ? exception.message : '';
       const safeMessage =
         exception instanceof RuntimeException ? exception.safeMessage : '';
@@ -206,6 +209,22 @@ describe('CrudSerializeInterceptor schema failure under an app filter (e2e)', ()
         message: 'Response failed schema validation',
         safeMessage: 'The response could not be sent',
       });
+    }),
+  );
+
+  it(
+    'is an internal fault whose original error holds the schema’s issues',
+    covers('CRUD-SEC-020', async () => {
+      caught = undefined;
+      await supertest(app.getHttpServer()).get('/strict');
+
+      expect(caught).toBeInstanceOf(RuntimeException);
+      if (!(caught instanceof RuntimeException)) return;
+      expect(caught.fault).toEqual('internal');
+      expect(caught.context.originalError).toBeInstanceOf(Error);
+      expect(String(caught.context.originalError?.message)).toContain(
+        'hiddenColumnKey',
+      );
     }),
   );
 });

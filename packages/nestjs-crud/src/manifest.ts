@@ -463,7 +463,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-020',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-012',
       title: 'A response that fails its schema is an internal 500',
       statement:
         'A response that fails its schema is refused with a 500 CRUD_ERROR ' +
@@ -615,7 +616,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-027',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-013',
       title: 'A write’s pre-read is not narrowed',
       statement:
         'The row update, replace, delete, softDelete and restore read ' +
@@ -633,7 +635,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-028',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-014',
       title: 'A search keeps every key of every branch',
       statement:
         'In an s parameter, and in a default filter given in search form, ' +
@@ -653,12 +656,16 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-031',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-017',
       title: 'A list is capped at 100 unless opted out',
       statement:
-        'A list route with no maxLimit of its own takes the maxLimit in the ' +
-        'module’s settings, else 100. A maxLimit of false, on the route or ' +
-        'in the settings, is the only way a list is left uncapped.',
+        'In an app that registers CRUD only through forRoot and forFeature, ' +
+        'a list route with no maxLimit of its own takes the maxLimit in ' +
+        'forRoot’s settings, else 100. In any app, a list route with no ' +
+        'maxLimit of its own is capped, and a maxLimit of false, on the ' +
+        'route or in a CRUD module’s settings, is the only way a list is ' +
+        'left uncapped.',
       evidence: {
         code: [
           {
@@ -675,11 +682,13 @@ export const manifest = defineManifest({
     {
       kind: 'OVR',
       id: 'CRUD-OVR-001',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-018',
       title: 'A maxLimit of false leaves a list uncapped',
       statement:
-        'A maxLimit of false in the module’s settings leaves every list ' +
-        'route with no maxLimit of its own uncapped; @CrudMaxLimit(false) ' +
+        'In an app that registers CRUD only through forRoot and forFeature, ' +
+        'a maxLimit of false in forRoot’s settings leaves every list route ' +
+        'with no maxLimit of its own uncapped, and @CrudMaxLimit(false) ' +
         'leaves its route uncapped. A list with no limit then returns every ' +
         'row.',
       relaxes: 'CRUD-SEC-031',
@@ -700,7 +709,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-030',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-016',
       title: 'A soft delete or restore answers with a narrowed read',
       statement:
         'With returnDeleted or returnRestored, softDelete and restore answer ' +
@@ -723,7 +733,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-029',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-015',
       title: 'The builder applies every option it is given',
       statement:
         'ConfigurableCrudBuilder applies the controller’s extraDecorators ' +

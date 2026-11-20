@@ -1,18 +1,24 @@
 import supertest from 'supertest';
 
-import { type INestApplication } from '@nestjs/common';
+import { Inject, type INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Ctx, Operation } from '@concepta/nestjs-core';
 import { RepositoryModule } from '@concepta/nestjs-repository';
 import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
 
 import { CrudModule } from '../crud.module.js';
 import { CrudAdapter } from '../infrastructure/adapters/crud.adapter.js';
 import { type CrudModuleSettingsInterface } from '../infrastructure/config/interfaces/crud-module-settings.interface.js';
+import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';
+import { CrudList } from '../infrastructure/decorators/operations/crud-list.decorator.js';
 import { CrudMaxLimit } from '../infrastructure/decorators/routes/crud-max-limit.decorator.js';
+import { CrudCtx } from '../infrastructure/interceptors/crud-context.overlay.js';
+import { type CrudContextInterface } from '../infrastructure/interceptors/interfaces/crud-context.interface.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
+import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
+import { type CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
@@ -150,6 +156,127 @@ describe('the maxLimit a list takes when its route gives none', () => {
       await boot();
 
       expect(await list('/photo/uncapped')).toEqual(ROWS);
+    }),
+  );
+});
+
+describe('the maxLimit with forRoot and register() together', () => {
+  /** A list declared in the module that imports register(). */
+  @CrudController({
+    path: 'registered',
+    entity: CRUD_TEST_PHOTO_ENTITY_NAME,
+    response: { resource: photoSchema, paginated: photoPaginatedSchema },
+  })
+  class RegisteredController {
+    constructor(
+      @Inject(CrudAdapterResolver)
+      private readonly resolver: CrudResolverInterface,
+    ) {}
+
+    @CrudList()
+    async list(@Ctx(CrudCtx) ctx: CrudContextInterface<PhotoFixture>) {
+      return this.resolver.list(ctx);
+    }
+  }
+
+  let app: INestApplication;
+
+  const boot = async (
+    registerFirst: boolean,
+    root?: CrudModuleSettingsInterface,
+    registered?: CrudModuleSettingsInterface,
+  ) => {
+    @Module({
+      imports: [CrudModule.register({ settings: registered })],
+      controllers: [RegisteredController],
+    })
+    class RegisteredModule {}
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ...(registerFirst ? [RegisteredModule] : []),
+        TypeOrmModule.forRoot(ormConfig),
+        RepositoryModule.forRoot({
+          adapters: [
+            {
+              adapter: TypeOrmSqliteRepositoryModule,
+              entities: [
+                { key: CRUD_TEST_PHOTO_ENTITY_NAME, entity: PhotoFixture },
+              ],
+            },
+          ],
+        }),
+        CrudModule.forRoot({
+          requestPolicy: new CrudAllowAllPolicy(),
+          settings: root,
+        }),
+        CrudModule.forFeature<PhotoFixture>({
+          crud: {
+            controller: {
+              path: 'feature',
+              entity: CRUD_TEST_PHOTO_ENTITY_NAME,
+              adapter: CrudAdapter,
+              response: {
+                resource: photoSchema,
+                paginated: photoPaginatedSchema,
+              },
+            },
+            operations: [{ operation: Operation.List }],
+          },
+        }),
+        ...(registerFirst ? [] : [RegisteredModule]),
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+
+    const photos = app.get(getDataSourceToken()).getRepository(PhotoFixture);
+    await photos.save(
+      Array.from({ length: ROWS }, (_, i) =>
+        photos.create({
+          name: `photo ${i}`,
+          description: 'seeded',
+          filename: `${i}.jpg`,
+          isPublished: true,
+          views: i,
+        }),
+      ),
+    );
+  };
+
+  const list = async (path: string) => {
+    const res = await supertest(app.getHttpServer()).get(path);
+    return res.status === 200 ? res.body.data.length : `status ${res.status}`;
+  };
+
+  afterEach(() => app.close());
+
+  const settings = [
+    { set: 'in each', root: { maxLimit: 3 }, registered: { maxLimit: 4 } },
+    { set: 'in forRoot only', root: { maxLimit: 3 }, registered: undefined },
+    { set: 'in register only', root: undefined, registered: { maxLimit: 4 } },
+    { set: 'in neither', root: undefined, registered: undefined },
+  ];
+
+  test.for(
+    [false, true].flatMap((registerFirst) =>
+      settings.map((s) => ({
+        ...s,
+        registerFirst,
+        order: registerFirst ? 'register first' : 'forRoot first',
+      })),
+    ),
+  )(
+    'with maxLimit set $set, $order, every list stays capped',
+    covers('CRUD-SEC-031', async ({ registerFirst, root, registered }) => {
+      await boot(registerFirst, root, registered);
+
+      for (const path of ['/feature', '/registered']) {
+        const count = await list(path);
+        expect(typeof count).toEqual('number');
+        expect(Number(count)).toBeLessThanOrEqual(100);
+      }
     }),
   );
 });

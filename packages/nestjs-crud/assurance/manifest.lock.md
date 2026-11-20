@@ -639,8 +639,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-OVR-001
 
-- kind: OVR · status: candidate
-- statement: sha256:25ae0a4f95ca
+- kind: OVR · status: accepted · decidedIn: CRUD-DEC-018
+- statement: sha256:e9f287399810
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > lists every row on a route that opts out, under the default
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > lists every row when forRoot opts out
@@ -934,9 +934,10 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-020
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-012
 - statement: sha256:0ae7c1b1e75c
 - covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema failure under an app filter (e2e) > is an internal fault whose original error holds the schema’s issues
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema failure under an app filter (e2e) > keeps the schema’s issues out of the message and the safe message
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > fails closed with a normalized 500 (not a raw Error) when the response does not match its schema
 
@@ -1051,7 +1052,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-027
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-013
 - dependsOn: REPOSITORY-SEC-002
 - statement: sha256:e468375b9a33
 - covers:
@@ -1063,7 +1064,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-028
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-014
 - statement: sha256:64e13e07e7b9
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > buildWhere > options.query.filter > should keep each branch of a search-form default filter whole, ANDed with the caller’s search
@@ -1074,10 +1075,11 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$or beside $and' with 400
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse '$or that is not an array' with 400
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > branches keep every key they hold > should refuse 'a field beside $and' with 400
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > fields combined with $or > should combine field conditions with $or using and
 
 ## CRUD-SEC-029
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-015
 - statement: sha256:c1c071ce6e08
 - covers:
   - packages/nestjs-crud/src/infrastructure/utils/__tests__/configurable-crud.builder.spec.ts › ConfigurableCrudBuilder > the options each path applies > a hybrid entry for a method the class already has > applies its 'api.body'
@@ -1103,7 +1105,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-030
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-016
 - statement: sha256:3fcf7d541d3f
 - covers:
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the answer of a soft delete or restore > 'restore': is a read narrowed by the route, never the row read first
@@ -1113,10 +1115,18 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-031
 
-- kind: SEC · status: candidate
-- statement: sha256:e833f31528af
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-017
+- statement: sha256:7e4407e9ba15
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the maxLimit forRoot gives
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the route’s own maxLimit over the default
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'no settings', a list is capped at 100
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'settings without maxLimit', a list is capped at 100
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in each', 'forRoot first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in each', 'register first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in forRoot only', 'forRoot first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in forRoot only', 'register first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in neither', 'forRoot first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in neither', 'register first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'forRoot first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'register first', every list stays capped

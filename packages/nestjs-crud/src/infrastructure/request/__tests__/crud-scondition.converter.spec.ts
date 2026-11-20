@@ -380,25 +380,28 @@ describe('SConditionConverter', () => {
   });
 
   describe('fields combined with $or', () => {
-    it('should combine field conditions with $or using and', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        status: 'active',
-        $or: [{ name: 'Alice' }, { name: 'Bob' }],
-      });
-      expect(result).toEqual({
-        operator: WhereCompoundOperator.AND,
-        conditions: [
-          { field: 'status', operator: WhereOperator.EQ, value: 'active' },
-          {
-            operator: WhereCompoundOperator.OR,
-            conditions: [
-              { field: 'name', operator: WhereOperator.EQ, value: 'Alice' },
-              { field: 'name', operator: WhereOperator.EQ, value: 'Bob' },
-            ],
-          },
-        ],
-      });
-    });
+    it(
+      'should combine field conditions with $or using and',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          status: 'active',
+          $or: [{ name: 'Alice' }, { name: 'Bob' }],
+        });
+        expect(result).toEqual({
+          operator: WhereCompoundOperator.AND,
+          conditions: [
+            { field: 'status', operator: WhereOperator.EQ, value: 'active' },
+            {
+              operator: WhereCompoundOperator.OR,
+              conditions: [
+                { field: 'name', operator: WhereOperator.EQ, value: 'Alice' },
+                { field: 'name', operator: WhereOperator.EQ, value: 'Bob' },
+              ],
+            },
+          ],
+        });
+      }),
+    );
 
     it('should return field clauses when $or conditions are all empty', () => {
       const result = SConditionConverter.convert<TestEntity>({

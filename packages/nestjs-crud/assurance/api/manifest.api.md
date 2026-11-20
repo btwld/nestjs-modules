@@ -305,7 +305,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-020";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-012";
         readonly title: "A response that fails its schema is an internal 500";
         readonly statement: string;
         readonly evidence: {
@@ -407,7 +408,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-027";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-013";
         readonly title: "A write’s pre-read is not narrowed";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-002"];
@@ -420,7 +422,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-028";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-014";
         readonly title: "A search keeps every key of every branch";
         readonly statement: string;
         readonly evidence: {
@@ -432,7 +435,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-031";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-017";
         readonly title: "A list is capped at 100 unless opted out";
         readonly statement: string;
         readonly evidence: {
@@ -447,7 +451,8 @@ export const manifest: {
     }, {
         readonly kind: "OVR";
         readonly id: "CRUD-OVR-001";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-018";
         readonly title: "A maxLimit of false leaves a list uncapped";
         readonly statement: string;
         readonly relaxes: "CRUD-SEC-031";
@@ -464,7 +469,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-030";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-016";
         readonly title: "A soft delete or restore answers with a narrowed read";
         readonly statement: string;
         readonly evidence: {
@@ -479,7 +485,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-029";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-015";
         readonly title: "The builder applies every option it is given";
         readonly statement: string;
         readonly evidence: {
