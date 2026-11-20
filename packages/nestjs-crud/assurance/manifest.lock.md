@@ -869,6 +869,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the route’s own maxLimit over the default
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getTake > should cap query.limit to maxLimit
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getTake > should return maxLimit when no query.limit and no options.limit
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > getTake > should take a query.limit of 0 as no limit given
 
 ## CRUD-SEC-015
 
@@ -1126,6 +1127,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: CRUD-DEC-017
 - statement: sha256:7e4407e9ba15
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > caps a list asked for a limit of 0
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the maxLimit forRoot gives
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the route’s own maxLimit over the default
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'no settings', a list is capped at 100
@@ -1138,3 +1140,30 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in neither', 'register first', every list stays capped
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'forRoot first', every list stays capped
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'register first', every list stays capped
+
+## CRUD-SEC-032
+
+- kind: SEC · status: candidate
+- statement: sha256:40241dcc719b
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > refuses limit=-1 with 400, so the cap holds
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > refuses limit=0.5 with 400, so the cap holds
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > refuses offset=-1 with 400, so the cap holds
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > refuses page=-1 with 400, so the cap holds
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > accepts a limit of 0
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > accepts a offset of 0
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > accepts a page of 0
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > refuses a 'limit' of '-1'
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > refuses a 'limit' of '0.5'
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > refuses a 'offset' of '-1'
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > refuses a 'offset' of '0.5'
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > refuses a 'page' of '-1'
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse paging values > refuses a 'page' of '0.5'
+
+## CRUD-SEC-033
+
+- kind: SEC · status: candidate
+- statement: sha256:836b69e65bd3
+- covers:
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1, which does not give two values
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1,2,3, which does not give two values

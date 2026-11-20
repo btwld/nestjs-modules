@@ -956,12 +956,15 @@ via `CrudQueryParser`.
 | `filter` | `field\|\|$op\|\|value` | `?filter=status\|\|$eq\|\|active` |
 | `or` | `field\|\|$op\|\|value` | `?or=status\|\|$eq\|\|archived` |
 | `sort` | `field,ASC\|DESC` | `?sort=createdAt,DESC` |
-| `limit` | number | `?limit=25` |
-| `offset` | number | `?offset=50` |
-| `page` | number (1-indexed) | `?page=3` |
+| `limit` | whole number, 0 or more | `?limit=25` |
+| `offset` | whole number, 0 or more | `?offset=50` |
+| `page` | whole number, 0 or more (1-indexed) | `?page=3` |
 | `cache` | number (seconds) | `?cache=0` |
 | `includeDeleted` | `1` or `0` | `?includeDeleted=1` |
 | `s` | JSON search object | `?s={"name":{"$contains":"sunset"}}` |
+
+A `limit`, `offset` or `page` that is negative or not whole is refused with
+**400**, so a list never takes more rows than its cap.
 
 `includeDeleted=1` lets any single-row operation *locate* a soft-deleted row,
 writes included — every one of them re-reads through `getOneOrFail` first.
@@ -992,7 +995,7 @@ section](../nestjs-repository/README.md#soft-deleted-immutability).
 | `$nin` | Not in list |
 | `$null` | Is null (no value needed) |
 | `$nnull` | Not null (no value needed) |
-| `$between` | Between two values (comma-separated) |
+| `$between` | Between exactly two values (comma-separated) |
 
 ### Filter Combination Rules
 

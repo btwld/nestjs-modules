@@ -708,6 +708,44 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
+      id: 'CRUD-SEC-032',
+      status: 'candidate',
+      title: 'Paging values are whole and non-negative',
+      statement:
+        'limit, offset and page must be whole numbers of zero or more, or ' +
+        'the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#pagingParser',
+          },
+          {
+            file: 'src/infrastructure/request/crud-query.validator.ts',
+            symbol: 'validatePaging',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'CRUD-SEC-033',
+      status: 'candidate',
+      title: 'A filter $between gives two values',
+      statement:
+        'A filter or or condition with $between must give exactly two ' +
+        'values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#conditionParser',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
       id: 'CRUD-SEC-030',
       status: 'accepted',
       decidedIn: 'CRUD-DEC-016',

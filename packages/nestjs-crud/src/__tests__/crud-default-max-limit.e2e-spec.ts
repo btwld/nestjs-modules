@@ -120,6 +120,28 @@ describe('the maxLimit a list takes when its route gives none', () => {
     }),
   );
 
+  test.for(['limit=-1', 'limit=0.5', 'page=-1', 'offset=-1'])(
+    'refuses %s with 400, so the cap holds',
+    covers('CRUD-SEC-032', async (query) => {
+      await boot();
+
+      const res = await supertest(app.getHttpServer()).get(`/photo?${query}`);
+
+      expect(res.status).toEqual(400);
+      expect(res.body.errorCode).toEqual('CRUD_QUERY_VALIDATOR_ERROR');
+    }),
+  );
+
+  it(
+    'caps a list asked for a limit of 0',
+    covers('CRUD-SEC-031', async () => {
+      await boot();
+
+      expect(await list('/photo?limit=0')).toEqual(100);
+      expect(await list('/photo/capped?limit=0')).toEqual(5);
+    }),
+  );
+
   it(
     'takes the maxLimit forRoot gives',
     covers('CRUD-SEC-031', async () => {

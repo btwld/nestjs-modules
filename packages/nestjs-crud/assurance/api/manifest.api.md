@@ -468,6 +468,33 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "CRUD-SEC-032";
+        readonly status: "candidate";
+        readonly title: "Paging values are whole and non-negative";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#pagingParser";
+            }, {
+                readonly file: "src/infrastructure/request/crud-query.validator.ts";
+                readonly symbol: "validatePaging";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "CRUD-SEC-033";
+        readonly status: "candidate";
+        readonly title: "A filter $between gives two values";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#conditionParser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "CRUD-SEC-030";
         readonly status: "accepted";
         readonly decidedIn: "CRUD-DEC-016";

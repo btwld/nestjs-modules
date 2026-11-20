@@ -179,6 +179,21 @@ describe('CrudAdapter', () => {
     it('should return null when no limits set', () => {
       expect(adapter.getTake(mockCrudParsedQuery(), {})).toBeNull();
     });
+
+    it(
+      'should take a query.limit of 0 as no limit given',
+      covers('CRUD-SEC-014', () => {
+        expect(
+          adapter.getTake(mockCrudParsedQuery({ limit: 0 }), { maxLimit: 50 }),
+        ).toEqual(50);
+        expect(
+          adapter.getTake(mockCrudParsedQuery({ limit: 0 }), {
+            limit: 20,
+            maxLimit: 50,
+          }),
+        ).toEqual(20);
+      }),
+    );
   });
 
   describe('getSkip', () => {

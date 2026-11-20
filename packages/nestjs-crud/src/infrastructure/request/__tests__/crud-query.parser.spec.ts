@@ -89,6 +89,14 @@ describe('#request-query', () => {
             );
           }),
         );
+        test.for(['foo||$between||1', 'foo||$between||1,2,3'])(
+          'refuses %s, which does not give two values',
+          covers('CRUD-SEC-033', (filter) => {
+            expect(qp.parseQuery.bind(qp, { filter })).toThrow(
+              CrudQueryParserException,
+            );
+          }),
+        );
         it('should set array, 1', () => {
           const test = qp.parseQuery({ filter: 'foo||$eq||bar' });
           expect(test.getParsedQuery()).toEqual({
@@ -657,6 +665,34 @@ describe('#request-query', () => {
             page: 10,
           });
         });
+      });
+
+      describe('#parse paging values', () => {
+        test.for([
+          { name: 'limit', value: '-1' },
+          { name: 'limit', value: '0.5' },
+          { name: 'offset', value: '-1' },
+          { name: 'offset', value: '0.5' },
+          { name: 'page', value: '-1' },
+          { name: 'page', value: '0.5' },
+        ])(
+          'refuses a $name of $value',
+          covers('CRUD-SEC-032', ({ name, value }) => {
+            expect(qp.parseQuery.bind(qp, { [name]: value })).toThrow(
+              CrudQueryValidatorException,
+            );
+          }),
+        );
+        test.for(['limit', 'offset', 'page'])(
+          'accepts a %s of 0',
+          covers('CRUD-SEC-032', (name) => {
+            const test = qp.parseQuery({ [name]: '0' });
+            expect(test.getParsedQuery()).toEqual({
+              ...EMPTY_PARSED,
+              [name]: 0,
+            });
+          }),
+        );
       });
 
       describe('#parse cache', () => {

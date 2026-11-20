@@ -91,6 +91,23 @@ export function validateNumeric(
   }
 }
 
+/**
+ * Refuses a paging value that is not a whole number of zero or more.
+ *
+ * @param val - the parsed value
+ * @param num - the query parameter it came from
+ */
+export function validatePaging(
+  val: unknown,
+  num: 'limit' | 'offset' | 'page',
+): void {
+  if (typeof val !== 'number' || !Number.isSafeInteger(val) || val < 0) {
+    throw new CrudQueryValidatorException({
+      message: `Invalid ${num}. Whole number of zero or more expected`,
+    });
+  }
+}
+
 export function validateParamOption<T extends PlainLiteralObject>(
   options: CrudParamsOptionsInterface<T>,
   name: string,
