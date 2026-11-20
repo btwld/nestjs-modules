@@ -1065,7 +1065,7 @@ describe('#crud-typeorm', () => {
           .query(qb.select(['unknown']).queryObject)
           .expect(400);
         expect(res.body.message).toEqual(
-          "Invalid select field 'unknown' for entity 'ProjectEntity'",
+          "Invalid select field 'unknown' for entity 'Project'",
         );
       });
     });
@@ -1077,7 +1077,7 @@ describe('#crud-typeorm', () => {
           .query(qb.sortBy({ field: 'unknown', order: 'ASC' }).queryObject)
           .expect(400);
         expect(res.body.message).toEqual(
-          "Invalid sort field 'unknown' for entity 'ProjectEntity'",
+          "Invalid sort field 'unknown' for entity 'Project'",
         );
       });
     });

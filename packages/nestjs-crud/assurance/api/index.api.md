@@ -165,7 +165,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     // Warning: (ae-forgotten-export) The symbol "CrudContextOptionsInterface" needs to be exported by the entry point index.d.ts
     getPrimaryParams(options: CrudContextOptionsInterface<Entity>): EntityColumn<Entity>[];
     protected getReadColumns(context: CrudContextInterface<Entity>): Pick<RepositoryFindOneOptions<Entity>, 'select' | 'within'>;
-    protected getSelectFields(query: CrudParsedQueryInterface<Entity>, options: CrudQueryOptionsInterface<Entity>): (keyof Entity)[];
+    protected getSelectFields(entity: string, query: CrudParsedQueryInterface<Entity>, options: CrudQueryOptionsInterface<Entity>): (keyof Entity)[];
     getSkip(query: CrudParsedQueryInterface<Entity>, take: number | null): number | null;
     // Warning: (ae-forgotten-export) The symbol "CrudQueryOptionsInterface" needs to be exported by the entry point index.d.ts
     getTake(query: CrudParsedQueryInterface<Entity>, options: CrudQueryOptionsInterface<Entity>): number | null;
@@ -182,8 +182,8 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     restore(context: CrudContextInterface<Entity>): Promise<Entity | null>;
     softDelete(context: CrudContextInterface<Entity>): Promise<Entity | null>;
     update(context: CrudContextInterface<Entity>, dto: DeepPartial<Entity>): Promise<Entity>;
-    protected validateSortFields(order: OrderSortKey<Entity>[]): void;
-    protected validateWhereFields(clause: WhereClause | undefined): void;
+    protected validateSortFields(entity: string, order: OrderSortKey<Entity>[]): void;
+    protected validateWhereFields(entity: string, clause: WhereClause | undefined): void;
     versionColumn(): EntityColumn<Entity> | undefined;
 }
 

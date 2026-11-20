@@ -315,6 +315,7 @@ describe('CrudAdapter', () => {
 
         expect(() =>
           untyped.exposedGetSelectFields(
+            'TestEntity',
             { ...mockCrudParsedQuery(), fields: ['name', 'nickname'] },
             {},
           ),
@@ -331,6 +332,7 @@ describe('CrudAdapter', () => {
       covers('CRUD-SEC-006', () => {
         expect(
           adapter.exposedGetSelectFields(
+            'TestEntity',
             { ...mockCrudParsedQuery(), fields: ['name', 'age'] },
             { exclude: ['age'] },
           ),
@@ -1040,12 +1042,17 @@ describe('CrudAdapter', () => {
 
   describe('validateWhereFields', () => {
     it('should not throw for undefined clause', () => {
-      expect(() => adapter.exposedValidateWhereFields(undefined)).not.toThrow();
+      expect(() =>
+        adapter.exposedValidateWhereFields('TestEntity', undefined),
+      ).not.toThrow();
     });
 
     it('should not throw for valid root entity field', () => {
       expect(() =>
-        adapter.exposedValidateWhereFields(Where.eq('name', 'foo')),
+        adapter.exposedValidateWhereFields(
+          'TestEntity',
+          Where.eq('name', 'foo'),
+        ),
       ).not.toThrow();
     });
 
@@ -1053,7 +1060,10 @@ describe('CrudAdapter', () => {
       'should throw for invalid root entity field',
       covers('CRUD-SEC-004', () => {
         expect(() =>
-          adapter.exposedValidateWhereFields(Where.eq('unknown', 'foo')),
+          adapter.exposedValidateWhereFields(
+            'TestEntity',
+            Where.eq('unknown', 'foo'),
+          ),
         ).toThrow(BadRequestException);
       }),
     );
@@ -1063,7 +1073,7 @@ describe('CrudAdapter', () => {
       covers('CRUD-SEC-004', () => {
         const condition = Where.rel('posts', Where.eq('title', 'hello'));
         expect(() =>
-          adapter.exposedValidateWhereFields(condition),
+          adapter.exposedValidateWhereFields('TestEntity', condition),
         ).not.toThrow();
       }),
     );
@@ -1075,9 +1085,9 @@ describe('CrudAdapter', () => {
           Where.eq('name', 'foo'),
           Where.eq('invalid', 'bar'),
         );
-        expect(() => adapter.exposedValidateWhereFields(clause)).toThrow(
-          BadRequestException,
-        );
+        expect(() =>
+          adapter.exposedValidateWhereFields('TestEntity', clause),
+        ).toThrow(BadRequestException);
       }),
     );
 
@@ -1086,7 +1096,9 @@ describe('CrudAdapter', () => {
         Where.eq('name', 'foo'),
         Where.rel('posts', Where.eq('title', 'hello')),
       );
-      expect(() => adapter.exposedValidateWhereFields(clause)).not.toThrow();
+      expect(() =>
+        adapter.exposedValidateWhereFields('TestEntity', clause),
+      ).not.toThrow();
     });
 
     it('should throw for invalid field inside compound with relation conditions', () => {
@@ -1094,20 +1106,22 @@ describe('CrudAdapter', () => {
         Where.eq('unknown', 'foo'),
         Where.rel('posts', Where.eq('title', 'hello')),
       );
-      expect(() => adapter.exposedValidateWhereFields(clause)).toThrow(
-        BadRequestException,
-      );
+      expect(() =>
+        adapter.exposedValidateWhereFields('TestEntity', clause),
+      ).toThrow(BadRequestException);
     });
 
     it('should not throw for a never clause — it has no field to validate', () => {
       expect(() =>
-        adapter.exposedValidateWhereFields(Where.never()),
+        adapter.exposedValidateWhereFields('TestEntity', Where.never()),
       ).not.toThrow();
     });
 
     it('should not throw for a never clause nested inside a compound', () => {
       const clause = Where.and(Where.eq('name', 'foo'), Where.never());
-      expect(() => adapter.exposedValidateWhereFields(clause)).not.toThrow();
+      expect(() =>
+        adapter.exposedValidateWhereFields('TestEntity', clause),
+      ).not.toThrow();
     });
   });
 });

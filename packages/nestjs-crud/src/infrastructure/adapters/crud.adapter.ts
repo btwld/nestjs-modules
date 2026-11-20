@@ -208,6 +208,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
    * Get select fields without alias prefix.
    */
   protected getSelectFields(
+    entity: string,
     query: CrudParsedQueryInterface<Entity>,
     options: CrudQueryOptionsInterface<Entity>,
   ): (keyof Entity)[] {
@@ -220,7 +221,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     );
     if (unknown !== undefined) {
       throw new BadRequestException(
-        `Invalid select field '${sanitizeForMessage(String(unknown))}' for entity '${this.entityName()}'`,
+        `Invalid select field '${sanitizeForMessage(String(unknown))}' for entity '${entity}'`,
       );
     }
 
@@ -251,7 +252,11 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     context: CrudContextInterface<Entity>,
   ): Pick<RepositoryFindOneOptions<Entity>, 'select' | 'within'> {
     const { query, options } = context;
-    const columns = this.getSelectFields(query, options.query ?? {});
+    const columns = this.getSelectFields(
+      context.entity,
+      query,
+      options.query ?? {},
+    );
     const asked = Boolean(query.fields?.length);
 
     return {
@@ -478,7 +483,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
     // Build and validate where clause from all filter sources
     const where = this.buildWhere(context);
-    this.validateWhereFields(where);
+    this.validateWhereFields(context.entity, where);
 
     const columns = narrow ? this.getReadColumns(context) : {};
 
@@ -498,7 +503,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     const found = await this.repository.findOne(findOptions);
 
     if (!found) {
-      throw new NotFoundException(`${this.entityName()} not found`);
+      throw new NotFoundException(`${context.entity} not found`);
     }
 
     return found;
@@ -522,14 +527,14 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
     // Build and validate where clause from all filter sources
     const where = this.buildWhere(context);
-    this.validateWhereFields(where);
+    this.validateWhereFields(context.entity, where);
 
     const columns = this.getReadColumns(context);
 
     // Build and validate order clause
     const order =
       query.sort.length > 0 ? query.sort : (queryOptions.sort ?? []);
-    this.validateSortFields(order);
+    this.validateSortFields(context.entity, order);
 
     // Calculate pagination
     const take = this.getTake(query, queryOptions);
@@ -618,8 +623,14 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   /**
    * Validate all field names in a WhereClause tree against entity columns.
    * Throws BadRequestException for any invalid field.
+   *
+   * @param entity - the entity key the refusal names
+   * @param clause - the where clause to validate
    */
-  protected validateWhereFields(clause: WhereClause | undefined): void {
+  protected validateWhereFields(
+    entity: string,
+    clause: WhereClause | undefined,
+  ): void {
     if (!clause) return;
 
     // An always-false node has no field to validate — nothing to skip past,
@@ -632,12 +643,12 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
       if (!this.isEntityColumn(clause.field)) {
         throw new BadRequestException(
-          `Invalid filter field '${sanitizeForMessage(clause.field)}' for entity '${this.entityName()}'`,
+          `Invalid filter field '${sanitizeForMessage(clause.field)}' for entity '${entity}'`,
         );
       }
     } else {
       for (const child of clause.conditions) {
-        this.validateWhereFields(child);
+        this.validateWhereFields(entity, child);
       }
     }
   }
@@ -645,8 +656,14 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   /**
    * Validate each sort key's field against entity columns.
    * Throws BadRequestException for any invalid field.
+   *
+   * @param entity - the entity key the refusal names
+   * @param order - the sort keys to validate
    */
-  protected validateSortFields(order: OrderSortKey<Entity>[]): void {
+  protected validateSortFields(
+    entity: string,
+    order: OrderSortKey<Entity>[],
+  ): void {
     const unknown = order.find(
       // A relation-tagged key sorts by a joined entity's column
       (key) => !key.relation && !this.isEntityColumn(key.field),
@@ -654,7 +671,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
     if (unknown !== undefined) {
       throw new BadRequestException(
-        `Invalid sort field '${sanitizeForMessage(unknown.field)}' for entity '${this.entityName()}'`,
+        `Invalid sort field '${sanitizeForMessage(unknown.field)}' for entity '${entity}'`,
       );
     }
   }
