@@ -7,9 +7,12 @@ import {
   RequestMethod,
   Type,
 } from '@nestjs/common';
-import { METHOD_METADATA } from '@nestjs/common/constants.js';
+import {
+  METHOD_METADATA,
+  ROUTE_ARGS_METADATA,
+} from '@nestjs/common/constants.js';
 
-import { DeepPartial, Operation, Ctx } from '@concepta/nestjs-core';
+import { DeepPartial, Operation, Ctx, isObject } from '@concepta/nestjs-core';
 import {
   Transactional,
   TransactionalOptions,
@@ -428,6 +431,14 @@ export class ConfigurableCrudBuilder<
     if ('command' in op && op.command) {
       decorators.push(CrudCommand<Entity>({ command: op.command }));
     }
+    if ('queryHandler' in op && op.queryHandler) {
+      decorators.push(CrudQueryHandler<Entity>({ handler: op.queryHandler }));
+    }
+    if ('commandHandler' in op && op.commandHandler) {
+      decorators.push(
+        CrudCommandHandler<Entity>({ handler: op.commandHandler }),
+      );
+    }
     if (request?.body !== undefined) {
       decorators.push(CrudRequestBody(request.body));
     }
@@ -472,9 +483,57 @@ export class ConfigurableCrudBuilder<
   }
 
   /**
-   * Apply only parameter decorators (CrudContext, CrudBody) without operation decorator.
-   * Also applies handler overrides if specified in the operation.
-   * Used for hybrid controllers where the method already has the operation decorator applied.
+   * Bind the parameters a method the class already has doesn't bind itself:
+   * the CRUD context at index 0 when nothing is bound there, and on body
+   * operations the body at index 1 when the method declares no `CrudBody`.
+   * What the method binds stays as it is. Binding a parameter of an
+   * inherited method would change the base class's method, so that is
+   * refused.
+   */
+  private applyMissingParameters(
+    controllerClass: Type,
+    methodName: string,
+    op: CrudOperationOptions<Entity>,
+    bindsBody: boolean,
+  ): void {
+    const { operation } = op;
+    const proto = controllerClass.prototype;
+    const args: unknown = Reflect.getMetadata(
+      ROUTE_ARGS_METADATA,
+      controllerClass,
+      methodName,
+    );
+    const bindsContext =
+      isObject(args) &&
+      Object.values(args).some(
+        (arg: unknown) => isObject(arg) && 'index' in arg && arg.index === 0,
+      );
+    const needsBody = isBodyOperation(operation) && !bindsBody;
+
+    if (bindsContext && !needsBody) return;
+
+    if (!Object.getOwnPropertyDescriptor(proto, methodName)) {
+      throw new CrudDecoratorException({
+        message: `Method "${methodName}" on ${controllerClass.name} is inherited and doesn't bind its CRUD parameters, and they are not bound implicitly on an inherited method. Declare the method on ${controllerClass.name}, or bind them on its parameters.`,
+      });
+    }
+
+    if (!bindsContext) Ctx(CrudCtx)(proto, methodName, 0);
+
+    if (needsBody) {
+      const bodySchema =
+        operation === Operation.CreateBatch
+          ? op.request?.bodyBatch
+          : op.request?.body;
+      CrudBody({ schema: bodySchema })(proto, methodName, 1);
+    }
+  }
+
+  /**
+   * Bind a generated method's parameters (the CRUD context first, then the
+   * body on body operations) and apply its handler overrides. Only for
+   * methods the builder defines; a method the class already has goes
+   * through `applyMissingParameters`.
    */
   private applyParameterDecorators(
     controllerClass: Type,
@@ -802,9 +861,16 @@ export class ConfigurableCrudBuilder<
 
         if (existingOperation === op.operation) {
           // Operation matches: apply only the options the entry gives, so
-          // the method keeps its own setting for every other one.
+          // the method keeps its own setting for every other one, and bind
+          // only the parameters it doesn't bind itself.
           this.applyGivenOptions(controllerClass, methodName, op);
-          this.applyParameterDecorators(controllerClass, methodName, op);
+          this.applyMissingParameters(
+            controllerClass,
+            methodName,
+            op,
+            (reflectionService.getBodyParamOptions(existingMethod) ?? [])
+              .length > 0,
+          );
         } else {
           throw new Error(
             `Method "${methodName}" on ${controllerClass.name} is decorated with operation ` +

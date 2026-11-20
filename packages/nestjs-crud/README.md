@@ -749,8 +749,13 @@ CrudModule.forFeature<PhotoEntity>({
 ```
 
 Methods generated from the `operations` array derive `@CrudBody({ schema })`
-automatically from `request.body` / `request.bodyBatch` — only methods you
-write yourself need the explicit parameter decorators.
+automatically from `request.body` / `request.bodyBatch`. A method you write
+keeps the parameters it binds. If it binds nothing at its first parameter,
+that parameter gets the CRUD context; on a body operation with no
+`@CrudBody` of its own, its second parameter gets the body, validated
+against the entry's or the controller's `request.body`. Parameters of a
+method the class inherits are not bound implicitly: if any would need
+binding, startup is refused.
 
 ### Comparison
 

@@ -4,15 +4,21 @@ import {
   Controller,
   Inject,
   PlainLiteralObject,
+  Req,
   RequestMethod,
   SetMetadata,
   Type,
 } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
+import {
+  METHOD_METADATA,
+  PATH_METADATA,
+  ROUTE_ARGS_METADATA,
+} from '@nestjs/common/constants.js';
 
 import { Ctx, Operation } from '@concepta/nestjs-core';
 import { getTransactionalOptions } from '@concepta/nestjs-repository';
 
+import { CrudUpdateHandler } from '../../../application/commands/handlers/crud-update.handler.js';
 import { CrudUpdateCommand } from '../../../application/commands/impl/crud-update.command.js';
 import { CrudListQuery } from '../../../application/queries/impl/crud-list.query.js';
 import {
@@ -816,6 +822,160 @@ describe('ConfigurableCrudBuilder', () => {
 
           expect(metaview.getRequireVersion(target, method)).toEqual(true);
           expect(metaview.getCommand(method)?.resolved).toBe(MethodCommand);
+        }),
+      );
+
+      it(
+        'applies its command handler',
+        covers('CRUD-SEC-029', () => {
+          class OwnHandler extends CrudUpdateHandler<TestEntity> {}
+          const { method } = hybrid({ commandHandler: OwnHandler });
+
+          expect(metaview.getCommandHandler(method)?.resolved).toBe(OwnHandler);
+        }),
+      );
+
+      it(
+        'refuses a handler for a method the class inherits',
+        covers('CRUD-SEC-029', () => {
+          class OwnHandler extends CrudUpdateHandler<TestEntity> {}
+          class Base extends AppliedBase {
+            @CrudUpdate()
+            async update(
+              @Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>,
+              @CrudBody() dto: TestEntity,
+            ) {
+              return this.crudResolver.update(ctx, dto);
+            }
+          }
+          class Inheriting extends Base {}
+
+          expect(() =>
+            new ConfigurableCrudBuilder<TestEntity>({
+              controller: { class: Inheriting },
+              operations: [
+                { operation: Operation.Update, commandHandler: OwnHandler },
+              ],
+            }).build(),
+          ).toThrow(CrudDecoratorException);
+        }),
+      );
+
+      it(
+        'keeps the method’s own parameters',
+        covers('CRUD-SEC-029', () => {
+          class OwnParameters extends AppliedBase {
+            @CrudUpdate()
+            async update(
+              @Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>,
+              @CrudBody({ schema: z.object({ name: z.string() }) })
+              dto: TestEntity,
+            ) {
+              return this.crudResolver.update(ctx, dto);
+            }
+          }
+          const method = OwnParameters.prototype.update;
+          const bodyBefore = metaview.getBodyParamOptions(method);
+
+          new ConfigurableCrudBuilder<TestEntity>({
+            controller: { class: OwnParameters },
+            operations: [{ operation: Operation.Update }],
+          }).build();
+
+          expect(metaview.getBodyParamOptions(method)).toEqual(bodyBefore);
+          expect(
+            Object.keys(
+              Reflect.getMetadata(ROUTE_ARGS_METADATA, OwnParameters, 'update'),
+            ).length,
+          ).toEqual(2);
+        }),
+      );
+
+      it(
+        'binds only the body a method leaves unbound, keeping what it binds first',
+        covers('CRUD-SEC-029', () => {
+          class OwnContext extends AppliedBase {
+            @CrudUpdate()
+            async update(@Req() req: unknown, dto: TestEntity) {
+              return [req, dto];
+            }
+          }
+
+          new ConfigurableCrudBuilder<TestEntity>({
+            controller: { class: OwnContext },
+            operations: [{ operation: Operation.Update }],
+          }).build();
+
+          const args: Record<string, { index: number }> = Reflect.getMetadata(
+            ROUTE_ARGS_METADATA,
+            OwnContext,
+            'update',
+          );
+          expect(
+            Object.values(args)
+              .map(({ index }) => index)
+              .sort(),
+          ).toEqual([0, 1]);
+          expect(
+            metaview.getBodyParamOptions(OwnContext.prototype.update),
+          ).toHaveLength(1);
+        }),
+      );
+
+      it(
+        'leaves an inherited method’s parameters as its class declares them',
+        covers('CRUD-SEC-029', () => {
+          class Base extends AppliedBase {
+            @CrudUpdate()
+            async update(
+              @Ctx(CrudCtx) ctx: CrudContextInterface<TestEntity>,
+              @CrudBody({ schema: z.object({ name: z.string() }) })
+              dto: TestEntity,
+            ) {
+              return this.crudResolver.update(ctx, dto);
+            }
+          }
+          class Inheriting extends Base {}
+          const bodyBefore = metaview.getBodyParamOptions(
+            Base.prototype.update,
+          );
+
+          new ConfigurableCrudBuilder<TestEntity>({
+            controller: { class: Inheriting },
+            operations: [{ operation: Operation.Update }],
+          }).build();
+
+          expect(metaview.getBodyParamOptions(Base.prototype.update)).toEqual(
+            bodyBefore,
+          );
+        }),
+      );
+
+      it(
+        'refuses to bind the parameters of an inherited method',
+        covers('CRUD-SEC-029', () => {
+          class Base extends AppliedBase {
+            @CrudUpdate()
+            async update(
+              ctx: CrudContextInterface<TestEntity>,
+              dto: TestEntity,
+            ) {
+              return this.crudResolver.update(ctx, dto);
+            }
+          }
+          class Inheriting extends Base {}
+
+          expect(() =>
+            new ConfigurableCrudBuilder<TestEntity>({
+              controller: { class: Inheriting },
+              operations: [{ operation: Operation.Update }],
+            }).build(),
+          ).toThrow(
+            `Method "update" on Inheriting is inherited and doesn't bind its CRUD parameters`,
+          );
+          expect(metaview.getBodyParamOptions(Base.prototype.update)).toEqual(
+            undefined,
+          );
         }),
       );
     });

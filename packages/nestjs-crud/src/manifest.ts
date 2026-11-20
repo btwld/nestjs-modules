@@ -734,7 +734,7 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'CRUD-SEC-029',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-015',
+      decidedIn: 'CRUD-DEC-019',
       title: 'The builder applies every option it is given',
       statement:
         'ConfigurableCrudBuilder applies the controller’s extraDecorators ' +
@@ -744,7 +744,10 @@ export const manifest = defineManifest({
         'requireVersion, serialization, transactional, API docs, query or ' +
         'command class and handler) and keeps the method’s own setting for ' +
         'each option it doesn’t give. Options for a method the class ' +
-        'inherits are refused at startup with CRUD_DECORATOR_ERROR.',
+        'inherits are refused at startup with CRUD_DECORATOR_ERROR. The ' +
+        'builder binds only the parameters a method doesn’t bind itself, and refuses ' +
+        'at startup an inherited method that would need any binding or a ' +
+        'given handler.',
       evidence: {
         code: [
           {

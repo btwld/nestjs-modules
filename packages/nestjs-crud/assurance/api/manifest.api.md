@@ -486,7 +486,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-029";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-015";
+        readonly decidedIn: "CRUD-DEC-019";
         readonly title: "The builder applies every option it is given";
         readonly statement: string;
         readonly evidence: {
