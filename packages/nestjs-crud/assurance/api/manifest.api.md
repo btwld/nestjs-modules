@@ -501,6 +501,22 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "CRUD-SEC-034";
+        readonly status: "candidate";
+        readonly title: "A read is always limited to the route’s columns";
+        readonly statement: string;
+        readonly dependsOn: ["REPOSITORY-SEC-022"];
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/services/crud-route-columns.check.ts";
+                readonly symbol: "CrudRouteColumnsCheck";
+            }, {
+                readonly file: "src/infrastructure/adapters/crud.adapter.ts";
+                readonly symbol: "CrudAdapter#getReadColumns";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "CRUD-SEC-030";
         readonly status: "accepted";
         readonly decidedIn: "CRUD-DEC-016";

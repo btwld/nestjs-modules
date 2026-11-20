@@ -532,8 +532,15 @@ deciding the resource, an unknown field there is a `403` with refusal
 `field` instead. Under an authority access control shares, CRUD's `400`
 applies.
 
+A route whose `allow` and `exclude` leave none of the entity's columns, such
+as `@CrudAllow(['nmae'])`, is refused at startup with
+`CrudDecoratorException`.
+
 List and Read narrow alike: a `?select=` is passed as `select`, and without
-one the route's columns are passed as `within`. On an entity an
+one the route's columns are passed as `within`, even when the route leaves
+none, which the repository refuses. A `?select=` that the route's `allow`
+and `exclude` leave with no column is a `400`; with a primary key it always
+keeps that key. On an entity an
 [authority](../nestjs-repository/README.md#object-authority) governs, a
 List or Read without `?select=` returns the route's columns, plus the
 primary key and `persist` columns, less the caller's hidden ones. A

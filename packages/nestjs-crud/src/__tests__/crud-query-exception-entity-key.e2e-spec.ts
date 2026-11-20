@@ -31,7 +31,11 @@ import { PhotoFixture } from '../__fixtures__/photo/photo.entity.fixture.js';
 import { photoPaginatedSchema } from '../__fixtures__/photo/schemas/photo-paginated.schema.fixture.js';
 import { photoSchema } from '../__fixtures__/photo/schemas/photo.schema.fixture.js';
 
-/** An app filter that sends what an exception carries, as some apps do. */
+/**
+ * Simulates an app filter that breaks the convention: it sends the
+ * exception's context, which is for logs only. The worst case, to show that
+ * even then nothing names the entity's class.
+ */
 @Catch(RuntimeException)
 class SendEverythingFilter implements ExceptionFilter {
   catch(exception: RuntimeException, host: ArgumentsHost) {

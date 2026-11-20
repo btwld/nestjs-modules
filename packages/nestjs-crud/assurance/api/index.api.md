@@ -178,6 +178,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     // (undocumented)
     protected repository: RepositoryInterface<Entity>;
     restore(context: CrudContextInterface<Entity>): Promise<Entity | null>;
+    routeAllowedColumns(options: CrudQueryOptionsInterface<Entity>): EntityColumn<Entity>[];
     softDelete(context: CrudContextInterface<Entity>): Promise<Entity | null>;
     update(context: CrudContextInterface<Entity>, dto: DeepPartial<Entity>): Promise<Entity>;
     protected validateSortFields(entity: string, order: OrderSortKey<Entity>[]): void;

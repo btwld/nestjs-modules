@@ -184,6 +184,18 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   }
 
   /**
+   * The entity's columns a route's allow and exclude leave, before its
+   * primary and persist columns are added.
+   *
+   * @param options - the route's query options
+   */
+  routeAllowedColumns(
+    options: CrudQueryOptionsInterface<Entity>,
+  ): EntityColumn<Entity>[] {
+    return this.getAllowedColumns(this.entityColumns, options);
+  }
+
+  /**
    * Type guard to check if a string is a valid entity column name.
    */
   protected isEntityColumn(key: string): key is keyof Entity & string {
@@ -243,6 +255,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
    * one the caller may not read. Without any, the route's columns are only
    * the most each row holds: the repository leaves out what the caller may
    * not read rather than refusing the read.
+   *
+   * The route's columns are passed even when there are none, which the
+   * repository refuses: an empty select would read every column. A select
+   * the route leaves with no column is refused here, with 400.
    */
   protected getReadColumns(
     context: CrudContextInterface<Entity>,
@@ -253,12 +269,16 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
       query,
       options.query ?? {},
     );
-    const asked = Boolean(query.fields?.length);
 
-    return {
-      select: asked && columns.length > 0 ? columns : undefined,
-      within: !asked && columns.length > 0 ? columns : undefined,
-    };
+    if (!query.fields?.length) return { within: columns };
+
+    if (columns.length === 0) {
+      throw new BadRequestException(
+        `No selected field may be read on this route for entity '${context.entity}'`,
+      );
+    }
+
+    return { select: columns };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

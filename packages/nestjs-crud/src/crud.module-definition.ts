@@ -5,7 +5,7 @@ import {
   type Provider,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_INTERCEPTOR, DiscoveryModule } from '@nestjs/core';
 
 import {
   createSettingsProvider,
@@ -29,6 +29,7 @@ import { type CrudRequestPolicyInterface } from './infrastructure/policies/inter
 import { CrudAdapterResolver } from './infrastructure/resolvers/crud-adapter.resolver.js';
 import { CrudOperationResolver } from './infrastructure/resolvers/crud-operation.resolver.js';
 import { CrudMetaview } from './infrastructure/services/crud-metaview.service.js';
+import { CrudRouteColumnsCheck } from './infrastructure/services/crud-route-columns.check.js';
 import { isMaxLimit } from './infrastructure/utils/is-max-limit.util.js';
 
 const RAW_OPTIONS_TOKEN = Symbol('__CRUD_MODULE_RAW_OPTIONS_TOKEN__');
@@ -95,7 +96,7 @@ function createCrudRootRequestPolicyProvider(): Provider {
 export function createCrudImports(
   overrides?: CrudOptions,
 ): DynamicModule['imports'] {
-  const imports = [ConfigModule.forFeature(crudDefaultConfig)];
+  const imports = [ConfigModule.forFeature(crudDefaultConfig), DiscoveryModule];
 
   if (overrides?.imports?.length) {
     return [...imports, ...overrides.imports];
@@ -126,6 +127,7 @@ export function createCrudProviders(options: {
     CrudMetaview,
     CrudAdapterResolver,
     CrudOperationResolver,
+    CrudRouteColumnsCheck,
     createCrudSettingsProvider(),
     // A module's own policy, else the root's — injected, so it is built
     // first — and only with neither does every request run.

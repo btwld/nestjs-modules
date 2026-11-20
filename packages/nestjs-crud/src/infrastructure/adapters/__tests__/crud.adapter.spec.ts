@@ -335,6 +335,70 @@ describe('CrudAdapter', () => {
     );
   });
 
+  describe('the read columns of an entity with no primary column', () => {
+    const keyless = new TestCrudAdapter<PlainLiteralObject>(
+      createMockRepository<PlainLiteralObject>({
+        name: 'TestEntity',
+        type: TestEntityClass,
+        columns: [
+          {
+            name: 'name',
+            isPrimary: false,
+            isRemoveDate: false,
+            isVersion: false,
+          },
+          {
+            name: 'age',
+            isPrimary: false,
+            isRemoveDate: false,
+            isVersion: false,
+          },
+        ],
+      }),
+    );
+    const optionsFor = (
+      fields: string[],
+      query: CrudContextOptionsInterface<PlainLiteralObject>['query'],
+    ) =>
+      keyless.exposedBuildFindOptions(
+        mockCrudContext<PlainLiteralObject>({
+          query: { ...mockCrudParsedQuery(), fields },
+          options: { query },
+        }),
+      );
+
+    it(
+      'still limits a read to the route’s columns when the route allows none',
+      covers('CRUD-SEC-034', () => {
+        const options = optionsFor([], { exclude: ['name', 'age'] });
+
+        expect(options.select).toBeUndefined();
+        expect(options.within).toEqual([]);
+      }),
+    );
+
+    it(
+      'refuses a select the route leaves with no column',
+      covers('CRUD-SEC-034', () => {
+        expect(() => optionsFor(['age'], { exclude: ['age'] })).toThrow(
+          new BadRequestException(
+            "No selected field may be read on this route for entity 'TestEntity'",
+          ),
+        );
+      }),
+    );
+
+    it(
+      'selects what the route lets through',
+      covers('CRUD-SEC-034', () => {
+        const options = optionsFor(['name', 'age'], { exclude: ['age'] });
+
+        expect(options.select).toEqual(['name']);
+        expect(options.within).toBeUndefined();
+      }),
+    );
+  });
+
   describe('buildFindOptions', () => {
     const optionsFor = (
       fields: (keyof TestEntity)[],

@@ -754,6 +754,32 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
+      id: 'CRUD-SEC-034',
+      status: 'candidate',
+      title: 'A read is always limited to the route’s columns',
+      statement:
+        'A CRUD route whose allow and exclude leave none of its entity’s ' +
+        'columns is refused at startup with CRUD_DECORATOR_ERROR. On list, ' +
+        'read and a write’s narrowed read, a read with no select is still ' +
+        'limited to the route’s columns, even when none is left, and a ' +
+        'select the route’s allow and exclude leave with no column is ' +
+        'refused with 400.',
+      dependsOn: ['REPOSITORY-SEC-022'],
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/services/crud-route-columns.check.ts',
+            symbol: 'CrudRouteColumnsCheck',
+          },
+          {
+            file: 'src/infrastructure/adapters/crud.adapter.ts',
+            symbol: 'CrudAdapter#getReadColumns',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
       id: 'CRUD-SEC-030',
       status: 'accepted',
       decidedIn: 'CRUD-DEC-016',

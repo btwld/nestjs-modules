@@ -1188,3 +1188,17 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1, which does not give two values
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1,2,3, which does not give two values
+
+## CRUD-SEC-034
+
+- kind: SEC · status: candidate
+- dependsOn: REPOSITORY-SEC-022
+- statement: sha256:2a1dd191784e
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-route-columns-startup.e2e-spec.ts › a route whose allow and exclude leave no column > refuses a list route at startup when its allow names no column
+  - packages/nestjs-crud/src/__tests__/crud-route-columns-startup.e2e-spec.ts › a route whose allow and exclude leave no column > refuses a read route at startup when its allow names no column
+  - packages/nestjs-crud/src/__tests__/crud-route-columns-startup.e2e-spec.ts › a route whose allow and exclude leave no column > refuses a route at startup when its exclude removes every allowed column
+  - packages/nestjs-crud/src/__tests__/crud-route-columns-startup.e2e-spec.ts › a route whose allow and exclude leave no column > starts a route that leaves a column
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the read columns of an entity with no primary column > refuses a select the route leaves with no column
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the read columns of an entity with no primary column > selects what the route lets through
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the read columns of an entity with no primary column > still limits a read to the route’s columns when the route allows none
