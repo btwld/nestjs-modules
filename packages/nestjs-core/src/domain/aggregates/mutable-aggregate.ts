@@ -25,11 +25,16 @@ export abstract class MutableAggregate<
   ) {
     super(id, props);
     this._version = version;
-    this._meta = meta ?? {
-      dateCreated: new Date(),
-      dateUpdated: new Date(),
-      dateDeleted: null,
-    };
+    this._meta = meta ?? MutableAggregate.createdAt(new Date());
+  }
+
+  /**
+   * The dates of an aggregate created at `now`. A factory that derives
+   * another date from the same instant passes these to the constructor, so
+   * the clock is read once.
+   */
+  static createdAt(now: Date): AggregateMetaInterface {
+    return { dateCreated: now, dateUpdated: now, dateDeleted: null };
   }
 
   get version(): number {
@@ -58,11 +63,8 @@ export abstract class MutableAggregate<
   }
 
   stampDeleted(): void {
-    this._meta = {
-      ...this._meta,
-      dateDeleted: new Date(),
-      dateUpdated: new Date(),
-    };
+    const now = new Date();
+    this._meta = { ...this._meta, dateDeleted: now, dateUpdated: now };
   }
 
   protected incrementVersion(): void {
