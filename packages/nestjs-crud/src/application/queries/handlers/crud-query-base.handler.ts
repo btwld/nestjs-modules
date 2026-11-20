@@ -18,9 +18,9 @@ export class CrudQueryBaseHandler<
   constructor(readonly crudAdapter: CrudAdapter<Entity>) {}
 
   execute(
-    _query: CrudQueryInterface<Entity>,
+    query: CrudQueryInterface<Entity>,
   ): Promise<Entity | CrudResponsePaginatedInterface<Entity>> {
-    throw new CrudQueryException(this.crudAdapter.entityName(), {
+    throw new CrudQueryException(query.context.entity, {
       message: 'Subclass must implement execute()',
     });
   }

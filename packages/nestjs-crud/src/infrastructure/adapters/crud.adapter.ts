@@ -47,10 +47,6 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   // Metadata
   // ═══════════════════════════════════════════════════════════════════════════
 
-  entityName(): string {
-    return this.repository.metadata.name;
-  }
-
   entityType(): Type<Entity> {
     return this.repository.metadata.type;
   }

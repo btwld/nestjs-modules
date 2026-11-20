@@ -67,12 +67,6 @@ describe('CrudAdapter', () => {
     adapter = new TestCrudAdapter(repo);
   });
 
-  describe('entityName', () => {
-    it('should return repository metadata name', () => {
-      expect(adapter.entityName()).toEqual('TestEntity');
-    });
-  });
-
   describe('entityType', () => {
     it('should return repository metadata type', () => {
       expect(adapter.entityType()).toEqual(TestEntityClass);

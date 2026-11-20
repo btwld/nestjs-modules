@@ -148,8 +148,6 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     // (undocumented)
     protected entityHasDeleteColumn: boolean;
     // (undocumented)
-    entityName(): string;
-    // (undocumented)
     protected entityPrimaryColumns: EntityColumn<Entity>[];
     // (undocumented)
     entityType(): Type<Entity>;
@@ -586,15 +584,15 @@ export class CrudQueryBaseHandler<Entity extends PlainLiteralObject = PlainLiter
     // (undocumented)
     readonly crudAdapter: CrudAdapter<Entity>;
     // (undocumented)
-    execute(_query: CrudQueryInterface<Entity>): Promise<Entity | CrudResponsePaginatedInterface<Entity>>;
+    execute(query: CrudQueryInterface<Entity>): Promise<Entity | CrudResponsePaginatedInterface<Entity>>;
 }
 
-// @public (undocumented)
+// @public
 export class CrudQueryException extends CrudException {
-    constructor(entityName: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, options?: RuntimeExceptionOptions);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
     };
 }
 

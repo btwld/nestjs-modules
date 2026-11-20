@@ -20,7 +20,7 @@ export class CrudCreateBatchHandler<
       if (e instanceof HttpException) {
         throw e;
       }
-      throw new CrudQueryException(this.crudAdapter.entityName(), {
+      throw new CrudQueryException(context.entity, {
         originalError: e,
       });
     }

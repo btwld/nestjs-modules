@@ -113,12 +113,6 @@ describe('CrudAdapter (e2e)', () => {
   // Metadata accessors
   // ═══════════════════════════════════════════════════════════════════════════
 
-  describe('entityName', () => {
-    it('should return repository metadata name', () => {
-      expect(adapter.entityName()).toBe('TestEntityFixture');
-    });
-  });
-
   describe('entityType', () => {
     it('should return repository metadata type', () => {
       expect(adapter.entityType()).toBe(TestEntityFixture);
