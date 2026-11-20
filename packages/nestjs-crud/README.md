@@ -1068,6 +1068,11 @@ export class PhotoController {
 `false` in either place leaves those lists uncapped, so a request with no
 `limit` gets every row. Do this only for a table that stays small.
 
+A `maxLimit` must be a positive whole number or `false`. Any other value,
+`0` included, is refused at startup: in settings with
+`CrudSettingsException`, and in `@CrudMaxLimit` with
+`CrudDecoratorException`.
+
 ### Paginated Response Schema
 
 Wrap your resource schema with the `paginatedSchema` factory and register it
@@ -1598,6 +1603,7 @@ Hook method decorators from `@concepta/nestjs-repository`:
 | `CrudException` | Base CRUD exception |
 | `CrudContextException` | Error during context building (interceptor) |
 | `CrudDecoratorException` | Invalid decorator configuration |
+| `CrudSettingsException` | Invalid module settings, refused at startup |
 | `CrudQueryException` | Error executing a query or command |
 | `CrudPreconditionRequiredException` | A route requires `If-Match` and the request did not send one (HTTP 428) |
 

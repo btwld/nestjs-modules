@@ -92,6 +92,7 @@ export { createBatchSchema } from './infrastructure/schemas/crud-create-batch.sc
 export { CrudException } from './infrastructure/exceptions/crud.exception.js';
 export { CrudContextException } from './infrastructure/exceptions/crud-context.exception.js';
 export { CrudDecoratorException } from './infrastructure/exceptions/crud-decorator.exception.js';
+export { CrudSettingsException } from './infrastructure/exceptions/crud-settings.exception.js';
 export { CrudQueryException } from './infrastructure/exceptions/crud-query.exception.js';
 export { CrudPreconditionRequiredException } from './infrastructure/exceptions/crud-precondition-required.exception.js';
 

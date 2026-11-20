@@ -774,6 +774,11 @@ export interface CrudSerializationOptionsInterface {
 export const CrudSerialize: CrudReflectableDecorator<CrudSerializationOptionsInterface, CrudSerializationOptionsInterface>;
 
 // @public
+export class CrudSettingsException extends CrudException {
+    constructor(options?: RuntimeExceptionOptions);
+}
+
+// @public
 export const CrudSoftDelete: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
 
 // @public (undocumented)

@@ -444,6 +444,12 @@ export const manifest: {
                 readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
                 readonly symbol: "CrudContextOverlay";
             }, {
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudSettingsProvider";
+            }, {
+                readonly file: "src/infrastructure/decorators/routes/crud-max-limit.decorator.ts";
+                readonly symbol: "CrudMaxLimit";
+            }, {
                 readonly file: "src/infrastructure/adapters/crud.adapter.ts";
                 readonly symbol: "CrudAdapter#getTake";
             }];

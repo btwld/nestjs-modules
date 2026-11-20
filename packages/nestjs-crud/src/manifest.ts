@@ -673,6 +673,14 @@ export const manifest = defineManifest({
             symbol: 'CrudContextOverlay',
           },
           {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudSettingsProvider',
+          },
+          {
+            file: 'src/infrastructure/decorators/routes/crud-max-limit.decorator.ts',
+            symbol: 'CrudMaxLimit',
+          },
+          {
             file: 'src/infrastructure/adapters/crud.adapter.ts',
             symbol: 'CrudAdapter#getTake',
           },

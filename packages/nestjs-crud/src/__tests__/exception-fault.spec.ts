@@ -10,6 +10,7 @@ import { CrudContextException } from '../infrastructure/exceptions/crud-context.
 import { CrudDecoratorException } from '../infrastructure/exceptions/crud-decorator.exception.js';
 import { CrudPreconditionRequiredException } from '../infrastructure/exceptions/crud-precondition-required.exception.js';
 import { CrudQueryException } from '../infrastructure/exceptions/crud-query.exception.js';
+import { CrudSettingsException } from '../infrastructure/exceptions/crud-settings.exception.js';
 import { CrudException } from '../infrastructure/exceptions/crud.exception.js';
 import { CrudQueryParserException } from '../infrastructure/request/exceptions/crud-query-parser.exception.js';
 import { CrudQueryValidatorException } from '../infrastructure/request/exceptions/crud-query-validator.exception.js';
@@ -42,6 +43,12 @@ const CASES: {
     name: 'CrudDecoratorException',
     errorCode: 'CRUD_DECORATOR_ERROR',
     build: () => new CrudDecoratorException(),
+    fault: 'usage',
+  },
+  {
+    name: 'CrudSettingsException',
+    errorCode: 'CRUD_SETTINGS_ERROR',
+    build: () => new CrudSettingsException(),
     fault: 'usage',
   },
   {

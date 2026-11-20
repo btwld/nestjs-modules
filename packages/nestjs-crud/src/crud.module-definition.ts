@@ -7,7 +7,10 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
+import {
+  createSettingsProvider,
+  type ModuleOptionsSettingsInterface,
+} from '@concepta/nestjs-core';
 
 import {
   CRUD_MODULE_SETTINGS_TOKEN,
@@ -19,12 +22,14 @@ import { crudDefaultConfig } from './infrastructure/config/crud-default.config.j
 import { type CrudModuleOptionsExtrasInterface } from './infrastructure/config/interfaces/crud-module-options-extras.interface.js';
 import { type CrudModuleOptionsInterface } from './infrastructure/config/interfaces/crud-module-options.interface.js';
 import { type CrudModuleSettingsInterface } from './infrastructure/config/interfaces/crud-module-settings.interface.js';
+import { CrudSettingsException } from './infrastructure/exceptions/crud-settings.exception.js';
 import { CrudContextOverlay } from './infrastructure/interceptors/crud-context.overlay.js';
 import { CrudAllowAllPolicy } from './infrastructure/policies/crud-allow-all.policy.js';
 import { type CrudRequestPolicyInterface } from './infrastructure/policies/interfaces/crud-request-policy.interface.js';
 import { CrudAdapterResolver } from './infrastructure/resolvers/crud-adapter.resolver.js';
 import { CrudOperationResolver } from './infrastructure/resolvers/crud-operation.resolver.js';
 import { CrudMetaview } from './infrastructure/services/crud-metaview.service.js';
+import { isMaxLimit } from './infrastructure/utils/is-max-limit.util.js';
 
 const RAW_OPTIONS_TOKEN = Symbol('__CRUD_MODULE_RAW_OPTIONS_TOKEN__');
 
@@ -159,11 +164,33 @@ export function createCrudSettingsProvider(
 ): Provider {
   return createSettingsProvider<
     CrudModuleSettingsInterface,
-    CrudModuleOptionsInterface
+    CrudModuleOptionsInterface &
+      ModuleOptionsSettingsInterface<CrudModuleSettingsInterface>
   >({
     settingsToken: CRUD_MODULE_SETTINGS_TOKEN,
     optionsToken: RAW_OPTIONS_TOKEN,
     settingsKey: crudDefaultConfig.KEY,
-    optionsOverrides,
+    optionsOverrides: {
+      ...optionsOverrides,
+      // The effective settings, checked before any CRUD module runs.
+      settingsTransform: (settings, defaultSettings) =>
+        assertCrudSettings(settings ?? defaultSettings ?? {}),
+    },
   });
+}
+
+/**
+ * Refuses, at startup, settings a CRUD module cannot run with.
+ *
+ * @param settings - the module's effective settings
+ */
+function assertCrudSettings(
+  settings: CrudModuleSettingsInterface,
+): CrudModuleSettingsInterface {
+  if (settings.maxLimit !== undefined && !isMaxLimit(settings.maxLimit)) {
+    throw new CrudSettingsException({
+      message: `Invalid maxLimit ${String(settings.maxLimit)} in CRUD settings: a positive whole number or false expected`,
+    });
+  }
+  return settings;
 }

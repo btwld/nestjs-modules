@@ -1140,6 +1140,27 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in neither', 'register first', every list stays capped
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'forRoot first', every list stays capped
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'register first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > accepts @CrudMaxLimit(1)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > accepts @CrudMaxLimit(false)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses -1 in forRoot’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses -1 in register()’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 0 in forRoot’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 0 in register()’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 1.5 in forRoot’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 1.5 in register()’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(-1)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(0)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(1.5)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(Infinity)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(NaN)
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses Infinity in forRoot’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses Infinity in register()’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses NaN in forRoot’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses NaN in register()’s settings at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses one a forRootAsync factory gives at startup
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > starts with settings 1
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > starts with settings false
+  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > starts with settings undefined
 
 ## CRUD-SEC-032
 
