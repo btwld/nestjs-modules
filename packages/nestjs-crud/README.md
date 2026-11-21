@@ -360,6 +360,15 @@ export class SomeService {
 }
 ```
 
+Name the key exactly as it is registered: keys that differ only in case are
+different entities, each with its own adapter. An entity key has one
+adapter for the whole application. Two `forFeature()` modules may register
+one key, but only with the same adapter class, given as a class. Startup is
+refused with `CrudDecoratorException` when two adapters for one key differ
+in class or repository, or one of them is given as a provider of its own.
+To serve one entity through two different adapters, register it under two
+entity keys.
+
 ### Operation-to-Repository Mapping
 
 | Operation | Adapter Method | Repository Method |

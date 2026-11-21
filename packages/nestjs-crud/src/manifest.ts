@@ -780,6 +780,30 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
+      id: 'CRUD-SEC-035',
+      status: 'candidate',
+      title: 'An entity key has one CRUD adapter',
+      statement:
+        'Each entity key, case kept, has its own CRUD adapter token. Two or ' +
+        'more adapters registered for one key are refused at startup with ' +
+        'CRUD_DECORATOR_ERROR unless CRUD built every one from the same ' +
+        'class over the same repository, so every route of the key is ' +
+        'served alike.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/services/crud-adapter-registration.check.ts',
+            symbol: 'CrudAdapterRegistrationCheck',
+          },
+          {
+            file: 'src/infrastructure/utils/crud-infra.utils.ts',
+            symbol: 'getDynamicAdapterToken',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
       id: 'CRUD-SEC-030',
       status: 'accepted',
       decidedIn: 'CRUD-DEC-016',

@@ -18,13 +18,15 @@ import { type CrudControllerEntityInterface } from '../interfaces/crud-controlle
 import { type CrudActionCategory } from '../specifications/interfaces/crud-action-category.type.js';
 
 /**
- * Gets the dynamic adapter token for a given name.
+ * Gets the dynamic adapter token for an entity key. The key is kept as
+ * given, as the repository's token keeps it, so keys that differ only in
+ * case have adapters of their own.
  *
- * @param name - The entity name
+ * @param name - The entity key
  * @returns A unique string token for the adapter
  */
 export function getDynamicAdapterToken(name: string): string {
-  return `CRUD_ADAPTER_${name.toUpperCase()}`;
+  return `CRUD_ADAPTER_${name}`;
 }
 
 /**

@@ -1202,3 +1202,14 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the read columns of an entity with no primary column > refuses a select the route leaves with no column
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the read columns of an entity with no primary column > selects what the route lets through
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.spec.ts › CrudAdapter > the read columns of an entity with no primary column > still limits a read to the route’s columns when the route allows none
+
+## CRUD-SEC-035
+
+- kind: SEC · status: candidate
+- statement: sha256:e303700e582a
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > refuses at startup a second adapter CRUD did not build
+  - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > refuses at startup two adapters of different classes
+  - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > refuses at startup two adapters of one class over different repositories
+  - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > starts with two adapters CRUD built from one class over one repository
+  - packages/nestjs-crud/src/infrastructure/utils/__tests__/resolve-crud-adapter.spec.ts › the CRUD adapter of an entity key > is told apart from one whose key differs only in case

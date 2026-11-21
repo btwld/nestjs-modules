@@ -517,6 +517,21 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "CRUD-SEC-035";
+        readonly status: "candidate";
+        readonly title: "An entity key has one CRUD adapter";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/services/crud-adapter-registration.check.ts";
+                readonly symbol: "CrudAdapterRegistrationCheck";
+            }, {
+                readonly file: "src/infrastructure/utils/crud-infra.utils.ts";
+                readonly symbol: "getDynamicAdapterToken";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "CRUD-SEC-030";
         readonly status: "accepted";
         readonly decidedIn: "CRUD-DEC-016";

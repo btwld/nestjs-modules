@@ -12,6 +12,7 @@ import {
 import { type CrudAdapter } from '../adapters/crud.adapter.js';
 
 import { getDynamicAdapterToken } from './crud-infra.utils.js';
+import { type BuiltCrudAdapterInterface } from './interfaces/built-crud-adapter.interface.js';
 
 /**
  * Configuration for creating a CRUD adapter provider
@@ -34,7 +35,8 @@ interface CreateCrudAdapterProviderConfig<Entity extends PlainLiteralObject> {
  * This factory eliminates boilerplate adapter class files by dynamically
  * creating adapter instances from repositories.
  *
- * A unique token is derived from the entity key (e.g., 'CRUD_ADAPTER_USER').
+ * A unique token is derived from the entity key, kept as given (e.g.,
+ * 'CRUD_ADAPTER_User').
  * Repository token is derived from entity via getDynamicRepositoryToken.
  *
  * @example
@@ -63,7 +65,24 @@ export function createCrudAdapterProvider<Entity extends PlainLiteralObject>(
     provide: token,
     inject: [getDynamicRepositoryToken(entity)],
     useFactory: (repository: RepositoryInterface<Entity>) => {
-      return new adapter(repository);
+      const instance = new adapter(repository);
+      builtAdapters.set(instance, { adapter, repository });
+      return instance;
     },
   };
+}
+
+/** Every adapter {@link createCrudAdapterProvider} built. */
+const builtAdapters = new WeakMap<object, BuiltCrudAdapterInterface>();
+
+/**
+ * How CRUD built an adapter, or `undefined` when CRUD did not build it (an
+ * adapter given as a provider of its own).
+ *
+ * @param instance - the adapter instance
+ */
+export function getBuiltCrudAdapter(
+  instance: object,
+): BuiltCrudAdapterInterface | undefined {
+  return builtAdapters.get(instance);
 }

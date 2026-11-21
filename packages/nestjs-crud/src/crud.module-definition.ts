@@ -28,6 +28,7 @@ import { CrudAllowAllPolicy } from './infrastructure/policies/crud-allow-all.pol
 import { type CrudRequestPolicyInterface } from './infrastructure/policies/interfaces/crud-request-policy.interface.js';
 import { CrudAdapterResolver } from './infrastructure/resolvers/crud-adapter.resolver.js';
 import { CrudOperationResolver } from './infrastructure/resolvers/crud-operation.resolver.js';
+import { CrudAdapterRegistrationCheck } from './infrastructure/services/crud-adapter-registration.check.js';
 import { CrudMetaview } from './infrastructure/services/crud-metaview.service.js';
 import { CrudRouteColumnsCheck } from './infrastructure/services/crud-route-columns.check.js';
 import { isMaxLimit } from './infrastructure/utils/is-max-limit.util.js';
@@ -128,6 +129,7 @@ export function createCrudProviders(options: {
     CrudAdapterResolver,
     CrudOperationResolver,
     CrudRouteColumnsCheck,
+    CrudAdapterRegistrationCheck,
     createCrudSettingsProvider(),
     // A module's own policy, else the root's — injected, so it is built
     // first — and only with neither does every request run.
