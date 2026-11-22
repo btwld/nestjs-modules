@@ -26,6 +26,8 @@ done — see git history for what shipped. Reference notes that are not work liv
       SQLite database, so suspect timeouts under CPU contention; confirm by pinning a
       failing spec to a single worker. Drop this item if neither recurs. Leaving it trains
       everyone to re-run a red suite rather than look.
+      Unidentified, 2026-11-22: `pnpm test:manifest --update` reported "e2e tests failed"
+      once; its output wasn't kept, so the failing test is unknown. The rerun passed.
 
   3. **Investigate zod 4.5.x's OpenAPI `$ref`/`$defs` hoisting change** — all packages
       that depend on zod are pinned to `~4.4.3` (both the published range and a

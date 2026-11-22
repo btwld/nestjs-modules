@@ -44,6 +44,8 @@ import { CrudQuery } from '../decorators/routes/crud-query.decorator.js';
 import { CrudRequestBodyBatch } from '../decorators/routes/crud-request-body-batch.decorator.js';
 import { CrudRequestBody } from '../decorators/routes/crud-request-body.decorator.js';
 import { CrudRequireVersion } from '../decorators/routes/crud-require-version.decorator.js';
+import { CrudReturnDeleted } from '../decorators/routes/crud-return-deleted.decorator.js';
+import { CrudReturnRestored } from '../decorators/routes/crud-return-restored.decorator.js';
 import { CrudSerialize } from '../decorators/routes/crud-serialize.decorator.js';
 import { CrudValidate } from '../decorators/routes/crud-validate.decorator.js';
 import { CrudDecoratorException } from '../exceptions/crud-decorator.exception.js';
@@ -70,6 +72,7 @@ import {
   isAdapterType,
 } from './crud-infra.utils.js';
 import { CrudOperationOptions } from './crud-operation-options.type.js';
+import { getRouteOptionDecorators } from './get-route-option-decorators.js';
 import { getTransactionalDecorators } from './get-transactional-decorators.js';
 import {
   ConfigurableCrudClassesMap,
@@ -453,6 +456,13 @@ export class ConfigurableCrudBuilder<
     }
     if (response?.serialization !== undefined) {
       decorators.push(CrudSerialize(response.serialization));
+    }
+    decorators.push(...getRouteOptionDecorators<Entity>(request, response));
+    if (response?.returnDeleted !== undefined) {
+      decorators.push(CrudReturnDeleted(response.returnDeleted));
+    }
+    if (response?.returnRestored !== undefined) {
+      decorators.push(CrudReturnRestored(response.returnRestored));
     }
     if (api.operation !== undefined) {
       decorators.push(CrudApiOperation(api.operation));

@@ -804,6 +804,28 @@ export const manifest = defineManifest({
     },
     {
       kind: 'SEC',
+      id: 'CRUD-SEC-036',
+      status: 'candidate',
+      title: 'An operation’s own params pin its row',
+      statement:
+        'An operation’s own request.params, given on its decorator or its ' +
+        'operations entry, replace the controller’s for that route and pin ' +
+        'its row the same way.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/get-route-option-decorators.ts',
+            symbol: 'getRouteOptionDecorators',
+          },
+          {
+            file: 'src/infrastructure/utils/configurable-crud.builder.ts',
+            symbol: 'ConfigurableCrudBuilder#applyGivenOptions',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
       id: 'CRUD-SEC-030',
       status: 'accepted',
       decidedIn: 'CRUD-DEC-016',
@@ -1304,9 +1326,10 @@ export const manifest = defineManifest({
       status: 'candidate',
       title: 'Default path params',
       statement:
-        'With no CrudParams, the context uses an id param of type number as ' +
-        'the primary key; @CrudController without request.params uses an id ' +
-        'param of type string.',
+        'With no params configured, a route under @CrudController uses an ' +
+        'id param of type string as the primary key; a route with no ' +
+        'CrudParams anywhere, without @CrudController, uses an id param of ' +
+        'type number.',
       evidence: {
         code: [
           {
@@ -1896,7 +1919,11 @@ export const manifest = defineManifest({
       commitment: 'will',
       title: 'returnDeleted and returnRestored',
       statement:
-        'With returnDeleted, delete returns the row it removed; with returnRestored, restore returns the row.',
+        'With returnDeleted, delete returns the row it removed; with ' +
+        'returnRestored, restore returns the row. Set on the controller, ' +
+        'each reaches every route that sets none, and an inherited method ' +
+        'whose status it would change is refused at startup with ' +
+        'CRUD_DECORATOR_ERROR.',
       evidence: {
         code: [
           {

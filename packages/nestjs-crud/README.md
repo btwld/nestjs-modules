@@ -861,6 +861,11 @@ options object:
 - `response.serialization` is `CrudSerializationOptionsInterface`:
   `{ resource?: CrudSchema; paginated?: CrudSchema }` — schema
   overrides for response serialization.
+- `request.params`, `response.resource` and `response.paginated` given on
+  an operation replace the controller's for that route, on its decorator
+  and in an `operations[]` entry alike. A route's params pin its row as
+  the controller's do, so `/by-owner/:ownerId/:id` with both params
+  configured reads only a row whose `ownerId` matches.
 - `methodName` targets (or names) a specific controller method in
   hybrid/generated mode, allowing multiple operations of the same type.
 - `extraDecorators` on an operation are applied to its method. Given on
@@ -881,6 +886,13 @@ entity body:
 { operation: Operation.SoftDelete, response: { returnDeleted: true } }
 { operation: Operation.Restore, response: { returnRestored: true } }
 ```
+
+Set on the controller's `response`, they apply to every Delete, SoftDelete
+or Restore route that doesn't set its own, so an operation's
+`returnDeleted: false` keeps that route at `204`. A route method the
+controller inherits isn't changed for it: if the setting would change its
+status, startup is refused with `CRUD_DECORATOR_ERROR`. Declare the method
+on the controller, or set the option on its decorator.
 
 SoftDelete and Restore answer with the row read again after the write,
 narrowed by the route's columns and `?select=` as a Read is, so a soft

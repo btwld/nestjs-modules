@@ -17,6 +17,8 @@ import { CrudRequireVersion } from '../routes/crud-require-version.decorator.js'
 import { CrudResolver } from '../routes/crud-resolver.decorator.js';
 import { CrudResponsePaginated } from '../routes/crud-response-paginated.decorator.js';
 import { CrudResponseResource } from '../routes/crud-response-resource.decorator.js';
+import { CrudReturnDeleted } from '../routes/crud-return-deleted.decorator.js';
+import { CrudReturnRestored } from '../routes/crud-return-restored.decorator.js';
 import { CrudSerialize } from '../routes/crud-serialize.decorator.js';
 import { CrudValidate } from '../routes/crud-validate.decorator.js';
 
@@ -56,6 +58,8 @@ export function CrudController<
     CrudRequestBodyBatch(request?.bodyBatch),
     CrudResponseResource(response?.resource),
     CrudResponsePaginated(response?.paginated),
+    CrudReturnDeleted(response?.returnDeleted),
+    CrudReturnRestored(response?.returnRestored),
     CrudSerialize(response?.serialization),
     CrudInit(),
   );

@@ -532,6 +532,21 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "CRUD-SEC-036";
+        readonly status: "candidate";
+        readonly title: "An operation’s own params pin its row";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/get-route-option-decorators.ts";
+                readonly symbol: "getRouteOptionDecorators";
+            }, {
+                readonly file: "src/infrastructure/utils/configurable-crud.builder.ts";
+                readonly symbol: "ConfigurableCrudBuilder#applyGivenOptions";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "CRUD-SEC-030";
         readonly status: "accepted";
         readonly decidedIn: "CRUD-DEC-016";
@@ -1301,7 +1316,7 @@ export const manifest: {
         readonly status: "observed";
         readonly commitment: "will";
         readonly title: "returnDeleted and returnRestored";
-        readonly statement: "With returnDeleted, delete returns the row it removed; with returnRestored, restore returns the row.";
+        readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/infrastructure/decorators/routes/crud-return-restored.decorator.ts";

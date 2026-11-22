@@ -6,6 +6,7 @@ import { CrudReadHandler } from '../../../application/queries/handlers/crud-read
 import { CrudReadQuery } from '../../../application/queries/impl/crud-read.query.js';
 import { CRUD_MODULE_ROUTE_ID_DEFAULT_PATH } from '../../../crud.constants.js';
 import { type CrudRouteQueryOptionsInterface } from '../../interfaces/crud-route-ctlr-options.interface.js';
+import { getRouteOptionDecorators } from '../../utils/get-route-option-decorators.js';
 import { getTransactionalDecorators } from '../../utils/get-transactional-decorators.js';
 import { CrudApiOperation } from '../openapi/crud-api-operation.decorator.js';
 import { CrudApiParam } from '../openapi/crud-api-param.decorator.js';
@@ -42,6 +43,7 @@ export const CrudRead = <T extends PlainLiteralObject = PlainLiteralObject>(
       handlerTemplate: CrudReadHandler<T>,
     }),
     CrudValidate(request?.validation),
+    ...getRouteOptionDecorators<T>(request, response),
     CrudSerialize(response?.serialization),
     CrudApiOperation(api?.operation),
     CrudApiQuery(api?.query),

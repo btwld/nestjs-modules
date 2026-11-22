@@ -7,6 +7,7 @@ import { CrudInitApiResponse } from './crud-init-api-response.decorator.js';
 import { CrudInitCommand } from './crud-init-command.decorator.js';
 import { CrudInitETag } from './crud-init-etag.decorator.js';
 import { CrudInitQuery } from './crud-init-query.decorator.js';
+import { CrudInitResponseStatus } from './crud-init-response-status.decorator.js';
 import { CrudInitSerialization } from './crud-init-serialization.decorator.js';
 import { CrudInitValidation } from './crud-init-validation.decorator.js';
 
@@ -30,4 +31,5 @@ export const CrudInit = () =>
     CrudInitApiQuery(),
     CrudInitApiParams(),
     CrudInitApiResponse(),
+    CrudInitResponseStatus(),
   );

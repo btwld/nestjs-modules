@@ -251,6 +251,9 @@ Generated from the manifest and the test results. Do not edit.
 - boundedBy: CRUD-SEC-019, CRUD-SEC-020, CRUD-SEC-021, CRUD-SEC-022
 - statement: sha256:74f1291727f7
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated operation’s own request and response options > shapes a list by the operation’s own paginated schema
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated operation’s own request and response options > shapes a read by the operation’s own resource schema
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a hybrid entry’s params, resource and returnDeleted > shapes the read by the entry’s resource schema
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor schema path (e2e) > shapes a valid response, stripping fields not in the schema
 
 ## CRUD-FEAT-025
@@ -266,10 +269,18 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: FEAT · status: observed
 - boundedBy: CRUD-SEC-027
-- statement: sha256:d78fa102b7ea
+- statement: sha256:9bb16c0611e7
 - covers:
   - packages/nestjs-crud/src/__tests__/c.basic-crud.spec.ts › #crud-typeorm > #basic crud > #softDelete > should restore and return entity (returnRestored=true)
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated controller’s returnDeleted and returnRestored > answers a delete with the row it removed
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated controller’s returnDeleted and returnRestored > answers a soft delete and a restore with the row
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated controller’s returnDeleted and returnRestored > lets an operation’s own returnDeleted: false win
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a hybrid entry’s params, resource and returnDeleted > answers the delete with the row it removed
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > delete > should return entity when returnDeleted is true
+  - packages/nestjs-crud/src/infrastructure/decorators/controller/__tests__/crud-init-response-status.spec.ts › CrudInitResponseStatus on an inherited method > refuses a controller returnDeleted the inherited delete would need
+  - packages/nestjs-crud/src/infrastructure/decorators/controller/__tests__/crud-init-response-status.spec.ts › CrudInitResponseStatus on an inherited method > refuses a controller returnRestored the inherited restore would need
+  - packages/nestjs-crud/src/infrastructure/decorators/controller/__tests__/crud-init-response-status.spec.ts › CrudInitResponseStatus on an inherited method > sets the status on a method the class declares
+  - packages/nestjs-crud/src/infrastructure/decorators/controller/__tests__/crud-init-response-status.spec.ts › CrudInitResponseStatus on an inherited method > starts when the inherited method already has the status
 
 ## CRUD-FEAT-027
 
@@ -599,8 +610,10 @@ Generated from the manifest and the test results. Do not edit.
 ## CRUD-INV-025
 
 - kind: INV · status: candidate
-- statement: sha256:3b3f303d2404
-- covers: none
+- statement: sha256:0518c4fd1348
+- covers:
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (params) > uses a number id param when nothing configures params
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (params) > uses a string id param under @CrudController without request.params
 
 ## CRUD-INV-026
 
@@ -1215,3 +1228,11 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > refuses at startup two adapters of one class over different repositories
   - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > starts with two adapters CRUD built from one class over one repository
   - packages/nestjs-crud/src/infrastructure/utils/__tests__/resolve-crud-adapter.spec.ts › the CRUD adapter of an entity key > is told apart from one whose key differs only in case
+
+## CRUD-SEC-036
+
+- kind: SEC · status: candidate
+- statement: sha256:68336356c3f8
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated operation’s own request and response options > pins the row by the operation’s own params
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a hybrid entry’s params, resource and returnDeleted > pins the row by the entry’s params

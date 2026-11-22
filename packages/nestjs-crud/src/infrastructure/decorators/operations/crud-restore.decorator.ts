@@ -13,6 +13,7 @@ import { CrudRestoreHandler } from '../../../application/commands/handlers/crud-
 import { CrudRestoreCommand } from '../../../application/commands/impl/crud-restore.command.js';
 import { CRUD_MODULE_ROUTE_RESTORE_DEFAULT_PATH } from '../../../crud.constants.js';
 import { type CrudRouteCommandOptionsInterface } from '../../interfaces/crud-route-ctlr-options.interface.js';
+import { getRouteOptionDecorators } from '../../utils/get-route-option-decorators.js';
 import { getTransactionalDecorators } from '../../utils/get-transactional-decorators.js';
 import { Swagger } from '../../utils/swagger.helper.js';
 import { CrudApiOperation } from '../openapi/crud-api-operation.decorator.js';
@@ -56,6 +57,7 @@ export const CrudRestore = <T extends PlainLiteralObject = PlainLiteralObject>(
     }),
     CrudReturnRestored(response?.returnRestored),
     CrudValidate(request?.validation),
+    ...getRouteOptionDecorators<T>(request, response),
     CrudRequireVersion(request?.requireVersion),
     CrudSerialize(response?.serialization),
     CrudApiOperation(api?.operation),

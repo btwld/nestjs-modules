@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+import { covers } from '../../../manifest.covers.js';
+import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudJoin } from '../../decorators/routes/crud-join.decorator.js';
+import { CrudParams } from '../../decorators/routes/crud-params.decorator.js';
 import { CrudRequestBodyBatch } from '../../decorators/routes/crud-request-body-batch.decorator.js';
 import { CrudRequestBody } from '../../decorators/routes/crud-request-body.decorator.js';
 import { CrudResponseResource } from '../../decorators/routes/crud-response-resource.decorator.js';
@@ -154,6 +157,53 @@ describe('CrudMetaview', () => {
       const handler = TestController.prototype.testMethod;
       const result = metaview.getResponseResource(TestController, handler);
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getContextOptions (params)', () => {
+    it(
+      'uses a number id param when nothing configures params',
+      covers('CRUD-INV-025', () => {
+        class TestController {
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toEqual({
+          id: { field: 'id', type: 'number', primary: true },
+        });
+      }),
+    );
+
+    it(
+      'uses a string id param under @CrudController without request.params',
+      covers('CRUD-INV-025', () => {
+        @CrudController({ path: 'test', entity: 'test' })
+        class TestController {
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toEqual({
+          id: { field: 'id', type: 'string', primary: true },
+        });
+      }),
+    );
+
+    it('lets a method’s params replace the class’s', () => {
+      @CrudParams({ id: { field: 'id', type: 'number', primary: true } })
+      class TestController {
+        @CrudParams({ slug: { field: 'slug', type: 'string', primary: true } })
+        testMethod() {}
+      }
+
+      const handler = TestController.prototype.testMethod;
+      const result = metaview.getContextOptions(TestController, handler);
+      expect(result.params).toEqual({
+        slug: { field: 'slug', type: 'string', primary: true },
+      });
     });
   });
 
