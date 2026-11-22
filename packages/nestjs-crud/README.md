@@ -1137,6 +1137,10 @@ Pass them on the CreateBatch operation:
 }
 ```
 
+Without a batch schema, the adapter still refuses with `400` a `bulk` that
+is empty or holds any element that is not an object, so a batch writes
+every element the request holds or none.
+
 ## Serialization and Validation
 
 ### Serialization

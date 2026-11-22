@@ -910,7 +910,8 @@ export const manifest = defineManifest({
       title: 'CreateBatch needs a non-empty bulk',
       statement:
         'CreateBatch refuses with a 400 a body that is not an object, a bulk ' +
-        'that is empty, and a bulk none of whose elements is an object.',
+        'that is empty, and a bulk any of whose elements is not an object, ' +
+        'so it writes every element or none.',
       evidence: {
         code: [
           {

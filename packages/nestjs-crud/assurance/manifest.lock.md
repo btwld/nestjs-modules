@@ -446,8 +446,10 @@ Generated from the manifest and the test results. Do not edit.
 ## CRUD-INV-004
 
 - kind: INV · status: observed
-- statement: sha256:1e87e9ecb662
+- statement: sha256:9676af744366
 - covers:
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should refuse [{"firstName":"Alice"},"Bob"], writing nothing, when any item is not an object
+  - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should refuse [{"firstName":"Alice"},null], writing nothing, when any item is not an object
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should throw BadRequestException for empty bulk
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should throw BadRequestException for null dto
   - packages/nestjs-crud/src/infrastructure/adapters/__tests__/crud.adapter.e2e-spec.ts › CrudAdapter (e2e) > createBatch > should throw BadRequestException when all items are invalid

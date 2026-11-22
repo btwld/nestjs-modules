@@ -828,6 +828,21 @@ describe('CrudAdapter (e2e)', () => {
       }),
     );
 
+    test.for(['[{"firstName":"Alice"},null]', '[{"firstName":"Alice"},"Bob"]'])(
+      'should refuse %s, writing nothing, when any item is not an object',
+      covers('CRUD-INV-004', async (body) => {
+        // Parsed as a request body arrives: any element can be any value.
+        const bulk: PlainLiteralObject[] = JSON.parse(body);
+
+        await expect(adapter.createBatch(ctx(), { bulk })).rejects.toThrow(
+          new BadRequestException(
+            'Invalid request body. Every bulk element must be an object.',
+          ),
+        );
+        expect(await repository.find()).toEqual([]);
+      }),
+    );
+
     it(
       'should throw BadRequestException when all items are invalid',
       covers('CRUD-INV-004', async () => {

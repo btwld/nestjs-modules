@@ -346,8 +346,12 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
       (d): d is DeepPartial<Entity> => !isUndefined(d),
     );
 
-    if (!bulk.length) {
-      throw new BadRequestException('Empty data. Nothing to save.');
+    // Every element is written or none is: a batch never writes fewer rows
+    // than the request, and the policy, saw.
+    if (bulk.length !== preparedBulk.length) {
+      throw new BadRequestException(
+        'Invalid request body. Every bulk element must be an object.',
+      );
     }
 
     return this.repository.createMany(bulk, { ctx: context });
