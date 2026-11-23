@@ -910,7 +910,7 @@ export interface RepositoryDatabaseErrorInterface {
 
 // @public
 export class RepositoryDatabaseException extends RepositoryQueryException {
-    constructor(entityName: string, error: RepositoryDatabaseErrorInterface, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, error: RepositoryDatabaseErrorInterface, options?: RepositoryQueryExceptionOptionsInterface);
     // (undocumented)
     context: RepositoryQueryException['context'] & {
         database: string;

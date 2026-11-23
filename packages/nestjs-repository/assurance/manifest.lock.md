@@ -1609,6 +1609,8 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by find in a RepositoryQueryException that keeps it as the cause
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by findOne in a RepositoryDatabaseException when the adapter reports it
   - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > is wrapped by findOne in a RepositoryQueryException that keeps it as the cause
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > sends, through find, no database name or text in a database error’s message
+  - packages/nestjs-repository/src/repository/__tests__/repository-adapter.spec.ts › RepositoryAdapter > an adapter error > sends, through findOne, no database name or text in a database error’s message
 
 ## REPOSITORY-SEC-077
 

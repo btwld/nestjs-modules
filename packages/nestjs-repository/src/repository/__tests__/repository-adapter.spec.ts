@@ -241,9 +241,7 @@ describe(RepositoryAdapter.name, () => {
               name: RepositoryDatabaseException.name,
               errorCode: 'REPOSITORY_DATABASE_ERROR',
               fault: 'internal',
-              message:
-                'The testdb database failed a query on the test-entity ' +
-                'repository',
+              message: 'Error while trying to query the test-entity repository',
               context: expect.objectContaining({
                 entityKey: 'test-entity',
                 database: 'testdb',
@@ -254,6 +252,42 @@ describe(RepositoryAdapter.name, () => {
           );
         },
       ),
+    );
+
+    it.for(reads)(
+      'sends, through %s, no database name or text in a database error’s message',
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
+        class ReportingAdapter extends TestRepositoryAdapter {
+          protected override describeDatabaseError(error: unknown) {
+            return error instanceof Error
+              ? {
+                  database: 'testdb',
+                  code: '42P01',
+                  message: 'relation "employee_secret" does not exist',
+                }
+              : undefined;
+          }
+        }
+        const reporting = new ReportingAdapter('test-entity');
+        reporting.bind({});
+
+        const error = await run(reporting).catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(RepositoryDatabaseException);
+        if (error instanceof RepositoryDatabaseException) {
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message: 'Error while trying to query the test-entity repository',
+          });
+          expect(error.context).toEqual({
+            entityKey: 'test-entity',
+            database: 'testdb',
+            code: '42P01',
+            databaseMessage: 'relation "employee_secret" does not exist',
+            originalError: error.cause,
+          });
+        }
+      }),
     );
 
     it.for(reads)(

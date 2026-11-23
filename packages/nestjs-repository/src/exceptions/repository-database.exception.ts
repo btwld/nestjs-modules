@@ -1,17 +1,16 @@
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
-
 import { type RepositoryDatabaseErrorInterface } from '../repository/interfaces/repository-database-error.interface.js';
 
+import { type RepositoryQueryExceptionOptionsInterface } from './repository-query-exception-options.interface.js';
 import { RepositoryQueryException } from './repository-query.exception.js';
 
 /**
  * Exception thrown when the database raised an error during a repository
- * call, carrying what the adapter reported about it in its context: the
- * database, its own error code and its own message, for logs and diagnosis.
- * The database's message is kept out of this exception's message, and is
- * held as it came in `context.databaseMessage`. An exception filter that
- * sends `safeMessage`, and not the context, responds with only
- * `RepositoryQueryException`'s generic message.
+ * call.
+ *
+ * Its message is `RepositoryQueryException`'s, naming the entity key only:
+ * which database failed, its own error code and its own message are kept in
+ * the context (`database`, `code`, `databaseMessage`), for logs and
+ * diagnosis, and must never be sent.
  */
 export class RepositoryDatabaseException extends RepositoryQueryException {
   declare context: RepositoryQueryException['context'] & {
@@ -21,15 +20,11 @@ export class RepositoryDatabaseException extends RepositoryQueryException {
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     error: RepositoryDatabaseErrorInterface,
-    options?: RuntimeExceptionOptions,
+    options?: RepositoryQueryExceptionOptionsInterface,
   ) {
-    super(entityName, {
-      message: 'The %s database failed a query on the %s repository',
-      messageParams: [error.database, entityName],
-      ...options,
-    });
+    super(entityKey, options);
 
     this.context = {
       ...this.context,
