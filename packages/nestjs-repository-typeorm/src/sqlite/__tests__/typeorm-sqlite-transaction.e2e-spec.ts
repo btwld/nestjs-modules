@@ -67,7 +67,16 @@ describe('TypeOrmSqliteRepository on one connection', () => {
         // transaction; its deferred key fails only at COMMIT.
         await dataSource.query('insert into child (parent_id) values (1)');
       }),
-    ).rejects.toThrow('FOREIGN KEY constraint failed');
+    ).rejects.toThrow(
+      expect.objectContaining({
+        errorCode: 'TRANSACTION_COMMIT_REFUSED',
+        context: expect.objectContaining({
+          databaseMessage: expect.stringContaining(
+            'FOREIGN KEY constraint failed',
+          ),
+        }),
+      }),
+    );
 
     // The data source's one query runner, which every transaction shares.
     expect(dataSource.createQueryRunner().isTransactionActive).toBe(false);

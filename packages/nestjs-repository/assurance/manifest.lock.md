@@ -466,6 +466,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:4d9e7b02b2ed
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > commitAll > a commit the database refused > rejects with TransactionCommitException when the factory describes the error
+  - packages/nestjs-repository/src/transaction/__tests__/transaction-manager.spec.ts › TransactionManager > commitAll > a commit the database refused > sends no database name or text in its message, keeping them in its context
 
 ## REPOSITORY-INV-014
 

@@ -2,6 +2,7 @@ import { type Mock } from 'vitest';
 
 import { AppContextHost } from '@concepta/nestjs-core';
 
+import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { TransactionClosedException } from '../../exceptions/transaction-closed.exception.js';
 import { TransactionCommitException } from '../../exceptions/transaction-commit.exception.js';
 import { TransactionDoomedException } from '../../exceptions/transaction-doomed.exception.js';
@@ -474,7 +475,12 @@ describe(TransactionManager.name, () => {
 
     describe('a commit the database refused', () => {
       const refused = new Error('refused');
-      const database = { database: 'testdb', code: 'X1', message: 'refused' };
+      const database = {
+        database: 'testdb',
+        code: 'X1',
+        message:
+          'insert on table "award" violates foreign key constraint "fk_secret"',
+      };
       const refusing = () =>
         createMockTransaction({
           isActive: true,
@@ -502,6 +508,33 @@ describe(TransactionManager.name, () => {
             'context.originalError',
             refused,
           );
+        }),
+      );
+
+      it(
+        'sends no database name or text in its message, keeping them in its context',
+        covers('REPOSITORY-INV-013', async () => {
+          registry.register('typeorm:default', describing(refusing()));
+          await manager.getOrStart('typeorm:default');
+
+          const error = await manager
+            .commitAll()
+            .catch((caught: unknown) => caught);
+
+          expect(error).toBeInstanceOf(TransactionCommitException);
+          if (error instanceof TransactionCommitException) {
+            expect(sentBody(error)).toEqual({
+              statusCode: 500,
+              message: 'The database refused to commit the transaction',
+            });
+            expect(error.context).toEqual({
+              entityKey: '',
+              database: 'testdb',
+              code: 'X1',
+              databaseMessage: database.message,
+              originalError: refused,
+            });
+          }
         }),
       );
 

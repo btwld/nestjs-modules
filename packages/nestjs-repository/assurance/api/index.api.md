@@ -1343,7 +1343,7 @@ export class TransactionClosedException extends RuntimeException {
 
 // @public
 export class TransactionCommitException extends RepositoryDatabaseException {
-    constructor(error: RepositoryDatabaseErrorInterface, options?: RuntimeExceptionOptions);
+    constructor(error: RepositoryDatabaseErrorInterface, options?: RepositoryQueryExceptionOptionsInterface);
 }
 
 // @public
