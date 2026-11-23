@@ -2,6 +2,276 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## ACCESS-FEAT-001
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-001, ACCESS-INV-008, ACCESS-SEC-034
+- statement: sha256:4139a06408e4
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forRoot > registers the service
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forRootAsync > registers the service
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > register > registers the service
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > register > resolves its providers
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registerAsync > registers the service
+
+## ACCESS-FEAT-002
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-007
+- statement: sha256:7091ad8bbae6
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > overrides the settings
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > uses the feature actor resolver and grants
+
+## ACCESS-FEAT-003
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-001, ACCESS-SEC-004, ACCESS-SEC-005, ACCESS-SEC-022, ACCESS-SEC-047
+- statement: sha256:7e7f7e4f4a74
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > checks an action of your own, and a system as itself
+
+## ACCESS-FEAT-004
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-004, ACCESS-SEC-017
+- statement: sha256:43a208821318
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > asks the grants provider on every call
+
+## ACCESS-FEAT-005
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-002, ACCESS-SEC-003, ACCESS-SEC-037
+- statement: sha256:a6ff633f658a
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > defines the actor on the context for the handler
+
+## ACCESS-FEAT-006
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-002, ACCESS-SEC-006, ACCESS-SEC-007, ACCESS-SEC-008
+- statement: sha256:bbdb7f80d6d4
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > lets the authority decide when the actor has no rule of their own
+
+## ACCESS-FEAT-007
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-008, ACCESS-SEC-009, ACCESS-SEC-010
+- statement: sha256:a3781d7f918e
+- covers:
+  - packages/nestjs-access-control/src/__tests__/attack/attack.e2e-spec.ts › Attack round: one application, every layer > B. route layer > a resource in `except` is decided by access control's grants alone
+
+## ACCESS-FEAT-008
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-028, ACCESS-SEC-033, ACCESS-SEC-034, ACCESS-SEC-035
+- statement: sha256:0e81fd7bd9c2
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is left out when the options turn it off
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is the filter the options give
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is the module filter by default
+
+## ACCESS-FEAT-009
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-011
+- statement: sha256:1959c41b62ef
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers the access query services given to forFeature
+
+## ACCESS-FEAT-010
+
+- kind: FEAT · status: observed
+- statement: sha256:9b0c83234320
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > adds the imports it is given
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > injects into an async factory from the imports it is given
+
+## ACCESS-FEAT-011
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-006, ACCESS-SEC-001, ACCESS-SEC-004, ACCESS-SEC-012, ACCESS-SEC-016
+- statement: sha256:8ce353b05cc4
+- covers:
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-grant.decorator.spec.ts › @AccessControlGrant > enhance controller methods with access control grants > accepts an action of your own
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > checks an action of your own, and a system as itself
+
+## ACCESS-FEAT-012
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-016
+- statement: sha256:4de648074a5d
+- covers:
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-create-many.decorator.spec.ts › @AccessControlCreateOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-create-one.decorator.spec.ts › @AccessControlCreateOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-delete-one.decorator.spec.ts › @AccessControlDeleteOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-read-many.decorator.spec.ts › @AccessControlReadMany > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-read-one.decorator.spec.ts › @AccessControlReadOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-replace-one.decorator.spec.ts › @AccessControlUpdateOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-restore-one.decorator.spec.ts › @AccessControlRestoreOne > enhance controller method with access control > should have restore grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-soft-delete-one.decorator.spec.ts › @AccessControlSoftDeleteOne > should grant the soft delete action
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-update-one.decorator.spec.ts › @AccessControlUpdateOne > enhance controller method with access control > should have grants metadata
+
+## ACCESS-FEAT-013
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-006, ACCESS-SEC-011, ACCESS-SEC-012
+- statement: sha256:bb2fc49334f8
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > lets an access query service decide, handing it the permitted grant
+
+## ACCESS-FEAT-014
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-002, ACCESS-SEC-004, ACCESS-SEC-005, ACCESS-SEC-006, ACCESS-SEC-007, ACCESS-SEC-019
+- statement: sha256:39c3bf4c4d64
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > narrows with a deny: a field the actor may not write
+
+## ACCESS-FEAT-015
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-023, ACCESS-SEC-024, ACCESS-SEC-025
+- statement: sha256:68a34bd2f54d
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > allows what a role grants
+
+## ACCESS-FEAT-016
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-020, ACCESS-SEC-021, ACCESS-SEC-026
+- statement: sha256:ae4feb3defca
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > allows fields no rule denies
+
+## ACCESS-FEAT-017
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-003
+- statement: sha256:a2ec998499cd
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > decision > names the grant the route let the call through on
+
+## ACCESS-FEAT-018
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-002, ACCESS-SEC-002
+- statement: sha256:866ce08f42d8
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > effective rules > returns the actor rules, denies last, on a route without a grant
+
+## ACCESS-FEAT-019
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-006, ACCESS-SEC-007, ACCESS-SEC-017, ACCESS-SEC-025
+- statement: sha256:7929c3d81f64
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > lets a write read what the authority lets the actor read
+
+## ACCESS-FEAT-020
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-INV-001
+- statement: sha256:44d4b5e389d6
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-rule-problems.util.spec.ts › accessGrantsProblems > accepts grants keyed by role and system actors
+
+## ACCESS-FEAT-021
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-036
+- statement: sha256:e55ffa2af213
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists leaf paths, without array positions
+
+## ACCESS-FEAT-022
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-022
+- statement: sha256:69bb3ffe03a7
+- covers:
+  - packages/nestjs-access-control/src/infrastructure/grants/__tests__/static-access-grants.provider.spec.ts › StaticAccessGrantsProvider > gives a person the rules of each of their roles
+
+## ACCESS-FEAT-023
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-003
+- statement: sha256:f42230d7f264
+- covers:
+  - packages/nestjs-access-control/src/gateways/__tests__/actor-ctx.resolver.spec.ts › ActorCtxResolver > asks the fallback without the overlay, passing the execution context
+  - packages/nestjs-access-control/src/gateways/__tests__/actor-ctx.resolver.spec.ts › ActorCtxResolver > returns the actor the ActorCtx overlay carries, before any fallback
+
+## ACCESS-FEAT-024
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-038
+- statement: sha256:df14a4feb2ee
+- covers:
+  - packages/nestjs-access-control/src/gateways/__tests__/access-ctx-decision.source.spec.ts › AccessCtxDecisionSource > returns the decision the route guard defined
+
+## ACCESS-FEAT-025
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-027
+- statement: sha256:2f76fe7576f1
+- covers:
+  - packages/nestjs-access-control/src/domain/__tests__/access-control.context.spec.ts › AccessControlContext > returns what it was given
+
+## ACCESS-FEAT-026
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-023
+- statement: sha256:548cd160d3b7
+- covers:
+  - packages/nestjs-access-control/src/__tests__/index.spec.ts › Index > exports the exceptions and refusals
+
+## ACCESS-FEAT-027
+
+- kind: FEAT · status: candidate
+- boundedBy: ACCESS-INV-005
+- statement: sha256:e1a938e4fb49
+- covers: none
+
+## ACCESS-FEAT-028
+
+- kind: FEAT · status: observed
+- statement: sha256:ec9c9bc54caa
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forRoot > settings should be correct
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forRootAsync > settings should be correct
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > injects into an async factory from the imports it is given
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > register > settings should be correct
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registerAsync > settings should be correct
+
+## ACCESS-FEAT-029
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-025
+- statement: sha256:0b6f8d0f5a4e
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports the gate of the pending deny that refused
+
+## ACCESS-FEAT-030
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-039, ACCESS-SEC-040, ACCESS-SEC-041, ACCESS-SEC-042, ACCESS-SEC-043, ACCESS-SEC-044, ACCESS-SEC-045
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:2616648c1461
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > lets a write of writable fields through
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > lets a query naming readable fields through
+
+## ACCESS-FEAT-031
+
+- kind: FEAT · status: observed
+- boundedBy: ACCESS-SEC-046
+- statement: sha256:77a734f4eeae
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-acl-route-audit.rule.spec.ts › RequireAclRouteAuditRule > flags a route that is not public and has no grant
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > passes write routes granting create or a verb of your own, read routes granting read, and leaves ungranted routes to requireAcl
+
 ## ACCESS-INV-001
 
 - kind: INV · status: observed

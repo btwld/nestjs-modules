@@ -21,7 +21,7 @@ describe(normalizeAccessFieldPath.name, () => {
 describe(accessFieldPaths.name, () => {
   it(
     'lists leaf paths, without array positions',
-    covers('ACCESS-SEC-036', () => {
+    covers(['ACCESS-SEC-036', 'ACCESS-FEAT-021'], () => {
       expect(
         accessFieldPaths({
           name: 'n',

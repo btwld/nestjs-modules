@@ -28,6 +28,7 @@ import {
   StaticAccessGrantsProvider,
 } from '../index.js';
 import * as index from '../index.js';
+import { covers } from '../manifest.covers.js';
 
 describe('Index', () => {
   it('exports module and runtime classes', () => {
@@ -49,19 +50,22 @@ describe('Index', () => {
     expect(index).not.toHaveProperty('createAccessAbility');
   });
 
-  it('exports the exceptions and refusals', () => {
-    expect(AccessControlException).toEqual(expect.any(Function));
-    expect(AccessRefusedException).toEqual(expect.any(Function));
-    expect(AccessRulesInvalidException).toEqual(expect.any(Function));
-    expect(ACCESS_REFUSALS).toEqual([
-      'no-actor',
-      'no-grant',
-      'denied',
-      'field',
-      'access-query',
-      'authority',
-    ]);
-  });
+  it(
+    'exports the exceptions and refusals',
+    covers('ACCESS-FEAT-026', () => {
+      expect(AccessControlException).toEqual(expect.any(Function));
+      expect(AccessRefusedException).toEqual(expect.any(Function));
+      expect(AccessRulesInvalidException).toEqual(expect.any(Function));
+      expect(ACCESS_REFUSALS).toEqual([
+        'no-actor',
+        'no-grant',
+        'denied',
+        'field',
+        'access-query',
+        'authority',
+      ]);
+    }),
+  );
 
   it('exports the actor overlay interceptor', () => {
     expect(AccessContextOverlay).toEqual(expect.any(Function));

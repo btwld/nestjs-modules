@@ -21,7 +21,7 @@ describe('@AccessControlSoftDeleteOne', () => {
 
   it(
     'should grant the soft delete action',
-    covers('ACCESS-SEC-016', () => {
+    covers(['ACCESS-SEC-016', 'ACCESS-FEAT-012'], () => {
       const grants = Reflect.getMetadata(
         ACCESS_CONTROL_MODULE_GRANT_METADATA,
         controller.softDeleteOne,

@@ -10,7 +10,7 @@ import { ActorCtxResolver } from '../actor-ctx.resolver.js';
 describe(ActorCtxResolver.name, () => {
   it(
     'returns the actor the ActorCtx overlay carries, before any fallback',
-    covers('ACCESS-SEC-003', async () => {
+    covers(['ACCESS-SEC-003', 'ACCESS-FEAT-023'], async () => {
       const actorFor = vi.fn();
       const ctx = new AppContextHost();
       ctx.defineOverlay(
@@ -27,16 +27,21 @@ describe(ActorCtxResolver.name, () => {
     }),
   );
 
-  it('asks the fallback without the overlay, passing the execution context', async () => {
-    const context = mock<ExecutionContext>();
-    const ctx = new AppContextHost();
-    const actorFor = vi.fn().mockResolvedValue({ kind: 'role', roles: ['a'] });
+  it(
+    'asks the fallback without the overlay, passing the execution context',
+    covers('ACCESS-FEAT-023', async () => {
+      const context = mock<ExecutionContext>();
+      const ctx = new AppContextHost();
+      const actorFor = vi
+        .fn()
+        .mockResolvedValue({ kind: 'role', roles: ['a'] });
 
-    expect(
-      await new ActorCtxResolver({ actorFor }).actorFor(ctx, context),
-    ).toEqual({ kind: 'role', roles: ['a'] });
-    expect(actorFor).toHaveBeenCalledWith(ctx, context);
-  });
+      expect(
+        await new ActorCtxResolver({ actorFor }).actorFor(ctx, context),
+      ).toEqual({ kind: 'role', roles: ['a'] });
+      expect(actorFor).toHaveBeenCalledWith(ctx, context);
+    }),
+  );
 
   it(
     'returns nobody without the overlay or a fallback',

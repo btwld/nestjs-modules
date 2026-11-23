@@ -129,16 +129,19 @@ describe(AccessControlCrudPolicy.name, () => {
       ...(relation ? { relation } : {}),
     });
 
-    it('lets a query naming readable fields through', async () => {
-      await expect(
-        policy.check({
-          ctx: crudCtx(Operation.List, 'read', {
-            filter: [eq('customer')],
-            sort: [{ field: 'amount', order: 'ASC' }],
+    it(
+      'lets a query naming readable fields through',
+      covers('ACCESS-FEAT-030', async () => {
+        await expect(
+          policy.check({
+            ctx: crudCtx(Operation.List, 'read', {
+              filter: [eq('customer')],
+              sort: [{ field: 'amount', order: 'ASC' }],
+            }),
           }),
-        }),
-      ).resolves.toBeUndefined();
-    });
+        ).resolves.toBeUndefined();
+      }),
+    );
 
     it.for([
       { name: 'filter', query: { filter: [eq('secret')] } },
@@ -308,14 +311,17 @@ describe(AccessControlCrudPolicy.name, () => {
   });
 
   describe('the body', () => {
-    it('lets a write of writable fields through', async () => {
-      await expect(
-        policy.check({
-          ctx: crudCtx(Operation.Update, 'update'),
-          body: { customer: 'Initech' },
-        }),
-      ).resolves.toBeUndefined();
-    });
+    it(
+      'lets a write of writable fields through',
+      covers('ACCESS-FEAT-030', async () => {
+        await expect(
+          policy.check({
+            ctx: crudCtx(Operation.Update, 'update'),
+            body: { customer: 'Initech' },
+          }),
+        ).resolves.toBeUndefined();
+      }),
+    );
 
     it.for([
       { operation: Operation.Create, action: 'create' },

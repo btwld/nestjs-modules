@@ -60,7 +60,7 @@ describe(RequireAclRouteAuditRule.name, () => {
 
   it(
     'flags a route that is not public and has no grant',
-    covers('ACCESS-SEC-046', () => {
+    covers(['ACCESS-SEC-046', 'ACCESS-FEAT-031'], () => {
       expect(
         rule.audit({
           routes: [

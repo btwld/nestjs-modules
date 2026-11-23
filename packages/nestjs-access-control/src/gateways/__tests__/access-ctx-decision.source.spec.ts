@@ -9,7 +9,7 @@ import { AccessDecisionCtx } from '../interfaces/access-decision-context.interfa
 describe(AccessCtxDecisionSource.name, () => {
   it(
     'returns the decision the route guard defined',
-    covers('ACCESS-SEC-038', () => {
+    covers(['ACCESS-SEC-038', 'ACCESS-FEAT-024'], () => {
       const decision: AccessDecisionInterface = {
         query: {
           actor: { kind: 'role', roles: ['clerk'] },

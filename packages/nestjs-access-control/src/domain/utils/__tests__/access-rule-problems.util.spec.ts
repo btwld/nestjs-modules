@@ -6,7 +6,7 @@ import { accessGrantsProblems } from '../access-rule-problems.util.js';
 describe(accessGrantsProblems.name, () => {
   it(
     'accepts grants keyed by role and system actors',
-    covers('ACCESS-INV-001', () => {
+    covers(['ACCESS-INV-001', 'ACCESS-FEAT-020'], () => {
       expect(
         accessGrantsProblems({
           'role:admin': [

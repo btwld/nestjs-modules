@@ -29,6 +29,7 @@ import {
 } from '@concepta/nestjs-repository';
 
 import { AccessRefusedException } from '../../domain/exceptions/access-refused.exception.js';
+import { covers } from '../../manifest.covers.js';
 
 import { AttackUserStore } from './attack-user.store.js';
 import {
@@ -419,19 +420,22 @@ describe('Attack round: one application, every layer', () => {
       expect(lastRefusal()).toEqual('authority');
     });
 
-    it("a resource in `except` is decided by access control's grants alone", async () => {
-      await http()
-        .get('/desk/reports/aging')
-        .set(as('grace'))
-        .expect(200, { buckets: [] });
+    it(
+      "a resource in `except` is decided by access control's grants alone",
+      covers('ACCESS-FEAT-007', async () => {
+        await http()
+          .get('/desk/reports/aging')
+          .set(as('grace'))
+          .expect(200, { buckets: [] });
 
-      const refused = await http()
-        .get('/desk/reports/aging')
-        .set(as('alice'))
-        .expect(403);
-      expect(refused.body.message).toEqual('Not allowed to read report');
-      expect(lastRefusal()).toEqual('no-grant');
-    });
+        const refused = await http()
+          .get('/desk/reports/aging')
+          .set(as('alice'))
+          .expect(403);
+        expect(refused.body.message).toEqual('Not allowed to read report');
+        expect(lastRefusal()).toEqual('no-grant');
+      }),
+    );
   });
 
   describe('C. data layer', () => {

@@ -93,13 +93,16 @@ describe(AccessControlService.name, () => {
       }),
     );
 
-    it('allows what a role grants', async () => {
-      await expect(
-        serviceFor(clerk, {
-          'role:clerk': [{ action: 'read', subject: 'user' }],
-        }).assert({}, 'read', 'user'),
-      ).resolves.toBeUndefined();
-    });
+    it(
+      'allows what a role grants',
+      covers('ACCESS-FEAT-015', async () => {
+        await expect(
+          serviceFor(clerk, {
+            'role:clerk': [{ action: 'read', subject: 'user' }],
+          }).assert({}, 'read', 'user'),
+        ).resolves.toBeUndefined();
+      }),
+    );
 
     it(
       'lets a deny on one role win over another role allowing it',
@@ -211,7 +214,7 @@ describe(AccessControlService.name, () => {
   describe('decision', () => {
     it(
       'names the grant the route let the call through on',
-      covers('ACCESS-INV-003', () => {
+      covers(['ACCESS-INV-003', 'ACCESS-FEAT-017'], () => {
         expect(serviceDeciding(decidedOn('update')).decision({})).toEqual({
           actor: clerk,
           action: 'update',
@@ -297,14 +300,17 @@ describe(AccessControlService.name, () => {
       }),
     );
 
-    it('allows fields no rule denies', async () => {
-      await expect(
-        serviceDeciding(decidedOn('update')).assertFields({}, [
-          'title',
-          'tags.3.label',
-        ]),
-      ).resolves.toBeUndefined();
-    });
+    it(
+      'allows fields no rule denies',
+      covers('ACCESS-FEAT-016', async () => {
+        await expect(
+          serviceDeciding(decidedOn('update')).assertFields({}, [
+            'title',
+            'tags.3.label',
+          ]),
+        ).resolves.toBeUndefined();
+      }),
+    );
 
     it(
       'reuses the route decision, never resolving the rules again',
@@ -651,12 +657,15 @@ describe(AccessControlService.name, () => {
       }),
     );
 
-    it('lets the authority decide when the actor has no rule of their own', async () => {
-      const service = governedService(authorityAllowing('read invoice'));
+    it(
+      'lets the authority decide when the actor has no rule of their own',
+      covers('ACCESS-FEAT-006', async () => {
+        const service = governedService(authorityAllowing('read invoice'));
 
-      expect(await service.can({}, 'read', 'invoice')).toEqual(true);
-      expect(await service.can({}, 'update', 'invoice')).toEqual(false);
-    });
+        expect(await service.can({}, 'read', 'invoice')).toEqual(true);
+        expect(await service.can({}, 'update', 'invoice')).toEqual(false);
+      }),
+    );
 
     it(
       'asks the authority for the verb, on the resource as its subject',
@@ -731,29 +740,32 @@ describe(AccessControlService.name, () => {
       }),
     );
 
-    it('narrows with a deny: a field the actor may not write', async () => {
-      const service = governedService(authorityAllowing('update invoice'), {
-        'role:clerk': [
-          {
-            action: 'update',
-            subject: 'invoice',
-            fields: ['amount'],
-            inverted: true,
-          },
-        ],
-      });
+    it(
+      'narrows with a deny: a field the actor may not write',
+      covers('ACCESS-FEAT-014', async () => {
+        const service = governedService(authorityAllowing('update invoice'), {
+          'role:clerk': [
+            {
+              action: 'update',
+              subject: 'invoice',
+              fields: ['amount'],
+              inverted: true,
+            },
+          ],
+        });
 
-      expect(
-        await service.can({}, 'update', 'invoice', { fields: ['notes'] }),
-      ).toEqual(true);
-      expect(
-        await service.can({}, 'update', 'invoice', { fields: ['amount'] }),
-      ).toEqual(false);
-    });
+        expect(
+          await service.can({}, 'update', 'invoice', { fields: ['notes'] }),
+        ).toEqual(true);
+        expect(
+          await service.can({}, 'update', 'invoice', { fields: ['amount'] }),
+        ).toEqual(false);
+      }),
+    );
 
     it(
       'lets a write read what the authority lets the actor read',
-      covers('ACCESS-SEC-007', async () => {
+      covers(['ACCESS-SEC-007', 'ACCESS-FEAT-019'], async () => {
         const service = governedService(
           authorityAllowing('update invoice', 'read invoice'),
         );
@@ -1285,7 +1297,7 @@ describe(AccessControlService.name, () => {
 
       it(
         'reports the gate of the pending deny that refused',
-        covers('ACCESS-SEC-025', () => {
+        covers(['ACCESS-SEC-025', 'ACCESS-FEAT-029'], () => {
           expect(
             refusalUnder([
               { action: 'approve', subject: 'contract' },

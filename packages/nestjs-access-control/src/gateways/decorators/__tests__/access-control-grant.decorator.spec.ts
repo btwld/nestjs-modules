@@ -120,20 +120,23 @@ describe('@AccessControlGrant', () => {
       }),
     );
 
-    it('accepts an action of your own', () => {
-      class ApproveController {
-        @AccessControlGrant({ resource, action: 'approve' })
-        approve() {
-          return null;
+    it(
+      'accepts an action of your own',
+      covers('ACCESS-FEAT-011', () => {
+        class ApproveController {
+          @AccessControlGrant({ resource, action: 'approve' })
+          approve() {
+            return null;
+          }
         }
-      }
 
-      expect(
-        Reflect.getMetadata(
-          ACCESS_CONTROL_MODULE_GRANT_METADATA,
-          new ApproveController().approve,
-        ),
-      ).toEqual([{ resource, action: 'approve' }]);
-    });
+        expect(
+          Reflect.getMetadata(
+            ACCESS_CONTROL_MODULE_GRANT_METADATA,
+            new ApproveController().approve,
+          ),
+        ).toEqual([{ resource, action: 'approve' }]);
+      }),
+    );
   });
 });

@@ -487,44 +487,50 @@ describe('AccessControl (e2e)', () => {
       await api.delete('/users/1').set('x-roles', 'a,b').expect(403);
     });
 
-    it('checks an action of your own, and a system as itself', async () => {
-      const api = await createApp({
-        grants: {
-          'system:agile': [{ action: 'approve', subject: 'contract' }],
-          'role:agile': [{ action: 'read', subject: 'user' }],
-        },
-      });
+    it(
+      'checks an action of your own, and a system as itself',
+      covers(['ACCESS-FEAT-003', 'ACCESS-FEAT-011'], async () => {
+        const api = await createApp({
+          grants: {
+            'system:agile': [{ action: 'approve', subject: 'contract' }],
+            'role:agile': [{ action: 'read', subject: 'user' }],
+          },
+        });
 
-      await api.post('/users/approve').set('x-system', 'agile').expect(201);
-      await api.post('/users/approve').set('x-roles', 'agile').expect(403);
-    });
+        await api.post('/users/approve').set('x-system', 'agile').expect(201);
+        await api.post('/users/approve').set('x-roles', 'agile').expect(403);
+      }),
+    );
 
-    it('lets an access query service decide, handing it the permitted grant', async () => {
-      const api = await createApp({
-        grants: { 'role:clerk': [{ action: 'read', subject: 'user' }] },
-      });
+    it(
+      'lets an access query service decide, handing it the permitted grant',
+      covers('ACCESS-FEAT-013', async () => {
+        const api = await createApp({
+          grants: { 'role:clerk': [{ action: 'read', subject: 'user' }] },
+        });
 
-      await api
-        .get('/users/1/owned')
-        .set('x-roles', 'clerk')
-        .set('x-user', 'owner')
-        .expect(200);
-      await api
-        .get('/users/1/owned')
-        .set('x-roles', 'clerk')
-        .set('x-user', 'someone-else')
-        .expect(403);
+        await api
+          .get('/users/1/owned')
+          .set('x-roles', 'clerk')
+          .set('x-user', 'owner')
+          .expect(200);
+        await api
+          .get('/users/1/owned')
+          .set('x-roles', 'clerk')
+          .set('x-user', 'someone-else')
+          .expect(403);
 
-      expect(seen[0]?.getQuery()).toEqual({
-        actor: { kind: 'role', roles: ['clerk'], userId: 'owner' },
-        action: 'read',
-        resource: 'user',
-      });
-    });
+        expect(seen[0]?.getQuery()).toEqual({
+          actor: { kind: 'role', roles: ['clerk'], userId: 'owner' },
+          action: 'read',
+          resource: 'user',
+        });
+      }),
+    );
 
     it(
       'asks the grants provider on every call',
-      covers('ACCESS-INV-004', async () => {
+      covers(['ACCESS-INV-004', 'ACCESS-FEAT-004'], async () => {
         const api = await createApp({
           grantsProvider: {
             rulesFor: async (_ctx, actor) =>
@@ -652,18 +658,21 @@ describe('AccessControl (e2e)', () => {
       }),
     );
 
-    it('defines the actor on the context for the handler', async () => {
-      const api = await createApp({
-        grants: { 'role:clerk': [{ action: 'read', subject: 'user' }] },
-      });
+    it(
+      'defines the actor on the context for the handler',
+      covers('ACCESS-FEAT-005', async () => {
+        const api = await createApp({
+          grants: { 'role:clerk': [{ action: 'read', subject: 'user' }] },
+        });
 
-      await api
-        .get('/whole/actor')
-        .set('x-roles', 'clerk')
-        .set('x-user', 'u1')
-        .expect(200)
-        .expect({ kind: 'role', roles: ['clerk'], userId: 'u1' });
-    });
+        await api
+          .get('/whole/actor')
+          .set('x-roles', 'clerk')
+          .set('x-user', 'u1')
+          .expect(200)
+          .expect({ kind: 'role', roles: ['clerk'], userId: 'u1' });
+      }),
+    );
   });
 
   describe('filtering', () => {
@@ -956,7 +965,7 @@ describe('AccessControl (e2e)', () => {
   describe('effective rules', () => {
     it(
       'returns the actor rules, denies last, on a route without a grant',
-      covers('ACCESS-INV-002', async () => {
+      covers(['ACCESS-INV-002', 'ACCESS-FEAT-018'], async () => {
         const api = await createApp({
           grants: {
             'role:a': [{ action: 'void', subject: 'invoice', inverted: true }],

@@ -10,7 +10,7 @@ describe(StaticAccessGrantsProvider.name, () => {
 
   it(
     'gives a person the rules of each of their roles',
-    covers('ACCESS-SEC-022', async () => {
+    covers(['ACCESS-SEC-022', 'ACCESS-FEAT-022'], async () => {
       expect(
         await provider.rulesFor(
           {},

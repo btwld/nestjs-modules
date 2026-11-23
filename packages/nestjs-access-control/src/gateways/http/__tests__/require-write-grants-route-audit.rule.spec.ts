@@ -136,7 +136,7 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
 
   it(
     'passes write routes granting create or a verb of your own, read routes granting read, and leaves ungranted routes to requireAcl',
-    covers('ACCESS-SEC-046', () => {
+    covers(['ACCESS-SEC-046', 'ACCESS-FEAT-031'], () => {
       expect(
         audit(
           ...routesOf(

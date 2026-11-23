@@ -731,10 +731,516 @@ export const manifest: {
                 readonly symbol: "AccessControlModule";
             }];
         };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-001";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The module";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-INV-001", "ACCESS-INV-008", "ACCESS-SEC-034"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-002";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Per-module options";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-INV-007"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-003";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Grants in settings";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/config/interfaces/access-control-settings.interface.ts";
+                readonly symbol: "AccessControlSettingsInterface";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-004", "ACCESS-SEC-005", "ACCESS-SEC-022", "ACCESS-SEC-047", "ACCESS-INV-001"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-004";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Rules from the implementer’s store";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/interfaces/access-grants-provider.interface.ts";
+                readonly symbol: "AccessGrantsProviderInterface";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-017", "ACCESS-INV-004"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-005";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Working out who is acting";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/interfaces/access-actor-resolver.interface.ts";
+                readonly symbol: "AccessActorResolverInterface";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-002", "ACCESS-SEC-003", "ACCESS-SEC-037"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-006";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Sharing the repository’s authority";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/interfaces/access-control-authority.interface.ts";
+                readonly symbol: "AccessControlAuthorityInterface";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-006", "ACCESS-SEC-007", "ACCESS-SEC-008", "ACCESS-INV-002"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-007";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Resources the authority doesn’t decide";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/interfaces/access-control-authority.interface.ts";
+                readonly symbol: "AccessControlAuthorityInterface";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-008", "ACCESS-SEC-009", "ACCESS-SEC-010"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-008";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The response filter";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/access-control.module-definition.ts";
+                readonly symbol: "createAccessControlAppFilterProvider";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-028", "ACCESS-SEC-033", "ACCESS-SEC-034", "ACCESS-SEC-035"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-009";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Registering access query services";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/config/interfaces/access-control-options-extras.interface.ts";
+                readonly symbol: "AccessControlOptionsExtrasInterface";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-011"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-010";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Extra imports";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/config/interfaces/access-control-options-extras.interface.ts";
+                readonly symbol: "AccessControlOptionsExtrasInterface";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-011";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Route grants, any verb";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/decorators/access-control-grant.decorator.ts";
+                readonly symbol: "AccessControlGrant";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-001", "ACCESS-SEC-004", "ACCESS-SEC-012", "ACCESS-SEC-016", "ACCESS-INV-006"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-012";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Grant shortcuts";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/decorators/access-control-read-one.decorator.ts";
+                readonly symbol: "AccessControlReadOne";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-016"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-013";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Record checks";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/decorators/access-control-query.decorator.ts";
+                readonly symbol: "AccessControlQuery";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-011", "ACCESS-SEC-012", "ACCESS-INV-006"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-014";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Checking in a handler";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-002", "ACCESS-SEC-004", "ACCESS-SEC-005", "ACCESS-SEC-006", "ACCESS-SEC-007", "ACCESS-SEC-019"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-015";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Refusing in a handler";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-023", "ACCESS-SEC-024", "ACCESS-SEC-025"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-016";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Checking a body’s fields on a checked route";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-020", "ACCESS-SEC-021", "ACCESS-SEC-026"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-017";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Reading the route’s decision";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-INV-003"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-018";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Showing permissions in a UI";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-002", "ACCESS-INV-002"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-019";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Building blocks for a guard of the implementer’s";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-006", "ACCESS-SEC-007", "ACCESS-SEC-017", "ACCESS-SEC-025"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-020";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Checking grants before saving them";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/access-rule-problems.util.ts";
+                readonly symbol: "accessGrantsProblems";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-INV-001"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-021";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Listing the fields a body touches";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/access-field-paths.util.ts";
+                readonly symbol: "accessFieldPaths";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-036"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-022";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The default grants provider";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/grants/static-access-grants.provider.ts";
+                readonly symbol: "StaticAccessGrantsProvider";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-022"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-023";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "An ActorCtx-first resolver";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/actor-ctx.resolver.ts";
+                readonly symbol: "ActorCtxResolver";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-003"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-024";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Looking up the route’s decision";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/access-ctx-decision.source.ts";
+                readonly symbol: "AccessCtxDecisionSource";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-038"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-025";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "What an access query service decides from";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/access-control.context.ts";
+                readonly symbol: "AccessControlContext";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-027"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-026";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The refusal categories";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/interfaces/access-refusal.type.ts";
+                readonly symbol: "ACCESS_REFUSALS";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-023"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-027";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "One base class for every module exception";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/exceptions/access-control.exception.ts";
+                readonly symbol: "AccessControlException";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-INV-005"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-028";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Injecting the resolved settings";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/access-control.constants.ts";
+                readonly symbol: "ACCESS_CONTROL_MODULE_SETTINGS_TOKEN";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-029";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "A deny waiting on a decision";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-025"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-030";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Checking CRUD requests";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly boundedBy: ["ACCESS-SEC-039", "ACCESS-SEC-040", "ACCESS-SEC-041", "ACCESS-SEC-042", "ACCESS-SEC-043", "ACCESS-SEC-044", "ACCESS-SEC-045"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "ACCESS-FEAT-031";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Route audit rules";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/http/require-acl-route-audit.rule.ts";
+                readonly symbol: "RequireAclRouteAuditRule";
+            }, {
+                readonly file: "src/gateways/http/require-write-grants-route-audit.rule.ts";
+                readonly symbol: "RequireWriteGrantsRouteAuditRule";
+            }];
+        };
+        readonly boundedBy: ["ACCESS-SEC-046"];
     }];
     readonly retired: [];
     readonly expectations: {
-        readonly options: [];
+        readonly options: [{
+            readonly path: "forRoot.settings.grants";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-003";
+        }, {
+            readonly path: "forRoot.grantsProvider";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-004";
+        }, {
+            readonly path: "forRoot.actorResolver";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-005";
+        }, {
+            readonly path: "forRoot.authority";
+            readonly absentMeans: "The actor’s rules decide every check alone.";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-006";
+        }, {
+            readonly path: "forRoot.authority.except";
+            readonly absentMeans: "The authority decides every route (ACCESS-SEC-008).";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-007";
+        }, {
+            readonly path: "forRoot.appFilter";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-008";
+        }, {
+            readonly path: "forRoot.queryServices";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-009";
+        }, {
+            readonly path: "forRoot.imports";
+            readonly absentMeans: "Only the module’s own configuration is imported.";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-010";
+        }, {
+            readonly path: "forFeature.settings";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-002";
+        }, {
+            readonly path: "forFeature.actorResolver";
+            readonly absentMeans: "The root’s actorResolver.";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-002";
+        }, {
+            readonly path: "forFeature.grantsProvider";
+            readonly absentMeans: "The root’s grantsProvider.";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-002";
+        }, {
+            readonly path: "forFeature.authority";
+            readonly absentMeans: "The root’s authority.";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-002";
+        }, {
+            readonly path: "check.fields";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-014";
+        }, {
+            readonly path: "rule.pending";
+            readonly absentMeans: "A deny is final, and its refusal names no gate.";
+            readonly classification: "feature-switch";
+            readonly entry: "ACCESS-FEAT-029";
+        }];
     };
     readonly ports: [];
     readonly adapterSlots: [];

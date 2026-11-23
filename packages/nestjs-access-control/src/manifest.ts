@@ -34,6 +34,10 @@ const POLICY = {
 };
 /** What the CRUD policy rests on: it is awaited first, and handed the body. */
 const POLICY_RESTS_ON: ManifestAnyEntryId[] = ['CRUD-SEC-001', 'CRUD-SEC-002'];
+const MODULE = {
+  file: 'src/access-control.module.ts',
+  symbol: 'AccessControlModule',
+};
 
 export const manifest = defineManifest({
   schemaVersion: 1,
@@ -850,9 +854,690 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-001',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The module',
+      statement:
+        'forRoot, forRootAsync, register and registerAsync each give a ' +
+        'module providing the access control service, the guard and the ' +
+        'response filter, configured from the options.',
+      evidence: { code: [MODULE] },
+      boundedBy: ['ACCESS-INV-001', 'ACCESS-INV-008', 'ACCESS-SEC-034'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-002',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Per-module options',
+      statement:
+        'forFeature, beside a forRoot, gives one module its own options in ' +
+        'place of the root’s.',
+      evidence: { code: [MODULE] },
+      boundedBy: ['ACCESS-INV-007'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-003',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Grants in settings',
+      statement:
+        'settings.grants names, per actor key (role:<name> or ' +
+        'system:<name>), the rules the default grants provider gives.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/config/interfaces/access-control-settings.interface.ts',
+            symbol: 'AccessControlSettingsInterface',
+          },
+        ],
+      },
+      boundedBy: [
+        'ACCESS-SEC-004',
+        'ACCESS-SEC-005',
+        'ACCESS-SEC-022',
+        'ACCESS-SEC-047',
+        'ACCESS-INV-001',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-004',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Rules from the implementer’s store',
+      statement:
+        'A grantsProvider gives the acting actor’s rules on every check, ' +
+        'from wherever the implementer keeps them.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/interfaces/access-grants-provider.interface.ts',
+            symbol: 'AccessGrantsProviderInterface',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-017', 'ACCESS-INV-004'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-005',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Working out who is acting',
+      statement:
+        'An actorResolver works out who is acting on an HTTP call, and the ' +
+        'module defines that actor on the call’s context for the handler.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/interfaces/access-actor-resolver.interface.ts',
+            symbol: 'AccessActorResolverInterface',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-002', 'ACCESS-SEC-003', 'ACCESS-SEC-037'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-006',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Sharing the repository’s authority',
+      statement:
+        'With an authority, a check is decided by the authority the ' +
+        'repository decides by, narrowed by the actor’s denies.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/interfaces/access-control-authority.interface.ts',
+            symbol: 'AccessControlAuthorityInterface',
+          },
+        ],
+      },
+      boundedBy: [
+        'ACCESS-SEC-006',
+        'ACCESS-SEC-007',
+        'ACCESS-SEC-008',
+        'ACCESS-INV-002',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-007',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Resources the authority doesn’t decide',
+      statement:
+        'authority.except names resources the authority doesn’t govern, ' +
+        'which the actor’s grants then decide alone.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/interfaces/access-control-authority.interface.ts',
+            symbol: 'AccessControlAuthorityInterface',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-008', 'ACCESS-SEC-009', 'ACCESS-SEC-010'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-008',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The response filter',
+      statement:
+        'appFilter chooses the application-wide response filter: the ' +
+        'module’s by default, none with false, or the interceptor given.',
+      evidence: {
+        code: [
+          {
+            file: 'src/access-control.module-definition.ts',
+            symbol: 'createAccessControlAppFilterProvider',
+          },
+        ],
+      },
+      boundedBy: [
+        'ACCESS-SEC-028',
+        'ACCESS-SEC-033',
+        'ACCESS-SEC-034',
+        'ACCESS-SEC-035',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-009',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Registering access query services',
+      statement:
+        'queryServices registers the access query services a module’s ' +
+        'routes name.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/config/interfaces/access-control-options-extras.interface.ts',
+            symbol: 'AccessControlOptionsExtrasInterface',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-011'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-010',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Extra imports',
+      statement:
+        'imports adds modules to the access control module, for an async ' +
+        'options factory to inject from.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/config/interfaces/access-control-options-extras.interface.ts',
+            symbol: 'AccessControlOptionsExtrasInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-011',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Route grants, any verb',
+      statement:
+        '@AccessControlGrant declares the grants a route or controller is ' +
+        'checked on, with any action verb.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/decorators/access-control-grant.decorator.ts',
+            symbol: 'AccessControlGrant',
+          },
+        ],
+      },
+      boundedBy: [
+        'ACCESS-SEC-001',
+        'ACCESS-SEC-004',
+        'ACCESS-SEC-012',
+        'ACCESS-SEC-016',
+        'ACCESS-INV-006',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-012',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Grant shortcuts',
+      statement:
+        'AccessControlReadOne, ReadMany, CreateOne, CreateMany, UpdateOne, ' +
+        'ReplaceOne, DeleteOne, SoftDeleteOne and RestoreOne each grant one ' +
+        'fixed action on the resource given.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/decorators/access-control-read-one.decorator.ts',
+            symbol: 'AccessControlReadOne',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-016'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-013',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Record checks',
+      statement:
+        '@AccessControlQuery names access query services that decide a ' +
+        'route’s call once a grant lets it in.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/decorators/access-control-query.decorator.ts',
+            symbol: 'AccessControlQuery',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-011', 'ACCESS-SEC-012', 'ACCESS-INV-006'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-014',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Checking in a handler',
+      statement:
+        'can answers whether the acting actor may take an action on a ' +
+        'resource, optionally on given fields.',
+      evidence: { code: [SERVICE] },
+      boundedBy: [
+        'ACCESS-SEC-002',
+        'ACCESS-SEC-004',
+        'ACCESS-SEC-005',
+        'ACCESS-SEC-006',
+        'ACCESS-SEC-007',
+        'ACCESS-SEC-019',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-015',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Refusing in a handler',
+      statement:
+        'assert lets a call through when the acting actor may take the ' +
+        'action, and throws AccessRefusedException when not.',
+      evidence: { code: [SERVICE] },
+      boundedBy: ['ACCESS-SEC-023', 'ACCESS-SEC-024', 'ACCESS-SEC-025'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-016',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Checking a body’s fields on a checked route',
+      statement:
+        'assertFields checks the fields a handler names under the grant the ' +
+        'route let the call through on.',
+      evidence: { code: [SERVICE] },
+      boundedBy: ['ACCESS-SEC-020', 'ACCESS-SEC-021', 'ACCESS-SEC-026'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-017',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Reading the route’s decision',
+      statement:
+        'decision names the grant a route let the call through on: who is ' +
+        'acting, the action and the resource.',
+      evidence: { code: [SERVICE] },
+      boundedBy: ['ACCESS-INV-003'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-018',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Showing permissions in a UI',
+      statement:
+        'effectiveRules lists the rules the acting actor is decided by, for ' +
+        'a UI to show what they may do.',
+      evidence: { code: [SERVICE] },
+      boundedBy: ['ACCESS-SEC-002', 'ACCESS-INV-002'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-019',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Building blocks for a guard of the implementer’s',
+      statement:
+        'resolve, authorize and refusal expose the steps of a check: who is ' +
+        'acting with which rules, what an authority allows, and why a call ' +
+        'is refused.',
+      evidence: { code: [SERVICE] },
+      boundedBy: [
+        'ACCESS-SEC-006',
+        'ACCESS-SEC-007',
+        'ACCESS-SEC-017',
+        'ACCESS-SEC-025',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-020',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Checking grants before saving them',
+      statement:
+        'accessGrantsProblems lists what keeps a set of grants from being ' +
+        'used, empty when the module would accept them.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/utils/access-rule-problems.util.ts',
+            symbol: 'accessGrantsProblems',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-INV-001'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-021',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Listing the fields a body touches',
+      statement:
+        'accessFieldPaths lists the field paths of a value as it would be ' +
+        'sent.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/utils/access-field-paths.util.ts',
+            symbol: 'accessFieldPaths',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-036'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-022',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The default grants provider',
+      statement:
+        'StaticAccessGrantsProvider gives each actor the rules its keys ' +
+        'name in a fixed set of grants.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/grants/static-access-grants.provider.ts',
+            symbol: 'StaticAccessGrantsProvider',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-022'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-023',
+      status: 'observed',
+      commitment: 'will',
+      title: 'An ActorCtx-first resolver',
+      statement:
+        'ActorCtxResolver returns the actor already on the call’s context, ' +
+        'else asks the fallback resolver given.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/actor-ctx.resolver.ts',
+            symbol: 'ActorCtxResolver',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-003'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-024',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Looking up the route’s decision',
+      statement:
+        'AccessCtxDecisionSource returns the decision the route guard ' +
+        'recorded on a call’s context.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/access-ctx-decision.source.ts',
+            symbol: 'AccessCtxDecisionSource',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-038'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-025',
+      status: 'observed',
+      commitment: 'will',
+      title: 'What an access query service decides from',
+      statement:
+        'AccessControlContext hands an access query service the call’s ' +
+        'context, its execution context and request, the permitted grant ' +
+        'and the ability.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/access-control.context.ts',
+            symbol: 'AccessControlContext',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-027'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-026',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The refusal categories',
+      statement:
+        'ACCESS_REFUSALS lists every refusal a check can report, for logs ' +
+        'and handling.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/interfaces/access-refusal.type.ts',
+            symbol: 'ACCESS_REFUSALS',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-023'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-027',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'One base class for every module exception',
+      statement:
+        'Every exception the module throws extends AccessControlException, ' +
+        'so one catch handles them all.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/exceptions/access-control.exception.ts',
+            symbol: 'AccessControlException',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-INV-005'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-028',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Injecting the resolved settings',
+      statement:
+        'ACCESS_CONTROL_MODULE_SETTINGS_TOKEN injects the settings the ' +
+        'module resolved from its options.',
+      evidence: {
+        code: [
+          {
+            file: 'src/access-control.constants.ts',
+            symbol: 'ACCESS_CONTROL_MODULE_SETTINGS_TOKEN',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-029',
+      status: 'observed',
+      commitment: 'will',
+      title: 'A deny waiting on a decision',
+      statement:
+        'A deny marked pending refuses as any deny does, and its refusal ' +
+        'names the gate it waits on.',
+      evidence: { code: [SERVICE] },
+      boundedBy: ['ACCESS-SEC-025'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-030',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Checking CRUD requests',
+      statement:
+        'AccessControlCrudPolicy, given to CRUD as its request policy, ' +
+        'checks a request’s query fields and body under the grant the route ' +
+        'let the call through on.',
+      evidence: { code: [POLICY] },
+      dependsOn: POLICY_RESTS_ON,
+      boundedBy: [
+        'ACCESS-SEC-039',
+        'ACCESS-SEC-040',
+        'ACCESS-SEC-041',
+        'ACCESS-SEC-042',
+        'ACCESS-SEC-043',
+        'ACCESS-SEC-044',
+        'ACCESS-SEC-045',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'ACCESS-FEAT-031',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Route audit rules',
+      statement:
+        'requireAcl and requireWriteGrants add the module’s rules to the ' +
+        'route audit, flagging routes no grant checks and write routes ' +
+        'granted only read.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/http/require-acl-route-audit.rule.ts',
+            symbol: 'RequireAclRouteAuditRule',
+          },
+          {
+            file: 'src/gateways/http/require-write-grants-route-audit.rule.ts',
+            symbol: 'RequireWriteGrantsRouteAuditRule',
+          },
+        ],
+      },
+      boundedBy: ['ACCESS-SEC-046'],
+    },
   ],
   retired: [],
-  expectations: { options: [] },
+  expectations: {
+    options: [
+      {
+        path: 'forRoot.settings.grants',
+        absentMeans:
+          '{}: the default provider grants nothing, so every checked route ' +
+          'is refused unless an authority allows it (ACCESS-SEC-047). ' +
+          'Grants are used only when no grantsProvider is set: a ' +
+          'grantsProvider, the root’s included, gives the rules in their ' +
+          'place.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-003',
+      },
+      {
+        path: 'forRoot.grantsProvider',
+        absentMeans:
+          'A StaticAccessGrantsProvider over settings.grants, validated at ' +
+          'startup (ACCESS-INV-001).',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-004',
+      },
+      {
+        path: 'forRoot.actorResolver',
+        absentMeans:
+          'Only an ActorCtx already on the call names an actor, and no ' +
+          'overlay defines one; a checked call without it is refused ' +
+          'no-actor (ACCESS-SEC-002, ACCESS-SEC-037).',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-005',
+      },
+      {
+        path: 'forRoot.authority',
+        absentMeans: 'The actor’s rules decide every check alone.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-006',
+      },
+      {
+        path: 'forRoot.authority.except',
+        absentMeans: 'The authority decides every route (ACCESS-SEC-008).',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-007',
+      },
+      {
+        path: 'forRoot.appFilter',
+        absentMeans:
+          'AccessControlFilter runs as an application-wide interceptor ' +
+          '(ACCESS-SEC-034). Rules name fields as the response is when it ' +
+          'reaches the filter: an application-wide serializer the filter ' +
+          'runs after (one registered in the root’s providers, or imported ' +
+          'before the module) is applied to what the filter left; one ' +
+          'imported after the module runs first, and the filter sees what ' +
+          'it produced.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-008',
+      },
+      {
+        path: 'forRoot.queryServices',
+        absentMeans:
+          'No access query service is registered by the module; one a ' +
+          'route names is found in the application’s other modules.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-009',
+      },
+      {
+        path: 'forRoot.imports',
+        absentMeans: 'Only the module’s own configuration is imported.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-010',
+      },
+      {
+        path: 'forFeature.settings',
+        absentMeans:
+          'The root’s settings. A feature’s grants are used only when ' +
+          'neither the feature nor the root sets a grantsProvider.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-002',
+      },
+      {
+        path: 'forFeature.actorResolver',
+        absentMeans: 'The root’s actorResolver.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-002',
+      },
+      {
+        path: 'forFeature.grantsProvider',
+        absentMeans: 'The root’s grantsProvider.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-002',
+      },
+      {
+        path: 'forFeature.authority',
+        absentMeans: 'The root’s authority.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-002',
+      },
+      {
+        path: 'check.fields',
+        absentMeans:
+          'can and assert check the resource only: a deny naming fields ' +
+          'doesn’t refuse, and an allow naming some fields lets the ' +
+          'resource through.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-014',
+      },
+      {
+        path: 'rule.pending',
+        absentMeans: 'A deny is final, and its refusal names no gate.',
+        classification: 'feature-switch',
+        entry: 'ACCESS-FEAT-029',
+      },
+    ],
+  },
   ports: [],
   adapterSlots: [],
 });

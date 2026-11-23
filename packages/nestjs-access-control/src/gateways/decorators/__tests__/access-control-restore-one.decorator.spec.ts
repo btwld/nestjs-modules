@@ -22,7 +22,7 @@ describe('@AccessControlRestoreOne', () => {
   describe('enhance controller method with access control', () => {
     it(
       'should have restore grants metadata',
-      covers('ACCESS-SEC-016', () => {
+      covers(['ACCESS-SEC-016', 'ACCESS-FEAT-012'], () => {
         const grants = Reflect.getMetadata(
           ACCESS_CONTROL_MODULE_GRANT_METADATA,
           controller.restoreOne,
