@@ -141,7 +141,7 @@ describe(AccessControlGuard.name, () => {
 
   it(
     'fails a route with access query services but no grant, rather than skip them',
-    covers('ACCESS-SEC-011', async () => {
+    covers(['ACCESS-SEC-011', 'ACCESS-INV-005'], async () => {
       const { guard } = guardFor({ kind: 'role', roles: ['clerk'] });
 
       await expect(

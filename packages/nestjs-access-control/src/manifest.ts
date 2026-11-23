@@ -362,9 +362,10 @@ export const manifest = defineManifest({
       status: 'candidate',
       title: 'What a refusal sends',
       statement:
-        'AccessRefusedException is a 403 with the message "Not allowed to ' +
-        '<action> <resource>"; the refusal and the refused fields are in ' +
-        'its context.',
+        'AccessRefusedException is a 403 with the errorCode ' +
+        'ACCESS_REFUSED_ERROR, the client fault and the message "Not ' +
+        'allowed to <action> <resource>"; the refusal and the refused ' +
+        'fields are in its context.',
       evidence: {
         code: [
           {
@@ -708,6 +709,143 @@ export const manifest = defineManifest({
           {
             file: 'src/access-control.module-definition.ts',
             symbol: 'createAccessControlServiceProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-001',
+      status: 'observed',
+      title: 'Static grants are validated at startup',
+      statement:
+        'Without a grantsProvider, settings.grants is validated when the ' +
+        'module is built: each key must be role:<name> or system:<name>, ' +
+        'and each rule set must be usable. Any problem fails startup with ' +
+        'AccessRulesInvalidException, listing every problem.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/utils/access-rule-problems.util.ts',
+            symbol: 'accessGrantsProblems',
+          },
+          {
+            file: 'src/access-control.module-definition.ts',
+            symbol: 'createAccessControlServiceProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-002',
+      status: 'observed',
+      title: 'effectiveRules shows the rules an actor is decided by',
+      statement:
+        'effectiveRules returns the rules the acting actor is decided by, ' +
+        'for a UI: with no authority, or one that gives no rules, the ' +
+        'actor’s own; otherwise the authority’s rules on the subjects it ' +
+        'decides, the actor’s allows on the subjects it leaves out, and ' +
+        'every deny the actor holds. Allows come first, and each rule is a ' +
+        'copy holding only action, subject, fields and inverted.',
+      evidence: { code: [SERVICE] },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-003',
+      status: 'observed',
+      title: 'decision returns a copy of the route’s grant',
+      statement:
+        'decision(ctx) returns a copy of the grant the route let the call ' +
+        'through on, its actor copied too, or undefined for a call no route ' +
+        'checked.',
+      evidence: { code: [SERVICE] },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-004',
+      status: 'observed',
+      title: 'The grants provider is asked on every check',
+      statement:
+        'Every check asks the grants provider for the actor’s rules, with ' +
+        'the ctx and the actor; nothing is cached.',
+      evidence: { code: [SERVICE] },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-005',
+      status: 'observed',
+      title: 'The base exception',
+      statement:
+        'AccessControlException has the errorCode ACCESS_CONTROL_ERROR and ' +
+        'the internal fault by default; the module’s own throws of it are ' +
+        'usage faults.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/exceptions/access-control.exception.ts',
+            symbol: 'AccessControlException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-006',
+      status: 'observed',
+      title: 'Empty grant and query decorators throw',
+      statement:
+        '@AccessControlGrant() with no grants, and @AccessControlQuery() ' +
+        'with no services, throw when applied.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/decorators/access-control-grant.decorator.ts',
+            symbol: 'AccessControlGrant',
+          },
+          {
+            file: 'src/gateways/decorators/access-control-query.decorator.ts',
+            symbol: 'AccessControlQuery',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-007',
+      status: 'observed',
+      title: 'forFeature overrides one module and adds nothing app-wide',
+      statement:
+        'forFeature’s settings, actorResolver and queryServices replace the ' +
+        'root’s for its module; with no grantsProvider in either, its ' +
+        'grants decide its checks. It registers no application-wide filter ' +
+        'or actor overlay.',
+      evidence: {
+        code: [
+          {
+            file: 'src/access-control.module.ts',
+            symbol: 'AccessControlModule',
+          },
+          {
+            file: 'src/access-control.module-definition.ts',
+            symbol: 'createAccessControlProviders',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'ACCESS-INV-008',
+      status: 'observed',
+      title: 'Only forRoot and forRootAsync are global',
+      statement:
+        'forRoot and forRootAsync register a global module; register and ' +
+        'registerAsync do not.',
+      evidence: {
+        code: [
+          {
+            file: 'src/access-control.module.ts',
+            symbol: 'AccessControlModule',
           },
         ],
       },

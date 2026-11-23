@@ -111,11 +111,14 @@ describe('@AccessControlGrant', () => {
       }),
     );
 
-    it('refuses to declare a route with no grant', () => {
-      expect(() => AccessControlGrant()).toThrow(
-        '@AccessControlGrant needs at least one grant',
-      );
-    });
+    it(
+      'refuses to declare a route with no grant',
+      covers('ACCESS-INV-006', () => {
+        expect(() => AccessControlGrant()).toThrow(
+          '@AccessControlGrant needs at least one grant',
+        );
+      }),
+    );
 
     it('accepts an action of your own', () => {
       class ApproveController {

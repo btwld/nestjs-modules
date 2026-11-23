@@ -13,19 +13,22 @@ import { covers } from '../manifest.covers.js';
 
 /**
  * Anti-drift check: every `RuntimeException` subclass in this package states
- * an expected `fault` here.
+ * an expected `fault` here. A row names the manifest entries its checks
+ * cover.
  */
 const CASES: {
   name: string;
   build: () => RuntimeException;
   fault: RuntimeExceptionFault;
   errorCode: string;
+  covered: Parameters<typeof covers>[0];
 }[] = [
   {
     name: 'AccessControlException',
     errorCode: 'ACCESS_CONTROL_ERROR',
     build: () => new AccessControlException(),
     fault: 'internal',
+    covered: ['ACCESS-INV-005'],
   },
   {
     name: 'AccessRefusedException',
@@ -37,25 +40,35 @@ const CASES: {
         refusal: 'no-grant',
       }),
     fault: 'client',
+    covered: ['ACCESS-SEC-023'],
   },
   {
     name: 'AccessRulesInvalidException',
     errorCode: 'ACCESS_RULES_INVALID_ERROR',
     build: () => new AccessRulesInvalidException(['problem']),
     fault: 'usage',
+    covered: [],
   },
 ];
 
 const SRC_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 describe('exception fault classification', () => {
-  it.each(CASES)('$name has fault=$fault', ({ build, fault }) => {
-    expect(build().fault).toEqual(fault);
-  });
+  // A row's ids are known only inside the test, so its cover is applied
+  // there, handed the test's context.
+  it.for(CASES)('$name has fault=$fault', ({ build, fault, covered }, ctx) =>
+    covers(covered, (_ctx: unknown) => {
+      expect(build().fault).toEqual(fault);
+    })(ctx),
+  );
 
-  it.each(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
-    expect(build().errorCode).toEqual(errorCode);
-  });
+  it.for(CASES)(
+    '$name has errorCode=$errorCode',
+    ({ build, errorCode, covered }, ctx) =>
+      covers(covered, (_ctx: unknown) => {
+        expect(build().errorCode).toEqual(errorCode);
+      })(ctx),
+  );
 
   it('every RuntimeException subclass in this package is listed above', async () => {
     const discovered = await collectRuntimeExceptionClassNames(

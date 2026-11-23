@@ -626,6 +626,111 @@ export const manifest: {
                 readonly symbol: "createAccessControlServiceProvider";
             }];
         };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-001";
+        readonly status: "observed";
+        readonly title: "Static grants are validated at startup";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/access-rule-problems.util.ts";
+                readonly symbol: "accessGrantsProblems";
+            }, {
+                readonly file: "src/access-control.module-definition.ts";
+                readonly symbol: "createAccessControlServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-002";
+        readonly status: "observed";
+        readonly title: "effectiveRules shows the rules an actor is decided by";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-003";
+        readonly status: "observed";
+        readonly title: "decision returns a copy of the route’s grant";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-004";
+        readonly status: "observed";
+        readonly title: "The grants provider is asked on every check";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-005";
+        readonly status: "observed";
+        readonly title: "The base exception";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/exceptions/access-control.exception.ts";
+                readonly symbol: "AccessControlException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-006";
+        readonly status: "observed";
+        readonly title: "Empty grant and query decorators throw";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/decorators/access-control-grant.decorator.ts";
+                readonly symbol: "AccessControlGrant";
+            }, {
+                readonly file: "src/gateways/decorators/access-control-query.decorator.ts";
+                readonly symbol: "AccessControlQuery";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-007";
+        readonly status: "observed";
+        readonly title: "forFeature overrides one module and adds nothing app-wide";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/access-control.module.ts";
+                readonly symbol: "AccessControlModule";
+            }, {
+                readonly file: "src/access-control.module-definition.ts";
+                readonly symbol: "createAccessControlProviders";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "ACCESS-INV-008";
+        readonly status: "observed";
+        readonly title: "Only forRoot and forRootAsync are global";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/access-control.module.ts";
+                readonly symbol: "AccessControlModule";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

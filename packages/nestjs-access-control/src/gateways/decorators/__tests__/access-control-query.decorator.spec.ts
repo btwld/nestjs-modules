@@ -42,14 +42,17 @@ describe('@AccessControlQuery', () => {
       ]);
     });
 
-    it('refuses no services, which would clear a controller’s', () => {
-      expect(() => AccessControlQuery()).toThrow(
-        expect.objectContaining({
-          constructor: AccessControlException,
-          fault: 'usage',
-        }),
-      );
-    });
+    it(
+      'refuses no services, which would clear a controller’s',
+      covers(['ACCESS-INV-006', 'ACCESS-INV-005'], () => {
+        expect(() => AccessControlQuery()).toThrow(
+          expect.objectContaining({
+            constructor: AccessControlException,
+            fault: 'usage',
+          }),
+        );
+      }),
+    );
 
     it(
       'applies the access control guard, so a route without a grant fails',

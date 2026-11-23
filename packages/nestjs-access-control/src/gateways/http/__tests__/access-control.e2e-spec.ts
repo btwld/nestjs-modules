@@ -522,37 +522,43 @@ describe('AccessControl (e2e)', () => {
       });
     });
 
-    it('asks the grants provider on every call', async () => {
-      const api = await createApp({
-        grantsProvider: {
-          rulesFor: async (_ctx, actor) =>
-            actor.kind === 'role' && actor.userId === 'u1'
-              ? [{ action: 'read', subject: 'user' }]
-              : [],
-        },
-      });
-
-      await api
-        .get('/users/1')
-        .set('x-roles', '')
-        .set('x-user', 'u1')
-        .expect(200);
-      await api
-        .get('/users/1')
-        .set('x-roles', '')
-        .set('x-user', 'u2')
-        .expect(403);
-    });
-
-    it('fails startup on grants that cannot be used', async () => {
-      await expect(
-        createApp({
-          grants: {
-            'role:clerk': [{ action: 'read', subject: 'user', fields: [] }],
+    it(
+      'asks the grants provider on every call',
+      covers('ACCESS-INV-004', async () => {
+        const api = await createApp({
+          grantsProvider: {
+            rulesFor: async (_ctx, actor) =>
+              actor.kind === 'role' && actor.userId === 'u1'
+                ? [{ action: 'read', subject: 'user' }]
+                : [],
           },
-        }),
-      ).rejects.toThrow(AccessRulesInvalidException);
-    });
+        });
+
+        await api
+          .get('/users/1')
+          .set('x-roles', '')
+          .set('x-user', 'u1')
+          .expect(200);
+        await api
+          .get('/users/1')
+          .set('x-roles', '')
+          .set('x-user', 'u2')
+          .expect(403);
+      }),
+    );
+
+    it(
+      'fails startup on grants that cannot be used',
+      covers('ACCESS-INV-001', async () => {
+        await expect(
+          createApp({
+            grants: {
+              'role:clerk': [{ action: 'read', subject: 'user', fields: [] }],
+            },
+          }),
+        ).rejects.toThrow(AccessRulesInvalidException);
+      }),
+    );
   });
 
   describe('as a route guard', () => {
@@ -948,22 +954,25 @@ describe('AccessControl (e2e)', () => {
   });
 
   describe('effective rules', () => {
-    it('returns the actor rules, denies last, on a route without a grant', async () => {
-      const api = await createApp({
-        grants: {
-          'role:a': [{ action: 'void', subject: 'invoice', inverted: true }],
-          'role:b': [{ action: 'read', subject: 'invoice' }],
-        },
-      });
+    it(
+      'returns the actor rules, denies last, on a route without a grant',
+      covers('ACCESS-INV-002', async () => {
+        const api = await createApp({
+          grants: {
+            'role:a': [{ action: 'void', subject: 'invoice', inverted: true }],
+            'role:b': [{ action: 'read', subject: 'invoice' }],
+          },
+        });
 
-      await api
-        .get('/users/rules')
-        .set('x-roles', 'a,b')
-        .expect(200)
-        .expect([
-          { action: 'read', subject: 'invoice' },
-          { action: 'void', subject: 'invoice', inverted: true },
-        ]);
-    });
+        await api
+          .get('/users/rules')
+          .set('x-roles', 'a,b')
+          .expect(200)
+          .expect([
+            { action: 'read', subject: 'invoice' },
+            { action: 'void', subject: 'invoice', inverted: true },
+          ]);
+      }),
+    );
   });
 });

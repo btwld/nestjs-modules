@@ -144,18 +144,24 @@ describe('AccessControlModule', () => {
       setVars(testModule);
     });
 
-    it('overrides the settings', () => {
-      expect(settings).toEqual({ grants: featureGrants });
-    });
+    it(
+      'overrides the settings',
+      covers('ACCESS-INV-007', () => {
+        expect(settings).toEqual({ grants: featureGrants });
+      }),
+    );
 
-    it('uses the feature actor resolver and grants', async () => {
-      expect(await service.can({}, 'approve', 'contract')).toEqual(true);
-    });
+    it(
+      'uses the feature actor resolver and grants',
+      covers('ACCESS-INV-007', async () => {
+        expect(await service.can({}, 'approve', 'contract')).toEqual(true);
+      }),
+    );
   });
 
   it(
     'registers no application-wide filter or actor overlay for a feature',
-    covers('ACCESS-SEC-034', () => {
+    covers(['ACCESS-SEC-034', 'ACCESS-INV-007'], () => {
       const actorResolver = { actorFor: async () => undefined };
       const appWide = (providers: Provider[] = []) =>
         providers.filter(
@@ -174,38 +180,46 @@ describe('AccessControlModule', () => {
     }),
   );
 
-  it('registers the access query services given to forFeature', async () => {
-    @Injectable()
-    class FeatureQuery implements CanAccess {
-      async canAccess(): Promise<boolean> {
-        return true;
+  it(
+    'registers the access query services given to forFeature',
+    covers('ACCESS-INV-007', async () => {
+      @Injectable()
+      class FeatureQuery implements CanAccess {
+        async canAccess(): Promise<boolean> {
+          return true;
+        }
       }
-    }
 
-    const testModule = await Test.createTestingModule({
-      imports: [
-        AccessControlModule.forRoot({ settings: { grants } }),
-        AccessControlModule.forFeature({
-          settings: { grants },
-          queryServices: [FeatureQuery],
-        }),
-      ],
-    }).compile();
+      const testModule = await Test.createTestingModule({
+        imports: [
+          AccessControlModule.forRoot({ settings: { grants } }),
+          AccessControlModule.forFeature({
+            settings: { grants },
+            queryServices: [FeatureQuery],
+          }),
+        ],
+      }).compile();
 
-    expect(testModule.get(FeatureQuery, { strict: false })).toBeInstanceOf(
-      FeatureQuery,
-    );
-  });
+      expect(testModule.get(FeatureQuery, { strict: false })).toBeInstanceOf(
+        FeatureQuery,
+      );
+    }),
+  );
 
-  it('is global from forRoot and forRootAsync only', () => {
-    const options = { settings: { grants } };
-    const asyncOptions = { useFactory: () => options };
+  it(
+    'is global from forRoot and forRootAsync only',
+    covers('ACCESS-INV-008', () => {
+      const options = { settings: { grants } };
+      const asyncOptions = { useFactory: () => options };
 
-    expect(AccessControlModule.register(options).global).toBe(false);
-    expect(AccessControlModule.registerAsync(asyncOptions).global).toBe(false);
-    expect(AccessControlModule.forRoot(options).global).toBe(true);
-    expect(AccessControlModule.forRootAsync(asyncOptions).global).toBe(true);
-  });
+      expect(AccessControlModule.register(options).global).toBe(false);
+      expect(AccessControlModule.registerAsync(asyncOptions).global).toBe(
+        false,
+      );
+      expect(AccessControlModule.forRoot(options).global).toBe(true);
+      expect(AccessControlModule.forRootAsync(asyncOptions).global).toBe(true);
+    }),
+  );
 
   it('adds the imports it is given', () => {
     @Module({})
@@ -298,19 +312,22 @@ describe('AccessControlModule', () => {
     );
   });
 
-  it('fails startup on grants keyed by no actor kind', async () => {
-    await expect(
-      Test.createTestingModule({
-        imports: [
-          AccessControlModule.register({
-            settings: {
-              grants: { clerk: [{ action: 'read', subject: 'user' }] },
-            },
-          }),
-        ],
-      }).compile(),
-    ).rejects.toThrow(
-      'grants key "clerk": must be role:<name> or system:<name>',
-    );
-  });
+  it(
+    'fails startup on grants keyed by no actor kind',
+    covers('ACCESS-INV-001', async () => {
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            AccessControlModule.register({
+              settings: {
+                grants: { clerk: [{ action: 'read', subject: 'user' }] },
+              },
+            }),
+          ],
+        }).compile(),
+      ).rejects.toThrow(
+        'grants key "clerk": must be role:<name> or system:<name>',
+      );
+    }),
+  );
 });

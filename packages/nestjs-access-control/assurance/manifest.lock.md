@@ -2,6 +2,86 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## ACCESS-INV-001
+
+- kind: INV · status: observed
+- statement: sha256:c92408dfdcec
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > fails startup on grants keyed by no actor kind
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-rule-problems.util.spec.ts › accessGrantsProblems > accepts a role named with a space, as actorKeys keys it
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-rule-problems.util.spec.ts › accessGrantsProblems > accepts grants keyed by role and system actors
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-rule-problems.util.spec.ts › accessGrantsProblems > refuses a key that names no actor kind, and each unusable rule set
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-rule-problems.util.spec.ts › accessGrantsProblems > refuses a key with anything before the actor kind, or a name a space starts or ends
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > fails startup on grants that cannot be used
+
+## ACCESS-INV-002
+
+- kind: INV · status: observed
+- statement: sha256:f3d9b2f4216d
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > effectiveRules > returns the actor rules, denies last
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > effectiveRules under an authority giving its rules > asks the authority about the actor acting on the call
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > effectiveRules under an authority giving its rules > combines them as they decide, denies last
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > effectiveRules under an authority giving its rules > gives copies, so changing them changes no stored grant
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > effectiveRules under an authority giving its rules > shows neither a gate nor a reason, the authority’s or the actor’s
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > except naming a subject the authority governs > shows the authority’s rules for the subject in effectiveRules, not the actor’s
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > shows the actor’s own rules only under an authority giving none
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > effective rules > returns the actor rules, denies last, on a route without a grant
+
+## ACCESS-INV-003
+
+- kind: INV · status: observed
+- statement: sha256:ec31ac757303
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > decision > is undefined for a call that passed no route check
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > decision > names the grant the route let the call through on
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > decision > returns a copy of a system actor too
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > decision > returns a copy, so changing it changes no later check
+
+## ACCESS-INV-004
+
+- kind: INV · status: observed
+- statement: sha256:b6e5e547ee6e
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > asks the provider on every call, with the ctx and actor
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > asks the grants provider on every call
+
+## ACCESS-INV-005
+
+- kind: INV · status: observed
+- statement: sha256:685f45797a44
+- covers:
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessControlException' has errorCode='ACCESS_CONTROL_ERROR'
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessControlException' has fault='internal'
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > refuses a call that passed no route check
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-query.decorator.spec.ts › @AccessControlQuery > enhance controller methods with access control query > refuses no services, which would clear a controller’s
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > fails a route with access query services but no grant, rather than skip them
+
+## ACCESS-INV-006
+
+- kind: INV · status: observed
+- statement: sha256:c804d9811940
+- covers:
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-grant.decorator.spec.ts › @AccessControlGrant > enhance controller methods with access control grants > refuses to declare a route with no grant
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-query.decorator.spec.ts › @AccessControlQuery > enhance controller methods with access control query > refuses no services, which would clear a controller’s
+
+## ACCESS-INV-007
+
+- kind: INV · status: observed
+- statement: sha256:1cb586784aa7
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > overrides the settings
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > uses the feature actor resolver and grants
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers no application-wide filter or actor overlay for a feature
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers the access query services given to forFeature
+
+## ACCESS-INV-008
+
+- kind: INV · status: observed
+- statement: sha256:a8dee662266c
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > is global from forRoot and forRootAsync only
+
 ## ACCESS-SEC-001
 
 - kind: SEC · status: candidate
@@ -201,8 +281,10 @@ Generated from the manifest and the test results. Do not edit.
 ## ACCESS-SEC-023
 
 - kind: SEC · status: candidate
-- statement: sha256:c238ae37d89b
+- statement: sha256:e5c91d13cd46
 - covers:
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessRefusedException' has errorCode='ACCESS_REFUSED_ERROR'
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessRefusedException' has fault='client'
   - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > refuses with 403
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > field checks in a handler > checks the fields a handler names under the grant the route let the caller in on
 
