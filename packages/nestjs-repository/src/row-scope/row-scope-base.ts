@@ -11,6 +11,7 @@ import {
   type RowScopeColumn,
   type RowScopeInterface,
   type RowScopeQueryParams,
+  type RowScopeRepository,
   type RowScopeWriteParams,
 } from './interfaces/row-scope.interface.js';
 import {
@@ -174,7 +175,8 @@ export abstract class RowScopeBase<
         if (key === undefined) {
           this.refuse(
             HttpStatus.BAD_REQUEST,
-            `Upsert requires a complete ${params.repository.metadata.name} key`,
+            `Upsert requires a complete ${params.repository.entityKey} key`,
+            params.repository,
           );
         }
 
@@ -196,9 +198,30 @@ export abstract class RowScopeBase<
 
   /**
    * Refuse the operation. The refusal path for this class.
+   *
+   * @param httpStatus - The refusal's status.
+   * @param message - What the refusal says, naming at most the entity key.
+   * @param repository - The repository the refused write was for, whose
+   *   entity key and class name the refusal's context holds.
    */
-  protected refuse(httpStatus: HttpStatus, message: string): never {
-    throw new RuntimeException({ message, httpStatus, fault: 'client' });
+  protected refuse(
+    httpStatus: HttpStatus,
+    message: string,
+    repository?: RowScopeRepository,
+  ): never {
+    const refusal = new RuntimeException({
+      message,
+      httpStatus,
+      fault: 'client',
+    });
+    if (repository) {
+      refusal.context = {
+        ...refusal.context,
+        entityKey: repository.entityKey,
+        entityName: repository.metadata.name,
+      };
+    }
+    throw refusal;
   }
 
   /**
@@ -240,7 +263,8 @@ export abstract class RowScopeBase<
       // 404 that deliberately does not reveal whether a row exists.
       this.refuse(
         HttpStatus.BAD_REQUEST,
-        `Unusable ${params.repository.metadata.name} key`,
+        `Unusable ${params.repository.entityKey} key`,
+        params.repository,
       );
     }
 
@@ -266,10 +290,10 @@ export abstract class RowScopeBase<
     values: RowScopeValues,
   ): Promise<void> {
     const { repository, ctx } = params;
-    const notFound = `${repository.metadata.name} not found`;
+    const notFound = `${repository.entityKey} not found`;
 
     if (key === undefined) {
-      this.refuse(HttpStatus.NOT_FOUND, notFound);
+      this.refuse(HttpStatus.NOT_FOUND, notFound, repository);
     }
 
     const conditions = [
@@ -293,7 +317,7 @@ export abstract class RowScopeBase<
     );
 
     if (!found) {
-      this.refuse(HttpStatus.NOT_FOUND, notFound);
+      this.refuse(HttpStatus.NOT_FOUND, notFound, repository);
     }
   }
 
@@ -319,7 +343,8 @@ export abstract class RowScopeBase<
         // Deliberately does not name the column — that leaks scope structure.
         this.refuse(
           HttpStatus.FORBIDDEN,
-          `Refusing to write a ${params.repository.metadata.name} scoped elsewhere`,
+          `Refusing to write a ${params.repository.entityKey} scoped elsewhere`,
+          params.repository,
         );
       }
     }

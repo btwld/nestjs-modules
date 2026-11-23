@@ -51,6 +51,10 @@ import {
   StrictProjectRowScopeFixture,
   type UserScopeFixture,
 } from '../../__fixtures__/memory/project-draft.fixture.js';
+import {
+  expectNamedByKey,
+  sentBody,
+} from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryUnboundException } from '../../exceptions/repository-unbound.exception.js';
@@ -84,8 +88,9 @@ const JOIN_REFUSAL = {
   httpStatus: HttpStatus.BAD_REQUEST,
   fault: 'client',
   message:
-    'Cannot join "order" of OrderLine: the rows it reads have a row scope, ' +
-    'which a join would bypass. Read them through their own repository.',
+    'Cannot join "order" of order-lines: the rows it reads have a row ' +
+    'scope, which a join would bypass. Read them through their own ' +
+    'repository.',
 };
 
 const ACME = ctxFor({ tenantId: 'acme' });
@@ -516,10 +521,8 @@ describe('a join between entities scoped on the same terms', () => {
   const join = [{ relation: 'order' }];
   // The memory adapter refuses every join, so reaching it is the pass.
   const REACHED = 'Error while trying to query the order-lines repository';
-  const REFUSED = {
-    ...JOIN_REFUSAL,
-    message: JOIN_REFUSAL.message.replace('OrderLine', 'TenantOrderLine'),
-  };
+  // Registered under the same key, whatever its class.
+  const REFUSED = JOIN_REFUSAL;
 
   @Module({
     imports: [RepositoryModule.forFeature([ORDER_TOKEN])],
@@ -596,20 +599,30 @@ describe('a join between entities scoped on the same terms', () => {
   it(
     'is refused, with the fix, when the join leaves out the scope column',
     covers('REPOSITORY-SEC-048', async () => {
-      await expect(
-        findLines(
-          JoinableTenantRowScopeFixture,
-          JoinableTenantRowScopeFixture,
-          OrderLineEntityFixture,
-        ),
-      ).rejects.toMatchObject({
+      const error = await findLines(
+        JoinableTenantRowScopeFixture,
+        JoinableTenantRowScopeFixture,
+        OrderLineEntityFixture,
+      ).catch((caught: unknown) => caught);
+
+      expect(error).toMatchObject({
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
-        message:
-          'Cannot join "order" of OrderLine: the rows it reads are scoped on ' +
-          'the same terms, but the join leaves out tenantId, so it could reach ' +
-          'rows outside that scope. Make the relation join on (tenantId, orderId).',
+        context: expect.objectContaining({
+          missing: ['tenantId'],
+          joinOn: ['tenantId', 'orderId'],
+        }),
       });
+      expectNamedByKey(error, ORDER_LINE_TOKEN, 'OrderLine');
+      // The scope columns, and the fix, are in the context only.
+      if (error instanceof RuntimeException) {
+        expect(sentBody(error)).toEqual({
+          statusCode: HttpStatus.BAD_REQUEST,
+          message:
+            'Cannot join "order" of order-lines: the join could reach rows ' +
+            'outside the scope of the rows it reads',
+        });
+      }
     }),
   );
 
@@ -630,7 +643,7 @@ describe('a join between entities scoped on the same terms', () => {
         expect(error.getResponse()).toEqual({
           statusCode: HttpStatus.BAD_REQUEST,
           message:
-            'Cannot join "order" of OrderLine: the join could reach rows ' +
+            'Cannot join "order" of order-lines: the join could reach rows ' +
             'outside the scope of the rows it reads',
           errorCode: error.errorCode,
           error: 'Bad Request',
@@ -684,10 +697,12 @@ describe('a join between entities scoped on the same terms', () => {
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
       message:
-        'Cannot join "order" of HalfTenantOrderLine: the rows it reads are ' +
-        'scoped on the same terms, but the join leaves out tenantId, so it ' +
-        'could reach rows outside that scope. Make the relation join on ' +
-        '(tenantId, orderId, sku).',
+        'Cannot join "order" of order-lines: the join could reach rows ' +
+        'outside the scope of the rows it reads',
+      context: expect.objectContaining({
+        missing: ['tenantId'],
+        joinOn: ['tenantId', 'orderId', 'sku'],
+      }),
     });
   });
 
@@ -703,7 +718,6 @@ describe('a join between entities scoped on the same terms', () => {
         ),
       ).rejects.toMatchObject({
         ...JOIN_REFUSAL,
-        message: JOIN_REFUSAL.message.replace('OrderLine', 'LinkedOrderLine'),
       });
     }),
   );
@@ -925,7 +939,7 @@ describe('a caller relaxed on reads', () => {
     it("refuses a user joining a project to every user's drafts", async () => {
       await start();
       await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
-        refused('drafts', 'Project'),
+        refused('drafts', PROJECT_TOKEN),
       );
     });
 
@@ -936,7 +950,7 @@ describe('a caller relaxed on reads', () => {
       covers('REPOSITORY-SEC-062', async () => {
         await start(ProjectRowScopeFixture, false, [ActsAsTenantAdminHook]);
         await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
-          refused('drafts', 'Project'),
+          refused('drafts', PROJECT_TOKEN),
         );
       }),
     );
@@ -961,7 +975,7 @@ describe('a caller relaxed on reads', () => {
     it('refuses a global admin joining into rows still scoped for it', async () => {
       await start(StrictProjectRowScopeFixture);
       await expect(draftsWithProject(GLOBAL_ADMIN)).rejects.toMatchObject(
-        refused('project', 'Draft'),
+        refused('project', DRAFT_TOKEN),
       );
     });
   });

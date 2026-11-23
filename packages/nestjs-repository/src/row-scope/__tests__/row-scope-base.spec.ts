@@ -4,6 +4,7 @@ import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
 import { RuntimeException } from '@concepta/nestjs-core';
 
+import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { covers } from '../../manifest.covers.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
 import { type RowScopeBaseOptions } from '../interfaces/row-scope-base-options.interface.js';
@@ -75,7 +76,7 @@ const repoWith = (
     );
   });
 
-  const repo: RowScopeRepository = { findOne, metadata };
+  const repo: RowScopeRepository = { entityKey: 'orders', findOne, metadata };
   return { repo, findOne };
 };
 
@@ -190,16 +191,38 @@ describe('RowScopeBase', () => {
       expect(lines.findOne).toHaveBeenCalledTimes(1);
     });
 
-    it('names the entity in its refusals', async () => {
+    it('names the entity key in its refusals, never the class', async () => {
       const lines = repoWith(SINGLE_KEY);
       const repository = {
         ...lines.repo,
+        entityKey: 'order-lines',
         metadata: { ...lines.repo.metadata, name: 'OrderLine' },
       };
 
-      await expect(
-        write({ resolver: new TestRowScope(), repository }, {}),
-      ).rejects.toThrow('OrderLine not found');
+      const error = await write(
+        { resolver: new TestRowScope(), repository },
+        {},
+      ).catch((caught: unknown) => caught);
+
+      expect(error).toHaveProperty('message', 'order-lines not found');
+      expectNamedByKey(error, 'order-lines', 'OrderLine');
+    });
+
+    it.for<
+      [string, Partial<RowScopeWriteParams<PlainLiteralObject, TenantScope>>]
+    >([
+      [
+        'an upsert with no key',
+        { operation: RowScopeOperation.UPSERT, value: { tenantId: 'acme' } },
+      ],
+      ['a target with an unusable key', { target: { id: { nested: 1 } } }],
+      ['a value scoped elsewhere', { value: { tenantId: 'other' } }],
+    ])('names the entity key, never the class, on %s', async ([, params]) => {
+      const error = await write(scopeOf(OWN_ROW), params).catch(
+        (caught: unknown) => caught,
+      );
+
+      expectNamedByKey(error, 'orders', 'Order');
     });
   });
 

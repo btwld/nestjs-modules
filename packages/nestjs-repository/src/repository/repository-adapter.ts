@@ -9,6 +9,7 @@ import {
   type DeepPartial,
   isObject,
   RuntimeException,
+  type RuntimeExceptionOptions,
   type HookMethodFilter,
   type HookMethodKeyType,
   type HookResolverService,
@@ -1075,6 +1076,20 @@ export abstract class RepositoryAdapter<
     return { entityName: this.metadata.name };
   }
 
+  /**
+   * A `RuntimeException` about this entity, whose message names the entity
+   * key; its context holds the key and the class name.
+   */
+  private entityError(options: RuntimeExceptionOptions): RuntimeException {
+    const error = new RuntimeException(options);
+    error.context = {
+      ...error.context,
+      entityKey: this.entityKey,
+      entityName: this.metadata.name,
+    };
+    return error;
+  }
+
   protected get permeator(): RepoPermeatorFactory<Entity> {
     if (!this._permeator) {
       this._permeator = new RepoPermeatorFactory<Entity>(
@@ -1305,9 +1320,9 @@ export abstract class RepositoryAdapter<
       (relation) => !relations.has(relation),
     );
     if (undeclared !== undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Unknown relation "%s" on entity "%s"',
-        messageParams: [undeclared, this.metadata.name],
+        messageParams: [undeclared, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1328,23 +1343,18 @@ export abstract class RepositoryAdapter<
         : this.sharedScopeJoin(intoScoped, scope);
     if (intoScoped !== undefined && shared !== undefined) {
       const joinOn = [...new Set([...shared.missing, ...shared.columns])];
-      // The response names no scope column, as RowScopeBase's refusals
-      // don't; the message and context name them for the logs.
-      const refusal = new RuntimeException({
-        message:
-          'Cannot join "%s" of %s: the rows it reads are scoped on the same ' +
-          'terms, but the join leaves out %s, so it could reach rows outside ' +
-          'that scope. Make the relation join on (%s).',
-        messageParams: [
-          intoScoped,
-          this.metadata.name,
-          shared.missing.join(', '),
-          joinOn.join(', '),
-        ],
-        safeMessage:
-          'Cannot join "%s" of %s: the join could reach rows outside the ' +
-          'scope of the rows it reads',
-        safeMessageParams: [intoScoped, this.metadata.name],
+      // Neither message names a scope column, as RowScopeBase's refusals
+      // don't: the columns the join leaves out, and the join that would fix
+      // it, are in the context, for the logs.
+      const message =
+        'Cannot join "%s" of %s: the join could reach rows outside the ' +
+        'scope of the rows it reads';
+      const messageParams = [intoScoped, this.entityKey];
+      const refusal = this.entityError({
+        message,
+        messageParams,
+        safeMessage: message,
+        safeMessageParams: messageParams,
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1357,11 +1367,11 @@ export abstract class RepositoryAdapter<
       throw refusal;
     }
     if (intoScoped !== undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot join "%s" of %s: the rows it reads have a row scope, which ' +
           'a join would bypass. Read them through their own repository.',
-        messageParams: [intoScoped, this.metadata.name],
+        messageParams: [intoScoped, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1369,11 +1379,11 @@ export abstract class RepositoryAdapter<
 
     const unjoined = tagged.find((relation) => !joined.includes(relation));
     if (unjoined !== undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot filter or sort on relation "%s" of %s without joining it. ' +
           'Add it to join.',
-        messageParams: [unjoined, this.metadata.name],
+        messageParams: [unjoined, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1415,13 +1425,13 @@ export abstract class RepositoryAdapter<
           ?.cardinality === 'many',
     );
     if (toMany?.relation !== undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot sort %s by "%s.%s": each row holds many %s, so there is ' +
           'no one value to sort it by. Sort by a to-one relation or an own ' +
           'column',
         messageParams: [
-          this.metadata.name,
+          this.entityKey,
           toMany.relation,
           toMany.field,
           toMany.relation,
@@ -1438,9 +1448,9 @@ export abstract class RepositoryAdapter<
       return value !== SortOrder.ASC && value !== SortOrder.DESC;
     });
     if (direction !== undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Cannot sort %s on "%s": the direction must be ASC or DESC',
-        messageParams: [this.metadata.name, direction.field],
+        messageParams: [this.entityKey, direction.field],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -2579,9 +2589,9 @@ export abstract class RepositoryAdapter<
     const column = this.getDeleteDateColumn();
     if (column) return column;
 
-    throw new RuntimeException({
+    throw this.entityError({
       message: 'Cannot %s %s: the entity has no soft-delete column',
-      messageParams: [operation, this.metadata.name],
+      messageParams: [operation, this.entityKey],
       fault: 'usage',
     });
   }
@@ -2595,11 +2605,11 @@ export abstract class RepositoryAdapter<
     const primaryColumn = this.getPrimaryColumn();
     if (primaryColumn === undefined || entity[primaryColumn] != null) return;
 
-    throw new RuntimeException({
+    throw this.entityError({
       message:
         'Cannot %s "%s": the row passed holds no "%s". ' +
         'Pass the row as read, with its primary key',
-      messageParams: [operation, this.metadata.name, primaryColumn],
+      messageParams: [operation, this.entityKey, primaryColumn],
       fault: 'usage',
     });
   }
@@ -2617,11 +2627,11 @@ export abstract class RepositoryAdapter<
     deleteDateColumn: keyof Entity & string,
   ): void {
     if (!(deleteDateColumn in entity)) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot write "%s": the row passed holds no "%s". ' +
           'Pass the row as read, with its delete date',
-        messageParams: [this.metadata.name, deleteDateColumn],
+        messageParams: [this.entityKey, deleteDateColumn],
         fault: 'usage',
       });
     }
@@ -3045,9 +3055,9 @@ export abstract class RepositoryAdapter<
     handed: readonly PlainLiteralObject[],
   ): void {
     if (handed.length !== named.length) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Cannot write "%s": its hooks changed how many rows it names',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'usage',
       });
     }
@@ -3074,11 +3084,11 @@ export abstract class RepositoryAdapter<
     const versionColumn = this.getVersionColumn();
 
     if (!versionColumn) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot enforce an expected version on "%s": the entity has no ' +
           'version column',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'usage',
       });
     }
@@ -3106,11 +3116,11 @@ export abstract class RepositoryAdapter<
       options?.expectedVersion !== undefined || whenUnspecified === 'guard';
 
     if (column && guarded && entity[column] == null) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot guard a write of "%s": the row passed holds no "%s". ' +
           'Pass the row as read, with its version',
-        messageParams: [this.metadata.name, column],
+        messageParams: [this.entityKey, column],
         fault: 'usage',
       });
     }

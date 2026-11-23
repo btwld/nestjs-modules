@@ -160,17 +160,17 @@ describe('what a read may name', () => {
       [
         'a join on an unknown relation',
         { join: [{ relation: 'manager' }] },
-        'Unknown relation "manager" on entity "Employee"',
+        'Unknown relation "manager" on entity "employees"',
       ],
       [
         'a filter on an unknown relation',
         { where: Where.rel('manager', Where.eq('id', 'e2')) },
-        'Unknown relation "manager" on entity "Employee"',
+        'Unknown relation "manager" on entity "employees"',
       ],
       [
         'a filter on a relation it does not join',
         { where: Where.rel('department', Where.eq('title', 'R&D')) },
-        'Cannot filter or sort on relation "department" of Employee ' +
+        'Cannot filter or sort on relation "department" of employees ' +
           'without joining it. Add it to join.',
       ],
       [
@@ -182,7 +182,7 @@ describe('what a read may name', () => {
             Where.or(Where.rel('reports', Where.eq('id', 'e2'))),
           ),
         },
-        'Cannot filter or sort on relation "reports" of Employee ' +
+        'Cannot filter or sort on relation "reports" of employees ' +
           'without joining it. Add it to join.',
       ],
       [
@@ -192,7 +192,7 @@ describe('what a read may name', () => {
             { field: 'title', order: SortOrder.ASC, relation: 'department' },
           ],
         },
-        'Cannot filter or sort on relation "department" of Employee ' +
+        'Cannot filter or sort on relation "department" of employees ' +
           'without joining it. Add it to join.',
       ],
       [
@@ -201,7 +201,7 @@ describe('what a read may name', () => {
           join: [{ relation: 'reports' }],
           order: [{ field: 'name', order: SortOrder.ASC, relation: 'reports' }],
         },
-        'Cannot sort Employee by "reports.name": each row holds many ' +
+        'Cannot sort employees by "reports.name": each row holds many ' +
           'reports, so there is no one value to sort it by. Sort by a ' +
           'to-one relation or an own column',
       ],

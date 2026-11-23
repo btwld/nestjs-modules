@@ -18,12 +18,14 @@ export interface RowScopeColumn {
 
 /**
  * The repository a write is scoped for, as a resolver sees it: its public
- * `findOne`, its name and its columns.
+ * `findOne`, its entity key, its class name and its columns.
  */
 export interface RowScopeRepository extends Pick<
   RepositoryInterface<PlainLiteralObject>,
   'findOne'
 > {
+  /** The key the entity is registered under, which a refusal names. */
+  readonly entityKey: string;
   readonly metadata: {
     readonly name: string;
     readonly columns: readonly {

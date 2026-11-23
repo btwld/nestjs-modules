@@ -1177,7 +1177,7 @@ export abstract class RowScopeBase<Scope extends PlainLiteralObject = PlainLiter
     constructor(options: RowScopeBaseOptions<Scope>);
     // (undocumented)
     readonly joinable: boolean;
-    protected refuse(httpStatus: HttpStatus, message: string): never;
+    protected refuse(httpStatus: HttpStatus, message: string, repository?: RowScopeRepository): never;
     // (undocumented)
     relaxedColumns(scope: Scope | undefined): readonly string[];
     // (undocumented)
@@ -1278,6 +1278,7 @@ export type RowScopeRegistration = RowScopeScopedRegistration | RowScopeOpenRegi
 
 // @public
 export interface RowScopeRepository extends Pick<RepositoryInterface<PlainLiteralObject>, 'findOne'> {
+    readonly entityKey: string;
     // (undocumented)
     readonly metadata: {
         readonly name: string;

@@ -294,7 +294,7 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
 
         await expect(run(noDeleteDate)).rejects.toThrow(
           expect.objectContaining({
-            message: `Cannot ${operation} TestEntity: the entity has no soft-delete column`,
+            message: `Cannot ${operation} test-entity: the entity has no soft-delete column`,
             fault: 'usage',
           }),
         );

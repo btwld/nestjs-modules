@@ -510,7 +510,7 @@ describe('relations in write payloads', () => {
         if (error instanceof RuntimeException) {
           expect(error.fault).toBe('usage');
           expect(error.message).toBe(
-            `Cannot ${op} "Employee": the row passed holds no "id". ` +
+            `Cannot ${op} "employees": the row passed holds no "id". ` +
               'Pass the row as read, with its primary key',
           );
         }

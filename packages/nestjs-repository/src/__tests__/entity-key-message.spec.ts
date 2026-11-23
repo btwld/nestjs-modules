@@ -3,9 +3,14 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import { type RepositoryBindingInterface } from '../repository/interfaces/repository-binding.interface.js';
 import { type RepositoryMetadataInterface } from '../repository/interfaces/repository-metadata.interface.js';
 import { SortOrder } from '../repository/repository.types.js';
+import { Where } from '../repository/where.helpers.js';
 import { TransactionFactoryRegistry } from '../transaction/transaction-factory-registry.js';
 import { TransactionScope } from '../transaction/transaction-scope.js';
 
+import {
+  INVOICE_METADATA,
+  INVOICE_TOKEN,
+} from '../__fixtures__/memory/cascade.fixture.js';
 import { MemoryRepositoryFixture } from '../__fixtures__/memory/memory-repository.fixture.js';
 import {
   ORDER_LINE_METADATA,
@@ -50,6 +55,7 @@ const orders = (binding?: RepositoryBindingInterface) =>
 const lines = () => repository(ORDER_LINE_TOKEN, ORDER_LINE_METADATA);
 const versioned = () =>
   repository(VERSIONED_ORDER_TOKEN, VERSIONED_ORDER_METADATA);
+const invoices = () => repository(INVOICE_TOKEN, INVOICE_METADATA);
 
 const ORDER = { id: 'o1', tenantId: 't1', description: 'first' };
 
@@ -213,6 +219,75 @@ const REFUSALS: [string, () => Promise<unknown>, string, string][] = [
     },
     ORDER_TOKEN,
     'Order',
+  ],
+  [
+    'a read joining a relation the entity does not declare',
+    () => lines().find(withField({}, 'join', [{ relation: 'nope' }])),
+    ORDER_LINE_TOKEN,
+    'OrderLine',
+  ],
+  [
+    'a read filtering on a relation it does not join',
+    () => lines().find({ where: Where.rel('order', Where.eq('id', 'o1')) }),
+    ORDER_LINE_TOKEN,
+    'OrderLine',
+  ],
+  [
+    'a read sorting by a to-many relation',
+    () =>
+      invoices().find({
+        join: [{ relation: 'lines' }],
+        order: [{ field: 'sku', order: SortOrder.ASC, relation: 'lines' }],
+      }),
+    INVOICE_TOKEN,
+    'Invoice',
+  ],
+  [
+    'a read sorting in no direction',
+    () =>
+      orders().find({
+        order: [
+          withField({ field: 'id', order: SortOrder.ASC }, 'order', 'UP'),
+        ],
+      }),
+    ORDER_TOKEN,
+    'Order',
+  ],
+  [
+    'a soft delete of an entity with no delete date',
+    () =>
+      lines().softDelete({ id: 'l1', tenantId: 't1', sku: 's', orderId: 'o1' }),
+    ORDER_LINE_TOKEN,
+    'OrderLine',
+  ],
+  [
+    'an update of a row passed without its primary key',
+    () => orders().update(withField(ORDER, 'id', undefined), {}),
+    ORDER_TOKEN,
+    'Order',
+  ],
+  [
+    'an update of a row passed without its delete date',
+    () => orders().update(ORDER, { description: 'second' }),
+    ORDER_TOKEN,
+    'Order',
+  ],
+  [
+    'an update expecting a version of an entity with none',
+    async () => {
+      const repo = orders();
+      const stored = await repo.create(ORDER);
+      return repo.update(stored, {}, { expectedVersion: 1 });
+    },
+    ORDER_TOKEN,
+    'Order',
+  ],
+  [
+    'an update of a row passed without its version',
+    () =>
+      versioned().update({ ...ORDER, dateDeleted: null }, { description: 'x' }),
+    VERSIONED_ORDER_TOKEN,
+    'VersionedOrder',
   ],
 ];
 

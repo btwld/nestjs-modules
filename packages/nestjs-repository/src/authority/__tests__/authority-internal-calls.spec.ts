@@ -273,7 +273,7 @@ describe('calls the repository makes itself', () => {
           { description: 'changed' },
           { ctx: scopedCtx(CLERK, 'globex') },
         ),
-      ).rejects.toThrow('Order not found');
+      ).rejects.toThrow('orders not found');
     });
 
     it('should decide the same actor reading the row themselves', async () => {

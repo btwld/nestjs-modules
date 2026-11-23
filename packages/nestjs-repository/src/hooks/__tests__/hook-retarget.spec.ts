@@ -9,6 +9,7 @@ import {
 } from '../../__fixtures__/memory/activity.fixture.js';
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
+import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
@@ -254,7 +255,7 @@ describe('a delete-family hook handing on another row', () => {
       // supply is not kept: the row is refused as naming no row.
       await expect(write(widgets, keyless)).rejects.toThrow(
         op === 'deleteMany'
-          ? 'Cannot deleteMany "Widget": the row passed holds no "id"'
+          ? 'Cannot deleteMany "widgets": the row passed holds no "id"'
           : PrimaryKeyImmutableException,
       );
 
@@ -279,9 +280,10 @@ describe('a delete-family hook handing on another row', () => {
       if (error instanceof RuntimeException) {
         expect(error.fault).toBe('usage');
         expect(error.message).toBe(
-          'Cannot write "Widget": its hooks changed how many rows it names',
+          'Cannot write "widgets": its hooks changed how many rows it names',
         );
       }
+      expectNamedByKey(error, WIDGET_TOKEN, 'Widget');
       expect(widgets.stored.map(({ id }) => id)).toEqual(['w-named', OTHER]);
     }),
   );
