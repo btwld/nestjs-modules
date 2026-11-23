@@ -197,19 +197,24 @@ describe('CrudMetaview', () => {
       }),
     );
 
-    it('lets a method’s params replace the class’s', () => {
-      @CrudParams({ id: { field: 'id', type: 'number', primary: true } })
-      class TestController {
-        @CrudParams({ slug: { field: 'slug', type: 'string', primary: true } })
-        testMethod() {}
-      }
+    it(
+      'lets a method’s params replace the class’s',
+      covers('CRUD-SEC-036', () => {
+        @CrudParams({ id: { field: 'id', type: 'number', primary: true } })
+        class TestController {
+          @CrudParams({
+            slug: { field: 'slug', type: 'string', primary: true },
+          })
+          testMethod() {}
+        }
 
-      const handler = TestController.prototype.testMethod;
-      const result = metaview.getContextOptions(TestController, handler);
-      expect(result.params).toEqual({
-        slug: { field: 'slug', type: 'string', primary: true },
-      });
-    });
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toEqual({
+          slug: { field: 'slug', type: 'string', primary: true },
+        });
+      }),
+    );
   });
 
   describe('getContextOptions (restrictions only combine)', () => {

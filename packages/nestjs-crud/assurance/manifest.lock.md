@@ -1204,6 +1204,8 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1, which does not give two values
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1,2,3, which does not give two values
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse or > refuses foo||$between||1, which does not give two values
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse or > refuses foo||$between||1,2,3, which does not give two values
 
 ## CRUD-SEC-034
 
@@ -1235,5 +1237,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: candidate
 - statement: sha256:68336356c3f8
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated operation’s own request and response options > pins an update’s row by the operation’s own params
   - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated operation’s own request and response options > pins the row by the operation’s own params
   - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a hybrid entry’s params, resource and returnDeleted > pins the row by the entry’s params
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (params) > lets a method’s params replace the class’s

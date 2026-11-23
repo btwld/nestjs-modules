@@ -458,6 +458,14 @@ describe('#request-query', () => {
             CrudQueryParserException,
           );
         });
+        test.for(['foo||$between||1', 'foo||$between||1,2,3'])(
+          'refuses %s, which does not give two values',
+          covers('CRUD-SEC-033', (or) => {
+            expect(qp.parseQuery.bind(qp, { or })).toThrow(
+              CrudQueryParserException,
+            );
+          }),
+        );
         it('should set array, 1', () => {
           const test = qp.parseQuery({ or: 'foo||$eq||bar' });
           expect(test.getParsedQuery()).toEqual({

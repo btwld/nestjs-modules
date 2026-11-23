@@ -103,6 +103,11 @@ describe('a generated operation’s own request and response options', () => {
           request: { params: byFilenameParams },
         },
         {
+          operation: Operation.Update,
+          path: 'by/:filename/:id',
+          request: { params: byFilenameParams },
+        },
+        {
           operation: Operation.Read,
           methodName: 'readName',
           path: 'name/:id',
@@ -136,6 +141,29 @@ describe('a generated operation’s own request and response options', () => {
       );
       expect(own.status).toEqual(200);
       expect(own.body.id).toEqual(photo.id);
+    }),
+  );
+
+  it(
+    'pins an update’s row by the operation’s own params',
+    covers('CRUD-SEC-036', async () => {
+      const photo = await seed(app);
+      const server = app.getHttpServer();
+      const photos = app
+        .get<DataSource>(getDataSourceToken())
+        .getRepository(PhotoFixture);
+
+      const other = await supertest(server)
+        .patch(`/photo/by/other.jpg/${photo.id}`)
+        .send({ name: 'Dusk' });
+      expect(other.status).toEqual(404);
+      expect(await photos.findOneByOrFail({ id: photo.id })).toEqual(photo);
+
+      const own = await supertest(server)
+        .patch(`/photo/by/sunset.jpg/${photo.id}`)
+        .send({ name: 'Dusk' });
+      expect(own.status).toEqual(200);
+      expect(own.body.name).toEqual('Dusk');
     }),
   );
 
