@@ -719,7 +719,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-032',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-021',
       title: 'Paging values are whole and non-negative',
       statement:
         'limit, offset and page must be whole numbers of zero or more, or ' +
@@ -740,7 +741,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-033',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-021',
       title: 'A filter $between gives two values',
       statement:
         'A filter or or condition with $between must give exactly two ' +
@@ -757,7 +759,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-034',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-021',
       title: 'A read is always limited to the route’s columns',
       statement:
         'A CRUD route whose allow and exclude leave none of its entity’s ' +
@@ -783,7 +786,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-035',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-021',
       title: 'An entity key has one CRUD adapter',
       statement:
         'Each entity key, case kept, has its own CRUD adapter token. Two or ' +
@@ -807,7 +811,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-036',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-021',
       title: 'An operation’s own params pin its row',
       statement:
         'An operation’s own request.params, given on its decorator or its ' +

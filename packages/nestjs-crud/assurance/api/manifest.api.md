@@ -478,7 +478,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-032";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-021";
         readonly title: "Paging values are whole and non-negative";
         readonly statement: string;
         readonly evidence: {
@@ -493,7 +494,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-033";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-021";
         readonly title: "A filter $between gives two values";
         readonly statement: string;
         readonly evidence: {
@@ -505,7 +507,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-034";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-021";
         readonly title: "A read is always limited to the route’s columns";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-022"];
@@ -521,7 +524,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-035";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-021";
         readonly title: "An entity key has one CRUD adapter";
         readonly statement: string;
         readonly evidence: {
@@ -536,7 +540,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-036";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-021";
         readonly title: "An operation’s own params pin its row";
         readonly statement: string;
         readonly evidence: {

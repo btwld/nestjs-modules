@@ -1180,7 +1180,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-032
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-021
 - statement: sha256:40241dcc719b
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > refuses limit=-1 with 400, so the cap holds
@@ -1199,7 +1199,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-033
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-021
 - statement: sha256:836b69e65bd3
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1, which does not give two values
@@ -1209,7 +1209,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-034
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-021
 - dependsOn: REPOSITORY-SEC-022
 - statement: sha256:2a1dd191784e
 - covers:
@@ -1223,7 +1223,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-035
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-021
 - statement: sha256:e303700e582a
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-adapter-registration.spec.ts › CRUD adapters registered for one entity key > refuses at startup a second adapter CRUD did not build
@@ -1234,7 +1234,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-036
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-021
 - statement: sha256:68336356c3f8
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-route-level-options.e2e-spec.ts › a generated operation’s own request and response options > pins an update’s row by the operation’s own params

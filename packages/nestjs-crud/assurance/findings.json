@@ -139,7 +139,7 @@
     "fingerprint": "CRUD-INV-024|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "CRUD-INV-024",
     "summary": "No test asserts how route metadata resolves between a method and its class hierarchy.",
     "evidence": [
@@ -147,14 +147,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-18",
-    "resolution": null
+    "resolution": "facc0b3b"
   },
   {
     "id": "CRUD-FND-011",
     "fingerprint": "CRUD-INV-025|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "CRUD-INV-025",
     "summary": "No test asserts the default path params (number with no CrudParams, string from @CrudController).",
     "evidence": [
@@ -162,7 +162,7 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-18",
-    "resolution": null
+    "resolution": "6fbe1a9d"
   },
   {
     "id": "CRUD-FND-012",
@@ -941,6 +941,21 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-22",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-067",
+    "fingerprint": "CRUD-SEC-033|throws-code",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "CRUD-SEC-033",
+    "summary": "A $between in an s parameter that does not give two values is refused with a plain 400 BadRequestException from SConditionConverter, not the CRUD_QUERY_PARSER_ERROR a filter or or condition gets; CRUD-SEC-033 states only filter and or.",
+    "evidence": [
+      "packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts: SConditionConverter#mapCondOperator"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
     "resolution": null
   }
 ]
