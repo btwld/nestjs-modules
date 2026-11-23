@@ -3,6 +3,7 @@ import { RepositoryDatabaseException } from '../../exceptions/repository-databas
 import { Where } from '../../repository/where.helpers.js';
 import {
   assert,
+  assertRefusedNamingKey,
   assertRows,
   inOrder,
   settle,
@@ -129,13 +130,15 @@ export function writesSection(ctx: ConformanceContext): void {
     const { books } = await seedLibrary(ctx);
     await ctx.repo('book').delete(books.delta);
 
-    await assert.rejects(
+    await assertRefusedNamingKey(
       ctx.repo('book').update(books.delta, { title: 'renamed' }),
       EntityNotFoundException,
+      ctx.fixtures.book,
     );
-    await assert.rejects(
+    await assertRefusedNamingKey(
       ctx.repo('book').replace(books.delta, { title: 'renamed' }),
       EntityNotFoundException,
+      ctx.fixtures.book,
     );
     assert.equal(
       await ctx.repo('book').findOne({
@@ -281,9 +284,10 @@ export function writesSection(ctx: ConformanceContext): void {
       .create({ name: 'gone', rank: null, note: null });
     await ctx.repo('item').delete(created);
 
-    await assert.rejects(
+    await assertRefusedNamingKey(
       ctx.repo('item').delete(created),
       EntityNotFoundException,
+      ctx.fixtures.item,
     );
   });
 
@@ -295,9 +299,10 @@ export function writesSection(ctx: ConformanceContext): void {
     assert.ok(kept && gone);
     await ctx.repo('item').delete(gone);
 
-    await assert.rejects(
+    await assertRefusedNamingKey(
       ctx.repo('item').deleteMany([kept, gone]),
       EntityNotFoundException,
+      ctx.fixtures.item,
     );
     assert.equal((await readItem(kept.id))?.name, 'kept');
   });
@@ -337,11 +342,16 @@ export function writesSection(ctx: ConformanceContext): void {
       await book.delete(books.delta);
       await book.delete(removed);
 
-      await assert.rejects(
+      await assertRefusedNamingKey(
         book.softDelete(books.delta),
         EntityNotFoundException,
+        ctx.fixtures.book,
       );
-      await assert.rejects(book.restore(removed), EntityNotFoundException);
+      await assertRefusedNamingKey(
+        book.restore(removed),
+        EntityNotFoundException,
+        ctx.fixtures.book,
+      );
       assert.equal(await book.count({ withDeleted: true }), 2);
     });
 

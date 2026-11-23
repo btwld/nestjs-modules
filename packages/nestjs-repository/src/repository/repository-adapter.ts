@@ -757,7 +757,7 @@ export abstract class RepositoryAdapter<
       throw new UnknownColumnException(this.entityKey, unknown, {
         message: 'Cannot read %s — not a column of this entity: %s',
         messageParams: [this.entityKey, unknown.join(', ')],
-        ...this.named,
+        ...this.entityNamed,
       });
     }
 
@@ -973,7 +973,11 @@ export abstract class RepositoryAdapter<
     if (column === undefined) return;
 
     if (values.some((value) => isObject(value) && value[column] != null)) {
-      throw new DeleteDateWriteException(this.entityKey, column, this.named);
+      throw new DeleteDateWriteException(
+        this.entityKey,
+        column,
+        this.entityNamed,
+      );
     }
   }
 
@@ -1069,18 +1073,20 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * The entity's class name, for an exception's context: its message names
-   * the entity key instead.
+   * The entity's class name, as the options of a refusal about this entity,
+   * which keeps it in its context: a refusal's message names the entity key
+   * (`entityKey`), never the class.
    */
-  private get named(): EntityExceptionOptionsInterface {
+  protected get entityNamed(): EntityExceptionOptionsInterface {
     return { entityName: this.metadata.name };
   }
 
   /**
-   * A `RuntimeException` about this entity, whose message names the entity
-   * key; its context holds the key and the class name.
+   * A `RuntimeException` about this entity. Its message names the entity key
+   * (`entityKey`), never the class; its context holds the key and the class
+   * name.
    */
-  private entityError(options: RuntimeExceptionOptions): RuntimeException {
+  protected entityError(options: RuntimeExceptionOptions): RuntimeException {
     const error = new RuntimeException(options);
     error.context = {
       ...error.context,
@@ -1126,7 +1132,7 @@ export abstract class RepositoryAdapter<
       throw new ReadOnlyScopeWriteException(
         this.entityKey,
         operation,
-        this.named,
+        this.entityNamed,
       );
     }
   }
@@ -1306,7 +1312,7 @@ export abstract class RepositoryAdapter<
           'Cannot read %s — not a column of this entity: %s. Select, filter ' +
           'and sort on its own columns, and on a relation through join',
         messageParams: [this.entityKey, unknown.join(', ')],
-        ...this.named,
+        ...this.entityNamed,
       });
     }
 
@@ -1411,7 +1417,7 @@ export abstract class RepositoryAdapter<
             relation.name,
             unknownRelated.join(', '),
           ],
-          ...this.named,
+          ...this.entityNamed,
         });
       }
     }
@@ -2427,7 +2433,7 @@ export abstract class RepositoryAdapter<
         versionGuard &&
         storedRow[versionGuard.column] !== versionGuard.value
       ) {
-        throw new OptimisticLockException(this.entityKey, this.named);
+        throw new OptimisticLockException(this.entityKey, this.entityNamed);
       }
 
       // Idempotent rather than rejected: a retried delete must not fail.
@@ -2516,7 +2522,7 @@ export abstract class RepositoryAdapter<
         versionGuard &&
         storedRow[versionGuard.column] !== versionGuard.value
       ) {
-        throw new OptimisticLockException(this.entityKey, this.named);
+        throw new OptimisticLockException(this.entityKey, this.entityNamed);
       }
 
       // Nothing to restore: nothing is written, recorded or cascaded.
@@ -2667,7 +2673,7 @@ export abstract class RepositoryAdapter<
       throw new AppendOnlyViolationException(
         this.entityKey,
         operation,
-        this.named,
+        this.entityNamed,
       );
     }
   }
@@ -2687,7 +2693,7 @@ export abstract class RepositoryAdapter<
     this.assertHoldsDeleteDate(entity, deleteDateColumn);
 
     if (this.isSoftDeleted(entity, deleteDateColumn)) {
-      throw new SoftDeletedImmutableException(this.entityKey, this.named);
+      throw new SoftDeletedImmutableException(this.entityKey, this.entityNamed);
     }
   }
 
@@ -2745,9 +2751,9 @@ export abstract class RepositoryAdapter<
                 'exists — append-only records are never overwritten. Give a ' +
                 'new record an id the application generates, never one from ' +
                 'the request',
-              ...this.named,
+              ...this.entityNamed,
             }
-          : this.named,
+          : this.entityNamed,
       );
     }
   }
@@ -2776,7 +2782,7 @@ export abstract class RepositoryAdapter<
     throw new EntityAlreadyExistsException(this.entityKey, {
       message:
         'Cannot create %s: two of the records given name the same primary key',
-      ...this.named,
+      ...this.entityNamed,
     });
   }
 
@@ -2804,7 +2810,7 @@ export abstract class RepositoryAdapter<
       throw new EntityNotFoundException(
         this.entityKey,
         'deleteMany',
-        this.named,
+        this.entityNamed,
       );
     }
   }
@@ -2889,7 +2895,7 @@ export abstract class RepositoryAdapter<
         (relation.foreignKey ?? [])
           .map((column) => column.from)
           .filter((column) => column !== relation.name),
-        this.named,
+        this.entityNamed,
       );
     }
 
@@ -2913,13 +2919,17 @@ export abstract class RepositoryAdapter<
       throw new InvalidColumnValueException(
         this.entityKey,
         invalid,
-        this.named,
+        this.entityNamed,
       );
     }
 
     const unknown = Object.keys(values).filter((key) => !allowed.has(key));
     if (unknown.length) {
-      throw new UnknownColumnException(this.entityKey, unknown, this.named);
+      throw new UnknownColumnException(
+        this.entityKey,
+        unknown,
+        this.entityNamed,
+      );
     }
 
     return owned;
@@ -3019,7 +3029,7 @@ export abstract class RepositoryAdapter<
       throw new PrimaryKeyImmutableException(
         this.entityKey,
         [primaryColumn],
-        this.named,
+        this.entityNamed,
       );
     }
   }
@@ -3095,7 +3105,7 @@ export abstract class RepositoryAdapter<
 
     // Numeric compare: a bigint version column hydrates as a string.
     if (Number(entity[versionColumn]) !== expectedVersion) {
-      throw new OptimisticLockException(this.entityKey, this.named);
+      throw new OptimisticLockException(this.entityKey, this.entityNamed);
     }
   }
 

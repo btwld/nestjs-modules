@@ -1,5 +1,42 @@
 import assert from 'node:assert/strict';
 
+import { type Type } from '@nestjs/common';
+
+import { RuntimeException } from '@concepta/nestjs-core';
+
+/**
+ * Assert that `call` is refused with `type`, its message naming the
+ * fixture's entity key and never the entity's class, and its context holding
+ * the key: a message is sent as it is, so it names what the caller knows the
+ * entity by.
+ */
+export async function assertRefusedNamingKey(
+  call: Promise<unknown>,
+  type: Type<RuntimeException>,
+  fixture: { key: string; entity: Type },
+): Promise<void> {
+  const error = await call.then(
+    () => undefined,
+    (caught: unknown) => caught,
+  );
+
+  assert.ok(error instanceof type, `expected a ${type.name}`);
+  assert.ok(
+    error instanceof RuntimeException,
+    `expected a ${type.name}, a RuntimeException`,
+  );
+  assert.ok(
+    error.message.includes(fixture.key),
+    `expected "${error.message}" to name the entity key "${fixture.key}"`,
+  );
+  assert.ok(
+    !error.message.includes(fixture.entity.name),
+    `expected "${error.message}" not to name the class "${fixture.entity.name}"`,
+  );
+  assert.equal(Reflect.get(error.context, 'entityKey'), fixture.key);
+  assert.equal(typeof Reflect.get(error.context, 'entityName'), 'string');
+}
+
 /**
  * A copy of `value` made of plain objects, so rows an adapter returns as class
  * instances compare equal to plain expectations. Dates are kept. A property

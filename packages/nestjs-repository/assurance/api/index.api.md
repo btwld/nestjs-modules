@@ -809,8 +809,10 @@ export abstract class RepositoryAdapter<Entity extends PlainLiteralObject> imple
     protected abstract doUpsert(entity: DeepPartial<Entity>, options?: RepositoryUpsertOptions): Promise<Entity>;
     protected endsTransaction(_error: unknown): boolean;
     protected entityCtx(ctx?: PlainLiteralObject): PlainLiteralObject;
+    protected entityError(options: RuntimeExceptionOptions): RuntimeException;
     // (undocumented)
     readonly entityKey: string;
+    protected get entityNamed(): EntityExceptionOptionsInterface;
     get federatedRelations(): ReadonlyMap<string, FederatedRelation>;
     // (undocumented)
     find(options?: RepositoryFindOptions<Entity>): Promise<Entity[]>;
