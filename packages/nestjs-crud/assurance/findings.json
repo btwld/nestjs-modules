@@ -926,5 +926,21 @@
     "mergedFrom": [],
     "firstSeen": "2026-11-18",
     "resolution": null
+  },
+  {
+    "id": "CRUD-FND-066",
+    "fingerprint": "CRUD-INV-025|refuses",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "CRUD-INV-025",
+    "summary": "Correctness, fails closed: the @CrudController default param is a string id whatever the primary column's type, so on a number-keyed entity a non-numeric id is not refused with 400 as a number param is; it reads no row (404) or fails in the database. Repository column metadata reports no column type; planned in the decisions plan, item z: a driver-neutral key kind in column metadata, reported by every adapter with a conformance case, then one typed default param in CRUD.",
+    "evidence": [
+      "packages/nestjs-crud/src/crud.constants.ts: CRUD_MODULE_DEFAULT_PARAMS_OPTIONS",
+      "packages/nestjs-crud/src/infrastructure/services/crud-metaview.service.ts: CrudMetaview#getContextOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-22",
+    "resolution": null
   }
 ]
