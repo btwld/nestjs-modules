@@ -80,8 +80,11 @@ export class CrudSerializeInterceptor<
   }
 
   /**
-   * Shapes a response through a Zod (Standard Schema) schema — the schema
-   * parse strips unknown/underscore-prefixed keys. Fail-closed: our own
+   * Shapes a response through a Zod (Standard Schema) schema: the schema's
+   * validated output is what is sent. A `z.object` strips the keys it
+   * doesn't declare; a schema that passes keys through (`z.looseObject`,
+   * `.passthrough()`, `z.record`, `z.any`) sends every key the response
+   * holds. No key is treated specially by its name. Fail-closed: our own
    * code returning a shape that doesn't match its DECLARED response schema
    * is a server bug, not a client error, so this throws a `CrudException`
    * (a `RuntimeException`, 500 by default) — never a raw, unnormalized

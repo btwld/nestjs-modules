@@ -10,18 +10,20 @@ import { type CrudParsedQueryInterface } from '../../request/interfaces/crud-par
 /**
  * \@CrudQueryParams() parameter decorator
  *
- * Parses and validates CRUD's standard query-string contract (filter, or,
- * sort, fields, limit, offset, page, cache, includeDeleted) via
- * `CrudQueryParser` — the same parser generated `@CrudList`/`@CrudRead`
- * routes use — without depending on `@CrudController`, an entity, or a
- * `@Crud<Operation>` tag. `CrudContextOverlay` (and, with it, `@Ctx(CrudCtx)`
- * and `ctx.query`) only populates for methods carrying one of the nine
- * canonical CRUD operations; a hand-written endpoint that doesn't fit one of
- * those — a custom search/aggregate/report route — has no other way to reuse
- * this validated contract.
+ * Parses CRUD's standard query-string contract (filter, or, sort, fields,
+ * limit, offset, page, cache, includeDeleted) via `CrudQueryParser` — the
+ * same parser generated `@CrudList`/`@CrudRead` routes use — without
+ * depending on `@CrudController`, an entity, or a `@Crud<Operation>` tag.
+ * `CrudContextOverlay` (and, with it, `@Ctx(CrudCtx)` and `ctx.query`) only
+ * populates for methods carrying one of the nine canonical CRUD operations;
+ * a hand-written endpoint that doesn't fit one of those — a custom
+ * search/aggregate/report route — has no other way to reuse this contract.
  *
  * Malformed input throws `CrudQueryParserException`, which surfaces as a
- * plain HTTP 400 the same way a pipe's rejection would.
+ * plain HTTP 400 the same way a pipe's rejection would. Only the parser's
+ * checks run: whether a field names a column, and the `maxLimit` cap, are
+ * the CRUD adapter's, so the route checks field names and caps `limit`
+ * itself.
  *
  * Route **path** params are out of scope here — Nest's native `@Param()`
  * already covers those with no friction.

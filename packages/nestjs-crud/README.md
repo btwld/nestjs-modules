@@ -541,6 +541,12 @@ deciding the resource, an unknown field there is a `403` with refusal
 `field` instead. Under an authority access control shares, CRUD's `400`
 applies.
 
+These checks are against every column the entity reports, not the route's
+`allow` and `exclude`: a route that leaves a column out of its responses can
+still be filtered and sorted by it. To keep callers from filtering or
+sorting by a column, hide it from them with an authority, or refuse it in
+the request policy.
+
 A route whose `allow` and `exclude` leave none of the entity's columns, such
 as `@CrudAllow(['nmae'])`, is refused at startup with
 `CrudDecoratorException`.
@@ -566,6 +572,13 @@ read none of the route's columns is refused, not given an empty result.
 The pre-read of a write passes neither `select` nor `within`, so it holds
 every column the caller may read (every column when no authority limits
 them; see the operation mapping above).
+
+`allow` and `exclude` narrow List and Read, and the answers of SoftDelete
+and Restore. Create, CreateBatch, Update, Replace and Delete answer with the
+written row: not narrowed by the route's `allow`/`exclude`, though the
+repository still limits them to the columns the caller may read
+(REPOSITORY-DEC-007). Past that, the response schema shapes those answers,
+so leave out of it any column the route must not return.
 
 ## Controller Build Modes
 
@@ -693,9 +706,9 @@ A hand-written route only gets `@Ctx(CrudCtx)` — and with it `ctx.query`'s
 parsed filter/sort/pagination — when it carries one of the nine
 `@Crud<Operation>` decorators (`@CrudList`, `@CrudRead`, etc.). A custom
 search/aggregate/report endpoint that doesn't fit any of them still needs a
-way to reuse CRUD's validated query-string contract. `@CrudQueryParams()`
-does that independently of `@CrudController`, an entity, or an operation tag
-— it works on any route:
+way to reuse CRUD's query-string contract. `@CrudQueryParams()` parses it
+independently of `@CrudController`, an entity, or an operation tag — it
+works on any route:
 
 ```ts
 import { Controller, Get } from '@nestjs/common';
@@ -710,11 +723,17 @@ export class PhotoSearchController {
   @Get()
   @CrudQueryParamsApi()
   async search(@CrudQueryParams() query: CrudParsedQueryInterface<PhotoEntity>) {
-    // query.filter, query.sort, query.limit, etc. — parsed and validated
-    // the same way a generated @CrudList route's ctx.query would be.
+    // query.filter, query.sort, query.limit, etc. — parsed the same way a
+    // generated @CrudList route's ctx.query is.
   }
 }
 ```
+
+It runs the parser's checks only: malformed input, an unknown operator, a
+negative or fractional `limit`, `page` or `offset`. The checks that a field
+names a column, and the `maxLimit` cap, are the CRUD adapter's, so this
+route gets neither: check the field names and cap `limit` before the query
+reaches the repository.
 
 `@CrudQueryParamsApi()` documents the same standard filter/sort/pagination
 `@ApiQuery` set generated List/Read routes get. Both decorators are optional
@@ -866,6 +885,12 @@ options object:
   and in an `operations[]` entry alike. A route's params pin its row as
   the controller's do, so `/by-owner/:ownerId/:id` with both params
   configured reads only a row whose `ownerId` matches.
+- With no params configured, a controller built by `@CrudController` (every
+  generated controller is) has one param, a string `id` naming the primary
+  key. A controller without `@CrudController` and with no `@CrudParams` has
+  a number `id` instead. On a number-keyed entity under `@CrudController`,
+  configure `id` as `type: 'number'`, so a non-numeric id is refused with
+  `400` rather than looked up as a string.
 - `methodName` targets (or names) a specific controller method in
   hybrid/generated mode, allowing multiple operations of the same type.
 - `extraDecorators` on an operation are applied to its method. Given on
@@ -918,6 +943,11 @@ controller allows but never widen it:
 - `@CrudPersist`, `@CrudSort` and `@CrudJoin`: both lists apply.
 
 Every other option set on the method replaces the controller's.
+
+A route's default filter bounds what its reads find, and the pre-read of
+Update, Replace, Delete, SoftDelete and Restore. Create and CreateBatch read
+nothing first, so they can write a row the filter would not find. To bound
+what a create writes, use row scope or the request policy.
 
 | Decorator | Description |
 | --- | --- |
@@ -1171,17 +1201,20 @@ every element the request holds or none.
 
 ### Serialization
 
-Responses are serialized by parsing them through the resolved Zod response
-schema. `CrudSerializeInterceptor` picks the paginated schema
+Responses are serialized through the resolved Zod response schema.
+`CrudSerializeInterceptor` picks the paginated schema
 (`response.paginated` / `serialization.paginated`) for paginated
 payloads and the resource schema (`response.resource` /
-`serialization.resource`) otherwise, then runs the schema's `.parse()` on the
-outgoing payload.
+`serialization.resource`) otherwise, validates the outgoing payload against
+it, and sends the schema's output.
 
 Serialization is fail-closed:
 
-- Keys not declared in the schema are stripped — undeclared fields never
-  leak into responses.
+- A `z.object` schema strips the keys it doesn't declare, so an undeclared
+  field is not sent. A schema that passes keys through (`z.looseObject`,
+  `.passthrough()`, `z.record`, `z.any`) sends every key the response
+  holds; use one only where every column may be sent. No key is treated
+  specially by its name: a declared `_secret` is sent like any other.
 - If the payload does not satisfy the schema, parsing throws instead of
   returning a partially-valid response: a `500` whose message and safe
   message are generic. The schema's issues, which can name a hidden
@@ -1305,9 +1338,14 @@ the builder's `providers`.
 
 A request policy decides whether a CRUD request may run. Its `check()`
 gets a `CrudRequestInterface`: the CRUD context (the operation, the parsed
-query, the route parameters) and, for a write, the validated body. Throw to
-refuse. Every built-in resolver asks it before dispatching, for every
-operation, however the controller was built.
+query, the route parameters) and, for a create, batch create, update or
+replace, the validated body. Delete, SoftDelete and Restore get no body.
+Throw to refuse. Every built-in resolver asks it before dispatching, for
+every operation, however the controller was built.
+
+The policy gets the same context and body the operation then runs with. It
+decides by throwing or returning, and must not change them: nothing checks
+that it didn't, and what it changes is what runs.
 
 ```ts
 import { Operation } from '@concepta/nestjs-core';
