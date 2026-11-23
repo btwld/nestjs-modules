@@ -26,6 +26,7 @@ import {
   VersionedOrderEntityFixture,
   type VersionedOrderFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
+import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { DeleteDateWriteException } from '../../exceptions/delete-date-write.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
@@ -326,9 +327,22 @@ describe('authority over columns', () => {
         covers('REPOSITORY-SEC-022', async () => {
           const orders = await ordersWith({});
 
-          await expect(
-            orders.find({ within: [], ctx: ctxOf(ADMIN) }),
-          ).rejects.toThrow(RepositoryQueryException);
+          const error = await orders
+            .find({ within: [], ctx: ctxOf(ADMIN) })
+            .catch((caught: unknown) => caught);
+
+          expect(error).toBeInstanceOf(RepositoryQueryException);
+          if (error instanceof RepositoryQueryException) {
+            expect(sentBody(error)).toEqual({
+              statusCode: 500,
+              message:
+                'Cannot read orders within no column: `within` names none',
+            });
+            expect(error.context).toEqual({
+              entityKey: ORDER_TOKEN,
+              entityName: 'Order',
+            });
+          }
           expect(orders.queries).toEqual([]);
         }),
       );

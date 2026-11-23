@@ -1042,11 +1042,19 @@ export interface RepositoryProviderOptions<Entity extends PlainLiteralObject = P
 
 // @public
 export class RepositoryQueryException extends RuntimeException {
-    constructor(entityName: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, input?: RepositoryQueryExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
+        properties?: readonly string[];
     };
+}
+
+// @public
+export interface RepositoryQueryExceptionOptionsInterface extends RuntimeExceptionOptions {
+    entityName?: string;
+    properties?: readonly string[];
 }
 
 // @public

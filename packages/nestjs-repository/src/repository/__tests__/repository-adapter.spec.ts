@@ -4,6 +4,7 @@ import {
   RuntimeException,
 } from '@concepta/nestjs-core';
 
+import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RepositoryDatabaseException } from '../../exceptions/repository-database.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { covers } from '../../manifest.covers.js';
@@ -200,6 +201,18 @@ describe(RepositoryAdapter.name, () => {
           'cause.message',
           'not implemented',
         );
+
+        const error = await failure.catch((caught: unknown) => caught);
+        if (error instanceof RepositoryQueryException) {
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message: 'Error while trying to query the test-entity repository',
+          });
+          expect(error.context).toEqual({
+            entityKey: 'test-entity',
+            originalError: error.cause,
+          });
+        }
       }),
     );
 
@@ -232,7 +245,7 @@ describe(RepositoryAdapter.name, () => {
                 'The testdb database failed a query on the test-entity ' +
                 'repository',
               context: expect.objectContaining({
-                entityName: 'test-entity',
+                entityKey: 'test-entity',
                 database: 'testdb',
                 code: 'E42',
                 databaseMessage: 'not implemented',

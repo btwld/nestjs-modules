@@ -40,6 +40,7 @@ import {
 import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import { type TenantScopeFixture } from '../../__fixtures__/memory/order-row-scope.fixture.js';
+import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
 import {
@@ -755,9 +756,20 @@ describe('batch writes', () => {
       await start(activity);
       const rows: PlainLiteralObject[] = [{ name: 'a' }, { name: 'b' }];
 
-      await expect(widgetRepo.createMany(rows)).rejects.toThrow(
-        RepositoryQueryException,
-      );
+      const error = await widgetRepo
+        .createMany(rows)
+        .catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(RepositoryQueryException);
+      if (error instanceof RepositoryQueryException) {
+        expect(sentBody(error)).toEqual({
+          statusCode: 500,
+          message: 'The driver returned 1 rows for 2 widgets createMany inputs',
+        });
+        expect(error.context).toEqual({
+          entityKey: WIDGET_TOKEN,
+          entityName: 'Widget',
+        });
+      }
 
       const first = await widgetRepo.create({ name: 'a' });
       const second = await widgetRepo.create({ name: 'b' });

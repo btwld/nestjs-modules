@@ -3,6 +3,7 @@ import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 import { type DeepPartial } from '@concepta/nestjs-core';
 
 import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
+import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import {
   EMPLOYEE_COLUMNS,
   EMPLOYEE_METADATA,
@@ -163,20 +164,27 @@ async function refusal(call: Promise<unknown>): Promise<unknown> {
   );
 }
 
-/** The refusal a result carrying `properties` gets. */
+/**
+ * The refusal a result carrying `property` gets: its message names no
+ * property, which only its context holds.
+ */
 async function expectUnasked(
   call: Promise<unknown>,
-  properties: string,
+  property: string,
 ): Promise<void> {
   const error = await refusal(call);
   expect(error).toBeInstanceOf(RepositoryQueryException);
   if (error instanceof RepositoryQueryException) {
     expect(error.fault).toBe('internal');
-    expect(error.message).toBe(
-      'The driver returned Employee properties nothing asked for: ' +
-        `${properties}. A result holds the own columns its read selects and ` +
-        'the relations it joins',
-    );
+    expect(sentBody(error)).toEqual({
+      statusCode: 500,
+      message: "Result for 'employees' holds properties nothing asked for",
+    });
+    expect(error.context).toEqual({
+      entityKey: 'employees',
+      entityName: 'Employee',
+      properties: [property],
+    });
   }
 }
 
@@ -198,6 +206,27 @@ describe('what a result may hold', () => {
         repo.rows = [{ id: 'e1', nickname: 'Ace' }];
 
         await expectUnasked(read(repo), 'nickname');
+      }),
+    );
+
+    it(
+      'sends no name of a hidden column the driver returned',
+      covers('REPOSITORY-SEC-009', async () => {
+        const repo = new ResultFixture('employees');
+        repo.bind({});
+        repo.rows = [{ id: 'e1', passwordHash: 'x' }];
+
+        const error = await refusal(read(repo));
+
+        expect(error).toBeInstanceOf(RepositoryQueryException);
+        if (error instanceof RepositoryQueryException) {
+          expect(sentBody(error).message).not.toContain('passwordHash');
+          expect(error.context).toEqual({
+            entityKey: 'employees',
+            entityName: 'Employee',
+            properties: ['passwordHash'],
+          });
+        }
       }),
     );
 
@@ -241,10 +270,16 @@ describe('what a result may hold', () => {
         expect(error).toBeInstanceOf(RepositoryQueryException);
         if (error instanceof RepositoryQueryException) {
           expect(error.fault).toBe('usage');
-          expect(error.message).toBe(
-            'The row scope resolver of Employee widened the columns a read ' +
-              `selects: ${widened}`,
-          );
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message:
+              'The row scope resolver of employees widened the columns a ' +
+              `read selects: ${widened}`,
+          });
+          expect(error.context).toEqual({
+            entityKey: 'employees',
+            entityName: 'Employee',
+          });
         }
         expect(repo.reads).toEqual([]);
       }),
@@ -292,10 +327,16 @@ describe('what a result may hold', () => {
         expect(error).toBeInstanceOf(RepositoryQueryException);
         if (error instanceof RepositoryQueryException) {
           expect(error.fault).toBe('internal');
-          expect(error.message).toBe(
-            'The driver returned Employee rows without relations their read ' +
-              'joins: department',
-          );
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message:
+              'The driver returned employees rows without relations their ' +
+              'read joins: department',
+          });
+          expect(error.context).toEqual({
+            entityKey: 'employees',
+            entityName: 'Employee',
+          });
         }
       }),
     );

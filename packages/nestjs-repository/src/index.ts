@@ -123,6 +123,7 @@ export { HookBootException } from './exceptions/hook-boot.exception.js';
 export { RepositoryBootException } from './exceptions/repository-boot.exception.js';
 export { RepositoryUnboundException } from './exceptions/repository-unbound.exception.js';
 export { RepositoryQueryException } from './exceptions/repository-query.exception.js';
+export { RepositoryQueryExceptionOptionsInterface } from './exceptions/repository-query-exception-options.interface.js';
 export { RepositoryDatabaseException } from './exceptions/repository-database.exception.js';
 export { RepositoryDatabaseErrorInterface } from './repository/interfaces/repository-database-error.interface.js';
 export { OptimisticLockException } from './exceptions/optimistic-lock.exception.js';

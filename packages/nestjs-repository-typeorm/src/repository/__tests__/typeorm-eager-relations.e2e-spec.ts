@@ -77,7 +77,9 @@ describe('TypeOrmRepository and eager relations', () => {
     await ribbons.create({ name: 'blue', holderId: holder.id });
 
     await expect(ribbons.find()).rejects.toThrow(
-      'properties nothing asked for: holder.badge',
+      expect.objectContaining({
+        context: expect.objectContaining({ properties: ['holder.badge'] }),
+      }),
     );
   });
 });

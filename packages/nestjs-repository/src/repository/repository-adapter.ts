@@ -784,10 +784,11 @@ export abstract class RepositoryAdapter<
         });
       }
       // An empty select would read every column, past the ceiling.
-      throw new RepositoryQueryException(this.metadata.name, {
+      throw new RepositoryQueryException(this.entityKey, {
         message: 'Cannot read %s within no column: `within` names none',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'usage',
+        entityName: this.metadata.name,
       });
     }
 
@@ -1217,11 +1218,12 @@ export abstract class RepositoryAdapter<
     const added = selected.filter((column) => !narrowed.includes(column));
     if (selected.length > 0 && added.length === 0) return;
 
-    throw new RepositoryQueryException(this.metadata.name, {
+    throw new RepositoryQueryException(this.entityKey, {
       message:
         'The row scope resolver of %s widened the columns a read selects: %s',
+      entityName: this.metadata.name,
       messageParams: [
-        this.metadata.name,
+        this.entityKey,
         added.length > 0 ? added.join(', ') : 'every column',
       ],
       fault: 'usage',
@@ -1671,19 +1673,20 @@ export abstract class RepositoryAdapter<
     }
 
     if (missing.size > 0) {
-      throw new RepositoryQueryException(this.metadata.name, {
+      throw new RepositoryQueryException(this.entityKey, {
         message:
           'The driver returned %s rows without relations their read joins: %s',
-        messageParams: [this.metadata.name, [...missing].join(', ')],
+        messageParams: [this.entityKey, [...missing].join(', ')],
+        entityName: this.metadata.name,
       });
     }
 
     if (unexpected.size > 0) {
-      throw new RepositoryQueryException(this.metadata.name, {
-        message:
-          'The driver returned %s properties nothing asked for: %s. A result ' +
-          'holds the own columns its read selects and the relations it joins',
-        messageParams: [this.metadata.name, [...unexpected].join(', ')],
+      throw new RepositoryQueryException(this.entityKey, {
+        message: "Result for '%s' holds properties nothing asked for",
+        messageParams: [this.entityKey],
+        entityName: this.metadata.name,
+        properties: [...unexpected],
       });
     }
   }
@@ -1705,14 +1708,10 @@ export abstract class RepositoryAdapter<
   ): void {
     if (rows.length === inputs.length) return;
 
-    throw new RepositoryQueryException(this.metadata.name, {
+    throw new RepositoryQueryException(this.entityKey, {
       message: 'The driver returned %d rows for %d %s %s inputs',
-      messageParams: [
-        rows.length,
-        inputs.length,
-        this.metadata.name,
-        operation,
-      ],
+      messageParams: [rows.length, inputs.length, this.entityKey, operation],
+      entityName: this.metadata.name,
     });
   }
 

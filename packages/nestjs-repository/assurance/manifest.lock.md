@@ -948,6 +948,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row holding an own column its read did not select
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row scope resolver that drops the select
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > refuses a row scope resolver that selects a column it was not handed
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > find > sends no name of a hidden column the driver returned
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation left off the row
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a joined relation set to undefined
@@ -957,6 +958,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row holding an own column its read did not select
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row scope resolver that drops the select
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > refuses a row scope resolver that selects a column it was not handed
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findAndCount > sends no name of a hidden column the driver returned
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation holding more than its own columns
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation left off the row
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a joined relation set to undefined
@@ -966,6 +968,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row holding an own column its read did not select
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row scope resolver that drops the select
   - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > refuses a row scope resolver that selects a column it was not handed
+  - packages/nestjs-repository/src/repository/__tests__/result-check.spec.ts › what a result may hold > findOne > sends no name of a hidden column the driver returned
 
 ## REPOSITORY-SEC-010
 
