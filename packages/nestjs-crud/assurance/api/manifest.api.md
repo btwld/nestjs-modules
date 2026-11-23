@@ -436,7 +436,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-031";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-017";
+        readonly decidedIn: "CRUD-DEC-020";
         readonly title: "A list is capped at 100 unless opted out";
         readonly statement: string;
         readonly evidence: {
@@ -446,6 +446,9 @@ export const manifest: {
             }, {
                 readonly file: "src/crud.module-definition.ts";
                 readonly symbol: "createCrudSettingsProvider";
+            }, {
+                readonly file: "src/crud.module-definition.ts";
+                readonly symbol: "createCrudRootSettingsReader";
             }, {
                 readonly file: "src/infrastructure/decorators/routes/crud-max-limit.decorator.ts";
                 readonly symbol: "CrudMaxLimit";
@@ -458,7 +461,7 @@ export const manifest: {
         readonly kind: "OVR";
         readonly id: "CRUD-OVR-001";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-018";
+        readonly decidedIn: "CRUD-DEC-020";
         readonly title: "A maxLimit of false leaves a list uncapped";
         readonly statement: string;
         readonly relaxes: "CRUD-SEC-031";

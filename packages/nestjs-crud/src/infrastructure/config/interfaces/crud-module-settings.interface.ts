@@ -1,6 +1,7 @@
 /**
- * Module-wide crud settings, given to `forRoot()` (or `register()`) as
- * `settings`.
+ * App-wide crud settings, given to `forRoot()` as `settings`. Every CRUD
+ * module uses them, `register()` and `forFeature()` included, whatever the
+ * order they're imported in; without `forRoot()`, the defaults apply.
  */
 export interface CrudModuleSettingsInterface {
   /**

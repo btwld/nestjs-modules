@@ -657,14 +657,13 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'CRUD-SEC-031',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-017',
+      decidedIn: 'CRUD-DEC-020',
       title: 'A list is capped at 100 unless opted out',
       statement:
-        'In an app that registers CRUD only through forRoot and forFeature, ' +
-        'a list route with no maxLimit of its own takes the maxLimit in ' +
-        'forRoot’s settings, else 100. In any app, a list route with no ' +
-        'maxLimit of its own is capped, and a maxLimit of false, on the ' +
-        'route or in a CRUD module’s settings, is the only way a list is ' +
+        'A list route with no maxLimit of its own takes the maxLimit in ' +
+        'forRoot’s settings, else 100, whatever order CRUD modules are ' +
+        'imported in: only forRoot takes settings. A maxLimit of false, on ' +
+        'the route or in forRoot’s settings, is the only way a list is ' +
         'left uncapped.',
       evidence: {
         code: [
@@ -675,6 +674,10 @@ export const manifest = defineManifest({
           {
             file: 'src/crud.module-definition.ts',
             symbol: 'createCrudSettingsProvider',
+          },
+          {
+            file: 'src/crud.module-definition.ts',
+            symbol: 'createCrudRootSettingsReader',
           },
           {
             file: 'src/infrastructure/decorators/routes/crud-max-limit.decorator.ts',
@@ -691,11 +694,10 @@ export const manifest = defineManifest({
       kind: 'OVR',
       id: 'CRUD-OVR-001',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-018',
+      decidedIn: 'CRUD-DEC-020',
       title: 'A maxLimit of false leaves a list uncapped',
       statement:
-        'In an app that registers CRUD only through forRoot and forFeature, ' +
-        'a maxLimit of false in forRoot’s settings leaves every list route ' +
+        'A maxLimit of false in forRoot’s settings leaves every list route ' +
         'with no maxLimit of its own uncapped, and @CrudMaxLimit(false) ' +
         'leaves its route uncapped. A list with no limit then returns every ' +
         'row.',

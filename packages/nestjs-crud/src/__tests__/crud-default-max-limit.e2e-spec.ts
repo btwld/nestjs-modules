@@ -19,6 +19,7 @@ import { type CrudContextInterface } from '../infrastructure/interceptors/interf
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { type CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
+import { createCrudAdapterProvider } from '../infrastructure/utils/create-crud-adapter-provider.js';
 import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
@@ -206,10 +207,9 @@ describe('the maxLimit with forRoot and register() together', () => {
   const boot = async (
     registerFirst: boolean,
     root?: CrudModuleSettingsInterface,
-    registered?: CrudModuleSettingsInterface,
   ) => {
     @Module({
-      imports: [CrudModule.register({ settings: registered })],
+      imports: [CrudModule.register({})],
       controllers: [RegisteredController],
     })
     class RegisteredModule {}
@@ -275,10 +275,8 @@ describe('the maxLimit with forRoot and register() together', () => {
   afterEach(() => app.close());
 
   const settings = [
-    { set: 'in each', root: { maxLimit: 3 }, registered: { maxLimit: 4 } },
-    { set: 'in forRoot only', root: { maxLimit: 3 }, registered: undefined },
-    { set: 'in register only', root: undefined, registered: { maxLimit: 4 } },
-    { set: 'in neither', root: undefined, registered: undefined },
+    { set: '3', root: { maxLimit: 3 }, rows: 3 },
+    { set: 'nothing', root: undefined, rows: 100 },
   ];
 
   test.for(
@@ -290,15 +288,105 @@ describe('the maxLimit with forRoot and register() together', () => {
       })),
     ),
   )(
-    'with maxLimit set $set, $order, every list stays capped',
-    covers('CRUD-SEC-031', async ({ registerFirst, root, registered }) => {
-      await boot(registerFirst, root, registered);
+    'with forRoot setting $set, $order, every list takes forRoot’s cap',
+    covers('CRUD-SEC-031', async ({ registerFirst, root, rows }) => {
+      await boot(registerFirst, root);
 
-      for (const path of ['/feature', '/registered']) {
-        const count = await list(path);
-        expect(typeof count).toEqual('number');
-        expect(Number(count)).toBeLessThanOrEqual(100);
-      }
+      expect(await list('/feature')).toEqual(rows);
+      expect(await list('/registered')).toEqual(rows);
+    }),
+  );
+
+  test.for([
+    { registerFirst: false, order: 'forRoot first' },
+    { registerFirst: true, order: 'register first' },
+  ])(
+    'with forRoot setting false, $order, every list is uncapped',
+    covers('CRUD-OVR-001', async ({ registerFirst }) => {
+      await boot(registerFirst, { maxLimit: false });
+
+      expect(await list('/feature')).toEqual(ROWS);
+      expect(await list('/registered')).toEqual(ROWS);
+    }),
+  );
+});
+
+describe('the maxLimit with register() and no forRoot', () => {
+  @CrudController({
+    path: 'registered',
+    entity: CRUD_TEST_PHOTO_ENTITY_NAME,
+    response: { resource: photoSchema, paginated: photoPaginatedSchema },
+  })
+  class RegisteredController {
+    constructor(
+      @Inject(CrudAdapterResolver)
+      private readonly resolver: CrudResolverInterface,
+    ) {}
+
+    @CrudList()
+    async list(@Ctx(CrudCtx) ctx: CrudContextInterface<PhotoFixture>) {
+      return this.resolver.list(ctx);
+    }
+  }
+
+  let app: INestApplication;
+
+  afterEach(() => app.close());
+
+  it(
+    'caps a list at 100',
+    covers('CRUD-SEC-031', async () => {
+      @Module({
+        imports: [
+          RepositoryModule.forFeature([CRUD_TEST_PHOTO_ENTITY_NAME]),
+          CrudModule.register({ requestPolicy: new CrudAllowAllPolicy() }),
+        ],
+        controllers: [RegisteredController],
+        providers: [
+          createCrudAdapterProvider<PhotoFixture>({
+            entity: CRUD_TEST_PHOTO_ENTITY_NAME,
+            adapter: CrudAdapter,
+          }),
+        ],
+      })
+      class RegisteredModule {}
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          TypeOrmModule.forRoot(ormConfig),
+          RepositoryModule.forRoot({
+            adapters: [
+              {
+                adapter: TypeOrmSqliteRepositoryModule,
+                entities: [
+                  { key: CRUD_TEST_PHOTO_ENTITY_NAME, entity: PhotoFixture },
+                ],
+              },
+            ],
+          }),
+          RegisteredModule,
+        ],
+      }).compile();
+
+      app = moduleRef.createNestApplication();
+      await app.init();
+
+      const photos = app.get(getDataSourceToken()).getRepository(PhotoFixture);
+      await photos.save(
+        Array.from({ length: ROWS }, (_, i) =>
+          photos.create({
+            name: `photo ${i}`,
+            description: 'seeded',
+            filename: `${i}.jpg`,
+            isPublished: true,
+            views: i,
+          }),
+        ),
+      );
+
+      const res = await supertest(app.getHttpServer()).get('/registered');
+      expect(res.status).toEqual(200);
+      expect(res.body.data.length).toEqual(100);
     }),
   );
 });

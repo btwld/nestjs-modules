@@ -450,20 +450,17 @@ export const CrudMaxLimit: (<Entity extends PlainLiteralObject = PlainLiteralObj
 // @public (undocumented)
 export class CrudModule extends CrudModuleClass {
     static forFeature<Entity extends PlainLiteralObject = PlainLiteralObject>(options: CrudModuleForFeatureOptionsInterface<Entity>): DynamicModule;
-    // (undocumented)
     static forRoot(options: CrudOptions): DynamicModule;
     // (undocumented)
     static forRootAsync(options: CrudAsyncOptions): DynamicModule;
     // Warning: (ae-forgotten-export) The symbol "CrudOptions" needs to be exported by the entry point index.d.ts
-    static register(options: CrudOptions): DynamicModule;
+    static register(options: Omit<CrudOptions, 'settings'>): DynamicModule;
     // Warning: (ae-forgotten-export) The symbol "CrudAsyncOptions" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
-    static registerAsync(options: CrudAsyncOptions): DynamicModule;
+    static registerAsync(options: Omit<CrudAsyncOptions, 'useFactory'> & {
+        useFactory?: (...args: Parameters<NonNullable<CrudAsyncOptions['useFactory']>>) => Omit<CrudModuleOptionsInterface, 'settings'> | Promise<Omit<CrudModuleOptionsInterface, 'settings'>>;
+    }): DynamicModule;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudModuleOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface CrudModuleForFeatureOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> extends CrudModuleOptionsInterface {
     // Warning: (ae-forgotten-export) The symbol "CrudForFeatureOptionsInterface" needs to be exported by the entry point index.d.ts
@@ -877,6 +874,10 @@ export function paginatedSchema<T extends z.ZodType>(itemSchema: T): z.ZodObject
     page: z.ZodNumber;
     pageCount: z.ZodNumber;
 }, z.core.$strip>;
+
+// Warnings were encountered during analysis:
+//
+// src/crud.module.ts:38:7 - (ae-forgotten-export) The symbol "CrudModuleOptionsInterface" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

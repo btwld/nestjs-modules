@@ -1105,6 +1105,11 @@ export class PhotoController {
 `false` in either place leaves those lists uncapped, so a request with no
 `limit` gets every row. Do this only for a table that stays small.
 
+Settings are given to `forRoot` only. Every CRUD module uses them,
+`register()` and `forFeature()` included, whatever order they're imported
+in, and without `forRoot` the defaults apply. A route that needs a
+different cap sets its own `@CrudMaxLimit`.
+
 A `maxLimit` must be a positive whole number or `false`. Any other value,
 `0` included, is refused at startup: in settings with
 `CrudSettingsException`, and in `@CrudMaxLimit` with

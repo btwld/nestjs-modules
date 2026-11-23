@@ -17,6 +17,7 @@ import {
   CRUD_NO_REQUEST_POLICY_WARNING,
   CRUD_REQUEST_POLICY_TOKEN,
   CRUD_ROOT_REQUEST_POLICY_TOKEN,
+  CRUD_ROOT_SETTINGS_TOKEN,
 } from './crud.constants.js';
 import { crudDefaultConfig } from './infrastructure/config/crud-default.config.js';
 import { type CrudModuleOptionsExtrasInterface } from './infrastructure/config/interfaces/crud-module-options-extras.interface.js';
@@ -65,14 +66,46 @@ function definitionTransform(
     imports: createCrudImports({ imports }),
     providers: [
       ...createCrudProviders({ providers }),
-      ...(global ? [createCrudRootRequestPolicyProvider()] : []),
+      // Only forRoot's settings are read: every other CRUD module takes
+      // them, so a route's settings never depend on which module's context
+      // overlay runs first.
+      global ? createCrudSettingsProvider() : createCrudRootSettingsReader(),
+      ...(global
+        ? [
+            createCrudRootRequestPolicyProvider(),
+            {
+              provide: CRUD_ROOT_SETTINGS_TOKEN,
+              useExisting: CRUD_MODULE_SETTINGS_TOKEN,
+            },
+          ]
+        : []),
     ],
     exports: [
       ConfigModule,
       RAW_OPTIONS_TOKEN,
       ...createCrudExports(),
-      ...(global ? [CRUD_ROOT_REQUEST_POLICY_TOKEN] : []),
+      ...(global
+        ? [CRUD_ROOT_REQUEST_POLICY_TOKEN, CRUD_ROOT_SETTINGS_TOKEN]
+        : []),
     ],
+  };
+}
+
+/**
+ * The settings of a CRUD module that isn't `forRoot()`: forRoot's, else the
+ * defaults. Its own options' settings are never read.
+ */
+function createCrudRootSettingsReader(): Provider {
+  return {
+    provide: CRUD_MODULE_SETTINGS_TOKEN,
+    inject: [
+      { token: CRUD_ROOT_SETTINGS_TOKEN, optional: true },
+      crudDefaultConfig.KEY,
+    ],
+    useFactory: (
+      root: CrudModuleSettingsInterface | undefined,
+      defaults: CrudModuleSettingsInterface | undefined,
+    ) => root ?? assertCrudSettings(defaults ?? {}),
   };
 }
 
@@ -130,7 +163,6 @@ export function createCrudProviders(options: {
     CrudOperationResolver,
     CrudRouteColumnsCheck,
     CrudAdapterRegistrationCheck,
-    createCrudSettingsProvider(),
     // A module's own policy, else the root's — injected, so it is built
     // first — and only with neither does every request run.
     {

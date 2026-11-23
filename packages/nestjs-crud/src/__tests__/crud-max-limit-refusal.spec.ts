@@ -30,14 +30,20 @@ describe('a maxLimit that is not a positive whole number or false', () => {
     }),
   );
 
-  test.for(INVALID)(
-    'refuses %s in register()’s settings at startup',
-    covers('CRUD-SEC-031', async (maxLimit) => {
-      await expect(
-        compile(CrudModule.register({ settings: { maxLimit } })),
-      ).rejects.toThrow(CrudSettingsException);
-    }),
-  );
+  it('takes no settings in register() or registerAsync()', () => {
+    const registerOptions: Parameters<typeof CrudModule.register>[0] = {
+      // @ts-expect-error settings are forRoot()'s alone
+      settings: { maxLimit: 4 },
+    };
+    const registerAsyncOptions: Parameters<typeof CrudModule.registerAsync>[0] =
+      {
+        // @ts-expect-error settings are forRoot()'s alone
+        useFactory: () => ({ settings: { maxLimit: 4 } }),
+      };
+
+    expect(registerOptions).toBeDefined();
+    expect(registerAsyncOptions).toBeDefined();
+  });
 
   it(
     'refuses one a forRootAsync factory gives at startup',

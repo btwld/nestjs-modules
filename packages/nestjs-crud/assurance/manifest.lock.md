@@ -661,11 +661,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-OVR-001
 
-- kind: OVR · status: accepted · decidedIn: CRUD-DEC-018
-- statement: sha256:e9f287399810
+- kind: OVR · status: accepted · decidedIn: CRUD-DEC-020
+- statement: sha256:1778162d54d4
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > lists every row on a route that opts out, under the default
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > lists every row when forRoot opts out
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with forRoot setting false, 'forRoot first', every list is uncapped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with forRoot setting false, 'register first', every list is uncapped
 
 ## CRUD-SEC-001
 
@@ -1146,39 +1148,31 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-031
 
-- kind: SEC · status: accepted · decidedIn: CRUD-DEC-017
-- statement: sha256:7e4407e9ba15
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-020
+- statement: sha256:3f8b3b74315a
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > caps a list asked for a limit of 0
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the maxLimit forRoot gives
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > takes the route’s own maxLimit over the default
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'no settings', a list is capped at 100
   - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit a list takes when its route gives none > with 'settings without maxLimit', a list is capped at 100
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in each', 'forRoot first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in each', 'register first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in forRoot only', 'forRoot first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in forRoot only', 'register first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in neither', 'forRoot first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in neither', 'register first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'forRoot first', every list stays capped
-  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with maxLimit set 'in register only', 'register first', every list stays capped
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with forRoot setting '3', 'forRoot first', every list takes forRoot’s cap
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with forRoot setting '3', 'register first', every list takes forRoot’s cap
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with forRoot setting 'nothing', 'forRoot first', every list takes forRoot’s cap
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with forRoot and register() together > with forRoot setting 'nothing', 'register first', every list takes forRoot’s cap
+  - packages/nestjs-crud/src/__tests__/crud-default-max-limit.e2e-spec.ts › the maxLimit with register() and no forRoot > caps a list at 100
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > accepts @CrudMaxLimit(1)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > accepts @CrudMaxLimit(false)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses -1 in forRoot’s settings at startup
-  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses -1 in register()’s settings at startup
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 0 in forRoot’s settings at startup
-  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 0 in register()’s settings at startup
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 1.5 in forRoot’s settings at startup
-  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses 1.5 in register()’s settings at startup
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(-1)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(0)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(1.5)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(Infinity)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses @CrudMaxLimit(NaN)
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses Infinity in forRoot’s settings at startup
-  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses Infinity in register()’s settings at startup
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses NaN in forRoot’s settings at startup
-  - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses NaN in register()’s settings at startup
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > refuses one a forRootAsync factory gives at startup
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > starts with settings 1
   - packages/nestjs-crud/src/__tests__/crud-max-limit-refusal.spec.ts › a maxLimit that is not a positive whole number or false > starts with settings false
