@@ -1,11 +1,12 @@
 ---
 id: SHARED-DEC-005
-status: proposed
+status: accepted
 date: 2026-11-09
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-FEAT-028
 ---
 
 # Build the mechanism, ship no rows
@@ -36,7 +37,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-FEAT-028, accepted, with its covering tests in
+`packages/nestjs-repository/assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -47,3 +49,5 @@ Not recorded in the source.
 Source (local, untracked):
 `.claude/backup/object-authority-matrix-handoff.md:8-13, 106-110`. The
 handoff is undated; the date is its file's last modification.
+
+Accepted by Marshall Sorenson on 2026-11-23.

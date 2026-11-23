@@ -1,11 +1,12 @@
 ---
 id: SHARED-DEC-008
-status: proposed
+status: accepted
 date: 2026-11-13
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-036
 ---
 
 # Two rule layers: storage names and API names
@@ -42,11 +43,12 @@ Chosen option: "Two layers, each naming what it governs".
 
 - CRUD query params (filter, sort, search) are column names checked against
   access-control API paths, a real collision under renames, to be examined
-  with CRUD.
+  with access control's slice.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-036, accepted, with its covering tests in
+`packages/nestjs-repository/assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -57,3 +59,6 @@ None yet: no manifest has entries.
 ## More Information
 
 Source (local, untracked): `.claude/backup/branch-review-guide.md:233-243`.
+
+Accepted by Marshall Sorenson on 2026-11-23. The consequence was not examined
+with CRUD; it moved to access control's slice.

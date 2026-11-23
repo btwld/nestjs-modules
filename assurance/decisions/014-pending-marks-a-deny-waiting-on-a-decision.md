@@ -1,11 +1,13 @@
 ---
 id: SHARED-DEC-014
-status: proposed
+status: accepted
 date: 2026-11-15
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-028
+  - REPOSITORY-SEC-035
 ---
 
 # `pending: '<gate>'` marks a deny waiting on a decision
@@ -45,7 +47,8 @@ as the most audit-friendly.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-028 and REPOSITORY-SEC-035, accepted, with their covering tests
+in `packages/nestjs-repository/assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -56,3 +59,5 @@ Not recorded in the source.
 Source (local, untracked):
 `.claude/backup/plans/branch-followup-handoff.md:189-194, 233-236`; commit
 `b951edec`.
+
+Accepted by Marshall Sorenson on 2026-11-23.

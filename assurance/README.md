@@ -88,7 +88,8 @@ matter, `id` and `affects`. Copy [template.md](template.md) to start one.
   `NNN-<slug>.md` in a `decisions/` folder are records; this README and the template are not.
 - `status` is `proposed`, `accepted`, `rejected`, `deprecated`, or `superseded by <id>`.
 - `affects` lists the manifest entry ids the record decides. The check fails on an id of the
-  module's own manifest that doesn't exist.
+  module's own manifest that doesn't exist. A root (`SHARED`) record's `affects` lists the
+  entries it governs: each keeps its own module record as `decidedIn`.
 - *Confirmation* names the manifest entries and `covers()` tests that show the decision holds.
 - Records are repo-only. Package tarballs ship `dist/` and nothing else.
 - Module records are linted with the package docs (80 columns); root records aren't.

@@ -1,6 +1,6 @@
 ---
 id: SHARED-DEC-013
-status: proposed
+status: accepted
 date: 2026-11-14
 decision-makers: [Marshall Sorenson]
 consulted: []
@@ -29,14 +29,14 @@ Chosen option: entity keys and classes are singular. Examples and docs use
 
 ### Consequences
 
-- **Unresolved exception:** two names were left plural pending Marshall
-  Sorenson's call, and the question is still open: `'user-rules'` (the per-user-grants
-  resource, which isn't an entity) and `'user-credentials'` (in the
-  nestjs-user README, matching the `UserCredentials` aggregate).
+- `'user-rules'` stays plural: it is the per-user-grants resource in access
+  control, not an entity key.
+- `'user-credentials'`, the nestjs-user entity key, becomes
+  `'user-credential'`, though its aggregate is `UserCredentials`.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+No manifest entry: a naming convention.
 
 ## Pros and Cons of the Options
 
@@ -48,3 +48,6 @@ Source (local, untracked):
 `.claude/backup/branch-followup-review.md:100-101, 110-112`; commit
 `78063a55`. The open question is also recorded in
 `.claude/backup/branch-followup-handoff.md`.
+
+Accepted by Marshall Sorenson on 2026-11-23, deciding the two names the source
+left open.

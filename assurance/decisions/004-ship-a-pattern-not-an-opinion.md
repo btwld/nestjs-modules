@@ -1,6 +1,6 @@
 ---
 id: SHARED-DEC-004
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
@@ -36,7 +36,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+No manifest entry: the decision limits what may be built, not what a module
+guarantees.
 
 ## Pros and Cons of the Options
 
@@ -47,3 +48,5 @@ Not recorded in the source.
 Source (local, untracked): `.claude/backup/object-authority-matrix-plan.md:53-56`.
 The source's example of a fitting mechanism is the
 home-built `MatrixAuthority`, which was not built (REPOSITORY-DEC-003).
+
+Accepted by Marshall Sorenson on 2026-11-23.

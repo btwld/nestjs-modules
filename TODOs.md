@@ -45,7 +45,9 @@ done — see git history for what shipped. Reference notes that are not work liv
       `ROW_SCOPE_*`, `TRANSACTION_*`, `*_BOOT_CHECK_FAILED`, ...), TypeORM driver 4,
       Drizzle driver 2, user 3, otp 1, cache 1, crud 1. Rename in one sweep, with the
       tests and READMEs that name them; list them with
-      `grep -rhoE "errorCode = '[A-Z_]+'" packages/*/src | grep -v "_ERROR'"`.
+      `grep -rhoE "errorCode = '[A-Z_]+'" packages/*/src | grep -v "_ERROR'"`. Each
+      accepted manifest entry naming an old code is restated through the reopen path
+      (SHARED-DEC-012).
 
   5. **One meaning for "public route"** (M, DX) — "public" means different things
       depending on who reads it (user, 2026-11-15). Review them and settle on one
@@ -102,9 +104,44 @@ done — see git history for what shipped. Reference notes that are not work liv
       or accepted invitation deleted through CRUD is reported as active. No test
       exercises that path.
 
+  9. **Role examples in core's TSDoc** (S, docs; 2026-11-23) — four TSDoc examples in
+      `nestjs-core` show role checks: `Spec.hasRole('admin')` in
+      `infrastructure/hook/decorators/specification.decorator.ts`, `hook.decorator.ts`
+      and `hook-method.decorator.ts`, and `user.role === 'admin'` in
+      `infrastructure/hook/specification/composite-specification.ts`. They ship in the
+      `.d.ts`, against CLAUDE.md rule 2 (role checks live only in README examples), and
+      `Spec.hasRole` names a helper that doesn't exist. Replace them with examples over
+      the implementer's own data.
+
+ 10. **Singular entity keys in docs, and `'user-credential'`** (S, wire-visible for the
+      key; 2026-11-23, SHARED-DEC-013) — the module TSDoc examples use plural keys:
+      `key: 'orders'` in the six TypeORM database modules
+      (`nestjs-repository-typeorm/src/<database>/typeorm-<database>-repository.module.ts`)
+      and `key: 'books'` with `table: books` in the four Drizzle ones (11 occurrences).
+      Make them singular. Rename the nestjs-user entity key `'user-credentials'` to
+      `'user-credential'` (README, the invitation fixture, the module specs);
+      `'user-rules'` stays plural, as an access-control resource, not an entity key.
+
+ 11. **Adapter-level tests for the untested refusal sites** (S, tests; 2026-11-23) — ten
+      adapter refusals name the entity key but no test reaches them: TypeORM's
+      always-false where with no columns, upsert leaving the key unset, no row after
+      upsert, no row on the re-read, no primary key column; Drizzle's relation reaching
+      the adapter, create or upsert returning no row, no primary key column, no remove
+      date column, the guarded delete's conflict; Drizzle MySQL's create without its key.
+      Test each through a subclass that forces the fault, asserting the message names the
+      entity key, never the class, and the context holds both.
+
 # Parked
 
 Not ranked: reference notes, and work waiting on something else.
+
+  * **Federated refusals still name the entity class** (waiting on federation) — three
+      refusals on the federated read path in
+      `nestjs-repository/src/repository/repository-adapter.ts` name `metadata.name`: a
+      sort by a federated relation, a federated join without its column selected, and a
+      hook changing the row scope of a read with federated relations. SHARED-DEC-015
+      covers non-federated exceptions only; when federation thaws, make them name the
+      entity key, with the class in the context.
 
   * **Map common database errors to useful exceptions** — a failed query surfaces as
       `RepositoryDatabaseException`, which carries the raw `context.database` (the

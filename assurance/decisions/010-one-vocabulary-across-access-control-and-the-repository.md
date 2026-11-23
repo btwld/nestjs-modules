@@ -1,11 +1,12 @@
 ---
 id: SHARED-DEC-010
-status: proposed
+status: accepted
 date: 2026-11-14
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-018
 ---
 
 # One vocabulary across access control and the repository
@@ -43,7 +44,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-018, accepted, with its covering tests in
+`packages/nestjs-repository/assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -53,3 +55,5 @@ Not recorded in the source.
 
 Source (local, untracked): `.claude/backup/branch-followup-review.md:86-91`;
 commit `267a0b95`.
+
+Accepted by Marshall Sorenson on 2026-11-23.

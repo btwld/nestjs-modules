@@ -1,11 +1,16 @@
 ---
 id: SHARED-DEC-003
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-011
+  - REPOSITORY-SEC-014
+  - REPOSITORY-SEC-017
+  - REPOSITORY-SEC-018
+  - CRUD-SEC-023
 ---
 
 # Object authority is owned by the repository
@@ -37,7 +42,9 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-011, REPOSITORY-SEC-014, REPOSITORY-SEC-017, REPOSITORY-SEC-018
+and CRUD-SEC-023, accepted, with their covering tests in each package's
+`assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -49,3 +56,5 @@ Source (local, untracked):
 `.claude/backup/object-authority-matrix-plan.md:19-25, 38-42`. The source
 speaks of "the matrix"; the home-built matrix was replaced by
 `CaslAuthority` (REPOSITORY-DEC-003).
+
+Accepted by Marshall Sorenson on 2026-11-23.

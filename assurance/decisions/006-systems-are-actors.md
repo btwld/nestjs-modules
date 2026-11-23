@@ -1,11 +1,14 @@
 ---
 id: SHARED-DEC-006
-status: proposed
+status: accepted
 date: 2026-11-09
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-016
+  - REPOSITORY-SEC-017
+  - REPOSITORY-SEC-037
 ---
 
 # Systems are actors
@@ -35,7 +38,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-016, REPOSITORY-SEC-017 and REPOSITORY-SEC-037, accepted, with
+their covering tests in `packages/nestjs-repository/assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -47,3 +51,5 @@ Source (local, untracked): `.claude/backup/object-authority-matrix-handoff.md:75
 The handoff is undated; the date is its file's last
 modification. It is built as nestjs-core's `Actor`
 (`{ kind: 'system', name }`).
+
+Accepted by Marshall Sorenson on 2026-11-23.

@@ -1,11 +1,14 @@
 ---
 id: SHARED-DEC-001
-status: proposed
+status: accepted
 date: 2026-11-10
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-011
+  - REPOSITORY-SEC-038
+  - CRUD-SEC-001
 ---
 
 # Three authorization layers
@@ -53,7 +56,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-011, REPOSITORY-SEC-038 and CRUD-SEC-001, accepted, with their
+covering tests in each package's `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -64,3 +68,5 @@ Not recorded in the source.
 Source (local, untracked): `.claude/backup/object-authority-matrix-plan.md:8-27`.
 The source calls the single rule source "the matrix"; the
 home-built matrix was replaced by `CaslAuthority` (REPOSITORY-DEC-003).
+
+Accepted by Marshall Sorenson on 2026-11-23.

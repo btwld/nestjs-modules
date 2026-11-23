@@ -1,11 +1,13 @@
 ---
 id: SHARED-DEC-007
-status: proposed
+status: accepted
 date: 2026-11-13
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-015
+  - CRUD-SEC-024
 ---
 
 # Soft delete and restore are their own actions
@@ -39,7 +41,8 @@ routes for soft delete and restore, and CRUD's `ActionEnum` consumers.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-015 and CRUD-SEC-024, accepted, with their covering tests in each
+package's `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -49,3 +52,5 @@ Not recorded in the source.
 
 Source (local, untracked):
 `.claude/backup/branch-review-guide.md:182-185, 209-217`.
+
+Accepted by Marshall Sorenson on 2026-11-23.

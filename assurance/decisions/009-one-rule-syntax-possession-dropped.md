@@ -1,11 +1,12 @@
 ---
 id: SHARED-DEC-009
-status: proposed
+status: accepted
 date: 2026-11-13
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
-affects: []
+affects:
+  - REPOSITORY-SEC-036
 ---
 
 # One rule syntax for both layers; possession dropped
@@ -48,7 +49,8 @@ Not recorded in the source.
 
 ### Confirmation
 
-None yet: no manifest has entries.
+REPOSITORY-SEC-036, accepted, with its covering tests in
+`packages/nestjs-repository/assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
@@ -61,3 +63,5 @@ Source (local, untracked): `.claude/backup/branch-review-guide.md:244-262`.
 The source also has a deny's `reason` mean the decision still pending (the
 gate) in both layers; that was later replaced by `pending` (SHARED-DEC-014),
 and `reason` now explains a final deny.
+
+Accepted by Marshall Sorenson on 2026-11-23.
