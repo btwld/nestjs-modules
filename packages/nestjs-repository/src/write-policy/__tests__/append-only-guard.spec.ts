@@ -265,7 +265,7 @@ describe('append-only guard', () => {
       expect(error).toBeInstanceOf(EntityAlreadyExistsException);
       if (error instanceof EntityAlreadyExistsException) {
         expect(error.message).not.toContain('upsert');
-        expect(error.message).toContain('Item');
+        expect(error.message).toContain('items');
         expect(error.httpStatus).toBe(409);
       }
     });

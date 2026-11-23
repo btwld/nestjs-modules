@@ -42,6 +42,7 @@ import {
 import { RepoCtx } from '../context/interfaces/repository-context.interface.js';
 import { DeleteDateWriteException } from '../exceptions/delete-date-write.exception.js';
 import { EntityAlreadyExistsException } from '../exceptions/entity-already-exists.exception.js';
+import { type EntityExceptionOptionsInterface } from '../exceptions/entity-exception-options.interface.js';
 import { EntityNotFoundException } from '../exceptions/entity-not-found.exception.js';
 import { HookBootException } from '../exceptions/hook-boot.exception.js';
 import { InvalidColumnValueException } from '../exceptions/invalid-column-value.exception.js';
@@ -483,8 +484,9 @@ export abstract class RepositoryAdapter<
 
   private get cascade(): CascadeWriter {
     this._cascade ??= new CascadeWriter(
-      this.metadata.name,
+      this.entityKey,
       this.cascadeRelations,
+      this.metadata.name,
     );
     return this._cascade;
   }
@@ -751,9 +753,10 @@ export abstract class RepositoryAdapter<
       (column) => !columns.includes(column),
     );
     if (unknown.length > 0) {
-      throw new UnknownColumnException(this.metadata.name, unknown, {
+      throw new UnknownColumnException(this.entityKey, unknown, {
         message: 'Cannot read %s — not a column of this entity: %s',
-        messageParams: [this.metadata.name, unknown.join(', ')],
+        messageParams: [this.entityKey, unknown.join(', ')],
+        ...this.named,
       });
     }
 
@@ -969,7 +972,7 @@ export abstract class RepositoryAdapter<
     if (column === undefined) return;
 
     if (values.some((value) => isObject(value) && value[column] != null)) {
-      throw new DeleteDateWriteException(this.metadata.name, column);
+      throw new DeleteDateWriteException(this.entityKey, column, this.named);
     }
   }
 
@@ -1064,6 +1067,14 @@ export abstract class RepositoryAdapter<
     return normalizeActor(appCtx.with(ActorCtx));
   }
 
+  /**
+   * The entity's class name, for an exception's context: its message names
+   * the entity key instead.
+   */
+  private get named(): EntityExceptionOptionsInterface {
+    return { entityName: this.metadata.name };
+  }
+
   protected get permeator(): RepoPermeatorFactory<Entity> {
     if (!this._permeator) {
       this._permeator = new RepoPermeatorFactory<Entity>(
@@ -1097,7 +1108,11 @@ export abstract class RepositoryAdapter<
   ): void {
     const host = AppContextHost.from(ctx);
     if (host.supports(TrxCtx) && host.with(TrxCtx).trx.isReadOnly) {
-      throw new ReadOnlyScopeWriteException(this.metadata.name, operation);
+      throw new ReadOnlyScopeWriteException(
+        this.entityKey,
+        operation,
+        this.named,
+      );
     }
   }
 
@@ -1271,11 +1286,12 @@ export abstract class RepositoryAdapter<
     ];
     const unknown = [...new Set(fields)].filter((field) => !columns.has(field));
     if (unknown.length > 0) {
-      throw new UnknownColumnException(this.metadata.name, unknown, {
+      throw new UnknownColumnException(this.entityKey, unknown, {
         message:
           'Cannot read %s — not a column of this entity: %s. Select, filter ' +
           'and sort on its own columns, and on a relation through join',
-        messageParams: [this.metadata.name, unknown.join(', ')],
+        messageParams: [this.entityKey, unknown.join(', ')],
+        ...this.named,
       });
     }
 
@@ -1376,16 +1392,16 @@ export abstract class RepositoryAdapter<
         ),
       ];
       if (unknownRelated.length > 0) {
-        throw new UnknownColumnException(this.metadata.name, unknownRelated, {
+        throw new UnknownColumnException(this.entityKey, unknownRelated, {
           message:
-            'Cannot read %s.%s — not a column of %s: %s. Filter and sort on ' +
-            'its own columns',
+            'Cannot read %s.%s — not a column of the related entity: %s. ' +
+            'Filter and sort on its own columns',
           messageParams: [
-            this.metadata.name,
+            this.entityKey,
             relation.name,
-            relation.targetEntity,
             unknownRelated.join(', '),
           ],
+          ...this.named,
         });
       }
     }
@@ -2401,7 +2417,7 @@ export abstract class RepositoryAdapter<
         versionGuard &&
         storedRow[versionGuard.column] !== versionGuard.value
       ) {
-        throw new OptimisticLockException(this.metadata.name);
+        throw new OptimisticLockException(this.entityKey, this.named);
       }
 
       // Idempotent rather than rejected: a retried delete must not fail.
@@ -2490,7 +2506,7 @@ export abstract class RepositoryAdapter<
         versionGuard &&
         storedRow[versionGuard.column] !== versionGuard.value
       ) {
-        throw new OptimisticLockException(this.metadata.name);
+        throw new OptimisticLockException(this.entityKey, this.named);
       }
 
       // Nothing to restore: nothing is written, recorded or cascaded.
@@ -2638,7 +2654,11 @@ export abstract class RepositoryAdapter<
    */
   private assertAppendable(operation: string): void {
     if (isAppendOnly(this.writePolicyDeclaration)) {
-      throw new AppendOnlyViolationException(this.metadata.name, operation);
+      throw new AppendOnlyViolationException(
+        this.entityKey,
+        operation,
+        this.named,
+      );
     }
   }
 
@@ -2657,7 +2677,7 @@ export abstract class RepositoryAdapter<
     this.assertHoldsDeleteDate(entity, deleteDateColumn);
 
     if (this.isSoftDeleted(entity, deleteDateColumn)) {
-      throw new SoftDeletedImmutableException(this.metadata.name);
+      throw new SoftDeletedImmutableException(this.entityKey, this.named);
     }
   }
 
@@ -2707,7 +2727,7 @@ export abstract class RepositoryAdapter<
     if (existing) {
       // The default message points at `upsert`, which append-only refuses.
       throw new EntityAlreadyExistsException(
-        this.metadata.name,
+        this.entityKey,
         isAppendOnly(this.writePolicyDeclaration)
           ? {
               message:
@@ -2715,8 +2735,9 @@ export abstract class RepositoryAdapter<
                 'exists — append-only records are never overwritten. Give a ' +
                 'new record an id the application generates, never one from ' +
                 'the request',
+              ...this.named,
             }
-          : undefined,
+          : this.named,
       );
     }
   }
@@ -2742,9 +2763,10 @@ export abstract class RepositoryAdapter<
       .filter((key) => key !== undefined);
     if (this.distinctKeys(keys).length === keys.length) return;
 
-    throw new EntityAlreadyExistsException(this.metadata.name, {
+    throw new EntityAlreadyExistsException(this.entityKey, {
       message:
         'Cannot create %s: two of the records given name the same primary key',
+      ...this.named,
     });
   }
 
@@ -2769,7 +2791,11 @@ export abstract class RepositoryAdapter<
       ctx,
     });
     if (stored.length < keys.length) {
-      throw new EntityNotFoundException(this.metadata.name, 'deleteMany');
+      throw new EntityNotFoundException(
+        this.entityKey,
+        'deleteMany',
+        this.named,
+      );
     }
   }
 
@@ -2848,11 +2874,12 @@ export abstract class RepositoryAdapter<
       if (!(relation.name in values)) continue;
 
       throw new RelationWriteException(
-        this.metadata.name,
+        this.entityKey,
         relation.name,
         (relation.foreignKey ?? [])
           .map((column) => column.from)
           .filter((column) => column !== relation.name),
+        this.named,
       );
     }
 
@@ -2873,12 +2900,16 @@ export abstract class RepositoryAdapter<
         (keys.has(key) && !this.isKeyValue(values[key])),
     );
     if (invalid.length) {
-      throw new InvalidColumnValueException(this.metadata.name, invalid);
+      throw new InvalidColumnValueException(
+        this.entityKey,
+        invalid,
+        this.named,
+      );
     }
 
     const unknown = Object.keys(values).filter((key) => !allowed.has(key));
     if (unknown.length) {
-      throw new UnknownColumnException(this.metadata.name, unknown);
+      throw new UnknownColumnException(this.entityKey, unknown, this.named);
     }
 
     return owned;
@@ -2975,9 +3006,11 @@ export abstract class RepositoryAdapter<
       primaryColumn in values &&
       !this.sameKey(values[primaryColumn], target[primaryColumn])
     ) {
-      throw new PrimaryKeyImmutableException(this.metadata.name, [
-        primaryColumn,
-      ]);
+      throw new PrimaryKeyImmutableException(
+        this.entityKey,
+        [primaryColumn],
+        this.named,
+      );
     }
   }
 
@@ -3052,7 +3085,7 @@ export abstract class RepositoryAdapter<
 
     // Numeric compare: a bigint version column hydrates as a string.
     if (Number(entity[versionColumn]) !== expectedVersion) {
-      throw new OptimisticLockException(this.metadata.name);
+      throw new OptimisticLockException(this.entityKey, this.named);
     }
   }
 

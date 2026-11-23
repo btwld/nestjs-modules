@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from '../../exceptions/entity-exception-options.interface.js';
 
 /**
  * Exception thrown when an operation would change a row on an entity declared
@@ -19,26 +18,33 @@ import {
  */
 export class AppendOnlyViolationException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     operation: string;
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     operation: string,
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message:
         'Cannot %s %s: it is declared append-only, so a stored row can never ' +
         'change. Append a new record that references the original instead',
-      messageParams: [operation, entityName],
+      messageParams: [operation, entityKey],
       httpStatus: HttpStatus.CONFLICT,
       fault: 'usage',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, operation };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      operation,
+    };
     this.errorCode = 'APPEND_ONLY_VIOLATION';
   }
 }

@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when a write payload, or a read's select, within, filter
@@ -15,26 +14,33 @@ import {
  */
 export class UnknownColumnException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     properties: string[];
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     properties: string[],
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message:
         'Cannot write %s — not a property of this entity: %s. Send only ' +
         'its own column properties, and relations by their property name',
-      messageParams: [entityName, properties.join(', ')],
+      messageParams: [entityKey, properties.join(', ')],
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, properties };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      properties,
+    };
     this.errorCode = 'UNKNOWN_COLUMN';
   }
 }

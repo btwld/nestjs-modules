@@ -24,18 +24,15 @@ export class RepositoryQueryException extends RuntimeException {
 
   constructor(
     entityKey: string,
-    {
-      entityName,
-      properties,
-      ...options
-    }: RepositoryQueryExceptionOptionsInterface = {},
+    options: RepositoryQueryExceptionOptionsInterface = {},
   ) {
+    const { entityName, properties, ...runtime } = options;
     super({
       message: 'Error while trying to query the %s repository',
       messageParams: [entityKey],
       safeMessage: 'The repository could not complete the request',
       fault: 'internal',
-      ...options,
+      ...runtime,
     });
 
     this.context = {

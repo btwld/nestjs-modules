@@ -24,6 +24,26 @@ export class MessageSendingFilterFixture implements ExceptionFilter<HttpExceptio
   }
 }
 
+/**
+ * Expects `error` to be sent, by a filter that sends its message, naming the
+ * entity key `entityKey` and never the class `entityName`, both of which its
+ * context holds.
+ */
+export function expectNamedByKey(
+  error: unknown,
+  entityKey: string,
+  entityName: string,
+): void {
+  expect(error).toBeInstanceOf(HttpException);
+  if (!(error instanceof HttpException)) return;
+
+  const { message } = sentBody(error);
+  expect(message).toContain(entityKey);
+  expect(message).not.toContain(entityName);
+  expect(error).toHaveProperty('context.entityKey', entityKey);
+  expect(error).toHaveProperty('context.entityName', entityName);
+}
+
 /** The body `MessageSendingFilterFixture` sends for `exception`. */
 export function sentBody(exception: HttpException): SentBodyFixtureInterface {
   const sent: SentBodyFixtureInterface[] = [];

@@ -119,11 +119,13 @@ export { CorrectionChainDepthException } from './write-policy/exceptions/correct
 export { CorrectionChainCycleException } from './write-policy/exceptions/correction-chain-cycle.exception.js';
 export { ActivityBootException } from './activity/exceptions/activity-boot.exception.js';
 export { ActivityWriteException } from './activity/exceptions/activity-write.exception.js';
+export { ActivityWriteExceptionOptionsInterface } from './activity/exceptions/activity-write-exception-options.interface.js';
 export { HookBootException } from './exceptions/hook-boot.exception.js';
 export { RepositoryBootException } from './exceptions/repository-boot.exception.js';
 export { RepositoryUnboundException } from './exceptions/repository-unbound.exception.js';
 export { RepositoryQueryException } from './exceptions/repository-query.exception.js';
 export { RepositoryQueryExceptionOptionsInterface } from './exceptions/repository-query-exception-options.interface.js';
+export { EntityExceptionOptionsInterface } from './exceptions/entity-exception-options.interface.js';
 export { RepositoryDatabaseException } from './exceptions/repository-database.exception.js';
 export { RepositoryDatabaseErrorInterface } from './repository/interfaces/repository-database-error.interface.js';
 export { OptimisticLockException } from './exceptions/optimistic-lock.exception.js';

@@ -1,7 +1,6 @@
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when a repository write is called inside a read-only
@@ -13,23 +12,30 @@ import {
  */
 export class ReadOnlyScopeWriteException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     operation: string;
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     operation: string,
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message: 'Cannot %s %s inside a read-only transaction scope',
-      messageParams: [operation, entityName],
+      messageParams: [operation, entityKey],
       fault: 'usage',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, operation };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      operation,
+    };
     this.errorCode = 'READ_ONLY_SCOPE_WRITE_ERROR';
   }
 }

@@ -1,7 +1,6 @@
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type ActivityWriteExceptionOptionsInterface } from './activity-write-exception-options.interface.js';
 
 /**
  * Exception thrown when a write's activity records could not be stored.
@@ -12,23 +11,32 @@ import {
  */
 export class ActivityWriteException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
-    storeName: string;
+    entityKey: string;
+    entityName?: string;
+    storeKey: string;
+    storeName?: string;
   };
 
   constructor(
-    entityName: string,
-    storeName: string,
-    options?: RuntimeExceptionOptions,
+    entityKey: string,
+    storeKey: string,
+    options: ActivityWriteExceptionOptionsInterface = {},
   ) {
+    const { entityName, storeName, ...runtime } = options;
     super({
       message: 'Cannot record a write to %s in activity store %s',
-      messageParams: [entityName, storeName],
+      messageParams: [entityKey, storeKey],
       fault: 'internal',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, storeName };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      storeKey,
+      ...(storeName === undefined ? {} : { storeName }),
+    };
     this.errorCode = 'ACTIVITY_WRITE_FAILED';
   }
 }

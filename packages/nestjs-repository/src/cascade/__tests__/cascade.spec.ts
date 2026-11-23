@@ -40,6 +40,7 @@ import {
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import { type TenantScopeFixture } from '../../__fixtures__/memory/order-row-scope.fixture.js';
+import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { CascadeWriteException } from '../../exceptions/cascade-write.exception.js';
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { EntityNotFoundException } from '../../exceptions/entity-not-found.exception.js';
@@ -249,9 +250,12 @@ describe('cascading writes', () => {
         const untyped: MemoryRepositoryFixture<PlainLiteralObject> =
           moduleRef.get(getDynamicRepositoryToken(INVOICE_TOKEN));
 
-        await expect(
-          untyped.create({ number: 'A-1', ...payload }, { ctx: ACME }),
-        ).rejects.toThrow(CascadeWriteException);
+        const error = await untyped
+          .create({ number: 'A-1', ...payload }, { ctx: ACME })
+          .catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(CascadeWriteException);
+        expectNamedByKey(error, INVOICE_TOKEN, 'Invoice');
       }),
     );
 
@@ -359,9 +363,12 @@ describe('cascading writes', () => {
         { ctx: ACME },
       );
 
-      await expect(
-        invoices.update(invoice, { receipt: { total: 20 } }, { ctx: ACME }),
-      ).rejects.toMatchObject({ httpStatus: HttpStatus.CONFLICT });
+      const error = await invoices
+        .update(invoice, { receipt: { total: 20 } }, { ctx: ACME })
+        .catch((caught: unknown) => caught);
+
+      expect(error).toMatchObject({ httpStatus: HttpStatus.CONFLICT });
+      expectNamedByKey(error, INVOICE_TOKEN, 'Invoice');
 
       expect(receipts.stored.map(({ total }) => total)).toEqual([10, 11]);
     });
@@ -785,9 +792,12 @@ describe('cascading without row scope', () => {
       const gone = await invoices.create({ number: 'B-1' });
       await invoices.delete(gone);
 
-      await expect(invoices.deleteMany([kept, gone])).rejects.toThrow(
-        EntityNotFoundException,
-      );
+      const error = await invoices
+        .deleteMany([kept, gone])
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(EntityNotFoundException);
+      expectNamedByKey(error, INVOICE_TOKEN, 'Invoice');
 
       expect(invoices.stored).toHaveLength(1);
       expect(lines.stored.map(({ sku }) => sku)).toEqual(['widget']);

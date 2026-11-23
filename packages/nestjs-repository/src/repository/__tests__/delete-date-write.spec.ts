@@ -58,6 +58,7 @@ function expectRefused(error: unknown): void {
   if (error instanceof DeleteDateWriteException) {
     expect(error.context).toEqual(
       expect.objectContaining({
+        entityKey: 'employees',
         entityName: 'Employee',
         column: 'dateDeleted',
       }),

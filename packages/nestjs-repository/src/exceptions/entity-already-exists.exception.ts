@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when `create` or `createMany` is given a primary key that
@@ -17,20 +16,31 @@ import {
  * for insert-or-update.
  */
 export class EntityAlreadyExistsException extends RuntimeException {
-  declare context: RuntimeException['context'] & { entityName: string };
+  declare context: RuntimeException['context'] & {
+    entityKey: string;
+    entityName?: string;
+  };
 
-  constructor(entityName: string, options?: RuntimeExceptionOptions) {
+  constructor(
+    entityKey: string,
+    options: EntityExceptionOptionsInterface = {},
+  ) {
+    const { entityName, ...runtime } = options;
     super({
       message:
         'Cannot create %s: a record with that primary key already exists — ' +
         'use upsert() to insert or update',
-      messageParams: [entityName],
+      messageParams: [entityKey],
       httpStatus: HttpStatus.CONFLICT,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+    };
     this.errorCode = 'ENTITY_ALREADY_EXISTS';
   }
 }

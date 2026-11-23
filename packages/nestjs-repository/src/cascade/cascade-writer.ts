@@ -36,9 +36,15 @@ const REMOVAL_ACTIONS: Record<CascadeRemoval, ActionEnum> = {
  * The related row's foreign key is always set to the parent's key.
  */
 export class CascadeWriter {
+  /**
+   * @param entityKey - The parent's entity key, which a refusal names.
+   * @param relations - The parent's cascade relations, by name.
+   * @param entityName - The parent's class name, kept in a refusal's context.
+   */
   constructor(
-    private readonly entityName: string,
+    private readonly entityKey: string,
     private readonly relations: ReadonlyMap<string, CascadeRelation>,
+    private readonly entityName: string,
   ) {}
 
   /** `payload` without its cascade relations, and their values. */
@@ -177,10 +183,10 @@ export class CascadeWriter {
       const toOne = relation.cardinality === 'one';
       if (toOne && existing.size > 1) {
         throw new CascadeWriteException(
-          this.entityName,
+          this.entityKey,
           relation.name,
           `one stored row, not ${existing.size}`,
-          { httpStatus: HttpStatus.CONFLICT },
+          { httpStatus: HttpStatus.CONFLICT, entityName: this.entityName },
         );
       }
 
@@ -322,18 +328,20 @@ export class CascadeWriter {
     if (relation.cardinality === 'many') {
       if (Array.isArray(value) && value.every(isPlainRow)) return value;
       throw new CascadeWriteException(
-        this.entityName,
+        this.entityKey,
         relation.name,
         'a list of objects',
+        { entityName: this.entityName },
       );
     }
 
     if (value === null) return [];
     if (isPlainRow(value)) return [value];
     throw new CascadeWriteException(
-      this.entityName,
+      this.entityKey,
       relation.name,
       'an object or null',
+      { entityName: this.entityName },
     );
   }
 

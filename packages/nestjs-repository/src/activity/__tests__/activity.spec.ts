@@ -40,7 +40,10 @@ import {
 import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import { type TenantScopeFixture } from '../../__fixtures__/memory/order-row-scope.fixture.js';
-import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
+import {
+  expectNamedByKey,
+  sentBody,
+} from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
 import {
@@ -593,6 +596,20 @@ describe('activity', () => {
           httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
           fault: 'internal',
         });
+
+        const error = await failure.catch((caught: unknown) => caught);
+        expectNamedByKey(error, WIDGET_TOKEN, 'Widget');
+        if (error instanceof ActivityWriteException) {
+          expect(sentBody(error).message).toEqual(
+            'Cannot record a write to widgets in activity store activities',
+          );
+          expect(error.context).toEqual(
+            expect.objectContaining({
+              storeKey: ACTIVITY_TOKEN,
+              storeName: 'Activity',
+            }),
+          );
+        }
       }),
     );
   });

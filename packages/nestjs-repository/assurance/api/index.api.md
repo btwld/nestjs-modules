@@ -71,12 +71,19 @@ export interface ActivityRegistration {
 
 // @public
 export class ActivityWriteException extends RuntimeException {
-    constructor(entityName: string, storeName: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, storeKey: string, options?: ActivityWriteExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
-        storeName: string;
+        entityKey: string;
+        entityName?: string;
+        storeKey: string;
+        storeName?: string;
     };
+}
+
+// @public
+export interface ActivityWriteExceptionOptionsInterface extends EntityExceptionOptionsInterface {
+    storeName?: string;
 }
 
 // @public
@@ -183,10 +190,11 @@ export type AfterWriteMethod<Entity extends PlainLiteralObject = PlainLiteralObj
 
 // @public
 export class AppendOnlyViolationException extends RuntimeException {
-    constructor(entityName: string, operation: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, operation: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         operation: string;
     };
 }
@@ -351,10 +359,11 @@ export type BeforeWriteMethod<Entity extends PlainLiteralObject = PlainLiteralOb
 
 // @public
 export class CascadeWriteException extends RuntimeException {
-    constructor(entityName: string, relation: string, expected: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, relation: string, expected: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         relation: string;
     };
 }
@@ -389,10 +398,11 @@ export interface CorrectionChainRecord extends PlainLiteralObject {
 
 // @public
 export class DeleteDateWriteException extends RuntimeException {
-    constructor(entityName: string, column: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, column: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         column: string;
     };
 }
@@ -404,10 +414,11 @@ export interface DynamicRepositoryModule extends Pick<DynamicModule, 'module' | 
 
 // @public
 export class EntityAlreadyExistsException extends RuntimeException {
-    constructor(entityName: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
     };
 }
 
@@ -415,11 +426,17 @@ export class EntityAlreadyExistsException extends RuntimeException {
 export type EntityColumn<T extends PlainLiteralObject = PlainLiteralObject> = keyof T & string;
 
 // @public
+export interface EntityExceptionOptionsInterface extends RuntimeExceptionOptions {
+    entityName?: string;
+}
+
+// @public
 export class EntityNotFoundException extends RuntimeException {
-    constructor(entityName: string, operation: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, operation: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         operation: string;
     };
 }
@@ -492,10 +509,11 @@ export const InjectDynamicRepository: (key: string) => PropertyDecorator & Param
 
 // @public
 export class InvalidColumnValueException extends RuntimeException {
-    constructor(entityName: string, properties: string[], options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, properties: string[], options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         properties: string[];
     };
 }
@@ -531,10 +549,11 @@ export interface JoinClause {
 
 // @public
 export class OptimisticLockException extends RuntimeException {
-    constructor(entityName: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
     };
 }
 
@@ -598,20 +617,22 @@ export interface OrderSortKeyDesc<T extends PlainLiteralObject = PlainLiteralObj
 
 // @public
 export class PrimaryKeyImmutableException extends RuntimeException {
-    constructor(entityName: string, columns: string[], options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, columns: string[], options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         columns: string[];
     };
 }
 
 // @public
 export class ReadOnlyScopeWriteException extends RuntimeException {
-    constructor(entityName: string, operation: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, operation: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         operation: string;
     };
 }
@@ -625,10 +646,11 @@ export interface RelationConfig {
 
 // @public
 export class RelationWriteException extends RuntimeException {
-    constructor(entityName: string, relation: string, foreignKey: string[], options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, relation: string, foreignKey: string[], options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         relation: string;
         foreignKey: string[];
     };
@@ -1042,7 +1064,7 @@ export interface RepositoryProviderOptions<Entity extends PlainLiteralObject = P
 
 // @public
 export class RepositoryQueryException extends RuntimeException {
-    constructor(entityKey: string, input?: RepositoryQueryExceptionOptionsInterface);
+    constructor(entityKey: string, options?: RepositoryQueryExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
         entityKey: string;
@@ -1052,8 +1074,7 @@ export class RepositoryQueryException extends RuntimeException {
 }
 
 // @public
-export interface RepositoryQueryExceptionOptionsInterface extends RuntimeExceptionOptions {
-    entityName?: string;
+export interface RepositoryQueryExceptionOptionsInterface extends EntityExceptionOptionsInterface {
     properties?: readonly string[];
 }
 
@@ -1305,10 +1326,11 @@ export type ScalarValue = string | number;
 
 // @public
 export class SoftDeletedImmutableException extends RuntimeException {
-    constructor(entityName: string, options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
     };
 }
 
@@ -1466,10 +1488,11 @@ export const TrxCtx: OverlayRef<"withTrx", TransactionContextInterface, []>;
 
 // @public
 export class UnknownColumnException extends RuntimeException {
-    constructor(entityName: string, properties: string[], options?: RuntimeExceptionOptions);
+    constructor(entityKey: string, properties: string[], options?: EntityExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityName: string;
+        entityKey: string;
+        entityName?: string;
         properties: string[];
     };
 }

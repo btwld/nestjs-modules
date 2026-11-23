@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when the data of a write other than `softDelete` sets the
@@ -17,24 +16,31 @@ import {
  */
 export class DeleteDateWriteException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     column: string;
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     column: string,
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message: 'Cannot write %s.%s — soft delete the row with softDelete()',
-      messageParams: [entityName, column],
+      messageParams: [entityKey, column],
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, column };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      column,
+    };
     this.errorCode = 'DELETE_DATE_WRITE_REFUSED_ERROR';
   }
 }

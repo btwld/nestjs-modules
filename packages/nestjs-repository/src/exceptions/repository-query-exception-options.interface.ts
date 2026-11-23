@@ -1,12 +1,7 @@
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /** Options of a `RepositoryQueryException`. */
-export interface RepositoryQueryExceptionOptionsInterface extends RuntimeExceptionOptions {
-  /**
-   * The entity's class name, kept in the context for logs. A message names
-   * the entity key, never the class.
-   */
-  entityName?: string;
+export interface RepositoryQueryExceptionOptionsInterface extends EntityExceptionOptionsInterface {
   /**
    * The properties a result held that nothing asked for, kept in the
    * context for logs. A message never names them.

@@ -64,7 +64,12 @@ async function expectRefused(
   expect(error).toBeInstanceOf(RelationWriteException);
   if (error instanceof RelationWriteException) {
     expect(error.context).toEqual(
-      expect.objectContaining({ entityName: 'Employee', relation, foreignKey }),
+      expect.objectContaining({
+        entityKey: 'employees',
+        entityName: 'Employee',
+        relation,
+        foreignKey,
+      }),
     );
     expect(error.httpStatus).toBe(400);
   }

@@ -74,17 +74,15 @@ export class ActivityWriter {
     } catch (error) {
       // A store refusal keeps its status and fault, so a scope the caller
       // lacks reads as the refusal it is, not as a server failure.
-      throw new ActivityWriteException(
-        this.entity.name,
-        this.binding.store.metadata.name,
-        error instanceof RuntimeException
-          ? {
-              originalError: error,
-              httpStatus: error.httpStatus,
-              fault: error.fault,
-            }
-          : { originalError: error },
-      );
+      const { store } = this.binding;
+      throw new ActivityWriteException(this.entity.key, store.entityKey, {
+        entityName: this.entity.name,
+        storeName: store.metadata.name,
+        originalError: error,
+        ...(error instanceof RuntimeException
+          ? { httpStatus: error.httpStatus, fault: error.fault }
+          : {}),
+      });
     }
   }
 
