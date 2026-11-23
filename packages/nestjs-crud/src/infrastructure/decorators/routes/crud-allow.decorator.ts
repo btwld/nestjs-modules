@@ -10,7 +10,8 @@ import {
 /**
  * CRUD allow route decorator.
  *
- * Set the CRUD allow query option.
+ * Set the columns a route may return. A method's list is intersected with
+ * the class's, so it can only narrow what the class allows.
  */
 export const CrudAllow = CrudMetadata.createWrappedDecorator(
   {

@@ -10,7 +10,8 @@ import {
 /**
  * CRUD filter route decorator.
  *
- * Set the CRUD filter query option.
+ * Set the route's default filter. A method's filter is ANDed with the
+ * class's, so it can only narrow what the class lets a route read.
  */
 export const CrudFilter = CrudMetadata.createWrappedDecorator(
   {

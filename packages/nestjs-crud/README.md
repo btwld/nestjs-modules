@@ -908,7 +908,16 @@ refused and nothing is written, with or without `returnDeleted` or
 ## Route Option Decorators
 
 Route option decorators configure query behavior on a per-method basis.
-Method-level settings override controller-level defaults.
+Set on the controller, they apply to every route. A method's restrictions
+only combine with the controller's, so a route can narrow what the
+controller allows but never widen it:
+
+- `@CrudFilter`: the method's filter is ANDed with the controller's.
+- `@CrudAllow`: a route may return only columns both lists name.
+- `@CrudExclude`: a route leaves out columns either list names.
+- `@CrudPersist`, `@CrudSort` and `@CrudJoin`: both lists apply.
+
+Every other option set on the method replaces the controller's.
 
 | Decorator | Description |
 | --- | --- |

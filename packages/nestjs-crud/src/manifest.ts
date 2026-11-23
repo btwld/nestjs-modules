@@ -1307,10 +1307,11 @@ export const manifest = defineManifest({
       status: 'candidate',
       title: 'How route metadata resolves',
       statement:
-        'A route’s scalar options resolve from the method, then the class ' +
-        'and its ancestors, the first defined winning; allow, exclude, ' +
-        'persist, sort and join are the union of the method’s and the class ' +
-        'hierarchy’s.',
+        'A route’s restrictions only combine: its filter is the method’s ' +
+        'ANDed with the class’s, its allow is the columns both name, and ' +
+        'its exclude, persist, sort and join are the union of the method’s ' +
+        'and the class’s. Its other options resolve from the method, then ' +
+        'the class and its ancestors, the first defined winning.',
       evidence: {
         code: [
           {

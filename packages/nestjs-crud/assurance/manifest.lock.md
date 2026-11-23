@@ -604,8 +604,15 @@ Generated from the manifest and the test results. Do not edit.
 ## CRUD-INV-024
 
 - kind: INV · status: candidate
-- statement: sha256:42ef7a3da3ef
-- covers: none
+- statement: sha256:84ecfaec07e2
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-route-restrictions-combine.e2e-spec.ts › a method’s route restrictions combine with the controller’s > keeps the controller filter under the method filter
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (restrictions only combine) > ANDs a method filter in search form with a class filter list
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (restrictions only combine) > ANDs a method filter list with the class filter list
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (restrictions only combine) > intersects a method allow with the class allow
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (restrictions only combine) > keeps a lone filter as given
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (restrictions only combine) > keeps a lone method or class allow as given
+  - packages/nestjs-crud/src/infrastructure/services/__tests__/crud-metaview.service.spec.ts › CrudMetaview > getContextOptions (restrictions only combine) > unions a method exclude with the class exclude
 
 ## CRUD-INV-025
 

@@ -14,6 +14,7 @@ import { OrderSortKey } from '@concepta/nestjs-repository';
 import { PlainLiteralObject } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
 import { Type } from '@nestjs/common';
+import { WhereClause } from '@concepta/nestjs-repository';
 import { WhereCondition } from '@concepta/nestjs-repository';
 
 // Warning: (ae-forgotten-export) The symbol "CrudResolverInterface" needs to be exported by the entry point optional-cqrs.d.ts

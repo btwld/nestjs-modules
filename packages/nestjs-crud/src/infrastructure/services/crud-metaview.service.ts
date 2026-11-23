@@ -7,6 +7,7 @@ import {
 } from '@nestjs/swagger';
 
 import { Operation } from '@concepta/nestjs-core';
+import { EntityColumn, WhereClause } from '@concepta/nestjs-repository';
 
 import {
   ControllerTarget,
@@ -62,13 +63,20 @@ import { CrudSort } from '../decorators/routes/crud-sort.decorator.js';
 import { CrudValidate } from '../decorators/routes/crud-validate.decorator.js';
 import { CrudParamsOptionsInterface } from '../interfaces/crud-params-options.interface.js';
 import { CrudSerializationOptionsInterface } from '../interfaces/crud-serialization-options.interface.js';
+import { SConditionConverter } from '../request/crud-scondition.converter.js';
 import { CrudOptionsInterface } from '../request/interfaces/crud-options.interface.js';
+import { CrudQueryOptionsInterface } from '../request/interfaces/crud-query-options.interface.js';
 import {
   CrudResolverInterface,
   CrudResolverStatic,
 } from '../resolvers/interfaces/crud-resolver.interface.js';
 
 import { CrudMetadata } from './crud-metadata.service.js';
+
+/** A route's default filter, in any form it may be given. */
+type RouteFilter<Entity extends PlainLiteralObject> = NonNullable<
+  CrudQueryOptionsInterface<Entity>['filter']
+>;
 
 @Injectable()
 export class CrudMetaview<
@@ -88,10 +96,10 @@ export class CrudMetaview<
       },
 
       query: {
-        allow: CrudMetadata.getHierarchyArray(CrudAllow, handler, target),
+        allow: this.getAllow(target, handler),
         exclude: CrudMetadata.getHierarchyArray(CrudExclude, handler, target),
         persist: CrudMetadata.getHierarchyArray(CrudPersist, handler, target),
-        filter: CrudMetadata.getHierarchy(CrudFilter, handler, target) ?? {},
+        filter: this.getFilter(target, handler) ?? {},
         sort: CrudMetadata.getHierarchyArray(CrudSort, handler, target),
         limit: CrudMetadata.getHierarchy(CrudLimit, handler, target),
         maxLimit: CrudMetadata.getHierarchy(CrudMaxLimit, handler, target),
@@ -99,6 +107,49 @@ export class CrudMetaview<
         join: CrudMetadata.getHierarchyArray(CrudJoin, handler, target),
       },
     };
+  }
+
+  /**
+   * A route's allowed columns: the method's list intersected with the
+   * class's when both give one, else the one given. A method can only
+   * narrow what the class allows.
+   */
+  public getAllow(
+    target: ControllerTarget,
+    handler: MethodHandler,
+  ): EntityColumn<Entity>[] | undefined {
+    const own = CrudMetadata.get<EntityColumn<Entity>[]>(CrudAllow, handler);
+    const inherited = CrudMetadata.get<EntityColumn<Entity>[]>(
+      CrudAllow,
+      target,
+    );
+
+    if (own === undefined || inherited === undefined) return own ?? inherited;
+
+    return [...new Set(own.filter((column) => inherited.includes(column)))];
+  }
+
+  /**
+   * A route's default filter: when both the method and the class give one,
+   * the clauses of both, ANDed; else the one given, as given. A method can
+   * only narrow what the class lets a route read.
+   */
+  public getFilter(
+    target: ControllerTarget,
+    handler: MethodHandler,
+  ): RouteFilter<Entity> | undefined {
+    const own = CrudMetadata.get<RouteFilter<Entity>>(CrudFilter, handler);
+    const inherited = CrudMetadata.get<RouteFilter<Entity>>(CrudFilter, target);
+
+    if (own === undefined || inherited === undefined) return own ?? inherited;
+
+    return [...this.filterClauses(own), ...this.filterClauses(inherited)];
+  }
+
+  private filterClauses(filter: RouteFilter<Entity>): WhereClause[] {
+    if (Array.isArray(filter)) return filter;
+    const clause = SConditionConverter.convert(filter);
+    return clause ? [clause] : [];
   }
 
   public getOperation(handler: MethodHandler): Operation | undefined {
