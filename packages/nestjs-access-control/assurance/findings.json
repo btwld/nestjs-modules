@@ -1,1 +1,242 @@
-[]
+[
+  {
+    "id": "ACCESS-FND-001",
+    "fingerprint": "ACCESS-SEC-010|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-010",
+    "summary": "No test asserts that the except list is copied when the service is constructed, so a later change to the option's array changes no check.",
+    "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-002",
+    "fingerprint": "ACCESS-SEC-027|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-027",
+    "summary": "No test asserts that AccessControlContext getActor returns a frozen copy of the actor; the context spec checks only that it equals the actor given.",
+    "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-003",
+    "fingerprint": "ACCESS-SEC-047|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-047",
+    "summary": "No test asserts that with neither settings.grants nor a grantsProvider every checked route is refused.",
+    "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-004",
+    "fingerprint": "ACCESS-FEAT-027|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-FEAT-027",
+    "summary": "No test asserts that every exception the module throws extends AccessControlException; the exception spec checks each class's fault and errorCode only.",
+    "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-005",
+    "fingerprint": "ACCESS-SEC-034|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-034",
+    "summary": "appFilter is tested at the provider factory only: no test starts an application with appFilter false or an interceptor of its own and checks which filter runs.",
+    "evidence": ["src/__tests__/access-control.module.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-006",
+    "fingerprint": "ACCESS-SEC-037|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-037",
+    "summary": "No test asserts that without an actorResolver the module registers no actor overlay.",
+    "evidence": ["src/gateways/__tests__/access-context.overlay.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-007",
+    "fingerprint": "ACCESS-SEC-045|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-045",
+    "summary": "No test asserts the response body a CRUD policy refusal sends; the policy spec checks the exception and its context only.",
+    "evidence": ["src/gateways/http/__tests__/access-control-crud.policy.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-008",
+    "fingerprint": "ACCESS-SEC-017|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-017",
+    "summary": "No test in this package asserts that a rule with conditions is refused, in settings.grants at startup or from a grants provider at call time.",
+    "evidence": ["src/domain/services/__tests__/access-control.service.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-009",
+    "fingerprint": "ACCESS-FEAT-002|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-FEAT-002",
+    "summary": "No test asserts that forFeature without a forRoot fails at startup.",
+    "evidence": ["src/__tests__/access-control.module.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-010",
+    "fingerprint": "ACCESS-FEAT-009|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-FEAT-009",
+    "summary": "No test asserts that a route naming an access query service no module registers fails the call.",
+    "evidence": ["src/__tests__/access-control.module.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-011",
+    "fingerprint": "ACCESS-SEC-026|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-026",
+    "summary": "No test asserts how assertFields decides under an authority.",
+    "evidence": ["src/domain/services/__tests__/access-control.service.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-012",
+    "fingerprint": "ACCESS-SEC-025|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "ACCESS-SEC-025",
+    "summary": "No test asserts that a denied refusal carries no gate when no allow covers the whole resource.",
+    "evidence": ["src/domain/services/__tests__/access-control.service.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-013",
+    "fingerprint": "ACCESS|.:AccessControlOptions|api-change|ACCESS_CONTROL_OPTIONS_TYPE",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AccessControlOptions reaches ACCESS_CONTROL_OPTIONS_TYPE, and through it AccessControlOptionsExtrasInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export ACCESS_CONTROL_OPTIONS_TYPE"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-014",
+    "fingerprint": "ACCESS|.:AccessControlAsyncOptions|api-change|ACCESS_CONTROL_ASYNC_OPTIONS_TYPE",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AccessControlAsyncOptions reaches ACCESS_CONTROL_ASYNC_OPTIONS_TYPE, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export ACCESS_CONTROL_ASYNC_OPTIONS_TYPE"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-015",
+    "fingerprint": "ACCESS|.:AccessControlModule|api-change|AccessControlModuleClass",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AccessControlModule reaches AccessControlModuleClass, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export AccessControlModuleClass"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-016",
+    "fingerprint": "ACCESS|.:AccessControlContext#constructor|api-change|AccessControlContextArgsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AccessControlContext#constructor reaches AccessControlContextArgsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export AccessControlContextArgsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-017",
+    "fingerprint": "ACCESS|./optional/crud:AccessControlCrudPolicy#constructor|api-change|AccessControlService",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AccessControlCrudPolicy#constructor reaches AccessControlService, which the ./optional/crud entry point does not export (ae-forgotten-export); it is exported from the . entry point.",
+    "evidence": [
+      "packages/nestjs-access-control/assurance/api/optional-crud.api.md: ae-forgotten-export AccessControlService"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "ACCESS-FND-018",
+    "fingerprint": "ACCESS|./optional/crud:AccessControlCrudPolicy#constructor|api-change|AccessDecisionSourceInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AccessControlCrudPolicy#constructor reaches AccessDecisionSourceInterface, which the ./optional/crud entry point does not export (ae-forgotten-export); it is exported from the . entry point.",
+    "evidence": [
+      "packages/nestjs-access-control/assurance/api/optional-crud.api.md: ae-forgotten-export AccessDecisionSourceInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-23",
+    "resolution": null
+  }
+]
