@@ -13,6 +13,7 @@ import {
 
 import { sentBody } from '../../../__fixtures__/message-sending-filter.fixture.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessControlException } from '../../exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../../exceptions/access-refused.exception.js';
 import { AccessRulesInvalidException } from '../../exceptions/access-rules-invalid.exception.js';
@@ -37,51 +38,60 @@ describe(AccessControlService.name, () => {
   const clerk: Actor = { kind: 'role', roles: ['clerk'] };
 
   describe('assert', () => {
-    it('refuses when nobody is acting', async () => {
-      await expect(
-        serviceFor(undefined, {}).assert({}, 'read', 'user'),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          constructor: AccessRefusedException,
-          context: expect.objectContaining({
-            action: 'read',
-            resource: 'user',
-            refusal: 'no-actor',
+    it(
+      'refuses when nobody is acting',
+      covers('ACCESS-SEC-002', async () => {
+        await expect(
+          serviceFor(undefined, {}).assert({}, 'read', 'user'),
+        ).rejects.toThrow(
+          expect.objectContaining({
+            constructor: AccessRefusedException,
+            context: expect.objectContaining({
+              action: 'read',
+              resource: 'user',
+              refusal: 'no-actor',
+            }),
           }),
-        }),
-      );
-    });
+        );
+      }),
+    );
 
-    it('refuses an actor with no grant, naming them', async () => {
-      await expect(
-        serviceFor(clerk, {}).assert({}, 'read', 'user'),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          context: expect.objectContaining({
-            refusal: 'no-grant',
-            actor: clerk,
+    it(
+      'refuses an actor with no grant, naming them',
+      covers('ACCESS-SEC-004', async () => {
+        await expect(
+          serviceFor(clerk, {}).assert({}, 'read', 'user'),
+        ).rejects.toThrow(
+          expect.objectContaining({
+            context: expect.objectContaining({
+              refusal: 'no-grant',
+              actor: clerk,
+            }),
           }),
-        }),
-      );
-    });
+        );
+      }),
+    );
 
-    it('names the actor by who they are only, whatever the resolver added', async () => {
-      const resolved: RoleActorInterface & { email: string } = {
-        kind: 'role',
-        roles: ['clerk'],
-        userId: 'user-1',
-        email: 'clerk@example.com',
-      };
+    it(
+      'names the actor by who they are only, whatever the resolver added',
+      covers('ACCESS-SEC-024', async () => {
+        const resolved: RoleActorInterface & { email: string } = {
+          kind: 'role',
+          roles: ['clerk'],
+          userId: 'user-1',
+          email: 'clerk@example.com',
+        };
 
-      const error = await serviceFor(resolved, {})
-        .assert({}, 'read', 'user')
-        .catch((caught: unknown) => caught);
+        const error = await serviceFor(resolved, {})
+          .assert({}, 'read', 'user')
+          .catch((caught: unknown) => caught);
 
-      expect(error).toBeInstanceOf(AccessRefusedException);
-      expect(
-        error instanceof AccessRefusedException && error.context.actor,
-      ).toEqual({ kind: 'role', roles: ['clerk'], userId: 'user-1' });
-    });
+        expect(error).toBeInstanceOf(AccessRefusedException);
+        expect(
+          error instanceof AccessRefusedException && error.context.actor,
+        ).toEqual({ kind: 'role', roles: ['clerk'], userId: 'user-1' });
+      }),
+    );
 
     it('allows what a role grants', async () => {
       await expect(
@@ -91,21 +101,26 @@ describe(AccessControlService.name, () => {
       ).resolves.toBeUndefined();
     });
 
-    it('lets a deny on one role win over another role allowing it', async () => {
-      const service = serviceFor(
-        { kind: 'role', roles: ['clerk', 'admin'] },
-        {
-          'role:clerk': [{ action: 'delete', subject: 'user', inverted: true }],
-          'role:admin': [{ action: 'delete', subject: 'user' }],
-        },
-      );
+    it(
+      'lets a deny on one role win over another role allowing it',
+      covers('ACCESS-SEC-005', async () => {
+        const service = serviceFor(
+          { kind: 'role', roles: ['clerk', 'admin'] },
+          {
+            'role:clerk': [
+              { action: 'delete', subject: 'user', inverted: true },
+            ],
+            'role:admin': [{ action: 'delete', subject: 'user' }],
+          },
+        );
 
-      await expect(service.assert({}, 'delete', 'user')).rejects.toThrow(
-        expect.objectContaining({
-          context: expect.objectContaining({ refusal: 'denied' }),
-        }),
-      );
-    });
+        await expect(service.assert({}, 'delete', 'user')).rejects.toThrow(
+          expect.objectContaining({
+            context: expect.objectContaining({ refusal: 'denied' }),
+          }),
+        );
+      }),
+    );
 
     it('hides a field one role denies from the user, whatever another role grants', async () => {
       const service = serviceFor(
@@ -247,25 +262,28 @@ describe(AccessControlService.name, () => {
   });
 
   describe('assertFields', () => {
-    it('checks the fields under the action the route let the call through on', async () => {
-      await expect(
-        serviceDeciding(decidedOn('approve')).assertFields({}, ['ownerId']),
-      ).resolves.toBeUndefined();
-      await expect(
-        serviceDeciding(decidedOn('update')).assertFields({}, ['ownerId']),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          constructor: AccessRefusedException,
-          context: expect.objectContaining({
-            action: 'update',
-            resource: 'document',
-            actor: clerk,
-            refusal: 'field',
-            fields: ['ownerId'],
+    it(
+      'checks the fields under the action the route let the call through on',
+      covers('ACCESS-SEC-026', async () => {
+        await expect(
+          serviceDeciding(decidedOn('approve')).assertFields({}, ['ownerId']),
+        ).resolves.toBeUndefined();
+        await expect(
+          serviceDeciding(decidedOn('update')).assertFields({}, ['ownerId']),
+        ).rejects.toThrow(
+          expect.objectContaining({
+            constructor: AccessRefusedException,
+            context: expect.objectContaining({
+              action: 'update',
+              resource: 'document',
+              actor: clerk,
+              refusal: 'field',
+              fields: ['ownerId'],
+            }),
           }),
-        }),
-      );
-    });
+        );
+      }),
+    );
 
     it('allows fields no rule denies', async () => {
       await expect(
@@ -276,39 +294,48 @@ describe(AccessControlService.name, () => {
       ).resolves.toBeUndefined();
     });
 
-    it('reuses the route decision, never resolving the rules again', async () => {
-      const rulesFor = vi.fn<AccessGrantsProviderInterface['rulesFor']>();
+    it(
+      'reuses the route decision, never resolving the rules again',
+      covers('ACCESS-SEC-026', async () => {
+        const rulesFor = vi.fn<AccessGrantsProviderInterface['rulesFor']>();
 
-      await serviceDeciding(decidedOn('update'), rulesFor).assertFields({}, [
-        'title',
-      ]);
-
-      expect(rulesFor).not.toHaveBeenCalled();
-    });
-
-    it('refuses a call that passed no route check', async () => {
-      await expect(
-        serviceDeciding({ decisionFor: () => undefined }).assertFields({}, [
+        await serviceDeciding(decidedOn('update'), rulesFor).assertFields({}, [
           'title',
-        ]),
-      ).rejects.toThrow(
-        expect.objectContaining({
-          constructor: AccessControlException,
-          fault: 'usage',
-        }),
-      );
-      await expect(
-        serviceFor(clerk, {}).assertFields({}, ['title']),
-      ).rejects.toThrow(AccessControlException);
-    });
+        ]);
+
+        expect(rulesFor).not.toHaveBeenCalled();
+      }),
+    );
+
+    it(
+      'refuses a call that passed no route check',
+      covers('ACCESS-SEC-026', async () => {
+        await expect(
+          serviceDeciding({ decisionFor: () => undefined }).assertFields({}, [
+            'title',
+          ]),
+        ).rejects.toThrow(
+          expect.objectContaining({
+            constructor: AccessControlException,
+            fault: 'usage',
+          }),
+        );
+        await expect(
+          serviceFor(clerk, {}).assertFields({}, ['title']),
+        ).rejects.toThrow(AccessControlException);
+      }),
+    );
   });
 
   describe('can', () => {
-    it('answers false when nobody is acting', async () => {
-      expect(await serviceFor(undefined, {}).can({}, 'read', 'user')).toBe(
-        false,
-      );
-    });
+    it(
+      'answers false when nobody is acting',
+      covers('ACCESS-SEC-002', async () => {
+        expect(await serviceFor(undefined, {}).can({}, 'read', 'user')).toBe(
+          false,
+        );
+      }),
+    );
   });
 
   // Off a checked route there is no execution context, on any transport.
@@ -392,35 +419,41 @@ describe(AccessControlService.name, () => {
       'role:clerk': [{ action: 'export', subject: 'statement' }],
     };
 
-    it('allows a system where a role of the same name is refused', async () => {
-      expect(
-        await serviceFor({ kind: 'system', name: 'agile' }, grants).can(
-          {},
-          'approve',
-          'contract',
-        ),
-      ).toEqual(true);
-      expect(
-        await serviceFor({ kind: 'role', roles: ['agile'] }, grants).can(
-          {},
-          'approve',
-          'contract',
-        ),
-      ).toEqual(false);
-    });
+    it(
+      'allows a system where a role of the same name is refused',
+      covers('ACCESS-SEC-022', async () => {
+        expect(
+          await serviceFor({ kind: 'system', name: 'agile' }, grants).can(
+            {},
+            'approve',
+            'contract',
+          ),
+        ).toEqual(true);
+        expect(
+          await serviceFor({ kind: 'role', roles: ['agile'] }, grants).can(
+            {},
+            'approve',
+            'contract',
+          ),
+        ).toEqual(false);
+      }),
+    );
 
-    it('allows a role where a system has no grant', async () => {
-      expect(
-        await serviceFor(clerk, grants).can({}, 'export', 'statement'),
-      ).toEqual(true);
-      expect(
-        await serviceFor({ kind: 'system', name: 'agile' }, grants).can(
-          {},
-          'export',
-          'statement',
-        ),
-      ).toEqual(false);
-    });
+    it(
+      'allows a role where a system has no grant',
+      covers('ACCESS-SEC-022', async () => {
+        expect(
+          await serviceFor(clerk, grants).can({}, 'export', 'statement'),
+        ).toEqual(true);
+        expect(
+          await serviceFor({ kind: 'system', name: 'agile' }, grants).can(
+            {},
+            'export',
+            'statement',
+          ),
+        ).toEqual(false);
+      }),
+    );
   });
 
   describe('per-user rules from a grants provider', () => {
@@ -446,14 +479,17 @@ describe(AccessControlService.name, () => {
       expect(await service.can({}, 'read', 'invoice')).toEqual(false);
     });
 
-    it('never lets a user rule override a template deny', async () => {
-      const service = new AccessControlService(
-        actingAs(user),
-        provider([{ action: 'void', subject: 'invoice' }]),
-      );
+    it(
+      'never lets a user rule override a template deny',
+      covers('ACCESS-SEC-005', async () => {
+        const service = new AccessControlService(
+          actingAs(user),
+          provider([{ action: 'void', subject: 'invoice' }]),
+        );
 
-      expect(await service.can({}, 'void', 'invoice')).toEqual(false);
-    });
+        expect(await service.can({}, 'void', 'invoice')).toEqual(false);
+      }),
+    );
 
     it('asks the provider on every call, with the ctx and actor', async () => {
       const rulesFor = vi
@@ -468,41 +504,47 @@ describe(AccessControlService.name, () => {
       expect(rulesFor).toHaveBeenCalledWith(ctx, user);
     });
 
-    it('refuses rules a provider returns that cannot be used', async () => {
-      const service = new AccessControlService(actingAs(user), {
-        rulesFor: async () => [{ action: 'manage', subject: 'all' }],
-      });
-
-      await expect(service.can({}, 'read', 'invoice')).rejects.toThrow(
-        AccessRulesInvalidException,
-      );
-    });
-
-    it('sends none of the rule problems of a call, keeping them in its context', async () => {
-      const service = new AccessControlService(actingAs(user), {
-        rulesFor: async () => [
-          { action: 'read', subject: 'invoice', fields: ['secretColumn'] },
-          { action: 'manage', subject: 'all' },
-        ],
-      });
-
-      const error = await service
-        .can({}, 'read', 'invoice')
-        .catch((caught: unknown) => caught);
-
-      expect(error).toBeInstanceOf(AccessRulesInvalidException);
-      if (error instanceof AccessRulesInvalidException) {
-        expect(sentBody(error)).toEqual({
-          statusCode: 500,
-          message: 'Access rules are invalid',
+    it(
+      'refuses rules a provider returns that cannot be used',
+      covers('ACCESS-SEC-017', async () => {
+        const service = new AccessControlService(actingAs(user), {
+          rulesFor: async () => [{ action: 'manage', subject: 'all' }],
         });
-        expect(error.safeMessage).toEqual('Access rules are invalid');
-        expect(error.context.problems).toEqual([
-          'grants provider rule 1: action "manage" is reserved',
-          'grants provider rule 1: subject "all" is reserved',
-        ]);
-      }
-    });
+
+        await expect(service.can({}, 'read', 'invoice')).rejects.toThrow(
+          AccessRulesInvalidException,
+        );
+      }),
+    );
+
+    it(
+      'sends none of the rule problems of a call, keeping them in its context',
+      covers('ACCESS-SEC-018', async () => {
+        const service = new AccessControlService(actingAs(user), {
+          rulesFor: async () => [
+            { action: 'read', subject: 'invoice', fields: ['secretColumn'] },
+            { action: 'manage', subject: 'all' },
+          ],
+        });
+
+        const error = await service
+          .can({}, 'read', 'invoice')
+          .catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(AccessRulesInvalidException);
+        if (error instanceof AccessRulesInvalidException) {
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message: 'Access rules are invalid',
+          });
+          expect(error.safeMessage).toEqual('Access rules are invalid');
+          expect(error.context.problems).toEqual([
+            'grants provider rule 1: action "manage" is reserved',
+            'grants provider rule 1: subject "all" is reserved',
+          ]);
+        }
+      }),
+    );
   });
 
   describe('effectiveRules', () => {
@@ -521,9 +563,12 @@ describe(AccessControlService.name, () => {
       ]);
     });
 
-    it('is empty when nobody is acting', async () => {
-      expect(await serviceFor(undefined, {}).effectiveRules({})).toEqual([]);
-    });
+    it(
+      'is empty when nobody is acting',
+      covers('ACCESS-SEC-002', async () => {
+        expect(await serviceFor(undefined, {}).effectiveRules({})).toEqual([]);
+      }),
+    );
   });
 
   describe('with an authority', () => {
@@ -569,17 +614,20 @@ describe(AccessControlService.name, () => {
       );
     });
 
-    it('decides a resource the authority leaves out by the actor’s rules alone, never asking it', async () => {
-      const authority = authorityAllowing('read invoice');
-      const decide = vi.spyOn(authority, 'decide');
-      const service = governedService(authority, {
-        'role:clerk': [{ action: 'export', subject: 'report' }],
-      });
+    it(
+      'decides a resource the authority leaves out by the actor’s rules alone, never asking it',
+      covers('ACCESS-SEC-008', async () => {
+        const authority = authorityAllowing('read invoice');
+        const decide = vi.spyOn(authority, 'decide');
+        const service = governedService(authority, {
+          'role:clerk': [{ action: 'export', subject: 'report' }],
+        });
 
-      expect(await service.can({}, 'export', 'report')).toEqual(true);
-      expect(await service.can({}, 'delete', 'report')).toEqual(false);
-      expect(decide).not.toHaveBeenCalled();
-    });
+        expect(await service.can({}, 'export', 'report')).toEqual(true);
+        expect(await service.can({}, 'delete', 'report')).toEqual(false);
+        expect(decide).not.toHaveBeenCalled();
+      }),
+    );
 
     it('lets the authority decide when the actor has no rule of their own', async () => {
       const service = governedService(authorityAllowing('read invoice'));
@@ -588,16 +636,19 @@ describe(AccessControlService.name, () => {
       expect(await service.can({}, 'update', 'invoice')).toEqual(false);
     });
 
-    it('asks the authority for the verb, on the resource as its subject', async () => {
-      const authority = authorityAllowing('read invoice');
-      const ctx = {};
+    it(
+      'asks the authority for the verb, on the resource as its subject',
+      covers('ACCESS-SEC-006', async () => {
+        const authority = authorityAllowing('read invoice');
+        const ctx = {};
 
-      await governedService(authority).can(ctx, 'read', 'invoice');
+        await governedService(authority).can(ctx, 'read', 'invoice');
 
-      expect(authority.requests).toEqual([
-        { actor: clerk, subject: 'invoice', action: 'read', columns: [] },
-      ]);
-    });
+        expect(authority.requests).toEqual([
+          { actor: clerk, subject: 'invoice', action: 'read', columns: [] },
+        ]);
+      }),
+    );
 
     // A resolver may hand over an actor carrying more than its kind has.
     const withExtra = (actor: Actor): Actor =>
@@ -633,24 +684,30 @@ describe(AccessControlService.name, () => {
       },
     );
 
-    it('refuses what the authority refuses, naming any pending decision', async () => {
-      const error = await governedService(authorityAllowing())
-        .assert({}, 'read', 'gated')
-        .catch((e: unknown) => e);
+    it(
+      'refuses what the authority refuses, naming any pending decision',
+      covers('ACCESS-SEC-006', async () => {
+        const error = await governedService(authorityAllowing())
+          .assert({}, 'read', 'gated')
+          .catch((e: unknown) => e);
 
-      expect(error).toBeInstanceOf(AccessRefusedException);
-      expect(error).toMatchObject({
-        context: { refusal: 'authority', gate: 'DEC-4', resource: 'gated' },
-      });
-    });
+        expect(error).toBeInstanceOf(AccessRefusedException);
+        expect(error).toMatchObject({
+          context: { refusal: 'authority', gate: 'DEC-4', resource: 'gated' },
+        });
+      }),
+    );
 
-    it('never lets a rule of its own allow what the authority refuses', async () => {
-      const service = governedService(authorityAllowing('read invoice'), {
-        'role:clerk': [{ action: 'delete', subject: 'invoice' }],
-      });
+    it(
+      'never lets a rule of its own allow what the authority refuses',
+      covers('ACCESS-SEC-006', async () => {
+        const service = governedService(authorityAllowing('read invoice'), {
+          'role:clerk': [{ action: 'delete', subject: 'invoice' }],
+        });
 
-      expect(await service.can({}, 'delete', 'invoice')).toEqual(false);
-    });
+        expect(await service.can({}, 'delete', 'invoice')).toEqual(false);
+      }),
+    );
 
     it('narrows with a deny: a field the actor may not write', async () => {
       const service = governedService(authorityAllowing('update invoice'), {
@@ -672,99 +729,111 @@ describe(AccessControlService.name, () => {
       ).toEqual(false);
     });
 
-    it('lets a write read what the authority lets the actor read', async () => {
-      const service = governedService(
-        authorityAllowing('update invoice', 'read invoice'),
-      );
-      const resolution = await service.resolve({});
-      if (!resolution) throw new Error('nobody acting');
+    it(
+      'lets a write read what the authority lets the actor read',
+      covers('ACCESS-SEC-007', async () => {
+        const service = governedService(
+          authorityAllowing('update invoice', 'read invoice'),
+        );
+        const resolution = await service.resolve({});
+        if (!resolution) throw new Error('nobody acting');
 
-      const authorized = await service.authorize(
-        {},
-        resolution,
-        'update',
-        'invoice',
-      );
+        const authorized = await service.authorize(
+          {},
+          resolution,
+          'update',
+          'invoice',
+        );
 
-      expect(authorized).toEqual({
-        allowed: true,
-        resolution: expect.objectContaining({
-          rules: [{ action: ['update', 'read'], subject: 'invoice' }],
-        }),
-      });
-    });
+        expect(authorized).toEqual({
+          allowed: true,
+          resolution: expect.objectContaining({
+            rules: [{ action: ['update', 'read'], subject: 'invoice' }],
+          }),
+        });
+      }),
+    );
 
-    it('does not let a write read what the authority does not let the actor read', async () => {
-      const service = governedService(authorityAllowing('update invoice'));
-      const resolution = await service.resolve({});
-      if (!resolution) throw new Error('nobody acting');
+    it(
+      'does not let a write read what the authority does not let the actor read',
+      covers('ACCESS-SEC-007', async () => {
+        const service = governedService(authorityAllowing('update invoice'));
+        const resolution = await service.resolve({});
+        if (!resolution) throw new Error('nobody acting');
 
-      const authorized = await service.authorize(
-        {},
-        resolution,
-        'update',
-        'invoice',
-      );
+        const authorized = await service.authorize(
+          {},
+          resolution,
+          'update',
+          'invoice',
+        );
 
-      expect(authorized).toEqual({
-        allowed: true,
-        resolution: expect.objectContaining({
-          rules: [{ action: 'update', subject: 'invoice' }],
-        }),
-      });
-    });
+        expect(authorized).toEqual({
+          allowed: true,
+          resolution: expect.objectContaining({
+            rules: [{ action: 'update', subject: 'invoice' }],
+          }),
+        });
+      }),
+    );
 
-    it('keeps none of the actor’s own allows for what the authority did not allow', async () => {
-      const service = governedService(authorityAllowing('update invoice'), {
-        'role:clerk': [
-          { action: 'read', subject: 'invoice' },
-          {
-            action: ['delete', 'update'],
-            subject: ['invoice', 'payment'],
-          },
-          { action: 'read', subject: 'payment' },
-        ],
-      });
-      const resolution = await service.resolve({});
-      if (!resolution) throw new Error('nobody acting');
+    it(
+      'keeps none of the actor’s own allows for what the authority did not allow',
+      covers('ACCESS-SEC-007', async () => {
+        const service = governedService(authorityAllowing('update invoice'), {
+          'role:clerk': [
+            { action: 'read', subject: 'invoice' },
+            {
+              action: ['delete', 'update'],
+              subject: ['invoice', 'payment'],
+            },
+            { action: 'read', subject: 'payment' },
+          ],
+        });
+        const resolution = await service.resolve({});
+        if (!resolution) throw new Error('nobody acting');
 
-      const authorized = await service.authorize(
-        {},
-        resolution,
-        'update',
-        'invoice',
-      );
-      if (!authorized.allowed) throw new Error('refused');
-      const { ability } = authorized.resolution;
+        const authorized = await service.authorize(
+          {},
+          resolution,
+          'update',
+          'invoice',
+        );
+        if (!authorized.allowed) throw new Error('refused');
+        const { ability } = authorized.resolution;
 
-      expect(ability.can('update', 'invoice')).toEqual(true);
-      expect(ability.can('read', 'invoice')).toEqual(false);
-      expect(ability.can('delete', 'invoice')).toEqual(false);
-      expect(ability.can('update', 'payment')).toEqual(false);
-      expect(ability.can('read', 'payment')).toEqual(false);
-    });
+        expect(ability.can('update', 'invoice')).toEqual(true);
+        expect(ability.can('read', 'invoice')).toEqual(false);
+        expect(ability.can('delete', 'invoice')).toEqual(false);
+        expect(ability.can('update', 'payment')).toEqual(false);
+        expect(ability.can('read', 'payment')).toEqual(false);
+      }),
+    );
 
-    it('keeps every one of the actor’s own denies', async () => {
-      const service = governedService(authorityAllowing('update invoice'), {
-        'role:clerk': [
-          { action: 'update', subject: 'invoice', inverted: true },
-        ],
-      });
-      const resolution = await service.resolve({});
-      if (!resolution) throw new Error('nobody acting');
+    it(
+      'keeps every one of the actor’s own denies',
+      covers('ACCESS-SEC-007', async () => {
+        const service = governedService(authorityAllowing('update invoice'), {
+          'role:clerk': [
+            { action: 'update', subject: 'invoice', inverted: true },
+          ],
+        });
+        const resolution = await service.resolve({});
+        if (!resolution) throw new Error('nobody acting');
 
-      const authorized = await service.authorize(
-        {},
-        resolution,
-        'update',
-        'invoice',
-      );
-      if (!authorized.allowed) throw new Error('refused');
+        const authorized = await service.authorize(
+          {},
+          resolution,
+          'update',
+          'invoice',
+        );
+        if (!authorized.allowed) throw new Error('refused');
 
-      expect(authorized.resolution.ability.can('update', 'invoice')).toEqual(
-        false,
-      );
-    });
+        expect(authorized.resolution.ability.can('update', 'invoice')).toEqual(
+          false,
+        );
+      }),
+    );
 
     it('asks the authority about the same actor the repository does', async () => {
       const authority = authorityAllowing('read invoice');
@@ -1028,14 +1097,17 @@ describe(AccessControlService.name, () => {
         return [];
       };
 
-      it('fails startup on an entity it is attached to, and on a subject declared on it', () => {
-        expect(
-          startupProblems(exceptingService(['report', 'invoice', 'ledger'])),
-        ).toEqual([
-          'authority.except names "invoice", which the authority governs; remove it, so the authority decides its routes',
-          'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
-        ]);
-      });
+      it(
+        'fails startup on an entity it is attached to, and on a subject declared on it',
+        covers('ACCESS-SEC-009', () => {
+          expect(
+            startupProblems(exceptingService(['report', 'invoice', 'ledger'])),
+          ).toEqual([
+            'authority.except names "invoice", which the authority governs; remove it, so the authority decides its routes',
+            'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
+          ]);
+        }),
+      );
 
       it('lists the problems in a startup refusal, where nothing is sent', () => {
         expect(() => exceptingService(['invoice']).onModuleInit()).toThrow(
@@ -1048,18 +1120,21 @@ describe(AccessControlService.name, () => {
         expect(startupProblems(exceptingService(['report']))).toEqual([]);
       });
 
-      it('decides the subject by the authority on every call, whether or not startup checked', async () => {
-        const service = exceptingService(['report', 'invoice']);
+      it(
+        'decides the subject by the authority on every call, whether or not startup checked',
+        covers('ACCESS-SEC-008', async () => {
+          const service = exceptingService(['report', 'invoice']);
 
-        await expect(service.assert({}, 'read', 'invoice')).rejects.toThrow(
-          expect.objectContaining({
-            context: expect.objectContaining({ refusal: 'authority' }),
-          }),
-        );
-        await expect(
-          service.assert({}, 'read', 'report'),
-        ).resolves.toBeUndefined();
-      });
+          await expect(service.assert({}, 'read', 'invoice')).rejects.toThrow(
+            expect.objectContaining({
+              context: expect.objectContaining({ refusal: 'authority' }),
+            }),
+          );
+          await expect(
+            service.assert({}, 'read', 'report'),
+          ).resolves.toBeUndefined();
+        }),
+      );
 
       it('shows the authority’s rules for the subject in effectiveRules, not the actor’s', async () => {
         const authority = new CaslAuthority({
@@ -1131,21 +1206,24 @@ describe(AccessControlService.name, () => {
       });
     });
 
-    it('names the actor by who they are only, whatever the resolver added', () => {
-      const resolved: RoleActorInterface & { email: string } = {
-        kind: 'role',
-        roles: ['clerk'],
-        email: 'clerk@example.com',
-      };
+    it(
+      'names the actor by who they are only, whatever the resolver added',
+      covers('ACCESS-SEC-024', () => {
+        const resolved: RoleActorInterface & { email: string } = {
+          kind: 'role',
+          roles: ['clerk'],
+          email: 'clerk@example.com',
+        };
 
-      expect(
-        service.refusal(
-          { actor: resolved, ability: createAccessAbility([]) },
-          'read',
-          'user',
-        )?.actor,
-      ).toStrictEqual({ kind: 'role', roles: ['clerk'] });
-    });
+        expect(
+          service.refusal(
+            { actor: resolved, ability: createAccessAbility([]) },
+            'read',
+            'user',
+          )?.actor,
+        ).toStrictEqual({ kind: 'role', roles: ['clerk'] });
+      }),
+    );
 
     it('allows what a rule grants', () => {
       const rules = [{ action: 'read', subject: 'user' }];
@@ -1165,75 +1243,84 @@ describe(AccessControlService.name, () => {
           'contract',
         );
 
-      it('reports the gate of the pending deny that refused', () => {
-        expect(
-          refusalUnder([
-            { action: 'approve', subject: 'contract' },
-            {
-              action: 'approve',
-              subject: 'contract',
-              inverted: true,
-              pending: 'DEC-7',
-            },
-          ]),
-        ).toEqual({
-          action: 'approve',
-          resource: 'contract',
-          actor: clerk,
-          refusal: 'denied',
-          gate: 'DEC-7',
-        });
-      });
+      it(
+        'reports the gate of the pending deny that refused',
+        covers('ACCESS-SEC-025', () => {
+          expect(
+            refusalUnder([
+              { action: 'approve', subject: 'contract' },
+              {
+                action: 'approve',
+                subject: 'contract',
+                inverted: true,
+                pending: 'DEC-7',
+              },
+            ]),
+          ).toEqual({
+            action: 'approve',
+            resource: 'contract',
+            actor: clerk,
+            refusal: 'denied',
+            gate: 'DEC-7',
+          });
+        }),
+      );
 
-      it('reports the first gate given when every deny that applies is pending', () => {
-        expect(
-          refusalUnder([
-            { action: 'approve', subject: 'contract' },
-            {
-              action: 'approve',
-              subject: 'contract',
-              inverted: true,
-              pending: 'DEC-7',
-            },
-            {
-              action: 'approve',
-              subject: 'contract',
-              inverted: true,
-              pending: 'DEC-8',
-            },
-          ]),
-        ).toEqual({
-          action: 'approve',
-          resource: 'contract',
-          actor: clerk,
-          refusal: 'denied',
-          gate: 'DEC-7',
-        });
-      });
+      it(
+        'reports the first gate given when every deny that applies is pending',
+        covers('ACCESS-SEC-025', () => {
+          expect(
+            refusalUnder([
+              { action: 'approve', subject: 'contract' },
+              {
+                action: 'approve',
+                subject: 'contract',
+                inverted: true,
+                pending: 'DEC-7',
+              },
+              {
+                action: 'approve',
+                subject: 'contract',
+                inverted: true,
+                pending: 'DEC-8',
+              },
+            ]),
+          ).toEqual({
+            action: 'approve',
+            resource: 'contract',
+            actor: clerk,
+            refusal: 'denied',
+            gate: 'DEC-7',
+          });
+        }),
+      );
 
-      it('reports no gate when a deny that applies is final, its reason included', () => {
-        expect(
-          refusalUnder([
-            {
-              action: 'approve',
-              subject: 'contract',
-              inverted: true,
-              pending: 'DEC-7',
-            },
-            {
-              action: 'approve',
-              subject: 'contract',
-              inverted: true,
-              reason: 'contracts are approved by legal only',
-            },
-          ]),
-        ).toEqual({
-          action: 'approve',
-          resource: 'contract',
-          actor: clerk,
-          refusal: 'denied',
-        });
-      });
+      it(
+        'reports no gate when a deny that applies is final, its reason included',
+        covers('ACCESS-SEC-025', () => {
+          expect(
+            refusalUnder([
+              {
+                action: 'approve',
+                subject: 'contract',
+                inverted: true,
+                pending: 'DEC-7',
+              },
+              {
+                action: 'approve',
+                subject: 'contract',
+                inverted: true,
+                reason: 'contracts are approved by legal only',
+              },
+            ]),
+          ).toEqual({
+            action: 'approve',
+            resource: 'contract',
+            actor: clerk,
+            refusal: 'denied',
+          });
+        }),
+      );
 
       it('leaves denies naming fields out of the gate', () => {
         const rules: AuthorityRuleInterface<string>[] = [
@@ -1363,26 +1450,29 @@ describe(AccessControlService.name, () => {
           });
         });
 
-        it('reports no gate for a field no rule allows', () => {
-          expect(
-            fieldRefusal(
-              [
-                {
-                  action: 'approve',
-                  subject: 'contract',
-                  fields: ['notes'],
-                },
-              ],
-              'terms',
-            ),
-          ).toEqual({
-            action: 'approve',
-            resource: 'contract',
-            actor: clerk,
-            refusal: 'field',
-            fields: ['terms'],
-          });
-        });
+        it(
+          'reports no gate for a field no rule allows',
+          covers('ACCESS-SEC-025', () => {
+            expect(
+              fieldRefusal(
+                [
+                  {
+                    action: 'approve',
+                    subject: 'contract',
+                    fields: ['notes'],
+                  },
+                ],
+                'terms',
+              ),
+            ).toEqual({
+              action: 'approve',
+              resource: 'contract',
+              actor: clerk,
+              refusal: 'field',
+              fields: ['terms'],
+            });
+          }),
+        );
       });
     });
 
@@ -1408,34 +1498,48 @@ describe(AccessControlService.name, () => {
         });
       });
 
-      it('refuses a denied field inside an array, whatever its position', () => {
-        expect(refusalOf(rules, 'update', 'user', ['items.3.amount'])).toEqual({
-          refusal: 'field',
-          fields: ['items.amount'],
-        });
-      });
+      it(
+        'refuses a denied field inside an array, whatever its position',
+        covers('ACCESS-SEC-021', () => {
+          expect(
+            refusalOf(rules, 'update', 'user', ['items.3.amount']),
+          ).toEqual({
+            refusal: 'field',
+            fields: ['items.amount'],
+          });
+        }),
+      );
 
-      it('refuses a field beneath a denied parent', () => {
-        expect(refusalOf(rules, 'update', 'user', ['address.city'])).toEqual({
-          refusal: 'field',
-          fields: ['address.city'],
-        });
-      });
+      it(
+        'refuses a field beneath a denied parent',
+        covers('ACCESS-SEC-019', () => {
+          expect(refusalOf(rules, 'update', 'user', ['address.city'])).toEqual({
+            refusal: 'field',
+            fields: ['address.city'],
+          });
+        }),
+      );
 
       // Writing `items` as a whole, as `{ items: null }` does, replaces
       // every field beneath it.
-      it('refuses a field above a denied field', () => {
-        expect(refusalOf(rules, 'update', 'user', ['items'])).toEqual({
-          refusal: 'field',
-          fields: ['items'],
-        });
-      });
+      it(
+        'refuses a field above a denied field',
+        covers('ACCESS-SEC-020', () => {
+          expect(refusalOf(rules, 'update', 'user', ['items'])).toEqual({
+            refusal: 'field',
+            fields: ['items'],
+          });
+        }),
+      );
 
-      it('allows a field whose name only starts like a denied one', () => {
-        expect(
-          refusalOf(rules, 'update', 'user', ['item', 'roles']),
-        ).toBeUndefined();
-      });
+      it(
+        'allows a field whose name only starts like a denied one',
+        covers('ACCESS-SEC-019', () => {
+          expect(
+            refusalOf(rules, 'update', 'user', ['item', 'roles']),
+          ).toBeUndefined();
+        }),
+      );
 
       it('refuses a numeric top-level key to an allow naming fields', () => {
         const limited = [

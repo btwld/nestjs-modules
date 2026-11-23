@@ -16,6 +16,7 @@ import { AccessControlService } from '../domain/services/access-control.service.
 import { AccessControlFilter } from '../gateways/http/access-control.filter.js';
 import { AccessControlGuard } from '../gateways/http/access-control.guard.js';
 import { type AccessControlSettingsInterface } from '../infrastructure/config/interfaces/access-control-settings.interface.js';
+import { covers } from '../manifest.covers.js';
 
 describe('AccessControlModule', () => {
   const grants: AccessGrants = {
@@ -152,23 +153,26 @@ describe('AccessControlModule', () => {
     });
   });
 
-  it('registers no application-wide filter or actor overlay for a feature', () => {
-    const actorResolver = { actorFor: async () => undefined };
-    const appWide = (providers: Provider[] = []) =>
-      providers.filter(
-        (provider) =>
-          typeof provider === 'object' &&
-          'provide' in provider &&
-          provider.provide === APP_INTERCEPTOR,
-      ).length;
+  it(
+    'registers no application-wide filter or actor overlay for a feature',
+    covers('ACCESS-SEC-034', () => {
+      const actorResolver = { actorFor: async () => undefined };
+      const appWide = (providers: Provider[] = []) =>
+        providers.filter(
+          (provider) =>
+            typeof provider === 'object' &&
+            'provide' in provider &&
+            provider.provide === APP_INTERCEPTOR,
+        ).length;
 
-    expect(
-      appWide(createAccessControlProviders({ overrides: { actorResolver } })),
-    ).toEqual(2);
-    expect(
-      appWide(AccessControlModule.forFeature({ actorResolver }).providers),
-    ).toEqual(0);
-  });
+      expect(
+        appWide(createAccessControlProviders({ overrides: { actorResolver } })),
+      ).toEqual(2);
+      expect(
+        appWide(AccessControlModule.forFeature({ actorResolver }).providers),
+      ).toEqual(0);
+    }),
+  );
 
   it('registers the access query services given to forFeature', async () => {
     @Injectable()
@@ -263,23 +267,35 @@ describe('AccessControlModule', () => {
       return provider.useFactory(options, defaultFilter);
     };
 
-    it('is the module filter by default', () => {
-      expect(appFilterFor({})).toBe(defaultFilter);
-    });
+    it(
+      'is the module filter by default',
+      covers('ACCESS-SEC-034', () => {
+        expect(appFilterFor({})).toBe(defaultFilter);
+      }),
+    );
 
-    it('is left out when the options turn it off', () => {
-      expect(appFilterFor({ appFilter: false })).toBeNull();
-    });
+    it(
+      'is left out when the options turn it off',
+      covers('ACCESS-SEC-034', () => {
+        expect(appFilterFor({ appFilter: false })).toBeNull();
+      }),
+    );
 
-    it('is the filter the options give', () => {
-      const custom = new CustomFilter();
+    it(
+      'is the filter the options give',
+      covers('ACCESS-SEC-034', () => {
+        const custom = new CustomFilter();
 
-      expect(appFilterFor({ appFilter: custom })).toBe(custom);
-    });
+        expect(appFilterFor({ appFilter: custom })).toBe(custom);
+      }),
+    );
 
-    it('follows overrides before the options', () => {
-      expect(appFilterFor({}, { appFilter: false })).toBeNull();
-    });
+    it(
+      'follows overrides before the options',
+      covers('ACCESS-SEC-034', () => {
+        expect(appFilterFor({}, { appFilter: false })).toBeNull();
+      }),
+    );
   });
 
   it('fails startup on grants keyed by no actor kind', async () => {

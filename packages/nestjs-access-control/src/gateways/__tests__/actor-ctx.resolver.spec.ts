@@ -4,24 +4,28 @@ import { type ExecutionContext } from '@nestjs/common';
 
 import { ActorCtx, AppContextHost } from '@concepta/nestjs-core';
 
+import { covers } from '../../manifest.covers.js';
 import { ActorCtxResolver } from '../actor-ctx.resolver.js';
 
 describe(ActorCtxResolver.name, () => {
-  it('returns the actor the ActorCtx overlay carries, before any fallback', async () => {
-    const actorFor = vi.fn();
-    const ctx = new AppContextHost();
-    ctx.defineOverlay(
-      ActorCtx,
-      { kind: 'system', name: 'agile' },
-      { immutable: true },
-    );
+  it(
+    'returns the actor the ActorCtx overlay carries, before any fallback',
+    covers('ACCESS-SEC-003', async () => {
+      const actorFor = vi.fn();
+      const ctx = new AppContextHost();
+      ctx.defineOverlay(
+        ActorCtx,
+        { kind: 'system', name: 'agile' },
+        { immutable: true },
+      );
 
-    expect(await new ActorCtxResolver({ actorFor }).actorFor(ctx)).toEqual({
-      kind: 'system',
-      name: 'agile',
-    });
-    expect(actorFor).not.toHaveBeenCalled();
-  });
+      expect(await new ActorCtxResolver({ actorFor }).actorFor(ctx)).toEqual({
+        kind: 'system',
+        name: 'agile',
+      });
+      expect(actorFor).not.toHaveBeenCalled();
+    }),
+  );
 
   it('asks the fallback without the overlay, passing the execution context', async () => {
     const context = mock<ExecutionContext>();
@@ -34,7 +38,10 @@ describe(ActorCtxResolver.name, () => {
     expect(actorFor).toHaveBeenCalledWith(ctx, context);
   });
 
-  it('returns nobody without the overlay or a fallback', async () => {
-    expect(await new ActorCtxResolver().actorFor({})).toBeUndefined();
-  });
+  it(
+    'returns nobody without the overlay or a fallback',
+    covers('ACCESS-SEC-003', async () => {
+      expect(await new ActorCtxResolver().actorFor({})).toBeUndefined();
+    }),
+  );
 });

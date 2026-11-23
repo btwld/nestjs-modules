@@ -3,6 +3,7 @@ import { Controller } from '@nestjs/common';
 import { ActionEnum } from '@concepta/nestjs-core';
 
 import { ACCESS_CONTROL_MODULE_GRANT_METADATA } from '../../../access-control.constants.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessControlSoftDeleteOne } from '../access-control-soft-delete-one.decorator.js';
 
 describe('@AccessControlSoftDeleteOne', () => {
@@ -18,12 +19,15 @@ describe('@AccessControlSoftDeleteOne', () => {
 
   const controller = new TestController();
 
-  it('should grant the soft delete action', () => {
-    const grants = Reflect.getMetadata(
-      ACCESS_CONTROL_MODULE_GRANT_METADATA,
-      controller.softDeleteOne,
-    );
+  it(
+    'should grant the soft delete action',
+    covers('ACCESS-SEC-016', () => {
+      const grants = Reflect.getMetadata(
+        ACCESS_CONTROL_MODULE_GRANT_METADATA,
+        controller.softDeleteOne,
+      );
 
-    expect(grants).toEqual([{ resource, action: ActionEnum.SOFT_DELETE }]);
-  });
+      expect(grants).toEqual([{ resource, action: ActionEnum.SOFT_DELETE }]);
+    }),
+  );
 });

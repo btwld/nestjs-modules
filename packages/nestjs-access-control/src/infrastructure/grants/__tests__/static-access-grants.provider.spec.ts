@@ -1,3 +1,4 @@
+import { covers } from '../../../manifest.covers.js';
 import { StaticAccessGrantsProvider } from '../static-access-grants.provider.js';
 
 describe(StaticAccessGrantsProvider.name, () => {
@@ -7,24 +8,36 @@ describe(StaticAccessGrantsProvider.name, () => {
     'system:agile': [{ action: 'approve', subject: 'contract' }],
   });
 
-  it('gives a person the rules of each of their roles', async () => {
-    expect(
-      await provider.rulesFor({}, { kind: 'role', roles: ['a', 'b', 'none'] }),
-    ).toEqual([
-      { action: 'read', subject: 'user' },
-      { action: 'update', subject: 'user' },
-    ]);
-  });
+  it(
+    'gives a person the rules of each of their roles',
+    covers('ACCESS-SEC-022', async () => {
+      expect(
+        await provider.rulesFor(
+          {},
+          { kind: 'role', roles: ['a', 'b', 'none'] },
+        ),
+      ).toEqual([
+        { action: 'read', subject: 'user' },
+        { action: 'update', subject: 'user' },
+      ]);
+    }),
+  );
 
-  it('gives a system only its own rules', async () => {
-    expect(
-      await provider.rulesFor({}, { kind: 'system', name: 'agile' }),
-    ).toEqual([{ action: 'approve', subject: 'contract' }]);
-  });
+  it(
+    'gives a system only its own rules',
+    covers('ACCESS-SEC-022', async () => {
+      expect(
+        await provider.rulesFor({}, { kind: 'system', name: 'agile' }),
+      ).toEqual([{ action: 'approve', subject: 'contract' }]);
+    }),
+  );
 
-  it('gives a system nothing from a role of the same name', async () => {
-    expect(await provider.rulesFor({}, { kind: 'system', name: 'a' })).toEqual(
-      [],
-    );
-  });
+  it(
+    'gives a system nothing from a role of the same name',
+    covers('ACCESS-SEC-022', async () => {
+      expect(
+        await provider.rulesFor({}, { kind: 'system', name: 'a' }),
+      ).toEqual([]);
+    }),
+  );
 });

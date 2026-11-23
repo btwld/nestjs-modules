@@ -10,6 +10,7 @@ import {
 } from '@concepta/nestjs-core';
 
 import { AccessControlModule } from '../../../access-control.module.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessControlCreateOne } from '../../decorators/access-control-create-one.decorator.js';
 import { AccessControlReadMany } from '../../decorators/access-control-read-many.decorator.js';
 import { RequireAclRouteAuditRule } from '../require-acl-route-audit.rule.js';
@@ -57,46 +58,52 @@ const MESSAGE =
 describe(RequireAclRouteAuditRule.name, () => {
   const rule = new RequireAclRouteAuditRule(new Reflector());
 
-  it('flags a route that is not public and has no grant', () => {
-    expect(
-      rule.audit({
-        routes: [
-          ...routesOf(
-            InvoiceController,
-            ['GET /invoices', 'list'],
-            ['POST /invoices', 'create'],
-            ['GET /invoices/health', 'health', true],
-          ),
-          ...routesOf(ReportController, ['POST /reports', 'create']),
-        ],
-        globalGuards: [],
-      }),
-    ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
-  });
-
-  it('fails startup in an application', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        CoreModule.forRoot({ routeAudit: {} }),
-        AccessControlModule.forRoot({
-          settings: { grants: {} },
-          actorResolver: headerActorResolverFixture,
+  it(
+    'flags a route that is not public and has no grant',
+    covers('ACCESS-SEC-046', () => {
+      expect(
+        rule.audit({
+          routes: [
+            ...routesOf(
+              InvoiceController,
+              ['GET /invoices', 'list'],
+              ['POST /invoices', 'create'],
+              ['GET /invoices/health', 'health', true],
+            ),
+            ...routesOf(ReportController, ['POST /reports', 'create']),
+          ],
+          globalGuards: [],
         }),
-      ],
-      controllers: [InvoiceController, ReportController],
-    }).compile();
+      ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
+    }),
+  );
 
-    // `close` waits on the start, so it rejects with the same error.
-    const failure = await moduleRef
-      .init()
-      .finally(() => moduleRef.close())
-      .catch((error: unknown) => error);
+  it(
+    'fails startup in an application',
+    covers('ACCESS-SEC-046', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CoreModule.forRoot({ routeAudit: {} }),
+          AccessControlModule.forRoot({
+            settings: { grants: {} },
+            actorResolver: headerActorResolverFixture,
+          }),
+        ],
+        controllers: [InvoiceController, ReportController],
+      }).compile();
 
-    expect(failure).toBeInstanceOf(RouteAuditFailedException);
-    expect(failure).toHaveProperty(
-      'message',
-      'The route audit found 1 violation(s):\n' +
-        `  - [requireAcl] POST /invoices: ${MESSAGE}`,
-    );
-  });
+      // `close` waits on the start, so it rejects with the same error.
+      const failure = await moduleRef
+        .init()
+        .finally(() => moduleRef.close())
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(RouteAuditFailedException);
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          `  - [requireAcl] POST /invoices: ${MESSAGE}`,
+      );
+    }),
+  );
 });

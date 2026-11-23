@@ -38,6 +38,7 @@ import { type AccessGrants } from '../../../domain/interfaces/access-grants.type
 import { type CanAccess } from '../../../domain/interfaces/can-access.interface.js';
 import { AccessControlService } from '../../../domain/services/access-control.service.js';
 import { accessFieldPaths } from '../../../domain/utils/access-field-paths.util.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessControlDeleteOne } from '../../decorators/access-control-delete-one.decorator.js';
 import { AccessControlGrant } from '../../decorators/access-control-grant.decorator.js';
 import { AccessControlQuery } from '../../decorators/access-control-query.decorator.js';
@@ -572,45 +573,51 @@ describe('AccessControl (e2e)', () => {
         .expect({ kind: 'system', name: 'billing' });
     });
 
-    it('fails a checked route when the grants provider returns unusable rules', async () => {
-      const api = await createApp({
-        grantsProvider: {
-          rulesFor: async () => [{ action: 'manage', subject: 'all' }],
-        },
-      });
+    it(
+      'fails a checked route when the grants provider returns unusable rules',
+      covers('ACCESS-SEC-017', async () => {
+        const api = await createApp({
+          grantsProvider: {
+            rulesFor: async () => [{ action: 'manage', subject: 'all' }],
+          },
+        });
 
-      const response = await api
-        .get('/whole')
-        .set('x-roles', 'clerk')
-        .expect(500);
+        const response = await api
+          .get('/whole')
+          .set('x-roles', 'clerk')
+          .expect(500);
 
-      expect(response.body).toEqual(
-        expect.objectContaining({ errorCode: 'ACCESS_RULES_INVALID_ERROR' }),
-      );
-    });
+        expect(response.body).toEqual(
+          expect.objectContaining({ errorCode: 'ACCESS_RULES_INVALID_ERROR' }),
+        );
+      }),
+    );
 
-    it('checks before a route interceptor that answers without the route', async () => {
-      const api = await createApp({
-        grants: {
-          'role:clerk': [
-            { action: 'read', subject: 'user' },
-            {
-              action: 'read',
-              subject: 'user',
-              fields: ['phone'],
-              inverted: true,
-            },
-          ],
-        },
-      });
+    it(
+      'checks before a route interceptor that answers without the route',
+      covers('ACCESS-SEC-015', async () => {
+        const api = await createApp({
+          grants: {
+            'role:clerk': [
+              { action: 'read', subject: 'user' },
+              {
+                action: 'read',
+                subject: 'user',
+                fields: ['phone'],
+                inverted: true,
+              },
+            ],
+          },
+        });
 
-      await api.get('/cached').expect(403);
-      await api
-        .get('/cached')
-        .set('x-roles', 'clerk')
-        .expect(200)
-        .expect(pick(USER_1, 'firstName', 'lastName', 'dob'));
-    });
+        await api.get('/cached').expect(403);
+        await api
+          .get('/cached')
+          .set('x-roles', 'clerk')
+          .expect(200)
+          .expect(pick(USER_1, 'firstName', 'lastName', 'dob'));
+      }),
+    );
 
     it('checks every route of a controller declaring the grant', async () => {
       const api = await createApp({
@@ -622,19 +629,22 @@ describe('AccessControl (e2e)', () => {
       await api.get('/whole').set('x-roles', 'clerk').expect(200);
     });
 
-    it('lets a route grant override its controller grant, checking the call once', async () => {
-      const rulesFor = vi
-        .fn<AccessGrantsProviderInterface['rulesFor']>()
-        .mockResolvedValue([{ action: 'read', subject: 'profile' }]);
-      const api = await createApp({ grantsProvider: { rulesFor } });
+    it(
+      'lets a route grant override its controller grant, checking the call once',
+      covers('ACCESS-SEC-012', async () => {
+        const rulesFor = vi
+          .fn<AccessGrantsProviderInterface['rulesFor']>()
+          .mockResolvedValue([{ action: 'read', subject: 'profile' }]);
+        const api = await createApp({ grantsProvider: { rulesFor } });
 
-      await api
-        .get('/whole/profile')
-        .set('x-roles', 'staff')
-        .expect(200)
-        .expect(USER_1);
-      expect(rulesFor).toHaveBeenCalledTimes(1);
-    });
+        await api
+          .get('/whole/profile')
+          .set('x-roles', 'staff')
+          .expect(200)
+          .expect(USER_1);
+        expect(rulesFor).toHaveBeenCalledTimes(1);
+      }),
+    );
 
     it('defines the actor on the context for the handler', async () => {
       const api = await createApp({
@@ -667,76 +677,85 @@ describe('AccessControl (e2e)', () => {
       },
     );
 
-    it('removes a nested field the caller may not read, keeping its parent', async () => {
-      const api = await createApp({
-        grants: {
-          'role:clerk': [
-            { action: 'read', subject: 'user-list' },
-            {
-              action: 'read',
-              subject: 'user-list',
-              fields: ['address.street'],
-              inverted: true,
-            },
-          ],
-        },
-      });
-
-      await api
-        .get('/users/nested')
-        .set('x-roles', 'clerk')
-        .expect(200)
-        .expect({ firstName: 'John', address: { city: 'Springfield' } });
-    });
-
-    it('combines fields across roles, for each item of an array', async () => {
-      const api = await createApp({
-        grants: {
-          'role:role2': [
-            { action: 'read', subject: 'user-list', fields: ['phone'] },
-          ],
-          'role:role1': [
-            {
-              action: 'read',
-              subject: 'user-list',
-              fields: ['firstName', 'lastName'],
-            },
-          ],
-        },
-      });
-
-      await api
-        .get('/users')
-        .set('x-roles', 'role1,role2')
-        .expect(200)
-        .expect([
-          pick(USER_1, 'firstName', 'lastName', 'phone'),
-          pick(USER_2, 'firstName', 'lastName', 'phone'),
-        ]);
-    });
-
-    it('filters the items of a page, keeping the page itself', async () => {
-      const api = await createApp({
-        grants: {
-          'role:clerk': [
-            { action: 'read', subject: 'user-list', fields: ['firstName'] },
-          ],
-        },
-      });
-
-      await api
-        .get('/users/page')
-        .set('x-roles', 'clerk')
-        .expect(200)
-        .expect({
-          data: [pick(USER_1, 'firstName'), pick(USER_2, 'firstName')],
-          limit: 10,
-          count: 2,
-          total: 2,
-          page: 1,
-          pageCount: 1,
+    it(
+      'removes a nested field the caller may not read, keeping its parent',
+      covers('ACCESS-SEC-028', async () => {
+        const api = await createApp({
+          grants: {
+            'role:clerk': [
+              { action: 'read', subject: 'user-list' },
+              {
+                action: 'read',
+                subject: 'user-list',
+                fields: ['address.street'],
+                inverted: true,
+              },
+            ],
+          },
         });
-    });
+
+        await api
+          .get('/users/nested')
+          .set('x-roles', 'clerk')
+          .expect(200)
+          .expect({ firstName: 'John', address: { city: 'Springfield' } });
+      }),
+    );
+
+    it(
+      'combines fields across roles, for each item of an array',
+      covers('ACCESS-SEC-028', async () => {
+        const api = await createApp({
+          grants: {
+            'role:role2': [
+              { action: 'read', subject: 'user-list', fields: ['phone'] },
+            ],
+            'role:role1': [
+              {
+                action: 'read',
+                subject: 'user-list',
+                fields: ['firstName', 'lastName'],
+              },
+            ],
+          },
+        });
+
+        await api
+          .get('/users')
+          .set('x-roles', 'role1,role2')
+          .expect(200)
+          .expect([
+            pick(USER_1, 'firstName', 'lastName', 'phone'),
+            pick(USER_2, 'firstName', 'lastName', 'phone'),
+          ]);
+      }),
+    );
+
+    it(
+      'filters the items of a page, keeping the page itself',
+      covers('ACCESS-SEC-028', async () => {
+        const api = await createApp({
+          grants: {
+            'role:clerk': [
+              { action: 'read', subject: 'user-list', fields: ['firstName'] },
+            ],
+          },
+        });
+
+        await api
+          .get('/users/page')
+          .set('x-roles', 'clerk')
+          .expect(200)
+          .expect({
+            data: [pick(USER_1, 'firstName'), pick(USER_2, 'firstName')],
+            limit: 10,
+            count: 2,
+            total: 2,
+            page: 1,
+            pageCount: 1,
+          });
+      }),
+    );
 
     it('hides a denied field inside every item of a page', async () => {
       const api = await createApp({
@@ -776,37 +795,43 @@ describe('AccessControl (e2e)', () => {
         .expect(USER_1);
     });
 
-    it('filters after the route serializer has seen the full response', async () => {
-      const api = await createApp({
-        grants: {
-          'role:clerk': [
-            { action: 'read', subject: 'user', fields: ['firstName'] },
-          ],
-        },
-      });
+    it(
+      'filters after the route serializer has seen the full response',
+      covers('ACCESS-SEC-035', async () => {
+        const api = await createApp({
+          grants: {
+            'role:clerk': [
+              { action: 'read', subject: 'user', fields: ['firstName'] },
+            ],
+          },
+        });
 
-      await api
-        .get('/serialized')
-        .set('x-roles', 'clerk')
-        .expect(200)
-        .expect(pick(USER_1, 'firstName'));
-    });
+        await api
+          .get('/serialized')
+          .set('x-roles', 'clerk')
+          .expect(200)
+          .expect(pick(USER_1, 'firstName'));
+      }),
+    );
 
-    it('leaves a route that declares no grant unfiltered', async () => {
-      const api = await createApp({
-        grants: {
-          'role:clerk': [
-            { action: 'read', subject: 'user', fields: ['firstName'] },
-          ],
-        },
-      });
+    it(
+      'leaves a route that declares no grant unfiltered',
+      covers('ACCESS-SEC-033', async () => {
+        const api = await createApp({
+          grants: {
+            'role:clerk': [
+              { action: 'read', subject: 'user', fields: ['firstName'] },
+            ],
+          },
+        });
 
-      await api
-        .get('/users/open')
-        .set('x-roles', 'clerk')
-        .expect(200)
-        .expect(USER_1);
-    });
+        await api
+          .get('/users/open')
+          .set('x-roles', 'clerk')
+          .expect(200)
+          .expect(USER_1);
+      }),
+    );
   });
 
   describe('filtering a write response', () => {
@@ -831,27 +856,33 @@ describe('AccessControl (e2e)', () => {
       ],
     };
 
-    it('shows what the caller may read, not what they may write', async () => {
-      const api = await createApp({ grants });
+    it(
+      'shows what the caller may read, not what they may write',
+      covers('ACCESS-SEC-028', async () => {
+        const api = await createApp({ grants });
 
-      await api
-        .patch('/users/1')
-        .set('x-roles', 'editor')
-        .send({ firstName: 'Jo' })
-        .expect(200)
-        .expect({ ...pick(USER_1, 'lastName', 'phone'), firstName: 'Jo' });
-    });
+        await api
+          .patch('/users/1')
+          .set('x-roles', 'editor')
+          .send({ firstName: 'Jo' })
+          .expect(200)
+          .expect({ ...pick(USER_1, 'lastName', 'phone'), firstName: 'Jo' });
+      }),
+    );
 
-    it('shows nothing to a caller who may write but not read', async () => {
-      const api = await createApp({ grants });
+    it(
+      'shows nothing to a caller who may write but not read',
+      covers('ACCESS-SEC-028', async () => {
+        const api = await createApp({ grants });
 
-      await api
-        .patch('/users/1')
-        .set('x-roles', 'writer')
-        .send({ firstName: 'Jo' })
-        .expect(200)
-        .expect({});
-    });
+        await api
+          .patch('/users/1')
+          .set('x-roles', 'writer')
+          .send({ firstName: 'Jo' })
+          .expect(200)
+          .expect({});
+      }),
+    );
   });
 
   describe('field checks in a handler', () => {
@@ -868,49 +899,52 @@ describe('AccessControl (e2e)', () => {
       'role:admin': [{ action: 'update', subject: 'user' }],
     };
 
-    it('checks the fields a handler names under the grant the route let the caller in on', async () => {
-      const api = await createApp({ grants });
+    it(
+      'checks the fields a handler names under the grant the route let the caller in on',
+      covers('ACCESS-SEC-023', async () => {
+        const api = await createApp({ grants });
 
-      await api
-        .patch('/users/1')
-        .set('x-roles', 'member')
-        .send({ firstName: 'Jo' })
-        .expect(200);
-
-      // The response names no refusal: the exception it was rendered from
-      // does, in its context.
-      const rendered = vi.spyOn(BaseExceptionFilter.prototype, 'catch');
-      let exception: unknown;
-      let response: { body: unknown };
-      try {
-        response = await api
+        await api
           .patch('/users/1')
           .set('x-roles', 'member')
+          .send({ firstName: 'Jo' })
+          .expect(200);
+
+        // The response names no refusal: the exception it was rendered from
+        // does, in its context.
+        const rendered = vi.spyOn(BaseExceptionFilter.prototype, 'catch');
+        let exception: unknown;
+        let response: { body: unknown };
+        try {
+          response = await api
+            .patch('/users/1')
+            .set('x-roles', 'member')
+            .send({ phone: '555' })
+            .expect(403);
+          [exception] = rendered.mock.calls.at(-1) ?? [];
+        } finally {
+          rendered.mockRestore();
+        }
+
+        expect(response.body).toEqual(
+          expect.objectContaining({
+            message: 'Not allowed to update user',
+          }),
+        );
+        expect(
+          exception instanceof AccessRefusedException && {
+            refusal: exception.context.refusal,
+            fields: exception.context.fields,
+          },
+        ).toEqual({ refusal: 'field', fields: ['phone'] });
+
+        await api
+          .patch('/users/1')
+          .set('x-roles', 'admin')
           .send({ phone: '555' })
-          .expect(403);
-        [exception] = rendered.mock.calls.at(-1) ?? [];
-      } finally {
-        rendered.mockRestore();
-      }
-
-      expect(response.body).toEqual(
-        expect.objectContaining({
-          message: 'Not allowed to update user',
-        }),
-      );
-      expect(
-        exception instanceof AccessRefusedException && {
-          refusal: exception.context.refusal,
-          fields: exception.context.fields,
-        },
-      ).toEqual({ refusal: 'field', fields: ['phone'] });
-
-      await api
-        .patch('/users/1')
-        .set('x-roles', 'admin')
-        .send({ phone: '555' })
-        .expect(200);
-    });
+          .expect(200);
+      }),
+    );
   });
 
   describe('effective rules', () => {

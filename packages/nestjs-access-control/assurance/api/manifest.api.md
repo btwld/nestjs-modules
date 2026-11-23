@@ -4,6 +4,8 @@
 
 ```ts
 
+import { ManifestAnyEntryId } from '@concepta/nestjs-core/manifest-tools';
+
 // @public (undocumented)
 export const manifest: {
     readonly schemaVersion: 1;
@@ -11,7 +13,620 @@ export const manifest: {
     readonly package: "@concepta/nestjs-access-control";
     readonly baseline: "c9934db8bc31917eb1a072e3c462909095c1d088";
     readonly asvsVersion: "5.0.0";
-    readonly entries: [];
+    readonly entries: [{
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-001";
+        readonly status: "candidate";
+        readonly title: "A route with no grant is not checked";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-002";
+        readonly status: "candidate";
+        readonly title: "Nobody acting is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-003";
+        readonly status: "candidate";
+        readonly title: "Who is acting";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/actor-ctx.resolver.ts";
+                readonly symbol: "ActorCtxResolver";
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-004";
+        readonly status: "candidate";
+        readonly title: "Nothing is allowed without an allow";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/create-access-ability.util.ts";
+                readonly symbol: "createAccessAbility";
+            }, {
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-005";
+        readonly status: "candidate";
+        readonly title: "A deny always wins";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/create-access-ability.util.ts";
+                readonly symbol: "createAccessAbility";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-006";
+        readonly status: "candidate";
+        readonly title: "With an authority, the authority decides first";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-007";
+        readonly status: "candidate";
+        readonly title: "Under an authority, the actor’s rules only narrow";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-008";
+        readonly status: "candidate";
+        readonly title: "What the authority leaves out";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-009";
+        readonly status: "candidate";
+        readonly title: "A governed subject cannot be excepted";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-010";
+        readonly status: "candidate";
+        readonly title: "except is copied at construction";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-011";
+        readonly status: "candidate";
+        readonly title: "Access query services";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-012";
+        readonly status: "candidate";
+        readonly title: "A route’s grants replace its controller’s";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-013";
+        readonly status: "candidate";
+        readonly title: "The guard defines the actor once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-014";
+        readonly status: "candidate";
+        readonly title: "The guard records its decision, once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-015";
+        readonly status: "candidate";
+        readonly title: "The check runs before any interceptor";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-016";
+        readonly status: "candidate";
+        readonly title: "Grant decorators apply the guard, each shortcut one action";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/decorators/access-control-grant.decorator.ts";
+                readonly symbol: "AccessControlGrant";
+            }, {
+                readonly file: "src/gateways/decorators/access-control-query.decorator.ts";
+                readonly symbol: "AccessControlQuery";
+            }, {
+                readonly file: "src/gateways/decorators/access-control-soft-delete-one.decorator.ts";
+                readonly symbol: "AccessControlSoftDeleteOne";
+            }, {
+                readonly file: "src/gateways/decorators/access-control-restore-one.decorator.ts";
+                readonly symbol: "AccessControlRestoreOne";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-017";
+        readonly status: "candidate";
+        readonly title: "A grants provider’s rules are validated on every call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-018";
+        readonly status: "candidate";
+        readonly title: "A call’s rule problems stay out of its message";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/exceptions/access-rules-invalid.exception.ts";
+                readonly symbol: "AccessRulesInvalidException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-019";
+        readonly status: "candidate";
+        readonly title: "A field covers its children, never a pattern";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/access-field-matcher.util.ts";
+                readonly symbol: "accessFieldMatcher";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-020";
+        readonly status: "candidate";
+        readonly title: "A field above a denied one is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-021";
+        readonly status: "candidate";
+        readonly title: "Field paths without positions";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/access-field-paths.util.ts";
+                readonly symbol: "normalizeAccessFieldPath";
+            }, {
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-022";
+        readonly status: "candidate";
+        readonly title: "Grants are keyed by actor";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/grants/static-access-grants.provider.ts";
+                readonly symbol: "StaticAccessGrantsProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-023";
+        readonly status: "candidate";
+        readonly title: "What a refusal sends";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/exceptions/access-refused.exception.ts";
+                readonly symbol: "AccessRefusedException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-024";
+        readonly status: "candidate";
+        readonly title: "A refusal names the actor by identity only";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-025";
+        readonly status: "candidate";
+        readonly title: "When a refusal reports a gate";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-026";
+        readonly status: "candidate";
+        readonly title: "assertFields decides under the route’s grant";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-027";
+        readonly status: "candidate";
+        readonly title: "An access query service’s actor is a frozen copy";
+        readonly statement: "AccessControlContext getActor returns a frozen copy of the actor.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/access-control.context.ts";
+                readonly symbol: "AccessControlContext";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-028";
+        readonly status: "candidate";
+        readonly title: "A checked response holds only readable fields";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }, {
+                readonly file: "src/domain/utils/can-read-access-field.util.ts";
+                readonly symbol: "canReadAccessField";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-029";
+        readonly status: "candidate";
+        readonly title: "Projecting a plain value";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-030";
+        readonly status: "candidate";
+        readonly title: "A value with no fields";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-031";
+        readonly status: "candidate";
+        readonly title: "Class instances in a response";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-032";
+        readonly status: "candidate";
+        readonly title: "Pages";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-033";
+        readonly status: "candidate";
+        readonly title: "An unchecked call is not filtered";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-034";
+        readonly status: "candidate";
+        readonly title: "Which filter is registered";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/access-control.module-definition.ts";
+                readonly symbol: "createAccessControlAppFilterProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-035";
+        readonly status: "candidate";
+        readonly title: "The filter runs after route-level interceptors";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-036";
+        readonly status: "candidate";
+        readonly title: "The fields a value touches";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/utils/access-field-paths.util.ts";
+                readonly symbol: "accessFieldPaths";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-037";
+        readonly status: "candidate";
+        readonly title: "The actor overlay";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/access-context.overlay.ts";
+                readonly symbol: "AccessContextOverlay";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-038";
+        readonly status: "candidate";
+        readonly title: "The decision source";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/access-ctx-decision.source.ts";
+                readonly symbol: "AccessCtxDecisionSource";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-039";
+        readonly status: "candidate";
+        readonly title: "The CRUD policy leaves unchecked calls alone";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-040";
+        readonly status: "candidate";
+        readonly title: "The CRUD policy checks each query field by its name";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-041";
+        readonly status: "candidate";
+        readonly title: "A query field above a denied one is refused";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-042";
+        readonly status: "candidate";
+        readonly title: "A query field outside named read allows is refused";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-043";
+        readonly status: "candidate";
+        readonly title: "The CRUD policy checks what a write writes";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-044";
+        readonly status: "candidate";
+        readonly title: "A replace needs the whole resource";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-045";
+        readonly status: "candidate";
+        readonly title: "What a CRUD policy refusal holds";
+        readonly statement: string;
+        readonly dependsOn: ManifestAnyEntryId[];
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-046";
+        readonly status: "candidate";
+        readonly title: "The route audit rules";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/http/require-acl-route-audit.rule.ts";
+                readonly symbol: "RequireAclRouteAuditRule";
+            }, {
+                readonly file: "src/gateways/http/require-write-grants-route-audit.rule.ts";
+                readonly symbol: "RequireWriteGrantsRouteAuditRule";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-047";
+        readonly status: "candidate";
+        readonly title: "With no grants, nothing is granted";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/access-control.module-definition.ts";
+                readonly symbol: "createAccessControlServiceProvider";
+            }];
+        };
+    }];
     readonly retired: [];
     readonly expectations: {
         readonly options: [];

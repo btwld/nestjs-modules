@@ -9,6 +9,7 @@ import {
 } from '@concepta/nestjs-core';
 
 import { AccessControlModule } from '../../../access-control.module.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessControlCreateOne } from '../../decorators/access-control-create-one.decorator.js';
 import { AccessControlGrant } from '../../decorators/access-control-grant.decorator.js';
 import { AccessControlReadMany } from '../../decorators/access-control-read-many.decorator.js';
@@ -83,11 +84,16 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
   const audit = (...routes: AuditedRouteInterface[]) =>
     rule.audit({ routes, globalGuards: [] });
 
-  it('flags a write route whose only grant is read', () => {
-    expect(
-      audit(...routesOf(InvoiceController, ['POST /invoices', 'readGranted'])),
-    ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
-  });
+  it(
+    'flags a write route whose only grant is read',
+    covers('ACCESS-SEC-046', () => {
+      expect(
+        audit(
+          ...routesOf(InvoiceController, ['POST /invoices', 'readGranted']),
+        ),
+      ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
+    }),
+  );
 
   it('flags a write route with a read grant beside a write one, since any grant lets a caller in', () => {
     expect(
@@ -100,11 +106,16 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
     ).toEqual([{ route: 'POST /invoices/either', message: MESSAGE }]);
   });
 
-  it('counts a route on every method as a write', () => {
-    expect(
-      audit(...routesOf(InvoiceController, ['ALL /invoices/any', 'anyMethod'])),
-    ).toEqual([{ route: 'ALL /invoices/any', message: MESSAGE }]);
-  });
+  it(
+    'counts a route on every method as a write',
+    covers('ACCESS-SEC-046', () => {
+      expect(
+        audit(
+          ...routesOf(InvoiceController, ['ALL /invoices/any', 'anyMethod']),
+        ),
+      ).toEqual([{ route: 'ALL /invoices/any', message: MESSAGE }]);
+    }),
+  );
 
   it('flags a write route under a controller’s read grant', () => {
     expect(
@@ -112,49 +123,60 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
     ).toEqual([{ route: 'POST /reports', message: MESSAGE }]);
   });
 
-  it('reads a route’s own grants in place of its controller’s, as the guard does', () => {
-    expect(
-      audit(...routesOf(ReportController, ['POST /reports/own', 'createOwn'])),
-    ).toEqual([]);
-  });
-
-  it('passes write routes granting create or a verb of your own, read routes granting read, and leaves ungranted routes to requireAcl', () => {
-    expect(
-      audit(
-        ...routesOf(
-          InvoiceController,
-          ['GET /invoices', 'list'],
-          ['POST /invoices/created', 'createGranted'],
-          ['POST /invoices/approved', 'approveGranted'],
-          ['DELETE /invoices/ungranted', 'ungranted'],
+  it(
+    'reads a route’s own grants in place of its controller’s, as the guard does',
+    covers('ACCESS-SEC-046', () => {
+      expect(
+        audit(
+          ...routesOf(ReportController, ['POST /reports/own', 'createOwn']),
         ),
-      ),
-    ).toEqual([]);
-  });
+      ).toEqual([]);
+    }),
+  );
 
-  it('fails startup in an application', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        CoreModule.forRoot({ routeAudit: {} }),
-        AccessControlModule.forRoot({
-          settings: { grants: {} },
-          actorResolver: headerActorResolverFixture,
-        }),
-      ],
-      controllers: [ReportController],
-    }).compile();
+  it(
+    'passes write routes granting create or a verb of your own, read routes granting read, and leaves ungranted routes to requireAcl',
+    covers('ACCESS-SEC-046', () => {
+      expect(
+        audit(
+          ...routesOf(
+            InvoiceController,
+            ['GET /invoices', 'list'],
+            ['POST /invoices/created', 'createGranted'],
+            ['POST /invoices/approved', 'approveGranted'],
+            ['DELETE /invoices/ungranted', 'ungranted'],
+          ),
+        ),
+      ).toEqual([]);
+    }),
+  );
 
-    // `close` waits on the start, so it rejects with the same error.
-    const failure = await moduleRef
-      .init()
-      .finally(() => moduleRef.close())
-      .catch((error: unknown) => error);
+  it(
+    'fails startup in an application',
+    covers('ACCESS-SEC-046', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CoreModule.forRoot({ routeAudit: {} }),
+          AccessControlModule.forRoot({
+            settings: { grants: {} },
+            actorResolver: headerActorResolverFixture,
+          }),
+        ],
+        controllers: [ReportController],
+      }).compile();
 
-    expect(failure).toBeInstanceOf(RouteAuditFailedException);
-    expect(failure).toHaveProperty(
-      'message',
-      'The route audit found 1 violation(s):\n' +
-        `  - [requireWriteGrants] POST /reports: ${MESSAGE}`,
-    );
-  });
+      // `close` waits on the start, so it rejects with the same error.
+      const failure = await moduleRef
+        .init()
+        .finally(() => moduleRef.close())
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(RouteAuditFailedException);
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          `  - [requireWriteGrants] POST /reports: ${MESSAGE}`,
+      );
+    }),
+  );
 });

@@ -9,6 +9,7 @@ import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing
 import { AccessControlException } from '../domain/exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../domain/exceptions/access-refused.exception.js';
 import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';
+import { covers } from '../manifest.covers.js';
 
 /**
  * Anti-drift check: every `RuntimeException` subclass in this package states
@@ -66,13 +67,16 @@ describe('exception fault classification', () => {
     expect(missing).toEqual([]);
   });
 
-  it('refuses with 403', () => {
-    expect(
-      new AccessRefusedException({
-        action: 'read',
-        resource: 'user',
-        refusal: 'denied',
-      }).getStatus(),
-    ).toEqual(403);
-  });
+  it(
+    'refuses with 403',
+    covers('ACCESS-SEC-023', () => {
+      expect(
+        new AccessRefusedException({
+          action: 'read',
+          resource: 'user',
+          refusal: 'denied',
+        }).getStatus(),
+      ).toEqual(403);
+    }),
+  );
 });

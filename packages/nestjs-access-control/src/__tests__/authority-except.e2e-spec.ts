@@ -11,6 +11,7 @@ import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeo
 
 import { AccessControlModule } from '../access-control.module.js';
 import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';
+import { covers } from '../manifest.covers.js';
 
 @Entity('except_ledger')
 class ExceptLedgerEntity {
@@ -78,19 +79,22 @@ const startWith = async (except: string[]) => {
 };
 
 describe('authority.except at startup', () => {
-  it('fails on an entry naming an entity a repository attached the authority to', async () => {
-    const failure = await startWith(['ledger']).catch(
-      (error: unknown) => error,
-    );
+  it(
+    'fails on an entry naming an entity a repository attached the authority to',
+    covers('ACCESS-SEC-009', async () => {
+      const failure = await startWith(['ledger']).catch(
+        (error: unknown) => error,
+      );
 
-    expect(failure).toBeInstanceOf(AccessRulesInvalidException);
-    expect(
-      failure instanceof AccessRulesInvalidException &&
-        failure.context.problems,
-    ).toEqual([
-      'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
-    ]);
-  });
+      expect(failure).toBeInstanceOf(AccessRulesInvalidException);
+      expect(
+        failure instanceof AccessRulesInvalidException &&
+          failure.context.problems,
+      ).toEqual([
+        'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
+      ]);
+    }),
+  );
 
   it('starts with an entry naming a resource no entity stands behind', async () => {
     await expect(startWith(['report'])).resolves.toBeUndefined();

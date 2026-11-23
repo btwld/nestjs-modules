@@ -3,6 +3,7 @@ import { Controller } from '@nestjs/common';
 import { ActionEnum } from '@concepta/nestjs-core';
 
 import { ACCESS_CONTROL_MODULE_GRANT_METADATA } from '../../../access-control.constants.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessControlCreateMany } from '../access-control-create-many.decorator.js';
 
 describe('@AccessControlCreateOne', () => {
@@ -19,18 +20,21 @@ describe('@AccessControlCreateOne', () => {
   const controller = new TestController();
 
   describe('enhance controller method with access control', () => {
-    it('should have grants metadata', () => {
-      const grants = Reflect.getMetadata(
-        ACCESS_CONTROL_MODULE_GRANT_METADATA,
-        controller.createMany,
-      );
+    it(
+      'should have grants metadata',
+      covers('ACCESS-SEC-016', () => {
+        const grants = Reflect.getMetadata(
+          ACCESS_CONTROL_MODULE_GRANT_METADATA,
+          controller.createMany,
+        );
 
-      expect(grants).toEqual([
-        {
-          resource: resource,
-          action: ActionEnum.CREATE,
-        },
-      ]);
-    });
+        expect(grants).toEqual([
+          {
+            resource: resource,
+            action: ActionEnum.CREATE,
+          },
+        ]);
+      }),
+    );
   });
 });

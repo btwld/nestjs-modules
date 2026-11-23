@@ -1,3 +1,442 @@
 # @concepta/nestjs-access-control manifest lock
 
 Generated from the manifest and the test results. Do not edit.
+
+## ACCESS-SEC-001
+
+- kind: SEC · status: candidate
+- statement: sha256:597662398f2a
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > lets a route without grants through, resolving nobody
+
+## ACCESS-SEC-002
+
+- kind: SEC · status: candidate
+- statement: sha256:9c3401d0b6b1
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > refuses when nobody is acting
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > can > answers false when nobody is acting
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > effectiveRules > is empty when nobody is acting
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > names the requested action when nobody is acting
+
+## ACCESS-SEC-003
+
+- kind: SEC · status: candidate
+- statement: sha256:903130af3448
+- covers:
+  - packages/nestjs-access-control/src/gateways/__tests__/actor-ctx.resolver.spec.ts › ActorCtxResolver > returns nobody without the overlay or a fallback
+  - packages/nestjs-access-control/src/gateways/__tests__/actor-ctx.resolver.spec.ts › ActorCtxResolver > returns the actor the ActorCtx overlay carries, before any fallback
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > never lets an actor resolver read a message payload as the request
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > passes an HTTP execution context to the actor resolver
+
+## ACCESS-SEC-004
+
+- kind: SEC · status: candidate
+- statement: sha256:89cee6899770
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > refuses an actor with no grant, naming them
+  - packages/nestjs-access-control/src/domain/utils/__tests__/create-access-ability.util.spec.ts › createAccessAbility > allows nothing without rules
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > names a deny as the reason a route is refused
+
+## ACCESS-SEC-005
+
+- kind: SEC · status: candidate
+- statement: sha256:7bb2538d6d92
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > lets a deny on one role win over another role allowing it
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > never lets a user rule override a template deny
+  - packages/nestjs-access-control/src/domain/utils/__tests__/create-access-ability.util.spec.ts › createAccessAbility > lets a deny win over an allow that comes after it
+
+## ACCESS-SEC-006
+
+- kind: SEC · status: candidate
+- statement: sha256:319e54e8df5b
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > asks the authority for the verb, on the resource as its subject
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > never lets a rule of its own allow what the authority refuses
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > refuses what the authority refuses, naming any pending decision
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > with an authority > refuses a route the authority refuses, naming the pending decision
+
+## ACCESS-SEC-007
+
+- kind: SEC · status: candidate
+- statement: sha256:83f5a2fcaa27
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > does not let a write read what the authority does not let the actor read
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > keeps every one of the actor’s own denies
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > keeps none of the actor’s own allows for what the authority did not allow
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > lets a write read what the authority lets the actor read
+
+## ACCESS-SEC-008
+
+- kind: SEC · status: candidate
+- statement: sha256:2de1ad255d38
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > decides a resource the authority leaves out by the actor’s rules alone, never asking it
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > except naming a subject the authority governs > decides the subject by the authority on every call, whether or not startup checked
+
+## ACCESS-SEC-009
+
+- kind: SEC · status: candidate
+- statement: sha256:dc2439aaf989
+- covers:
+  - packages/nestjs-access-control/src/__tests__/authority-except.e2e-spec.ts › authority.except at startup > fails on an entry naming an entity a repository attached the authority to
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > except naming a subject the authority governs > fails startup on an entity it is attached to, and on a subject declared on it
+
+## ACCESS-SEC-010
+
+- kind: SEC · status: candidate
+- statement: sha256:76e2cd6256a5
+- covers: none
+
+## ACCESS-SEC-011
+
+- kind: SEC · status: candidate
+- statement: sha256:00d78f84aa74
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > fails a route with access query services but no grant, rather than skip them
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > hands access query services no request outside HTTP
+
+## ACCESS-SEC-012
+
+- kind: SEC · status: candidate
+- statement: sha256:1d5f171d43af
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > lets a route grant override its controller grant, checking the call once
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > lets a route’s access query services replace its controller’s
+
+## ACCESS-SEC-013
+
+- kind: SEC · status: candidate
+- statement: sha256:2784bf588283
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > defines the actor immutably, so nothing after it can act as someone else
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > defines the actor on the context, so it is not resolved again
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > with an authority > defines a copy of the actor whose roles nothing can change
+
+## ACCESS-SEC-014
+
+- kind: SEC · status: candidate
+- statement: sha256:ce94baf5c9e4
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > checks a call once when a controller and its route both apply it
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > checks a call whose decision something else defined first
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > records the grant the call got in on immutably
+
+## ACCESS-SEC-015
+
+- kind: SEC · status: candidate
+- statement: sha256:b3fe5e100983
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > checks before a route interceptor that answers without the route
+
+## ACCESS-SEC-016
+
+- kind: SEC · status: candidate
+- statement: sha256:2e855479a2e1
+- covers:
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-create-many.decorator.spec.ts › @AccessControlCreateOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-create-one.decorator.spec.ts › @AccessControlCreateOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-delete-one.decorator.spec.ts › @AccessControlDeleteOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-grant.decorator.spec.ts › @AccessControlGrant > enhance controller methods with access control grants > applies the access control guard to the route
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-query.decorator.spec.ts › @AccessControlQuery > enhance controller methods with access control query > applies the access control guard, so a route without a grant fails
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-read-many.decorator.spec.ts › @AccessControlReadMany > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-read-one.decorator.spec.ts › @AccessControlReadOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-replace-one.decorator.spec.ts › @AccessControlUpdateOne > enhance controller method with access control > should have grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-restore-one.decorator.spec.ts › @AccessControlRestoreOne > enhance controller method with access control > should have restore grants metadata
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-soft-delete-one.decorator.spec.ts › @AccessControlSoftDeleteOne > should grant the soft delete action
+  - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-update-one.decorator.spec.ts › @AccessControlUpdateOne > enhance controller method with access control > should have grants metadata
+
+## ACCESS-SEC-017
+
+- kind: SEC · status: candidate
+- statement: sha256:4d78ba4c22e8
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > refuses rules a provider returns that cannot be used
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > fails a checked route when the grants provider returns unusable rules
+
+## ACCESS-SEC-018
+
+- kind: SEC · status: candidate
+- statement: sha256:3271077f464e
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > sends none of the rule problems of a call, keeping them in its context
+
+## ACCESS-SEC-019
+
+- kind: SEC · status: candidate
+- statement: sha256:e6c36d65e650
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > allows a field whose name only starts like a denied one
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > refuses a field beneath a denied parent
+  - packages/nestjs-access-control/src/domain/utils/__tests__/create-access-ability.util.spec.ts › createAccessAbility > matches a field and everything beneath it
+  - packages/nestjs-access-control/src/domain/utils/__tests__/create-access-ability.util.spec.ts › createAccessAbility > never treats a field as a pattern
+
+## ACCESS-SEC-020
+
+- kind: SEC · status: candidate
+- statement: sha256:3f4885fc341e
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > refuses a field above a denied field
+
+## ACCESS-SEC-021
+
+- kind: SEC · status: candidate
+- statement: sha256:3ce99ba1b0a1
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > refuses a denied field inside an array, whatever its position
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > checks numeric keys without them, as write checks do
+
+## ACCESS-SEC-022
+
+- kind: SEC · status: candidate
+- statement: sha256:ae4938660f45
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > systems > allows a role where a system has no grant
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > systems > allows a system where a role of the same name is refused
+  - packages/nestjs-access-control/src/infrastructure/grants/__tests__/static-access-grants.provider.spec.ts › StaticAccessGrantsProvider > gives a person the rules of each of their roles
+  - packages/nestjs-access-control/src/infrastructure/grants/__tests__/static-access-grants.provider.spec.ts › StaticAccessGrantsProvider > gives a system nothing from a role of the same name
+  - packages/nestjs-access-control/src/infrastructure/grants/__tests__/static-access-grants.provider.spec.ts › StaticAccessGrantsProvider > gives a system only its own rules
+
+## ACCESS-SEC-023
+
+- kind: SEC · status: candidate
+- statement: sha256:c238ae37d89b
+- covers:
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > refuses with 403
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > field checks in a handler > checks the fields a handler names under the grant the route let the caller in on
+
+## ACCESS-SEC-024
+
+- kind: SEC · status: candidate
+- statement: sha256:ed6e65d8204e
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > names the actor by who they are only, whatever the resolver added
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > names the actor by who they are only, whatever the resolver added
+
+## ACCESS-SEC-025
+
+- kind: SEC · status: candidate
+- statement: sha256:dfc6ddc2e6a1
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > on a field > reports no gate for a field no rule allows
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports no gate when a deny that applies is final, its reason included
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports the first gate given when every deny that applies is pending
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports the gate of the pending deny that refused
+
+## ACCESS-SEC-026
+
+- kind: SEC · status: candidate
+- statement: sha256:2ee5b97669ed
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > checks the fields under the action the route let the call through on
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > refuses a call that passed no route check
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > reuses the route decision, never resolving the rules again
+
+## ACCESS-SEC-027
+
+- kind: SEC · status: candidate
+- statement: sha256:6e273735c9e8
+- covers: none
+
+## ACCESS-SEC-028
+
+- kind: SEC · status: candidate
+- statement: sha256:3d4f5ffb1796
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > combines fields across roles, for each item of an array
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > filters the items of a page, keeping the page itself
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > removes a nested field the caller may not read, keeping its parent
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering a write response > shows nothing to a caller who may write but not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering a write response > shows what the caller may read, not what they may write
+
+## ACCESS-SEC-029
+
+- kind: SEC · status: candidate
+- statement: sha256:e0027e6423d8
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > defines kept fields as ordinary writable properties
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > drops an array none of whose items keep a field
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > drops an object none of whose fields are allowed
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters every item of an array
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters what toJSON sends, not the instance own properties
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps a __proto__ key as plain data
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps only allowed leaf paths
+
+## ACCESS-SEC-030
+
+- kind: SEC · status: candidate
+- statement: sha256:f1917d059243
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a value with no fields from a caller who may not
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > shows a value with no fields to a caller who may read the resource
+
+## ACCESS-SEC-031
+
+- kind: SEC · status: candidate
+- statement: sha256:f7fa775b1771
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a denied getter the kept prototype carries
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a denied method the kept prototype carries
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps a class instance prototype, so a later serializer recognises it
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > projects an instance with toJSON into a plain object, so its toJSON cannot send the fields again
+
+## ACCESS-SEC-032
+
+- kind: SEC · status: candidate
+- statement: sha256:d24e22ab6cf2
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters the fields of a page wrapper other than its counters
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters the items of a page, keeping the page itself
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps only the named counters of a page wrapper, whatever else is a number
+
+## ACCESS-SEC-033
+
+- kind: SEC · status: candidate
+- statement: sha256:69c355db8b29
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > leaves a route that declares no grant unfiltered
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.filter.spec.ts › AccessControlFilter > passes a response through when the call has no context
+
+## ACCESS-SEC-034
+
+- kind: SEC · status: candidate
+- statement: sha256:edb9aef45630
+- covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > follows overrides before the options
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is left out when the options turn it off
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is the filter the options give
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is the module filter by default
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers no application-wide filter or actor overlay for a feature
+
+## ACCESS-SEC-035
+
+- kind: SEC · status: candidate
+- statement: sha256:cbeecb306e94
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > filters after the route serializer has seen the full response
+
+## ACCESS-SEC-036
+
+- kind: SEC · status: candidate
+- statement: sha256:7928465a9fca
+- covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists leaf paths, without array positions
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists the fields of every item of a batch
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists what toJSON sends, not the instance own properties
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > reads class instances as they go over the wire
+
+## ACCESS-SEC-037
+
+- kind: SEC · status: candidate
+- statement: sha256:7c9035306125
+- covers:
+  - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines a frozen copy of the actor the resolver returns
+  - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines nothing when nobody is acting
+  - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines the actor the resolver works out, immutably
+  - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > leaves an actor already defined, without asking the resolver
+  - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > never asks the resolver on another transport
+
+## ACCESS-SEC-038
+
+- kind: SEC · status: candidate
+- statement: sha256:c526059eee33
+- covers:
+  - packages/nestjs-access-control/src/gateways/__tests__/access-ctx-decision.source.spec.ts › AccessCtxDecisionSource > returns nothing for a call that passed no route check
+  - packages/nestjs-access-control/src/gateways/__tests__/access-ctx-decision.source.spec.ts › AccessCtxDecisionSource > returns the decision the route guard defined
+
+## ACCESS-SEC-039
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:9fb2a5bf63eb
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > lets a call no route check let in through
+
+## ACCESS-SEC-040
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:497317b498b7
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > checks a field named with an array position without it
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > checks a relation’s field by its path
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > checks the query of a write too, since it picks the rows it writes
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'or' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search, inside $and' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search, inside $or' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort' naming a field the caller may not read
+
+## ACCESS-SEC-041
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:200862a4f438
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a field above one the caller may not read, whose value matching it would test
+
+## ACCESS-SEC-042
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:3d1545f8061a
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' naming a field that does not exist when the caller may read only named fields
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' naming a field that does not exist when the caller may read only named fields
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort, on a read too' naming a field that does not exist when the caller may read only named fields
+
+## ACCESS-SEC-043
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:627b1fb7869b
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > 'create': refuses a field the caller may not write
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > 'update': refuses a field the caller may not write
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > checks the route parameters a batch create writes into every item
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > checks the route parameters a create writes beside its body
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > refuses a batch when any item writes a field the caller may not write
+
+## ACCESS-SEC-044
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:8afb3dc6f5bb
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > lets a replace through when the caller may write every field
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > refuses a replace when the caller may write only some fields
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > refuses a replace whenever a field is denied, since it erases what it leaves out
+
+## ACCESS-SEC-045
+
+- kind: SEC · status: candidate
+- dependsOn: CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:59ba9e23cbfb
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'or' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search, inside $and' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search, inside $or' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort' naming a field the caller may not read
+
+## ACCESS-SEC-046
+
+- kind: SEC · status: candidate
+- statement: sha256:18d72e90f167
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-acl-route-audit.rule.spec.ts › RequireAclRouteAuditRule > fails startup in an application
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-acl-route-audit.rule.spec.ts › RequireAclRouteAuditRule > flags a route that is not public and has no grant
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > counts a route on every method as a write
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > fails startup in an application
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > flags a write route whose only grant is read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > passes write routes granting create or a verb of your own, read routes granting read, and leaves ungranted routes to requireAcl
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > reads a route’s own grants in place of its controller’s, as the guard does
+
+## ACCESS-SEC-047
+
+- kind: SEC · status: candidate
+- statement: sha256:979ace0a1dda
+- covers: none

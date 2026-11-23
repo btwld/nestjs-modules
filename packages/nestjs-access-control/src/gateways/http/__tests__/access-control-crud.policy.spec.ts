@@ -18,6 +18,7 @@ import { AccessRefusedException } from '../../../domain/exceptions/access-refuse
 import { AccessControlService } from '../../../domain/services/access-control.service.js';
 import { createAccessAbility } from '../../../domain/utils/create-access-ability.util.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';
+import { covers } from '../../../manifest.covers.js';
 import { AccessCtxDecisionSource } from '../../access-ctx-decision.source.js';
 import { AccessDecisionCtx } from '../../interfaces/access-decision-context.interface.js';
 import { AccessControlCrudPolicy } from '../access-control-crud.policy.js';
@@ -109,13 +110,16 @@ async function refusalOf(promise: Promise<void>) {
 }
 
 describe(AccessControlCrudPolicy.name, () => {
-  it('lets a call no route check let in through', async () => {
-    await expect(
-      policy.check({
-        ctx: crudCtx(Operation.List, 'read', { sort: [] }, false),
-      }),
-    ).resolves.toBeUndefined();
-  });
+  it(
+    'lets a call no route check let in through',
+    covers('ACCESS-SEC-039', async () => {
+      await expect(
+        policy.check({
+          ctx: crudCtx(Operation.List, 'read', { sort: [] }, false),
+        }),
+      ).resolves.toBeUndefined();
+    }),
+  );
 
   describe('the query', () => {
     const eq = (field: string, relation?: string) => ({
@@ -136,7 +140,7 @@ describe(AccessControlCrudPolicy.name, () => {
       ).resolves.toBeUndefined();
     });
 
-    it.each([
+    it.for([
       { name: 'filter', query: { filter: [eq('secret')] } },
       { name: 'or', query: { or: [eq('customer'), eq('secret')] } },
       {
@@ -156,7 +160,7 @@ describe(AccessControlCrudPolicy.name, () => {
       },
     ])(
       'refuses a $name naming a field the caller may not read',
-      async ({ query }) => {
+      covers(['ACCESS-SEC-040', 'ACCESS-SEC-045'], async ({ query }) => {
         const error = await refusalOf(
           policy.check({ ctx: crudCtx(Operation.List, 'read', query) }),
         );
@@ -168,74 +172,85 @@ describe(AccessControlCrudPolicy.name, () => {
             resource: 'invoice',
           },
         });
-      },
+      }),
     );
 
-    it('refuses a field above one the caller may not read, whose value matching it would test', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(
-            Operation.List,
-            'read',
-            { filter: [eq('profile')] },
-            true,
-            {
-              rules: [
-                { action: 'read', subject: 'invoice' },
-                {
-                  action: 'read',
-                  subject: 'invoice',
-                  fields: ['profile.ssn'],
-                  inverted: true,
-                },
-              ],
-            },
-          ),
-        }),
-      );
+    it(
+      'refuses a field above one the caller may not read, whose value matching it would test',
+      covers('ACCESS-SEC-041', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(
+              Operation.List,
+              'read',
+              { filter: [eq('profile')] },
+              true,
+              {
+                rules: [
+                  { action: 'read', subject: 'invoice' },
+                  {
+                    action: 'read',
+                    subject: 'invoice',
+                    fields: ['profile.ssn'],
+                    inverted: true,
+                  },
+                ],
+              },
+            ),
+          }),
+        );
 
-      expect(error).toMatchObject({ context: { fields: ['profile'] } });
-    });
+        expect(error).toMatchObject({ context: { fields: ['profile'] } });
+      }),
+    );
 
     // Fields are checked without array positions, as write checks are.
-    it('checks a field named with an array position without it', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(
-            Operation.List,
-            'read',
-            { filter: [eq('0.amount', 'items')] },
-            true,
-            {
-              rules: [
-                { action: 'read', subject: 'invoice' },
-                {
-                  action: 'read',
-                  subject: 'invoice',
-                  fields: ['items.amount'],
-                  inverted: true,
-                },
-              ],
-            },
-          ),
-        }),
-      );
-
-      // Named as the caller sent it.
-      expect(error).toMatchObject({ context: { fields: ['items.0.amount'] } });
-    });
-
-    it('checks a relation’s field by its path', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.List, 'read', {
-            filter: [eq('name', 'secret')],
+    it(
+      'checks a field named with an array position without it',
+      covers('ACCESS-SEC-040', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(
+              Operation.List,
+              'read',
+              { filter: [eq('0.amount', 'items')] },
+              true,
+              {
+                rules: [
+                  { action: 'read', subject: 'invoice' },
+                  {
+                    action: 'read',
+                    subject: 'invoice',
+                    fields: ['items.amount'],
+                    inverted: true,
+                  },
+                ],
+              },
+            ),
           }),
-        }),
-      );
+        );
 
-      expect(error).toMatchObject({ context: { fields: ['secret.name'] } });
-    });
+        // Named as the caller sent it.
+        expect(error).toMatchObject({
+          context: { fields: ['items.0.amount'] },
+        });
+      }),
+    );
+
+    it(
+      'checks a relation’s field by its path',
+      covers('ACCESS-SEC-040', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.List, 'read', {
+              filter: [eq('name', 'secret')],
+            }),
+          }),
+        );
+
+        expect(error).toMatchObject({ context: { fields: ['secret.name'] } });
+      }),
+    );
 
     it('leaves what the caller selects to the response filter and the repository', async () => {
       await expect(
@@ -245,7 +260,7 @@ describe(AccessControlCrudPolicy.name, () => {
       ).resolves.toBeUndefined();
     });
 
-    it.each([
+    it.for([
       { name: 'filter', query: { filter: [eq('noSuchField')] } },
       {
         name: 'sort, on a read too',
@@ -257,31 +272,39 @@ describe(AccessControlCrudPolicy.name, () => {
       { name: 'search', query: { search: { noSuchField: 'x' } } },
     ])(
       'refuses a $name naming a field that does not exist when the caller may read only named fields',
-      async ({ operation = Operation.List, query }) => {
-        const error = await refusalOf(
-          policy.check({
-            ctx: crudCtx(operation, 'read', query, true, {
-              rules: [
-                { action: 'read', subject: 'invoice', fields: ['customer'] },
-              ],
+      covers(
+        'ACCESS-SEC-042',
+        async ({ operation = Operation.List, query }) => {
+          const error = await refusalOf(
+            policy.check({
+              ctx: crudCtx(operation, 'read', query, true, {
+                rules: [
+                  { action: 'read', subject: 'invoice', fields: ['customer'] },
+                ],
+              }),
             }),
-          }),
-        );
+          );
 
-        expect(error).toMatchObject({
-          context: { refusal: 'field', fields: ['noSuchField'] },
-        });
-      },
+          expect(error).toMatchObject({
+            context: { refusal: 'field', fields: ['noSuchField'] },
+          });
+        },
+      ),
     );
 
-    it('checks the query of a write too, since it picks the rows it writes', async () => {
-      await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.Delete, 'delete', { filter: [eq('secret')] }),
-          body: undefined,
-        }),
-      );
-    });
+    it(
+      'checks the query of a write too, since it picks the rows it writes',
+      covers('ACCESS-SEC-040', async () => {
+        await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.Delete, 'delete', {
+              filter: [eq('secret')],
+            }),
+            body: undefined,
+          }),
+        );
+      }),
+    );
   });
 
   describe('the body', () => {
@@ -294,12 +317,12 @@ describe(AccessControlCrudPolicy.name, () => {
       ).resolves.toBeUndefined();
     });
 
-    it.each([
+    it.for([
       { operation: Operation.Create, action: 'create' },
       { operation: Operation.Update, action: 'update' },
     ])(
       '$operation: refuses a field the caller may not write',
-      async ({ operation, action }) => {
+      covers('ACCESS-SEC-043', async ({ operation, action }) => {
         const error = await refusalOf(
           policy.check({
             ctx: crudCtx(operation, action),
@@ -310,86 +333,104 @@ describe(AccessControlCrudPolicy.name, () => {
         expect(error).toMatchObject({
           context: { refusal: 'field', fields: ['amount'] },
         });
-      },
+      }),
     );
 
-    it('refuses a batch when any item writes a field the caller may not write', async () => {
-      await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.CreateBatch, 'create'),
-          body: { bulk: [{ customer: 'A' }, { customer: 'B', amount: 1 }] },
-        }),
-      );
-    });
-
-    it('refuses a replace whenever a field is denied, since it erases what it leaves out', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.Replace, 'update'),
-          body: { customer: 'Initech' },
-        }),
-      );
-
-      expect(error).toMatchObject({
-        context: { refusal: 'field', fields: ['amount'] },
-      });
-    });
-
-    it('refuses a replace when the caller may write only some fields', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.Replace, 'update', {}, true, {
-            rules: [
-              { action: 'read', subject: 'invoice' },
-              {
-                action: 'update',
-                subject: 'invoice',
-                fields: ['customer'],
-              },
-            ],
+    it(
+      'refuses a batch when any item writes a field the caller may not write',
+      covers('ACCESS-SEC-043', async () => {
+        await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.CreateBatch, 'create'),
+            body: { bulk: [{ customer: 'A' }, { customer: 'B', amount: 1 }] },
           }),
-          body: { customer: 'Initech' },
-        }),
-      );
+        );
+      }),
+    );
 
-      expect(error).toMatchObject({ context: { refusal: 'field' } });
-    });
-
-    it('lets a replace through when the caller may write every field', async () => {
-      await expect(
-        policy.check({
-          ctx: crudCtx(Operation.Replace, 'update', {}, true, {
-            rules: [{ action: ['read', 'update'], subject: 'invoice' }],
+    it(
+      'refuses a replace whenever a field is denied, since it erases what it leaves out',
+      covers('ACCESS-SEC-044', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.Replace, 'update'),
+            body: { customer: 'Initech' },
           }),
-          body: { customer: 'Initech' },
-        }),
-      ).resolves.toBeUndefined();
-    });
+        );
 
-    it('checks the route parameters a create writes beside its body', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.Create, 'create', {}, true, {
-            params: { amount: 5 },
+        expect(error).toMatchObject({
+          context: { refusal: 'field', fields: ['amount'] },
+        });
+      }),
+    );
+
+    it(
+      'refuses a replace when the caller may write only some fields',
+      covers('ACCESS-SEC-044', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.Replace, 'update', {}, true, {
+              rules: [
+                { action: 'read', subject: 'invoice' },
+                {
+                  action: 'update',
+                  subject: 'invoice',
+                  fields: ['customer'],
+                },
+              ],
+            }),
+            body: { customer: 'Initech' },
           }),
-          body: { customer: 'Initech' },
-        }),
-      );
+        );
 
-      expect(error).toMatchObject({ context: { fields: ['amount'] } });
-    });
+        expect(error).toMatchObject({ context: { refusal: 'field' } });
+      }),
+    );
 
-    it('checks the route parameters a batch create writes into every item', async () => {
-      const error = await refusalOf(
-        policy.check({
-          ctx: crudCtx(Operation.CreateBatch, 'create', {}, true, {
-            params: { amount: 5 },
+    it(
+      'lets a replace through when the caller may write every field',
+      covers('ACCESS-SEC-044', async () => {
+        await expect(
+          policy.check({
+            ctx: crudCtx(Operation.Replace, 'update', {}, true, {
+              rules: [{ action: ['read', 'update'], subject: 'invoice' }],
+            }),
+            body: { customer: 'Initech' },
           }),
-          body: { bulk: [{ customer: 'A' }] },
-        }),
-      );
+        ).resolves.toBeUndefined();
+      }),
+    );
 
-      expect(error).toMatchObject({ context: { fields: ['amount'] } });
-    });
+    it(
+      'checks the route parameters a create writes beside its body',
+      covers('ACCESS-SEC-043', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.Create, 'create', {}, true, {
+              params: { amount: 5 },
+            }),
+            body: { customer: 'Initech' },
+          }),
+        );
+
+        expect(error).toMatchObject({ context: { fields: ['amount'] } });
+      }),
+    );
+
+    it(
+      'checks the route parameters a batch create writes into every item',
+      covers('ACCESS-SEC-043', async () => {
+        const error = await refusalOf(
+          policy.check({
+            ctx: crudCtx(Operation.CreateBatch, 'create', {}, true, {
+              params: { amount: 5 },
+            }),
+            body: { bulk: [{ customer: 'A' }] },
+          }),
+        );
+
+        expect(error).toMatchObject({ context: { fields: ['amount'] } });
+      }),
+    );
   });
 });
