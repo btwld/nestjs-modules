@@ -174,7 +174,7 @@ export function createAccessControlServiceProvider(
       const problems = accessGrantsProblems(grants);
 
       if (problems.length) {
-        throw new AccessRulesInvalidException(problems);
+        throw new AccessRulesInvalidException(problems, { startup: true });
       }
 
       return new AccessControlService(

@@ -11,6 +11,7 @@ import {
   CaslAuthorityRulesInvalidException,
 } from '@concepta/nestjs-repository/optional/casl';
 
+import { sentBody } from '../../../__fixtures__/message-sending-filter.fixture.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';
 import { AccessControlException } from '../../exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../../exceptions/access-refused.exception.js';
@@ -475,6 +476,32 @@ describe(AccessControlService.name, () => {
       await expect(service.can({}, 'read', 'invoice')).rejects.toThrow(
         AccessRulesInvalidException,
       );
+    });
+
+    it('sends none of the rule problems of a call, keeping them in its context', async () => {
+      const service = new AccessControlService(actingAs(user), {
+        rulesFor: async () => [
+          { action: 'read', subject: 'invoice', fields: ['secretColumn'] },
+          { action: 'manage', subject: 'all' },
+        ],
+      });
+
+      const error = await service
+        .can({}, 'read', 'invoice')
+        .catch((caught: unknown) => caught);
+
+      expect(error).toBeInstanceOf(AccessRulesInvalidException);
+      if (error instanceof AccessRulesInvalidException) {
+        expect(sentBody(error)).toEqual({
+          statusCode: 500,
+          message: 'Access rules are invalid',
+        });
+        expect(error.safeMessage).toEqual('Access rules are invalid');
+        expect(error.context.problems).toEqual([
+          'grants provider rule 1: action "manage" is reserved',
+          'grants provider rule 1: subject "all" is reserved',
+        ]);
+      }
     });
   });
 
@@ -1008,6 +1035,13 @@ describe(AccessControlService.name, () => {
           'authority.except names "invoice", which the authority governs; remove it, so the authority decides its routes',
           'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
         ]);
+      });
+
+      it('lists the problems in a startup refusal, where nothing is sent', () => {
+        expect(() => exceptingService(['invoice']).onModuleInit()).toThrow(
+          'Access rules are invalid: authority.except names "invoice", which ' +
+            'the authority governs; remove it, so the authority decides its routes',
+        );
       });
 
       it('starts with entries naming only subjects it does not govern', () => {

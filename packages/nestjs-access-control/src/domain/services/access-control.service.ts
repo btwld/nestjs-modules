@@ -75,7 +75,7 @@ export class AccessControlService {
       );
 
     if (problems.length) {
-      throw new AccessRulesInvalidException(problems);
+      throw new AccessRulesInvalidException(problems, { startup: true });
     }
   }
 

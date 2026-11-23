@@ -296,11 +296,16 @@ export interface AccessResolutionInterface {
 
 // @public
 export class AccessRulesInvalidException extends AccessControlException {
-    constructor(problems: string[]);
+    constructor(problems: string[], options?: AccessRulesInvalidExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
         problems: string[];
     };
+}
+
+// @public
+export interface AccessRulesInvalidExceptionOptionsInterface {
+    startup?: boolean;
 }
 
 // @public

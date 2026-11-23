@@ -36,6 +36,7 @@ export { AccessControlService } from './domain/services/access-control.service.j
 export { AccessControlException } from './domain/exceptions/access-control.exception.js';
 export { AccessRefusedException } from './domain/exceptions/access-refused.exception.js';
 export { AccessRulesInvalidException } from './domain/exceptions/access-rules-invalid.exception.js';
+export { AccessRulesInvalidExceptionOptionsInterface } from './domain/exceptions/access-rules-invalid-exception-options.interface.js';
 export { accessFieldPaths } from './domain/utils/access-field-paths.util.js';
 export { AccessAbility } from './domain/interfaces/access-ability.type.js';
 export { AccessActorResolverInterface } from './domain/interfaces/access-actor-resolver.interface.js';
