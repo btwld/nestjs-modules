@@ -69,6 +69,10 @@
     "./optional/crud": {
       "types": "./dist/optional-crud.d.ts",
       "default": "./dist/optional-crud.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "default": "./dist/manifest.js"
     }
   }
 }
