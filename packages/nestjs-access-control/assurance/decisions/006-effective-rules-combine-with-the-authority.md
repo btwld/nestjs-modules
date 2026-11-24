@@ -1,7 +1,7 @@
 ---
 id: ACCESS-DEC-006
-status: proposed
-date: 2026-11-23
+status: accepted
+date: 2026-11-24
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
@@ -14,46 +14,40 @@ affects:
 
 ## Context and Problem Statement
 
-`effectiveRules` lets a UI show a caller what they may do. With an
-authority, the actor's own rules are not what decides them. Which rules
-should it return?
+`effectiveRules` shows a caller what they may do. Which rules does it
+return under an authority?
 
 ## Decision Drivers
 
-- A UI should show the rules a caller is decided by.
-- Why a rule exists, or what it waits on, stays in the logs.
+Not recorded in the source.
 
 ## Considered Options
 
-- Combine them as they decide: the authority's rules on the subjects it
-  decides, the actor's allows on the subjects in `except`, and every deny
-  the actor holds.
-- The actor's own rules only.
+Not recorded in the source.
 
 ## Decision Outcome
 
-Chosen option: "Combine them as they decide", when the authority exposes
-`rulesFor`. Allows come first, and each rule is a copy holding only
-`action`, `subject`, `fields` and `inverted`. An authority without
-`rulesFor` decides per call, so the actor's own rules are returned.
+Chosen option: an authority may expose `rulesFor`. Outside `except`,
+`effectiveRules` returns the authority's allows plus every deny; inside
+`except`, the actor's own rules. Each rule is a copy holding only
+`action`, `subject`, `fields` and `inverted`. A custom authority without
+`rulesFor` keeps the actor's own rules, documented.
 
 ### Consequences
 
-- Good, because a UI shows what the checks will decide.
-- Bad, because under an authority without `rulesFor` a UI may offer what a
-  check then refuses.
+Not recorded in the source.
 
 ### Confirmation
 
-ACCESS-INV-002, with its covering tests in `assurance/manifest.lock.md`.
+ACCESS-INV-002 and its covering tests in `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
-### The actor's own rules only
-
-- Bad, because under an authority they aren't what decides a call.
+Not recorded in the source.
 
 ## More Information
 
-Decided by Marshall Sorenson on 2026-11-15. Proposed here for acceptance
-with the module's first entries.
+Source (local, untracked):
+`.claude/backup/plans/branch-followup-handoff.md:203-207, 242-244`.
+
+Decided by Marshall Sorenson on 2026-11-15. Accepted on 2026-11-24.

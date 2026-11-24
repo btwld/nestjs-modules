@@ -49,7 +49,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-001',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'A route with no grant is not checked',
       statement:
         'A route whose handler and controller declare no grant passes the ' +
@@ -59,7 +60,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-002',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'Nobody acting is refused',
       statement:
         'With nobody acting, a checked route is refused with ' +
@@ -71,7 +73,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-003',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'Who is acting',
       statement:
         'An ActorCtx already on the call is the actor, ahead of the actor ' +
@@ -91,7 +94,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-004',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'Nothing is allowed without an allow',
       statement:
         'Nothing is allowed without an allow rule for the action and ' +
@@ -112,7 +116,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-005',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'A deny always wins',
       statement:
         'Every deny is placed after every allow before the ability is built, ' +
@@ -129,7 +134,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-006',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-003',
       title: 'With an authority, the authority decides first',
       statement:
         'With an authority, each route grant is first decided by it, the ' +
@@ -142,7 +148,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-007',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-003',
       title: 'Under an authority, the actor’s rules only narrow',
       statement:
         'Under an authority’s allow, the actor’s own allows are dropped and ' +
@@ -153,7 +160,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-008',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-003',
       title: 'What the authority leaves out',
       statement:
         'A resource is decided by the actor’s rules alone, never asking the ' +
@@ -164,7 +172,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-009',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-005',
       title: 'A governed subject cannot be excepted',
       statement:
         'Startup fails with AccessRulesInvalidException when except names a ' +
@@ -174,7 +183,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-010',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-004',
       title: 'except is copied at construction',
       statement:
         'The except list is copied when the service is constructed, so a ' +
@@ -196,7 +206,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-012',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'A route’s grants replace its controller’s',
       statement:
         'A route’s own grants, and its own access query services, replace ' +
@@ -206,7 +217,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-013',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'The guard defines the actor once',
       statement:
         'After a call passes, the guard defines ActorCtx immutably, as a ' +
@@ -228,7 +240,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-015',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'The check runs before any interceptor',
       statement:
         'As a route guard, the check runs before every interceptor, so a ' +
@@ -238,7 +251,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-016',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-001',
       title: 'Grant decorators apply the guard, each shortcut one action',
       statement:
         'AccessControlGrant and AccessControlQuery apply the guard. Each ' +
@@ -269,7 +283,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-017',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'A grants provider’s rules are validated on every call',
       statement:
         'The rules a grants provider returns are validated on every ' +
@@ -280,7 +295,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-018',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'A call’s rule problems stay out of its message',
       statement:
         'An AccessRulesInvalidException refusing a call has the generic ' +
@@ -298,7 +314,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-019',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'A field covers its children, never a pattern',
       statement:
         'A rule’s field covers itself and every path beneath it, and ' +
@@ -316,7 +333,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-020',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'A field above a denied one is refused',
       statement:
         'A call naming a field above a denied field is refused, with refusal ' +
@@ -326,7 +344,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-021',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'Field paths without positions',
       statement:
         'Field paths are checked without array positions or numeric ' +
@@ -345,7 +364,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-022',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'Grants are keyed by actor',
       statement:
         'A role actor is given the rules of each of its role: keys; a system ' +
@@ -363,7 +383,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-023',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'What a refusal sends',
       statement:
         'AccessRefusedException is a 403 with the errorCode ' +
@@ -382,7 +403,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-024',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'A refusal names the actor by identity only',
       statement:
         'A refusal’s context names the actor by who they are only, ' +
@@ -392,7 +414,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-025',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'When a refusal reports a gate',
       statement:
         'A denied or field refusal reports a gate only when every deny that ' +
@@ -403,7 +426,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-026',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
       title: 'assertFields decides under the route’s grant',
       statement:
         'assertFields checks fields under the action and resource the route ' +
@@ -414,10 +438,13 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-027',
-      status: 'candidate',
-      title: 'An access query service’s actor is a frozen copy',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-002',
+      title: 'An access query service’s actor is a copy',
       statement:
-        'AccessControlContext getActor returns a frozen copy of the actor.',
+        'AccessControlContext getActor returns a new copy of the actor on ' +
+        'each call, a role actor’s roles frozen, so changing it changes ' +
+        'neither the query nor a later copy.',
       evidence: {
         code: [
           {
@@ -430,7 +457,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-028',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-008',
       title: 'A checked response holds only readable fields',
       statement:
         'On a checked call, every field of the response as it reaches the ' +
@@ -452,7 +480,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-029',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-008',
       title: 'Projecting a plain value',
       statement:
         'A value that is not a page is projected by copying only the own ' +
@@ -464,7 +493,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-030',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-008',
       title: 'A value with no fields',
       statement:
         'A response value with no fields, such as a string, is sent only to ' +
@@ -474,7 +504,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-031',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-008',
       title: 'Class instances in a response',
       statement:
         'An instance with toJSON is projected into a plain object. An ' +
@@ -499,7 +530,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-033',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-008',
       title: 'An unchecked call is not filtered',
       statement:
         'A call with no recorded decision, or no app context, passes through ' +
@@ -509,7 +541,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-034',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-008',
       title: 'Which filter is registered',
       statement:
         'The module registers AccessControlFilter as its app filter unless ' +
@@ -558,7 +591,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-037',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-009',
       title: 'The actor overlay',
       statement:
         'On an HTTP call with no ActorCtx, the overlay defines one from the ' +
@@ -577,7 +611,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-038',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-009',
       title: 'The decision source',
       statement:
         'AccessCtxDecisionSource returns the decision the route guard ' +
@@ -679,7 +714,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-046',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-010',
       title: 'The route audit rules',
       statement:
         'requireAcl flags every route that is not public and has no grant. ' +
@@ -703,7 +739,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-047',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-010',
       title: 'With no grants, nothing is granted',
       statement:
         'With neither settings.grants nor a grantsProvider, every checked ' +
@@ -713,6 +750,71 @@ export const manifest = defineManifest({
           {
             file: 'src/access-control.module-definition.ts',
             symbol: 'createAccessControlServiceProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'ACCESS-OVR-001',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-004',
+      title: 'Resources left to the actor’s grants',
+      statement:
+        'A resource named in authority.except, and not governed by the ' +
+        'authority, is decided by the actor’s grants alone, without asking ' +
+        'the authority; a governed subject named there fails startup ' +
+        '(ACCESS-SEC-009).',
+      relaxes: 'ACCESS-SEC-006',
+      option: 'forRoot.authority.except',
+      evidence: {
+        code: [
+          SERVICE,
+          {
+            file: 'src/domain/interfaces/access-control-authority.interface.ts',
+            symbol: 'AccessControlAuthorityInterface',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'ACCESS-OVR-002',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-010',
+      title: 'Routes exempt from requireAcl',
+      statement:
+        'A route listed under requireAcl in the route audit’s allow is not ' +
+        'a requireAcl violation; an entry that names no route, or several, ' +
+        'is itself a violation.',
+      relaxes: 'ACCESS-SEC-046',
+      option: 'routeAudit.allow.requireAcl',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/http/require-acl-route-audit.rule.ts',
+            symbol: 'RequireAclRouteAuditRule',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'OVR',
+      id: 'ACCESS-OVR-003',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-010',
+      title: 'Routes exempt from requireWriteGrants',
+      statement:
+        'A route listed under requireWriteGrants in the route audit’s allow ' +
+        'is not a requireWriteGrants violation; an entry that names no ' +
+        'route, or several, is itself a violation.',
+      relaxes: 'ACCESS-SEC-046',
+      option: 'routeAudit.allow.requireWriteGrants',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/http/require-write-grants-route-audit.rule.ts',
+            symbol: 'RequireWriteGrantsRouteAuditRule',
           },
         ],
       },
@@ -1431,11 +1533,7 @@ export const manifest = defineManifest({
       {
         path: 'forRoot.settings.grants',
         absentMeans:
-          '{}: the default provider grants nothing, so every checked route ' +
-          'is refused unless an authority allows it (ACCESS-SEC-047). ' +
-          'Grants are used only when no grantsProvider is set: a ' +
-          'grantsProvider, the root’s included, gives the rules in their ' +
-          'place.',
+          '{}: the default grants provider grants nothing (ACCESS-SEC-047).',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-003',
       },
@@ -1464,20 +1562,15 @@ export const manifest = defineManifest({
       },
       {
         path: 'forRoot.authority.except',
-        absentMeans: 'The authority decides every route (ACCESS-SEC-008).',
-        classification: 'feature-switch',
-        entry: 'ACCESS-FEAT-007',
+        absentMeans: 'The authority decides every route (ACCESS-SEC-006).',
+        classification: 'override',
+        entry: 'ACCESS-OVR-001',
       },
       {
         path: 'forRoot.appFilter',
         absentMeans:
           'AccessControlFilter runs as an application-wide interceptor ' +
-          '(ACCESS-SEC-034). Rules name fields as the response is when it ' +
-          'reaches the filter: an application-wide serializer the filter ' +
-          'runs after (one registered in the root’s providers, or imported ' +
-          'before the module) is applied to what the filter left; one ' +
-          'imported after the module runs first, and the filter sees what ' +
-          'it produced.',
+          '(ACCESS-SEC-034).',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-008',
       },
@@ -1497,9 +1590,7 @@ export const manifest = defineManifest({
       },
       {
         path: 'forFeature.settings',
-        absentMeans:
-          'The root’s settings. A feature’s grants are used only when ' +
-          'neither the feature nor the root sets a grantsProvider.',
+        absentMeans: 'The root’s settings.',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-002',
       },
@@ -1535,6 +1626,22 @@ export const manifest = defineManifest({
         absentMeans: 'A deny is final, and its refusal names no gate.',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-029',
+      },
+      {
+        path: 'routeAudit.allow.requireAcl',
+        absentMeans:
+          'Every non-public route with no grant is a violation ' +
+          '(ACCESS-SEC-046).',
+        classification: 'override',
+        entry: 'ACCESS-OVR-002',
+      },
+      {
+        path: 'routeAudit.allow.requireWriteGrants',
+        absentMeans:
+          'Every write route granted only read is a violation ' +
+          '(ACCESS-SEC-046).',
+        classification: 'override',
+        entry: 'ACCESS-OVR-003',
       },
     ],
   },

@@ -11,6 +11,8 @@ affects:
   - CRUD-SEC-017
   - CRUD-SEC-018
   - CRUD-SEC-020
+  - ACCESS-SEC-018
+  - ACCESS-SEC-023
 ---
 
 # An exception's message is wire-safe; its context is for logs
@@ -77,3 +79,6 @@ commit `bf1ed495`.
 
 Accepted by Marshall Sorenson on 2026-11-23, once the repository and its adapters
 followed it.
+
+`affects` gained ACCESS-SEC-018 and ACCESS-SEC-023 on 2026-11-24, when access control
+was extracted.

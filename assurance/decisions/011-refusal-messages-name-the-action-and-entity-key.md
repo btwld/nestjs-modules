@@ -7,6 +7,7 @@ consulted: []
 informed: []
 affects:
   - REPOSITORY-SEC-028
+  - ACCESS-SEC-023
 ---
 
 # Refusal messages name the action and the entity key, nothing more
@@ -53,3 +54,6 @@ Accepted by Marshall Sorenson on 2026-11-23, once the repository's other
 refusals named the entity key too (`90591c88`, `c40f291c`, `cbe29bc1`). The
 source said "both layers' messages name the action and the entity key";
 access control's names the resource it governs.
+
+`affects` gained ACCESS-SEC-023 on 2026-11-24, when access control was
+extracted.

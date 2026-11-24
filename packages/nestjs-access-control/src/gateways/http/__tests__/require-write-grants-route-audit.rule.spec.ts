@@ -179,4 +179,48 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
       );
     }),
   );
+
+  /** Starts an application auditing ReportController, returning what failed. */
+  const startWith = async (allow: string[]): Promise<unknown> => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        CoreModule.forRoot({
+          routeAudit: { allow: { requireWriteGrants: allow } },
+        }),
+        AccessControlModule.forRoot({
+          settings: { grants: {} },
+          actorResolver: headerActorResolverFixture,
+        }),
+      ],
+      controllers: [ReportController],
+    }).compile();
+
+    // `close` waits on the start, so it rejects with the same error.
+    return moduleRef
+      .init()
+      .then(() => undefined)
+      .finally(() => moduleRef.close())
+      .catch((error: unknown) => error);
+  };
+
+  it(
+    'starts with the flagged route listed in allow',
+    covers('ACCESS-OVR-003', async () => {
+      expect(await startWith(['POST /reports'])).toBeUndefined();
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that exempts nothing the rule flags',
+    covers('ACCESS-OVR-003', async () => {
+      const failure = await startWith(['POST /reports', 'POST /reports/own']);
+
+      expect(failure).toBeInstanceOf(RouteAuditFailedException);
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          "  - [allow] POST /reports/own: exempts nothing under requireWriteGrants: no route has this id, or requireWriteGrants doesn't flag it. Remove the entry.",
+      );
+    }),
+  );
 });

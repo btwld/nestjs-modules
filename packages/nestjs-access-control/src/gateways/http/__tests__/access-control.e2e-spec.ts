@@ -469,6 +469,17 @@ describe('AccessControl (e2e)', () => {
       await api.get('/users').set('x-roles', 'clerk').expect(403);
     });
 
+    it(
+      'refuses every checked route with neither grants nor a grants provider',
+      covers('ACCESS-SEC-047', async () => {
+        const api = await createApp({});
+
+        await api.get('/users/1').set('x-roles', 'clerk').expect(403);
+        await api.get('/users/1').set('x-system', 'agile').expect(403);
+        await api.post('/users/approve').set('x-system', 'agile').expect(403);
+      }),
+    );
+
     it('lets any route through that declares no grant', async () => {
       const api = await createApp({});
 

@@ -81,7 +81,7 @@ const startWith = async (except: string[]) => {
 describe('authority.except at startup', () => {
   it(
     'fails on an entry naming an entity a repository attached the authority to',
-    covers('ACCESS-SEC-009', async () => {
+    covers(['ACCESS-SEC-009', 'ACCESS-OVR-001'], async () => {
       const failure = await startWith(['ledger']).catch(
         (error: unknown) => error,
       );

@@ -644,7 +644,7 @@ describe(AccessControlService.name, () => {
 
     it(
       'decides a resource the authority leaves out by the actor’s rules alone, never asking it',
-      covers('ACCESS-SEC-008', async () => {
+      covers(['ACCESS-SEC-008', 'ACCESS-OVR-001'], async () => {
         const authority = authorityAllowing('read invoice');
         const decide = vi.spyOn(authority, 'decide');
         const service = governedService(authority, {
@@ -654,6 +654,28 @@ describe(AccessControlService.name, () => {
         expect(await service.can({}, 'export', 'report')).toEqual(true);
         expect(await service.can({}, 'delete', 'report')).toEqual(false);
         expect(decide).not.toHaveBeenCalled();
+      }),
+    );
+
+    it(
+      'copies except when it is constructed, so a later change to the list changes no check',
+      covers('ACCESS-SEC-010', async () => {
+        const except = ['report'];
+        const service = new AccessControlService(
+          actingAs(clerk),
+          new StaticAccessGrantsProvider({
+            'role:clerk': [{ action: 'export', subject: 'report' }],
+          }),
+          undefined,
+          { authority: authorityAllowing('read invoice'), except },
+        );
+
+        except.length = 0;
+        except.push('invoice');
+
+        expect(await service.can({}, 'export', 'report')).toEqual(true);
+        expect(await service.can({}, 'read', 'invoice')).toEqual(true);
+        expect(await service.can({}, 'update', 'invoice')).toEqual(false);
       }),
     );
 

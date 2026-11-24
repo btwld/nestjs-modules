@@ -16,7 +16,8 @@ export const manifest: {
     readonly entries: [{
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-001";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "A route with no grant is not checked";
         readonly statement: string;
         readonly evidence: {
@@ -28,7 +29,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-002";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "Nobody acting is refused";
         readonly statement: string;
         readonly evidence: {
@@ -43,7 +45,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-003";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "Who is acting";
         readonly statement: string;
         readonly evidence: {
@@ -58,7 +61,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-004";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "Nothing is allowed without an allow";
         readonly statement: string;
         readonly evidence: {
@@ -76,7 +80,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-005";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "A deny always wins";
         readonly statement: string;
         readonly evidence: {
@@ -88,7 +93,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-006";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-003";
         readonly title: "With an authority, the authority decides first";
         readonly statement: string;
         readonly evidence: {
@@ -103,7 +109,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-007";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-003";
         readonly title: "Under an authority, the actor’s rules only narrow";
         readonly statement: string;
         readonly evidence: {
@@ -115,7 +122,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-008";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-003";
         readonly title: "What the authority leaves out";
         readonly statement: string;
         readonly evidence: {
@@ -127,7 +135,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-009";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-005";
         readonly title: "A governed subject cannot be excepted";
         readonly statement: string;
         readonly evidence: {
@@ -139,7 +148,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-010";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-004";
         readonly title: "except is copied at construction";
         readonly statement: string;
         readonly evidence: {
@@ -163,7 +173,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-012";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "A route’s grants replace its controller’s";
         readonly statement: string;
         readonly evidence: {
@@ -175,7 +186,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-013";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "The guard defines the actor once";
         readonly statement: string;
         readonly evidence: {
@@ -199,7 +211,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-015";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "The check runs before any interceptor";
         readonly statement: string;
         readonly evidence: {
@@ -211,7 +224,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-016";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-001";
         readonly title: "Grant decorators apply the guard, each shortcut one action";
         readonly statement: string;
         readonly evidence: {
@@ -232,7 +246,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-017";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "A grants provider’s rules are validated on every call";
         readonly statement: string;
         readonly evidence: {
@@ -244,7 +259,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-018";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "A call’s rule problems stay out of its message";
         readonly statement: string;
         readonly evidence: {
@@ -256,7 +272,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-019";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "A field covers its children, never a pattern";
         readonly statement: string;
         readonly evidence: {
@@ -268,7 +285,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-020";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "A field above a denied one is refused";
         readonly statement: string;
         readonly evidence: {
@@ -280,7 +298,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-021";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "Field paths without positions";
         readonly statement: string;
         readonly evidence: {
@@ -298,7 +317,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-022";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "Grants are keyed by actor";
         readonly statement: string;
         readonly evidence: {
@@ -310,7 +330,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-023";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "What a refusal sends";
         readonly statement: string;
         readonly evidence: {
@@ -322,7 +343,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-024";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "A refusal names the actor by identity only";
         readonly statement: string;
         readonly evidence: {
@@ -334,7 +356,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-025";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "When a refusal reports a gate";
         readonly statement: string;
         readonly evidence: {
@@ -346,7 +369,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-026";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
         readonly title: "assertFields decides under the route’s grant";
         readonly statement: string;
         readonly evidence: {
@@ -358,9 +382,10 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-027";
-        readonly status: "candidate";
-        readonly title: "An access query service’s actor is a frozen copy";
-        readonly statement: "AccessControlContext getActor returns a frozen copy of the actor.";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-002";
+        readonly title: "An access query service’s actor is a copy";
+        readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/domain/access-control.context.ts";
@@ -370,7 +395,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-028";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-008";
         readonly title: "A checked response holds only readable fields";
         readonly statement: string;
         readonly evidence: {
@@ -388,7 +414,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-029";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-008";
         readonly title: "Projecting a plain value";
         readonly statement: string;
         readonly evidence: {
@@ -400,7 +427,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-030";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-008";
         readonly title: "A value with no fields";
         readonly statement: string;
         readonly evidence: {
@@ -412,7 +440,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-031";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-008";
         readonly title: "Class instances in a response";
         readonly statement: string;
         readonly evidence: {
@@ -436,7 +465,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-033";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-008";
         readonly title: "An unchecked call is not filtered";
         readonly statement: string;
         readonly evidence: {
@@ -448,7 +478,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-034";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-008";
         readonly title: "Which filter is registered";
         readonly statement: string;
         readonly evidence: {
@@ -484,7 +515,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-037";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-009";
         readonly title: "The actor overlay";
         readonly statement: string;
         readonly evidence: {
@@ -496,7 +528,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-038";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-009";
         readonly title: "The decision source";
         readonly statement: string;
         readonly evidence: {
@@ -602,7 +635,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-046";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-010";
         readonly title: "The route audit rules";
         readonly statement: string;
         readonly evidence: {
@@ -617,13 +651,62 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-047";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-010";
         readonly title: "With no grants, nothing is granted";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/access-control.module-definition.ts";
                 readonly symbol: "createAccessControlServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "ACCESS-OVR-001";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-004";
+        readonly title: "Resources left to the actor’s grants";
+        readonly statement: string;
+        readonly relaxes: "ACCESS-SEC-006";
+        readonly option: "forRoot.authority.except";
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                readonly file: "src/domain/interfaces/access-control-authority.interface.ts";
+                readonly symbol: "AccessControlAuthorityInterface";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "ACCESS-OVR-002";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-010";
+        readonly title: "Routes exempt from requireAcl";
+        readonly statement: string;
+        readonly relaxes: "ACCESS-SEC-046";
+        readonly option: "routeAudit.allow.requireAcl";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/http/require-acl-route-audit.rule.ts";
+                readonly symbol: "RequireAclRouteAuditRule";
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "ACCESS-OVR-003";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-010";
+        readonly title: "Routes exempt from requireWriteGrants";
+        readonly statement: string;
+        readonly relaxes: "ACCESS-SEC-046";
+        readonly option: "routeAudit.allow.requireWriteGrants";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/http/require-write-grants-route-audit.rule.ts";
+                readonly symbol: "RequireWriteGrantsRouteAuditRule";
             }];
         };
     }, {
@@ -1172,7 +1255,7 @@ export const manifest: {
     readonly expectations: {
         readonly options: [{
             readonly path: "forRoot.settings.grants";
-            readonly absentMeans: string;
+            readonly absentMeans: "{}: the default grants provider grants nothing (ACCESS-SEC-047).";
             readonly classification: "feature-switch";
             readonly entry: "ACCESS-FEAT-003";
         }, {
@@ -1192,9 +1275,9 @@ export const manifest: {
             readonly entry: "ACCESS-FEAT-006";
         }, {
             readonly path: "forRoot.authority.except";
-            readonly absentMeans: "The authority decides every route (ACCESS-SEC-008).";
-            readonly classification: "feature-switch";
-            readonly entry: "ACCESS-FEAT-007";
+            readonly absentMeans: "The authority decides every route (ACCESS-SEC-006).";
+            readonly classification: "override";
+            readonly entry: "ACCESS-OVR-001";
         }, {
             readonly path: "forRoot.appFilter";
             readonly absentMeans: string;
@@ -1212,7 +1295,7 @@ export const manifest: {
             readonly entry: "ACCESS-FEAT-010";
         }, {
             readonly path: "forFeature.settings";
-            readonly absentMeans: string;
+            readonly absentMeans: "The root’s settings.";
             readonly classification: "feature-switch";
             readonly entry: "ACCESS-FEAT-002";
         }, {
@@ -1240,6 +1323,16 @@ export const manifest: {
             readonly absentMeans: "A deny is final, and its refusal names no gate.";
             readonly classification: "feature-switch";
             readonly entry: "ACCESS-FEAT-029";
+        }, {
+            readonly path: "routeAudit.allow.requireAcl";
+            readonly absentMeans: string;
+            readonly classification: "override";
+            readonly entry: "ACCESS-OVR-002";
+        }, {
+            readonly path: "routeAudit.allow.requireWriteGrants";
+            readonly absentMeans: string;
+            readonly classification: "override";
+            readonly entry: "ACCESS-OVR-003";
         }];
     };
     readonly ports: [];

@@ -7,6 +7,10 @@ consulted: []
 informed: []
 affects:
   - REPOSITORY-SEC-036
+  - ACCESS-SEC-028
+  - ACCESS-SEC-040
+  - ACCESS-SEC-041
+  - ACCESS-SEC-042
 ---
 
 # Two rule layers: storage names and API names
@@ -62,3 +66,7 @@ Source (local, untracked): `.claude/backup/branch-review-guide.md:233-243`.
 
 Accepted by Marshall Sorenson on 2026-11-23. The consequence was not examined
 with CRUD; it moved to access control's slice.
+
+`affects` gained ACCESS-SEC-028, SEC-040, SEC-041 and SEC-042 on
+2026-11-24, when access control was extracted. How the consequence was
+examined there is recorded in access control's own record for it.

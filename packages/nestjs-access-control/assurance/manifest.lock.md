@@ -352,16 +352,41 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > is global from forRoot and forRootAsync only
 
+## ACCESS-OVR-001
+
+- kind: OVR · status: accepted · decidedIn: ACCESS-DEC-004
+- statement: sha256:552cbfb945cd
+- covers:
+  - packages/nestjs-access-control/src/__tests__/attack/attack.e2e-spec.ts › Attack round: one application, every layer > B. route layer > a resource in `except` is decided by access control's grants alone
+  - packages/nestjs-access-control/src/__tests__/authority-except.e2e-spec.ts › authority.except at startup > fails on an entry naming an entity a repository attached the authority to
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > decides a resource the authority leaves out by the actor’s rules alone, never asking it
+
+## ACCESS-OVR-002
+
+- kind: OVR · status: accepted · decidedIn: ACCESS-DEC-010
+- statement: sha256:41393d2a11ba
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-acl-route-audit.rule.spec.ts › RequireAclRouteAuditRule > fails startup on an allow entry that exempts nothing the rule flags
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-acl-route-audit.rule.spec.ts › RequireAclRouteAuditRule > starts with the flagged route listed in allow
+
+## ACCESS-OVR-003
+
+- kind: OVR · status: accepted · decidedIn: ACCESS-DEC-010
+- statement: sha256:c78d551aaf93
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > fails startup on an allow entry that exempts nothing the rule flags
+  - packages/nestjs-access-control/src/gateways/http/__tests__/require-write-grants-route-audit.rule.spec.ts › RequireWriteGrantsRouteAuditRule > starts with the flagged route listed in allow
+
 ## ACCESS-SEC-001
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:597662398f2a
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > lets a route without grants through, resolving nobody
 
 ## ACCESS-SEC-002
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:9c3401d0b6b1
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > refuses when nobody is acting
@@ -371,7 +396,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-003
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:903130af3448
 - covers:
   - packages/nestjs-access-control/src/gateways/__tests__/actor-ctx.resolver.spec.ts › ActorCtxResolver > returns nobody without the overlay or a fallback
@@ -381,7 +406,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-004
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:89cee6899770
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > refuses an actor with no grant, naming them
@@ -390,7 +415,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-005
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:7bb2538d6d92
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > lets a deny on one role win over another role allowing it
@@ -399,7 +424,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-006
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-003
 - statement: sha256:319e54e8df5b
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > asks the authority for the verb, on the resource as its subject
@@ -409,7 +434,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-007
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-003
 - statement: sha256:83f5a2fcaa27
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > does not let a write read what the authority does not let the actor read
@@ -419,7 +444,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-008
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-003
 - statement: sha256:2de1ad255d38
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > decides a resource the authority leaves out by the actor’s rules alone, never asking it
@@ -427,7 +452,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-009
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-005
 - statement: sha256:dc2439aaf989
 - covers:
   - packages/nestjs-access-control/src/__tests__/authority-except.e2e-spec.ts › authority.except at startup > fails on an entry naming an entity a repository attached the authority to
@@ -435,9 +460,10 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-010
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-004
 - statement: sha256:76e2cd6256a5
-- covers: none
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > copies except when it is constructed, so a later change to the list changes no check
 
 ## ACCESS-SEC-011
 
@@ -449,7 +475,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-012
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:1d5f171d43af
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > lets a route grant override its controller grant, checking the call once
@@ -457,7 +483,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-013
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:2784bf588283
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > defines the actor immutably, so nothing after it can act as someone else
@@ -475,14 +501,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-015
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:b3fe5e100983
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > checks before a route interceptor that answers without the route
 
 ## ACCESS-SEC-016
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-001
 - statement: sha256:2e855479a2e1
 - covers:
   - packages/nestjs-access-control/src/gateways/decorators/__tests__/access-control-create-many.decorator.spec.ts › @AccessControlCreateOne > enhance controller method with access control > should have grants metadata
@@ -499,7 +525,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-017
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:4d78ba4c22e8
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > refuses rules a provider returns that cannot be used
@@ -507,14 +533,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-018
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:3271077f464e
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > sends none of the rule problems of a call, keeping them in its context
 
 ## ACCESS-SEC-019
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:e6c36d65e650
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > allows a field whose name only starts like a denied one
@@ -524,14 +550,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-020
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:3f4885fc341e
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > refuses a field above a denied field
 
 ## ACCESS-SEC-021
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:3ce99ba1b0a1
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > refuses a denied field inside an array, whatever its position
@@ -539,7 +565,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-022
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:ae4938660f45
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > systems > allows a role where a system has no grant
@@ -550,7 +576,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-023
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:e5c91d13cd46
 - covers:
   - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessRefusedException' has errorCode='ACCESS_REFUSED_ERROR'
@@ -560,7 +586,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-024
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:ed6e65d8204e
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assert > names the actor by who they are only, whatever the resolver added
@@ -568,7 +594,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-025
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:dfc6ddc2e6a1
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > on a field > reports no gate for a field no rule allows
@@ -578,7 +604,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-026
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:2ee5b97669ed
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > checks the fields under the action the route let the call through on
@@ -587,13 +613,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-027
 
-- kind: SEC · status: candidate
-- statement: sha256:6e273735c9e8
-- covers: none
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
+- statement: sha256:fcb969d50811
+- covers:
+  - packages/nestjs-access-control/src/domain/__tests__/access-control.context.spec.ts › AccessControlContext > returns a new copy of the actor, its roles frozen, which no change on either side reaches
 
 ## ACCESS-SEC-028
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:3d4f5ffb1796
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > combines fields across roles, for each item of an array
@@ -604,7 +631,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-029
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:e0027e6423d8
 - covers:
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > defines kept fields as ordinary writable properties
@@ -617,7 +644,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-030
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:f1917d059243
 - covers:
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a value with no fields from a caller who may not
@@ -625,7 +652,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-031
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:f7fa775b1771
 - covers:
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a denied getter the kept prototype carries
@@ -644,7 +671,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-033
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:69c355db8b29
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > leaves a route that declares no grant unfiltered
@@ -652,7 +679,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-034
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:edb9aef45630
 - covers:
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > follows overrides before the options
@@ -680,7 +707,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-037
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-009
 - statement: sha256:7c9035306125
 - covers:
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines a frozen copy of the actor the resolver returns
@@ -691,7 +718,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-038
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-009
 - statement: sha256:c526059eee33
 - covers:
   - packages/nestjs-access-control/src/gateways/__tests__/access-ctx-decision.source.spec.ts › AccessCtxDecisionSource > returns nothing for a call that passed no route check
@@ -776,7 +803,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-046
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-010
 - statement: sha256:18d72e90f167
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/require-acl-route-audit.rule.spec.ts › RequireAclRouteAuditRule > fails startup in an application
@@ -789,6 +816,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-047
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-010
 - statement: sha256:979ace0a1dda
-- covers: none
+- covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > refuses every checked route with neither grants nor a grants provider

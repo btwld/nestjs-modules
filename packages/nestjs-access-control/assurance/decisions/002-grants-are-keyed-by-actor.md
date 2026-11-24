@@ -1,59 +1,71 @@
 ---
 id: ACCESS-DEC-002
-status: proposed
-date: 2026-11-23
+status: accepted
+date: 2026-11-24
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
 affects:
+  - ACCESS-SEC-017
+  - ACCESS-SEC-018
+  - ACCESS-SEC-019
+  - ACCESS-SEC-020
+  - ACCESS-SEC-021
   - ACCESS-SEC-022
-  - ACCESS-INV-001
-  - ACCESS-FEAT-003
+  - ACCESS-SEC-023
+  - ACCESS-SEC-024
+  - ACCESS-SEC-025
+  - ACCESS-SEC-026
+  - ACCESS-SEC-027
 ---
 
 # Grants are keyed by actor
 
 ## Context and Problem Statement
 
-A call is made by a person, through their roles, or by a system acting as
-itself. Grants need a key that says which kind of actor a set of rules is
-for, so a system can be given rules the way a role is, and never picks up
-a role's by sharing its name.
+A call is made by a person through their roles, or by a system acting as
+itself. How are grants keyed?
 
 ## Decision Drivers
 
-- Systems need grants of their own.
-- A system and a role with the same name are different actors.
+Not recorded in the source.
 
 ## Considered Options
 
-- Keys `role:<name>` and `system:<name>`.
-- Keys by role name only, with systems mapped to roles.
+Not recorded in the source.
 
 ## Decision Outcome
 
-Chosen option: "Keys `role:<name>` and `system:<name>`". A role actor gets
-the rules of each of its `role:` keys; a system gets those of its
-`system:` key only. Static grants with any other key fail startup.
+Chosen option: keys `role:<name>` and `system:<name>`, so systems get
+grants the way roles do.
 
 ### Consequences
 
-- Good, because a system is granted as itself.
-- Good, because a mistyped key fails startup instead of granting nothing.
+- A role actor gets the rules of each of its `role:` keys; a system gets
+  those of its `system:` key only (ACCESS-SEC-022).
+- Rules are validated before any decision, and a call refused for invalid
+  rules says only that they are invalid (ACCESS-SEC-017, ACCESS-SEC-018).
+- A rule field covers itself and every path beneath it; a call naming a
+  field above a denied one is refused; paths are checked without array
+  positions (ACCESS-SEC-019, ACCESS-SEC-020, ACCESS-SEC-021).
+- A refusal is a 403 naming the action and resource, with the refusal, the
+  actor by identity and any pending gate in its context only
+  (ACCESS-SEC-023, ACCESS-SEC-024, ACCESS-SEC-025).
+- `assertFields` decides under the route's recorded grant; an access query
+  service's actor is a copy (ACCESS-SEC-026, ACCESS-SEC-027).
 
 ### Confirmation
 
-ACCESS-SEC-022 and ACCESS-INV-001, with their covering tests in
-`assurance/manifest.lock.md`.
+ACCESS-SEC-017 to SEC-027, accepted in this record. Their covering tests
+are listed in `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
-### Keys by role name only
-
-- Bad, because a system would need a role of its own, sharing a namespace
-  with people's roles.
+Not recorded in the source.
 
 ## More Information
 
-Recorded on 2026-11-09; the source doesn't name who decided. Proposed here
-for acceptance with the module's first entries.
+Source (local, untracked): `.claude/backup/object-authority-matrix-plan.md:33`.
+
+Recorded on 2026-11-09; the source doesn't name who decided. Accepted by
+Marshall Sorenson on 2026-11-24 with the rule and refusal entries.

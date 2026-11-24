@@ -55,6 +55,27 @@ function routesOf(
 const MESSAGE =
   'No access-control grant on this route, so every signed-in caller may call it. Add a grant decorator, such as @AccessControlReadMany(), or allow the route under requireAcl if every caller may.';
 
+/** Starts an application auditing InvoiceController, returning what failed. */
+async function startWith(allow: string[]): Promise<unknown> {
+  const moduleRef = await Test.createTestingModule({
+    imports: [
+      CoreModule.forRoot({ routeAudit: { allow: { requireAcl: allow } } }),
+      AccessControlModule.forRoot({
+        settings: { grants: {} },
+        actorResolver: headerActorResolverFixture,
+      }),
+    ],
+    controllers: [InvoiceController],
+  }).compile();
+
+  // `close` waits on the start, so it rejects with the same error.
+  return moduleRef
+    .init()
+    .then(() => undefined)
+    .finally(() => moduleRef.close())
+    .catch((error: unknown) => error);
+}
+
 describe(RequireAclRouteAuditRule.name, () => {
   const rule = new RequireAclRouteAuditRule(new Reflector());
 
@@ -103,6 +124,27 @@ describe(RequireAclRouteAuditRule.name, () => {
         'message',
         'The route audit found 1 violation(s):\n' +
           `  - [requireAcl] POST /invoices: ${MESSAGE}`,
+      );
+    }),
+  );
+
+  it(
+    'starts with the flagged route listed in allow',
+    covers('ACCESS-OVR-002', async () => {
+      expect(await startWith(['POST /invoices'])).toBeUndefined();
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that exempts nothing the rule flags',
+    covers('ACCESS-OVR-002', async () => {
+      const failure = await startWith(['POST /invoices', 'GET /invoices']);
+
+      expect(failure).toBeInstanceOf(RouteAuditFailedException);
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          "  - [allow] GET /invoices: exempts nothing under requireAcl: no route has this id, or requireAcl doesn't flag it. Remove the entry.",
       );
     }),
   );

@@ -422,7 +422,7 @@ describe('Attack round: one application, every layer', () => {
 
     it(
       "a resource in `except` is decided by access control's grants alone",
-      covers('ACCESS-FEAT-007', async () => {
+      covers(['ACCESS-FEAT-007', 'ACCESS-OVR-001'], async () => {
         await http()
           .get('/desk/reports/aging')
           .set(as('grace'))

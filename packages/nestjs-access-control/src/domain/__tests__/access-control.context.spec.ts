@@ -2,7 +2,7 @@ import { mock } from 'vitest-mock-extended';
 
 import { type ExecutionContext } from '@nestjs/common';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { type Actor, AppContextHost } from '@concepta/nestjs-core';
 
 import { covers } from '../../manifest.covers.js';
 import { AccessControlContext } from '../access-control.context.js';
@@ -40,6 +40,28 @@ describe(AccessControlContext.name, () => {
       expect(context.getRequest('body')).toEqual({ b1: 'xyz' });
       expect(context.getRequest('not-a-real-prop')).toBeUndefined();
       expect(context.getExecutionContext()).toBe(executionContext);
+    }),
+  );
+
+  it(
+    'returns a new copy of the actor, its roles frozen, which no change on either side reaches',
+    covers('ACCESS-SEC-027', () => {
+      const actor: Actor = { kind: 'role', roles: ['clerk'], userId: 'u1' };
+      const context = new AccessControlContext({
+        ctx: new AppContextHost(),
+        query: { actor, action: 'read', resource: 'invoice' },
+        ability: createAccessAbility([{ action: 'read', subject: 'invoice' }]),
+        request: undefined,
+        executionContext: mock<ExecutionContext>(),
+      });
+
+      const copy = context.getActor();
+      Reflect.set(copy, 'userId', 'someone-else');
+
+      expect(copy).not.toBe(actor);
+      expect(copy.kind === 'role' && Object.isFrozen(copy.roles)).toBe(true);
+      expect(actor).toEqual({ kind: 'role', roles: ['clerk'], userId: 'u1' });
+      expect(context.getActor()).toEqual(actor);
     }),
   );
 

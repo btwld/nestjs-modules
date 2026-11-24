@@ -103,6 +103,12 @@ decide many entries, for example a batch accepting a module's first `SEC` entrie
 An entry accepted after its batch record is already `accepted` (because it waited for a test or a
 change) gets its own small record. The accepted batch record is not edited to add it.
 
+An accepted record's decision text never changes. Its `affects` may gain entries of a module
+extracted later, and the record's *More Information* notes each addition with its date: that is
+how a `SHARED` record comes to govern a later module's entries. What examining the record showed
+for that module goes in the module's own record, which cites the `SHARED` record; the `SHARED`
+record isn't edited to say it.
+
 To **reopen one entry** that a batch record decided (say `REPOSITORY-SEC-004` in
 `REPOSITORY-DEC-005`):
 
