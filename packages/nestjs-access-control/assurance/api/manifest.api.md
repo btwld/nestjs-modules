@@ -503,7 +503,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-036";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-011";
         readonly title: "The fields a value touches";
         readonly statement: string;
         readonly evidence: {
@@ -659,6 +660,25 @@ export const manifest: {
             readonly code: [{
                 readonly file: "src/access-control.module-definition.ts";
                 readonly symbol: "createAccessControlServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "ACCESS-SEC-048";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-011";
+        readonly title: "An empty key is never written or sent";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }, {
+                readonly file: "src/domain/utils/access-field-paths.util.ts";
+                readonly symbol: "accessFieldPaths";
             }];
         };
     }, {

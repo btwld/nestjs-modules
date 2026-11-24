@@ -343,6 +343,23 @@ describe(AccessControlCrudPolicy.name, () => {
     );
 
     it(
+      'refuses a body holding an empty key, at any depth',
+      covers('ACCESS-SEC-048', async () => {
+        for (const body of [{ '': 1 }, { customer: { '': 'Initech' } }]) {
+          const error = await refusalOf(
+            policy.check({ ctx: crudCtx(Operation.Update, 'update'), body }),
+          );
+
+          expect(error).toEqual(
+            expect.objectContaining({
+              context: expect.objectContaining({ refusal: 'field' }),
+            }),
+          );
+        }
+      }),
+    );
+
+    it(
       'refuses a batch when any item writes a field the caller may not write',
       covers('ACCESS-SEC-043', async () => {
         await refusalOf(

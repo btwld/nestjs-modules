@@ -89,6 +89,21 @@ describe(accessFieldPaths.name, () => {
     }),
   );
 
+  it(
+    'lists an empty key, at any depth, as an empty segment of its path',
+    covers(['ACCESS-SEC-036', 'ACCESS-SEC-048'], () => {
+      expect(
+        accessFieldPaths({
+          '': 1,
+          name: 'n',
+          a: { '': 2 },
+          b: { '': { c: 3 } },
+        }).sort(),
+      ).toEqual(['', 'name', 'a.', 'b..c'].sort());
+      expect(accessFieldPaths({ '': { ssn: '1' } })).toEqual(['.ssn']);
+    }),
+  );
+
   it('lists nothing for a value with no fields', () => {
     expect(accessFieldPaths('text')).toEqual([]);
     expect(accessFieldPaths(null)).toEqual([]);

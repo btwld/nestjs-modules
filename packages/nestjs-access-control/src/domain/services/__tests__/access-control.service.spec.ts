@@ -278,6 +278,32 @@ describe(AccessControlService.name, () => {
 
   describe('assertFields', () => {
     it(
+      'refuses a field with an empty key, whatever the rules',
+      covers('ACCESS-SEC-048', async () => {
+        const service = serviceFor(clerk, {
+          'role:clerk': [{ action: 'update', subject: 'user' }],
+        });
+
+        for (const field of ['', 'profile.', '.ssn']) {
+          await expect(
+            service.assert({}, 'update', 'user', { fields: [field] }),
+          ).rejects.toThrow(
+            expect.objectContaining({
+              constructor: AccessRefusedException,
+              context: expect.objectContaining({
+                refusal: 'field',
+                fields: [field],
+              }),
+            }),
+          );
+        }
+        expect(
+          await service.can({}, 'update', 'user', { fields: ['name'] }),
+        ).toEqual(true);
+      }),
+    );
+
+    it(
       'checks the fields under the action the route let the call through on',
       covers('ACCESS-SEC-026', async () => {
         await expect(

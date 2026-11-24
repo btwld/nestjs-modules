@@ -410,6 +410,46 @@ describe(projectAccessFields.name, () => {
     }),
   );
 
+  it(
+    'shows a value with no fields only to a reader of the whole resource, by the real rules',
+    covers('ACCESS-SEC-030', () => {
+      const readerOf =
+        (rules: Parameters<typeof createAccessAbility>[0]) => (path: string) =>
+          canReadAccessField(
+            createAccessAbility(rules),
+            { resource: 'user' },
+            path,
+          );
+      const someFields = readerOf([
+        { action: 'read', subject: 'user', fields: ['name'] },
+      ]);
+      const whole = readerOf([{ action: 'read', subject: 'user' }]);
+
+      expect(projectAccessFields('text', someFields)).toBeUndefined();
+      expect(projectAccessFields(['a', 'b'], someFields)).toEqual([]);
+      expect(projectAccessFields('text', whole)).toEqual('text');
+    }),
+  );
+
+  it(
+    'drops an empty key at any depth, whatever the rules',
+    covers('ACCESS-SEC-048', () => {
+      const whole = (path: string) =>
+        canReadAccessField(
+          createAccessAbility([{ action: 'read', subject: 'user' }]),
+          { resource: 'user' },
+          path,
+        );
+
+      expect(
+        projectAccessFields(
+          { '': 's', name: 'n', nested: { '': 1, x: 2 } },
+          whole,
+        ),
+      ).toEqual({ name: 'n', nested: { x: 2 } });
+    }),
+  );
+
   it('hides what toJSON turns into a value with no fields', () => {
     expect(
       projectAccessFields({ secret: 's', toJSON: () => 'serialized' }, only()),

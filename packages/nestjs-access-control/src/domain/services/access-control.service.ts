@@ -19,7 +19,10 @@ import { type AccessGrantsProviderInterface } from '../interfaces/access-grants-
 import { type AccessQueryInterface } from '../interfaces/access-query.interface.js';
 import { type AccessRefusedDetailsInterface } from '../interfaces/access-refused-details.interface.js';
 import { type AccessResolutionInterface } from '../interfaces/access-resolution.interface.js';
-import { normalizeAccessFieldPath } from '../utils/access-field-paths.util.js';
+import {
+  hasEmptyAccessKey,
+  normalizeAccessFieldPath,
+} from '../utils/access-field-paths.util.js';
 import { createAccessAbility } from '../utils/create-access-ability.util.js';
 
 /**
@@ -186,7 +189,8 @@ export class AccessControlService {
    * Why a resolved actor may not take `action` on `resource`, or `undefined`
    * when they may. The resource is checked first, then each field. A field
    * above a denied one is refused too: writing `profile` as a whole, as
-   * `{ profile: null }` does, replaces a denied `profile.ssn`.
+   * `{ profile: null }` does, replaces a denied `profile.ssn`. A field
+   * naming an empty key (`''`, `profile.`) is always refused.
    */
   refusal(
     resolution: Pick<AccessResolutionInterface, 'actor' | 'ability'>,
@@ -234,7 +238,13 @@ export class AccessControlService {
         rule.fields?.some((denied) => denied.startsWith(`${field}.`)),
       );
 
-      if (beneath.length > 0 || !ability.can(action, resource, field)) {
+      // An empty key is refused whatever the rules: no rule can name it,
+      // and the rule engine would read the empty path as no field at all.
+      if (
+        hasEmptyAccessKey(field) ||
+        beneath.length > 0 ||
+        !ability.can(action, resource, field)
+      ) {
         // Every rule that applies to the field, highest priority first.
         const applying = [
           ...new Set([

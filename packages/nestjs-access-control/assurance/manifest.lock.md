@@ -647,7 +647,9 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: ACCESS-DEC-008
 - statement: sha256:f1917d059243
 - covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/can-read-access-field.util.spec.ts › canReadAccessField > answers for the resource as a whole on the empty path
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a value with no fields from a caller who may not
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > shows a value with no fields only to a reader of the whole resource, by the real rules
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > shows a value with no fields to a caller who may read the resource
 
 ## ACCESS-SEC-031
@@ -697,9 +699,10 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-036
 
-- kind: SEC · status: candidate
-- statement: sha256:7928465a9fca
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-011
+- statement: sha256:77dda46a3ab9
 - covers:
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists an empty key, at any depth, as an empty segment of its path
   - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists leaf paths, without array positions
   - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists the fields of every item of a batch
   - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists what toJSON sends, not the instance own properties
@@ -820,3 +823,13 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:979ace0a1dda
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > checking > refuses every checked route with neither grants nor a grants provider
+
+## ACCESS-SEC-048
+
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-011
+- statement: sha256:cd184252982c
+- covers:
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > refuses a field with an empty key, whatever the rules
+  - packages/nestjs-access-control/src/domain/utils/__tests__/access-field-paths.util.spec.ts › accessFieldPaths > lists an empty key, at any depth, as an empty segment of its path
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > drops an empty key at any depth, whatever the rules
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the body > refuses a body holding an empty key, at any depth

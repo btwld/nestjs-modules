@@ -77,6 +77,11 @@ function projectRecord(
     : {};
 
   for (const [key, child] of Object.entries(record)) {
+    // No rule can name an empty key, so it is never sent.
+    if (key === '') {
+      continue;
+    }
+
     const value = projectChild(
       child,
       allowed,

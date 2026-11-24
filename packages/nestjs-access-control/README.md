@@ -548,7 +548,10 @@ elsewhere, such as a cache, isn't filtered by them.
   that instance, getters and methods the caller may not read are blanked: a
   serializer cannot send them, and later code cannot call them;
 - a response with no fields, such as a string, cannot be filtered: it is
-  sent only to a caller who may read the resource.
+  sent only to a caller with a `read` allow naming no fields, one that
+  reads the resource as a whole;
+- a field with an empty key (`""`), at any depth, is never sent: no rule
+  can name it.
 
 Register a class serializer, such as `ClassSerializerInterceptor`,
 globally, in your root module's `providers`. It then runs after the filter,
@@ -703,7 +706,10 @@ it throws `AccessControlException`.
 update touches. A handler that replaces a nested object whole, such as a
 JSON column, also touches the fields the body leaves out: pass the parent
 too, `[...accessFieldPaths(changes), 'profile']`, so a denied
-`profile.ssn` refuses the write.
+`profile.ssn` refuses the write. A body holding an empty key (`""`), at
+any depth, is listed with an empty segment (`''`, `profile.`), which every
+check refuses. That includes empty keys inside JSON-valued data, such as a
+JSON column's contents: field checks can't tell those from fields.
 
 Outside a checked route, in a command handler or in a message consumer
 acting for a system, inject `AccessControlService` and name the action:

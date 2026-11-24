@@ -572,13 +572,14 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-036',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-011',
       title: 'The fields a value touches',
       statement:
-        'accessFieldPaths lists the path of every leaf under a non-empty ' +
-        'key, as the value goes over the wire: after toJSON, without array ' +
-        'positions, an empty object or array counted as a leaf, and the ' +
-        'items of a batch merged.',
+        'accessFieldPaths lists the path of every leaf, an empty key ' +
+        'included as an empty segment, as the value goes over the wire: ' +
+        'after toJSON, without array positions, an empty object or array ' +
+        'counted as a leaf, and the items of a batch merged.',
       evidence: {
         code: [
           {
@@ -750,6 +751,27 @@ export const manifest = defineManifest({
           {
             file: 'src/access-control.module-definition.ts',
             symbol: 'createAccessControlServiceProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'ACCESS-SEC-048',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-011',
+      title: 'An empty key is never written or sent',
+      statement:
+        'A call naming a field with an empty key, at any depth, is refused ' +
+        'with refusal field whatever the rules, so a write body holding one ' +
+        'is refused; a response drops every empty key.',
+      evidence: {
+        code: [
+          SERVICE,
+          PROJECT,
+          {
+            file: 'src/domain/utils/access-field-paths.util.ts',
+            symbol: 'accessFieldPaths',
           },
         ],
       },
