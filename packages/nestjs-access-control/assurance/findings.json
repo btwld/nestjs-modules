@@ -4,39 +4,39 @@
     "fingerprint": "ACCESS-SEC-010|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-010",
     "summary": "No test asserts that the except list is copied when the service is constructed, so a later change to the option's array changes no check.",
     "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cdc0aca6"
   },
   {
     "id": "ACCESS-FND-002",
     "fingerprint": "ACCESS-SEC-027|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-027",
     "summary": "No test asserts that AccessControlContext getActor returns a frozen copy of the actor; the context spec checks only that it equals the actor given.",
     "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cdc0aca6"
   },
   {
     "id": "ACCESS-FND-003",
     "fingerprint": "ACCESS-SEC-047|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-047",
     "summary": "No test asserts that with neither settings.grants nor a grantsProvider every checked route is refused.",
     "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cdc0aca6"
   },
   {
     "id": "ACCESS-FND-004",
