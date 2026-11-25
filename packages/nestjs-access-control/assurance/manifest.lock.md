@@ -430,6 +430,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > asks the authority for the verb, on the resource as its subject
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > never lets a rule of its own allow what the authority refuses
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > refuses what the authority refuses, naming any pending decision
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > shared with the repository as a CaslAuthority > lets the real authority decide each grant, refusing what it does not allow
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > with an authority > refuses a route the authority refuses, naming the pending decision
 
 ## ACCESS-SEC-007
@@ -441,6 +442,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > keeps every one of the actor’s own denies
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > keeps none of the actor’s own allows for what the authority did not allow
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > lets a write read what the authority lets the actor read
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > with an authority > shared with the repository as a CaslAuthority > drops the actor’s own allows and keeps their denies under the real authority’s allow
 
 ## ACCESS-SEC-008
 
@@ -561,6 +563,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:3ce99ba1b0a1
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > fields > refuses a denied field inside an array, whatever its position
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > checks numeric keys without them by the real rules, as write checks do
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > checks numeric keys without them, as write checks do
 
 ## ACCESS-SEC-022
@@ -641,6 +644,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters what toJSON sends, not the instance own properties
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps a __proto__ key as plain data
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps only allowed leaf paths
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > removes what the real rules deny, at any depth, dropping what is left empty
 
 ## ACCESS-SEC-030
 
@@ -661,6 +665,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a denied method the kept prototype carries
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps a class instance prototype, so a later serializer recognises it
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > projects an instance with toJSON into a plain object, so its toJSON cannot send the fields again
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > shadows a getter the real rules deny on a kept instance
 
 ## ACCESS-SEC-032
 

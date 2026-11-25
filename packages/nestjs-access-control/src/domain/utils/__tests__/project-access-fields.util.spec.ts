@@ -9,6 +9,78 @@ describe(projectAccessFields.name, () => {
     (path: string) =>
       paths.includes(path);
 
+  /** Reads a `user` as the response filter does, by real rules. */
+  const realReader =
+    (rules: Parameters<typeof createAccessAbility>[0]) => (path: string) =>
+      canReadAccessField(
+        createAccessAbility(rules),
+        { resource: 'user' },
+        path,
+      );
+
+  /** May read a user, except `profile.ssn`, every item's `secret`, and `ssn`. */
+  const READER = realReader([
+    { action: 'read', subject: 'user' },
+    {
+      action: 'read',
+      subject: 'user',
+      fields: ['profile.ssn', 'items.secret', 'ssn'],
+      inverted: true,
+    },
+  ]);
+
+  it(
+    'removes what the real rules deny, at any depth, dropping what is left empty',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        projectAccessFields(
+          {
+            name: 'n',
+            profile: { ssn: '1', city: 'c' },
+            items: [{ secret: 's', ok: 1 }, { secret: 't' }],
+          },
+          READER,
+        ),
+      ).toEqual({ name: 'n', profile: { city: 'c' }, items: [{ ok: 1 }] });
+      expect(
+        projectAccessFields(
+          { name: 'n', ssn: '1' },
+          realReader([{ action: 'read', subject: 'user', fields: ['name'] }]),
+        ),
+      ).toEqual({ name: 'n' });
+    }),
+  );
+
+  it(
+    'checks numeric keys without them by the real rules, as write checks do',
+    covers('ACCESS-SEC-021', () => {
+      expect(
+        projectAccessFields(
+          { items: { 0: { secret: 's', ok: 1 }, 7: { secret: 't', ok: 2 } } },
+          READER,
+        ),
+      ).toEqual({ items: { 0: { ok: 1 }, 7: { ok: 2 } } });
+    }),
+  );
+
+  it(
+    'shadows a getter the real rules deny on a kept instance',
+    covers('ACCESS-SEC-031', () => {
+      class Person {
+        name = 'n';
+        get ssn() {
+          return '1';
+        }
+      }
+
+      const projected = projectAccessFields(new Person(), READER);
+
+      expect(projected).toBeInstanceOf(Person);
+      expect(projected).toHaveProperty('name', 'n');
+      expect(projected).toHaveProperty('ssn', undefined);
+    }),
+  );
+
   it(
     'keeps only allowed leaf paths',
     covers('ACCESS-SEC-029', () => {

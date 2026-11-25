@@ -1143,6 +1143,83 @@ describe(AccessControlService.name, () => {
         ).toBe(true);
       });
 
+      /** The clerk's own grants, decided under a real CaslAuthority. */
+      const underAuthority = (
+        grants: AccessGrants,
+        rules: AuthorityRuleInterface<string>[],
+      ) =>
+        new AccessControlService(
+          actingAs(clerk),
+          new StaticAccessGrantsProvider(grants),
+          undefined,
+          {
+            authority: new CaslAuthority(
+              { rulesFor: async () => rules },
+              { subjects: ['invoice'] },
+            ),
+          },
+        );
+
+      it(
+        'lets the real authority decide each grant, refusing what it does not allow',
+        covers('ACCESS-SEC-006', async () => {
+          const service = underAuthority(
+            { 'role:clerk': [{ action: 'update', subject: 'invoice' }] },
+            [{ action: 'read', subject: 'invoice' }],
+          );
+
+          expect(await service.can({}, 'read', 'invoice')).toBe(true);
+          await expect(service.assert({}, 'update', 'invoice')).rejects.toThrow(
+            expect.objectContaining({
+              constructor: AccessRefusedException,
+              context: expect.objectContaining({ refusal: 'authority' }),
+            }),
+          );
+        }),
+      );
+
+      it(
+        'drops the actor’s own allows and keeps their denies under the real authority’s allow',
+        covers('ACCESS-SEC-007', async () => {
+          const service = underAuthority(
+            {
+              'role:clerk': [
+                { action: 'read', subject: 'invoice' },
+                {
+                  action: 'update',
+                  subject: 'invoice',
+                  fields: ['amount'],
+                  inverted: true,
+                },
+              ],
+            },
+            [{ action: 'update', subject: 'invoice' }],
+          );
+
+          expect(
+            await service.can({}, 'update', 'invoice', { fields: ['notes'] }),
+          ).toBe(true);
+          expect(
+            await service.can({}, 'update', 'invoice', { fields: ['amount'] }),
+          ).toBe(false);
+
+          // The update's decision holds no read: the authority allows none,
+          // and the clerk's own read allow is dropped.
+          const resolution = await service.resolve({});
+          if (!resolution) throw new Error('nobody acting');
+          const authorized = await service.authorize(
+            {},
+            resolution,
+            'update',
+            'invoice',
+          );
+          expect(
+            authorized.allowed &&
+              authorized.resolution.ability.can('read', 'invoice'),
+          ).toBe(false);
+        }),
+      );
+
       it('fails on the authority’s unusable rules with its own exception', async () => {
         const service = sharedService([
           { action: 'read', subject: 'invoice', fields: [] },
