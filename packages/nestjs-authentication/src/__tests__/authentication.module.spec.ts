@@ -60,10 +60,13 @@ describe(AuthenticationModule, () => {
       ).compile();
     });
 
-    it('module should be loaded', async () => {
-      commonVars();
-      commonTests();
-    });
+    it(
+      'module should be loaded',
+      covers('AUTHN-INV-023', async () => {
+        commonVars();
+        commonTests();
+      }),
+    );
   });
 
   describe('AuthenticationModule.forRoot with ports.user/ports.password (local strategy)', () => {

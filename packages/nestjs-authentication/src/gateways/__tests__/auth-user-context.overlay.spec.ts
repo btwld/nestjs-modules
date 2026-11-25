@@ -6,6 +6,7 @@ import { getAppContext } from '@concepta/nestjs-core';
 
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;
 
+import { covers } from '../../manifest.covers.js';
 import {
   AuthUserCtx,
   AuthUserContextOverlay,
@@ -42,12 +43,15 @@ describe(AuthUserContextOverlay.name, () => {
     });
   });
 
-  it('should be idempotent when attached twice', () => {
-    const user = { id: 'user-1' };
-    const request = { user };
-    overlay.attach(makeCtx(request));
-    request.user = { id: 'user-2' };
-    overlay.attach(makeCtx(request));
-    expect(getAppContext(request).with(AuthUserCtx).user?.id).toBe('user-1');
-  });
+  it(
+    'should be idempotent when attached twice',
+    covers('AUTHN-INV-009', () => {
+      const user = { id: 'user-1' };
+      const request = { user };
+      overlay.attach(makeCtx(request));
+      request.user = { id: 'user-2' };
+      overlay.attach(makeCtx(request));
+      expect(getAppContext(request).with(AuthUserCtx).user?.id).toBe('user-1');
+    }),
+  );
 });

@@ -815,6 +815,306 @@ export const manifest: {
                 symbol: string;
             }];
         };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-001";
+        readonly status: "observed";
+        readonly title: "Unsafe JWT settings are warned about, not refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-002";
+        readonly status: "candidate";
+        readonly title: "An unlimited passcode rate is warned about";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/policies/otp.policy.ts";
+                readonly symbol: "OtpPolicy";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-003";
+        readonly status: "observed";
+        readonly title: "A failed notification never fails the flow";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/ports/recovery-notification.port.ts";
+                readonly symbol: "RecoveryNotificationPort";
+            }, {
+                readonly file: "src/domain/ports/verify-notification.port.ts";
+                readonly symbol: "VerifyNotificationPort";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-004";
+        readonly status: "observed";
+        readonly title: "Each port sends its configured message";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/ports/jwt.port.ts";
+                readonly symbol: "JwtPort";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-005";
+        readonly status: "observed";
+        readonly title: "Local sign-in field defaults";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/policies/local-strategy.policy.ts";
+                readonly symbol: "LocalStrategyPolicy";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-006";
+        readonly status: "observed";
+        readonly title: "A token pair’s events share one context";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-007";
+        readonly status: "observed";
+        readonly title: "A token is revoked once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/aggregates/token.aggregate.ts";
+                readonly symbol: "Token";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-008";
+        readonly status: "observed";
+        readonly title: "No user is recorded when none was signed in";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-009";
+        readonly status: "observed";
+        readonly title: "The user overlay records the request’s user once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/auth-user-context.overlay.ts";
+                readonly symbol: "AuthUserContextOverlay";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-010";
+        readonly status: "candidate";
+        readonly title: "How the JWT Passport strategy fails";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/passport/jwt-passport.strategy.ts";
+                readonly symbol: "JwtPassportStrategy";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-011";
+        readonly status: "observed";
+        readonly title: "Each strategy verifies its own token type";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/passport/utils/create-verify-token-callback.util.ts";
+                readonly symbol: "createVerifyTokenCallback";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-012";
+        readonly status: "observed";
+        readonly title: "A misconfigured router is a 500";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-013";
+        readonly status: "observed";
+        readonly title: "What @AuthPublic() marks";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-014";
+        readonly status: "observed";
+        readonly title: "isAuthPublic reads every target";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/is-auth-public.util.ts";
+                readonly symbol: "isAuthPublic";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-015";
+        readonly status: "observed";
+        readonly title: "What counts as an authentication guard";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/authentication-guard.util.ts";
+                readonly symbol: "isAuthenticationGuard";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-016";
+        readonly status: "candidate";
+        readonly title: "Local sign-in without a login schema fails closed";
+        readonly statement: "With no loginSchema, every local sign-in fails with a 500.";
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-017";
+        readonly status: "candidate";
+        readonly title: "A feature that isn’t configured isn’t built";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-strategy-provider.ts";
+                readonly symbol: "createJwtStrategyProvider";
+            }, {
+                readonly file: "src/infrastructure/utils/create-recovery-service-provider.ts";
+                readonly symbol: "createRecoveryServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-018";
+        readonly status: "observed";
+        readonly title: "appGuard: false registers no application-wide guard";
+        readonly statement: "With appGuard false, no application-wide guard is registered.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-019";
+        readonly status: "observed";
+        readonly title: "An appGuard instance is used as given";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-020";
+        readonly status: "observed";
+        readonly title: "appGuard needs the JWT strategy";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-021";
+        readonly status: "observed";
+        readonly title: "A missing feature setting is a usage fault";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/exceptions/authentication-feature-config.exception.ts";
+                readonly symbol: "AuthenticationFeatureConfigException";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-022";
+        readonly status: "candidate";
+        readonly title: "Settings are merged one level deep";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-recovery-policy-provider.ts";
+                readonly symbol: "createRecoveryPolicyProvider";
+            }, {
+                readonly file: "src/infrastructure/utils/create-verify-policy-provider.ts";
+                readonly symbol: "createVerifyPolicyProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-023";
+        readonly status: "observed";
+        readonly title: "The JWT and token ports are always registered";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-port-provider.ts";
+                readonly symbol: "createJwtPortProvider";
+            }, {
+                readonly file: "src/infrastructure/utils/create-token-port-provider.ts";
+                readonly symbol: "createTokenPortProvider";
+            }];
+        };
+    }, {
+        readonly kind: "INV";
+        readonly id: "AUTHN-INV-024";
+        readonly status: "candidate";
+        readonly title: "What every registration adds application-wide";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/authentication.module-definition.ts";
+                readonly symbol: "createAuthenticationProviders";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {

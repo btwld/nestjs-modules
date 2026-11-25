@@ -75,19 +75,22 @@ describe(JwtPolicy.name, () => {
       );
     });
 
-    it('should warn when access and refresh secrets are identical', () => {
-      new JwtPolicy({
-        access: { secret: strongSecret, signOptions: { expiresIn: '15m' } },
-        refresh: { secret: strongSecret, signOptions: { expiresIn: '7d' } },
-      });
+    it(
+      'should warn when access and refresh secrets are identical',
+      covers('AUTHN-INV-001', () => {
+        new JwtPolicy({
+          access: { secret: strongSecret, signOptions: { expiresIn: '15m' } },
+          refresh: { secret: strongSecret, signOptions: { expiresIn: '7d' } },
+        });
 
-      expect(emitWarningSpy).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'JWT access and refresh token secrets are identical',
-        ),
-        { code: 'ROCKETS_JWT_SHARED_SECRET' },
-      );
-    });
+        expect(emitWarningSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            'JWT access and refresh token secrets are identical',
+          ),
+          { code: 'ROCKETS_JWT_SHARED_SECRET' },
+        );
+      }),
+    );
 
     it('should not warn about shared secrets when both are undefined', () => {
       new JwtPolicy({

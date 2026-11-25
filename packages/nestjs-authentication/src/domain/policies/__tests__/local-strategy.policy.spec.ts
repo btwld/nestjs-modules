@@ -1,17 +1,21 @@
 import { z } from 'zod';
 
+import { covers } from '../../../manifest.covers.js';
 import { LocalStrategyPolicy } from '../local-strategy.policy.js';
 
 const mockLoginSchema = z.object({});
 
 describe(LocalStrategyPolicy.name, () => {
-  it('should create with default values', () => {
-    const policy = new LocalStrategyPolicy({});
+  it(
+    'should create with default values',
+    covers('AUTHN-INV-005', () => {
+      const policy = new LocalStrategyPolicy({});
 
-    expect(policy.loginSchema).toBeUndefined();
-    expect(policy.usernameField).toBe('username');
-    expect(policy.passwordField).toBe('password');
-  });
+      expect(policy.loginSchema).toBeUndefined();
+      expect(policy.usernameField).toBe('username');
+      expect(policy.passwordField).toBe('password');
+    }),
+  );
 
   it('should create with provided settings', () => {
     const policy = new LocalStrategyPolicy({

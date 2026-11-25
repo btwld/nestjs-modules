@@ -162,17 +162,20 @@ describe(AuthRouterGuard.name, () => {
   });
 
   describe('canActivate - Guards Configuration Validation', () => {
-    it('should throw AuthRouterConfigNotAvailableException when guards record is not found', async () => {
-      mockExecutionContext = createMockExecutionContext('google');
+    it(
+      'should throw AuthRouterConfigNotAvailableException when guards record is not found',
+      covers('AUTHN-INV-012', async () => {
+        mockExecutionContext = createMockExecutionContext('google');
 
-      const guardWithoutGuards = new AuthRouterGuard(
-        null as unknown as Record<string, CanActivate>,
-      );
+        const guardWithoutGuards = new AuthRouterGuard(
+          null as unknown as Record<string, CanActivate>,
+        );
 
-      await expect(
-        guardWithoutGuards.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterConfigNotAvailableException);
-    });
+        await expect(
+          guardWithoutGuards.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(AuthRouterConfigNotAvailableException);
+      }),
+    );
 
     it('should throw AuthRouterConfigNotAvailableException when guards record is undefined', async () => {
       mockExecutionContext = createMockExecutionContext('google');

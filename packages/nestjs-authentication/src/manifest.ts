@@ -868,6 +868,385 @@ export const manifest = defineManifest({
         'authentication guard runs on fails to start.',
       evidence: { code: [AUDIT] },
     },
+    // Behavioural invariants
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-001',
+      status: 'observed',
+      title: 'Unsafe JWT settings are warned about, not refused',
+      statement:
+        'JwtPolicy warns when a secret is shorter than 32 characters, when ' +
+        'the access and refresh secrets are the same, and when an expiresIn ' +
+        'is missing, and refuses none of them.',
+      evidence: { code: [JWT_POLICY] },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-002',
+      status: 'candidate',
+      title: 'An unlimited passcode rate is warned about',
+      statement:
+        'OtpPolicy warns when both rateSeconds and rateThreshold are 0 or ' +
+        'absent, and refuses nothing.',
+      evidence: {
+        code: [
+          { file: 'src/domain/policies/otp.policy.ts', symbol: 'OtpPolicy' },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-003',
+      status: 'observed',
+      title: 'A failed notification never fails the flow',
+      statement:
+        'A notification the recovery or verification port fails to send ' +
+        'publishes NotificationSendFailedEvent and fails nothing, a failure ' +
+        'to publish included.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/ports/recovery-notification.port.ts',
+            symbol: 'RecoveryNotificationPort',
+          },
+          {
+            file: 'src/domain/ports/verify-notification.port.ts',
+            symbol: 'VerifyNotificationPort',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-004',
+      status: 'observed',
+      title: 'Each port sends its configured message',
+      statement:
+        'Each port dispatches exactly the command or query it is configured ' +
+        'with, passing the context and its arguments in order.',
+      evidence: {
+        code: [{ file: 'src/domain/ports/jwt.port.ts', symbol: 'JwtPort' }],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-005',
+      status: 'observed',
+      title: 'Local sign-in field defaults',
+      statement:
+        'Without settings, local sign-in reads the username and password ' +
+        'fields.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/policies/local-strategy.policy.ts',
+            symbol: 'LocalStrategyPolicy',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-006',
+      status: 'observed',
+      title: 'A token pair’s events share one context',
+      statement:
+        'Issuing an access and refresh pair publishes their TokenIssuedEvents ' +
+        'with one shared event context, after both are signed.',
+      evidence: { code: [ISSUE_RESPONSE] },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-007',
+      status: 'observed',
+      title: 'A token is revoked once',
+      statement:
+        'Revoking a Token twice throws TokenAlreadyRevokedException; a token ' +
+        'is active while neither expired nor revoked.',
+      evidence: {
+        code: [
+          { file: 'src/domain/aggregates/token.aggregate.ts', symbol: 'Token' },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-008',
+      status: 'observed',
+      title: 'No user is recorded when none was signed in',
+      statement:
+        'An authentication that lets a call through without setting the ' +
+        'request’s user defines no AuthUserCtx.',
+      evidence: { code: [AUTH_GUARD] },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-009',
+      status: 'observed',
+      title: 'The user overlay records the request’s user once',
+      statement:
+        'AuthUserContextOverlay defines AuthUserCtx from the request’s user ' +
+        'on HTTP calls, immutably, and only when nothing has defined it.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/auth-user-context.overlay.ts',
+            symbol: 'AuthUserContextOverlay',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-010',
+      status: 'candidate',
+      title: 'How the JWT Passport strategy fails',
+      statement:
+        'JwtPassportStrategy fails a request with no token with a 401, and ' +
+        'turns a verification that throws into JwtVerifyException.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/passport/jwt-passport.strategy.ts',
+            symbol: 'JwtPassportStrategy',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-011',
+      status: 'observed',
+      title: 'Each strategy verifies its own token type',
+      statement:
+        'The verify callback for access tokens calls only the access ' +
+        'verification, and the one for refresh tokens only the refresh ' +
+        'verification.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/passport/utils/create-verify-token-callback.util.ts',
+            symbol: 'createVerifyTokenCallback',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-012',
+      status: 'observed',
+      title: 'A misconfigured router is a 500',
+      statement:
+        'AuthRouterGuard fails with a 500 when its guards record is missing, ' +
+        'or a registered guard has no canActivate.',
+      evidence: { code: [ROUTER] },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-013',
+      status: 'observed',
+      title: 'What @AuthPublic() marks',
+      statement:
+        '@AuthPublic() sets core’s public-route mark, the mark that opens a ' +
+        'guard built with canDisable, and whether authentication is optional.',
+      evidence: { code: [AUTH_PUBLIC] },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-014',
+      status: 'observed',
+      title: 'isAuthPublic reads every target',
+      statement:
+        'isAuthPublic is true when any target it is given carries ' +
+        '@AuthPublic().',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/is-auth-public.util.ts',
+            symbol: 'isAuthPublic',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-015',
+      status: 'observed',
+      title: 'What counts as an authentication guard',
+      statement:
+        'Every guard AuthGuard() builds, AuthRouterGuard and every guard ' +
+        'marked @AuthenticationGuard() counts as an authentication guard, ' +
+        'subclasses included.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/authentication-guard.util.ts',
+            symbol: 'isAuthenticationGuard',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-016',
+      status: 'candidate',
+      title: 'Local sign-in without a login schema fails closed',
+      statement: 'With no loginSchema, every local sign-in fails with a 500.',
+      evidence: { code: [LOCAL_STRATEGY] },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-017',
+      status: 'candidate',
+      title: 'A feature that isn’t configured isn’t built',
+      statement:
+        'A strategy or service whose settings key is absent is not built: ' +
+        'its provider resolves to null.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-strategy-provider.ts`,
+            symbol: 'createJwtStrategyProvider',
+          },
+          {
+            file: `${UTILS}/create-recovery-service-provider.ts`,
+            symbol: 'createRecoveryServiceProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-018',
+      status: 'observed',
+      title: 'appGuard: false registers no application-wide guard',
+      statement:
+        'With appGuard false, no application-wide guard is registered.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-app-guard-provider.ts`,
+            symbol: 'createJwtAppGuardProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-019',
+      status: 'observed',
+      title: 'An appGuard instance is used as given',
+      statement:
+        'An appGuard instance is registered as the application-wide guard ' +
+        'as it is, with nothing injected into it.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-app-guard-provider.ts`,
+            symbol: 'createJwtAppGuardProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-020',
+      status: 'observed',
+      title: 'appGuard needs the JWT strategy',
+      statement:
+        'Without settings.strategies.jwt, appGuard is ignored and no ' +
+        'application-wide guard is registered.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-app-guard-provider.ts`,
+            symbol: 'createJwtAppGuardProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-021',
+      status: 'observed',
+      title: 'A missing feature setting is a usage fault',
+      statement:
+        'AuthenticationFeatureConfigException is a 500 with ' +
+        'AUTHENTICATION_FEATURE_CONFIG_ERROR whose message names the feature ' +
+        'and what it lacks; its fault defaults to usage and can be ' +
+        'overridden.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/exceptions/authentication-feature-config.exception.ts',
+            symbol: 'AuthenticationFeatureConfigException',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-022',
+      status: 'candidate',
+      title: 'Settings are merged one level deep',
+      statement:
+        'Each policy is built from its defaults overlaid by the app’s ' +
+        'settings one level deep, so a nested object the app gives, such as ' +
+        'otp, replaces the default object whole.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-recovery-policy-provider.ts`,
+            symbol: 'createRecoveryPolicyProvider',
+          },
+          {
+            file: `${UTILS}/create-verify-policy-provider.ts`,
+            symbol: 'createVerifyPolicyProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-023',
+      status: 'observed',
+      title: 'The JWT and token ports are always registered',
+      statement:
+        'The JWT port and the token port are always registered, an app’s ' +
+        'ports.jwt or ports.token merged over the built-in messages key by ' +
+        'key.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-port-provider.ts`,
+            symbol: 'createJwtPortProvider',
+          },
+          {
+            file: `${UTILS}/create-token-port-provider.ts`,
+            symbol: 'createTokenPortProvider',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'INV',
+      id: 'AUTHN-INV-024',
+      status: 'candidate',
+      title: 'What every registration adds application-wide',
+      statement:
+        'Every registration of the module, register() included, adds the ' +
+        'user overlay as an application-wide interceptor and the requireAuth ' +
+        'audit rule, and with settings.strategies.jwt the application-wide ' +
+        'guard.',
+      evidence: {
+        code: [
+          {
+            file: 'src/authentication.module-definition.ts',
+            symbol: 'createAuthenticationProviders',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: { options: [] },

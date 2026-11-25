@@ -4,6 +4,7 @@ import { AuthenticationUserPortRequiredException } from '../application/exceptio
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
 import { JwtUnauthorizedException } from '../infrastructure/strategies/jwt/exceptions/jwt-unauthorized.exception.js';
 import { RefreshUnauthorizedException } from '../infrastructure/strategies/refresh/exceptions/refresh-unauthorized.exception.js';
+import { covers } from '../manifest.covers.js';
 
 /**
  * Regression check for classes whose constructor previously spread
@@ -31,13 +32,16 @@ describe('fault is overridable via options, not silently discarded', () => {
     ).toBe('client');
   });
 
-  it('AuthenticationFeatureConfigException accepts fault: client', () => {
-    expect(
-      new AuthenticationFeatureConfigException('feature', ['port'], {
-        fault: 'client',
-      }).fault,
-    ).toBe('client');
-  });
+  it(
+    'AuthenticationFeatureConfigException accepts fault: client',
+    covers('AUTHN-INV-021', () => {
+      expect(
+        new AuthenticationFeatureConfigException('feature', ['port'], {
+          fault: 'client',
+        }).fault,
+      ).toBe('client');
+    }),
+  );
 
   it('JwtUnauthorizedException accepts fault: internal', () => {
     expect(new JwtUnauthorizedException({ fault: 'internal' }).fault).toBe(

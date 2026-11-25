@@ -1,3 +1,4 @@
+import { covers } from '../../../manifest.covers.js';
 import { AuthPublic } from '../auth-public.decorator.js';
 import { isAuthPublic } from '../is-auth-public.util.js';
 
@@ -34,16 +35,21 @@ describe('isAuthPublic', () => {
     expect(isAuthPublic(TestClass)).toBe(true);
   });
 
-  it('should check every given target, not just the first', () => {
-    @AuthPublic({ classLevel: true })
-    class TestClass {
-      testMethod() {
-        return 'test';
+  it(
+    'should check every given target, not just the first',
+    covers('AUTHN-INV-014', () => {
+      @AuthPublic({ classLevel: true })
+      class TestClass {
+        testMethod() {
+          return 'test';
+        }
       }
-    }
 
-    expect(isAuthPublic(TestClass.prototype.testMethod, TestClass)).toBe(true);
-  });
+      expect(isAuthPublic(TestClass.prototype.testMethod, TestClass)).toBe(
+        true,
+      );
+    }),
+  );
 
   it('should return false when none of the given targets carry the metadata', () => {
     class TestClass {

@@ -2,6 +2,7 @@ import {
   AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
   AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
 } from '../../../authentication.constants.js';
+import { covers } from '../../../manifest.covers.js';
 import { AuthPublic } from '../auth-public.decorator.js';
 
 describe(AuthPublic.name, () => {
@@ -22,21 +23,24 @@ describe(AuthPublic.name, () => {
 
   const controller = new TestController();
 
-  it('should set metadata to disable guards (method-level)', () => {
-    expect(
-      Reflect.getMetadata(
-        AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
-        controller.plain,
-      ),
-    ).toEqual(true);
-    // Set to false, so it overrides a controller's optional.
-    expect(
-      Reflect.getMetadata(
-        AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
-        controller.plain,
-      ),
-    ).toEqual(false);
-  });
+  it(
+    'should set metadata to disable guards (method-level)',
+    covers('AUTHN-INV-013', () => {
+      expect(
+        Reflect.getMetadata(
+          AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
+          controller.plain,
+        ),
+      ).toEqual(true);
+      // Set to false, so it overrides a controller's optional.
+      expect(
+        Reflect.getMetadata(
+          AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
+          controller.plain,
+        ),
+      ).toEqual(false);
+    }),
+  );
 
   it('should set metadata with classLevel marker', () => {
     expect(

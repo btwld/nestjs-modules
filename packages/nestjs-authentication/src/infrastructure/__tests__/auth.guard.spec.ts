@@ -239,16 +239,19 @@ describe(AuthGuard.name, () => {
       expect(getAppContext(request).supports(AuthUserCtx)).toBe(false);
     });
 
-    it('defines no user when authentication lets a call through without one', async () => {
-      const request = {};
+    it(
+      'defines no user when authentication lets a call through without one',
+      covers('AUTHN-INV-008', async () => {
+        const request = {};
 
-      expect(
-        await guardAuthenticating(() => true).canActivate(
-          httpContext(routes.guarded, request),
-        ),
-      ).toBe(true);
-      expect(getAppContext(request).supports(AuthUserCtx)).toBe(false);
-    });
+        expect(
+          await guardAuthenticating(() => true).canActivate(
+            httpContext(routes.guarded, request),
+          ),
+        ).toBe(true);
+        expect(getAppContext(request).supports(AuthUserCtx)).toBe(false);
+      }),
+    );
 
     it('accepts an authentication that answers with an observable', async () => {
       const Guard = AuthGuard('jwt', { canDisable: true });

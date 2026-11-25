@@ -2,6 +2,171 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## AUTHN-INV-001
+
+- kind: INV · status: observed
+- statement: sha256:41d61e4c7175
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > should warn when access and refresh secrets are identical
+
+## AUTHN-INV-002
+
+- kind: INV · status: candidate
+- statement: sha256:66377fd570a6
+- covers: none
+
+## AUTHN-INV-003
+
+- kind: INV · status: observed
+- statement: sha256:07d8b285db19
+- covers:
+  - packages/nestjs-authentication/src/domain/ports/__tests__/recovery-notification.port.spec.ts › RecoveryNotificationPort > sendRecoverLogin > should publish a NotificationSendFailedEvent when the command fails
+
+## AUTHN-INV-004
+
+- kind: INV · status: observed
+- statement: sha256:fea95942bd8f
+- covers:
+  - packages/nestjs-authentication/src/domain/ports/__tests__/jwt.port.spec.ts › JwtPort > signAccessToken > should dispatch SignAccessTokenCommand via commandBus
+
+## AUTHN-INV-005
+
+- kind: INV · status: observed
+- statement: sha256:1e2bf6b8d66b
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/local-strategy.policy.spec.ts › LocalStrategyPolicy > should create with default values
+
+## AUTHN-INV-006
+
+- kind: INV · status: observed
+- statement: sha256:3e1ac4dd0e1e
+- covers:
+  - packages/nestjs-authentication/src/application/commands/handlers/__tests__/issue-authenticated-response.handler.spec.ts › IssueAuthenticatedResponseHandler > should share one correlationId/causationId across access and refresh token events
+
+## AUTHN-INV-007
+
+- kind: INV · status: observed
+- statement: sha256:b3dd573ba137
+- covers:
+  - packages/nestjs-authentication/src/domain/aggregates/__tests__/token.aggregate.spec.ts › Token > revoke > should throw TokenAlreadyRevokedException on double revoke
+
+## AUTHN-INV-008
+
+- kind: INV · status: observed
+- statement: sha256:25738e1793d2
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > defines no user when authentication lets a call through without one
+
+## AUTHN-INV-009
+
+- kind: INV · status: observed
+- statement: sha256:ca0bab95f7db
+- covers:
+  - packages/nestjs-authentication/src/gateways/__tests__/auth-user-context.overlay.spec.ts › AuthUserContextOverlay > should be idempotent when attached twice
+
+## AUTHN-INV-010
+
+- kind: INV · status: candidate
+- statement: sha256:b618b9ded675
+- covers: none
+
+## AUTHN-INV-011
+
+- kind: INV · status: observed
+- statement: sha256:8c98e307f0c2
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/passport/utils/__tests__/create-verify-token-callback.util.spec.ts › createVerifyTokenCallback > when type is 'access' > should verify via verifyAccessToken and invoke done with decoded token
+  - packages/nestjs-authentication/src/infrastructure/passport/utils/__tests__/create-verify-token-callback.util.spec.ts › createVerifyTokenCallback > when type is 'refresh' > should verify via verifyRefreshToken and invoke done with decoded token
+
+## AUTHN-INV-012
+
+- kind: INV · status: observed
+- statement: sha256:e2b3926770f6
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Guards Configuration Validation > should throw AuthRouterConfigNotAvailableException when guards record is not found
+
+## AUTHN-INV-013
+
+- kind: INV · status: observed
+- statement: sha256:4f98da22fdfe
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/auth-public.decorator.spec.ts › AuthPublic > should set metadata to disable guards (method-level)
+
+## AUTHN-INV-014
+
+- kind: INV · status: observed
+- statement: sha256:f80f8061633c
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/is-auth-public.util.spec.ts › isAuthPublic > should check every given target, not just the first
+
+## AUTHN-INV-015
+
+- kind: INV · status: observed
+- statement: sha256:f1da0720eeb3
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > flags a route no authentication guard runs on
+
+## AUTHN-INV-016
+
+- kind: INV · status: candidate
+- statement: sha256:351f316bc18d
+- covers: none
+
+## AUTHN-INV-017
+
+- kind: INV · status: candidate
+- statement: sha256:619738c1ef4f
+- covers: none
+
+## AUTHN-INV-018
+
+- kind: INV · status: observed
+- statement: sha256:a81fec5a614b
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard when appGuard is false
+
+## AUTHN-INV-019
+
+- kind: INV · status: observed
+- statement: sha256:3bd97ee22d7e
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register the appGuard instance itself, not one built for it
+
+## AUTHN-INV-020
+
+- kind: INV · status: observed
+- statement: sha256:0c7170ebbaed
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should ignore appGuard with 'no jwt strategy', registering no global guard
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should ignore appGuard with 'no settings', registering no global guard
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should ignore appGuard with 'no strategies', registering no global guard
+
+## AUTHN-INV-021
+
+- kind: INV · status: observed
+- statement: sha256:efb4ba567d06
+- covers:
+  - packages/nestjs-authentication/src/__tests__/fault-override.spec.ts › fault is overridable via options, not silently discarded > AuthenticationFeatureConfigException accepts fault: client
+
+## AUTHN-INV-022
+
+- kind: INV · status: candidate
+- statement: sha256:61032289d072
+- covers: none
+
+## AUTHN-INV-023
+
+- kind: INV · status: observed
+- statement: sha256:851104d0e575
+- covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRoot > module should be loaded
+
+## AUTHN-INV-024
+
+- kind: INV · status: candidate
+- statement: sha256:b217e17f732c
+- covers: none
+
 ## AUTHN-SEC-001
 
 - kind: SEC · status: candidate

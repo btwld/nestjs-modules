@@ -37,26 +37,35 @@ describe('createJwtAppGuardProvider', () => {
     }),
   );
 
-  it('should register the appGuard instance itself, not one built for it', () => {
-    expect(appGuardFor(WITH_JWT, { appGuard: yours }, defaultGuard)).toBe(
-      yours,
-    );
-  });
+  it(
+    'should register the appGuard instance itself, not one built for it',
+    covers('AUTHN-INV-019', () => {
+      expect(appGuardFor(WITH_JWT, { appGuard: yours }, defaultGuard)).toBe(
+        yours,
+      );
+    }),
+  );
 
-  it('should register no global guard when appGuard is false', () => {
-    expect(appGuardFor(WITH_JWT, { appGuard: false }, defaultGuard)).toBe(null);
-  });
-
-  it.each([
-    ['no settings', {}],
-    ['no strategies', { settings: {} }],
-    ['no jwt strategy', { settings: { strategies: {} } }],
-  ])(
-    'should ignore appGuard with %s, registering no global guard',
-    (_name, options: AuthenticationOptionsInterface) => {
-      expect(appGuardFor(options, { appGuard: yours }, defaultGuard)).toBe(
+  it(
+    'should register no global guard when appGuard is false',
+    covers('AUTHN-INV-018', () => {
+      expect(appGuardFor(WITH_JWT, { appGuard: false }, defaultGuard)).toBe(
         null,
       );
-    },
+    }),
+  );
+
+  it.for<{ name: string; options: AuthenticationOptionsInterface }>([
+    { name: 'no settings', options: {} },
+    { name: 'no strategies', options: { settings: {} } },
+    { name: 'no jwt strategy', options: { settings: { strategies: {} } } },
+  ])(
+    'should ignore appGuard with $name, registering no global guard',
+    ({ options }, ctx) =>
+      covers('AUTHN-INV-020', (_ctx: unknown) => {
+        expect(appGuardFor(options, { appGuard: yours }, defaultGuard)).toBe(
+          null,
+        );
+      })(ctx),
   );
 });

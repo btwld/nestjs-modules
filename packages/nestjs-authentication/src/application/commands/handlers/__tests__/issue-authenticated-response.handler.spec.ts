@@ -88,28 +88,33 @@ describe(IssueAuthenticatedResponseHandler.name, () => {
     }),
   );
 
-  it('should share one correlationId/causationId across access and refresh token events', async () => {
-    // `mergeObjectContext` runs right after each `Token.create()`, before
-    // the handler's own `commit()` clears the aggregate's uncommitted
-    // events — capture the events here rather than after `execute` returns.
-    const capturedEvents: TokenIssuedEvent[] = [];
-    vi.spyOn(eventPublisher, 'mergeObjectContext').mockImplementation((agg) => {
-      for (const event of agg.getUncommittedEvents()) {
-        if (event instanceof TokenIssuedEvent) capturedEvents.push(event);
-      }
-      return agg as Token;
-    });
+  it(
+    'should share one correlationId/causationId across access and refresh token events',
+    covers('AUTHN-INV-006', async () => {
+      // `mergeObjectContext` runs right after each `Token.create()`, before
+      // the handler's own `commit()` clears the aggregate's uncommitted
+      // events — capture the events here rather than after `execute` returns.
+      const capturedEvents: TokenIssuedEvent[] = [];
+      vi.spyOn(eventPublisher, 'mergeObjectContext').mockImplementation(
+        (agg) => {
+          for (const event of agg.getUncommittedEvents()) {
+            if (event instanceof TokenIssuedEvent) capturedEvents.push(event);
+          }
+          return agg as Token;
+        },
+      );
 
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    await handler.execute(command);
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      await handler.execute(command);
 
-    const [accessEvent, refreshEvent] = capturedEvents;
+      const [accessEvent, refreshEvent] = capturedEvents;
 
-    expect(refreshEvent.eventContext.getHeader('correlationId')).toBe(
-      accessEvent.eventContext.getHeader('correlationId'),
-    );
-    expect(refreshEvent.eventContext.getHeader('causationId')).toBe(
-      accessEvent.eventContext.getHeader('causationId'),
-    );
-  });
+      expect(refreshEvent.eventContext.getHeader('correlationId')).toBe(
+        accessEvent.eventContext.getHeader('correlationId'),
+      );
+      expect(refreshEvent.eventContext.getHeader('causationId')).toBe(
+        accessEvent.eventContext.getHeader('causationId'),
+      );
+    }),
+  );
 });

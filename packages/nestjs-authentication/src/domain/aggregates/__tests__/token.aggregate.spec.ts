@@ -1,5 +1,6 @@
 import { createTestEventContext } from '@concepta/nestjs-core/testing';
 
+import { covers } from '../../../manifest.covers.js';
 import { TokenIssuedEvent } from '../../events/token-issued.event.js';
 import { TokenRevokedEvent } from '../../events/token-revoked.event.js';
 import { TokenAlreadyRevokedException } from '../../exceptions/token-already-revoked.exception.js';
@@ -150,13 +151,16 @@ describe(Token.name, () => {
       expect(token.revokedAt).toEqual(now);
     });
 
-    it('should throw TokenAlreadyRevokedException on double revoke', () => {
-      const token = Token.create(eventContext, makeDto());
-      token.revoke(eventContext);
-      expect(() => token.revoke(eventContext)).toThrow(
-        TokenAlreadyRevokedException,
-      );
-    });
+    it(
+      'should throw TokenAlreadyRevokedException on double revoke',
+      covers('AUTHN-INV-007', () => {
+        const token = Token.create(eventContext, makeDto());
+        token.revoke(eventContext);
+        expect(() => token.revoke(eventContext)).toThrow(
+          TokenAlreadyRevokedException,
+        );
+      }),
+    );
 
     it('should not increment version', () => {
       const token = Token.create(eventContext, makeDto());

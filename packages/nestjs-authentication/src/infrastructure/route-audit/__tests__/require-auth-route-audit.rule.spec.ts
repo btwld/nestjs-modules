@@ -78,7 +78,7 @@ describe(RequireAuthRouteAuditRule.name, () => {
 
   it(
     'flags a route no authentication guard runs on',
-    covers(['AUTHN-SEC-058', 'AUTHN-SEC-061'], () => {
+    covers(['AUTHN-SEC-058', 'AUTHN-SEC-061', 'AUTHN-INV-015'], () => {
       expect(
         rule.audit({
           routes: [

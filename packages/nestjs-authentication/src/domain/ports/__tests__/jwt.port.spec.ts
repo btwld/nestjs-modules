@@ -4,6 +4,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import { Command, type CommandBus, Query, type QueryBus } from '@nestjs/cqrs';
 
 import { Token } from '../../../domain/aggregates/token.aggregate.js';
+import { covers } from '../../../manifest.covers.js';
 import {
   JwtPort,
   type JwtPortSettings,
@@ -87,17 +88,20 @@ describe(JwtPort.name, () => {
   });
 
   describe('signAccessToken', () => {
-    it('should dispatch SignAccessTokenCommand via commandBus', async () => {
-      void commandBus.execute;
-      vi.spyOn(commandBus, 'execute').mockResolvedValue('signed-access-jwt');
+    it(
+      'should dispatch SignAccessTokenCommand via commandBus',
+      covers('AUTHN-INV-004', async () => {
+        void commandBus.execute;
+        vi.spyOn(commandBus, 'execute').mockResolvedValue('signed-access-jwt');
 
-      const result = await port.signAccessToken({}, makeToken());
+        const result = await port.signAccessToken({}, makeToken());
 
-      expect(result).toBe('signed-access-jwt');
-      expect(commandBus.execute).toHaveBeenCalledWith(
-        expect.any(MockSignAccessTokenCommand),
-      );
-    });
+        expect(result).toBe('signed-access-jwt');
+        expect(commandBus.execute).toHaveBeenCalledWith(
+          expect.any(MockSignAccessTokenCommand),
+        );
+      }),
+    );
 
     it('should forward token to command', async () => {
       void commandBus.execute;

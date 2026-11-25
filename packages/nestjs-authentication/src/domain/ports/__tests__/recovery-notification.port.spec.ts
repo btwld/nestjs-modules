@@ -3,6 +3,7 @@ import { mock } from 'vitest-mock-extended';
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command, type CommandBus, type EventBus } from '@nestjs/cqrs';
 
+import { covers } from '../../../manifest.covers.js';
 import { NotificationSendFailedEvent } from '../../events/notification-send-failed.event.js';
 import { AuthenticationEmailException } from '../../exceptions/authentication-email.exception.js';
 import {
@@ -106,25 +107,28 @@ describe(RecoveryNotificationPort.name, () => {
       await expect(flush()).resolves.toBeUndefined();
     });
 
-    it('should publish a NotificationSendFailedEvent when the command fails', async () => {
-      void commandBus.execute;
-      const error = new Error('send failed');
-      vi.spyOn(commandBus, 'execute').mockRejectedValue(error);
+    it(
+      'should publish a NotificationSendFailedEvent when the command fails',
+      covers('AUTHN-INV-003', async () => {
+        void commandBus.execute;
+        const error = new Error('send failed');
+        vi.spyOn(commandBus, 'execute').mockRejectedValue(error);
 
-      port.sendRecoverLogin(ctx, 'me@mail.com', 'username');
+        port.sendRecoverLogin(ctx, 'me@mail.com', 'username');
 
-      await flush();
+        await flush();
 
-      expect(eventBus.publish).toHaveBeenCalledTimes(1);
-      const published = vi.mocked(eventBus.publish).mock
-        .calls[0][0] as NotificationSendFailedEvent;
-      expect(published).toBeInstanceOf(NotificationSendFailedEvent);
-      expect(published.ctx).toBe(ctx);
-      expect(published.email).toBe('me@mail.com');
-      expect(published.command).toBe(MockSendRecoverLoginCommand);
-      expect(published.error).toBeInstanceOf(AuthenticationEmailException);
-      expect(published.error.context.originalError).toBe(error);
-    });
+        expect(eventBus.publish).toHaveBeenCalledTimes(1);
+        const published = vi.mocked(eventBus.publish).mock
+          .calls[0][0] as NotificationSendFailedEvent;
+        expect(published).toBeInstanceOf(NotificationSendFailedEvent);
+        expect(published.ctx).toBe(ctx);
+        expect(published.email).toBe('me@mail.com');
+        expect(published.command).toBe(MockSendRecoverLoginCommand);
+        expect(published.error).toBeInstanceOf(AuthenticationEmailException);
+        expect(published.error.context.originalError).toBe(error);
+      }),
+    );
 
     it('should not leave an unhandled rejection when eventBus.publish rejects', async () => {
       void commandBus.execute;
