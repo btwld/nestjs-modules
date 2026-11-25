@@ -1556,6 +1556,7 @@ exercise correlation behavior directly.
 | `mapNonErrorToException` | Converts any non-`Error` value to a `NotAnErrorException`; passes through real `Error` instances unchanged. |
 | `toMilliseconds` | Converts a duration string (e.g. `'1h'`) or number to milliseconds via the `ms` library. Accepts an optional third `fault` argument classifying an unparseable value on the thrown `RuntimeException` (defaults to `'internal'`). |
 | `isNil`, `isUndefined`, `isString`, `isNumber`, `isObject` | Narrowing type guards. Rockets-owned replacements for the unpublished `@nestjs/common/utils/shared.utils` internals. |
+| `markPage(value)`, `isPage(value)` | Marks an object as a page of a list, and asks whether one is. The mark is on that object only: a copy of it, or a value merely shaped like a page, is not one. CRUD marks the page a list route sends. |
 | `DeepPartial<T>` | Recursive `Partial<T>`. |
 | `DomainFactory<Creatable, Domain>` | Interface enforcing `create` and `createWithId` static factory signatures on domain aggregate classes. |
 | `AssigneeRelationInterface` | Interface for entities that hold an `assignee` relation (`{ assignee: ReferenceIdInterface }`). |

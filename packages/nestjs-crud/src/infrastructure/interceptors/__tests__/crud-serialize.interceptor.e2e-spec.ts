@@ -1,23 +1,34 @@
+import { tap } from 'rxjs/operators';
 import supertest from 'supertest';
 import { z } from 'zod';
 
 import {
   type ArgumentsHost,
+  type CallHandler,
   Catch,
   Controller,
   type ExceptionFilter,
+  type ExecutionContext,
   Get,
   type INestApplication,
+  Injectable,
   Module,
+  type NestInterceptor,
   UseInterceptors,
 } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { RuntimeException, withNamedComponent } from '@concepta/nestjs-core';
+import {
+  isPage,
+  Operation,
+  RuntimeException,
+  withNamedComponent,
+} from '@concepta/nestjs-core';
 
 import { CrudModule } from '../../../crud.module.js';
 import { covers } from '../../../manifest.covers.js';
+import { CrudOperation } from '../../decorators/routes/crud-operation.decorator.js';
 import { CrudResponseResource } from '../../decorators/routes/crud-response-resource.decorator.js';
 import { CrudSerialize } from '../../decorators/routes/crud-serialize.decorator.js';
 import { CrudSerializeInterceptor } from '../crud-serialize.interceptor.js';
@@ -147,6 +158,103 @@ describe('CrudSerializeInterceptor schema path (e2e)', () => {
       expect(second.status).toBe(200);
       expect(second.body).toEqual({ id: '1', title: 'g' });
     }),
+  );
+});
+
+describe('CrudSerializeInterceptor page marking (e2e)', () => {
+  const itemSchema = z.object({ id: z.string() });
+  const pageSchema = z.object({
+    data: z.array(itemSchema),
+    count: z.number(),
+    total: z.number(),
+    page: z.number(),
+    pageCount: z.number(),
+    limit: z.number(),
+  });
+  const aPage = () => ({
+    data: [{ id: '1' }],
+    count: 1,
+    total: 1,
+    page: 1,
+    pageCount: 1,
+    limit: 10,
+  });
+
+  @Controller('pages')
+  @CrudSerialize({ resource: itemSchema, paginated: pageSchema })
+  @UseInterceptors(CrudSerializeInterceptor)
+  class PagesController {
+    @Get('list')
+    @CrudOperation(Operation.List)
+    list() {
+      return aPage();
+    }
+
+    @Get('list-record')
+    @CrudOperation(Operation.List)
+    listRecord() {
+      return { id: '1' };
+    }
+
+    @Get('read')
+    @CrudOperation(Operation.Read)
+    read() {
+      return aPage();
+    }
+
+    @Get('custom')
+    custom() {
+      return aPage();
+    }
+  }
+
+  /** Runs outside the route's interceptors, as an app-wide one does. */
+  const seen: boolean[] = [];
+
+  @Injectable()
+  class PageWatcher implements NestInterceptor {
+    intercept(_context: ExecutionContext, next: CallHandler) {
+      return next.handle().pipe(
+        tap((value: unknown) => {
+          seen.push(isPage(value));
+        }),
+      );
+    }
+  }
+
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [CrudModule.forRoot({})],
+      controllers: [PagesController],
+      providers: [{ provide: APP_INTERCEPTOR, useClass: PageWatcher }],
+    }).compile();
+    app = moduleFixture.createNestApplication();
+    await app.init();
+    seen.length = 0;
+  });
+
+  afterEach(() => app.close());
+
+  it(
+    'marks the paginated output of a list route as a page',
+    covers('CRUD-INV-030', async () => {
+      const res = await supertest(app.getHttpServer()).get('/pages/list');
+
+      expect(res.body).toEqual(aPage());
+      expect(seen).toEqual([true]);
+    }),
+  );
+
+  it.for(['list-record', 'read', 'custom'])(
+    'does not mark the output of /pages/%s',
+    (route, ctx) =>
+      covers('CRUD-INV-030', async (_ctx: unknown) => {
+        await supertest(app.getHttpServer()).get(`/pages/${route}`);
+
+        expect(seen).toEqual([false]);
+      })(ctx),
   );
 });
 

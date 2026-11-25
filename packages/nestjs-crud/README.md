@@ -1114,6 +1114,11 @@ interface CrudResponsePaginatedInterface<T> {
 
 It is exported from `@concepta/nestjs-crud`.
 
+On a list route, the page the paginated schema produces is marked with
+`markPage` from `@concepta/nestjs-core`, so code that runs after CRUD's
+serializer, such as an application-wide interceptor, can ask `isPage`.
+A page-shaped value from any other route is not marked.
+
 ### Page size
 
 A list returns at most 100 rows. A larger `?limit=` gets 100, and so does a

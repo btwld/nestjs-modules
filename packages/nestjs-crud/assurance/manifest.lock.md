@@ -659,6 +659,16 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'softDelete': is refused by the read it makes first, and writes nothing
   - packages/nestjs-crud/src/__tests__/crud-write-needs-read.e2e-spec.ts › a CRUD write by an actor who may not read > 'update': is refused by the read it makes first, and writes nothing
 
+## CRUD-INV-030
+
+- kind: INV · status: observed
+- statement: sha256:633a3a785c68
+- covers:
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor page marking (e2e) > does not mark the output of /pages/custom
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor page marking (e2e) > does not mark the output of /pages/list-record
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor page marking (e2e) > does not mark the output of /pages/read
+  - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor page marking (e2e) > marks the paginated output of a list route as a page
+
 ## CRUD-OVR-001
 
 - kind: OVR · status: accepted · decidedIn: CRUD-DEC-020

@@ -1432,6 +1432,25 @@ export const manifest = defineManifest({
       },
     },
     {
+      kind: 'INV',
+      id: 'CRUD-INV-030',
+      status: 'observed',
+      title: 'A list route’s page is marked as a page',
+      statement:
+        'On a list route, the response schema’s output for a page is marked ' +
+        'with markPage, so isPage is true of the value sent. Nothing else ' +
+        'CrudSerializeInterceptor sends is marked: not a list route’s ' +
+        'other values, nor a page-shaped value from any other route.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/interceptors/crud-serialize.interceptor.ts',
+            symbol: 'CrudSerializeInterceptor#serialize',
+          },
+        ],
+      },
+    },
+    {
       kind: 'FEAT',
       id: 'CRUD-FEAT-001',
       status: 'observed',

@@ -966,6 +966,18 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-030";
+        readonly status: "observed";
+        readonly title: "A list route’s page is marked as a page";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/interceptors/crud-serialize.interceptor.ts";
+                readonly symbol: "CrudSerializeInterceptor#serialize";
+            }];
+        };
+    }, {
         readonly kind: "FEAT";
         readonly id: "CRUD-FEAT-001";
         readonly status: "observed";
