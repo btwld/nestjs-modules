@@ -55,6 +55,19 @@ const NO_QUERY: CrudParsedQueryInterface<PlainLiteralObject> = {
   includeDeleted: undefined,
 };
 
+/** Every field an invoice route's response schema sends. */
+const INVOICE_PATHS = [
+  'id',
+  'customer',
+  'amount',
+  'secret',
+  'secret.name',
+  'profile',
+  'profile.ssn',
+  'items',
+  'items.amount',
+];
+
 /** The CRUD context of a call the route guard let in on `action`. */
 function crudCtx(
   operation: Operation,
@@ -64,9 +77,12 @@ function crudCtx(
   {
     rules = RULES,
     params = {},
+    responsePaths = INVOICE_PATHS,
   }: {
     rules?: AuthorityRuleInterface<string>[];
     params?: Record<string, unknown>;
+    /** `'unknown'`: a route whose response schema can't be described. */
+    responsePaths?: readonly string[] | 'unknown';
   } = {},
 ): CrudContextInterface {
   const host = new AppContextHost();
@@ -91,6 +107,7 @@ function crudCtx(
     options: {},
     operation,
     action: ActionEnum.READ,
+    responsePaths: responsePaths === 'unknown' ? undefined : responsePaths,
   });
   return host.with(CrudCtx);
 }
@@ -264,17 +281,17 @@ describe(AccessControlCrudPolicy.name, () => {
     });
 
     it.for([
-      { name: 'filter', query: { filter: [eq('noSuchField')] } },
+      { name: 'filter', query: { filter: [eq('amount')] } },
       {
         name: 'sort, on a read too',
         operation: Operation.Read,
         query: {
-          sort: [{ field: 'noSuchField', order: 'ASC' as const }],
+          sort: [{ field: 'amount', order: 'ASC' as const }],
         },
       },
-      { name: 'search', query: { search: { noSuchField: 'x' } } },
+      { name: 'search', query: { search: { amount: 'x' } } },
     ])(
-      'refuses a $name naming a field that does not exist when the caller may read only named fields',
+      'refuses a $name naming a field the named allows do not cover',
       covers(
         'ACCESS-SEC-042',
         async ({ operation = Operation.List, query }) => {
@@ -289,10 +306,104 @@ describe(AccessControlCrudPolicy.name, () => {
           );
 
           expect(error).toMatchObject({
-            context: { refusal: 'field', fields: ['noSuchField'] },
+            context: { refusal: 'field', fields: ['amount'] },
           });
         },
       ),
+    );
+
+    /** May read every invoice field: no allow or deny names a field. */
+    const UNLIMITED: AuthorityRuleInterface<string>[] = [
+      { action: 'read', subject: 'invoice' },
+    ];
+
+    it.for([
+      { name: 'filter', query: { filter: [eq('noSuchField')] } },
+      { name: 'relation field', query: { filter: [eq('city', 'profile')] } },
+      {
+        name: 'sort',
+        query: { sort: [{ field: 'noSuchField', order: 'ASC' as const }] },
+      },
+      { name: 'search', query: { search: { noSuchField: 'x' } } },
+    ])(
+      'refuses a $name that is not one of the route’s response paths, whatever the caller may read',
+      ({ query }, ctx) =>
+        covers('ACCESS-SEC-040', async (_ctx: unknown) => {
+          const error = await refusalOf(
+            policy.check({
+              ctx: crudCtx(Operation.List, 'read', query, true, {
+                rules: UNLIMITED,
+              }),
+            }),
+          );
+
+          expect(error).toMatchObject({ context: { refusal: 'field' } });
+        })(ctx),
+    );
+
+    it.for([
+      {
+        name: 'a read deny naming a field',
+        rules: RULES,
+      },
+      {
+        name: 'a read allow naming fields',
+        rules: [{ action: 'read', subject: 'invoice', fields: ['customer'] }],
+      },
+    ])(
+      'refuses every query field on a route whose response paths are unknown, for a caller limited by $name',
+      ({ rules }, ctx) =>
+        covers('ACCESS-SEC-040', async (_ctx: unknown) => {
+          const error = await refusalOf(
+            policy.check({
+              ctx: crudCtx(
+                Operation.List,
+                'read',
+                { filter: [eq('customer')] },
+                true,
+                { rules, responsePaths: 'unknown' },
+              ),
+            }),
+          );
+
+          expect(error).toMatchObject({
+            context: { refusal: 'field', fields: ['customer'] },
+          });
+        })(ctx),
+    );
+
+    it(
+      'finds a field named with an array position among the response paths without it',
+      covers('ACCESS-SEC-040', async () => {
+        await expect(
+          policy.check({
+            ctx: crudCtx(
+              Operation.List,
+              'read',
+              { filter: [eq('0.amount', 'items')] },
+              true,
+              { rules: UNLIMITED },
+            ),
+          }),
+        ).resolves.toBeUndefined();
+      }),
+    );
+
+    it(
+      'lets a caller no field rule limits query a route whose response paths are unknown',
+      covers('ACCESS-SEC-040', async () => {
+        await expect(
+          policy.check({
+            ctx: crudCtx(
+              Operation.List,
+              'read',
+              { filter: [eq('anything')] },
+              true,
+              { rules: UNLIMITED, responsePaths: 'unknown' },
+            ),
+          }),
+        ).resolves.toBeUndefined();
+      }),
     );
 
     it(

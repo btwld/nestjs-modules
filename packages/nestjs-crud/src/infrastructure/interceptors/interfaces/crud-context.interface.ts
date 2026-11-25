@@ -36,9 +36,10 @@ export interface CrudContextInterface<
    * list, its items' paths. `undefined` when the schema's output can't be
    * described in full, as when it transforms the record or passes unknown
    * keys through. A request policy can use it to tell an API name from a
-   * column name.
+   * column name. Frozen, and each read of `CrudCtx` gets its own copy of
+   * the context, so nothing that runs before the policy can change it.
    */
-  responsePaths?: readonly string[];
+  readonly responsePaths?: readonly string[];
   /**
    * The CRUD operation being performed (List, Read, Create, etc.).
    */

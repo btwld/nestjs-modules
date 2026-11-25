@@ -811,15 +811,21 @@ Before each request runs, under the grant its route let the caller in on:
   or ordering by `salary` tells its value without showing it. `select` is
   left to the response filter and the repository. CRUD passes query fields
   (`select`, `filter`, `or`, `sort` and `s`) to the repository unrenamed,
-  so they name stored columns: when your response schema sends
-  `total_cents` as `total`, deny both. The deny on `total` hides it from
-  responses; the one on `total_cents` stops filtering and sorting by it.
-  This policy runs before CRUD's own checks: when your own grants allow
-  `read` only on named fields, with no authority deciding the resource, a
-  `filter`, `or`, `sort` or `s` field naming no column is a `403` with
-  refusal `field`. Otherwise CRUD checks the names itself (see CRUD's
-  [Query Fields](../nestjs-crud/README.md#query-fields)). A column refused
-  in the repository's authority is refused in every query, routes or not.
+  so they name stored columns, while rules name fields as the response
+  sends them. A `filter`, `or`, `sort` or `s` field that is not one of the
+  route's response paths is therefore a `403` with refusal `field`, for
+  every caller: a column your response schema renames, or leaves out,
+  can't be queried by its column name, and a field that names no column
+  is refused the same way. When the response schema's output can't be
+  described, as with a schema that transforms the record, every such
+  field is refused to a caller whose `read` of the resource any rule
+  naming fields limits, allow or deny; a caller with no field rule is left
+  to CRUD's own checks (see CRUD's
+  [Query Fields](../nestjs-crud/README.md#query-fields)). A field your
+  response schema renames, `total_cents` sent as `total`, can't yet be
+  filtered or sorted by either name: under `total` CRUD finds no column,
+  and `total_cents` is not a response path. A column refused in the
+  repository's authority is refused in every query, routes or not.
 - **Write bodies.** A create, an update and each item of a batch create may
   touch only fields the caller may write, as `assertFields` checks them. A
   create and a batch create also write the route's params into the row, so

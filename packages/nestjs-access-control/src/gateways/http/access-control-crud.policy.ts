@@ -27,6 +27,12 @@ import { AccessCtxDecisionSource } from '../access-ctx-decision.source.js';
  * - A filter, `or`, search or sort naming a field the caller may not read,
  *   or one above a field denied to them, is refused, on every operation:
  *   matching or ordering by a field tells its value without showing it.
+ * - So is one that is not among the route's response paths
+ *   (`ctx.responsePaths`), to every caller: rules name fields as the
+ *   response sends them, so a column the response schema renames or leaves
+ *   out can't be queried by its column name. On a route whose response
+ *   paths can't be described, every query field is refused to a caller any
+ *   read field rule limits.
  * - A create, update or each item of a batch create must touch only fields
  *   the caller may write, as `assertFields` checks them; a create's route
  *   parameters, written into the row, included.
@@ -50,8 +56,11 @@ export class AccessControlCrudPolicy implements CrudRequestPolicyInterface {
     const decision = this.decisions.decisionFor(ctx);
     if (!decision) return;
 
+    // Read here, before the operation runs and so before any repository
+    // hook: the response paths of the route, which rules name fields by.
+    const named = apiPathCheck(decision, ctx.responsePaths);
     const unreadable = queryFieldPaths(ctx.query).find(
-      (path) => !canQueryField(decision, path),
+      (path) => !named(path) || !canQueryField(decision, path),
     );
     if (unreadable !== undefined) {
       throw refused(decision, unreadable);
@@ -99,6 +108,31 @@ function refused(
     refusal: 'field',
     ...(field === undefined ? {} : { fields: [field] }),
   });
+}
+
+/**
+ * Whether a query field is a name the rules can speak to: one of the
+ * route's response paths. A query names columns, the rules API paths, and
+ * where a response schema renames a field the two differ, so a column the
+ * route doesn't send under that name is refused, to every caller. When the
+ * response paths can't be described, no field can be told apart: every one
+ * is refused to a caller whose read of the resource any field rule limits,
+ * and left to the field checks for the rest.
+ */
+function apiPathCheck(
+  { query, ability }: AccessDecisionInterface,
+  responsePaths: readonly string[] | undefined,
+): (path: string) => boolean {
+  if (responsePaths) {
+    const paths = new Set(responsePaths);
+    return (path) => paths.has(normalizeAccessFieldPath(path));
+  }
+
+  const fieldLimited = ability
+    .possibleRulesFor('read', query.resource)
+    .some((rule) => (rule.fields?.length ?? 0) > 0);
+
+  return () => !fieldLimited;
 }
 
 /**

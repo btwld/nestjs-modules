@@ -550,7 +550,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-039";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "The CRUD policy leaves unchecked calls alone";
         readonly statement: string;
         readonly dependsOn: ManifestAnyEntryId[];
@@ -563,10 +564,11 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-040";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "The CRUD policy checks each query field by its name";
         readonly statement: string;
-        readonly dependsOn: ManifestAnyEntryId[];
+        readonly dependsOn: [...ManifestAnyEntryId[], "CRUD-INV-031"];
         readonly evidence: {
             readonly code: [{
                 file: string;
@@ -576,7 +578,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-041";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "A query field above a denied one is refused";
         readonly statement: string;
         readonly dependsOn: ManifestAnyEntryId[];
@@ -589,7 +592,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-042";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "A query field outside named read allows is refused";
         readonly statement: string;
         readonly dependsOn: ManifestAnyEntryId[];
@@ -602,7 +606,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-043";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "The CRUD policy checks what a write writes";
         readonly statement: string;
         readonly dependsOn: ManifestAnyEntryId[];
@@ -618,7 +623,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-044";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "A replace needs the whole resource";
         readonly statement: string;
         readonly dependsOn: ManifestAnyEntryId[];
@@ -631,7 +637,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-045";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-014";
         readonly title: "What a CRUD policy refusal holds";
         readonly statement: string;
         readonly dependsOn: ManifestAnyEntryId[];

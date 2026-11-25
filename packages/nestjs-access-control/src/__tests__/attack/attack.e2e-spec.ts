@@ -926,7 +926,9 @@ describe('Attack round: one application, every layer', () => {
      * CRUD refuses a field that is no column as a bad request before the
      * repository sees it; a hidden one is the repository's refusal.
      */
-    it('a column that does not exist is a bad request, a hidden one a refusal', async () => {
+    // Not one of the route's response paths, so the policy refuses it before
+    // the repository sees it.
+    it('a column that does not exist is refused, as a hidden one is', async () => {
       await http()
         .get(`/invoices/${acmeId}?filter=internalNotes||$eq||x`)
         .set(as('alice'))
@@ -934,25 +936,24 @@ describe('Attack round: one application, every layer', () => {
       await http()
         .get(`/invoices/${acmeId}?filter=noSuchColumn||$eq||x`)
         .set(as('alice'))
-        .expect(400);
+        .expect(403);
       await http()
         .get(
           `/invoices/${acmeId}?s=${encodeURIComponent('{"noSuchColumn":"x"}')}`,
         )
         .set(as('alice'))
-        .expect(400);
+        .expect(403);
     });
 
-    // A caller whose read rules name fields gets the policy's 403 instead.
-    it('a read by a caller denied only some columns ignores its sort, so a sort on a column that does not exist is no error', async () => {
+    it('a sort on a column that does not exist is refused, on a read and a list', async () => {
       await http()
         .get(`/invoices/${acmeId}?sort=noSuchColumn,ASC`)
         .set(as('alice'))
-        .expect(200, clerkView());
+        .expect(403);
       await http()
         .get('/invoices?sort=noSuchColumn,ASC')
         .set(as('alice'))
-        .expect(400);
+        .expect(403);
     });
 
     it('a response schema requiring a column the caller may not read fails, and shows nothing of it', async () => {

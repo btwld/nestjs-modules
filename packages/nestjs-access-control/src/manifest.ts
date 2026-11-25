@@ -652,7 +652,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-039',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'The CRUD policy leaves unchecked calls alone',
       statement:
         'AccessControlCrudPolicy lets a call no route grant checked through ' +
@@ -663,7 +664,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-040',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'The CRUD policy checks each query field by its name',
       statement:
         'On every operation, each filter, or and sort field, a relation’s ' +
@@ -671,14 +673,18 @@ export const manifest = defineManifest({
         'and $or, is checked by the name the request gives it, without array ' +
         'positions, as a field of the decided resource under the recorded ' +
         'read rules; one the actor may not read is refused with refusal ' +
-        'field.',
-      dependsOn: [...POLICY_RESTS_ON],
+        'field. So is one that is not among the route’s response paths, ' +
+        'for every actor. When those paths are unknown, every query field ' +
+        'is refused to an actor whose read of the resource a rule naming ' +
+        'fields limits, allow or deny.',
+      dependsOn: [...POLICY_RESTS_ON, 'CRUD-INV-031'],
       evidence: { code: [POLICY] },
     },
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-041',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'A query field above a denied one is refused',
       statement:
         'A query field above a field the actor may not read is refused, ' +
@@ -689,19 +695,20 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-042',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'A query field outside named read allows is refused',
       statement:
         'When the actor may read only named fields, a query field those ' +
-        'allows don’t cover, one that does not exist included, is refused ' +
-        'with refusal field.',
+        'allows don’t cover is refused with refusal field.',
       dependsOn: [...POLICY_RESTS_ON],
       evidence: { code: [POLICY] },
     },
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-043',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'The CRUD policy checks what a write writes',
       statement:
         'Under the decided action, the policy checks through assertFields ' +
@@ -714,7 +721,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-044',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'A replace needs the whole resource',
       statement:
         'A replace is refused when a deny for the decided action names any ' +
@@ -726,7 +734,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-045',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-014',
       title: 'What a CRUD policy refusal holds',
       statement:
         'A CRUD policy refusal is an AccessRefusedException whose context ' +

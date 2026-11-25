@@ -759,7 +759,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-039
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
 - dependsOn: CRUD-SEC-001, CRUD-SEC-002
 - statement: sha256:9fb2a5bf63eb
 - covers:
@@ -767,23 +767,37 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-040
 
-- kind: SEC · status: candidate
-- dependsOn: CRUD-SEC-001, CRUD-SEC-002
-- statement: sha256:497317b498b7
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
+- dependsOn: CRUD-INV-031, CRUD-SEC-001, CRUD-SEC-002
+- statement: sha256:4bb46c5fc41c
 - covers:
+  - packages/nestjs-access-control/src/__tests__/renamed-field.e2e-spec.ts › a field a response schema renames (e2e) > cannot be 'matched' under its column name by a caller with a field deny
+  - packages/nestjs-access-control/src/__tests__/renamed-field.e2e-spec.ts › a field a response schema renames (e2e) > cannot be 'sorted on' under its column name by a caller with a field deny
+  - packages/nestjs-access-control/src/__tests__/renamed-field.e2e-spec.ts › a field a response schema renames (e2e) > is refused under its API name in a filter
+  - packages/nestjs-access-control/src/__tests__/renamed-field.e2e-spec.ts › a field a response schema renames (e2e) > lets a caller no field rule limits query a renaming route
+  - packages/nestjs-access-control/src/__tests__/renamed-field.e2e-spec.ts › a field a response schema renames (e2e) > refuses a column the route does not send, to every caller
+  - packages/nestjs-access-control/src/__tests__/renamed-field.e2e-spec.ts › a field a response schema renames (e2e) > refuses every query field on a renaming route to a caller allowed only some fields
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > checks a field named with an array position without it
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > checks a relation’s field by its path
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > checks the query of a write too, since it picks the rows it writes
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > finds a field named with an array position among the response paths without it
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > lets a caller no field rule limits query a route whose response paths are unknown
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' that is not one of the route’s response paths, whatever the caller may read
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'or' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'relation field' that is not one of the route’s response paths, whatever the caller may read
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' that is not one of the route’s response paths, whatever the caller may read
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search, inside $and' naming a field the caller may not read
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search, inside $or' naming a field the caller may not read
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort' naming a field the caller may not read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort' that is not one of the route’s response paths, whatever the caller may read
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses every query field on a route whose response paths are unknown, for a caller limited by 'a read allow naming fields'
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses every query field on a route whose response paths are unknown, for a caller limited by 'a read deny naming a field'
 
 ## ACCESS-SEC-041
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
 - dependsOn: CRUD-SEC-001, CRUD-SEC-002
 - statement: sha256:200862a4f438
 - covers:
@@ -791,17 +805,17 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-042
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
 - dependsOn: CRUD-SEC-001, CRUD-SEC-002
-- statement: sha256:3d1545f8061a
+- statement: sha256:ac091ec604f5
 - covers:
-  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' naming a field that does not exist when the caller may read only named fields
-  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' naming a field that does not exist when the caller may read only named fields
-  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort, on a read too' naming a field that does not exist when the caller may read only named fields
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'filter' naming a field the named allows do not cover
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'search' naming a field the named allows do not cover
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-crud.policy.spec.ts › AccessControlCrudPolicy > the query > refuses a 'sort, on a read too' naming a field the named allows do not cover
 
 ## ACCESS-SEC-043
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
 - dependsOn: CRUD-SEC-001, CRUD-SEC-002
 - statement: sha256:627b1fb7869b
 - covers:
@@ -813,7 +827,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-044
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
 - dependsOn: CRUD-SEC-001, CRUD-SEC-002
 - statement: sha256:8afb3dc6f5bb
 - covers:
@@ -823,7 +837,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-045
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-014
 - dependsOn: CRUD-SEC-001, CRUD-SEC-002
 - statement: sha256:59ba9e23cbfb
 - covers:

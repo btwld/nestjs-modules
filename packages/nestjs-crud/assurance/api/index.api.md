@@ -301,7 +301,7 @@ export interface CrudContextInterface<T extends PlainLiteralObject = PlainLitera
     params: Record<string, unknown>;
     precondition?: CrudPreconditionInterface;
     query: CrudParsedQueryInterface<T>;
-    responsePaths?: readonly string[];
+    readonly responsePaths?: readonly string[];
     versionColumn?: string;
 }
 

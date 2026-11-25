@@ -164,7 +164,10 @@ export class CrudContextOverlay<
         },
         precondition,
         versionColumn,
-        // The schema `CrudSerializeInterceptor` sends one record through.
+        // The paths of the schema `CrudSerializeInterceptor` sends one record
+        // through, frozen. Each read of `CrudCtx` gets its own copy of the
+        // context, so the array is all that readers share, and code that
+        // runs before a request policy can't change what it decides by.
         responsePaths: crudResponsePaths(
           this.reflectionService.getAllSerializationOptions(target, handler)
             ?.resource ??

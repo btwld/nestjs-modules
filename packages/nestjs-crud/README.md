@@ -1356,7 +1356,8 @@ that it didn't, and what it changes is what runs.
 response schema sends it (`total`, `lines.sku`), so a policy can tell an
 API name from a column name. It is `undefined` when the schema's output
 can't be described in full: a schema that transforms the record, or one
-that passes unknown keys through.
+that passes unknown keys through. The array is frozen, so nothing that runs
+before the policy can change it.
 
 ```ts
 import { Operation } from '@concepta/nestjs-core';

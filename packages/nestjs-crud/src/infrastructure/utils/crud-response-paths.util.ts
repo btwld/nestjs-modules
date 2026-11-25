@@ -49,8 +49,9 @@ function describe(schema: CrudSchema): readonly string[] | undefined {
   const defs = isNode(root.$defs) ? root.$defs : {};
   const paths: string[] = [];
 
+  // Frozen: every request on the route shares it.
   return pathsOf(root, '', defs, new Set(), paths)
-    ? [...new Set(paths)]
+    ? Object.freeze([...new Set(paths)])
     : undefined;
 }
 

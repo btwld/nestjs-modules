@@ -1460,7 +1460,9 @@ export const manifest = defineManifest({
         'of one record the route’s response schema sends, without array ' +
         'positions. It is undefined when that schema’s output can’t be ' +
         'described in full, as when it transforms the record or passes ' +
-        'unknown keys through.',
+        'unknown keys through. The array is frozen, and each read of the ' +
+        'context gets its own copy, so code that runs before a request ' +
+        'policy can’t change the paths the policy reads.',
       evidence: {
         code: [
           {
