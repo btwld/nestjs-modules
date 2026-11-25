@@ -100,6 +100,11 @@ An entry that is `accepted` or `rejected` names the record that decided it in `d
 that record must be `accepted`: rejecting an entry is still an accepted decision. One record can
 decide many entries, for example a batch accepting a module's first `SEC` entries.
 
+A `SEC` is accepted only when at least one of its covers exercises its central claim through the
+real component (the module's own ability, `CaslAuthority`, a real repository adapter, and so
+on), not only through a stub or a predicate. The acceptance round checks each `SEC` for this; one
+without such a cover waits until it gains one.
+
 An entry accepted after its batch record is already `accepted` (because it waited for a test or a
 change) gets its own small record. The accepted batch record is not edited to add it.
 
