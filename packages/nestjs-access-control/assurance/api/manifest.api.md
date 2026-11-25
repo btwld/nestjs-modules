@@ -1277,7 +1277,7 @@ export const manifest: {
     readonly expectations: {
         readonly options: [{
             readonly path: "forRoot.settings.grants";
-            readonly absentMeans: "{}: the default grants provider grants nothing (ACCESS-SEC-047).";
+            readonly absentMeans: string;
             readonly classification: "feature-switch";
             readonly entry: "ACCESS-FEAT-003";
         }, {
@@ -1317,7 +1317,7 @@ export const manifest: {
             readonly entry: "ACCESS-FEAT-010";
         }, {
             readonly path: "forFeature.settings";
-            readonly absentMeans: "The root’s settings.";
+            readonly absentMeans: string;
             readonly classification: "feature-switch";
             readonly entry: "ACCESS-FEAT-002";
         }, {

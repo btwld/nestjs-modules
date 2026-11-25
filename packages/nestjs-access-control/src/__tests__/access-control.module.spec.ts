@@ -9,6 +9,7 @@ import {
   createAccessControlProviders,
 } from '../access-control.module-definition.js';
 import { AccessControlModule } from '../access-control.module.js';
+import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';
 import { type AccessActorResolverInterface } from '../domain/interfaces/access-actor-resolver.interface.js';
 import { type AccessGrants } from '../domain/interfaces/access-grants.type.js';
 import { type CanAccess } from '../domain/interfaces/can-access.interface.js';
@@ -164,6 +165,99 @@ describe('AccessControlModule', () => {
       'uses the feature actor resolver and grants',
       covers(['ACCESS-INV-007', 'ACCESS-FEAT-002'], async () => {
         expect(await service.can({}, 'approve', 'contract')).toEqual(true);
+      }),
+    );
+  });
+
+  describe('a feature under a root grantsProvider', () => {
+    const clerk: AccessActorResolverInterface = {
+      actorFor: async () => ({ kind: 'role', roles: ['clerk'] }),
+    };
+    const rootProvider = {
+      rulesFor: async () => [{ action: 'read', subject: 'invoice' }],
+    };
+
+    const featureService = async (feature: AccessControlOptions) => {
+      @Module({
+        imports: [
+          AccessControlModule.forRoot({ grantsProvider: rootProvider }),
+        ],
+      })
+      class RootTest {}
+
+      @Module({
+        imports: [RootTest, AccessControlModule.forFeature(feature)],
+      })
+      class FeatureTest {}
+
+      const testModule = await Test.createTestingModule({
+        imports: [FeatureTest],
+      }).compile();
+
+      return testModule.get(AccessControlService);
+    };
+
+    it(
+      'is decided by its own settings.grants',
+      covers('ACCESS-INV-007', async () => {
+        const featured = await featureService({
+          actorResolver: clerk,
+          settings: {
+            grants: {
+              'role:clerk': [{ action: 'approve', subject: 'contract' }],
+            },
+          },
+        });
+
+        expect(await featured.can({}, 'approve', 'contract')).toEqual(true);
+        expect(await featured.can({}, 'read', 'invoice')).toEqual(false);
+      }),
+    );
+
+    it(
+      'refuses its own invalid settings.grants at startup',
+      covers('ACCESS-INV-007', async () => {
+        await expect(
+          featureService({
+            settings: {
+              grants: {
+                'not a key': [{ action: 'read', subject: 'invoice' }],
+              },
+            },
+          }),
+        ).rejects.toThrow(AccessRulesInvalidException);
+      }),
+    );
+
+    it(
+      'keeps the root’s grantsProvider without grants of its own',
+      covers('ACCESS-INV-007', async () => {
+        const featured = await featureService({
+          actorResolver: clerk,
+          settings: {},
+        });
+
+        expect(await featured.can({}, 'read', 'invoice')).toEqual(true);
+      }),
+    );
+
+    it(
+      'keeps its own grantsProvider over its own settings.grants',
+      covers('ACCESS-INV-007', async () => {
+        const featured = await featureService({
+          actorResolver: clerk,
+          grantsProvider: {
+            rulesFor: async () => [{ action: 'void', subject: 'invoice' }],
+          },
+          settings: {
+            grants: {
+              'role:clerk': [{ action: 'approve', subject: 'contract' }],
+            },
+          },
+        });
+
+        expect(await featured.can({}, 'void', 'invoice')).toEqual(true);
+        expect(await featured.can({}, 'approve', 'contract')).toEqual(false);
       }),
     );
   });

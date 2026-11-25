@@ -861,7 +861,7 @@ build from both.
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `settings.grants` | `{}` | `AccessGrants`: rules keyed `role:<name>` or `system:<name>`. Used, and checked at startup, only without a `grantsProvider`. |
+| `settings.grants` | `{}` | `AccessGrants`: rules keyed `role:<name>` or `system:<name>`. Used, and checked at startup, only without a `grantsProvider`; a feature's own are used over the root's `grantsProvider`. |
 | `actorResolver` | none | `AccessActorResolverInterface`: works out who is acting when a call carries no `ActorCtx`. |
 | `grantsProvider` | `StaticAccessGrantsProvider`, over `settings.grants` | `AccessGrantsProviderInterface`: supplies an actor's rules on every check. |
 | `authority` | none | `AccessControlAuthorityInterface`, `{ authority, except? }`: decides each route first, except on resources in `except` it doesn't govern; the actor's rules then only narrow. See [Sharing Rules with the Repository](#sharing-rules-with-the-repository). |
@@ -874,7 +874,9 @@ With `register`, register it once and import that module into every module
 whose controllers use the decorators: their guard needs
 `AccessControlService`. `forFeature` overrides options for one module and
 needs `forRoot` or `forRootAsync` beside it; it adds no response filter or
-actor overlay of its own.
+actor overlay of its own. Each option it gives replaces the root's, and its
+own `settings.grants` replace the root's `grantsProvider` too, unless it
+gives a `grantsProvider` of its own.
 
 ### Constructing by hand
 

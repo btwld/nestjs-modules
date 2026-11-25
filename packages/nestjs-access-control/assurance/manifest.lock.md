@@ -338,8 +338,12 @@ Generated from the manifest and the test results. Do not edit.
 ## ACCESS-INV-007
 
 - kind: INV · status: observed
-- statement: sha256:1cb586784aa7
+- statement: sha256:faa2af127aad
 - covers:
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > a feature under a root grantsProvider > is decided by its own settings.grants
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > a feature under a root grantsProvider > keeps its own grantsProvider over its own settings.grants
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > a feature under a root grantsProvider > keeps the root’s grantsProvider without grants of its own
+  - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > a feature under a root grantsProvider > refuses its own invalid settings.grants at startup
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > overrides the settings
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > uses the feature actor resolver and grants
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers no application-wide filter or actor overlay for a feature

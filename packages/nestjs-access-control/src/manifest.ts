@@ -949,10 +949,11 @@ export const manifest = defineManifest({
       status: 'observed',
       title: 'forFeature overrides one module and adds nothing app-wide',
       statement:
-        'forFeature’s settings, actorResolver and queryServices replace the ' +
-        'root’s for its module; with no grantsProvider in either, its ' +
-        'grants decide its checks. It registers no application-wide filter ' +
-        'or actor overlay.',
+        'forFeature’s settings, actorResolver, grantsProvider and ' +
+        'queryServices replace the root’s for its module. Its own ' +
+        'settings.grants replace the root’s grantsProvider too, unless it ' +
+        'gives its own, and are validated at startup. It registers no ' +
+        'application-wide filter or actor overlay.',
       evidence: {
         code: [
           {
@@ -1560,7 +1561,10 @@ export const manifest = defineManifest({
       {
         path: 'forRoot.settings.grants',
         absentMeans:
-          '{}: the default grants provider grants nothing (ACCESS-SEC-047).',
+          '{}: the default provider grants nothing, so every checked route ' +
+          'is refused unless an authority allows it (ACCESS-SEC-047). ' +
+          'Grants are used only when no grantsProvider is set: a ' +
+          'grantsProvider gives the rules in their place.',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-003',
       },
@@ -1617,7 +1621,10 @@ export const manifest = defineManifest({
       },
       {
         path: 'forFeature.settings',
-        absentMeans: 'The root’s settings.',
+        absentMeans:
+          'The root’s settings, and the root’s grantsProvider if it sets ' +
+          'one. A feature’s own grants are used in place of the root’s ' +
+          'grantsProvider unless the feature sets its own (ACCESS-INV-007).',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-002',
       },

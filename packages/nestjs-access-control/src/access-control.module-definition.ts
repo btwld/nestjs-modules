@@ -139,7 +139,8 @@ export function createAccessControlSettingsProvider(
 /**
  * Builds the service from the options' actor resolver, grants provider and
  * authority. Without a grants provider, the settings' grants are used, and
- * invalid grants fail startup.
+ * invalid grants fail startup. A feature's own `settings.grants` are used
+ * over the root's grants provider, unless the feature gives its own.
  */
 export function createAccessControlServiceProvider(
   optionsOverrides?: AccessControlOptions,
@@ -157,8 +158,13 @@ export function createAccessControlServiceProvider(
         optionsOverrides?.actorResolver ?? options.actorResolver,
       );
 
+      // A feature's own grants replace the root's grants provider; its own
+      // grants provider replaces both.
       const grantsProvider =
-        optionsOverrides?.grantsProvider ?? options.grantsProvider;
+        optionsOverrides?.grantsProvider ??
+        (optionsOverrides?.settings?.grants === undefined
+          ? options.grantsProvider
+          : undefined);
       const authority = optionsOverrides?.authority ?? options.authority;
 
       if (grantsProvider) {
