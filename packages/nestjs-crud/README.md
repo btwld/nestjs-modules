@@ -1352,6 +1352,12 @@ The policy gets the same context and body the operation then runs with. It
 decides by throwing or returning, and must not change them: nothing checks
 that it didn't, and what it changes is what runs.
 
+`ctx.responsePaths` lists every field path of one record as the route's
+response schema sends it (`total`, `lines.sku`), so a policy can tell an
+API name from a column name. It is `undefined` when the schema's output
+can't be described in full: a schema that transforms the record, or one
+that passes unknown keys through.
+
 ```ts
 import { Operation } from '@concepta/nestjs-core';
 import {

@@ -1451,6 +1451,30 @@ export const manifest = defineManifest({
       },
     },
     {
+      kind: 'INV',
+      id: 'CRUD-INV-031',
+      status: 'observed',
+      title: 'A request carries its route’s response paths',
+      statement:
+        'A CRUD request’s context holds responsePaths: every field path ' +
+        'of one record the route’s response schema sends, without array ' +
+        'positions. It is undefined when that schema’s output can’t be ' +
+        'described in full, as when it transforms the record or passes ' +
+        'unknown keys through.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/utils/crud-response-paths.util.ts',
+            symbol: 'crudResponsePaths',
+          },
+          {
+            file: 'src/infrastructure/interceptors/crud-context.overlay.ts',
+            symbol: 'CrudContextOverlay',
+          },
+        ],
+      },
+    },
+    {
       kind: 'FEAT',
       id: 'CRUD-FEAT-001',
       status: 'observed',

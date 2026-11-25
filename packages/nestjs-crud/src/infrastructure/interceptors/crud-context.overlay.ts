@@ -28,6 +28,7 @@ import { parseIfMatch } from '../request/crud-precondition.parser.js';
 import { CrudQueryParser } from '../request/crud-query.parser.js';
 import { CrudMetaview } from '../services/crud-metaview.service.js';
 import { operationToAction } from '../utils/crud-infra.utils.js';
+import { crudResponsePaths } from '../utils/crud-response-paths.util.js';
 import { resolveCrudAdapter } from '../utils/resolve-crud-adapter.js';
 
 import { CrudContextInterface } from './interfaces/crud-context.interface.js';
@@ -163,6 +164,12 @@ export class CrudContextOverlay<
         },
         precondition,
         versionColumn,
+        // The schema `CrudSerializeInterceptor` sends one record through.
+        responsePaths: crudResponsePaths(
+          this.reflectionService.getAllSerializationOptions(target, handler)
+            ?.resource ??
+            this.reflectionService.getResponseResource(target, handler),
+        ),
       };
 
       return result;

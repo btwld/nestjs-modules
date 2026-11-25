@@ -669,6 +669,16 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor page marking (e2e) > does not mark the output of /pages/read
   - packages/nestjs-crud/src/infrastructure/interceptors/__tests__/crud-serialize.interceptor.e2e-spec.ts › CrudSerializeInterceptor page marking (e2e) > marks the paginated output of a list route as a page
 
+## CRUD-INV-031
+
+- kind: INV · status: observed
+- statement: sha256:4fed6b2200f9
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-response-paths.e2e-spec.ts › the response paths a CRUD request carries (e2e) > are the fields of one record the route sends: GET /plain
+  - packages/nestjs-crud/src/__tests__/crud-response-paths.e2e-spec.ts › the response paths a CRUD request carries (e2e) > are the fields of one record the route sends: GET /plain/00000000-0000-0000-0000-000000000000
+  - packages/nestjs-crud/src/__tests__/crud-response-paths.e2e-spec.ts › the response paths a CRUD request carries (e2e) > are undefined when the response schema transforms the record
+  - packages/nestjs-crud/src/__tests__/crud-response-paths.e2e-spec.ts › the response paths a CRUD request carries (e2e) > follow an operation’s own serialization schema
+
 ## CRUD-OVR-001
 
 - kind: OVR · status: accepted · decidedIn: CRUD-DEC-020

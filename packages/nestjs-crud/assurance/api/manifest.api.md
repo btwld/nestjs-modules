@@ -978,6 +978,21 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-031";
+        readonly status: "observed";
+        readonly title: "A request carries its route’s response paths";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/crud-response-paths.util.ts";
+                readonly symbol: "crudResponsePaths";
+            }, {
+                readonly file: "src/infrastructure/interceptors/crud-context.overlay.ts";
+                readonly symbol: "CrudContextOverlay";
+            }];
+        };
+    }, {
         readonly kind: "FEAT";
         readonly id: "CRUD-FEAT-001";
         readonly status: "observed";

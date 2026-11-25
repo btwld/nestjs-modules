@@ -31,6 +31,15 @@ export interface CrudContextInterface<
    */
   options: CrudContextOptionsInterface<T>;
   /**
+   * Every field path of one record as the route's response schema sends it,
+   * dot-joined and without array positions (`total`, `lines.sku`); for a
+   * list, its items' paths. `undefined` when the schema's output can't be
+   * described in full, as when it transforms the record or passes unknown
+   * keys through. A request policy can use it to tell an API name from a
+   * column name.
+   */
+  responsePaths?: readonly string[];
+  /**
    * The CRUD operation being performed (List, Read, Create, etc.).
    */
   operation: Operation;
