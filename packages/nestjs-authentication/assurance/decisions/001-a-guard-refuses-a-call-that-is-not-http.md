@@ -1,6 +1,6 @@
 ---
 id: AUTHN-DEC-001
-status: proposed
+status: accepted
 date: 2026-11-25
 decision-makers: [Marshall Sorenson]
 consulted: []
@@ -57,5 +57,5 @@ Source (local, untracked):
 `.claude/backup/plans/branch-followup-handoff.md:129-137, 164-167`;
 commits `f400c665`, `6673e88a`.
 
-Decided by Marshall Sorenson on 2026-11-14. Proposed here for the decision
-session.
+Decided by Marshall Sorenson on 2026-11-14. Accepted on 2026-11-25; its
+entries are accepted as each gains a cover through the real component.
