@@ -11,7 +11,811 @@ export const manifest: {
     readonly package: "@concepta/nestjs-authentication";
     readonly baseline: "b504a43455facfe7e3871df7babd21d39ee3069e";
     readonly asvsVersion: "5.0.0";
-    readonly entries: [];
+    readonly entries: [{
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-001";
+        readonly status: "candidate";
+        readonly title: "The login body is checked before any lookup";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-002";
+        readonly status: "candidate";
+        readonly title: "A missing credential is refused before validation";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-003";
+        readonly status: "candidate";
+        readonly title: "An unknown username is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-004";
+        readonly status: "candidate";
+        readonly title: "An inactive user is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-005";
+        readonly status: "candidate";
+        readonly title: "A wrong password is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-006";
+        readonly status: "candidate";
+        readonly title: "A sign-in signs in the user found";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-007";
+        readonly status: "candidate";
+        readonly title: "A sign-in error that is not a refusal is a 500";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-008";
+        readonly status: "candidate";
+        readonly title: "A sign-in that finds no user is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-009";
+        readonly status: "candidate";
+        readonly title: "Token validation needs a user port";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-010";
+        readonly status: "candidate";
+        readonly title: "Each token type is verified by its own method";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-011";
+        readonly status: "candidate";
+        readonly title: "An access token needs an active user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-012";
+        readonly status: "candidate";
+        readonly title: "A refresh token needs an active user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-013";
+        readonly status: "candidate";
+        readonly title: "Token validation answers false for a bad payload";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-014";
+        readonly status: "candidate";
+        readonly title: "What an issued token holds";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-015";
+        readonly status: "candidate";
+        readonly title: "Token expiry is computed one way";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-016";
+        readonly status: "candidate";
+        readonly title: "An access token is verified with the access key only";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-017";
+        readonly status: "candidate";
+        readonly title: "A refresh token is verified with the refresh key only";
+        readonly statement: "A refresh token is verified only with the refresh key settings.";
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-018";
+        readonly status: "candidate";
+        readonly title: "An expired token is refused";
+        readonly statement: "A token past its expiry is refused.";
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-019";
+        readonly status: "candidate";
+        readonly title: "A bearer token signs in only an active user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-020";
+        readonly status: "candidate";
+        readonly title: "A failing lookup is a 401 on a guarded route";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-021";
+        readonly status: "candidate";
+        readonly title: "Every JWT refusal looks the same";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-022";
+        readonly status: "candidate";
+        readonly title: "Every refresh refusal looks the same";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-023";
+        readonly status: "candidate";
+        readonly title: "A refresh signs in only an active user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-024";
+        readonly status: "candidate";
+        readonly title: "An unknown email gets nothing";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#recoverLogin";
+            }, {
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#recoverPassword";
+            }, {
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#send";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-025";
+        readonly status: "candidate";
+        readonly title: "A passcode is made for the user found, and sent to their email";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#recoverPassword";
+            }, {
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#send";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-026";
+        readonly status: "candidate";
+        readonly title: "A recovered password is set only for the passcode’s user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#updatePassword";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-027";
+        readonly status: "candidate";
+        readonly title: "A recovered password is notified and its passcodes cleared";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#updatePassword";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-028";
+        readonly status: "candidate";
+        readonly title: "A passcode is checked within its own feature";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#validatePasscode";
+            }, {
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#validatePasscode";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-029";
+        readonly status: "candidate";
+        readonly title: "An invalid confirmation code is refused";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#confirmUser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-030";
+        readonly status: "candidate";
+        readonly title: "Confirming activates only the passcode’s user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#confirmUser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-031";
+        readonly status: "candidate";
+        readonly title: "A guard that can’t be disabled always authenticates";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-032";
+        readonly status: "candidate";
+        readonly title: "A public route is let through as nobody";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-033";
+        readonly status: "candidate";
+        readonly title: "A controller’s public mark opens its routes";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-034";
+        readonly status: "candidate";
+        readonly title: "Turning guards off opens every disableable guard";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-035";
+        readonly status: "candidate";
+        readonly title: "The disable callback opens a guard per call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-036";
+        readonly status: "candidate";
+        readonly title: "An optional route signs in a caller who can be";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-037";
+        readonly status: "candidate";
+        readonly title: "A route’s plain public mark overrides its controller’s optional";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-038";
+        readonly status: "candidate";
+        readonly title: "A guard refuses a call that is not HTTP";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                readonly file: "src/infrastructure/exceptions/auth-transport-unsupported.exception.ts";
+                readonly symbol: "AuthTransportUnsupportedException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-039";
+        readonly status: "candidate";
+        readonly title: "A guard reading its own transport authenticates it";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-040";
+        readonly status: "candidate";
+        readonly title: "The router refuses a call that is not HTTP";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-041";
+        readonly status: "candidate";
+        readonly title: "The signed-in user is recorded once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-042";
+        readonly status: "candidate";
+        readonly title: "A call signs in one user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                readonly file: "src/infrastructure/exceptions/auth-user-conflict.exception.ts";
+                readonly symbol: "AuthUserConflictException";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-043";
+        readonly status: "candidate";
+        readonly title: "@AuthUser() reads the recorded user";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/auth-user.decorator.ts";
+                readonly symbol: "AuthUser";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-044";
+        readonly status: "candidate";
+        readonly title: "The router needs a provider";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-045";
+        readonly status: "candidate";
+        readonly title: "The router refuses an unregistered provider";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-046";
+        readonly status: "candidate";
+        readonly title: "The router passes the provider guard’s answer on";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-047";
+        readonly status: "candidate";
+        readonly title: "The JWT strategy needs JWT settings";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-strategy-provider.ts";
+                readonly symbol: "createJwtStrategyProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-048";
+        readonly status: "candidate";
+        readonly title: "The JWT strategy needs a user port";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-strategy-provider.ts";
+                readonly symbol: "createJwtStrategyProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-049";
+        readonly status: "candidate";
+        readonly title: "The refresh strategy needs JWT settings";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-refresh-strategy-provider.ts";
+                readonly symbol: "createRefreshStrategyProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-050";
+        readonly status: "candidate";
+        readonly title: "The refresh strategy needs a user port";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-refresh-strategy-provider.ts";
+                readonly symbol: "createRefreshStrategyProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-051";
+        readonly status: "candidate";
+        readonly title: "Local sign-in needs its ports";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-local-validate-user-service-provider.ts";
+                readonly symbol: "createLocalValidateUserServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-052";
+        readonly status: "candidate";
+        readonly title: "Recovery needs its ports";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-recovery-service-provider.ts";
+                readonly symbol: "createRecoveryServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-053";
+        readonly status: "candidate";
+        readonly title: "Verification needs its ports";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-verify-service-provider.ts";
+                readonly symbol: "createVerifyServiceProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-054";
+        readonly status: "candidate";
+        readonly title: "The JWT guard guards every route by default";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-055";
+        readonly status: "candidate";
+        readonly title: "Guards are on by default";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/policies/guards.policy.ts";
+                readonly symbol: "GuardsPolicy";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-056";
+        readonly status: "candidate";
+        readonly title: "The audit reports guards turned off";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-057";
+        readonly status: "candidate";
+        readonly title: "The audit passes routes behind a global authentication guard";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-058";
+        readonly status: "candidate";
+        readonly title: "The audit flags a route no authentication guard runs on";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-059";
+        readonly status: "candidate";
+        readonly title: "The audit reports an application with no authenticated route once";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-060";
+        readonly status: "candidate";
+        readonly title: "A plain-object appGuard counts only itself";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/route-audit/require-auth-route-audit.rule.ts";
+                readonly symbol: "RequireAuthRouteAuditRule";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-061";
+        readonly status: "candidate";
+        readonly title: "A public route is exempt from the audit";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-062";
+        readonly status: "candidate";
+        readonly title: "An application with an unauthenticated route doesn’t start";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }];
     readonly retired: [];
     readonly expectations: {
         readonly options: [];

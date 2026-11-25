@@ -15,6 +15,7 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';
 import { LocalInvalidLoginDataException } from '../exceptions/local-invalid-login-data.exception.js';
 import { LocalException } from '../exceptions/local.exception.js';
@@ -64,16 +65,19 @@ describe(LocalStrategy.name, () => {
       expect(result.id).toBe(user.id);
     });
 
-    it('should fail to validate user', async () => {
-      vi.spyOn(validateUserService, 'validateUser').mockImplementationOnce(
-        (_ctx, _dto: LocalValidateUserInterface) => {
-          return null as unknown as Promise<ReferenceIdInterface<string>>;
-        },
-      );
+    it(
+      'should fail to validate user',
+      covers('AUTHN-SEC-008', async () => {
+        vi.spyOn(validateUserService, 'validateUser').mockImplementationOnce(
+          (_ctx, _dto: LocalValidateUserInterface) => {
+            return null as unknown as Promise<ReferenceIdInterface<string>>;
+          },
+        );
 
-      const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
-      await expect(t).rejects.toThrow(LocalInvalidCredentialsException);
-    });
+        const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
+        await expect(t).rejects.toThrow(LocalInvalidCredentialsException);
+      }),
+    );
 
     it('should fail to validate user with custom message', async () => {
       vi.spyOn(validateUserService, 'validateUser').mockImplementation(
@@ -97,39 +101,46 @@ describe(LocalStrategy.name, () => {
       });
     });
 
-    it('should fail with internal server error', async () => {
-      vi.spyOn(validateUserService, 'validateUser').mockImplementation(
-        (_ctx, _dto: LocalValidateUserInterface) => {
-          throw new Error('This is really bad');
-        },
-      );
+    it(
+      'should fail with internal server error',
+      covers('AUTHN-SEC-007', async () => {
+        vi.spyOn(validateUserService, 'validateUser').mockImplementation(
+          (_ctx, _dto: LocalValidateUserInterface) => {
+            throw new Error('This is really bad');
+          },
+        );
 
-      const call = localStrategy.validate({}, USERNAME, PASSWORD);
+        const call = localStrategy.validate({}, USERNAME, PASSWORD);
 
-      await expect(call).rejects.toBeInstanceOf(LocalException);
-      await expect(call).rejects.toMatchObject({
-        httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
-        context: expect.objectContaining({
-          originalError: expect.objectContaining({
-            message: 'This is really bad',
+        await expect(call).rejects.toBeInstanceOf(LocalException);
+        await expect(call).rejects.toMatchObject({
+          httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
+          context: expect.objectContaining({
+            originalError: expect.objectContaining({
+              message: 'This is really bad',
+            }),
           }),
-        }),
-      });
-    });
+        });
+      }),
+    );
 
     it('should throw error on validateOrReject', async () => {
       const t = () => localStrategy.validate({}, USERNAME, '');
       await expect(t).rejects.toThrow();
     });
 
-    it('should throw BadRequest when login schema validation fails', async () => {
-      vi.spyOn(localLoginSchema['~standard'], 'validate').mockResolvedValueOnce(
-        { issues: [{ message: 'invalid' }] },
-      );
+    it(
+      'should throw BadRequest when login schema validation fails',
+      covers('AUTHN-SEC-001', async () => {
+        vi.spyOn(
+          localLoginSchema['~standard'],
+          'validate',
+        ).mockResolvedValueOnce({ issues: [{ message: 'invalid' }] });
 
-      const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
-      await expect(t).rejects.toThrow(LocalInvalidLoginDataException);
-    });
+        const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
+        await expect(t).rejects.toThrow(LocalInvalidLoginDataException);
+      }),
+    );
 
     it('should return no user on userPort.getByUsername', async () => {
       void userPort.getByUsername;
@@ -139,12 +150,15 @@ describe(LocalStrategy.name, () => {
       await expect(t).rejects.toThrow(LocalInvalidCredentialsException);
     });
 
-    it('should be invalid on passwordPort.validate', async () => {
-      void passwordPort.validate;
-      vi.spyOn(passwordPort, 'validate').mockResolvedValue(false);
+    it(
+      'should be invalid on passwordPort.validate',
+      covers('AUTHN-SEC-005', async () => {
+        void passwordPort.validate;
+        vi.spyOn(passwordPort, 'validate').mockResolvedValue(false);
 
-      const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
-      await expect(t).rejects.toThrow(LocalInvalidCredentialsException);
-    });
+        const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
+        await expect(t).rejects.toThrow(LocalInvalidCredentialsException);
+      }),
+    );
   });
 });

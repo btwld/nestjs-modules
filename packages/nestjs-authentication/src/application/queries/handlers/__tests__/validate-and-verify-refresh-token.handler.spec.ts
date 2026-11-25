@@ -5,6 +5,7 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { AuthenticationRefreshTokenException } from '../../../exceptions/authentication-refresh-token.exception.js';
 import { AuthenticationUserPortRequiredException } from '../../../exceptions/authentication-user-port-required.exception.js';
 import { ValidateAndVerifyRefreshTokenQuery } from '../../impl/validate-and-verify-refresh-token.query.js';
@@ -56,23 +57,29 @@ describe(ValidateAndVerifyRefreshTokenHandler.name, () => {
       },
     );
 
-    it('should throw AuthenticationRefreshTokenException when user is not found', async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
-      const query = new ValidateAndVerifyRefreshTokenQuery({}, token);
-      await expect(handler.execute(query)).rejects.toThrow(
-        AuthenticationRefreshTokenException,
-      );
-    });
+    it(
+      'should throw AuthenticationRefreshTokenException when user is not found',
+      covers('AUTHN-SEC-012', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
+        const query = new ValidateAndVerifyRefreshTokenQuery({}, token);
+        await expect(handler.execute(query)).rejects.toThrow(
+          AuthenticationRefreshTokenException,
+        );
+      }),
+    );
 
-    it('should throw when JWT verify fails', async () => {
-      void jwtPort.verifyRefreshToken;
-      vi.spyOn(jwtPort, 'verifyRefreshToken').mockRejectedValue(
-        new Error('invalid'),
-      );
-      const query = new ValidateAndVerifyRefreshTokenQuery({}, token);
-      await expect(handler.execute(query)).rejects.toThrow();
-    });
+    it(
+      'should throw when JWT verify fails',
+      covers('AUTHN-SEC-010', async () => {
+        void jwtPort.verifyRefreshToken;
+        vi.spyOn(jwtPort, 'verifyRefreshToken').mockRejectedValue(
+          new Error('invalid'),
+        );
+        const query = new ValidateAndVerifyRefreshTokenQuery({}, token);
+        await expect(handler.execute(query)).rejects.toThrow();
+      }),
+    );
   });
 
   describe('without UserPort', () => {
@@ -86,11 +93,14 @@ describe(ValidateAndVerifyRefreshTokenHandler.name, () => {
       handler = new ValidateAndVerifyRefreshTokenHandler(jwtPort, null);
     });
 
-    it('refuses to validate, rather than accepting every signed token', async () => {
-      const query = new ValidateAndVerifyRefreshTokenQuery({}, token);
-      await expect(handler.execute(query)).rejects.toThrow(
-        AuthenticationUserPortRequiredException,
-      );
-    });
+    it(
+      'refuses to validate, rather than accepting every signed token',
+      covers('AUTHN-SEC-009', async () => {
+        const query = new ValidateAndVerifyRefreshTokenQuery({}, token);
+        await expect(handler.execute(query)).rejects.toThrow(
+          AuthenticationUserPortRequiredException,
+        );
+      }),
+    );
   });
 });

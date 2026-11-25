@@ -9,6 +9,7 @@ import {
   FAILING_LOOKUP_SUBJECT,
   FIXTURE_USER,
 } from '../../../../__tests__/fixtures/user.module.fixture.js';
+import { covers } from '../../../../manifest.covers.js';
 import { AuthTransportUnsupportedException } from '../../../exceptions/auth-transport-unsupported.exception.js';
 import { JwtGuard } from '../jwt.guard.js';
 
@@ -34,34 +35,46 @@ describe('JwtGuard (e2e)', () => {
   });
 
   describe('GET /user/status', () => {
-    it('should return 401 when no Authorization header is present', async () => {
-      await supertest(app.getHttpServer()).get('/user/status').expect(401);
-    });
+    it(
+      'should return 401 when no Authorization header is present',
+      covers('AUTHN-SEC-021', async () => {
+        await supertest(app.getHttpServer()).get('/user/status').expect(401);
+      }),
+    );
 
-    it('should return 401 when bearer token is invalid', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/status')
-        .set('Authorization', 'Bearer invalid.jwt.token')
-        .expect(401);
-    });
+    it(
+      'should return 401 when bearer token is invalid',
+      covers('AUTHN-SEC-021', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/status')
+          .set('Authorization', 'Bearer invalid.jwt.token')
+          .expect(401);
+      }),
+    );
 
-    it('should return 401 when token is signed with wrong secret', async () => {
-      const token = sign({ sub: FIXTURE_USER.id }, 'wrong-secret');
+    it(
+      'should return 401 when token is signed with wrong secret',
+      covers(['AUTHN-SEC-016', 'AUTHN-SEC-021'], async () => {
+        const token = sign({ sub: FIXTURE_USER.id }, 'wrong-secret');
 
-      await supertest(app.getHttpServer())
-        .get('/user/status')
-        .set('Authorization', `Bearer ${token}`)
-        .expect(401);
-    });
+        await supertest(app.getHttpServer())
+          .get('/user/status')
+          .set('Authorization', `Bearer ${token}`)
+          .expect(401);
+      }),
+    );
 
-    it('should return 200 when bearer token is valid', async () => {
-      const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
+    it(
+      'should return 200 when bearer token is valid',
+      covers('AUTHN-SEC-019', async () => {
+        const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
 
-      await supertest(app.getHttpServer())
-        .get('/user/status')
-        .set('Authorization', `Bearer ${token}`)
-        .expect(200);
-    });
+        await supertest(app.getHttpServer())
+          .get('/user/status')
+          .set('Authorization', `Bearer ${token}`)
+          .expect(200);
+      }),
+    );
   });
 
   // A microservice that inherits the app's config runs the global guard on
@@ -83,58 +96,70 @@ describe('JwtGuard (e2e)', () => {
       return context;
     };
 
-    it('refuses the call, whatever the message carries', async () => {
-      const message = signedMessage();
+    it(
+      'refuses the call, whatever the message carries',
+      covers('AUTHN-SEC-038', async () => {
+        const message = signedMessage();
 
-      await expect(
-        app
-          .get(JwtGuard)
-          .canActivate(
-            contextOf(message, UserControllerFixtures.prototype.getStatus),
-          ),
-      ).rejects.toThrow(AuthTransportUnsupportedException);
-      expect(message).not.toHaveProperty('user');
-    });
-
-    it('lets an @AuthPublic() handler through', async () => {
-      await expect(
-        app
-          .get(JwtGuard)
-          .canActivate(
-            contextOf(
-              signedMessage(),
-              UserControllerFixtures.prototype.getPublic,
+        await expect(
+          app
+            .get(JwtGuard)
+            .canActivate(
+              contextOf(message, UserControllerFixtures.prototype.getStatus),
             ),
-          ),
-      ).resolves.toBe(true);
-    });
+        ).rejects.toThrow(AuthTransportUnsupportedException);
+        expect(message).not.toHaveProperty('user');
+      }),
+    );
+
+    it(
+      'lets an @AuthPublic() handler through',
+      covers('AUTHN-SEC-038', async () => {
+        await expect(
+          app
+            .get(JwtGuard)
+            .canActivate(
+              contextOf(
+                signedMessage(),
+                UserControllerFixtures.prototype.getPublic,
+              ),
+            ),
+        ).resolves.toBe(true);
+      }),
+    );
 
     // An optional handler would sign a caller in, so it is the one that
     // shows the message's token is never read.
-    it('lets an @AuthPublic({ optional: true }) handler through, signing nobody in', async () => {
-      const message = signedMessage();
+    it(
+      'lets an @AuthPublic({ optional: true }) handler through, signing nobody in',
+      covers('AUTHN-SEC-038', async () => {
+        const message = signedMessage();
 
-      await expect(
-        app
-          .get(JwtGuard)
-          .canActivate(
-            contextOf(message, UserControllerFixtures.prototype.getOptional),
-          ),
-      ).resolves.toBe(true);
-      expect(message).not.toHaveProperty('user');
-    });
+        await expect(
+          app
+            .get(JwtGuard)
+            .canActivate(
+              contextOf(message, UserControllerFixtures.prototype.getOptional),
+            ),
+        ).resolves.toBe(true);
+        expect(message).not.toHaveProperty('user');
+      }),
+    );
   });
 
   describe('AuthUserCtx', () => {
-    it('is defined by the guard, so a later guard sees the user', async () => {
-      const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
+    it(
+      'is defined by the guard, so a later guard sees the user',
+      covers('AUTHN-SEC-041', async () => {
+        const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
 
-      await supertest(app.getHttpServer())
-        .get('/user/ctx-in-guard')
-        .set('Authorization', `Bearer ${token}`)
-        .expect(200)
-        .expect({ id: FIXTURE_USER.id });
-    });
+        await supertest(app.getHttpServer())
+          .get('/user/ctx-in-guard')
+          .set('Authorization', `Bearer ${token}`)
+          .expect(200)
+          .expect({ id: FIXTURE_USER.id });
+      }),
+    );
 
     it('is left undefined to later guards by a guard of yours setting only request.user, and defined once the guards are done', async () => {
       await supertest(app.getHttpServer())
@@ -155,62 +180,80 @@ describe('JwtGuard (e2e)', () => {
     const failing = () =>
       sign({ sub: FAILING_LOOKUP_SUBJECT }, 'test-access-secret');
 
-    it('is refused with a 401 on a guarded route', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/status')
-        .set('Authorization', `Bearer ${failing()}`)
-        .expect(401);
-    });
+    it(
+      'is refused with a 401 on a guarded route',
+      covers('AUTHN-SEC-020', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/status')
+          .set('Authorization', `Bearer ${failing()}`)
+          .expect(401);
+      }),
+    );
 
-    it('leaves an optional route anonymous', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/optional')
-        .set('Authorization', `Bearer ${failing()}`)
-        .expect(200)
-        .expect({ id: null });
-    });
+    it(
+      'leaves an optional route anonymous',
+      covers('AUTHN-SEC-036', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/optional')
+          .set('Authorization', `Bearer ${failing()}`)
+          .expect(200)
+          .expect({ id: null });
+      }),
+    );
   });
 
   describe('@AuthPublic({ optional: true })', () => {
     const valid = () => sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
 
-    it('lets a caller without a token through as nobody', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/optional')
-        .expect(200)
-        .expect({ id: null });
-    });
+    it(
+      'lets a caller without a token through as nobody',
+      covers('AUTHN-SEC-036', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/optional')
+          .expect(200)
+          .expect({ id: null });
+      }),
+    );
 
-    it('lets a caller with a bad token through as nobody, never 401', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/optional')
-        .set('Authorization', 'Bearer invalid.jwt.token')
-        .expect(200)
-        .expect({ id: null });
-      await supertest(app.getHttpServer())
-        .get('/user/optional')
-        .set(
-          'Authorization',
-          `Bearer ${sign({ sub: FIXTURE_USER.id }, 'wrong-secret')}`,
-        )
-        .expect(200)
-        .expect({ id: null });
-    });
+    it(
+      'lets a caller with a bad token through as nobody, never 401',
+      covers('AUTHN-SEC-036', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/optional')
+          .set('Authorization', 'Bearer invalid.jwt.token')
+          .expect(200)
+          .expect({ id: null });
+        await supertest(app.getHttpServer())
+          .get('/user/optional')
+          .set(
+            'Authorization',
+            `Bearer ${sign({ sub: FIXTURE_USER.id }, 'wrong-secret')}`,
+          )
+          .expect(200)
+          .expect({ id: null });
+      }),
+    );
 
-    it('signs in a caller with a valid token', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/optional')
-        .set('Authorization', `Bearer ${valid()}`)
-        .expect(200)
-        .expect({ id: FIXTURE_USER.id });
-    });
+    it(
+      'signs in a caller with a valid token',
+      covers('AUTHN-SEC-036', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/optional')
+          .set('Authorization', `Bearer ${valid()}`)
+          .expect(200)
+          .expect({ id: FIXTURE_USER.id });
+      }),
+    );
 
-    it('leaves a plain public route without a user, token or not', async () => {
-      await supertest(app.getHttpServer())
-        .get('/user/public')
-        .set('Authorization', `Bearer ${valid()}`)
-        .expect(200)
-        .expect({ id: null });
-    });
+    it(
+      'leaves a plain public route without a user, token or not',
+      covers('AUTHN-SEC-032', async () => {
+        await supertest(app.getHttpServer())
+          .get('/user/public')
+          .set('Authorization', `Bearer ${valid()}`)
+          .expect(200)
+          .expect({ id: null });
+      }),
+    );
   });
 });

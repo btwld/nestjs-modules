@@ -1,6 +1,7 @@
 import { type CanActivate } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
+import { covers } from '../../../manifest.covers.js';
 import { type AuthenticationOptionsExtrasInterface } from '../../config/interfaces/authentication-options-extras.interface.js';
 import { type AuthenticationOptionsInterface } from '../../config/interfaces/authentication-options.interface.js';
 import { createJwtAppGuardProvider } from '../create-jwt-app-guard-provider.js';
@@ -29,9 +30,12 @@ describe('createJwtAppGuardProvider', () => {
   const defaultGuard: CanActivate = { canActivate: () => true };
   const yours: CanActivate = { canActivate: () => false };
 
-  it('should register the default JWT guard when no appGuard is given', () => {
-    expect(appGuardFor(WITH_JWT, {}, defaultGuard)).toBe(defaultGuard);
-  });
+  it(
+    'should register the default JWT guard when no appGuard is given',
+    covers('AUTHN-SEC-054', () => {
+      expect(appGuardFor(WITH_JWT, {}, defaultGuard)).toBe(defaultGuard);
+    }),
+  );
 
   it('should register the appGuard instance itself, not one built for it', () => {
     expect(appGuardFor(WITH_JWT, { appGuard: yours }, defaultGuard)).toBe(

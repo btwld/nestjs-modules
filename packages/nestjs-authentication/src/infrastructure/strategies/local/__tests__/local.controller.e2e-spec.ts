@@ -6,6 +6,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { PasswordValidationService } from '@concepta/nestjs-password';
 
 import { LocalService } from '../../../../application/services/local/local.service.js';
+import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';
@@ -31,31 +32,37 @@ describe('AuthLocalController (e2e)', () => {
     await app.init();
   });
 
-  it('POST auth/login success', async () => {
-    await supertest(app.getHttpServer())
-      .post('/auth/login')
-      .send(LOGIN_SUCCESS)
-      .then((response) => {
-        expect(response.body.accessToken).toBeDefined();
-        expect(response.body.refreshToken).toBeDefined();
-        expect(response.status).toBe(201);
-      });
-  });
+  it(
+    'POST auth/login success',
+    covers('AUTHN-SEC-006', async () => {
+      await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send(LOGIN_SUCCESS)
+        .then((response) => {
+          expect(response.body.accessToken).toBeDefined();
+          expect(response.body.refreshToken).toBeDefined();
+          expect(response.status).toBe(201);
+        });
+    }),
+  );
 
-  it('POST auth/login username not found ', async () => {
-    await supertest(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        ...LOGIN_SUCCESS,
-        username: 'no_user',
-      })
-      .then((response) => {
-        expect(response.body.message).toBe(
-          'The provided username or password is incorrect. Please try again.',
-        );
-        expect(response.status).toBe(401);
-      });
-  });
+  it(
+    'POST auth/login username not found',
+    covers('AUTHN-SEC-003', async () => {
+      await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({
+          ...LOGIN_SUCCESS,
+          username: 'no_user',
+        })
+        .then((response) => {
+          expect(response.body.message).toBe(
+            'The provided username or password is incorrect. Please try again.',
+          );
+          expect(response.status).toBe(401);
+        });
+    }),
+  );
 
   it('POST auth/login username not found with custom message', async () => {
     const validateUserService = app.get(LocalService);
@@ -80,59 +87,71 @@ describe('AuthLocalController (e2e)', () => {
       });
   });
 
-  it('POST auth/login password fail ', async () => {
-    await supertest(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        ...LOGIN_SUCCESS,
-        password: '',
-      })
-      .then((response) => {
-        expect(response.body.message).toBe('Unauthorized');
-        expect(response.status).toBe(401);
-      });
-  });
+  it(
+    'POST auth/login empty password',
+    covers('AUTHN-SEC-002', async () => {
+      await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({
+          ...LOGIN_SUCCESS,
+          password: '',
+        })
+        .then((response) => {
+          expect(response.body.message).toBe('Unauthorized');
+          expect(response.status).toBe(401);
+        });
+    }),
+  );
 
-  it('POST auth/login username fail ', async () => {
-    await supertest(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        ...LOGIN_SUCCESS,
-        username: '',
-      })
-      .then((response) => {
-        expect(response.body.message).toBe('Unauthorized');
-        expect(response.status).toBe(401);
-      });
-  });
+  it(
+    'POST auth/login empty username',
+    covers('AUTHN-SEC-002', async () => {
+      await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({
+          ...LOGIN_SUCCESS,
+          username: '',
+        })
+        .then((response) => {
+          expect(response.body.message).toBe('Unauthorized');
+          expect(response.status).toBe(401);
+        });
+    }),
+  );
 
-  it('POST auth/login username fail ', async () => {
-    await supertest(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        ...LOGIN_SUCCESS,
-        username: 999,
-      })
-      .then((response) => {
-        expect(response.body.message).toBe(
-          'The login data provided is invalid.',
-        );
-        expect(response.status).toBe(400);
-      });
-  });
+  it(
+    'POST auth/login numeric username',
+    covers('AUTHN-SEC-001', async () => {
+      await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({
+          ...LOGIN_SUCCESS,
+          username: 999,
+        })
+        .then((response) => {
+          expect(response.body.message).toBe(
+            'The login data provided is invalid.',
+          );
+          expect(response.status).toBe(400);
+        });
+    }),
+  );
 
-  it('POST auth/login password fail ', async () => {
-    await supertest(app.getHttpServer())
-      .post('/auth/login')
-      .send({
-        ...LOGIN_SUCCESS,
-        password: 999,
-      })
-      .then((response) => {
-        expect(response.body.message).toBe(
-          'The login data provided is invalid.',
-        );
-        expect(response.status).toBe(400);
-      });
-  });
+  it(
+    'POST auth/login numeric password',
+    covers('AUTHN-SEC-001', async () => {
+      await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({
+          ...LOGIN_SUCCESS,
+          password: 999,
+        })
+        .then((response) => {
+          expect(response.body.message).toBe(
+            'The login data provided is invalid.',
+          );
+          expect(response.status).toBe(400);
+        });
+    }),
+  );
 });

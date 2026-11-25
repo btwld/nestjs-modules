@@ -9,6 +9,7 @@ import { TokenIssuedEvent } from '../../../../domain/events/token-issued.event.j
 import { type AuthenticatedResponseInterface } from '../../../../domain/interfaces/authenticated-response.interface.js';
 import { type JwtPolicy } from '../../../../domain/policies/jwt.policy.js';
 import { type JwtPort } from '../../../../domain/ports/jwt.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { IssueAuthenticatedResponseCommand } from '../../impl/issue-authenticated-response.command.js';
 import { IssueAuthenticatedResponseHandler } from '../issue-authenticated-response.handler.js';
 
@@ -61,25 +62,31 @@ describe(IssueAuthenticatedResponseHandler.name, () => {
     });
   });
 
-  it('should sign access token with an access-type Token aggregate', async () => {
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    await handler.execute(command);
+  it(
+    'should sign access token with an access-type Token aggregate',
+    covers('AUTHN-SEC-014', async () => {
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      await handler.execute(command);
 
-    expect(jwtPort.signAccessToken).toHaveBeenCalledWith(
-      {},
-      expect.objectContaining({ sub: userId, type: 'access' }),
-    );
-  });
+      expect(jwtPort.signAccessToken).toHaveBeenCalledWith(
+        {},
+        expect.objectContaining({ sub: userId, type: 'access' }),
+      );
+    }),
+  );
 
-  it('should sign refresh token with a refresh-type Token aggregate', async () => {
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    await handler.execute(command);
+  it(
+    'should sign refresh token with a refresh-type Token aggregate',
+    covers('AUTHN-SEC-014', async () => {
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      await handler.execute(command);
 
-    expect(jwtPort.signRefreshToken).toHaveBeenCalledWith(
-      {},
-      expect.objectContaining({ sub: userId, type: 'refresh' }),
-    );
-  });
+      expect(jwtPort.signRefreshToken).toHaveBeenCalledWith(
+        {},
+        expect.objectContaining({ sub: userId, type: 'refresh' }),
+      );
+    }),
+  );
 
   it('should share one correlationId/causationId across access and refresh token events', async () => {
     // `mergeObjectContext` runs right after each `Token.create()`, before

@@ -18,6 +18,7 @@ import {
 } from '../../../__tests__/fixtures/ports/stub-unused-ports.fixture.js';
 import { AuthenticationModule } from '../../../authentication.module.js';
 import { GuardsPolicy } from '../../../domain/policies/guards.policy.js';
+import { covers } from '../../../manifest.covers.js';
 import { AuthGuard } from '../../auth.guard.js';
 import { AuthPublic } from '../../decorators/auth-public.decorator.js';
 import { AuthenticationGuard } from '../../decorators/authentication-guard.decorator.js';
@@ -63,96 +64,114 @@ function route(
 const rule = new RequireAuthRouteAuditRule(new GuardsPolicy(), false);
 
 describe(RequireAuthRouteAuditRule.name, () => {
-  it('passes every route when an authentication guard runs globally', () => {
-    expect(
-      rule.audit({
-        routes: [route('GET /a'), route('GET /b')],
-        globalGuards: [ThrottleGuard, JwtGuard],
-      }),
-    ).toEqual([]);
-  });
+  it(
+    'passes every route when an authentication guard runs globally',
+    covers('AUTHN-SEC-057', () => {
+      expect(
+        rule.audit({
+          routes: [route('GET /a'), route('GET /b')],
+          globalGuards: [ThrottleGuard, JwtGuard],
+        }),
+      ).toEqual([]);
+    }),
+  );
 
-  it('flags a route no authentication guard runs on', () => {
-    expect(
-      rule.audit({
-        routes: [
-          route('POST /login', [LocalGuard]),
-          route('GET /oauth', [AuthRouterGuard]),
-          route('GET /keys', [ThrottleGuard, ApiKeyGuard]),
-          route('POST /hooks', [SignatureGuard]),
-          route('PUT /hooks', [StrictSignatureGuard]),
-          route('GET /health', [], true),
-          route('GET /open', [ThrottleGuard]),
-        ],
-        globalGuards: [ThrottleGuard],
-      }),
-    ).toEqual([
-      {
-        route: 'GET /open',
-        message:
-          'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
-      },
-    ]);
-  });
+  it(
+    'flags a route no authentication guard runs on',
+    covers(['AUTHN-SEC-058', 'AUTHN-SEC-061'], () => {
+      expect(
+        rule.audit({
+          routes: [
+            route('POST /login', [LocalGuard]),
+            route('GET /oauth', [AuthRouterGuard]),
+            route('GET /keys', [ThrottleGuard, ApiKeyGuard]),
+            route('POST /hooks', [SignatureGuard]),
+            route('PUT /hooks', [StrictSignatureGuard]),
+            route('GET /health', [], true),
+            route('GET /open', [ThrottleGuard]),
+          ],
+          globalGuards: [ThrottleGuard],
+        }),
+      ).toEqual([
+        {
+          route: 'GET /open',
+          message:
+            'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
+        },
+      ]);
+    }),
+  );
 
-  it('reports once when no route is authenticated', () => {
-    expect(
-      rule.audit({
-        routes: [route('GET /a'), route('GET /b'), route('GET /c', [], true)],
-        globalGuards: [ThrottleGuard],
-      }),
-    ).toEqual([
-      {
-        message:
-          'No authentication guard runs on any route. Configure settings.strategies.jwt to register the JWT guard globally, or mark the routes that are open on purpose with @AuthPublic().',
-      },
-    ]);
-  });
+  it(
+    'reports once when no route is authenticated',
+    covers('AUTHN-SEC-059', () => {
+      expect(
+        rule.audit({
+          routes: [route('GET /a'), route('GET /b'), route('GET /c', [], true)],
+          globalGuards: [ThrottleGuard],
+        }),
+      ).toEqual([
+        {
+          message:
+            'No authentication guard runs on any route. Configure settings.strategies.jwt to register the JWT guard globally, or mark the routes that are open on purpose with @AuthPublic().',
+        },
+      ]);
+    }),
+  );
 
-  it('reports once when authentication guards are turned off', () => {
-    const off = new RequireAuthRouteAuditRule(
-      new GuardsPolicy({ enable: false }),
-      false,
-    );
+  it(
+    'reports once when authentication guards are turned off',
+    covers('AUTHN-SEC-056', () => {
+      const off = new RequireAuthRouteAuditRule(
+        new GuardsPolicy({ enable: false }),
+        false,
+      );
 
-    expect(
-      off.audit({ routes: [route('GET /a')], globalGuards: [JwtGuard] }),
-    ).toEqual([
-      {
-        message:
-          'Authentication guards are turned off (settings.guards.enable is false), so the JWT guard lets every call through. Turn them back on.',
-      },
-    ]);
-  });
+      expect(
+        off.audit({ routes: [route('GET /a')], globalGuards: [JwtGuard] }),
+      ).toEqual([
+        {
+          message:
+            'Authentication guards are turned off (settings.guards.enable is false), so the JWT guard lets every call through. Turn them back on.',
+        },
+      ]);
+    }),
+  );
 
-  it('does not take a plain-object appGuard for every plain-object guard', () => {
-    const plain = new RequireAuthRouteAuditRule(new GuardsPolicy(), {
-      canActivate: () => true,
-    });
-    const flag = { canActivate: () => true };
+  it(
+    'does not take a plain-object appGuard for every plain-object guard',
+    covers('AUTHN-SEC-060', () => {
+      const plain = new RequireAuthRouteAuditRule(new GuardsPolicy(), {
+        canActivate: () => true,
+      });
+      const flag = { canActivate: () => true };
 
-    expect(
-      plain.audit({
-        routes: [route('GET /a', [flag.constructor])],
-        globalGuards: [flag.constructor],
-      }),
-    ).toEqual([
-      {
-        route: 'GET /a',
-        message:
-          'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
-      },
-    ]);
-  });
+      expect(
+        plain.audit({
+          routes: [route('GET /a', [flag.constructor])],
+          globalGuards: [flag.constructor],
+        }),
+      ).toEqual([
+        {
+          route: 'GET /a',
+          message:
+            'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
+        },
+      ]);
+    }),
+  );
 
-  it('marks @AuthPublic() routes public for the audit', () => {
-    class Routes {
-      @AuthPublic()
-      open(): void {}
-    }
+  it(
+    'marks @AuthPublic() routes public for the audit',
+    covers('AUTHN-SEC-061', () => {
+      class Routes {
+        @AuthPublic()
+        open(): void {}
+      }
 
-    expect(isPublicRoute(Routes.prototype.open)).toBe(true);
-  });
+      expect(isPublicRoute(Routes.prototype.open)).toBe(true);
+    }),
+  );
 
   describe('in an application', () => {
     @Controller('reports')
@@ -198,9 +217,12 @@ describe(RequireAuthRouteAuditRule.name, () => {
       }
     }
 
-    it('starts behind the global JWT guard', async () => {
-      await expect(boot()).resolves.toBeUndefined();
-    });
+    it(
+      'starts behind the global JWT guard',
+      covers(['AUTHN-SEC-054', 'AUTHN-SEC-057'], async () => {
+        await expect(boot()).resolves.toBeUndefined();
+      }),
+    );
 
     it('starts behind a guard given as appGuard', async () => {
       @Injectable()
@@ -213,15 +235,18 @@ describe(RequireAuthRouteAuditRule.name, () => {
       await expect(boot(new SessionGuard())).resolves.toBeUndefined();
     });
 
-    it('fails to start when no authentication guard runs', async () => {
-      const failure = await boot(false).catch((error: unknown) => error);
+    it(
+      'fails to start when no authentication guard runs',
+      covers('AUTHN-SEC-062', async () => {
+        const failure = await boot(false).catch((error: unknown) => error);
 
-      expect(failure).toBeInstanceOf(RouteAuditFailedException);
-      expect(failure).toHaveProperty(
-        'message',
-        'The route audit found 1 violation(s):\n' +
-          '  - [requireAuth] GET /reports: No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
-      );
-    });
+        expect(failure).toBeInstanceOf(RouteAuditFailedException);
+        expect(failure).toHaveProperty(
+          'message',
+          'The route audit found 1 violation(s):\n' +
+            '  - [requireAuth] GET /reports: No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
+        );
+      }),
+    );
   });
 });

@@ -9,6 +9,7 @@ import { AppContextUnavailableException } from '@concepta/nestjs-core';
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;
 
 import { AuthUserContextOverlay } from '../../../gateways/auth-user-context.overlay.js';
+import { covers } from '../../../manifest.covers.js';
 import { AuthUser } from '../auth-user.decorator.js';
 
 type ParamFactory = (data: unknown, ctx: ExecutionContext) => unknown;
@@ -65,26 +66,32 @@ describe('AuthUser', () => {
     expect(result).toBeUndefined();
   });
 
-  it('should read the user via the overlay, not directly from the request', () => {
-    const factory = getDecoratorFactory();
-    const request: Record<string, unknown> = { user: { id: 'user-1' } };
-    attachOverlay(request);
-    request.user = { id: 'attacker' };
+  it(
+    'should read the user via the overlay, not directly from the request',
+    covers('AUTHN-SEC-043', () => {
+      const factory = getDecoratorFactory();
+      const request: Record<string, unknown> = { user: { id: 'user-1' } };
+      attachOverlay(request);
+      request.user = { id: 'attacker' };
 
-    const result = factory(undefined, buildExecutionContext(request));
+      const result = factory(undefined, buildExecutionContext(request));
 
-    expect(result).toEqual({ id: 'user-1' });
-  });
+      expect(result).toEqual({ id: 'user-1' });
+    }),
+  );
 
-  it('should refuse on WebSocket and leave the client untouched', () => {
-    const factory = getDecoratorFactory();
-    const client = {};
-    const context = new ExecutionContextHost([client, {}]);
-    context.setType('ws');
+  it(
+    'should refuse on WebSocket and leave the client untouched',
+    covers('AUTHN-SEC-043', () => {
+      const factory = getDecoratorFactory();
+      const client = {};
+      const context = new ExecutionContextHost([client, {}]);
+      context.setType('ws');
 
-    expect(() => factory(undefined, context)).toThrow(
-      AppContextUnavailableException,
-    );
-    expect(Reflect.ownKeys(client)).toEqual([]);
-  });
+      expect(() => factory(undefined, context)).toThrow(
+        AppContextUnavailableException,
+      );
+      expect(Reflect.ownKeys(client)).toEqual([]);
+    }),
+  );
 });

@@ -5,6 +5,7 @@ import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { FIXTURE_USER } from '../../../../__tests__/fixtures/user.module.fixture.js';
+import { covers } from '../../../../manifest.covers.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';
 
@@ -42,20 +43,26 @@ describe('RefreshController (e2e)', () => {
         });
     });
 
-    it('should return 401 when refresh token is invalid', async () => {
-      await supertest(app.getHttpServer())
-        .post('/token/refresh')
-        .send({ refreshToken: 'invalid.jwt.token' })
-        .expect(401);
-    });
+    it(
+      'should return 401 when refresh token is invalid',
+      covers(['AUTHN-SEC-022', 'AUTHN-SEC-031'], async () => {
+        await supertest(app.getHttpServer())
+          .post('/token/refresh')
+          .send({ refreshToken: 'invalid.jwt.token' })
+          .expect(401);
+      }),
+    );
 
-    it('should return 401 when refresh token is signed with wrong secret', async () => {
-      const wrongToken = sign({ sub: FIXTURE_USER.id }, 'wrong-secret');
+    it(
+      'should return 401 when refresh token is signed with wrong secret',
+      covers(['AUTHN-SEC-017', 'AUTHN-SEC-022'], async () => {
+        const wrongToken = sign({ sub: FIXTURE_USER.id }, 'wrong-secret');
 
-      await supertest(app.getHttpServer())
-        .post('/token/refresh')
-        .send({ refreshToken: wrongToken })
-        .expect(401);
-    });
+        await supertest(app.getHttpServer())
+          .post('/token/refresh')
+          .send({ refreshToken: wrongToken })
+          .expect(401);
+      }),
+    );
   });
 });

@@ -9,6 +9,7 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { RefreshUnauthorizedException } from '../exceptions/refresh-unauthorized.exception.js';
 import { RefreshStrategy } from '../refresh.strategy.js';
 
@@ -54,14 +55,17 @@ describe(RefreshStrategy, () => {
       expect(result.id).toBe(user.id);
     });
 
-    it(`should throw UnauthorizedException`, async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
+    it(
+      `should throw UnauthorizedException`,
+      covers('AUTHN-SEC-023', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
 
-      const t = () =>
-        refreshStrategy.validate(authorizationPayloadInterface, {});
-      await expect(t).rejects.toThrow(RefreshUnauthorizedException);
-    });
+        const t = () =>
+          refreshStrategy.validate(authorizationPayloadInterface, {});
+        await expect(t).rejects.toThrow(RefreshUnauthorizedException);
+      }),
+    );
 
     it.each([false, undefined, null])(
       'refuses a user whose active is %s like a missing one',

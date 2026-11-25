@@ -1,5 +1,6 @@
 import { type MockInstance } from 'vitest';
 
+import { covers } from '../../../manifest.covers.js';
 import { JwtPolicy } from '../jwt.policy.js';
 
 describe(JwtPolicy.name, () => {
@@ -147,62 +148,74 @@ describe(JwtPolicy.name, () => {
   describe('getAccessExpiry', () => {
     const now = new Date('2026-01-01T00:00:00.000Z');
 
-    it('should default to 1 hour when expiresIn is not set', () => {
-      const policy = new JwtPolicy({
-        access: { secret: strongSecret },
-        refresh: {
-          secret: otherStrongSecret,
-          signOptions: { expiresIn: '7d' },
-        },
-      });
+    it(
+      'should default to 1 hour when expiresIn is not set',
+      covers('AUTHN-SEC-015', () => {
+        const policy = new JwtPolicy({
+          access: { secret: strongSecret },
+          refresh: {
+            secret: otherStrongSecret,
+            signOptions: { expiresIn: '7d' },
+          },
+        });
 
-      const expiry = policy.getAccessExpiry(now);
+        const expiry = policy.getAccessExpiry(now);
 
-      expect(expiry.getTime() - now.getTime()).toBe(60 * 60 * 1000);
-    });
+        expect(expiry.getTime() - now.getTime()).toBe(60 * 60 * 1000);
+      }),
+    );
 
-    it('should multiply numeric expiresIn by 1000 (seconds)', () => {
-      const policy = new JwtPolicy({
-        access: { secret: strongSecret, signOptions: { expiresIn: 900 } },
-        refresh: {
-          secret: otherStrongSecret,
-          signOptions: { expiresIn: '7d' },
-        },
-      });
+    it(
+      'should multiply numeric expiresIn by 1000 (seconds)',
+      covers('AUTHN-SEC-015', () => {
+        const policy = new JwtPolicy({
+          access: { secret: strongSecret, signOptions: { expiresIn: 900 } },
+          refresh: {
+            secret: otherStrongSecret,
+            signOptions: { expiresIn: '7d' },
+          },
+        });
 
-      const expiry = policy.getAccessExpiry(now);
+        const expiry = policy.getAccessExpiry(now);
 
-      expect(expiry.getTime() - now.getTime()).toBe(900 * 1000);
-    });
+        expect(expiry.getTime() - now.getTime()).toBe(900 * 1000);
+      }),
+    );
 
-    it('should parse string expiresIn via ms()', () => {
-      const policy = new JwtPolicy({
-        access: { secret: strongSecret, signOptions: { expiresIn: '30m' } },
-        refresh: {
-          secret: otherStrongSecret,
-          signOptions: { expiresIn: '7d' },
-        },
-      });
+    it(
+      'should parse string expiresIn via ms()',
+      covers('AUTHN-SEC-015', () => {
+        const policy = new JwtPolicy({
+          access: { secret: strongSecret, signOptions: { expiresIn: '30m' } },
+          refresh: {
+            secret: otherStrongSecret,
+            signOptions: { expiresIn: '7d' },
+          },
+        });
 
-      const expiry = policy.getAccessExpiry(now);
+        const expiry = policy.getAccessExpiry(now);
 
-      expect(expiry.getTime() - now.getTime()).toBe(30 * 60 * 1000);
-    });
+        expect(expiry.getTime() - now.getTime()).toBe(30 * 60 * 1000);
+      }),
+    );
   });
 
   describe('getRefreshExpiry', () => {
     const now = new Date('2026-01-01T00:00:00.000Z');
 
-    it('should default to 24 hours when expiresIn is not set', () => {
-      const policy = new JwtPolicy({
-        access: { secret: strongSecret, signOptions: { expiresIn: '15m' } },
-        refresh: { secret: otherStrongSecret },
-      });
+    it(
+      'should default to 24 hours when expiresIn is not set',
+      covers('AUTHN-SEC-015', () => {
+        const policy = new JwtPolicy({
+          access: { secret: strongSecret, signOptions: { expiresIn: '15m' } },
+          refresh: { secret: otherStrongSecret },
+        });
 
-      const expiry = policy.getRefreshExpiry(now);
+        const expiry = policy.getRefreshExpiry(now);
 
-      expect(expiry.getTime() - now.getTime()).toBe(24 * 60 * 60 * 1000);
-    });
+        expect(expiry.getTime() - now.getTime()).toBe(24 * 60 * 60 * 1000);
+      }),
+    );
 
     it('should multiply numeric expiresIn by 1000 (seconds)', () => {
       const policy = new JwtPolicy({

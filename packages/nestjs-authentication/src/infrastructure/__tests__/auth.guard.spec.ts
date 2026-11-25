@@ -16,6 +16,7 @@ import {
 
 import { GuardsPolicy } from '../../domain/policies/guards.policy.js';
 import { AuthUserCtx } from '../../gateways/auth-user-context.overlay.js';
+import { covers } from '../../manifest.covers.js';
 import { AuthGuard } from '../auth.guard.js';
 import { AuthPublic } from '../decorators/auth-public.decorator.js';
 import { AuthTransportUnsupportedException } from '../exceptions/auth-transport-unsupported.exception.js';
@@ -39,35 +40,41 @@ describe(AuthGuard.name, () => {
     expect(PassportAuthGuard).toHaveBeenCalledWith('local');
   });
 
-  it('should always activate if guards are disabled globally', async () => {
-    vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
+  it(
+    'should always activate if guards are disabled globally',
+    covers('AUTHN-SEC-034', async () => {
+      vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
-    const Guard = AuthGuard('local', { canDisable: true });
-    const guardInstance = new Guard(
-      new GuardsPolicy({ enable: false }),
-      reflector,
-    );
-    expect(await guardInstance.canActivate(mockContext)).toBe(true);
-  });
+      const Guard = AuthGuard('local', { canDisable: true });
+      const guardInstance = new Guard(
+        new GuardsPolicy({ enable: false }),
+        reflector,
+      );
+      expect(await guardInstance.canActivate(mockContext)).toBe(true);
+    }),
+  );
 
   // Only `canDisable: true` lets a guard be turned off; options without it
   // build one that always authenticates.
-  it('should authenticate even with guards disabled when built without canDisable', async () => {
-    const Guard = AuthGuard('local', {});
-    const authenticate = vi.fn(async () => false);
-    Reflect.set(
-      Object.getPrototypeOf(Guard.prototype),
-      'canActivate',
-      authenticate,
-    );
-    const guardInstance = new Guard(
-      new GuardsPolicy({ enable: false }),
-      reflector,
-    );
+  it(
+    'should authenticate even with guards disabled when built without canDisable',
+    covers('AUTHN-SEC-031', async () => {
+      const Guard = AuthGuard('local', {});
+      const authenticate = vi.fn(async () => false);
+      Reflect.set(
+        Object.getPrototypeOf(Guard.prototype),
+        'canActivate',
+        authenticate,
+      );
+      const guardInstance = new Guard(
+        new GuardsPolicy({ enable: false }),
+        reflector,
+      );
 
-    expect(await guardInstance.canActivate(mockContext)).toBe(false);
-    expect(authenticate).toHaveBeenCalled();
-  });
+      expect(await guardInstance.canActivate(mockContext)).toBe(false);
+      expect(authenticate).toHaveBeenCalled();
+    }),
+  );
 
   it('should respect disable callback', async () => {
     const Guard = AuthGuard('local', { canDisable: true });
@@ -91,15 +98,18 @@ describe(AuthGuard.name, () => {
     expect(await guardInstance.canActivate(mockContext)).toBe(true);
   });
 
-  it('should respect guards.disable callback', async () => {
-    vi.spyOn(reflector, 'get').mockReturnValue(undefined);
-    const Guard = AuthGuard('local', { canDisable: true });
-    const guardInstance = new Guard(
-      new GuardsPolicy({ enable: true, disable: () => true }),
-      reflector,
-    );
-    expect(await guardInstance.canActivate(mockContext)).toBe(true);
-  });
+  it(
+    'should respect guards.disable callback',
+    covers('AUTHN-SEC-035', async () => {
+      vi.spyOn(reflector, 'get').mockReturnValue(undefined);
+      const Guard = AuthGuard('local', { canDisable: true });
+      const guardInstance = new Guard(
+        new GuardsPolicy({ enable: true, disable: () => true }),
+        reflector,
+      );
+      expect(await guardInstance.canActivate(mockContext)).toBe(true);
+    }),
+  );
 
   describe('the authenticated user', () => {
     class Routes {
@@ -175,19 +185,22 @@ describe(AuthGuard.name, () => {
       return true;
     };
 
-    it('is defined immutably by the guard that authenticates the call', async () => {
-      const request = {};
+    it(
+      'is defined immutably by the guard that authenticates the call',
+      covers('AUTHN-SEC-041', async () => {
+        const request = {};
 
-      await guardAuthenticating(signIn).canActivate(
-        httpContext(routes.guarded, request),
-      );
+        await guardAuthenticating(signIn).canActivate(
+          httpContext(routes.guarded, request),
+        );
 
-      const ctx = getAppContext(request);
-      expect(ctx.with(AuthUserCtx)).toEqual({ user: { id: 'u1' } });
-      expect(() =>
-        ctx.defineOverlay(AuthUserCtx, { user: { id: 'u2' } }),
-      ).toThrow(OverlayImmutableException);
-    });
+        const ctx = getAppContext(request);
+        expect(ctx.with(AuthUserCtx)).toEqual({ user: { id: 'u1' } });
+        expect(() =>
+          ctx.defineOverlay(AuthUserCtx, { user: { id: 'u2' } }),
+        ).toThrow(OverlayImmutableException);
+      }),
+    );
 
     it('stays defined when a second guard authenticates the same user', async () => {
       const request = {};
@@ -199,18 +212,21 @@ describe(AuthGuard.name, () => {
       expect(getAppContext(request).with(AuthUserCtx).user?.id).toBe('u1');
     });
 
-    it('refuses a call on which a second guard authenticates someone else', async () => {
-      const context = httpContext(routes.guarded, {});
+    it(
+      'refuses a call on which a second guard authenticates someone else',
+      covers('AUTHN-SEC-042', async () => {
+        const context = httpContext(routes.guarded, {});
 
-      await guardAuthenticating(signIn).canActivate(context);
+        await guardAuthenticating(signIn).canActivate(context);
 
-      await expect(
-        guardAuthenticating((r) => {
-          Object.assign(r, { user: { id: 'u2' } });
-          return true;
-        }).canActivate(context),
-      ).rejects.toThrow(AuthUserConflictException);
-    });
+        await expect(
+          guardAuthenticating((r) => {
+            Object.assign(r, { user: { id: 'u2' } });
+            return true;
+          }).canActivate(context),
+        ).rejects.toThrow(AuthUserConflictException);
+      }),
+    );
 
     it('refuses a call its authentication declines, defining no user', async () => {
       const request = {};
@@ -326,31 +342,34 @@ describe(AuthGuard.name, () => {
 
       // Passport reads the request through `getRequest`, so a guard that
       // returns its own transport's request authenticates those calls.
-      it('authenticates a guard that reads its own transport’s request', async () => {
-        const request = {};
-        const Guard = AuthGuard('jwt');
-        class MessageGuard extends Guard {
-          getRequest(): unknown {
-            return request;
+      it(
+        'authenticates a guard that reads its own transport’s request',
+        covers('AUTHN-SEC-039', async () => {
+          const request = {};
+          const Guard = AuthGuard('jwt');
+          class MessageGuard extends Guard {
+            getRequest(): unknown {
+              return request;
+            }
           }
-        }
-        Reflect.set(
-          Object.getPrototypeOf(Guard.prototype),
-          'canActivate',
-          async function (this: { getRequest(): unknown }) {
-            return this.getRequest() === request;
-          },
-        );
-        const context = messageTo(routes.guarded);
+          Reflect.set(
+            Object.getPrototypeOf(Guard.prototype),
+            'canActivate',
+            async function (this: { getRequest(): unknown }) {
+              return this.getRequest() === request;
+            },
+          );
+          const context = messageTo(routes.guarded);
 
-        expect(
-          await new MessageGuard(
-            new GuardsPolicy({ enable: true }),
-            new Reflector(),
-          ).canActivate(context),
-        ).toBe(true);
-        expect(context.switchToHttp).not.toHaveBeenCalled();
-      });
+          expect(
+            await new MessageGuard(
+              new GuardsPolicy({ enable: true }),
+              new Reflector(),
+            ).canActivate(context),
+          ).toBe(true);
+          expect(context.switchToHttp).not.toHaveBeenCalled();
+        }),
+      );
 
       it.each([
         ['public', routes.public],
@@ -393,15 +412,18 @@ describe(AuthGuard.name, () => {
       expect(getAppContext(request).supports(AuthUserCtx)).toBe(false);
     });
 
-    it('fails an optional route on any failure other than a refusal', async () => {
-      const guard = guardAuthenticating(() => {
-        throw new InternalServerErrorException();
-      });
+    it(
+      'fails an optional route on any failure other than a refusal',
+      covers('AUTHN-SEC-036', async () => {
+        const guard = guardAuthenticating(() => {
+          throw new InternalServerErrorException();
+        });
 
-      await expect(
-        guard.canActivate(httpContext(routes.optional, {})),
-      ).rejects.toThrow(InternalServerErrorException);
-    });
+        await expect(
+          guard.canActivate(httpContext(routes.optional, {})),
+        ).rejects.toThrow(InternalServerErrorException);
+      }),
+    );
 
     it('refuses a second user on an optional route, rather than going on as nobody', async () => {
       const context = httpContext(routes.optional, {});
@@ -416,33 +438,39 @@ describe(AuthGuard.name, () => {
       ).rejects.toThrow(AuthUserConflictException);
     });
 
-    it('refuses a second user when either has no id to compare', async () => {
-      const context = httpContext(routes.guarded, {});
+    it(
+      'refuses a second user when either has no id to compare',
+      covers('AUTHN-SEC-042', async () => {
+        const context = httpContext(routes.guarded, {});
 
-      await guardAuthenticating((r) => {
-        Object.assign(r, { user: { name: 'first' } });
-        return true;
-      }).canActivate(context);
-
-      await expect(
-        guardAuthenticating((r) => {
-          Object.assign(r, { user: { name: 'second' } });
+        await guardAuthenticating((r) => {
+          Object.assign(r, { user: { name: 'first' } });
           return true;
-        }).canActivate(context),
-      ).rejects.toThrow(AuthUserConflictException);
-    });
+        }).canActivate(context);
 
-    it('lets a method’s plain @AuthPublic() override its controller’s optional', async () => {
-      const request = {};
-      const authenticate = vi.fn(signIn);
+        await expect(
+          guardAuthenticating((r) => {
+            Object.assign(r, { user: { name: 'second' } });
+            return true;
+          }).canActivate(context),
+        ).rejects.toThrow(AuthUserConflictException);
+      }),
+    );
 
-      await guardAuthenticating(authenticate).canActivate(
-        httpContext(new OptionalRoutes().plain, request, OptionalRoutes),
-      );
+    it(
+      'lets a method’s plain @AuthPublic() override its controller’s optional',
+      covers('AUTHN-SEC-037', async () => {
+        const request = {};
+        const authenticate = vi.fn(signIn);
 
-      expect(authenticate).not.toHaveBeenCalled();
-      expect(getAppContext(request).supports(AuthUserCtx)).toBe(false);
-    });
+        await guardAuthenticating(authenticate).canActivate(
+          httpContext(new OptionalRoutes().plain, request, OptionalRoutes),
+        );
+
+        expect(authenticate).not.toHaveBeenCalled();
+        expect(getAppContext(request).supports(AuthUserCtx)).toBe(false);
+      }),
+    );
 
     it('signs a caller in on an optional route when authentication succeeds', async () => {
       const request = {};

@@ -5,6 +5,7 @@ import { type OtpPort } from '../../../../domain/ports/otp.port.js';
 import { type PasswordPort } from '../../../../domain/ports/password.port.js';
 import { type RecoveryNotificationPort } from '../../../../domain/ports/recovery-notification.port.js';
 import { type UserPort } from '../../../../domain/ports/user.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { RecoveryService } from '../recovery.service.js';
 
 describe(RecoveryService, () => {
@@ -72,56 +73,60 @@ describe(RecoveryService, () => {
   });
 
   describe(RecoveryService.prototype.recoverPassword, () => {
-    it('should send password recovery', async () => {
-      void userPort.getByEmail;
-      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
-      void otpPort.create;
-      vi.spyOn(otpPort, 'create').mockResolvedValue({
-        category: 'auth-recovery',
-        type: 'uuid',
-        passcode: 'GOOD_PASSCODE',
-        expirationDate: new Date(),
-        active: true,
-        assigneeId: UserFixture.id,
-      });
+    it(
+      'should send password recovery',
+      covers('AUTHN-SEC-025', async () => {
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+        void otpPort.create;
+        vi.spyOn(otpPort, 'create').mockResolvedValue({
+          category: 'auth-recovery',
+          type: 'uuid',
+          passcode: 'GOOD_PASSCODE',
+          expirationDate: new Date(),
+          active: true,
+          assigneeId: UserFixture.id,
+        });
 
-      const result = await recoveryService.recoverPassword(
-        {},
-        UserFixture.email,
-      );
+        const result = await recoveryService.recoverPassword(
+          {},
+          UserFixture.email,
+        );
 
-      expect(result).toBeUndefined();
-      expect(userPort.getByEmail).toHaveBeenCalledTimes(1);
-      expect(userPort.getByEmail).toHaveBeenCalledWith({}, UserFixture.email);
+        expect(result).toBeUndefined();
+        expect(userPort.getByEmail).toHaveBeenCalledTimes(1);
+        expect(userPort.getByEmail).toHaveBeenCalledWith({}, UserFixture.email);
 
-      expect(
-        recoveryNotificationPort.sendRecoverPassword,
-      ).toHaveBeenCalledTimes(1);
-      expect(recoveryNotificationPort.sendRecoverPassword).toHaveBeenCalledWith(
-        {},
-        UserFixture.email,
-        {
+        expect(
+          recoveryNotificationPort.sendRecoverPassword,
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          recoveryNotificationPort.sendRecoverPassword,
+        ).toHaveBeenCalledWith({}, UserFixture.email, {
           passcode: 'GOOD_PASSCODE',
           tokenExp: expect.any(Date),
-        },
-      );
-    });
+        });
+      }),
+    );
   });
 
   describe(RecoveryService.prototype.validatePasscode, () => {
-    it('should call otp validator', async () => {
-      void otpPort.validate;
-      vi.spyOn(otpPort, 'validate').mockResolvedValue({
-        assigneeId: UserFixture.id,
-      });
+    it(
+      'should call otp validator',
+      covers('AUTHN-SEC-028', async () => {
+        void otpPort.validate;
+        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
 
-      await recoveryService.validatePasscode({}, 'GOOD_PASSCODE');
+        await recoveryService.validatePasscode({}, 'GOOD_PASSCODE');
 
-      expect(otpPort.validate).toHaveBeenCalledWith({}, policy.otpNamespace, {
-        category: policy.otpCategory,
-        passcode: 'GOOD_PASSCODE',
-      });
-    });
+        expect(otpPort.validate).toHaveBeenCalledWith({}, policy.otpNamespace, {
+          category: policy.otpCategory,
+          passcode: 'GOOD_PASSCODE',
+        });
+      }),
+    );
 
     it('should validate good passcode', async () => {
       void otpPort.validate;
@@ -143,54 +148,59 @@ describe(RecoveryService, () => {
   });
 
   describe(RecoveryService.prototype.updatePassword, () => {
-    it('should call password port setPassword', async () => {
-      void otpPort.validate;
-      vi.spyOn(otpPort, 'validate').mockResolvedValue({
-        assigneeId: UserFixture.id,
-      });
-      void userPort.getById;
-      vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
-      void userPort.getByEmail;
-      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+    it(
+      'should call password port setPassword',
+      covers('AUTHN-SEC-026', async () => {
+        void otpPort.validate;
+        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
+        void userPort.getById;
+        vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
 
-      await recoveryService.updatePassword(
-        {},
-        'GOOD_PASSCODE',
-        '$!Abc123bsksl6764579',
-      );
+        await recoveryService.updatePassword(
+          {},
+          'GOOD_PASSCODE',
+          '$!Abc123bsksl6764579',
+        );
 
-      expect(passwordPort.setPassword).toHaveBeenCalledTimes(1);
-      expect(passwordPort.setPassword).toHaveBeenCalledWith(
-        {},
-        '$!Abc123bsksl6764579',
-        UserFixture.id,
-      );
-    });
+        expect(passwordPort.setPassword).toHaveBeenCalledTimes(1);
+        expect(passwordPort.setPassword).toHaveBeenCalledWith(
+          {},
+          '$!Abc123bsksl6764579',
+          UserFixture.id,
+        );
+      }),
+    );
 
-    it('should send success email', async () => {
-      void otpPort.validate;
-      vi.spyOn(otpPort, 'validate').mockResolvedValue({
-        assigneeId: UserFixture.id,
-      });
-      void userPort.getById;
-      vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
-      void userPort.getByEmail;
-      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+    it(
+      'should send success email',
+      covers('AUTHN-SEC-027', async () => {
+        void otpPort.validate;
+        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
+        void userPort.getById;
+        vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
 
-      await recoveryService.updatePassword(
-        {},
-        'GOOD_PASSCODE',
-        'any_string_will_do',
-      );
+        await recoveryService.updatePassword(
+          {},
+          'GOOD_PASSCODE',
+          'any_string_will_do',
+        );
 
-      expect(
-        recoveryNotificationPort.sendPasswordUpdated,
-      ).toHaveBeenCalledTimes(1);
-      expect(recoveryNotificationPort.sendPasswordUpdated).toHaveBeenCalledWith(
-        {},
-        UserFixture.email,
-      );
-    });
+        expect(
+          recoveryNotificationPort.sendPasswordUpdated,
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          recoveryNotificationPort.sendPasswordUpdated,
+        ).toHaveBeenCalledWith({}, UserFixture.email);
+      }),
+    );
 
     it('should update password', async () => {
       void otpPort.validate;

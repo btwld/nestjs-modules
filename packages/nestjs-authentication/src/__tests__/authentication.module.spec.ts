@@ -32,6 +32,7 @@ import { PasswordPort } from '../domain/ports/password.port.js';
 import { UserPort } from '../domain/ports/user.port.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
 import { JwtService } from '../infrastructure/jwt/jwt.service.js';
+import { covers } from '../manifest.covers.js';
 
 describe(AuthenticationModule, () => {
   let testModule: TestingModule;
@@ -390,43 +391,52 @@ describe(AuthenticationModule, () => {
   });
 
   describe('a sign-in strategy without a UserPort', () => {
-    it.each([
-      ['jwt', { jwt: {} }],
-      ['refresh', { refresh: {} }],
-    ])(
-      'should fail startup with the %s strategy and no ports.user',
-      async (name, strategies) => {
-        const compiled = Test.createTestingModule(
-          testModuleFactory([
-            CqrsModule,
-            AuthenticationModule.forRoot({
-              appGuard: false,
-              settings: {
-                jwt: {
-                  access: {
-                    secret: 'access-secret',
-                    signOptions: { expiresIn: '1h' },
-                  },
-                  refresh: {
-                    secret: 'refresh-secret',
-                    signOptions: { expiresIn: '7d' },
-                  },
-                },
-                strategies,
-              },
-            }),
-          ]),
-        ).compile();
-
-        await expect(compiled).rejects.toThrow(
-          AuthenticationFeatureConfigException,
-        );
-        await expect(compiled).rejects.toThrow(
-          new AuthenticationFeatureConfigException(`${name} strategy`, [
-            'UserPort',
-          ]),
-        );
+    it.for<{
+      name: string;
+      strategies: { jwt?: object; refresh?: object };
+      covered: 'AUTHN-SEC-048' | 'AUTHN-SEC-050';
+    }>([
+      { name: 'jwt', strategies: { jwt: {} }, covered: 'AUTHN-SEC-048' },
+      {
+        name: 'refresh',
+        strategies: { refresh: {} },
+        covered: 'AUTHN-SEC-050',
       },
+    ])(
+      'should fail startup with the $name strategy and no ports.user',
+      ({ name, strategies, covered }, ctx) =>
+        covers(covered, async (_ctx: unknown) => {
+          const compiled = Test.createTestingModule(
+            testModuleFactory([
+              CqrsModule,
+              AuthenticationModule.forRoot({
+                appGuard: false,
+                settings: {
+                  jwt: {
+                    access: {
+                      secret: 'access-secret',
+                      signOptions: { expiresIn: '1h' },
+                    },
+                    refresh: {
+                      secret: 'refresh-secret',
+                      signOptions: { expiresIn: '7d' },
+                    },
+                  },
+                  strategies,
+                },
+              }),
+            ]),
+          ).compile();
+
+          await expect(compiled).rejects.toThrow(
+            AuthenticationFeatureConfigException,
+          );
+          await expect(compiled).rejects.toThrow(
+            new AuthenticationFeatureConfigException(`${name} strategy`, [
+              'UserPort',
+            ]),
+          );
+        })(ctx),
     );
   });
 

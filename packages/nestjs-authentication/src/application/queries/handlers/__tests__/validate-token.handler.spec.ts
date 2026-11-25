@@ -4,6 +4,7 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { AuthenticationUserPortRequiredException } from '../../../exceptions/authentication-user-port-required.exception.js';
 import { ValidateTokenQuery } from '../../impl/validate-token.query.js';
 import { ValidateTokenHandler } from '../validate-token.handler.js';
@@ -47,29 +48,38 @@ describe(ValidateTokenHandler.name, () => {
       },
     );
 
-    it('should return false when user is not found', async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
-      const query = new ValidateTokenQuery({}, payload);
-      const result = await handler.execute(query);
-      expect(result).toBe(false);
-    });
+    it(
+      'should return false when user is not found',
+      covers('AUTHN-SEC-013', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
+        const query = new ValidateTokenQuery({}, payload);
+        const result = await handler.execute(query);
+        expect(result).toBe(false);
+      }),
+    );
 
-    it('should return false when sub is not a string', async () => {
-      const query = new ValidateTokenQuery({}, { sub: 123 });
-      const result = await handler.execute(query);
-      expect(result).toBe(false);
-      expect(userPort.getBySubject).not.toHaveBeenCalled();
-    });
+    it(
+      'should return false when sub is not a string',
+      covers('AUTHN-SEC-013', async () => {
+        const query = new ValidateTokenQuery({}, { sub: 123 });
+        const result = await handler.execute(query);
+        expect(result).toBe(false);
+        expect(userPort.getBySubject).not.toHaveBeenCalled();
+      }),
+    );
   });
 
   describe('without UserPort', () => {
-    it('refuses to validate, rather than accepting every signed token', async () => {
-      const handler = new ValidateTokenHandler(null);
-      const query = new ValidateTokenQuery({}, payload);
-      await expect(handler.execute(query)).rejects.toThrow(
-        AuthenticationUserPortRequiredException,
-      );
-    });
+    it(
+      'refuses to validate, rather than accepting every signed token',
+      covers('AUTHN-SEC-009', async () => {
+        const handler = new ValidateTokenHandler(null);
+        const query = new ValidateTokenQuery({}, payload);
+        await expect(handler.execute(query)).rejects.toThrow(
+          AuthenticationUserPortRequiredException,
+        );
+      }),
+    );
   });
 });

@@ -9,6 +9,7 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
+import { covers } from '../../../../manifest.covers.js';
 import { JwtUnauthorizedException } from '../exceptions/jwt-unauthorized.exception.js';
 import { JwtStrategy } from '../jwt.strategy.js';
 
@@ -42,18 +43,21 @@ describe(JwtStrategy, () => {
       expect(userResponse.id).toBe(user.id);
     });
 
-    it('should throw error', async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockImplementationOnce(() => {
-        return new Promise((resolve) => {
-          resolve(null);
+    it(
+      'should throw error',
+      covers('AUTHN-SEC-019', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockImplementationOnce(() => {
+          return new Promise((resolve) => {
+            resolve(null);
+          });
         });
-      });
-      const t = async () => {
-        await jwtStrategy.validate(authorizationPayload, {});
-      };
-      await expect(t).rejects.toThrow(JwtUnauthorizedException);
-    });
+        const t = async () => {
+          await jwtStrategy.validate(authorizationPayload, {});
+        };
+        await expect(t).rejects.toThrow(JwtUnauthorizedException);
+      }),
+    );
 
     // Only `active: true` signs in: a user store that leaves it out, or
     // stores null, refuses the user too.
