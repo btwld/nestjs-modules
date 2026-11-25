@@ -1,1 +1,367 @@
-[]
+[
+  {
+    "id": "AUTHN-FND-001",
+    "fingerprint": "AUTHN-SEC-018|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-018",
+    "summary": "No test presents an expired access or refresh token, so nothing asserts that a token past its expiry is refused.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-002",
+    "fingerprint": "AUTHN-SEC-024|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-024",
+    "summary": "No test asserts that a recovery or verification request for an unknown email sends nothing and creates no passcode; only known emails are tested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-003",
+    "fingerprint": "AUTHN-SEC-033|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-033",
+    "summary": "No test puts @AuthPublic() on a controller in front of a guard built with canDisable, so a controller's mark opening its routes, and a route's own mark winning, are untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-004",
+    "fingerprint": "AUTHN-SEC-047|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-047",
+    "summary": "No test starts the JWT strategy without settings.jwt, so its startup refusal is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-005",
+    "fingerprint": "AUTHN-SEC-049|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-049",
+    "summary": "No test starts the refresh strategy without settings.jwt, so its startup refusal is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-006",
+    "fingerprint": "AUTHN-SEC-051|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-051",
+    "summary": "No test starts local sign-in without the user or password port; the module spec checks only that it starts with both.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-007",
+    "fingerprint": "AUTHN-SEC-052|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-052",
+    "summary": "No test starts recovery without one of its four ports, so its startup refusal is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-008",
+    "fingerprint": "AUTHN-SEC-053|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-SEC-053",
+    "summary": "No test starts verification without one of its three ports, so its startup refusal is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-009",
+    "fingerprint": "AUTHN-INV-002|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-INV-002",
+    "summary": "No test asserts when OtpPolicy warns about an unlimited passcode rate.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-010",
+    "fingerprint": "AUTHN-INV-010|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-INV-010",
+    "summary": "The JwtPassportStrategy authenticate tests only assert that it throws: a bare strategy has no Passport fail or error attached, so they pass whatever the strategy does.",
+    "evidence": [
+      "packages/nestjs-authentication/src/infrastructure/passport/__tests__/jwt-passport.strategy.spec.ts"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-011",
+    "fingerprint": "AUTHN-INV-016|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-INV-016",
+    "summary": "No test signs in with no loginSchema configured, so failing closed is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-012",
+    "fingerprint": "AUTHN-INV-017|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-INV-017",
+    "summary": "No test asserts that a strategy or service whose settings key is absent is not built.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-013",
+    "fingerprint": "AUTHN-INV-022|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-INV-022",
+    "summary": "No test asserts how settings are merged, so the one-level merge that replaces a given otp object whole is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-014",
+    "fingerprint": "AUTHN-INV-024|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-INV-024",
+    "summary": "No test asserts what a register() registration adds application-wide.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-015",
+    "fingerprint": "AUTHN-FEAT-014|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-FEAT-014",
+    "summary": "No test overrides ports.jwt, so replacing the JWT messages key by key is untested.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-016",
+    "fingerprint": "AUTHN-FEAT-015|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-FEAT-015",
+    "summary": "No test overrides ports.token.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-017",
+    "fingerprint": "AUTHN-FEAT-023|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-FEAT-023",
+    "summary": "No test builds a working strategy from the Passport building blocks; their tests assert parts only, and some are vacuous.",
+    "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-018",
+    "fingerprint": "AUTHN-FEAT-030|untested",
+    "aliases": [],
+    "kind": "untested-guarantee",
+    "status": "open",
+    "cites": "AUTHN-FEAT-030",
+    "summary": "The error codes are asserted in an it.each table, which covers() can't tag; the table needs it.for to cover the entry.",
+    "evidence": ["packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts"],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-019",
+    "fingerprint": "AUTHN|.:AuthenticationModule|api-change|AuthenticationModuleClass",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AuthenticationModule reaches its base class AuthenticationModuleClass, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export AuthenticationModuleClass"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-020",
+    "fingerprint": "AUTHN|.:AuthenticationModule|api-change|AuthenticationOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AuthenticationModule.register and forRoot take AuthenticationOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export AuthenticationOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-021",
+    "fingerprint": "AUTHN|.:AuthenticationModule|api-change|AuthenticationAsyncOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "AuthenticationModule.registerAsync and forRootAsync take AuthenticationAsyncOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export AuthenticationAsyncOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-022",
+    "fingerprint": "AUTHN|.:JwtGuard|api-change|JwtGuard_base",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "JwtGuard extends JwtGuard_base, the class AuthGuard() builds, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export JwtGuard_base"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-023",
+    "fingerprint": "AUTHN|.:LocalGuard|api-change|LocalGuard_base",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "LocalGuard extends LocalGuard_base, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export LocalGuard_base"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-024",
+    "fingerprint": "AUTHN|.:RefreshGuard|api-change|RefreshGuard_base",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "RefreshGuard extends RefreshGuard_base, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export RefreshGuard_base"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-025",
+    "fingerprint": "AUTHN|.:JwtStrategy|api-change|JwtStrategy_base",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "JwtStrategy extends JwtStrategy_base, the class PassportStrategyFactory builds, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export JwtStrategy_base"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-026",
+    "fingerprint": "AUTHN|.:OtpPort|api-change|OtpCreateOptions",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "OtpPort#create takes OtpCreateOptions, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export OtpCreateOptions"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-027",
+    "fingerprint": "AUTHN-FEAT-015|doc-claim",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "AUTHN-FEAT-015",
+    "summary": "ports.token has no effect: the token port it configures is registered, but nothing injects or exports it, so an app's override changes nothing and nothing reports it. The README says it changes how tokens are issued and verified.",
+    "evidence": [
+      "src/infrastructure/utils/create-token-port-provider.ts:createTokenPortProvider",
+      "src/authentication.module-definition.ts:createAuthenticationExports",
+      "README.md#two-tier-cqrs-architecture"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-25",
+    "resolution": null
+  }
+]
