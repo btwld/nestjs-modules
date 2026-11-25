@@ -1,3 +1,5 @@
+import { isPage } from '@concepta/nestjs-core';
+
 import {
   normalizeAccessFieldPath,
   toWire,
@@ -198,9 +200,12 @@ const PAGE_KEYS = new Set([...PAGE_COUNTERS, 'limit']);
  * Keeps only the fields `allowed` accepts, as the value goes over the
  * wire. Paths are checked without array positions or numeric keys, as
  * write checks are, so a rule on `items.amount` covers every item. Filters
- * each item of an array at any depth, and each item of a page's `data` (the
- * shape CRUD uses for its paginated responses) while keeping the page's
- * counters. A value with no fields, such as a string, cannot be filtered:
+ * each item of an array at any depth. A page `markPage` marked, as CRUD's
+ * list route does, has each item of its `data` filtered as a record while
+ * its counters are kept. A value only shaped like a page is filtered as a
+ * record, counters included, and a field of one of its items is kept only
+ * when allowed both at its own path and under `data`. A value with no
+ * fields, such as a string, cannot be filtered:
  * it is kept only when `allowed('')` accepts the resource as a whole.
  */
 export function projectAccessFields(value: unknown, allowed: Allowed): unknown {
@@ -221,7 +226,24 @@ export function projectAccessFields(value: unknown, allowed: Allowed): unknown {
 
   const data = toWireArray(record.data);
 
-  if (data && PAGE_COUNTERS.every((key) => typeof record[key] === 'number')) {
+  const pageShaped =
+    data !== undefined &&
+    PAGE_COUNTERS.every((key) => typeof record[key] === 'number');
+
+  // Shaped like a page but not marked as one: a record, its counters
+  // included, except that a field inside `data` is kept only when allowed
+  // both at its own path, as a page item's, and under `data`, as a
+  // record's. A deny written either way hides it.
+  if (pageShaped && !isPage(value)) {
+    const strict: Allowed = (path) =>
+      path === 'data' || path.startsWith('data.')
+        ? allowedPath(path) && allowedPath(path.slice('data.'.length))
+        : allowedPath(path);
+
+    return projectRecord(value, record, strict, '');
+  }
+
+  if (data && pageShaped) {
     const counters = Object.entries(record).filter(
       ([key, field]) => PAGE_KEYS.has(key) && typeof field === 'number',
     );

@@ -537,10 +537,16 @@ data passes through a governed repository, so data a handler returns from
 elsewhere, such as a cache, isn't filtered by them.
 
 - each item of an array is filtered;
-- a response is a page when its `data` is an array and its `count`,
-  `total`, `page` and `pageCount` are numbers: each item of `data` is
-  filtered, the counters are kept, and the page's other fields filtered.
-  Otherwise `data` is filtered as an ordinary field;
+- a response is a page when `markPage` from `@concepta/nestjs-core` marked
+  it, as CRUD's list route does: each item of `data` is filtered, the
+  counters (`count`, `total`, `page`, `pageCount`, `limit`) are kept, and
+  the page's other fields filtered. A response only shaped like a page, with
+  an array `data` and numeric counters but no mark, is filtered as an
+  ordinary record, its counters included, and a field of one of its items
+  is kept only when the caller may read it both at its own path and under
+  `data`. A caller allowed only some fields then gets nothing of it, so a
+  custom list route that builds its own page should return
+  `markPage(page)`. Any other `data` is filtered as an ordinary field;
 - objects are filtered as they go over the wire, after `toJSON`. An
   instance with `toJSON` becomes the filtered plain result. An instance of
   your class without `toJSON` stays an instance of it, so a class

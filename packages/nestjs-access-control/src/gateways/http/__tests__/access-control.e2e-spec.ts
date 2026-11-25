@@ -26,6 +26,7 @@ import {
   ActorCtx,
   type AppContextHost,
   Ctx,
+  markPage,
   requireAppContext,
 } from '@concepta/nestjs-core';
 
@@ -115,14 +116,15 @@ class UserControllerFixture {
   @Get('page')
   @AccessControlReadMany('user-list')
   page() {
-    return {
+    // A hand-built page is marked, as a custom list route should.
+    return markPage({
       data: [USER_1, USER_2],
       limit: 10,
       count: 2,
       total: 2,
       page: 1,
       pageCount: 1,
-    };
+    });
   }
 
   @Get('nested')

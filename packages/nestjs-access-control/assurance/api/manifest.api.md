@@ -455,9 +455,11 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-032";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-013";
         readonly title: "Pages";
         readonly statement: string;
+        readonly dependsOn: ["CRUD-INV-030"];
         readonly evidence: {
             readonly code: [{
                 file: string;

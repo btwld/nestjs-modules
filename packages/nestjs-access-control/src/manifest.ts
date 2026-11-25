@@ -522,14 +522,18 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-032',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-013',
       title: 'Pages',
       statement:
-        'A value whose data is an array and whose count, total, page and ' +
-        'pageCount are numbers is treated as a page: each data item is ' +
+        'A value markPage marked is treated as a page: each data item is ' +
         'projected as its own record, the wrapper’s other fields are ' +
-        'filtered, and those counters and a numeric limit are kept whatever ' +
-        'the read rules say.',
+        'filtered, and its numeric count, total, page, pageCount and limit ' +
+        'are kept whatever the read rules say. A value only shaped like a ' +
+        'page is projected as a record, its counters included, and a field ' +
+        'of one of its data items is sent only when the read rules allow ' +
+        'it both at its own path and under data.',
+      dependsOn: ['CRUD-INV-030'],
       evidence: { code: [PROJECT] },
     },
     {

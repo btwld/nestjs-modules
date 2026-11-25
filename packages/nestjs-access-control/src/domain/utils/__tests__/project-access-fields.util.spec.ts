@@ -1,3 +1,5 @@
+import { markPage } from '@concepta/nestjs-core';
+
 import { covers } from '../../../manifest.covers.js';
 import { canReadAccessField } from '../can-read-access-field.util.js';
 import { createAccessAbility } from '../create-access-ability.util.js';
@@ -48,6 +50,81 @@ describe(projectAccessFields.name, () => {
           realReader([{ action: 'read', subject: 'user', fields: ['name'] }]),
         ),
       ).toEqual({ name: 'n' });
+    }),
+  );
+
+  const aPage = () => ({
+    data: [
+      { firstName: 'J', phone: '1' },
+      { firstName: 'K', phone: '2' },
+    ],
+    limit: 10,
+    count: 2,
+    total: 2,
+    page: 1,
+    pageCount: 1,
+  });
+
+  it.for([
+    { name: 'marked', denied: 'phone', value: () => markPage(aPage()) },
+    { name: 'unmarked', denied: 'phone', value: aPage },
+    { name: 'unmarked', denied: 'data.phone', value: aPage },
+  ])(
+    'hides a field denied as $denied inside the items of a $name page',
+    ({ denied, value }, ctx) =>
+      covers('ACCESS-SEC-032', (_ctx: unknown) => {
+        const projected = projectAccessFields(
+          value(),
+          realReader([
+            { action: 'read', subject: 'user' },
+            {
+              action: 'read',
+              subject: 'user',
+              fields: [denied],
+              inverted: true,
+            },
+          ]),
+        );
+
+        expect(projected).toEqual({
+          ...aPage(),
+          data: [{ firstName: 'J' }, { firstName: 'K' }],
+        });
+      })(ctx),
+  );
+
+  it(
+    'holds a deny on data.<field> of a record whose data is an array',
+    covers('ACCESS-SEC-032', () => {
+      expect(
+        projectAccessFields(
+          { data: [{ id: 1, secret: 's' }], label: 'l' },
+          realReader([
+            { action: 'read', subject: 'user' },
+            {
+              action: 'read',
+              subject: 'user',
+              fields: ['data.secret'],
+              inverted: true,
+            },
+          ]),
+        ),
+      ).toEqual({ data: [{ id: 1 }], label: 'l' });
+    }),
+  );
+
+  it(
+    'shows a field-limited reader no items of an unmarked page until it is marked',
+    covers('ACCESS-SEC-032', () => {
+      const firstNames = realReader([
+        { action: 'read', subject: 'user', fields: ['firstName'] },
+      ]);
+
+      expect(projectAccessFields(aPage(), firstNames)).toEqual({});
+      expect(projectAccessFields(markPage(aPage()), firstNames)).toEqual({
+        ...aPage(),
+        data: [{ firstName: 'J' }, { firstName: 'K' }],
+      });
     }),
   );
 
@@ -160,14 +237,14 @@ describe(projectAccessFields.name, () => {
     covers('ACCESS-SEC-032', () => {
       expect(
         projectAccessFields(
-          {
+          markPage({
             data: [{ id: 1, password: 'p' }],
             limit: 10,
             count: 1,
             total: 1,
             page: 1,
             pageCount: 1,
-          },
+          }),
           only('id'),
         ),
       ).toEqual({
@@ -446,7 +523,13 @@ describe(projectAccessFields.name, () => {
     }
 
     const page = projectAccessFields(
-      { data: [new Row()], count: 1, total: 1, page: 1, pageCount: 1 },
+      markPage({
+        data: [new Row()],
+        count: 1,
+        total: 1,
+        page: 1,
+        pageCount: 1,
+      }),
       only('id'),
     );
 
@@ -533,7 +616,7 @@ describe(projectAccessFields.name, () => {
     covers('ACCESS-SEC-032', () => {
       expect(
         projectAccessFields(
-          {
+          markPage({
             data: [{ id: 1, secret: 's' }],
             count: 1,
             total: 1,
@@ -541,7 +624,7 @@ describe(projectAccessFields.name, () => {
             pageCount: 1,
             limit: 10,
             secret: 'wrapper',
-          },
+          }),
           only('id'),
         ),
       ).toStrictEqual({
@@ -560,7 +643,7 @@ describe(projectAccessFields.name, () => {
     covers('ACCESS-SEC-032', () => {
       expect(
         projectAccessFields(
-          {
+          markPage({
             data: [],
             count: 0,
             total: 0,
@@ -568,7 +651,7 @@ describe(projectAccessFields.name, () => {
             pageCount: 0,
             secret: 42,
             meta: 'shown',
-          },
+          }),
           only('meta'),
         ),
       ).toStrictEqual({

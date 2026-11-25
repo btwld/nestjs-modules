@@ -675,12 +675,23 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-032
 
-- kind: SEC · status: candidate
-- statement: sha256:d24e22ab6cf2
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-013
+- dependsOn: CRUD-INV-030
+- statement: sha256:f6e225f98208
 - covers:
+  - packages/nestjs-access-control/src/__tests__/page-marking.e2e-spec.ts › pages under the response filter (e2e) > hides a denied field inside the items of /custom/marked
+  - packages/nestjs-access-control/src/__tests__/page-marking.e2e-spec.ts › pages under the response filter (e2e) > hides a denied field inside the items of /custom/unmarked
+  - packages/nestjs-access-control/src/__tests__/page-marking.e2e-spec.ts › pages under the response filter (e2e) > hides a denied field inside the items of /notes
+  - packages/nestjs-access-control/src/__tests__/page-marking.e2e-spec.ts › pages under the response filter (e2e) > keeps a CRUD list’s counters for a reader allowed only some fields
+  - packages/nestjs-access-control/src/__tests__/page-marking.e2e-spec.ts › pages under the response filter (e2e) > shows a reader allowed only some fields nothing of an unmarked page, and the page once marked
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters the fields of a page wrapper other than its counters
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > filters the items of a page, keeping the page itself
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a field denied as 'data.phone' inside the items of a 'unmarked' page
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a field denied as 'phone' inside the items of a 'marked' page
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > hides a field denied as 'phone' inside the items of a 'unmarked' page
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > holds a deny on data.<field> of a record whose data is an array
   - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > keeps only the named counters of a page wrapper, whatever else is a number
+  - packages/nestjs-access-control/src/domain/utils/__tests__/project-access-fields.util.spec.ts › projectAccessFields > shows a field-limited reader no items of an unmarked page until it is marked
 
 ## ACCESS-SEC-033
 
