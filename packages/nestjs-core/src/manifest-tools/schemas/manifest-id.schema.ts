@@ -21,7 +21,7 @@ export const moduleCodeSchema = z.enum([
   'DRIZZLE',
   'CRUD',
   'ACCESS',
-  'AUTHENTICATION',
+  'AUTHN',
   'FEDERATED',
   'USER',
   'PASSWORD',
