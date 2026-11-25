@@ -5,8 +5,9 @@ import { ActionEnum } from '@concepta/nestjs-core';
 import { AccessControlGrant } from './access-control-grant.decorator.js';
 
 /**
- * Restore one resource grant shortcut: the `restore` action, as CRUD's
- * restore route and the repository's `restore` take.
+ * Restore one resource grant shortcut: the `restore` action, the one the
+ * repository's `restore` asks for. Put it on CRUD's restore route, whose
+ * repository call is a `restore`.
  *
  * @param resource - The grant resource.
  */

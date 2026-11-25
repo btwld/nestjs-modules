@@ -206,7 +206,8 @@ export class AccessControlService {
         return { action, resource, actor, refusal: 'no-grant' };
       }
 
-      // With no field, CASL gives the rules of the whole resource only.
+      // With no field, CASL leaves out the denies naming fields, keeping
+      // every allow: only a deny of the whole resource refused this.
       const gate = authorityGateOf(
         ability.rulesFor(action, resource).map((rule) => rule.origin),
       );

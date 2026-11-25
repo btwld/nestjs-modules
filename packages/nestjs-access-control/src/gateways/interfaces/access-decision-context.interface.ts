@@ -5,8 +5,8 @@ import { type AccessDecisionInterface } from '../../domain/interfaces/access-dec
 /**
  * The grant a route was let through on. Internal: defined by
  * `AccessControlGuard`, read by `AccessControlFilter` and, through
- * `AccessCtxDecisionSource`, by `AccessControlService.assertFields` and
- * `AccessControlService.decision`.
+ * `AccessCtxDecisionSource`, by `AccessControlService.assertFields`,
+ * `AccessControlService.decision` and `AccessControlCrudPolicy`.
  */
 export const AccessDecisionCtx = new OverlayRef<
   'withAccessDecision',

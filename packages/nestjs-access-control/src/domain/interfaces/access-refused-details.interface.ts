@@ -20,7 +20,8 @@ export interface AccessRefusedDetailsInterface {
   /**
    * The decision still pending, when the refusal is one: the authority
    * refused for one, or every deny that refused the resource, or the field,
-   * is `pending` (the first one's gate).
+   * is `pending` and an allow covers what they refused (the first one's
+   * gate). A deny refusing with no allow beside it is final.
    */
   gate?: string;
 }

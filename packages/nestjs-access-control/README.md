@@ -940,7 +940,7 @@ on any route whose responses or fields must be checked.
 
 | Exception | Status | Fault | `errorCode` | When |
 | --- | --- | --- | --- | --- |
-| `AccessControlException` | 500 | `usage` | `ACCESS_CONTROL_ERROR` | The base of the others; thrown itself for a route with access query services but no grant, or `assertFields` outside a checked route |
+| `AccessControlException` | 500 | `internal`; `usage` where the module throws it | `ACCESS_CONTROL_ERROR` | The base of the others; thrown itself, as `usage`, for a route with access query services but no grant, `assertFields` outside a checked route, or a class serializer registered where it runs before the filter |
 | `AccessRefusedException` | 403 | `client` | `ACCESS_REFUSED_ERROR` | A call is refused |
 | `AccessRulesInvalidException` | 500 | `usage` | `ACCESS_RULES_INVALID_ERROR` | Access control's own rule set cannot be used. Under a shared `CaslAuthority`, unusable authority rules fail the route with `CaslAuthorityRulesInvalidException` (`CASL_AUTHORITY_RULES_INVALID_ERROR`) instead |
 
@@ -957,8 +957,8 @@ their name), and a `refusal`, one of `ACCESS_REFUSALS` (`AccessRefusal`):
 | --- | --- |
 | `no-actor` | Nobody is acting |
 | `no-grant` | No rule allows it |
-| `denied` | A deny refuses it (also names the first one's gate as `gate` when every deny of the whole resource that refused is `pending`) |
-| `field` | A field it touches is refused (also names the first refused field in `fields`, when one field is to blame, and its `gate` when every deny refusing it is `pending`) |
+| `denied` | A deny refuses it (also names the first one's gate as `gate` when every deny of the whole resource that refused is `pending` and an allow covers the resource) |
+| `field` | A field it touches is refused (also names the first refused field in `fields`, when one field is to blame, and its `gate` when every deny refusing it is `pending` and an allow covers the field) |
 | `access-query` | The route's access query service refused it |
 | `authority` | The module's authority refuses it (also names any pending decision as `gate`) |
 

@@ -10,8 +10,9 @@ export interface AccessControlOptionsInterface {
   settings?: AccessControlSettingsInterface;
   /**
    * Works out who is acting when a call carries no `ActorCtx` overlay. On
-   * a checked route it receives the route's execution context. Without
-   * one, a call with no `ActorCtx` has nobody acting.
+   * a checked HTTP route it receives the route's execution context; on any
+   * other transport it receives none. Without one, a call with no
+   * `ActorCtx` has nobody acting.
    */
   actorResolver?: AccessActorResolverInterface;
   /**

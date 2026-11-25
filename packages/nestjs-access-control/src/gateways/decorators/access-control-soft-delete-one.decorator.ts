@@ -5,8 +5,9 @@ import { ActionEnum } from '@concepta/nestjs-core';
 import { AccessControlGrant } from './access-control-grant.decorator.js';
 
 /**
- * Soft delete one resource grant shortcut: the `softDelete` action, as
- * CRUD's soft delete route and the repository's `softDelete` take.
+ * Soft delete one resource grant shortcut: the `softDelete` action, the one
+ * the repository's `softDelete` asks for. Put it on CRUD's soft delete
+ * route, whose repository call is a `softDelete`.
  *
  * @param resource - The grant resource.
  */
