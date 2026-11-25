@@ -21,7 +21,11 @@ import { AccessDecisionCtx } from '../interfaces/access-decision-context.interfa
  * filtered; a route that was not checked passes through.
  *
  * Registered globally, so on the way out it runs after the route's own
- * interceptors, response serialization included.
+ * interceptors, response serialization included. Among application-wide
+ * interceptors, one registered in the root's providers or a module
+ * imported before `AccessControlModule` runs after it, and one imported
+ * after runs before it; startup is refused when that one is a
+ * `ClassSerializerInterceptor`.
  */
 @Injectable()
 export class AccessControlFilter implements NestInterceptor {

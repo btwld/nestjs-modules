@@ -568,6 +568,25 @@ route or controller (`@UseInterceptors`) runs before the filter on the way
 out, so there rule fields must name the serialized names: deny
 `socialSecurity`.
 
+Startup is refused when `ClassSerializerInterceptor`, or a class extending
+it, is registered application-wide where it would run before the filter:
+in a module imported after `AccessControlModule`, as a request-scoped
+`APP_INTERCEPTOR`, or with `app.useGlobalInterceptors(...)` in `main.ts`.
+Move it to your root module's providers, as a static (not request-scoped)
+`APP_INTERCEPTOR`:
+
+```ts
+@Module({
+  providers: [{ provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor }],
+})
+export class AppModule {}
+```
+
+The check runs only where the module registers its filter application-wide
+(not with `appFilter: false`). It does not see an interceptor added after
+`init()`, nor a serializer of another class: one of those imported after
+the module runs before the filter, so rules must name what it produces.
+
 A client that needs the id of what it created, but may not read the
 record, can be granted just that field:
 

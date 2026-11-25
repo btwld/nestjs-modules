@@ -714,9 +714,17 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-035
 
-- kind: SEC · status: candidate
-- statement: sha256:cbeecb306e94
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-007
+- statement: sha256:3a51dd167b40
 - covers:
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > lets another serializer imported after the module run first
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > refuses to start with a class serializer that would run before the filter: after
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > refuses to start with a class serializer that would run before the filter: main.ts
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > refuses to start with a class serializer that would run before the filter: subclass-after
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > refuses to start with a request-scoped class serializer, saying it must be static
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > starts with a class serializer 'in a module imported before', the filter running first
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > starts with a class serializer 'in the root’s providers', the filter running first
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control-serializer-order.e2e-spec.ts › a global serializer and the access control filter (e2e) > starts without the check when the module registers no filter
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > filtering > filters after the route serializer has seen the full response
 
 ## ACCESS-SEC-036

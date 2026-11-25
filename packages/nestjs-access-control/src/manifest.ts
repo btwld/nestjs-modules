@@ -570,13 +570,26 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-035',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-007',
       title: 'The filter runs after route-level interceptors',
       statement:
         'The filter runs after the route’s and controller’s own ' +
         'interceptors on the way out, a route-level serializer included, so ' +
-        'it projects the response that serializer produced.',
-      evidence: { code: [FILTER] },
+        'it projects the response that serializer produced. Where the ' +
+        'module registers the filter application-wide, startup is refused ' +
+        'when Nest’s ClassSerializerInterceptor, or a class extending it, ' +
+        'registered application-wide by init(), request-scoped ones ' +
+        'included, would run before the filter on the way out.',
+      evidence: {
+        code: [
+          FILTER,
+          {
+            file: 'src/gateways/http/access-control-serializer-order.check.ts',
+            symbol: 'AccessControlSerializerOrderCheck',
+          },
+        ],
+      },
     },
     {
       kind: 'SEC',
@@ -1605,7 +1618,13 @@ export const manifest = defineManifest({
         path: 'forRoot.appFilter',
         absentMeans:
           'AccessControlFilter runs as an application-wide interceptor ' +
-          '(ACCESS-SEC-034).',
+          '(ACCESS-SEC-034). Rules name fields as the response is when it ' +
+          'reaches the filter: an application-wide serializer the filter ' +
+          'runs after (one registered in the root’s providers, or imported ' +
+          'before the module) is applied to what the filter left; one ' +
+          'imported after the module runs first, and the filter sees what ' +
+          'it produced. Startup is refused when that one is a ' +
+          'ClassSerializerInterceptor (ACCESS-SEC-035).',
         classification: 'feature-switch',
         entry: 'ACCESS-FEAT-008',
       },

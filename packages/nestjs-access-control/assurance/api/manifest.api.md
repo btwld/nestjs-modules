@@ -495,13 +495,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-035";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-007";
         readonly title: "The filter runs after route-level interceptors";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 file: string;
                 symbol: string;
+            }, {
+                readonly file: "src/gateways/http/access-control-serializer-order.check.ts";
+                readonly symbol: "AccessControlSerializerOrderCheck";
             }];
         };
     }, {

@@ -1,7 +1,7 @@
 ---
 id: ACCESS-DEC-007
-status: proposed
-date: 2026-11-23
+status: accepted
+date: 2026-11-25
 decision-makers: [Marshall Sorenson]
 consulted: []
 informed: []
@@ -26,27 +26,45 @@ where an application should register a class serializer.
   filter on the way out.
 - An application-wide serializer runs after the filter when it is
   registered in the root's providers or in a module imported before
-  `AccessControlModule`, and before it when imported after.
+  `AccessControlModule`, and before it when imported after, registered
+  with `useGlobalInterceptors`, or request-scoped.
+- At startup, the framework lists the application-wide interceptors in the
+  order they run.
 
 ## Considered Options
 
 - Register a class serializer in the root's providers, and write rules on
   the paths the filter sees.
-- Detect the order at startup and refuse a serializer that runs before the
-  filter.
+- As above, and refuse startup when Nest's class serializer would run
+  before the filter.
 
 ## Decision Outcome
 
-Proposed option: "Register a class serializer in the root's providers, and
-write rules on the paths the filter sees". On CRUD routes those are the
-serialized names, since CRUD's serializer runs before the filter.
+Chosen option: "As above, and refuse startup when Nest's class serializer
+would run before the filter".
+
+- Rules name fields as the response is when it reaches the filter. On CRUD
+  routes those are the serialized names, since CRUD's serializer runs
+  before the filter.
+- Startup is refused when `ClassSerializerInterceptor`, or a class
+  extending it, registered application-wide, would run before the filter:
+  imported after the module, request-scoped, or added with
+  `useGlobalInterceptors` in `main.ts` before the application starts. The
+  error says to register it in the root's providers.
+- The check runs wherever the module registers its filter application-wide,
+  and not when `appFilter` is `false`.
+- It does not see interceptors added after `init()`, nor serializers of
+  other classes; the README names both.
 
 ### Consequences
 
 - Good, because the filter keeps the class instance a root serializer
-  recognises.
-- Bad, because nothing checks where an application registers its
-  serializer.
+  recognises, and the common misplacement is reported at startup.
+- Bad, because an application registering its class serializer in
+  `main.ts` must move it to the root's providers.
+- Bad, because a serializer of another class, imported after the module,
+  is still not reported.
+- ACCESS-SEC-035 widens to claim the refusal, and is accepted here.
 
 ### Confirmation
 
@@ -54,14 +72,14 @@ ACCESS-SEC-035, with its covering tests in `assurance/manifest.lock.md`.
 
 ## Pros and Cons of the Options
 
-### Detect the order at startup
+### Register it in the root's providers, without a check
 
-- Good, because a serializer in the wrong place would be reported.
-- Bad, because it needs an interceptor-order check the framework doesn't
-  offer.
+- Bad, because nothing reports a class serializer registered where it runs
+  first.
 
 ## More Information
 
 Replaces an earlier decision, made by Marshall Sorenson on 2026-11-14, to
 register the serializer application-wide; CRUD now applies its serializer
-per controller. Proposed here for the decision session.
+per controller. Proposed on 2026-11-23; decided by Marshall Sorenson on
+2026-11-24, after a check that startup can see the order.

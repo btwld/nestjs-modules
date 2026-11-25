@@ -1,10 +1,11 @@
 import {
   ConfigurableModuleBuilder,
   type DynamicModule,
+  type NestInterceptor,
   type Provider,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_INTERCEPTOR, ApplicationConfig } from '@nestjs/core';
 
 import { createSettingsProvider } from '@concepta/nestjs-core';
 
@@ -15,6 +16,7 @@ import { accessGrantsProblems } from './domain/utils/access-rule-problems.util.j
 import { AccessContextOverlay } from './gateways/access-context.overlay.js';
 import { AccessCtxDecisionSource } from './gateways/access-ctx-decision.source.js';
 import { ActorCtxResolver } from './gateways/actor-ctx.resolver.js';
+import { AccessControlSerializerOrderCheck } from './gateways/http/access-control-serializer-order.check.js';
 import { AccessControlFilter } from './gateways/http/access-control.filter.js';
 import { AccessControlGuard } from './gateways/http/access-control.guard.js';
 import { RequireAclRouteAuditRule } from './gateways/http/require-acl-route-audit.rule.js';
@@ -112,6 +114,7 @@ export function createAccessControlProviders(options: {
     ...(appWide
       ? [
           createAccessControlAppFilterProvider(options.overrides),
+          createAccessControlSerializerOrderCheckProvider(options.overrides),
           createAccessControlContextOverlayProvider(options.overrides),
         ]
       : []),
@@ -212,6 +215,17 @@ export function createAccessControlContextOverlayProvider(
   };
 }
 
+/** The application-wide filter the options name, or `null` for none. */
+function appFilterOf(
+  optionsOverrides: AccessControlOptions | undefined,
+  options: AccessControlOptionsInterface,
+  defaultFilter: AccessControlFilter,
+): NestInterceptor | null {
+  const appFilter = optionsOverrides?.appFilter ?? options.appFilter;
+
+  return appFilter === false ? null : (appFilter ?? defaultFilter);
+}
+
 export function createAccessControlAppFilterProvider(
   optionsOverrides?: AccessControlOptions,
 ): Provider {
@@ -221,14 +235,28 @@ export function createAccessControlAppFilterProvider(
     useFactory: (
       options: AccessControlOptionsInterface,
       defaultFilter: AccessControlFilter,
-    ) => {
-      const appFilter = optionsOverrides?.appFilter ?? options.appFilter;
+    ) => appFilterOf(optionsOverrides, options, defaultFilter),
+  };
+}
 
-      if (appFilter === false) {
-        return null;
-      } else {
-        return appFilter ?? defaultFilter;
-      }
-    },
+/**
+ * Refuses startup when a class serializer would run before the
+ * application-wide filter; does nothing without one.
+ */
+export function createAccessControlSerializerOrderCheckProvider(
+  optionsOverrides?: AccessControlOptions,
+): Provider {
+  return {
+    provide: AccessControlSerializerOrderCheck,
+    inject: [ApplicationConfig, RAW_OPTIONS_TOKEN, AccessControlFilter],
+    useFactory: (
+      config: ApplicationConfig,
+      options: AccessControlOptionsInterface,
+      defaultFilter: AccessControlFilter,
+    ) =>
+      new AccessControlSerializerOrderCheck(
+        config,
+        appFilterOf(optionsOverrides, options, defaultFilter),
+      ),
   };
 }
