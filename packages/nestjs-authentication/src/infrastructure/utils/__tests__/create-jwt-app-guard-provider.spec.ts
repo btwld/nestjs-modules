@@ -39,7 +39,7 @@ describe('createJwtAppGuardProvider', () => {
 
   it(
     'should register the appGuard instance itself, not one built for it',
-    covers('AUTHN-INV-019', () => {
+    covers(['AUTHN-INV-019', 'AUTHN-FEAT-011'], () => {
       expect(appGuardFor(WITH_JWT, { appGuard: yours }, defaultGuard)).toBe(
         yours,
       );

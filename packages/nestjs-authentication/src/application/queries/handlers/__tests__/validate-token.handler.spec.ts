@@ -27,13 +27,16 @@ describe(ValidateTokenHandler.name, () => {
       handler = new ValidateTokenHandler(userPort);
     });
 
-    it('should return true when user is found', async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(user);
-      const query = new ValidateTokenQuery({}, payload);
-      const result = await handler.execute(query);
-      expect(result).toBe(true);
-    });
+    it(
+      'should return true when user is found',
+      covers('AUTHN-FEAT-026', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(user);
+        const query = new ValidateTokenQuery({}, payload);
+        const result = await handler.execute(query);
+        expect(result).toBe(true);
+      }),
+    );
 
     it.each([false, undefined, null])(
       'returns false for a user whose active is %s, as for a missing one',

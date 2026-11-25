@@ -202,24 +202,27 @@ describe(RecoveryService, () => {
       }),
     );
 
-    it('should update password', async () => {
-      void otpPort.validate;
-      vi.spyOn(otpPort, 'validate').mockResolvedValue({
-        assigneeId: UserFixture.id,
-      });
-      void userPort.getById;
-      vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
-      void userPort.getByEmail;
-      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+    it(
+      'should update password',
+      covers('AUTHN-FEAT-007', async () => {
+        void otpPort.validate;
+        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
+        void userPort.getById;
+        vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
 
-      const user = await recoveryService.updatePassword(
-        {},
-        'GOOD_PASSCODE',
-        '$!Abc123bsksl6764579',
-      );
+        const user = await recoveryService.updatePassword(
+          {},
+          'GOOD_PASSCODE',
+          '$!Abc123bsksl6764579',
+        );
 
-      expect(user).toEqual(UserFixture);
-    });
+        expect(user).toEqual(UserFixture);
+      }),
+    );
 
     it('should fail to update password', async () => {
       void otpPort.validate;

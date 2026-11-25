@@ -45,16 +45,19 @@ const attachOverlay = (request: object): void => {
 };
 
 describe('AuthUser', () => {
-  it('should return the user from the AuthUserCtx overlay', () => {
-    const factory = getDecoratorFactory();
-    const user = { id: 'user-1', username: 'alice' };
-    const request = { user };
-    attachOverlay(request);
+  it(
+    'should return the user from the AuthUserCtx overlay',
+    covers('AUTHN-FEAT-020', () => {
+      const factory = getDecoratorFactory();
+      const user = { id: 'user-1', username: 'alice' };
+      const request = { user };
+      attachOverlay(request);
 
-    const result = factory(undefined, buildExecutionContext(request));
+      const result = factory(undefined, buildExecutionContext(request));
 
-    expect(result).toEqual(user);
-  });
+      expect(result).toEqual(user);
+    }),
+  );
 
   it('should return undefined when the overlay has no user', () => {
     const factory = getDecoratorFactory();

@@ -2,6 +2,7 @@ import { mock } from 'vitest-mock-extended';
 
 import { Token } from '../../../domain/aggregates/token.aggregate.js';
 import { JwtPolicy } from '../../../domain/policies/jwt.policy.js';
+import { covers } from '../../../manifest.covers.js';
 import { type NestJwtService } from '../jwt.externals.js';
 import { JwtService } from '../jwt.service.js';
 
@@ -42,23 +43,26 @@ describe(JwtService, () => {
   });
 
   describe(JwtService.prototype.signAccessToken, () => {
-    it('should sign with JWT claims from token', async () => {
-      void nestJwtService.signAsync;
-      vi.spyOn(nestJwtService, 'signAsync').mockResolvedValue(signedToken);
+    it(
+      'should sign with JWT claims from token',
+      covers(['AUTHN-FEAT-022', 'AUTHN-SEC-014'], async () => {
+        void nestJwtService.signAsync;
+        vi.spyOn(nestJwtService, 'signAsync').mockResolvedValue(signedToken);
 
-      const result = await jwtService.signAccessToken(accessToken);
+        const result = await jwtService.signAccessToken(accessToken);
 
-      expect(result).toBe(signedToken);
-      expect(nestJwtService.signAsync).toHaveBeenCalledWith(
-        {
-          jti: 'test-jti-access',
-          sub: 'user-1',
-          iat: Math.floor(iat.getTime() / 1000),
-          exp: Math.floor(exp.getTime() / 1000),
-        },
-        { secret: 'access-secret' },
-      );
-    });
+        expect(result).toBe(signedToken);
+        expect(nestJwtService.signAsync).toHaveBeenCalledWith(
+          {
+            jti: 'test-jti-access',
+            sub: 'user-1',
+            iat: Math.floor(iat.getTime() / 1000),
+            exp: Math.floor(exp.getTime() / 1000),
+          },
+          { secret: 'access-secret' },
+        );
+      }),
+    );
 
     it('should include scope claim when scopes are present', async () => {
       void nestJwtService.signAsync;

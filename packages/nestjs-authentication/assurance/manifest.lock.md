@@ -2,6 +2,238 @@
 
 Generated from the manifest and the test results. Do not edit.
 
+## AUTHN-FEAT-001
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-024
+- statement: sha256:5731c2b2dbfc
+- covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRoot > module should be loaded
+
+## AUTHN-FEAT-002
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-001, AUTHN-SEC-015, AUTHN-SEC-016, AUTHN-SEC-017
+- statement: sha256:c0f06b082321
+- covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRootAsync > should isolate TEMP secrets from global secrets - cross-verification should fail
+
+## AUTHN-FEAT-003
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-019, AUTHN-SEC-021, AUTHN-SEC-047, AUTHN-SEC-048, AUTHN-SEC-054
+- statement: sha256:85a3d44b5abf
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 200 when bearer token is valid
+
+## AUTHN-FEAT-004
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-001, AUTHN-SEC-003, AUTHN-SEC-004, AUTHN-SEC-005, AUTHN-SEC-051
+- statement: sha256:ee796e286613
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login success
+
+## AUTHN-FEAT-005
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-005, AUTHN-SEC-001
+- statement: sha256:13a764eb75ef
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/local-strategy.policy.spec.ts › LocalStrategyPolicy > should create with provided settings
+
+## AUTHN-FEAT-006
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-017, AUTHN-SEC-022, AUTHN-SEC-023, AUTHN-SEC-049, AUTHN-SEC-050
+- statement: sha256:5146015b0ab3
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should return 201 with new tokens when refresh token is valid
+
+## AUTHN-FEAT-007
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-024, AUTHN-SEC-025, AUTHN-SEC-026, AUTHN-SEC-027, AUTHN-SEC-028, AUTHN-SEC-052
+- statement: sha256:f6ffe9f88385
+- covers:
+  - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > should update password
+
+## AUTHN-FEAT-008
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-024, AUTHN-SEC-025, AUTHN-SEC-028, AUTHN-SEC-029, AUTHN-SEC-030, AUTHN-SEC-053
+- statement: sha256:352e77ae2ef8
+- covers:
+  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > should confirm user
+
+## AUTHN-FEAT-009
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-002, AUTHN-INV-022, AUTHN-SEC-028
+- statement: sha256:0243c9a3b7fa
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > should use provided OTP optional values
+
+## AUTHN-FEAT-010
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-034, AUTHN-SEC-035, AUTHN-SEC-055, AUTHN-SEC-056
+- statement: sha256:36c4823622bb
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/guards.policy.spec.ts › GuardsPolicy > should apply provided enable flag
+
+## AUTHN-FEAT-011
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-018, AUTHN-INV-019, AUTHN-INV-020, AUTHN-SEC-054
+- statement: sha256:5fbe9db36219
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register the appGuard instance itself, not one built for it
+
+## AUTHN-FEAT-012
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-012, AUTHN-SEC-040, AUTHN-SEC-044, AUTHN-SEC-045, AUTHN-SEC-046
+- statement: sha256:f9dc083a94da
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > login > should call the Auth Router guard and return successfully when provider is specified
+
+## AUTHN-FEAT-013
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-003, AUTHN-INV-004
+- statement: sha256:a822fc6fb8de
+- covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > AuthenticationModule.forRoot with ports.user/ports.password (local strategy) > resolves UserPort and PasswordPort from ports config instead of null
+
+## AUTHN-FEAT-014
+
+- kind: FEAT · status: candidate
+- boundedBy: AUTHN-INV-023
+- statement: sha256:3cabeb0fcbd9
+- covers: none
+
+## AUTHN-FEAT-015
+
+- kind: FEAT · status: candidate
+- statement: sha256:9063dfdb19fe
+- covers: none
+
+## AUTHN-FEAT-016
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-031, AUTHN-SEC-032, AUTHN-SEC-038, AUTHN-SEC-041, AUTHN-SEC-042
+- statement: sha256:67e7785386b7
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should use PassportAuthGuard for Express
+
+## AUTHN-FEAT-017
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-013, AUTHN-SEC-032, AUTHN-SEC-033, AUTHN-SEC-036, AUTHN-SEC-037
+- statement: sha256:efdc0c054441
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/auth-public.decorator.spec.ts › AuthPublic > should mark optional authentication
+
+## AUTHN-FEAT-018
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-014
+- statement: sha256:6629b78cad05
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/is-auth-public.util.spec.ts › isAuthPublic > should return true when the given target is decorated with @AuthPublic()
+
+## AUTHN-FEAT-019
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-015
+- statement: sha256:59ff629d4838
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > flags a route no authentication guard runs on
+
+## AUTHN-FEAT-020
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-041, AUTHN-SEC-043
+- statement: sha256:a862d8e0b0c3
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/auth-user.decorator.spec.ts › AuthUser > should return the user from the AuthUserCtx overlay
+
+## AUTHN-FEAT-021
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-008, AUTHN-INV-009, AUTHN-SEC-041
+- statement: sha256:1e41748cf43a
+- covers:
+  - packages/nestjs-authentication/src/gateways/__tests__/auth-user-context.overlay.spec.ts › AuthUserContextOverlay > should define AuthUserCtx with user from request
+
+## AUTHN-FEAT-022
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-014, AUTHN-SEC-016, AUTHN-SEC-017, AUTHN-SEC-018
+- statement: sha256:656bb96d58b5
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > signAccessToken > should sign with JWT claims from token
+
+## AUTHN-FEAT-023
+
+- kind: FEAT · status: candidate
+- boundedBy: AUTHN-INV-010, AUTHN-INV-011
+- statement: sha256:10744ffd7c15
+- covers: none
+
+## AUTHN-FEAT-024
+
+- kind: FEAT · status: observed
+- statement: sha256:4382288a8a29
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/schemas/__tests__/local-login.schema.spec.ts › localLoginSchema > accepts a valid login payload
+
+## AUTHN-FEAT-025
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-006, AUTHN-SEC-014, AUTHN-SEC-015
+- statement: sha256:339bba957e52
+- covers:
+  - packages/nestjs-authentication/src/application/commands/handlers/__tests__/issue-authenticated-response.handler.spec.ts › IssueAuthenticatedResponseHandler > should return response with accessToken and refreshToken
+
+## AUTHN-FEAT-026
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-009, AUTHN-SEC-010, AUTHN-SEC-011, AUTHN-SEC-012, AUTHN-SEC-013
+- statement: sha256:cf75170563d2
+- covers:
+  - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-token.handler.spec.ts › ValidateTokenHandler > with UserPort > should return true when user is found
+
+## AUTHN-FEAT-027
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-INV-006, AUTHN-INV-007
+- statement: sha256:d2d7d219819c
+- covers:
+  - packages/nestjs-authentication/src/domain/aggregates/__tests__/token.aggregate.spec.ts › Token > create > should apply TokenIssuedEvent
+
+## AUTHN-FEAT-028
+
+- kind: FEAT · status: observed
+- boundedBy: AUTHN-SEC-056, AUTHN-SEC-057, AUTHN-SEC-058, AUTHN-SEC-059, AUTHN-SEC-060, AUTHN-SEC-061, AUTHN-SEC-062
+- statement: sha256:8297fe1f0189
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > passes every route when an authentication guard runs globally
+
+## AUTHN-FEAT-029
+
+- kind: FEAT · status: observed
+- statement: sha256:5818d778a743
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/oauth-auth-params.util.spec.ts › processOAuthParams > when all parameters are provided > should process all parameters correctly
+
+## AUTHN-FEAT-030
+
+- kind: FEAT · status: candidate
+- statement: sha256:41dc6f48601d
+- covers: none
+
 ## AUTHN-INV-001
 
 - kind: INV · status: observed
@@ -275,6 +507,7 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-authentication/src/application/commands/handlers/__tests__/issue-authenticated-response.handler.spec.ts › IssueAuthenticatedResponseHandler > should sign access token with an access-type Token aggregate
   - packages/nestjs-authentication/src/application/commands/handlers/__tests__/issue-authenticated-response.handler.spec.ts › IssueAuthenticatedResponseHandler > should sign refresh token with a refresh-type Token aggregate
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > signAccessToken > should sign with JWT claims from token
 
 ## AUTHN-SEC-015
 
@@ -291,6 +524,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: candidate
 - statement: sha256:74a1758d83dd
 - covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRootAsync > should isolate TEMP secrets from global secrets - cross-verification should fail
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 401 when token is signed with wrong secret
 
 ## AUTHN-SEC-017
@@ -298,6 +532,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: candidate
 - statement: sha256:885615edfe20
 - covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRootAsync > should isolate TEMP secrets from global secrets - cross-verification should fail
   - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should return 401 when refresh token is signed with wrong secret
 
 ## AUTHN-SEC-018

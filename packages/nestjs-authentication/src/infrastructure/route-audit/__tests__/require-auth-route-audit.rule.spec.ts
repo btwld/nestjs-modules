@@ -66,7 +66,7 @@ const rule = new RequireAuthRouteAuditRule(new GuardsPolicy(), false);
 describe(RequireAuthRouteAuditRule.name, () => {
   it(
     'passes every route when an authentication guard runs globally',
-    covers('AUTHN-SEC-057', () => {
+    covers(['AUTHN-SEC-057', 'AUTHN-FEAT-028'], () => {
       expect(
         rule.audit({
           routes: [route('GET /a'), route('GET /b')],
@@ -78,28 +78,31 @@ describe(RequireAuthRouteAuditRule.name, () => {
 
   it(
     'flags a route no authentication guard runs on',
-    covers(['AUTHN-SEC-058', 'AUTHN-SEC-061', 'AUTHN-INV-015'], () => {
-      expect(
-        rule.audit({
-          routes: [
-            route('POST /login', [LocalGuard]),
-            route('GET /oauth', [AuthRouterGuard]),
-            route('GET /keys', [ThrottleGuard, ApiKeyGuard]),
-            route('POST /hooks', [SignatureGuard]),
-            route('PUT /hooks', [StrictSignatureGuard]),
-            route('GET /health', [], true),
-            route('GET /open', [ThrottleGuard]),
-          ],
-          globalGuards: [ThrottleGuard],
-        }),
-      ).toEqual([
-        {
-          route: 'GET /open',
-          message:
-            'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
-        },
-      ]);
-    }),
+    covers(
+      ['AUTHN-SEC-058', 'AUTHN-SEC-061', 'AUTHN-INV-015', 'AUTHN-FEAT-019'],
+      () => {
+        expect(
+          rule.audit({
+            routes: [
+              route('POST /login', [LocalGuard]),
+              route('GET /oauth', [AuthRouterGuard]),
+              route('GET /keys', [ThrottleGuard, ApiKeyGuard]),
+              route('POST /hooks', [SignatureGuard]),
+              route('PUT /hooks', [StrictSignatureGuard]),
+              route('GET /health', [], true),
+              route('GET /open', [ThrottleGuard]),
+            ],
+            globalGuards: [ThrottleGuard],
+          }),
+        ).toEqual([
+          {
+            route: 'GET /open',
+            message:
+              'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.',
+          },
+        ]);
+      },
+    ),
   );
 
   it(

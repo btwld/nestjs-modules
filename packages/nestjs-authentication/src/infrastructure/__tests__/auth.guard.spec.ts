@@ -35,10 +35,13 @@ describe(AuthGuard.name, () => {
     mockContext = mock<ExecutionContext>();
   });
 
-  it('should use PassportAuthGuard for Express', () => {
-    AuthGuard('local');
-    expect(PassportAuthGuard).toHaveBeenCalledWith('local');
-  });
+  it(
+    'should use PassportAuthGuard for Express',
+    covers('AUTHN-FEAT-016', () => {
+      AuthGuard('local');
+      expect(PassportAuthGuard).toHaveBeenCalledWith('local');
+    }),
+  );
 
   it(
     'should always activate if guards are disabled globally',

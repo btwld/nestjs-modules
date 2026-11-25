@@ -45,12 +45,15 @@ describe(Token.name, () => {
       expect(token.scope).toEqual([]);
     });
 
-    it('should apply TokenIssuedEvent', () => {
-      const token = Token.create(eventContext, makeDto());
-      const events = token.getUncommittedEvents();
-      expect(events).toHaveLength(1);
-      expect(events[0]).toBeInstanceOf(TokenIssuedEvent);
-    });
+    it(
+      'should apply TokenIssuedEvent',
+      covers('AUTHN-FEAT-027', () => {
+        const token = Token.create(eventContext, makeDto());
+        const events = token.getUncommittedEvents();
+        expect(events).toHaveLength(1);
+        expect(events[0]).toBeInstanceOf(TokenIssuedEvent);
+      }),
+    );
 
     it('should include refreshedFrom on TokenIssuedEvent when supplied', () => {
       const prevId = 'prev-token-id';

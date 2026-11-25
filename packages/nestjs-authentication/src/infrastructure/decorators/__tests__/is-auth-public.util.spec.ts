@@ -13,16 +13,19 @@ describe('isAuthPublic', () => {
     expect(isAuthPublic(TestClass.prototype.testMethod)).toBe(false);
   });
 
-  it('should return true when the given target is decorated with @AuthPublic()', () => {
-    class TestClass {
-      @AuthPublic()
-      testMethod() {
-        return 'test';
+  it(
+    'should return true when the given target is decorated with @AuthPublic()',
+    covers('AUTHN-FEAT-018', () => {
+      class TestClass {
+        @AuthPublic()
+        testMethod() {
+          return 'test';
+        }
       }
-    }
 
-    expect(isAuthPublic(TestClass.prototype.testMethod)).toBe(true);
-  });
+      expect(isAuthPublic(TestClass.prototype.testMethod)).toBe(true);
+    }),
+  );
 
   it('should return true when a class is decorated with @AuthPublic({ classLevel: true })', () => {
     @AuthPublic({ classLevel: true })

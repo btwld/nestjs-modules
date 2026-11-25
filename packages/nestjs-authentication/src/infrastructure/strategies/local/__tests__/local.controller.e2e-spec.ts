@@ -34,7 +34,7 @@ describe('AuthLocalController (e2e)', () => {
 
   it(
     'POST auth/login success',
-    covers('AUTHN-SEC-006', async () => {
+    covers(['AUTHN-SEC-006', 'AUTHN-FEAT-004'], async () => {
       await supertest(app.getHttpServer())
         .post('/auth/login')
         .send(LOGIN_SUCCESS)

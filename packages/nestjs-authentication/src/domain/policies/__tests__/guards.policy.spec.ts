@@ -12,11 +12,14 @@ describe(GuardsPolicy.name, () => {
     }),
   );
 
-  it('should apply provided enable flag', () => {
-    const policy = new GuardsPolicy({ enable: false });
+  it(
+    'should apply provided enable flag',
+    covers('AUTHN-FEAT-010', () => {
+      const policy = new GuardsPolicy({ enable: false });
 
-    expect(policy.enable).toBe(false);
-  });
+      expect(policy.enable).toBe(false);
+    }),
+  );
 
   it('should apply provided disable function', () => {
     const disableFn = vi.fn().mockReturnValue(true);

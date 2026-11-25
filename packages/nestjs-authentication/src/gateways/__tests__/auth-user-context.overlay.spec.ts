@@ -28,12 +28,15 @@ describe(AuthUserContextOverlay.name, () => {
     overlay = new AuthUserContextOverlay();
   });
 
-  it('should define AuthUserCtx with user from request', () => {
-    const user = { id: 'user-1' };
-    const request = { user };
-    overlay.attach(makeCtx(request));
-    expect(getAppContext(request).with(AuthUserCtx)).toEqual({ user });
-  });
+  it(
+    'should define AuthUserCtx with user from request',
+    covers('AUTHN-FEAT-021', () => {
+      const user = { id: 'user-1' };
+      const request = { user };
+      overlay.attach(makeCtx(request));
+      expect(getAppContext(request).with(AuthUserCtx)).toEqual({ user });
+    }),
+  );
 
   it('should define AuthUserCtx with user undefined when request has no user', () => {
     const request = {};

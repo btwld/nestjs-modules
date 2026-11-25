@@ -51,16 +51,19 @@ describe(IssueAuthenticatedResponseHandler.name, () => {
     );
   });
 
-  it('should return response with accessToken and refreshToken', async () => {
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    const result: AuthenticatedResponseInterface =
-      await handler.execute(command);
+  it(
+    'should return response with accessToken and refreshToken',
+    covers('AUTHN-FEAT-025', async () => {
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      const result: AuthenticatedResponseInterface =
+        await handler.execute(command);
 
-    expect(result).toEqual({
-      accessToken: accessTokenStr,
-      refreshToken: refreshTokenStr,
-    });
-  });
+      expect(result).toEqual({
+        accessToken: accessTokenStr,
+        refreshToken: refreshTokenStr,
+      });
+    }),
+  );
 
   it(
     'should sign access token with an access-type Token aggregate',

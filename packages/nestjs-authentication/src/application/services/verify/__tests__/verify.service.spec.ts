@@ -147,23 +147,26 @@ describe(VerifyService, () => {
       }),
     );
 
-    it('should confirm user', async () => {
-      void otpPort.validate;
-      vi.spyOn(otpPort, 'validate').mockResolvedValue({
-        assigneeId: UserFixture.id,
-      });
-      void userPort.update;
-      vi.spyOn(userPort, 'update').mockResolvedValue(UserFixture);
-      void userPort.getByEmail;
-      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+    it(
+      'should confirm user',
+      covers('AUTHN-FEAT-008', async () => {
+        void otpPort.validate;
+        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
+        void userPort.update;
+        vi.spyOn(userPort, 'update').mockResolvedValue(UserFixture);
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
 
-      const user = await verifyService.confirmUser(
-        {},
-        { passcode: 'GOOD_PASSCODE' },
-      );
+        const user = await verifyService.confirmUser(
+          {},
+          { passcode: 'GOOD_PASSCODE' },
+        );
 
-      expect(user).toEqual(UserFixture);
-    });
+        expect(user).toEqual(UserFixture);
+      }),
+    );
 
     it(
       'should fail to confirm user',

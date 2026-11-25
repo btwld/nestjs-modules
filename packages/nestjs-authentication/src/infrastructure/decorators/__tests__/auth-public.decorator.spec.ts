@@ -51,18 +51,21 @@ describe(AuthPublic.name, () => {
     ).toEqual('classLevel');
   });
 
-  it('should mark optional authentication', () => {
-    expect(
-      Reflect.getMetadata(
-        AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
-        controller.optional,
-      ),
-    ).toEqual(true);
-    expect(
-      Reflect.getMetadata(
-        AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
-        controller.optional,
-      ),
-    ).toEqual(true);
-  });
+  it(
+    'should mark optional authentication',
+    covers('AUTHN-FEAT-017', () => {
+      expect(
+        Reflect.getMetadata(
+          AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
+          controller.optional,
+        ),
+      ).toEqual(true);
+      expect(
+        Reflect.getMetadata(
+          AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
+          controller.optional,
+        ),
+      ).toEqual(true);
+    }),
+  );
 });

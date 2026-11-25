@@ -17,17 +17,20 @@ describe(LocalStrategyPolicy.name, () => {
     }),
   );
 
-  it('should create with provided settings', () => {
-    const policy = new LocalStrategyPolicy({
-      loginSchema: mockLoginSchema,
-      usernameField: 'email',
-      passwordField: 'passcode',
-    });
+  it(
+    'should create with provided settings',
+    covers('AUTHN-FEAT-005', () => {
+      const policy = new LocalStrategyPolicy({
+        loginSchema: mockLoginSchema,
+        usernameField: 'email',
+        passwordField: 'passcode',
+      });
 
-    expect(policy.loginSchema).toBe(mockLoginSchema);
-    expect(policy.usernameField).toBe('email');
-    expect(policy.passwordField).toBe('passcode');
-  });
+      expect(policy.loginSchema).toBe(mockLoginSchema);
+      expect(policy.usernameField).toBe('email');
+      expect(policy.passwordField).toBe('passcode');
+    }),
+  );
 
   it('should use defaults when optional fields omitted', () => {
     const policy = new LocalStrategyPolicy({

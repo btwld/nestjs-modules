@@ -27,21 +27,24 @@ describe('RefreshController (e2e)', () => {
   });
 
   describe('POST /token/refresh', () => {
-    it('should return 201 with new tokens when refresh token is valid', async () => {
-      const refreshToken = sign(
-        { sub: FIXTURE_USER.id },
-        'test-refresh-secret',
-      );
+    it(
+      'should return 201 with new tokens when refresh token is valid',
+      covers('AUTHN-FEAT-006', async () => {
+        const refreshToken = sign(
+          { sub: FIXTURE_USER.id },
+          'test-refresh-secret',
+        );
 
-      await supertest(app.getHttpServer())
-        .post('/token/refresh')
-        .send({ refreshToken })
-        .then((response) => {
-          expect(response.status).toBe(201);
-          expect(response.body.accessToken).toBeDefined();
-          expect(response.body.refreshToken).toBeDefined();
-        });
-    });
+        await supertest(app.getHttpServer())
+          .post('/token/refresh')
+          .send({ refreshToken })
+          .then((response) => {
+            expect(response.status).toBe(201);
+            expect(response.body.accessToken).toBeDefined();
+            expect(response.body.refreshToken).toBeDefined();
+          });
+      }),
+    );
 
     it(
       'should return 401 when refresh token is invalid',

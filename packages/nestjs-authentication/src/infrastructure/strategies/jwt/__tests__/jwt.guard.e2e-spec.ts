@@ -66,7 +66,7 @@ describe('JwtGuard (e2e)', () => {
 
     it(
       'should return 200 when bearer token is valid',
-      covers('AUTHN-SEC-019', async () => {
+      covers(['AUTHN-SEC-019', 'AUTHN-FEAT-003'], async () => {
         const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
 
         await supertest(app.getHttpServer())

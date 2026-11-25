@@ -1,27 +1,31 @@
+import { covers } from '../../../manifest.covers.js';
 import { type OAuthParamsInterface } from '../../config/interfaces/oauth-params.interface.js';
 import { processOAuthParams } from '../oauth-auth-params.util.js';
 
 describe('processOAuthParams', () => {
   describe('when all parameters are provided', () => {
-    it('should process all parameters correctly', () => {
-      const query: OAuthParamsInterface = {
-        provider: 'google',
-        scopes: 'email,profile,openid',
-        state: 'original-state-123',
-        redirect_to: 'https://example.com/callback',
-      };
-
-      const result = processOAuthParams(query);
-
-      expect(result).toEqual({
-        scope: ['email', 'profile', 'openid'],
-        state: JSON.stringify({
+    it(
+      'should process all parameters correctly',
+      covers('AUTHN-FEAT-029', () => {
+        const query: OAuthParamsInterface = {
           provider: 'google',
-          originalState: 'original-state-123',
-        }),
-        callbackURL: 'https://example.com/callback',
-      });
-    });
+          scopes: 'email,profile,openid',
+          state: 'original-state-123',
+          redirect_to: 'https://example.com/callback',
+        };
+
+        const result = processOAuthParams(query);
+
+        expect(result).toEqual({
+          scope: ['email', 'profile', 'openid'],
+          state: JSON.stringify({
+            provider: 'google',
+            originalState: 'original-state-123',
+          }),
+          callbackURL: 'https://example.com/callback',
+        });
+      }),
+    );
   });
 
   describe('when only provider is provided', () => {

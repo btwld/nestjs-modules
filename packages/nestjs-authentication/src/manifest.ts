@@ -80,6 +80,10 @@ const AUDIT = {
   symbol: 'RequireAuthRouteAuditRule#audit',
 };
 const UTILS = 'src/infrastructure/utils';
+const MODULE = {
+  file: 'src/authentication.module.ts',
+  symbol: 'AuthenticationModule',
+};
 
 export const manifest = defineManifest({
   schemaVersion: 1,
@@ -1247,9 +1251,707 @@ export const manifest = defineManifest({
         ],
       },
     },
+    // Feature commitments
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-001',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The module',
+      statement:
+        'forRoot, forRootAsync, register and registerAsync each give a ' +
+        'module that authenticates calls as its options configure.',
+      evidence: { code: [MODULE] },
+      boundedBy: ['AUTHN-INV-024'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-002',
+      status: 'observed',
+      commitment: 'will',
+      title: 'JWT signing settings',
+      statement:
+        'settings.jwt gives the keys and options access and refresh tokens ' +
+        'are signed and verified with.',
+      evidence: { code: [JWT_SERVICE, JWT_POLICY] },
+      boundedBy: [
+        'AUTHN-SEC-015',
+        'AUTHN-SEC-016',
+        'AUTHN-SEC-017',
+        'AUTHN-INV-001',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-003',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Bearer token sign-in',
+      statement:
+        'settings.strategies.jwt signs a caller in by a bearer access token ' +
+        'and makes JwtGuard the application-wide guard; jwtFromRequest says ' +
+        'where the token is read from.',
+      evidence: { code: [JWT_STRATEGY, JWT_GUARD] },
+      boundedBy: [
+        'AUTHN-SEC-019',
+        'AUTHN-SEC-021',
+        'AUTHN-SEC-047',
+        'AUTHN-SEC-048',
+        'AUTHN-SEC-054',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-004',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Username and password sign-in',
+      statement:
+        'settings.strategies.local signs a caller in by username and ' +
+        'password through LocalGuard, checked by the user and password ports.',
+      evidence: { code: [LOCAL_STRATEGY, LOCAL_SERVICE] },
+      boundedBy: [
+        'AUTHN-SEC-001',
+        'AUTHN-SEC-003',
+        'AUTHN-SEC-004',
+        'AUTHN-SEC-005',
+        'AUTHN-SEC-051',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-005',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Local sign-in fields and schema',
+      statement:
+        'usernameField, passwordField and loginSchema set the fields local ' +
+        'sign-in reads and the schema its body is checked against.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/policies/local-strategy.policy.ts',
+            symbol: 'LocalStrategyPolicy',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-SEC-001', 'AUTHN-INV-005'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-006',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Token refresh',
+      statement:
+        'settings.strategies.refresh exchanges a refresh token for a new ' +
+        'token pair through RefreshGuard.',
+      evidence: { code: [REFRESH_STRATEGY, REFRESH_GUARD] },
+      boundedBy: [
+        'AUTHN-SEC-017',
+        'AUTHN-SEC-022',
+        'AUTHN-SEC-023',
+        'AUTHN-SEC-049',
+        'AUTHN-SEC-050',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-007',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Login and password recovery',
+      statement:
+        'settings.mfa.recovery gives RecoveryService: recovering a login, ' +
+        'sending a password recovery passcode, and setting a new password ' +
+        'with it.',
+      evidence: { code: [{ file: RECOVERY, symbol: 'RecoveryService' }] },
+      boundedBy: [
+        'AUTHN-SEC-024',
+        'AUTHN-SEC-025',
+        'AUTHN-SEC-026',
+        'AUTHN-SEC-027',
+        'AUTHN-SEC-028',
+        'AUTHN-SEC-052',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-008',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Email verification',
+      statement:
+        'settings.mfa.verify gives VerifyService: sending a verification ' +
+        'passcode and confirming a user with it.',
+      evidence: { code: [{ file: VERIFY, symbol: 'VerifyService' }] },
+      boundedBy: [
+        'AUTHN-SEC-024',
+        'AUTHN-SEC-025',
+        'AUTHN-SEC-028',
+        'AUTHN-SEC-029',
+        'AUTHN-SEC-030',
+        'AUTHN-SEC-053',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-009',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Passcode settings',
+      statement:
+        'settings.mfa.recovery.otp and settings.mfa.verify.otp set the ' +
+        'category, type, expiry, duplicate strategy and rate of the ' +
+        'feature’s passcodes.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/policies/recovery.policy.ts',
+            symbol: 'RecoveryPolicy',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-SEC-028', 'AUTHN-INV-002', 'AUTHN-INV-022'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-010',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Turning guards off',
+      statement:
+        'settings.guards.enable turns guards built with canDisable off for ' +
+        'every call, and settings.guards.disable for the calls it chooses.',
+      evidence: {
+        code: [
+          {
+            file: 'src/domain/policies/guards.policy.ts',
+            symbol: 'GuardsPolicy',
+          },
+        ],
+      },
+      boundedBy: [
+        'AUTHN-SEC-034',
+        'AUTHN-SEC-035',
+        'AUTHN-SEC-055',
+        'AUTHN-SEC-056',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-011',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Your own application-wide guard',
+      statement:
+        'appGuard replaces JwtGuard as the application-wide guard, or with ' +
+        'false registers none.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-app-guard-provider.ts`,
+            symbol: 'createJwtAppGuardProvider',
+          },
+        ],
+      },
+      boundedBy: [
+        'AUTHN-SEC-054',
+        'AUTHN-INV-018',
+        'AUTHN-INV-019',
+        'AUTHN-INV-020',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-012',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The provider router',
+      statement:
+        'The guards extra registers named provider guards, and ' +
+        'AuthRouterGuard hands a call to the one its provider query names.',
+      evidence: { code: [ROUTER] },
+      boundedBy: [
+        'AUTHN-SEC-040',
+        'AUTHN-SEC-044',
+        'AUTHN-SEC-045',
+        'AUTHN-SEC-046',
+        'AUTHN-INV-012',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-013',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Connecting your user, password, passcode and mail code',
+      statement:
+        'ports.user, ports.password, ports.otp, ports.recoveryNotification ' +
+        'and ports.verifyNotification connect the module to the app’s ' +
+        'commands and queries.',
+      evidence: {
+        code: [{ file: 'src/domain/ports/user.port.ts', symbol: 'UserPort' }],
+      },
+      boundedBy: ['AUTHN-INV-003', 'AUTHN-INV-004'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-014',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Replacing the JWT messages',
+      statement:
+        'ports.jwt replaces the commands and queries tokens are signed and ' +
+        'verified through, key by key.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-port-provider.ts`,
+            symbol: 'createJwtPortProvider',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-INV-023'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-015',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Replacing the token messages',
+      statement:
+        'ports.token replaces the commands and queries of the token port, ' +
+        'key by key.',
+      evidence: {
+        code: [{ file: 'src/domain/ports/token.port.ts', symbol: 'TokenPort' }],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-016',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Building a guard',
+      statement:
+        'AuthGuard() builds a Passport guard for a strategy, one an app can ' +
+        'let settings and public marks turn off with canDisable.',
+      evidence: { code: [AUTH_GUARD] },
+      boundedBy: [
+        'AUTHN-SEC-031',
+        'AUTHN-SEC-032',
+        'AUTHN-SEC-038',
+        'AUTHN-SEC-041',
+        'AUTHN-SEC-042',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-017',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Public routes',
+      statement:
+        '@AuthPublic() opens a route or controller to guards built with ' +
+        'canDisable, or with optional: true signs in only a caller who can ' +
+        'be.',
+      evidence: { code: [AUTH_PUBLIC] },
+      boundedBy: [
+        'AUTHN-SEC-032',
+        'AUTHN-SEC-033',
+        'AUTHN-SEC-036',
+        'AUTHN-SEC-037',
+        'AUTHN-INV-013',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-018',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Telling a public route',
+      statement: 'isAuthPublic tells whether a route is marked @AuthPublic().',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/is-auth-public.util.ts',
+            symbol: 'isAuthPublic',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-INV-014'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-019',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Counting your own guard',
+      statement:
+        '@AuthenticationGuard() makes a guard of the app’s own count as an ' +
+        'authentication guard for the route audit.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/authentication-guard.decorator.ts',
+            symbol: 'AuthenticationGuard',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-INV-015'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-020',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Injecting the signed-in user',
+      statement: '@AuthUser() injects the user the call was signed in as.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/decorators/auth-user.decorator.ts',
+            symbol: 'AuthUser',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-SEC-041', 'AUTHN-SEC-043'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-021',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The signed-in user in the call’s context',
+      statement:
+        'AuthUserCtx holds the user the call was signed in as, for any code ' +
+        'that reads the call’s context.',
+      evidence: {
+        code: [
+          {
+            file: 'src/gateways/auth-user-context.overlay.ts',
+            symbol: 'AuthUserContextOverlay',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-SEC-041', 'AUTHN-INV-008', 'AUTHN-INV-009'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-022',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Signing and verifying tokens',
+      statement:
+        'JwtService signs and verifies access and refresh tokens with their ' +
+        'settings.',
+      evidence: { code: [JWT_SERVICE] },
+      boundedBy: [
+        'AUTHN-SEC-014',
+        'AUTHN-SEC-016',
+        'AUTHN-SEC-017',
+        'AUTHN-SEC-018',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-023',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Passport building blocks',
+      statement:
+        'JwtPassportStrategy, PassportStrategyFactory and ' +
+        'createVerifyTokenCallback build a JWT strategy of the app’s own.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/passport/passport-strategy.factory.ts',
+            symbol: 'PassportStrategyFactory',
+          },
+        ],
+      },
+      boundedBy: ['AUTHN-INV-010', 'AUTHN-INV-011'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-024',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Request and response schemas',
+      statement:
+        'The module exports the schemas of its sign-in, refresh, recovery, ' +
+        'verification and token responses.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/strategies/local/schemas/local-login.schema.ts',
+            symbol: 'localLoginSchema',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-025',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Issuing tokens',
+      statement:
+        'IssueAuthenticatedResponseCommand issues an access and refresh ' +
+        'token pair for a user, and the issue commands one token each.',
+      evidence: { code: [ISSUE_RESPONSE] },
+      boundedBy: ['AUTHN-SEC-014', 'AUTHN-SEC-015', 'AUTHN-INV-006'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-026',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Checking tokens',
+      statement:
+        'The verify and validate queries check a token’s signature, and its ' +
+        'user through the user port.',
+      evidence: { code: [VALIDATE_TOKEN, VALIDATE_ACCESS] },
+      boundedBy: [
+        'AUTHN-SEC-009',
+        'AUTHN-SEC-010',
+        'AUTHN-SEC-011',
+        'AUTHN-SEC-012',
+        'AUTHN-SEC-013',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-027',
+      status: 'observed',
+      commitment: 'will',
+      title: 'Token events',
+      statement:
+        'A Token publishes TokenIssuedEvent when issued and ' +
+        'TokenRevokedEvent when revoked.',
+      evidence: {
+        code: [
+          { file: 'src/domain/aggregates/token.aggregate.ts', symbol: 'Token' },
+        ],
+      },
+      boundedBy: ['AUTHN-INV-006', 'AUTHN-INV-007'],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-028',
+      status: 'observed',
+      commitment: 'will',
+      title: 'The requireAuth audit',
+      statement:
+        'With core’s route audit on, requireAuth checks at startup that an ' +
+        'authentication guard runs on every route not marked public.',
+      evidence: { code: [AUDIT] },
+      boundedBy: [
+        'AUTHN-SEC-056',
+        'AUTHN-SEC-057',
+        'AUTHN-SEC-058',
+        'AUTHN-SEC-059',
+        'AUTHN-SEC-060',
+        'AUTHN-SEC-061',
+        'AUTHN-SEC-062',
+      ],
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-029',
+      status: 'observed',
+      commitment: 'will',
+      title: 'OAuth request options',
+      statement:
+        'processOAuthParams turns a provider route’s scopes, state, provider ' +
+        'and redirect_to query into Passport authenticate options.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/oauth-auth-params.util.ts`,
+            symbol: 'processOAuthParams',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-030',
+      status: 'candidate',
+      commitment: 'will',
+      title: 'Stable error codes',
+      statement:
+        'Each exception the module throws has its own errorCode ending in ' +
+        '_ERROR, which stays the same across releases.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/exceptions/authentication-feature-config.exception.ts',
+            symbol: 'AuthenticationFeatureConfigException',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
-  expectations: { options: [] },
+  expectations: {
+    options: [
+      {
+        path: 'settings.jwt',
+        absentMeans:
+          'No keys: a strategy that needs them refuses at startup, and ' +
+          'signing or verifying a token otherwise fails at the first call.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-002',
+      },
+      {
+        path: 'settings.strategies.jwt',
+        absentMeans:
+          'No JWT strategy and no application-wide guard: no route is ' +
+          'authenticated unless a guard is applied to it.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'settings.strategies.jwt.jwtFromRequest',
+        absentMeans: 'The token is read from the bearer Authorization header.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-003',
+      },
+      {
+        path: 'settings.strategies.local',
+        absentMeans: 'No local sign-in.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-004',
+      },
+      {
+        path: 'settings.strategies.local.usernameField',
+        absentMeans: 'username, or the AUTH_LOCAL_USERNAME_FIELD variable.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-005',
+      },
+      {
+        path: 'settings.strategies.local.passwordField',
+        absentMeans: 'password, or the AUTH_LOCAL_PASSWORD_FIELD variable.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-005',
+      },
+      {
+        path: 'settings.strategies.local.loginSchema',
+        absentMeans: 'localLoginSchema.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-005',
+      },
+      {
+        path: 'settings.strategies.refresh',
+        absentMeans: 'No token refresh.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-006',
+      },
+      {
+        path: 'settings.strategies.refresh.jwtFromRequest',
+        absentMeans: 'The token is read from the refreshToken body field.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-006',
+      },
+      {
+        path: 'settings.mfa.recovery',
+        absentMeans: 'No recovery: RecoveryService is not built.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-007',
+      },
+      {
+        path: 'settings.mfa.recovery.otp',
+        absentMeans:
+          'The shipped passcode settings; one given replaces them whole.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-009',
+      },
+      {
+        path: 'settings.mfa.verify',
+        absentMeans: 'No verification: VerifyService is not built.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-008',
+      },
+      {
+        path: 'settings.mfa.verify.otp',
+        absentMeans:
+          'The shipped passcode settings; one given replaces them whole.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-009',
+      },
+      {
+        path: 'settings.guards.enable',
+        absentMeans: 'Guards are on.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'settings.guards.disable',
+        absentMeans: 'No call turns a guard off.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'appGuard',
+        absentMeans:
+          'JwtGuard is the application-wide guard when settings.strategies.jwt ' +
+          'is set.',
+        classification: 'unclassified',
+      },
+      {
+        path: 'guards',
+        absentMeans:
+          'No provider guards: a route using AuthRouterGuard fails to start.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-012',
+      },
+      {
+        path: 'ports.user',
+        absentMeans:
+          'No user port: a feature that needs it refuses at startup, and ' +
+          'token validation refuses.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-013',
+      },
+      {
+        path: 'ports.password',
+        absentMeans:
+          'No password port: a feature that needs it refuses at startup.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-013',
+      },
+      {
+        path: 'ports.otp',
+        absentMeans:
+          'No passcode port: a feature that needs it refuses at startup.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-013',
+      },
+      {
+        path: 'ports.recoveryNotification',
+        absentMeans: 'No recovery mail port: recovery refuses at startup.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-013',
+      },
+      {
+        path: 'ports.verifyNotification',
+        absentMeans:
+          'No verification mail port: verification refuses at startup.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-013',
+      },
+      {
+        path: 'ports.jwt',
+        absentMeans: 'The built-in JWT commands and queries.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-014',
+      },
+      {
+        path: 'ports.token',
+        absentMeans: 'The built-in token commands and queries.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-015',
+      },
+    ],
+  },
   ports: [],
   adapterSlots: [],
 });

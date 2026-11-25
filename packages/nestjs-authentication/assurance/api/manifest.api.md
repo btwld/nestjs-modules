@@ -1115,10 +1115,557 @@ export const manifest: {
                 readonly symbol: "createAuthenticationProviders";
             }];
         };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-001";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The module";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-024"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-002";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "JWT signing settings";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-015", "AUTHN-SEC-016", "AUTHN-SEC-017", "AUTHN-INV-001"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-003";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Bearer token sign-in";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-019", "AUTHN-SEC-021", "AUTHN-SEC-047", "AUTHN-SEC-048", "AUTHN-SEC-054"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-004";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Username and password sign-in";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-001", "AUTHN-SEC-003", "AUTHN-SEC-004", "AUTHN-SEC-005", "AUTHN-SEC-051"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-005";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Local sign-in fields and schema";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/policies/local-strategy.policy.ts";
+                readonly symbol: "LocalStrategyPolicy";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-001", "AUTHN-INV-005"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-006";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Token refresh";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-017", "AUTHN-SEC-022", "AUTHN-SEC-023", "AUTHN-SEC-049", "AUTHN-SEC-050"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-007";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Login and password recovery";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-024", "AUTHN-SEC-025", "AUTHN-SEC-026", "AUTHN-SEC-027", "AUTHN-SEC-028", "AUTHN-SEC-052"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-008";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Email verification";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-024", "AUTHN-SEC-025", "AUTHN-SEC-028", "AUTHN-SEC-029", "AUTHN-SEC-030", "AUTHN-SEC-053"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-009";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Passcode settings";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/policies/recovery.policy.ts";
+                readonly symbol: "RecoveryPolicy";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-028", "AUTHN-INV-002", "AUTHN-INV-022"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-010";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Turning guards off";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/policies/guards.policy.ts";
+                readonly symbol: "GuardsPolicy";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-034", "AUTHN-SEC-035", "AUTHN-SEC-055", "AUTHN-SEC-056"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-011";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Your own application-wide guard";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-054", "AUTHN-INV-018", "AUTHN-INV-019", "AUTHN-INV-020"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-012";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The provider router";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-040", "AUTHN-SEC-044", "AUTHN-SEC-045", "AUTHN-SEC-046", "AUTHN-INV-012"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-013";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Connecting your user, password, passcode and mail code";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/ports/user.port.ts";
+                readonly symbol: "UserPort";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-003", "AUTHN-INV-004"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-014";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Replacing the JWT messages";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-port-provider.ts";
+                readonly symbol: "createJwtPortProvider";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-023"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-015";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Replacing the token messages";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/ports/token.port.ts";
+                readonly symbol: "TokenPort";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-016";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Building a guard";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-031", "AUTHN-SEC-032", "AUTHN-SEC-038", "AUTHN-SEC-041", "AUTHN-SEC-042"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-017";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Public routes";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-032", "AUTHN-SEC-033", "AUTHN-SEC-036", "AUTHN-SEC-037", "AUTHN-INV-013"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-018";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Telling a public route";
+        readonly statement: "isAuthPublic tells whether a route is marked @AuthPublic().";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/is-auth-public.util.ts";
+                readonly symbol: "isAuthPublic";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-014"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-019";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Counting your own guard";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/authentication-guard.decorator.ts";
+                readonly symbol: "AuthenticationGuard";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-015"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-020";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Injecting the signed-in user";
+        readonly statement: "@AuthUser() injects the user the call was signed in as.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/decorators/auth-user.decorator.ts";
+                readonly symbol: "AuthUser";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-041", "AUTHN-SEC-043"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-021";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The signed-in user in the call’s context";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/gateways/auth-user-context.overlay.ts";
+                readonly symbol: "AuthUserContextOverlay";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-041", "AUTHN-INV-008", "AUTHN-INV-009"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-022";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Signing and verifying tokens";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-014", "AUTHN-SEC-016", "AUTHN-SEC-017", "AUTHN-SEC-018"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-023";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Passport building blocks";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/passport/passport-strategy.factory.ts";
+                readonly symbol: "PassportStrategyFactory";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-010", "AUTHN-INV-011"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-024";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Request and response schemas";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/strategies/local/schemas/local-login.schema.ts";
+                readonly symbol: "localLoginSchema";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-025";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Issuing tokens";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-014", "AUTHN-SEC-015", "AUTHN-INV-006"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-026";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Checking tokens";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-009", "AUTHN-SEC-010", "AUTHN-SEC-011", "AUTHN-SEC-012", "AUTHN-SEC-013"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-027";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "Token events";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/domain/aggregates/token.aggregate.ts";
+                readonly symbol: "Token";
+            }];
+        };
+        readonly boundedBy: ["AUTHN-INV-006", "AUTHN-INV-007"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-028";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "The requireAuth audit";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+        readonly boundedBy: ["AUTHN-SEC-056", "AUTHN-SEC-057", "AUTHN-SEC-058", "AUTHN-SEC-059", "AUTHN-SEC-060", "AUTHN-SEC-061", "AUTHN-SEC-062"];
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-029";
+        readonly status: "observed";
+        readonly commitment: "will";
+        readonly title: "OAuth request options";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/oauth-auth-params.util.ts";
+                readonly symbol: "processOAuthParams";
+            }];
+        };
+    }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-030";
+        readonly status: "candidate";
+        readonly commitment: "will";
+        readonly title: "Stable error codes";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/exceptions/authentication-feature-config.exception.ts";
+                readonly symbol: "AuthenticationFeatureConfigException";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {
-        readonly options: [];
+        readonly options: [{
+            readonly path: "settings.jwt";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-002";
+        }, {
+            readonly path: "settings.strategies.jwt";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "settings.strategies.jwt.jwtFromRequest";
+            readonly absentMeans: "The token is read from the bearer Authorization header.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-003";
+        }, {
+            readonly path: "settings.strategies.local";
+            readonly absentMeans: "No local sign-in.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-004";
+        }, {
+            readonly path: "settings.strategies.local.usernameField";
+            readonly absentMeans: "username, or the AUTH_LOCAL_USERNAME_FIELD variable.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-005";
+        }, {
+            readonly path: "settings.strategies.local.passwordField";
+            readonly absentMeans: "password, or the AUTH_LOCAL_PASSWORD_FIELD variable.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-005";
+        }, {
+            readonly path: "settings.strategies.local.loginSchema";
+            readonly absentMeans: "localLoginSchema.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-005";
+        }, {
+            readonly path: "settings.strategies.refresh";
+            readonly absentMeans: "No token refresh.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-006";
+        }, {
+            readonly path: "settings.strategies.refresh.jwtFromRequest";
+            readonly absentMeans: "The token is read from the refreshToken body field.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-006";
+        }, {
+            readonly path: "settings.mfa.recovery";
+            readonly absentMeans: "No recovery: RecoveryService is not built.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-007";
+        }, {
+            readonly path: "settings.mfa.recovery.otp";
+            readonly absentMeans: "The shipped passcode settings; one given replaces them whole.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-009";
+        }, {
+            readonly path: "settings.mfa.verify";
+            readonly absentMeans: "No verification: VerifyService is not built.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-008";
+        }, {
+            readonly path: "settings.mfa.verify.otp";
+            readonly absentMeans: "The shipped passcode settings; one given replaces them whole.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-009";
+        }, {
+            readonly path: "settings.guards.enable";
+            readonly absentMeans: "Guards are on.";
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "settings.guards.disable";
+            readonly absentMeans: "No call turns a guard off.";
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "appGuard";
+            readonly absentMeans: string;
+            readonly classification: "unclassified";
+        }, {
+            readonly path: "guards";
+            readonly absentMeans: "No provider guards: a route using AuthRouterGuard fails to start.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-012";
+        }, {
+            readonly path: "ports.user";
+            readonly absentMeans: string;
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-013";
+        }, {
+            readonly path: "ports.password";
+            readonly absentMeans: "No password port: a feature that needs it refuses at startup.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-013";
+        }, {
+            readonly path: "ports.otp";
+            readonly absentMeans: "No passcode port: a feature that needs it refuses at startup.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-013";
+        }, {
+            readonly path: "ports.recoveryNotification";
+            readonly absentMeans: "No recovery mail port: recovery refuses at startup.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-013";
+        }, {
+            readonly path: "ports.verifyNotification";
+            readonly absentMeans: "No verification mail port: verification refuses at startup.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-013";
+        }, {
+            readonly path: "ports.jwt";
+            readonly absentMeans: "The built-in JWT commands and queries.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-014";
+        }, {
+            readonly path: "ports.token";
+            readonly absentMeans: "The built-in token commands and queries.";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-015";
+        }];
     };
     readonly ports: [];
     readonly adapterSlots: [];

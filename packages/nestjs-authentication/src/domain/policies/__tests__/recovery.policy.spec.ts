@@ -1,3 +1,4 @@
+import { covers } from '../../../manifest.covers.js';
 import {
   RecoveryPolicy,
   type RecoveryPolicySettingsInterface,
@@ -25,18 +26,21 @@ describe(RecoveryPolicy.name, () => {
     expect(policy.otpRateThreshold).toBe(0);
   });
 
-  it('should use provided OTP optional values', () => {
-    const policy = new RecoveryPolicy({
-      otp: {
-        ...defaultSettings.otp,
-        duplicateStrategy: 'DEACTIVATE',
-        rateSeconds: 60,
-        rateThreshold: 5,
-      },
-    });
+  it(
+    'should use provided OTP optional values',
+    covers('AUTHN-FEAT-009', () => {
+      const policy = new RecoveryPolicy({
+        otp: {
+          ...defaultSettings.otp,
+          duplicateStrategy: 'DEACTIVATE',
+          rateSeconds: 60,
+          rateThreshold: 5,
+        },
+      });
 
-    expect(policy.otpDuplicateStrategy).toBe('DEACTIVATE');
-    expect(policy.otpRateSeconds).toBe(60);
-    expect(policy.otpRateThreshold).toBe(5);
-  });
+      expect(policy.otpDuplicateStrategy).toBe('DEACTIVATE');
+      expect(policy.otpRateSeconds).toBe(60);
+      expect(policy.otpRateThreshold).toBe(5);
+    }),
+  );
 });

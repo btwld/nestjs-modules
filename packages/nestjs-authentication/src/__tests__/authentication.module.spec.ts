@@ -62,7 +62,7 @@ describe(AuthenticationModule, () => {
 
     it(
       'module should be loaded',
-      covers('AUTHN-INV-023', async () => {
+      covers(['AUTHN-INV-023', 'AUTHN-FEAT-001'], async () => {
         commonVars();
         commonTests();
       }),
@@ -92,14 +92,17 @@ describe(AuthenticationModule, () => {
       }).compile();
     });
 
-    it('resolves UserPort and PasswordPort from ports config instead of null', () => {
-      expect(testModule.get(AUTHENTICATION_USER_PORT_TOKEN)).toBeInstanceOf(
-        UserPort,
-      );
-      expect(testModule.get(AUTHENTICATION_PASSWORD_PORT_TOKEN)).toBeInstanceOf(
-        PasswordPort,
-      );
-    });
+    it(
+      'resolves UserPort and PasswordPort from ports config instead of null',
+      covers('AUTHN-FEAT-013', () => {
+        expect(testModule.get(AUTHENTICATION_USER_PORT_TOKEN)).toBeInstanceOf(
+          UserPort,
+        );
+        expect(
+          testModule.get(AUTHENTICATION_PASSWORD_PORT_TOKEN),
+        ).toBeInstanceOf(PasswordPort);
+      }),
+    );
 
     it('does not throw AuthenticationFeatureConfigException for local strategy', () => {
       expect(testModule.get(LocalService)).toBeInstanceOf(LocalService);
@@ -301,65 +304,69 @@ describe(AuthenticationModule, () => {
       ).compile();
     });
 
-    it('should isolate TEMP secrets from global secrets - cross-verification should fail', async () => {
-      commonVars();
+    it(
+      'should isolate TEMP secrets from global secrets - cross-verification should fail',
+      covers(['AUTHN-FEAT-002', 'AUTHN-SEC-016', 'AUTHN-SEC-017'], async () => {
+        commonVars();
 
-      const globalJwtService = testModule.get(JwtService);
-      const testService = testModule.get(TestService);
+        const globalJwtService = testModule.get(JwtService);
+        const testService = testModule.get(TestService);
 
-      const payload = { sub: 'test-user-id' };
-      const globalJwtPolicy = testModule.get(JwtPolicy);
+        const payload = { sub: 'test-user-id' };
+        const globalJwtPolicy = testModule.get(JwtPolicy);
 
-      const tempAccessToken = await testService.issueAccessToken(payload);
-      const tempRefreshToken = await testService.issueRefreshToken(payload);
+        const tempAccessToken = await testService.issueAccessToken(payload);
+        const tempRefreshToken = await testService.issueRefreshToken(payload);
 
-      const makeToken = (type: 'access' | 'refresh') => {
-        const now = new Date();
-        return new Token(randomUUID(), {
-          sub: payload.sub,
-          type,
-          scope: [],
-          iat: now,
-          exp:
-            type === 'access'
-              ? globalJwtPolicy.getAccessExpiry(now)
-              : globalJwtPolicy.getRefreshExpiry(now),
-        });
-      };
+        const makeToken = (type: 'access' | 'refresh') => {
+          const now = new Date();
+          return new Token(randomUUID(), {
+            sub: payload.sub,
+            type,
+            scope: [],
+            iat: now,
+            exp:
+              type === 'access'
+                ? globalJwtPolicy.getAccessExpiry(now)
+                : globalJwtPolicy.getRefreshExpiry(now),
+          });
+        };
 
-      const globalAccessToken = await globalJwtService.signAccessToken(
-        makeToken('access'),
-      );
-      const globalRefreshToken = await globalJwtService.signRefreshToken(
-        makeToken('refresh'),
-      );
+        const globalAccessToken = await globalJwtService.signAccessToken(
+          makeToken('access'),
+        );
+        const globalRefreshToken = await globalJwtService.signRefreshToken(
+          makeToken('refresh'),
+        );
 
-      // TEMP token should NOT be verifiable by global service
-      await expect(
-        globalJwtService.verifyAccessToken(tempAccessToken),
-      ).rejects.toThrow();
+        // TEMP token should NOT be verifiable by global service
+        await expect(
+          globalJwtService.verifyAccessToken(tempAccessToken),
+        ).rejects.toThrow();
 
-      await expect(
-        globalJwtService.verifyRefreshToken(tempRefreshToken),
-      ).rejects.toThrow();
+        await expect(
+          globalJwtService.verifyRefreshToken(tempRefreshToken),
+        ).rejects.toThrow();
 
-      // Global token should NOT be verifiable by TEMP service
-      await expect(
-        testService.verifyAccessToken(globalAccessToken),
-      ).rejects.toThrow();
+        // Global token should NOT be verifiable by TEMP service
+        await expect(
+          testService.verifyAccessToken(globalAccessToken),
+        ).rejects.toThrow();
 
-      await expect(
-        testService.verifyRefreshToken(globalRefreshToken),
-      ).rejects.toThrow();
+        await expect(
+          testService.verifyRefreshToken(globalRefreshToken),
+        ).rejects.toThrow();
 
-      // Tokens should be verifiable by their own services
-      const tempVerified = await testService.verifyAccessToken(tempAccessToken);
-      const globalVerified =
-        await globalJwtService.verifyAccessToken(globalAccessToken);
+        // Tokens should be verifiable by their own services
+        const tempVerified =
+          await testService.verifyAccessToken(tempAccessToken);
+        const globalVerified =
+          await globalJwtService.verifyAccessToken(globalAccessToken);
 
-      expect(tempVerified).toBeDefined();
-      expect(globalVerified).toBeDefined();
-    });
+        expect(tempVerified).toBeDefined();
+        expect(globalVerified).toBeDefined();
+      }),
+    );
   });
 
   describe(AuthenticationModule.registerAsync, () => {
