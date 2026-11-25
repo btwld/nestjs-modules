@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
+import { workspaceAliases } from './vitest.workspace-aliases';
+
 // Suites that need a stack of test databases (docker/compose.test*.yml). Run
 // with `pnpm test:docker`, `pnpm test:docker:oracle` or
 // `pnpm test:docker:sqlserver`, which name the stack's
@@ -10,6 +12,9 @@ const databases = (
 ).split(',');
 
 export default defineConfig({
+  // Every workspace package resolves to its source, so tests run against the
+  // code under test, not the last build.
+  resolve: { alias: workspaceAliases() },
   test: {
     globals: true,
     environment: 'node',
