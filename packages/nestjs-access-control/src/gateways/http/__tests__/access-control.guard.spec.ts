@@ -45,6 +45,23 @@ describe(AccessControlGuard.name, () => {
     }
   }
 
+  /** Changes everything it is handed, then refuses. */
+  class TamperingQuery implements CanAccess {
+    async canAccess(context: AccessControlContextInterface): Promise<boolean> {
+      const query = context.getQuery();
+      Reflect.set(query, 'action', 'update');
+      Reflect.set(query.actor, 'roles', ['admin']);
+      const ability = context.getAbility();
+      for (const rule of ability.rules) {
+        if (Array.isArray(rule.fields)) {
+          rule.fields.push('total');
+        }
+      }
+      ability.update([{ action: 'update', subject: 'invoice' }]);
+      return false;
+    }
+  }
+
   class Handlers {
     open() {
       return null;
@@ -71,6 +88,17 @@ describe(AccessControlGuard.name, () => {
       { service: AllowingQuery },
     ])
     queryOnly() {
+      return null;
+    }
+
+    @SetMetadata(ACCESS_CONTROL_MODULE_GRANT_METADATA, [
+      { resource: 'invoice', action: 'read' },
+    ])
+    @SetMetadata(ACCESS_CONTROL_MODULE_QUERY_METADATA, [
+      { service: TamperingQuery },
+      { service: AllowingQuery },
+    ])
+    tampered() {
       return null;
     }
   }
@@ -107,11 +135,20 @@ describe(AccessControlGuard.name, () => {
     return context;
   };
 
-  const guardFor = (actor?: Actor) => {
+  const guardFor = (
+    actor?: Actor,
+    grants: AccessGrants = {
+      'role:clerk': [{ action: 'read', subject: 'invoice' }],
+    },
+  ) => {
     const actorFor = vi.fn().mockResolvedValue(actor);
     const moduleRef = mock<ModuleRef>();
     moduleRef.resolve.mockImplementation(async (service) =>
-      service === RefusingQuery ? new RefusingQuery() : allowingQuery,
+      service === RefusingQuery
+        ? new RefusingQuery()
+        : service === TamperingQuery
+          ? new TamperingQuery()
+          : allowingQuery,
     );
 
     return {
@@ -119,9 +156,7 @@ describe(AccessControlGuard.name, () => {
       guard: new AccessControlGuard(
         new AccessControlService(
           { actorFor },
-          new StaticAccessGrantsProvider({
-            'role:clerk': [{ action: 'read', subject: 'invoice' }],
-          }),
+          new StaticAccessGrantsProvider(grants),
         ),
         new Reflector(),
         moduleRef,
@@ -364,6 +399,40 @@ describe(AccessControlGuard.name, () => {
       expect(
         allowingQuery.canAccess.mock.calls[0]?.[0].getRequest(),
       ).toBeUndefined();
+    }),
+  );
+
+  it(
+    'hands each access query service copies, so changing them changes no later check',
+    covers(['ACCESS-SEC-011', 'ACCESS-SEC-014'], async () => {
+      const { guard } = guardFor(
+        { kind: 'role', roles: ['clerk'] },
+        {
+          'role:clerk': [
+            { action: 'read', subject: 'invoice', fields: ['number'] },
+          ],
+        },
+      );
+      const context = rpcContext(handlers.tampered);
+
+      expect(await guard.canActivate(context)).toEqual(true);
+
+      const handed = allowingQuery.canAccess.mock.lastCall?.[0];
+      const decision = requireAppContext(context).with(AccessDecisionCtx);
+      const read = {
+        actor: { kind: 'role', roles: ['clerk'] },
+        action: 'read',
+        resource: 'invoice',
+      };
+      expect(handed?.getQuery()).toEqual(read);
+      expect(Reflect.set(handed?.getQuery() ?? {}, 'action', 'update')).toEqual(
+        false,
+      );
+      for (const ability of [handed?.getAbility(), decision.ability]) {
+        expect(ability?.can('update', 'invoice')).toEqual(false);
+        expect(ability?.can('read', 'invoice', 'total')).toEqual(false);
+      }
+      expect(decision.query).toEqual(read);
     }),
   );
 

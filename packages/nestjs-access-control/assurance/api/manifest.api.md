@@ -161,7 +161,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-011";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-012";
         readonly title: "Access query services";
         readonly statement: string;
         readonly evidence: {
@@ -199,7 +200,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "ACCESS-SEC-014";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "ACCESS-DEC-012";
         readonly title: "The guard records its decision, once";
         readonly statement: string;
         readonly evidence: {

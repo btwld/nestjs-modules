@@ -657,12 +657,15 @@ Each one receives:
 
 | Method | Returns |
 | --- | --- |
-| `getQuery()` | the grant the call got through on (`AccessQueryInterface`): actor, action, resource |
+| `getQuery()` | a frozen copy of the grant the call got through on (`AccessQueryInterface`): actor, action, resource |
 | `getActor()` | who is acting |
 | `getContext()` | the call's context, as handlers receive it |
-| `getAbility()` | the caller's CASL ability (`AccessAbility`), for further checks |
+| `getAbility()` | a copy of the caller's CASL ability (`AccessAbility`), built for this service, for further checks |
 | `getRequest(property?)` | the request, or one of its properties; `undefined` outside HTTP |
 | `getExecutionContext()` | the route's execution context |
+
+Each service gets its own copies, so nothing it changes in them reaches
+the next service, the response filter or `assertFields`.
 
 In a handler, `AccessControlService.decision(ctx)` returns the same grant,
 an `AccessQueryInterface`: who is acting and the action and resource the

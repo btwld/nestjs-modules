@@ -469,11 +469,12 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-011
 
-- kind: SEC · status: candidate
-- statement: sha256:00d78f84aa74
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-012
+- statement: sha256:1da406fbd8f9
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > fails a route with access query services but no grant, rather than skip them
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > hands access query services no request outside HTTP
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > hands each access query service copies, so changing them changes no later check
 
 ## ACCESS-SEC-012
 
@@ -494,11 +495,12 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-SEC-014
 
-- kind: SEC · status: candidate
-- statement: sha256:ce94baf5c9e4
+- kind: SEC · status: accepted · decidedIn: ACCESS-DEC-012
+- statement: sha256:5fe3a61f6eb4
 - covers:
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > checks a call once when a controller and its route both apply it
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > checks a call whose decision something else defined first
+  - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > hands each access query service copies, so changing them changes no later check
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.guard.spec.ts › AccessControlGuard > records the grant the call got in on immutably
 
 ## ACCESS-SEC-015

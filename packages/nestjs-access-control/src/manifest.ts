@@ -194,13 +194,15 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-011',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-012',
       title: 'Access query services',
       statement:
         'A route with access query services but no grant fails with ' +
         'AccessControlException. Query services run only after a grant lets ' +
-        'the call in, are handed the permitted grant’s query, and get the ' +
-        'request on HTTP only; a call no service allows is refused.',
+        'the call in; each is handed a frozen copy of the permitted grant’s ' +
+        'query and an ability built for it, and gets the request on HTTP ' +
+        'only; a call no service allows is refused.',
       evidence: { code: [GUARD] },
     },
     {
@@ -228,11 +230,14 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'ACCESS-SEC-014',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'ACCESS-DEC-012',
       title: 'The guard records its decision, once',
       statement:
         'After a call passes, the guard defines AccessDecisionCtx as an ' +
-        'immutable overlay holding the permitted grant and the ability. It ' +
+        'immutable overlay holding the permitted grant and the ability; ' +
+        'nothing an access query service changes in what it is handed ' +
+        'reaches them. It ' +
         'decides a call at most once, and a decision defined by other code ' +
         'does not count as checked.',
       evidence: { code: [GUARD] },

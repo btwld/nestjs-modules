@@ -22,6 +22,7 @@ import { type AccessQueryInterface } from '../../domain/interfaces/access-query.
 import { type AccessRefusedDetailsInterface } from '../../domain/interfaces/access-refused-details.interface.js';
 import { type AccessResolutionInterface } from '../../domain/interfaces/access-resolution.interface.js';
 import { AccessControlService } from '../../domain/services/access-control.service.js';
+import { createAccessAbility } from '../../domain/utils/create-access-ability.util.js';
 import { type AccessAuthorizedGrantInterface } from '../interfaces/access-authorized-grant.interface.js';
 import { AccessDecisionCtx } from '../interfaces/access-decision-context.interface.js';
 
@@ -243,11 +244,13 @@ export class AccessControlGuard implements CanActivate {
         strict: false,
       });
 
+      // Each service gets its own copies, so nothing it changes reaches the
+      // next service, the recorded decision, or the checks that trust it.
       const allowed = await service.canAccess(
         new AccessControlContext({
           ctx,
-          query,
-          ability: resolution.ability,
+          query: Object.freeze({ ...query, actor: frozenActor(query.actor) }),
+          ability: createAccessAbility(structuredClone(resolution.rules)),
           request,
           executionContext: context,
         }),
