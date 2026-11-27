@@ -872,6 +872,26 @@ export const manifest = defineManifest({
         'authentication guard runs on fails to start.',
       evidence: { code: [AUDIT] },
     },
+    {
+      kind: 'SEC',
+      id: 'AUTHN-SEC-063',
+      status: 'accepted',
+      decidedIn: 'SHARED-DEC-015',
+      title: 'A sign-in refusal’s message names nothing',
+      statement:
+        'Every local sign-in refusal has the same message and safe message, ' +
+        'naming neither the cause nor the username; the username is kept in ' +
+        'the exception’s context.',
+      evidence: {
+        code: [
+          LOCAL_SERVICE,
+          {
+            file: 'src/infrastructure/strategies/local/exceptions/local-invalid-credentials.exception.ts',
+            symbol: 'LocalInvalidCredentialsException',
+          },
+        ],
+      },
+    },
     // Behavioural invariants
     {
       kind: 'INV',

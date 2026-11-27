@@ -3,7 +3,9 @@ import { mock } from 'vitest-mock-extended';
 import { type PasswordPort } from '../../../../domain/ports/password.port.js';
 import { type UserPort } from '../../../../domain/ports/user.port.js';
 import { covers } from '../../../../manifest.covers.js';
+import { LocalInvalidPasswordException } from '../../../exceptions/local-invalid-password.exception.js';
 import { LocalUserInactiveException } from '../../../exceptions/local-user-inactive.exception.js';
+import { LocalUsernameNotFoundException } from '../../../exceptions/local-username-not-found.exception.js';
 import { type LocalValidateUserInterface } from '../interfaces/local-validate-user.interface.js';
 import { LocalService } from '../local.service.js';
 
@@ -20,6 +22,55 @@ describe(LocalService.name, () => {
     passwordPort = mock<PasswordPort>();
 
     service = new LocalService(userPort, passwordPort);
+  });
+
+  // Either message may be sent, so neither tells the caller why.
+  describe('the refusal message', () => {
+    const SHARED =
+      'The provided username or password is incorrect. Please try again.';
+    const NAME = 'alice@example.com';
+    const stored = { id: 'uuid', username: NAME, email: NAME };
+
+    it.for<{
+      cause: string;
+      user: typeof stored & { active: boolean };
+      valid: boolean;
+    }>([
+      {
+        cause: 'an unknown username',
+        user: { ...stored, active: true },
+        valid: true,
+      },
+      {
+        cause: 'an inactive user',
+        user: { ...stored, active: false },
+        valid: true,
+      },
+      {
+        cause: 'a wrong password',
+        user: { ...stored, active: true },
+        valid: false,
+      },
+    ])('names nothing for $cause', ({ cause, user, valid }, ctx) =>
+      covers('AUTHN-SEC-063', async (_ctx: unknown) => {
+        void userPort.getByUsername;
+        vi.spyOn(userPort, 'getByUsername').mockResolvedValue(
+          cause === 'an unknown username' ? null : user,
+        );
+        void passwordPort.validate;
+        vi.spyOn(passwordPort, 'validate').mockResolvedValue(valid);
+
+        const refusal = await service
+          .validateUser({}, { username: NAME, password: 'secret' })
+          .catch((error: unknown) => error);
+
+        expect(refusal).toMatchObject({
+          message: SHARED,
+          safeMessage: SHARED,
+          context: { username: NAME },
+        });
+      })(ctx),
+    );
   });
 
   describe('validateUser', () => {
@@ -43,9 +94,7 @@ describe(LocalService.name, () => {
             username: USERNAME,
             password: PASSWORD,
           } as LocalValidateUserInterface);
-        await expect(t).rejects.toThrow(
-          `No user found for username: ${USERNAME}`,
-        );
+        await expect(t).rejects.toThrow(LocalUsernameNotFoundException);
       }),
     );
 
@@ -60,9 +109,7 @@ describe(LocalService.name, () => {
             username: USERNAME,
             password: PASSWORD,
           } as LocalValidateUserInterface);
-        await expect(t).rejects.toThrow(
-          `User with username '${USERNAME}' is inactive`,
-        );
+        await expect(t).rejects.toThrow(LocalUserInactiveException);
       }),
     );
 
@@ -99,9 +146,7 @@ describe(LocalService.name, () => {
             username: USER.username,
             password: USER.password,
           } as LocalValidateUserInterface);
-        await expect(t).rejects.toThrow(
-          `Invalid password for username: ${USER.username}`,
-        );
+        await expect(t).rejects.toThrow(LocalInvalidPasswordException);
       }),
     );
 

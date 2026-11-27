@@ -4,12 +4,9 @@ import { LocalInvalidCredentialsException } from '../../infrastructure/strategie
 
 export class LocalUserInactiveException extends LocalInvalidCredentialsException {
   constructor(userName: string, options?: RuntimeExceptionOptions) {
-    super({
-      message: `User with username '%s' is inactive`,
-      messageParams: [userName],
-      ...options,
-    });
+    super(options);
 
     this.errorCode = 'AUTH_LOCAL_USER_INACTIVE_ERROR';
+    this.context.username = userName;
   }
 }

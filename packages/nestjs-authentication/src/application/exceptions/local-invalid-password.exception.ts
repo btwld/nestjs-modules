@@ -4,12 +4,9 @@ import { LocalInvalidCredentialsException } from '../../infrastructure/strategie
 
 export class LocalInvalidPasswordException extends LocalInvalidCredentialsException {
   constructor(userName: string, options?: RuntimeExceptionOptions) {
-    super({
-      message: `Invalid password for username: %s`,
-      messageParams: [userName],
-      ...options,
-    });
+    super(options);
 
     this.errorCode = 'AUTH_LOCAL_INVALID_PASSWORD_ERROR';
+    this.context.username = userName;
   }
 }

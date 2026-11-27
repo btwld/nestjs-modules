@@ -13,6 +13,7 @@ affects:
   - CRUD-SEC-020
   - ACCESS-SEC-018
   - ACCESS-SEC-023
+  - AUTHN-SEC-063
 ---
 
 # An exception's message is wire-safe; its context is for logs
@@ -82,3 +83,5 @@ followed it.
 
 `affects` gained ACCESS-SEC-018 and ACCESS-SEC-023 on 2026-11-24, when access control
 was extracted.
+
+`affects` gained AUTHN-SEC-063 on 2026-11-25, when authentication was extracted.

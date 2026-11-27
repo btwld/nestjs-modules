@@ -816,6 +816,22 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-063";
+        readonly status: "accepted";
+        readonly decidedIn: "SHARED-DEC-015";
+        readonly title: "A sign-in refusal’s message names nothing";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
+                readonly file: "src/infrastructure/strategies/local/exceptions/local-invalid-credentials.exception.ts";
+                readonly symbol: "LocalInvalidCredentialsException";
+            }];
+        };
+    }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-001";
         readonly status: "observed";

@@ -616,7 +616,7 @@ export class LocalException extends AuthenticationException {
 export class LocalGuard extends LocalGuard_base {
 }
 
-// @public (undocumented)
+// @public
 export class LocalInvalidCredentialsException extends LocalUnauthorizedException {
     constructor(options?: Omit<RuntimeExceptionOptions, 'httpStatus'>);
 }

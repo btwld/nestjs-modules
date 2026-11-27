@@ -863,3 +863,12 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:f6f50fd134c9
 - covers:
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > in an application > fails to start when no authentication guard runs
+
+## AUTHN-SEC-063
+
+- kind: SEC · status: accepted · decidedIn: SHARED-DEC-015
+- statement: sha256:23a56862de11
+- covers:
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal message > names nothing for 'a wrong password'
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal message > names nothing for 'an inactive user'
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal message > names nothing for 'an unknown username'
