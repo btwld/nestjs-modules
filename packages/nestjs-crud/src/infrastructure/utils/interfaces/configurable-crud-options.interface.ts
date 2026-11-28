@@ -4,6 +4,7 @@ import {
   type CrudControllerClassOptionsInterface,
   type CrudControllerOptionsInterface,
 } from '../../interfaces/crud-controller-options.interface.js';
+import { type CrudTransactionalInterface } from '../../interfaces/crud-transactional.interface.js';
 import { type CrudOperationOptions } from '../crud-operation-options.type.js';
 
 import { type CrudExtraDecoratorsInterface } from './crud-extra-decorators.interface.js';
@@ -50,6 +51,7 @@ export interface ConfigurableCrudGeneratedOptions<
   Entity extends PlainLiteralObject,
 > {
   controller: CrudControllerOptionsInterface<Entity> &
+    CrudTransactionalInterface &
     CrudExtraDecoratorsInterface;
   operations: CrudOperationOptions<Entity>[];
 }

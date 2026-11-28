@@ -899,9 +899,11 @@ options object:
 - `extraDecorators` on an operation are applied to its method. Given on
   the builder's `controller`, they are applied to the controller class in
   every build mode, including the options a `setExtras` transform returns.
-- `transactional` is also accepted in `controller`, where it covers every
-  write operation at once; read operations are opted out. An operation's own
-  setting overrides it either way.
+- `transactional` is also accepted in the builder's `controller` for a
+  generated controller, where it covers every write operation at once; read
+  operations are opted out. An operation's own setting overrides it either
+  way. `@CrudController` does not take it: on a hand-written controller, set
+  it on each operation decorator.
 
 ### Delete/Restore Response Behavior
 

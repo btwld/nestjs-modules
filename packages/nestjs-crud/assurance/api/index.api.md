@@ -129,7 +129,7 @@ export interface ConfigurableCrudClassOptions {
 // @public
 export interface ConfigurableCrudGeneratedOptions<Entity extends PlainLiteralObject> {
     // (undocumented)
-    controller: CrudControllerOptionsInterface<Entity> & CrudExtraDecoratorsInterface;
+    controller: CrudControllerOptionsInterface<Entity> & CrudTransactionalInterface & CrudExtraDecoratorsInterface;
     // (undocumented)
     operations: CrudOperationOptions<Entity>[];
 }
@@ -450,7 +450,7 @@ export interface CrudControllerEntityInterface {
 }
 
 // @public
-export interface CrudControllerOptionsInterface<T extends PlainLiteralObject> extends ControllerOptions, CrudControllerEntityInterface, CrudTransactionalInterface {
+export interface CrudControllerOptionsInterface<T extends PlainLiteralObject> extends ControllerOptions, CrudControllerEntityInterface {
     adapter?: CrudAdapterProvider<T>;
     request?: CrudRequestConfig<T>;
     resolver?: Type<CrudResolverInterface>;

@@ -27,9 +27,11 @@ import { CrudController } from '../infrastructure/decorators/controller/crud-con
 import { CrudRead } from '../infrastructure/decorators/operations/crud-read.decorator.js';
 import { CrudCtx } from '../infrastructure/interceptors/crud-context.overlay.js';
 import { type CrudContextInterface } from '../infrastructure/interceptors/interfaces/crud-context.interface.js';
+import { type CrudControllerOptionsInterface } from '../infrastructure/interfaces/crud-controller-options.interface.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { type CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
+import { type ConfigurableCrudGeneratedOptions } from '../infrastructure/utils/interfaces/configurable-crud-options.interface.js';
 import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
@@ -216,5 +218,24 @@ describe('@CrudController’s own Nest controller options (e2e)', () => {
         });
       }),
     );
+  });
+});
+
+describe('transactional on a controller', () => {
+  it('is the builder’s generated controller’s option, not @CrudController’s', () => {
+    const generated: ConfigurableCrudGeneratedOptions<PhotoFixture> = {
+      controller: { entity: CRUD_TEST_PHOTO_ENTITY_NAME, transactional: true },
+      operations: [],
+    };
+    const decorated: CrudControllerOptionsInterface<PhotoFixture> = {
+      entity: CRUD_TEST_PHOTO_ENTITY_NAME,
+      // @ts-expect-error @CrudController does not take transactional
+      transactional: true,
+    };
+
+    expect([generated.controller.entity, decorated.entity]).toEqual([
+      CRUD_TEST_PHOTO_ENTITY_NAME,
+      CRUD_TEST_PHOTO_ENTITY_NAME,
+    ]);
   });
 });

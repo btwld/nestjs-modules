@@ -10,7 +10,6 @@ import { type CrudResponseConfig } from '../request/interfaces/crud-response-con
 import { type CrudResolverInterface } from '../resolvers/interfaces/crud-resolver.interface.js';
 
 import { type CrudControllerEntityInterface } from './crud-controller-entity.interface.js';
-import { type CrudTransactionalInterface } from './crud-transactional.interface.js';
 
 /**
  * Controller options for pre-decorated class path (build() with class).
@@ -29,15 +28,11 @@ export interface CrudControllerClassOptionsInterface {
 }
 
 /**
- * Controller options for builder-generated controllers.
- *
- * Use this when you want the builder to generate a controller class.
+ * The options `@CrudController` takes. The builder's generated controller
+ * takes them too, with `transactional` besides.
  */
 export interface CrudControllerOptionsInterface<T extends PlainLiteralObject>
-  extends
-    ControllerOptions,
-    CrudControllerEntityInterface,
-    CrudTransactionalInterface {
+  extends ControllerOptions, CrudControllerEntityInterface {
   /**
    * Adapter provider for CRUD operations.
    * Defaults to CrudAdapter.

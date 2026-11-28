@@ -83,7 +83,6 @@ import {
   ConfigurableCrudHybridOptions,
   ConfigurableCrudOptions,
 } from './interfaces/configurable-crud-options.interface.js';
-import { CrudExtraDecoratorsInterface } from './interfaces/crud-extra-decorators.interface.js';
 
 /** Whether a route's stored HTTP method is one Nest knows. */
 function isRequestMethod(value: unknown): value is RequestMethod {
@@ -770,8 +769,7 @@ export class ConfigurableCrudBuilder<
    */
   private generateClass(
     operations: CrudOperationOptions<Entity>[],
-    controller: CrudControllerOptionsInterface<Entity> &
-      CrudExtraDecoratorsInterface,
+    controller: ConfigurableCrudGeneratedOptions<Entity>['controller'],
   ): Type {
     // Get the resolver class (defaults to CrudAdapterResolver)
     const ResolverClass = controller.resolver ?? CrudAdapterResolver;
