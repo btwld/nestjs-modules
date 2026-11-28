@@ -7,10 +7,13 @@ import { AuthGuard } from '../../auth.guard.js';
 import { RefreshUnauthorizedException } from './exceptions/refresh-unauthorized.exception.js';
 import { REFRESH_STRATEGY_NAME } from './refresh.constants.js';
 
-@Injectable()
-export class RefreshGuard extends AuthGuard(REFRESH_STRATEGY_NAME, {
+/** The base `RefreshGuard` extends: an `AuthGuard` for the refresh strategy. */
+export const RefreshGuardBase = AuthGuard(REFRESH_STRATEGY_NAME, {
   canDisable: false,
-}) {
+});
+
+@Injectable()
+export class RefreshGuard extends RefreshGuardBase {
   constructor(guardsPolicy: GuardsPolicy, reflector: Reflector) {
     super(guardsPolicy, reflector);
   }

@@ -57,7 +57,13 @@ export interface AuthenticatedUserInterface extends ReferenceIdInterface {
 }
 
 // @public (undocumented)
+export const AUTHENTICATION_ASYNC_OPTIONS_TYPE: ConfigurableModuleAsyncOptions<AuthenticationOptionsInterface, "create"> & Partial<AuthenticationOptionsExtrasInterface>;
+
+// @public (undocumented)
 export const AUTHENTICATION_JWT_PORT_TOKEN: unique symbol;
+
+// @public (undocumented)
+export const AUTHENTICATION_OPTIONS_TYPE: AuthenticationOptionsInterface & Partial<AuthenticationOptionsExtrasInterface>;
 
 // @public
 export interface AuthenticationAccessInterface {
@@ -68,6 +74,9 @@ export interface AuthenticationAccessInterface {
 export class AuthenticationAccessTokenException extends AuthenticationException {
     constructor(options?: Omit<RuntimeExceptionOptions, 'httpStatus'>);
 }
+
+// @public (undocumented)
+export type AuthenticationAsyncOptions = Omit<typeof AUTHENTICATION_ASYNC_OPTIONS_TYPE, 'global'>;
 
 // @public (undocumented)
 export class AuthenticationEmailException extends RuntimeException {
@@ -105,23 +114,23 @@ export interface AuthenticationMfaSettingsInterface {
     verify?: AuthenticationMfaFeatureSettingsInterface;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AuthenticationModuleClass" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class AuthenticationModule extends AuthenticationModuleClass {
     // (undocumented)
     static forRoot(options: AuthenticationOptions): DynamicModule;
     // (undocumented)
     static forRootAsync(options: AuthenticationAsyncOptions): DynamicModule;
-    // Warning: (ae-forgotten-export) The symbol "AuthenticationOptions" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     static register(options: AuthenticationOptions): DynamicModule;
-    // Warning: (ae-forgotten-export) The symbol "AuthenticationAsyncOptions" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     static registerAsync(options: AuthenticationAsyncOptions): DynamicModule;
 }
+
+// @public (undocumented)
+export const AuthenticationModuleClass: ConfigurableModuleCls<AuthenticationOptionsInterface, "register", "create", AuthenticationOptionsExtrasInterface>;
+
+// @public (undocumented)
+export type AuthenticationOptions = Omit<typeof AUTHENTICATION_OPTIONS_TYPE, 'global'>;
 
 // @public (undocumented)
 export interface AuthenticationOptionsExtrasInterface extends Pick<DynamicModule, 'global'> {
@@ -478,14 +487,23 @@ export class JwtException extends RuntimeException {
 
 export { JwtFromRequestFunction }
 
-// Warning: (ae-forgotten-export) The symbol "JwtGuard_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
-export class JwtGuard extends JwtGuard_base {
+export class JwtGuard extends JwtGuardBase {
     constructor(guardsPolicy: GuardsPolicy, reflector: Reflector);
     // (undocumented)
     handleRequest<T = ReferenceIdInterface>(err: Error | undefined, user: T, info?: Error): NonNullable<T>;
 }
+
+// @public
+export const JwtGuardBase: {
+    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+        readonly options: AuthGuardOptions;
+        readonly guardsPolicy: GuardsPolicy;
+        readonly reflector: Reflector;
+        canActivate(context: ExecutionContext): Promise<boolean>;
+        getRequest(context: ExecutionContext): unknown;
+    };
+};
 
 // @public (undocumented)
 export interface JwtPassportOptionsInterface extends Pick<StrategyOptions, 'jwtFromRequest'> {
@@ -560,19 +578,24 @@ export class JwtService {
 }
 
 // @public
+export type JwtSharedKey = 'secret' | 'publicKey' | 'privateKey' | 'keyPair';
+
+// @public
 export class JwtSharedKeyException extends AuthenticationException {
-    // Warning: (ae-forgotten-export) The symbol "SHARED" needs to be exported by the entry point index.d.ts
-    constructor(key: keyof typeof SHARED, options?: Omit<RuntimeExceptionOptions, 'message' | 'messageParams'>);
+    constructor(key: JwtSharedKey, options?: Omit<RuntimeExceptionOptions, 'message' | 'messageParams'>);
 }
 
-// Warning: (ae-forgotten-export) The symbol "JwtStrategy_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
-export class JwtStrategy extends JwtStrategy_base {
+export class JwtStrategy extends JwtStrategyBase {
     constructor(policy: JwtStrategyPolicy, jwtPort: JwtPort, userPort: UserPort);
     // (undocumented)
     validate(payload: AuthorizationPayloadInterface, req: unknown): Promise<ReferenceIdInterface>;
 }
+
+// @public
+export const JwtStrategyBase: new (...args: any[]) => JwtPassportStrategy & {
+    validate(...args: any[]): unknown;
+};
 
 // @public (undocumented)
 export class JwtStrategyPolicy {
@@ -635,11 +658,20 @@ export class LocalException extends AuthenticationException {
     constructor(options?: RuntimeExceptionOptions);
 }
 
-// Warning: (ae-forgotten-export) The symbol "LocalGuard_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
-export class LocalGuard extends LocalGuard_base {
+export class LocalGuard extends LocalGuardBase {
 }
+
+// @public
+export const LocalGuardBase: {
+    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+        readonly options: AuthGuardOptions;
+        readonly guardsPolicy: GuardsPolicy;
+        readonly reflector: Reflector;
+        canActivate(context: ExecutionContext): Promise<boolean>;
+        getRequest(context: ExecutionContext): unknown;
+    };
+};
 
 // @public
 export class LocalInvalidCredentialsException extends LocalUnauthorizedException {
@@ -760,6 +792,16 @@ export interface OAuthRequestInterface extends Omit<Request_2, 'query'> {
 }
 
 // @public (undocumented)
+export interface OtpCreateOptions {
+    // (undocumented)
+    duplicateStrategy?: 'ALLOW' | 'DEACTIVATE';
+    // (undocumented)
+    rateSeconds?: number;
+    // (undocumented)
+    rateThreshold?: number;
+}
+
+// @public (undocumented)
 export class OtpPolicy {
     constructor(settings: OtpPolicySettingsInterface);
     // (undocumented)
@@ -798,7 +840,6 @@ export class OtpPort {
     // (undocumented)
     clear(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'assigneeId'>): Promise<void>;
     consume(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>): Promise<AssigneeRelationInterface | null>;
-    // Warning: (ae-forgotten-export) The symbol "OtpCreateOptions" needs to be exported by the entry point index.d.ts
     create(ctx: PlainLiteralObject, namespace: string, otp: AuthenticationOtpCreatableInterface, options?: OtpCreateOptions): Promise<AuthenticationOtpInterface>;
     // (undocumented)
     validate(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>): Promise<AssigneeRelationInterface | null>;
@@ -947,14 +988,23 @@ export class RefreshException extends AuthenticationException {
     constructor(options?: RuntimeExceptionOptions);
 }
 
-// Warning: (ae-forgotten-export) The symbol "RefreshGuard_base" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
-export class RefreshGuard extends RefreshGuard_base {
+export class RefreshGuard extends RefreshGuardBase {
     constructor(guardsPolicy: GuardsPolicy, reflector: Reflector);
     // (undocumented)
     handleRequest<T>(err: Error | undefined, user: T, info?: Error): NonNullable<T>;
 }
+
+// @public
+export const RefreshGuardBase: {
+    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+        readonly options: AuthGuardOptions;
+        readonly guardsPolicy: GuardsPolicy;
+        readonly reflector: Reflector;
+        canActivate(context: ExecutionContext): Promise<boolean>;
+        getRequest(context: ExecutionContext): unknown;
+    };
+};
 
 // @public (undocumented)
 export const refreshSchema: z.ZodObject<{

@@ -27,6 +27,13 @@ export { TokenRevokedEvent } from './domain/events/token-revoked.event.js';
 export { NotificationSendFailedEvent } from './domain/events/notification-send-failed.event.js';
 
 export { AuthenticationModule } from './authentication.module.js';
+export {
+  AuthenticationModuleClass,
+  AuthenticationOptions,
+  AuthenticationAsyncOptions,
+  AUTHENTICATION_OPTIONS_TYPE,
+  AUTHENTICATION_ASYNC_OPTIONS_TYPE,
+} from './authentication.module-definition.js';
 
 export { PassportStrategyFactory } from './infrastructure/passport/passport-strategy.factory.js';
 export { AuthGuard } from './infrastructure/auth.guard.js';
@@ -61,7 +68,10 @@ export {
 export { AuthenticationEmailException } from './domain/exceptions/authentication-email.exception.js';
 export { TokenException } from './domain/exceptions/token.exception.js';
 export { TokenAlreadyRevokedException } from './domain/exceptions/token-already-revoked.exception.js';
-export { JwtSharedKeyException } from './domain/exceptions/jwt-shared-key.exception.js';
+export {
+  JwtSharedKey,
+  JwtSharedKeyException,
+} from './domain/exceptions/jwt-shared-key.exception.js';
 export { AuthenticationException } from './domain/exceptions/authentication.exception.js';
 export { AuthenticationAccessTokenException } from './application/exceptions/authentication-access-token.exception.js';
 export { AuthenticationRefreshTokenException } from './application/exceptions/authentication-refresh-token.exception.js';
@@ -91,8 +101,14 @@ export { JwtPassportStrategy } from './infrastructure/passport/jwt-passport.stra
 export { createVerifyTokenCallback } from './infrastructure/passport/utils/create-verify-token-callback.util.js';
 
 // auth-jwt feature
-export { JwtStrategy } from './infrastructure/strategies/jwt/jwt.strategy.js';
-export { JwtGuard } from './infrastructure/strategies/jwt/jwt.guard.js';
+export {
+  JwtStrategy,
+  JwtStrategyBase,
+} from './infrastructure/strategies/jwt/jwt.strategy.js';
+export {
+  JwtGuard,
+  JwtGuardBase,
+} from './infrastructure/strategies/jwt/jwt.guard.js';
 export { JwtAuthenticationException } from './infrastructure/strategies/jwt/exceptions/jwt-authentication.exception.js';
 export { JwtUnauthorizedException } from './infrastructure/strategies/jwt/exceptions/jwt-unauthorized.exception.js';
 export { AuthUserConflictException } from './infrastructure/exceptions/auth-user-conflict.exception.js';
@@ -100,7 +116,10 @@ export { AuthTransportUnsupportedException } from './infrastructure/exceptions/a
 
 // auth-local feature
 export { LocalService } from './application/services/local/local.service.js';
-export { LocalGuard } from './infrastructure/strategies/local/local.guard.js';
+export {
+  LocalGuard,
+  LocalGuardBase,
+} from './infrastructure/strategies/local/local.guard.js';
 export { LocalValidateUserInterface } from './application/services/local/interfaces/local-validate-user.interface.js';
 export { LocalServiceInterface } from './application/services/local/interfaces/local-service.interface.js';
 export { LocalCredentialsInterface } from './infrastructure/strategies/local/interfaces/local-credentials.interface.js';
@@ -115,7 +134,10 @@ export { LocalInvalidCredentialsException } from './infrastructure/strategies/lo
 
 // auth-refresh feature
 export { refreshSchema } from './infrastructure/strategies/refresh/schemas/refresh.schema.js';
-export { RefreshGuard } from './infrastructure/strategies/refresh/refresh.guard.js';
+export {
+  RefreshGuard,
+  RefreshGuardBase,
+} from './infrastructure/strategies/refresh/refresh.guard.js';
 export { RefreshException } from './infrastructure/strategies/refresh/exceptions/refresh.exception.js';
 export { RefreshUnauthorizedException } from './infrastructure/strategies/refresh/exceptions/refresh-unauthorized.exception.js';
 
@@ -204,6 +226,7 @@ export { ValidateUnknownPasswordCommandInterface } from './domain/ports/interfac
 export {
   OtpPort,
   OtpPortSettings,
+  OtpCreateOptions,
   AuthenticationOtpCreatableInterface,
   AuthenticationOtpInterface,
   CreateOtpCommandInterface,

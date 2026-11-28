@@ -17,11 +17,14 @@ import { createVerifyTokenCallback } from '../../passport/utils/create-verify-to
 import { JwtUnauthorizedException } from './exceptions/jwt-unauthorized.exception.js';
 import { JWT_STRATEGY_NAME } from './jwt.constants.js';
 
-@Injectable()
-export class JwtStrategy extends PassportStrategyFactory<JwtPassportStrategy>(
+/** The base `JwtStrategy` extends: the JWT Passport strategy, registered by name. */
+export const JwtStrategyBase = PassportStrategyFactory<JwtPassportStrategy>(
   JwtPassportStrategy,
   JWT_STRATEGY_NAME,
-) {
+);
+
+@Injectable()
+export class JwtStrategy extends JwtStrategyBase {
   constructor(
     @Inject(JwtStrategyPolicy)
     policy: JwtStrategyPolicy,

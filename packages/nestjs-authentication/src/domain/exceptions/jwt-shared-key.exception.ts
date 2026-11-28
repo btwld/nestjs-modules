@@ -2,7 +2,10 @@ import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
 
 import { AuthenticationException } from './authentication.exception.js';
 
-const SHARED = {
+/** Which key the access and refresh settings share. */
+export type JwtSharedKey = 'secret' | 'publicKey' | 'privateKey' | 'keyPair';
+
+const SHARED: Record<JwtSharedKey, string> = {
   secret: 'secret',
   publicKey: 'public key',
   privateKey: 'private key',
@@ -15,7 +18,7 @@ const SHARED = {
  */
 export class JwtSharedKeyException extends AuthenticationException {
   constructor(
-    key: keyof typeof SHARED,
+    key: JwtSharedKey,
     options?: Omit<RuntimeExceptionOptions, 'message' | 'messageParams'>,
   ) {
     super({
