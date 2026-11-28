@@ -240,112 +240,112 @@
     "fingerprint": "AUTHN|.:AuthenticationModule|api-change|AuthenticationModuleClass",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AuthenticationModule reaches its base class AuthenticationModuleClass, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export AuthenticationModuleClass"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-020",
     "fingerprint": "AUTHN|.:AuthenticationModule|api-change|AuthenticationOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AuthenticationModule.register and forRoot take AuthenticationOptions, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export AuthenticationOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-021",
     "fingerprint": "AUTHN|.:AuthenticationModule|api-change|AuthenticationAsyncOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AuthenticationModule.registerAsync and forRootAsync take AuthenticationAsyncOptions, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export AuthenticationAsyncOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-022",
     "fingerprint": "AUTHN|.:JwtGuard|api-change|JwtGuard_base",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "JwtGuard extends JwtGuard_base, the class AuthGuard() builds, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export JwtGuard_base"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-023",
     "fingerprint": "AUTHN|.:LocalGuard|api-change|LocalGuard_base",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "LocalGuard extends LocalGuard_base, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export LocalGuard_base"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-024",
     "fingerprint": "AUTHN|.:RefreshGuard|api-change|RefreshGuard_base",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RefreshGuard extends RefreshGuard_base, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export RefreshGuard_base"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-025",
     "fingerprint": "AUTHN|.:JwtStrategy|api-change|JwtStrategy_base",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "JwtStrategy extends JwtStrategy_base, the class PassportStrategyFactory builds, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export JwtStrategy_base"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-026",
     "fingerprint": "AUTHN|.:OtpPort|api-change|OtpCreateOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "OtpPort#create takes OtpCreateOptions, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export OtpCreateOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "975c36e6"
   },
   {
     "id": "AUTHN-FND-027",
@@ -385,13 +385,13 @@
     "fingerprint": "AUTHN|.:JwtSharedKeyException#constructor|api-change|SHARED",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "JwtSharedKeyException's constructor reaches SHARED (its key parameter is keyof typeof SHARED), which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export SHARED"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-28",
-    "resolution": null
+    "resolution": "975c36e6"
   }
 ]

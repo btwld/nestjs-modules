@@ -275,294 +275,294 @@
     "fingerprint": "REPOSITORY|.:RepoCtx|api-change|RepositoryContextInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepoCtx reaches RepositoryContextInterface, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryContextInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-020",
     "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|RunHooksFn",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepoPermeatorFactory#constructor reaches RunHooksFn, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RunHooksFn"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-021",
     "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|DescribeDatabaseErrorFn",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepoPermeatorFactory#constructor reaches DescribeDatabaseErrorFn, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export DescribeDatabaseErrorFn"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-022",
     "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#constructor|api-change|FailedFn",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepoPermeatorFactory#constructor reaches FailedFn, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export FailedFn"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-023",
     "fingerprint": "REPOSITORY|.:RepoPermeatorFactory#find|api-change|RepoPermeator",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepoPermeatorFactory#find reaches RepoPermeator, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepoPermeator"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-024",
     "fingerprint": "REPOSITORY|.:RepositoryAdapter#authorizeCascade|api-change|CascadeSync",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryAdapter#authorizeCascade reaches CascadeSync, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export CascadeSync"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-025",
     "fingerprint": "REPOSITORY|.:RepositoryAdapter#authorizeReach|api-change|AuthorizedCallInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryAdapter#authorizeReach reaches AuthorizedCallInterface, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export AuthorizedCallInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-026",
     "fingerprint": "REPOSITORY|.:RepositoryAdapter#authorizeRemovalReach|api-change|CascadeRemoval",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryAdapter#authorizeRemovalReach reaches CascadeRemoval, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export CascadeRemoval"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-027",
     "fingerprint": "REPOSITORY|.:RepositoryAdapter#cascadeRelations|api-change|CascadeRelation",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryAdapter#cascadeRelations reaches CascadeRelation, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export CascadeRelation"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-028",
     "fingerprint": "REPOSITORY|.:RepositoryAdapter#bind|api-change|ActivityBinding",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryAdapter#bind reaches ActivityBinding, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export ActivityBinding"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-029",
     "fingerprint": "REPOSITORY|.:RepositoryAdapter#find|api-change|RepositoryBaseOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryAdapter#find reaches RepositoryBaseOptions, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryBaseOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-030",
     "fingerprint": "REPOSITORY|.:RepositoryModule#forRoot|api-change|RepositoryRootRegistrationOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryModule#forRoot reaches RepositoryRootRegistrationOptions, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryRootRegistrationOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-031",
     "fingerprint": "REPOSITORY|.:TransactionManager|api-change|TransactionManagerInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "TransactionManager reaches TransactionManagerInterface, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export TransactionManagerInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-032",
     "fingerprint": "REPOSITORY|.:TransactionScope#constructor|api-change|TransactionFactoryRegistry",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "TransactionScope#constructor reaches TransactionFactoryRegistry, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export TransactionFactoryRegistry"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "df1bec8e"
   },
   {
     "id": "REPOSITORY-FND-033",
     "fingerprint": "REPOSITORY|./testing:createMockRepository|api-change|RepositoryInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "createMockRepository reaches RepositoryInterface, which the ./testing entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/testing.api.md: ae-forgotten-export RepositoryInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-034",
     "fingerprint": "REPOSITORY|./testing:createMockTransaction|api-change|TransactionScope",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "createMockTransaction reaches TransactionScope, which the ./testing entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/testing.api.md: ae-forgotten-export TransactionScope"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-035",
     "fingerprint": "REPOSITORY|./conformance/adapter:runRepositoryConformance|api-change|RepositoryAdapterInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "runRepositoryConformance reaches RepositoryAdapterInterface, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/conformance-adapter.api.md: ae-forgotten-export RepositoryAdapterInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-036",
     "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceHarnessInterface#fixtures|api-change|RepositoryAdapterEntityOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "ConformanceHarnessInterface#fixtures reaches RepositoryAdapterEntityOptions, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/conformance-adapter.api.md: ae-forgotten-export RepositoryAdapterEntityOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-037",
     "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceHarnessInterface#adapterOptions|api-change|RepositoryAdapterOptions",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "ConformanceHarnessInterface#adapterOptions reaches RepositoryAdapterOptions, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/conformance-adapter.api.md: ae-forgotten-export RepositoryAdapterOptions"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-038",
     "fingerprint": "REPOSITORY|./optional/outbox:DurableDriverInterface#bind|api-change|RepositoryAdapter",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "DurableDriverInterface#bind reaches RepositoryAdapter, which the ./optional/outbox entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/optional-outbox.api.md: ae-forgotten-export RepositoryAdapter"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-039",
     "fingerprint": "REPOSITORY|./optional/outbox:DurableMessaging#once|api-change|TransactionContextInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "DurableMessaging#once reaches TransactionContextInterface, which the ./optional/outbox entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-repository/assurance/api/optional-outbox.api.md: ae-forgotten-export TransactionContextInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "REPOSITORY-FND-040",

@@ -160,83 +160,83 @@
     "fingerprint": "ACCESS|.:AccessControlOptions|api-change|ACCESS_CONTROL_OPTIONS_TYPE",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AccessControlOptions reaches ACCESS_CONTROL_OPTIONS_TYPE, and through it AccessControlOptionsExtrasInterface, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export ACCESS_CONTROL_OPTIONS_TYPE"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cf95bcba"
   },
   {
     "id": "ACCESS-FND-014",
     "fingerprint": "ACCESS|.:AccessControlAsyncOptions|api-change|ACCESS_CONTROL_ASYNC_OPTIONS_TYPE",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AccessControlAsyncOptions reaches ACCESS_CONTROL_ASYNC_OPTIONS_TYPE, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export ACCESS_CONTROL_ASYNC_OPTIONS_TYPE"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cf95bcba"
   },
   {
     "id": "ACCESS-FND-015",
     "fingerprint": "ACCESS|.:AccessControlModule|api-change|AccessControlModuleClass",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AccessControlModule reaches AccessControlModuleClass, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export AccessControlModuleClass"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cf95bcba"
   },
   {
     "id": "ACCESS-FND-016",
     "fingerprint": "ACCESS|.:AccessControlContext#constructor|api-change|AccessControlContextArgsInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "fixed",
     "summary": "AccessControlContext#constructor reaches AccessControlContextArgsInterface, which the . entry point does not export (ae-forgotten-export).",
     "evidence": [
       "packages/nestjs-access-control/assurance/api/index.api.md: ae-forgotten-export AccessControlContextArgsInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "cf95bcba"
   },
   {
     "id": "ACCESS-FND-017",
     "fingerprint": "ACCESS|./optional/crud:AccessControlCrudPolicy#constructor|api-change|AccessControlService",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "AccessControlCrudPolicy#constructor reaches AccessControlService, which the ./optional/crud entry point does not export (ae-forgotten-export); it is exported from the . entry point.",
     "evidence": [
       "packages/nestjs-access-control/assurance/api/optional-crud.api.md: ae-forgotten-export AccessControlService"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   },
   {
     "id": "ACCESS-FND-018",
     "fingerprint": "ACCESS|./optional/crud:AccessControlCrudPolicy#constructor|api-change|AccessDecisionSourceInterface",
     "aliases": [],
     "kind": "api-change",
-    "status": "open",
+    "status": "settled",
     "summary": "AccessControlCrudPolicy#constructor reaches AccessDecisionSourceInterface, which the ./optional/crud entry point does not export (ae-forgotten-export); it is exported from the . entry point.",
     "evidence": [
       "packages/nestjs-access-control/assurance/api/optional-crud.api.md: ae-forgotten-export AccessDecisionSourceInterface"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "SHARED-DEC-016"
   }
 ]
