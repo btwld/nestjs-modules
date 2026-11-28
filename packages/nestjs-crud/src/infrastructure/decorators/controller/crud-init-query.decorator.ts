@@ -119,7 +119,7 @@ export const CrudInitQuery =
         });
       } else {
         throw new Error(
-          `CrudQueryHandler on ${classTarget.name}.${methodName} requires either query or queryTemplate`,
+          `CrudQueryHandler on ${classTarget.name}.${methodName} requires either handler or handlerTemplate`,
         );
       }
 
