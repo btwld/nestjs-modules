@@ -516,7 +516,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-008
 
-- kind: SEC · status: candidate
+- kind: SEC · status: rejected · decidedIn: AUTHN-DEC-014
 - statement: sha256:6646f4bbff1f
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.strategy.spec.ts › LocalStrategy > validate > should fail to validate user
@@ -679,42 +679,55 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-025
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-015
 - statement: sha256:64eaf866996f
 - covers:
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > recoverPassword > should send password recovery
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > send > should send passcode verify
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > creates the 'password recovery' passcode for the user the email names and sends it only there
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > creates the 'verification' passcode for the user the email names and sends it only there
 
 ## AUTHN-SEC-026
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-015
 - statement: sha256:9bb80d0c8312
 - covers:
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > should call password port setPassword
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > sets no password for 'a passcode that does not validate'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > sets no password for 'a passcode whose user is gone'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > sets the new password for the passcode’s user only
 
 ## AUTHN-SEC-027
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-015
 - statement: sha256:9d2962add7f6
 - covers:
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > should send success email
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > notifies the user and clears their recovery passcodes, and no one else’s
 
 ## AUTHN-SEC-028
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-015
 - statement: sha256:78cc8ecab829
 - covers:
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > uses the passcode up in one call, and clears only its own user’s
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > validatePasscode > should call otp validator
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > uses the passcode up in one call, and clears only its own user’s
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > validatePasscode > should call otp validator
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > asks the OTP port with its own namespace and category for 'a confirmation'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > asks the OTP port with its own namespace and category for 'a password update'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > refuses 'a recovery passcode for a confirmation'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > refuses 'a verification passcode for a passwor…'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > refuses a passcode of its own category in another namespace
 
 ## AUTHN-SEC-029
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-015
 - statement: sha256:646cc7ef5c85
 - covers:
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > should fail to confirm user
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > refuses to confirm with 'a passcode that does not validate'
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > refuses to confirm with 'a passcode whose confirmation finds n…'
 
 ## AUTHN-SEC-030
 

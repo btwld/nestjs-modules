@@ -114,7 +114,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-008";
-        readonly status: "candidate";
+        readonly status: "rejected";
+        readonly decidedIn: "AUTHN-DEC-014";
         readonly title: "A sign-in that finds no user is refused";
         readonly statement: string;
         readonly evidence: {
@@ -363,7 +364,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-025";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-015";
         readonly title: "A passcode is made for the user found, and sent to their email";
         readonly statement: string;
         readonly evidence: {
@@ -378,7 +380,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-026";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-015";
         readonly title: "A recovered password is set only for the passcode’s user";
         readonly statement: string;
         readonly evidence: {
@@ -390,7 +393,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-027";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-015";
         readonly title: "A recovered password is notified and its passcodes cleared";
         readonly statement: string;
         readonly evidence: {
@@ -402,7 +406,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-028";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-015";
         readonly title: "A passcode is checked within its own feature";
         readonly statement: string;
         readonly evidence: {
@@ -423,7 +428,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-029";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-015";
         readonly title: "An invalid confirmation code is refused";
         readonly statement: string;
         readonly evidence: {

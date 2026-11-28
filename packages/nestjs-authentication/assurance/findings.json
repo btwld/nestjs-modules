@@ -363,5 +363,21 @@
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
     "resolution": "AUTHN-DEC-009"
+  },
+  {
+    "id": "AUTHN-FND-028",
+    "fingerprint": "AUTHN-FEAT-030|throws-code",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "AUTHN-FEAT-030",
+    "summary": "A local sign-in with an empty or missing username or password is refused by Passport's own 401 before the strategy runs, and that body has no errorCode, while every other sign-in refusal carries one. A consistency gap, not an oracle: the client knows what it sent.",
+    "evidence": [
+      "src/infrastructure/strategies/local/local.strategy.ts:LocalStrategy",
+      "src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-28",
+    "resolution": null
   }
 ]

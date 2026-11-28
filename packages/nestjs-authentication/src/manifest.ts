@@ -186,7 +186,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-008',
-      status: 'candidate',
+      status: 'rejected',
+      decidedIn: 'AUTHN-DEC-014',
       title: 'A sign-in that finds no user is refused',
       statement:
         'When validating local credentials returns no user, the sign-in is ' +
@@ -401,7 +402,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-025',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-015',
       title: 'A passcode is made for the user found, and sent to their email',
       statement:
         'A password recovery or verification request creates its passcode ' +
@@ -417,7 +419,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-026',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-015',
       title: 'A recovered password is set only for the passcode’s user',
       statement:
         'A password update through recovery sets the password only for the ' +
@@ -430,7 +433,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-027',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-015',
       title: 'A recovered password is notified and its passcodes cleared',
       statement:
         'After a password update through recovery, the user is notified and ' +
@@ -442,7 +446,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-028',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-015',
       title: 'A passcode is checked within its own feature',
       statement:
         'A recovery or verification passcode is checked only within its ' +
@@ -459,7 +464,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-029',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-015',
       title: 'An invalid confirmation code is refused',
       statement:
         'Confirming a user with a passcode that does not validate, or whose ' +
