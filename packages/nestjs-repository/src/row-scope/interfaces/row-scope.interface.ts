@@ -45,6 +45,9 @@ export interface RowScopeQueryParams<
   readonly operation: RowScopeQueryOperation;
   readonly options: Options;
 
+  /** The repository being read, whose entity key a refusal names. */
+  readonly repository: RowScopeRepository;
+
   /**
    * The context the adapter will run this operation under.
    *

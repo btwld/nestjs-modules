@@ -3549,12 +3549,10 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-037',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Every refusal carries a stable errorCode',
-      statement:
-        'Every refusal the repository throws carries a fixed errorCode an ' +
-        'adopter can rely on.',
+      statement: `Every refusal the repository itself throws, its base classes' included, carries a fixed errorCode an adopter can rely on; a refusal an implementer throws through RowScopeBase's refuse() keeps what it carries.`,
       boundedBy: [
         'REPOSITORY-INV-022',
         'REPOSITORY-SEC-001',

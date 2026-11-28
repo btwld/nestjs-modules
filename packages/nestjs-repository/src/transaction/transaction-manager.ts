@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 
 import { AppContextHost } from '@concepta/nestjs-core';
 
+import { RepositoryInternalException } from '../exceptions/repository-internal.exception.js';
 import { TransactionClosedException } from '../exceptions/transaction-closed.exception.js';
 import { TransactionCommitException } from '../exceptions/transaction-commit.exception.js';
 import { TransactionDoomedException } from '../exceptions/transaction-doomed.exception.js';
@@ -133,7 +134,10 @@ export class TransactionManager implements TransactionManagerInterface {
 
     const factory = this.registry.get(key);
     if (!factory) {
-      throw new Error(`No transaction factory registered for key "${key}"`);
+      throw new RepositoryInternalException(undefined, {
+        message: 'No transaction factory registered for key "%s"',
+        messageParams: [key],
+      });
     }
 
     const pending = this.startTransaction(key, factory);

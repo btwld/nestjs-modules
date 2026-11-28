@@ -126,6 +126,7 @@ const read = (
   resolver.scopeQuery({
     operation: RowScopeOperation.FIND,
     options,
+    repository: repoOf().repo,
     scope,
     ctx: undefined,
   });

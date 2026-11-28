@@ -133,7 +133,9 @@ export { ActivityWriteExceptionOptionsInterface } from './activity/exceptions/ac
 export { HookBootException } from './exceptions/hook-boot.exception.js';
 export { RepositoryBootException } from './exceptions/repository-boot.exception.js';
 export { RepositoryUnboundException } from './exceptions/repository-unbound.exception.js';
+export { RepositoryInternalException } from './exceptions/repository-internal.exception.js';
 export { RepositoryQueryException } from './exceptions/repository-query.exception.js';
+export { RepositoryWriteRefusedException } from './exceptions/repository-write-refused.exception.js';
 export { RepositoryQueryExceptionOptionsInterface } from './exceptions/repository-query-exception-options.interface.js';
 export { EntityExceptionOptionsInterface } from './exceptions/entity-exception-options.interface.js';
 export { RepositoryDatabaseException } from './exceptions/repository-database.exception.js';

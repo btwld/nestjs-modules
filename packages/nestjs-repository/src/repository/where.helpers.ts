@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';
 
 import {
   type WhereClause,
@@ -188,7 +188,9 @@ export class Where<Entity extends PlainLiteralObject = PlainLiteralObject> {
    */
   static and(...conditions: WhereClause[]): WhereCompound {
     if (conditions.length === 0) {
-      throw new RuntimeException({
+      // Built before any repository: no entity key to name.
+      throw new RepositoryQueryException(undefined, {
+        safeMessage: undefined,
         message: 'Where.and() requires at least one condition',
         fault: 'usage',
       });
@@ -253,7 +255,9 @@ export class Where<Entity extends PlainLiteralObject = PlainLiteralObject> {
     const parts = dotField.split('.');
     if (parts.length === 1) return condition;
     if (parts.length !== 2 || !parts[0]) {
-      throw new RuntimeException({
+      // Built before any repository: no entity key to name.
+      throw new RepositoryQueryException(undefined, {
+        safeMessage: undefined,
         message: 'relDot expects "relation.field" dot notation, got "%s"',
         messageParams: [
           String(dotField)

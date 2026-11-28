@@ -27,8 +27,10 @@ import { RepositoryBootException } from '../exceptions/repository-boot.exception
 import { RepositoryDatabaseException } from '../exceptions/repository-database.exception.js';
 import { RepositoryDuplicateKeyException } from '../exceptions/repository-duplicate-key.exception.js';
 import { RepositoryDuplicateUrnException } from '../exceptions/repository-duplicate-urn.exception.js';
+import { RepositoryInternalException } from '../exceptions/repository-internal.exception.js';
 import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';
 import { RepositoryUnboundException } from '../exceptions/repository-unbound.exception.js';
+import { RepositoryWriteRefusedException } from '../exceptions/repository-write-refused.exception.js';
 import { SoftDeletedImmutableException } from '../exceptions/soft-deleted-immutable.exception.js';
 import { TransactionClosedException } from '../exceptions/transaction-closed.exception.js';
 import { TransactionCommitException } from '../exceptions/transaction-commit.exception.js';
@@ -87,6 +89,18 @@ const CASES: ExceptionCase[] = [
     name: 'RepositoryQueryException',
     errorCode: 'REPOSITORY_QUERY_ERROR',
     build: () => new RepositoryQueryException('SomeEntity'),
+    fault: 'internal',
+  },
+  {
+    name: 'RepositoryWriteRefusedException',
+    errorCode: 'REPOSITORY_WRITE_REFUSED_ERROR',
+    build: () => new RepositoryWriteRefusedException('SomeEntity'),
+    fault: 'usage',
+  },
+  {
+    name: 'RepositoryInternalException',
+    errorCode: 'REPOSITORY_INTERNAL_ERROR',
+    build: () => new RepositoryInternalException('SomeEntity'),
     fault: 'internal',
   },
   {

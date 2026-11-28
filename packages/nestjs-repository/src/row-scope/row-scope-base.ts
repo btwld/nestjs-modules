@@ -1,8 +1,11 @@
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { ActionEnum, RuntimeException } from '@concepta/nestjs-core';
 
+import { AuthorityRefusedException } from '../authority/exceptions/authority-refused.exception.js';
 import { internalCall } from '../authority/internal-call.js';
+import { EntityNotFoundException } from '../exceptions/entity-not-found.exception.js';
+import { RepositoryWriteRefusedException } from '../exceptions/repository-write-refused.exception.js';
 import { type WhereClause } from '../repository/interfaces/where-clause.interface.js';
 import { Where } from '../repository/where.helpers.js';
 
@@ -21,6 +24,26 @@ import {
   type RowScopeValues,
   type ScalarValue,
 } from './row-scope.types.js';
+
+/**
+ * The action a row-scope refusal names, as the entity's authority names
+ * it: an upsert asks to create first.
+ */
+const ACTION_OF: Record<RowScopeOperation, ActionEnum> = {
+  [RowScopeOperation.FIND]: ActionEnum.READ,
+  [RowScopeOperation.FIND_ONE]: ActionEnum.READ,
+  [RowScopeOperation.COUNT]: ActionEnum.READ,
+  [RowScopeOperation.FIND_AND_COUNT]: ActionEnum.READ,
+  [RowScopeOperation.CREATE]: ActionEnum.CREATE,
+  [RowScopeOperation.CREATE_MANY]: ActionEnum.CREATE,
+  [RowScopeOperation.UPDATE]: ActionEnum.UPDATE,
+  [RowScopeOperation.REPLACE]: ActionEnum.UPDATE,
+  [RowScopeOperation.UPSERT]: ActionEnum.CREATE,
+  [RowScopeOperation.DELETE]: ActionEnum.DELETE,
+  [RowScopeOperation.DELETE_MANY]: ActionEnum.DELETE,
+  [RowScopeOperation.SOFT_DELETE]: ActionEnum.SOFT_DELETE,
+  [RowScopeOperation.RESTORE]: ActionEnum.RESTORE,
+};
 
 /**
  * A ready-to-extend row scope for scope expressed as columns on the entity.
@@ -95,6 +118,8 @@ export abstract class RowScopeBase<
   private resolveScope(
     scope: Scope | undefined,
     columns: readonly RowScopeColumn[],
+    repository: RowScopeRepository,
+    operation: RowScopeOperation,
   ): RowScopeValues {
     const values: Record<string, ScalarValue> = {};
 
@@ -102,10 +127,7 @@ export abstract class RowScopeBase<
       const value: unknown = scope?.[key];
 
       if (!isScalarValue(value)) {
-        this.refuse(
-          HttpStatus.FORBIDDEN,
-          'No scope value on the request context',
-        );
+        this.refuseAccess(repository, operation);
       }
 
       values[column] = value;
@@ -125,7 +147,12 @@ export abstract class RowScopeBase<
     }
 
     const predicates = this.predicatesOf(
-      this.resolveScope(params.scope, enforced),
+      this.resolveScope(
+        params.scope,
+        enforced,
+        params.repository,
+        params.operation,
+      ),
     );
 
     const scoped =
@@ -142,7 +169,12 @@ export abstract class RowScopeBase<
   async scopeWrite<Value extends PlainLiteralObject>(
     params: RowScopeWriteParams<Value, Scope>,
   ): Promise<Value> {
-    const values = this.resolveScope(params.scope, this.scopeColumns);
+    const values = this.resolveScope(
+      params.scope,
+      this.scopeColumns,
+      params.repository,
+      params.operation,
+    );
 
     switch (params.operation) {
       case RowScopeOperation.DELETE:
@@ -173,10 +205,9 @@ export abstract class RowScopeBase<
         const key = this.resolveKey(params, params.value);
 
         if (key === undefined) {
-          this.refuse(
-            HttpStatus.BAD_REQUEST,
-            `Upsert requires a complete ${params.repository.entityKey} key`,
+          this.refuseKey(
             params.repository,
+            `Upsert requires a complete ${params.repository.entityKey} key`,
           );
         }
 
@@ -261,10 +292,9 @@ export abstract class RowScopeBase<
     if (!isScalarValue(value)) {
       // Malformed input rather than a denial: 400 keeps it distinct from the
       // 404 that deliberately does not reveal whether a row exists.
-      this.refuse(
-        HttpStatus.BAD_REQUEST,
-        `Unusable ${params.repository.entityKey} key`,
+      this.refuseKey(
         params.repository,
+        `Unusable ${params.repository.entityKey} key`,
       );
     }
 
@@ -290,10 +320,9 @@ export abstract class RowScopeBase<
     values: RowScopeValues,
   ): Promise<void> {
     const { repository, ctx } = params;
-    const notFound = `${repository.entityKey} not found`;
 
     if (key === undefined) {
-      this.refuse(HttpStatus.NOT_FOUND, notFound, repository);
+      this.refuseNotFound(params);
     }
 
     const conditions = [
@@ -317,7 +346,7 @@ export abstract class RowScopeBase<
     );
 
     if (!found) {
-      this.refuse(HttpStatus.NOT_FOUND, notFound, repository);
+      this.refuseNotFound(params);
     }
   }
 
@@ -333,7 +362,7 @@ export abstract class RowScopeBase<
     const { value } = params;
 
     if (Object.keys(values).length === 0) {
-      this.refuse(HttpStatus.FORBIDDEN, 'Not permitted to write in this scope');
+      this.refuseAccess(params.repository, params.operation);
     }
 
     for (const [column, scopeValue] of Object.entries(values)) {
@@ -341,15 +370,54 @@ export abstract class RowScopeBase<
 
       if (current !== undefined && current !== scopeValue) {
         // Deliberately does not name the column — that leaks scope structure.
-        this.refuse(
-          HttpStatus.FORBIDDEN,
-          `Refusing to write a ${params.repository.entityKey} scoped elsewhere`,
-          params.repository,
-        );
+        this.refuseAccess(params.repository, params.operation);
       }
     }
 
     return Object.assign({ ...value }, values);
+  }
+
+  /**
+   * A call the row scope refuses, as the entity's authority refuses one:
+   * the message names the action and the entity key; that the row scope
+   * refused it is in the context.
+   */
+  private refuseAccess(
+    repository: RowScopeRepository,
+    operation: RowScopeOperation,
+  ): never {
+    const refusal = new AuthorityRefusedException(
+      repository.entityKey,
+      ACTION_OF[operation],
+      { refusal: 'row-scope' },
+    );
+    refusal.context = {
+      ...refusal.context,
+      entityName: repository.metadata.name,
+    };
+    throw refusal;
+  }
+
+  /** A write whose key is incomplete or unusable. */
+  private refuseKey(repository: RowScopeRepository, message: string): never {
+    throw new RepositoryWriteRefusedException(repository.entityKey, {
+      message,
+      httpStatus: HttpStatus.BAD_REQUEST,
+      fault: 'client',
+      entityName: repository.metadata.name,
+    });
+  }
+
+  /** A write aimed at no row the caller's scope holds. */
+  private refuseNotFound(
+    params: RowScopeWriteParams<PlainLiteralObject, Scope>,
+  ): never {
+    const { repository, operation } = params;
+    throw new EntityNotFoundException(repository.entityKey, operation, {
+      message: '%s not found',
+      messageParams: [repository.entityKey],
+      entityName: repository.metadata.name,
+    });
   }
 
   private primaryColumnOf(

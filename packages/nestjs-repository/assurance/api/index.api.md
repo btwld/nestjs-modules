@@ -240,7 +240,7 @@ export interface AuthorityRefusedDetailsInterface {
     columns?: string[];
     gate?: string;
     gates?: Record<string, string>;
-    refusal: 'no-actor' | 'authority';
+    refusal: 'no-actor' | 'authority' | 'row-scope';
 }
 
 // @public
@@ -1070,6 +1070,16 @@ export interface RepositoryInterface<Entity extends PlainLiteralObject> {
 }
 
 // @public
+export class RepositoryInternalException extends RuntimeException {
+    constructor(entityKey?: string, options?: EntityExceptionOptionsInterface);
+    // (undocumented)
+    context: RuntimeException['context'] & {
+        entityKey?: string;
+        entityName?: string;
+    };
+}
+
+// @public
 export interface RepositoryMetadataInterface<Entity extends PlainLiteralObject> {
     columns: RepositoryColumnMetadataInterface<Entity>[];
     name: string;
@@ -1111,10 +1121,10 @@ export interface RepositoryProviderOptions<Entity extends PlainLiteralObject = P
 
 // @public
 export class RepositoryQueryException extends RuntimeException {
-    constructor(entityKey: string, options?: RepositoryQueryExceptionOptionsInterface);
+    constructor(entityKey?: string, options?: RepositoryQueryExceptionOptionsInterface);
     // (undocumented)
     context: RuntimeException['context'] & {
-        entityKey: string;
+        entityKey?: string;
         entityName?: string;
         properties?: readonly string[];
     };
@@ -1205,6 +1215,16 @@ export interface RepositoryVersionGuardOptions<Entity extends PlainLiteralObject
 // @public
 export interface RepositoryWriteOptions extends RepositoryBaseOptions {
     action?: string;
+}
+
+// @public
+export class RepositoryWriteRefusedException extends RuntimeException {
+    constructor(entityKey: string, options?: EntityExceptionOptionsInterface);
+    // (undocumented)
+    context: RuntimeException['context'] & {
+        entityKey: string;
+        entityName?: string;
+    };
 }
 
 // @public
@@ -1321,6 +1341,7 @@ export interface RowScopeQueryParams<Options extends {
     readonly operation: RowScopeQueryOperation;
     // (undocumented)
     readonly options: Options;
+    readonly repository: RowScopeRepository;
     readonly scope: Scope | undefined;
 }
 
@@ -1830,8 +1851,8 @@ export type WritePolicyRegistration = WritePolicyAppendOnlyRegistration | WriteP
 
 // Warnings were encountered during analysis:
 //
-// src/transaction/transaction-manager.ts:278:3 - (ae-unresolved-link) The @link reference could not be resolved: The package "@concepta/nestjs-repository" does not have an export "flushOnCommitCallbacks"
-// src/transaction/transaction-manager.ts:278:3 - (ae-unresolved-link) The @link reference could not be resolved: The package "@concepta/nestjs-repository" does not have an export "flushOnRollbackCallbacks"
+// src/transaction/transaction-manager.ts:282:3 - (ae-unresolved-link) The @link reference could not be resolved: The package "@concepta/nestjs-repository" does not have an export "flushOnCommitCallbacks"
+// src/transaction/transaction-manager.ts:282:3 - (ae-unresolved-link) The @link reference could not be resolved: The package "@concepta/nestjs-repository" does not have an export "flushOnRollbackCallbacks"
 
 // (No @packageDocumentation comment for this package)
 

@@ -2322,10 +2322,10 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-037";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Every refusal carries a stable errorCode";
-        readonly statement: string;
+        readonly statement: "Every refusal the repository itself throws, its base classes' included, carries a fixed errorCode an adopter can rely on; a refusal an implementer throws through RowScopeBase's refuse() keeps what it carries.";
         readonly boundedBy: ["REPOSITORY-INV-022", "REPOSITORY-SEC-001", "REPOSITORY-SEC-003", "REPOSITORY-SEC-004", "REPOSITORY-SEC-005", "REPOSITORY-SEC-006", "REPOSITORY-SEC-009", "REPOSITORY-SEC-015", "REPOSITORY-SEC-051", "REPOSITORY-SEC-064"];
         readonly evidence: {
             readonly code: [{

@@ -355,10 +355,38 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-037
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-INV-022, REPOSITORY-SEC-001, REPOSITORY-SEC-003, REPOSITORY-SEC-004, REPOSITORY-SEC-005, REPOSITORY-SEC-006, REPOSITORY-SEC-009, REPOSITORY-SEC-015, REPOSITORY-SEC-051, REPOSITORY-SEC-064
-- statement: sha256:d6a8a3ed237e
-- covers: none
+- statement: sha256:9610f5a5c0d5
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal an implementer throws through refuse() > keeps what it carries
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'OrderBy.relDot() on a path that is no…' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'Where.and() with no condition' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'Where.relDot() on a path that is not …' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a compound operator it does not know' carries 'REPOSITORY_INTERNAL_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a filter on a relation the read does …' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a filter past the branch limit' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a guarded write naming a row that hol…' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a join into row-scoped rows' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a join on an unknown relation' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a join that could reach rows outside …' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a read with no scope value on the req…' carries 'AUTHORITY_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a second DurableMessagingModule.forRo…' carries 'REPOSITORY_BOOT_CHECK_FAILED'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a soft delete of an entity with no so…' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a sort direction other than ASC or DE…' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a sort through a to-many relation' carries 'REPOSITORY_QUERY_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a transaction for a key with no facto…' carries 'REPOSITORY_INTERNAL_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a where node it does not know' carries 'REPOSITORY_INTERNAL_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write naming a row its scope does n…' carries 'ENTITY_NOT_FOUND'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write naming a row that holds no de…' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write naming a row that holds no pr…' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write naming no row by its key' carries 'ENTITY_NOT_FOUND'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write of a row scoped elsewhere' carries 'AUTHORITY_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write under a row scope with no sco…' carries 'AUTHORITY_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write whose hooks change how many r…' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'a write with an unusable key' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'an expected version on an entity with…' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/repository/__tests__/refusal-error-codes.spec.ts › a refusal the repository throws > for 'an upsert with an incomplete key' carries 'REPOSITORY_WRITE_REFUSED_ERROR'
 
 ## REPOSITORY-INV-001
 
@@ -583,10 +611,14 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateKeyException' has fault='usage'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateUrnException' has errorCode='DUPLICATE_REPOSITORY_URN'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryDuplicateUrnException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryInternalException' has errorCode='REPOSITORY_INTERNAL_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryInternalException' has fault='internal'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryQueryException' has errorCode='REPOSITORY_QUERY_ERROR'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryQueryException' has fault='internal'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryUnboundException' has errorCode='REPOSITORY_UNBOUND'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryUnboundException' has fault='usage'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryWriteRefusedException' has errorCode='REPOSITORY_WRITE_REFUSED_ERROR'
+  - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RepositoryWriteRefusedException' has fault='usage'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeBootException' has errorCode='ROW_SCOPE_BOOT_CHECK_FAILED'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeBootException' has fault='usage'
   - packages/nestjs-repository/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RowScopeUnboundException' has errorCode='ROW_SCOPE_UNBOUND'

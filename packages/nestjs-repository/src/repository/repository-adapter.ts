@@ -52,8 +52,10 @@ import { PrimaryKeyImmutableException } from '../exceptions/primary-key-immutabl
 import { ReadOnlyScopeWriteException } from '../exceptions/read-only-scope-write.exception.js';
 import { RelationWriteException } from '../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
+import { RepositoryInternalException } from '../exceptions/repository-internal.exception.js';
 import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';
 import { RepositoryUnboundException } from '../exceptions/repository-unbound.exception.js';
+import { RepositoryWriteRefusedException } from '../exceptions/repository-write-refused.exception.js';
 import { SoftDeletedImmutableException } from '../exceptions/soft-deleted-immutable.exception.js';
 import { UnknownColumnException } from '../exceptions/unknown-column.exception.js';
 import { FederationException } from '../federation/exceptions/federation.exception.js';
@@ -1096,6 +1098,30 @@ export abstract class RepositoryAdapter<
     return error;
   }
 
+  /**
+   * The repository's refusal of a query it was given. The message is sent
+   * as given, as before: no generic safe message replaces it.
+   */
+  private queryRefusal(
+    options: RuntimeExceptionOptions,
+  ): RepositoryQueryException {
+    return new RepositoryQueryException(this.entityKey, {
+      safeMessage: undefined,
+      ...options,
+      ...this.entityNamed,
+    });
+  }
+
+  /** The repository's refusal of a write it cannot carry out as given. */
+  private writeRefusal(
+    options: RuntimeExceptionOptions,
+  ): RepositoryWriteRefusedException {
+    return new RepositoryWriteRefusedException(this.entityKey, {
+      ...options,
+      ...this.entityNamed,
+    });
+  }
+
   protected get permeator(): RepoPermeatorFactory<Entity> {
     if (!this._permeator) {
       this._permeator = new RepoPermeatorFactory<Entity>(
@@ -1227,6 +1253,7 @@ export abstract class RepositoryAdapter<
       ? await rowScope.scopeQuery({
           operation,
           options: readable,
+          repository: this,
           ctx: readable.ctx,
           scope,
         })
@@ -1326,7 +1353,7 @@ export abstract class RepositoryAdapter<
       (relation) => !relations.has(relation),
     );
     if (undeclared !== undefined) {
-      throw this.entityError({
+      throw this.queryRefusal({
         message: 'Unknown relation "%s" on entity "%s"',
         messageParams: [undeclared, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
@@ -1356,7 +1383,7 @@ export abstract class RepositoryAdapter<
         'Cannot join "%s" of %s: the join could reach rows outside the ' +
         'scope of the rows it reads';
       const messageParams = [intoScoped, this.entityKey];
-      const refusal = this.entityError({
+      const refusal = this.queryRefusal({
         message,
         messageParams,
         safeMessage: message,
@@ -1373,7 +1400,7 @@ export abstract class RepositoryAdapter<
       throw refusal;
     }
     if (intoScoped !== undefined) {
-      throw this.entityError({
+      throw this.queryRefusal({
         message:
           'Cannot join "%s" of %s: the rows it reads have a row scope, which ' +
           'a join would bypass. Read them through their own repository.',
@@ -1385,7 +1412,7 @@ export abstract class RepositoryAdapter<
 
     const unjoined = tagged.find((relation) => !joined.includes(relation));
     if (unjoined !== undefined) {
-      throw this.entityError({
+      throw this.queryRefusal({
         message:
           'Cannot filter or sort on relation "%s" of %s without joining it. ' +
           'Add it to join.',
@@ -1431,7 +1458,7 @@ export abstract class RepositoryAdapter<
           ?.cardinality === 'many',
     );
     if (toMany?.relation !== undefined) {
-      throw this.entityError({
+      throw this.queryRefusal({
         message:
           'Cannot sort %s by "%s.%s": each row holds many %s, so there is ' +
           'no one value to sort it by. Sort by a to-one relation or an own ' +
@@ -1454,7 +1481,7 @@ export abstract class RepositoryAdapter<
       return value !== SortOrder.ASC && value !== SortOrder.DESC;
     });
     if (direction !== undefined) {
-      throw this.entityError({
+      throw this.queryRefusal({
         message: 'Cannot sort %s on "%s": the direction must be ASC or DESC',
         messageParams: [this.entityKey, direction.field],
         httpStatus: HttpStatus.BAD_REQUEST,
@@ -2595,7 +2622,7 @@ export abstract class RepositoryAdapter<
     const column = this.getDeleteDateColumn();
     if (column) return column;
 
-    throw this.entityError({
+    throw this.writeRefusal({
       message: 'Cannot %s %s: the entity has no soft-delete column',
       messageParams: [operation, this.entityKey],
       fault: 'usage',
@@ -2611,7 +2638,7 @@ export abstract class RepositoryAdapter<
     const primaryColumn = this.getPrimaryColumn();
     if (primaryColumn === undefined || entity[primaryColumn] != null) return;
 
-    throw this.entityError({
+    throw this.writeRefusal({
       message:
         'Cannot %s "%s": the row passed holds no "%s". ' +
         'Pass the row as read, with its primary key',
@@ -2633,7 +2660,7 @@ export abstract class RepositoryAdapter<
     deleteDateColumn: keyof Entity & string,
   ): void {
     if (!(deleteDateColumn in entity)) {
-      throw this.entityError({
+      throw this.writeRefusal({
         message:
           'Cannot write "%s": the row passed holds no "%s". ' +
           'Pass the row as read, with its delete date',
@@ -3065,7 +3092,7 @@ export abstract class RepositoryAdapter<
     handed: readonly PlainLiteralObject[],
   ): void {
     if (handed.length !== named.length) {
-      throw this.entityError({
+      throw this.writeRefusal({
         message: 'Cannot write "%s": its hooks changed how many rows it names',
         messageParams: [this.entityKey],
         fault: 'usage',
@@ -3094,7 +3121,7 @@ export abstract class RepositoryAdapter<
     const versionColumn = this.getVersionColumn();
 
     if (!versionColumn) {
-      throw this.entityError({
+      throw this.writeRefusal({
         message:
           'Cannot enforce an expected version on "%s": the entity has no ' +
           'version column',
@@ -3126,7 +3153,7 @@ export abstract class RepositoryAdapter<
       options?.expectedVersion !== undefined || whenUnspecified === 'guard';
 
     if (column && guarded && entity[column] == null) {
-      throw this.entityError({
+      throw this.writeRefusal({
         message:
           'Cannot guard a write of "%s": the row passed holds no "%s". ' +
           'Pass the row as read, with its version',
@@ -3179,9 +3206,11 @@ export abstract class RepositoryAdapter<
     }
 
     if (!isWhereCompound(clause)) {
-      throw new RuntimeException({
-        message: 'Unrecognized where clause node',
-        fault: 'internal',
+      throw new RepositoryInternalException(this.entityKey, {
+        message:
+          'Cannot read %s: the filter holds a clause it does not recognize',
+        messageParams: [this.entityKey],
+        ...this.entityNamed,
       });
     }
 
@@ -3213,12 +3242,18 @@ export abstract class RepositoryAdapter<
         return this.cartesianProduct(groups);
       }
 
-      default:
-        throw new RuntimeException({
-          message: 'Unrecognized where compound operator "%s"',
-          messageParams: [operator],
-          fault: 'internal',
+      default: {
+        // The operator is the caller's value: the context holds it, for
+        // the logs; the message doesn't.
+        const refusal = new RepositoryInternalException(this.entityKey, {
+          message:
+            'Cannot read %s: the filter holds a clause it does not recognize',
+          messageParams: [this.entityKey],
+          ...this.entityNamed,
         });
+        refusal.context = { ...refusal.context, operator };
+        throw refusal;
+      }
     }
   }
 
@@ -3245,9 +3280,9 @@ export abstract class RepositoryAdapter<
    */
   private assertDnfBranches(count: number): void {
     if (count > RepositoryAdapter.MAX_DNF_BRANCHES) {
-      throw new RuntimeException({
-        message: 'Where clause too complex: exceeded %d DNF branches',
-        messageParams: [RepositoryAdapter.MAX_DNF_BRANCHES],
+      throw this.queryRefusal({
+        message: 'Cannot read %s: the filter has more than %d branches',
+        messageParams: [this.entityKey, RepositoryAdapter.MAX_DNF_BRANCHES],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
