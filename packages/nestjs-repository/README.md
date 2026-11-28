@@ -884,6 +884,7 @@ one-to-one. Startup refuses `cascade: true`, with `RepositoryBootException`, on:
 - a relation whose entity is not registered in `forRoot()`;
 - a relation into rows without a primary key — they cannot be told apart to
   keep, update or delete;
+- a relation whose `on.to` is not a column of the related repository;
 - a relation from a soft-deleted entity to one without a delete date column.
 
 A cascade into append-only rows is refused with `WritePolicyBootException`,
@@ -1546,9 +1547,10 @@ running, and its transaction stays open, as a database transaction
 does, until that work returns; then it rolls back and `onRollback`
 callbacks run. Until then every repository call in the scope throws
 `TransactionDoomedException`, a sibling's `run()` — nested or concurrent —
-rejects with `TransactionScopeFailedException`, and so does a new `run()`
-on the same `ctx`: retry on a fresh `ctx`. A failure of the abandoned work
-is logged, not surfaced.
+rejects with `TransactionScopeFailedException`, and a new `run()` on the
+same `ctx` joins the doomed scope, so a repository call in it throws
+`TransactionDoomedException`: retry on a fresh `ctx`. A failure of the
+abandoned work is logged, not surfaced.
 
 The timeout covers the operation, not its transaction: work that never
 returns keeps its transaction and connection, and a `commit()` that hangs
@@ -3077,6 +3079,7 @@ routes bypass it:
 | --- | --- | --- |
 | No soft-delete column on an append-only entity | yes | The entity has a soft-delete column, e.g. it extends an audited base entity. Use your adapter's append-only base instead |
 | Every entity declares a policy | `requireWritePolicyDeclaration` | An entity nobody decided about |
+| No cascade from a mutable entity into append-only rows | yes | An update or delete of the parent would change or remove append-only rows. Make the parent append-only too, so only its creates cascade — see [Cascading writes](#cascading-writes) |
 
 ## Activity Log
 
@@ -3557,7 +3560,9 @@ also exported for manual provider wiring.
 
 | Exception | Description |
 | --- | --- |
-| `RepositoryQueryException` | Wraps any opaque error thrown by a repository operation or its hook pipeline, and is thrown when an adapter returns a property the call did not ask for — see [What a result holds](#what-a-result-holds) — or a `createMany`/`deleteMany` result without one row per input. `RuntimeException` subclasses (e.g. `OptimisticLockException`) pass through unwrapped. Its response (500) carries a generic `safeMessage`; the message, for logs, says what failed |
+| `RepositoryQueryException` | Wraps any opaque error thrown by a repository operation or its hook pipeline, and is thrown when an adapter returns a property the call did not ask for — see [What a result holds](#what-a-result-holds) — or a `createMany`/`deleteMany` result without one row per input. `RuntimeException` subclasses (e.g. `OptimisticLockException`) pass through unwrapped. Its response (500) carries a generic `safeMessage`; the message, for logs, says what failed. Also the refusal (400) of a query the caller gave: an unknown relation, a join into rows with a row scope, a filter or sort on a relation the read does not join, a sort through a to-many relation or in a direction other than ASC or DESC, a filter with more than 50 branches; its message, sent as is, says which. And of a query built wrongly before it names a repository (`Where.and()` with no condition, a `relDot` path that is not `relation.field`) |
+| `RepositoryWriteRefusedException` | A write the repository cannot carry out as given: the row passed holds no primary key, delete date or version the write needs, the entity has no soft-delete or version column the call needs, hooks changed how many rows the write names (500, fault `usage`), or a row scope's write names an incomplete or unusable key (400) |
+| `RepositoryInternalException` | The repository reached a state it should not: a filter holding a clause it does not recognize, or a transaction asked of a key no factory is registered for (500) |
 | `RepositoryDatabaseException` | A `RepositoryQueryException` for an error the database raised, such as a foreign key or unique constraint it refused. `context.database`, `context.code` and `context.databaseMessage` hold the database, its own error code and its own message, for logs and diagnosis. The exception's message names only the database and repository, and none of it is in the response |
 | `OptimisticLockException` | An `update`, `replace`, `delete`, `softDelete` or `restore` targeted a stale version — the row was modified, or deleted, by another request since it was read |
 | `RepositoryDuplicateKeyException` | Two `forRoot()` entries share a key |
@@ -3568,7 +3573,7 @@ also exported for manual provider wiring.
 | `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, a row scope resolver changed the key an `upsert` names, or a hook or row scope resolver changed the key of the row a `delete`, `deleteMany`, `softDelete` or `restore` names (400). Delete and create to move a record to a new key |
 | `DeleteDateWriteException` | A `create`, `createMany`, `update`, `replace` or `upsert` set the delete date to a value (400 Bad Request). Only `softDelete()` sets it — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
 | `RelationWriteException` | A write payload carried a relation not marked `cascade: true`. An owning relation is written through its foreign key column; any other through the related entity's own repository — see [Writing relations](#writing-relations) |
-| `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one — see [Cascading writes](#cascading-writes) |
+| `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one (400); or a to-one relation found more than one stored row (409) — see [Cascading writes](#cascading-writes) |
 | `UnknownColumnException` | A write payload, or a read's `select`, `within`, `where` or `order`, named a property that is not a column of the entity; the message lists them (for an actor an authority limits to some columns, a `select`, `where` or `order` gets `AuthorityRefusedException` instead) — see [Writing relations](#writing-relations) and [What a read may name](#what-a-read-may-name) |
 | `InvalidColumnValueException` | A write payload carried a function in place of a column value, or an object in a primary or foreign key column; the message lists the columns |
 | `TransactionTimeoutException` | Transaction exceeded timeout duration |
@@ -3580,8 +3585,9 @@ also exported for manual provider wiring.
 | `ReadOnlyScopeWriteException` | A repository write was called with a `ctx` in a read-only scope; refused before it runs, whether or not a transaction exists |
 | `TransactionScopeFailedException` | A participant's own operation succeeded, but its shared scope had already failed via a sibling |
 | `FederationException` | A federated read that cannot be answered exactly ([What is refused](#what-is-refused), [`maxKeys`](#maxkeys)), or a to-one that more than one related row points at. An error from the related repository reaches you as it threw it |
-| `RepositoryBootException` | One or more structural repository checks failed at startup, such as a composite primary key or a foreign key with no column of its own; the message lists every failure. Also thrown for a `forFeature()` key `forRoot()` did not register |
-| `HookBootException` | A declared repository hook could never run, or would run twice; the message lists every failure — see [Wiring Hooks](#wiring-hooks) |
+| `RepositoryBootException` | One or more structural repository checks failed at startup, such as a composite primary key or a foreign key with no column of its own; the message lists every failure. Also thrown for a `forFeature()` key `forRoot()` did not register, and for a second `DurableMessagingModule.forRoot()` |
+| `UnsupportedDurableDriverException` | From `optional/outbox`, at startup: the registration `DurableMessagingModule` is configured with cannot carry durable messaging — nothing is registered under its key, or its driver has no transactions or no store for its database |
+| `HookBootException` | A declared repository hook could never run, or would run twice. The startup checks list every failure; when a repository is bound, the same hook class declared twice, or hooks with no hook resolver, refuse on the first one found — see [Wiring Hooks](#wiring-hooks) |
 | `RepositoryUnboundException` | A repository built outside `RepositoryModule.forRoot()` was asked to serve an operation. Its declarations were never bound, so it refuses rather than run without them |
 | `RowScopeUnboundException` | A repository whose entity is declared scoped was asked to serve an operation before its resolver was attached — used from another provider's constructor during startup. It refuses rather than running unscoped |
 | `RowScopeBootException` | One or more structural row scope checks failed at startup; the message lists every failure |

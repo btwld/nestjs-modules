@@ -6,11 +6,12 @@ import {
 /**
  * Exception thrown when a structural write-policy check fails at startup.
  *
- * Every one of these is a write-policy misconfiguration — a declaration that
- * never reached the adapter, or a soft-delete column on an entity whose policy
- * means it can never be set. They are startup failures rather than warnings
- * for the same reason the row scope checks are: the alternative is discovering
- * it in production.
+ * Every one of these is a write-policy misconfiguration: a soft-delete column
+ * on an append-only entity, whose policy means it can never be set; a cascade
+ * from a mutable entity into append-only rows; and, with
+ * `requireWritePolicyDeclaration`, an entity with no write policy. They are
+ * startup failures rather than warnings for the same reason the row scope
+ * checks are: the alternative is discovering it in production.
  *
  * Every failing entity is listed, so one startup reports the whole problem
  * rather than one entity per run.

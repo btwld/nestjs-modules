@@ -77,9 +77,9 @@ export class TransactionScope implements OnApplicationBootstrap {
   }
 
   /**
-   * By bootstrap, every `forFeature` transaction factory has registered
-   * (registration happens in provider factories, instantiated during DI —
-   * see `RepositoryModule.forFeature`), so the count is final here. An
+   * By bootstrap, every transaction factory an adapter registered through
+   * `RepositoryModule.forRoot()` has registered (registration happens in
+   * provider factories, instantiated during DI), so the count is final here. An
    * empty registry means every `run()` in this app executes without a
    * transaction: writes are not atomic. Callbacks still follow the
    * operation's outcome — `onCommit` after success, `onRollback` after a
