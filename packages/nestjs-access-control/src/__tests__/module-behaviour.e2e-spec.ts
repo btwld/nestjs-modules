@@ -175,6 +175,39 @@ describe('access control module behaviour (e2e)', () => {
   });
 
   describe('the actor overlay', () => {
+    // Booting runs the serializer-order check over every global
+    // interceptor, the overlay included.
+    it.for<{ name: string; boot: () => Promise<INestApplication> }>([
+      { name: 'forRoot', boot: () => start({ settings: { grants: GRANTS } }) },
+      {
+        name: 'forRootAsync',
+        boot: async () => {
+          const moduleRef = await Test.createTestingModule({
+            imports: [
+              AccessControlModule.forRootAsync({
+                useFactory: async () => ({ settings: { grants: GRANTS } }),
+              }),
+            ],
+            controllers: [ProfileRoutes],
+          }).compile();
+          const started = moduleRef.createNestApplication();
+          await started.init();
+          return started;
+        },
+      },
+    ])(
+      'starts with no actorResolver ($name) and defines no actor',
+      ({ boot }, ctx) =>
+        covers('ACCESS-SEC-037', async (_ctx: unknown) => {
+          app = await boot();
+
+          await http()
+            .get('/profile/actor')
+            .set('x-roles', 'clerk')
+            .expect(200, { defined: false });
+        })(ctx),
+    );
+
     it(
       'defines the actor the resolver gives',
       covers('ACCESS-SEC-037', async () => {

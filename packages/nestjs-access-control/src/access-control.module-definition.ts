@@ -197,8 +197,10 @@ export function createAccessControlServiceProvider(
 }
 
 /**
- * With an actor resolver, registers the overlay that defines `ActorCtx` on
- * every HTTP call, so routes without a grant have an actor too.
+ * Registers the overlay that defines `ActorCtx` on every HTTP call, so
+ * routes without a grant have an actor too. Without an actor resolver it
+ * passes calls through, so no application-wide interceptor is ever null,
+ * whether the options are given or resolved by a factory.
  */
 export function createAccessControlContextOverlayProvider(
   optionsOverrides?: AccessControlOptions,
@@ -206,12 +208,10 @@ export function createAccessControlContextOverlayProvider(
   return {
     provide: APP_INTERCEPTOR,
     inject: [RAW_OPTIONS_TOKEN],
-    useFactory: (options: AccessControlOptionsInterface) => {
-      const actorResolver =
-        optionsOverrides?.actorResolver ?? options.actorResolver;
-
-      return actorResolver ? new AccessContextOverlay(actorResolver) : null;
-    },
+    useFactory: (options: AccessControlOptionsInterface) =>
+      new AccessContextOverlay(
+        optionsOverrides?.actorResolver ?? options.actorResolver,
+      ),
   };
 }
 

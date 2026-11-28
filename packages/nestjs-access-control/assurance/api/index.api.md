@@ -64,7 +64,7 @@ export interface AccessCheckOptionsInterface {
 
 // @public
 export class AccessContextOverlay extends ContextOverlayInterceptor {
-    constructor(actorResolver: AccessActorResolverInterface);
+    constructor(actorResolver?: AccessActorResolverInterface | undefined);
     // (undocumented)
     attach(context: ExecutionContext): Promise<void>;
     // (undocumented)

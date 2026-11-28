@@ -757,6 +757,8 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:7c9035306125
 - covers:
   - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the actor overlay > defines the actor the resolver gives
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the actor overlay > starts with no actorResolver ('forRoot') and defines no actor
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the actor overlay > starts with no actorResolver ('forRootAsync') and defines no actor
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines a frozen copy of the actor the resolver returns
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines nothing when nobody is acting
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines the actor the resolver works out, immutably
