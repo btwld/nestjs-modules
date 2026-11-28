@@ -14,14 +14,14 @@ import {
 import { CrudCommandHandlerInterface } from '../commands/interfaces/crud-command-handler.interface.js';
 import { CrudQueryBaseHandler } from '../queries/handlers/crud-query-base.handler.js';
 
-interface CreateHandlerOptionsBase extends CrudControllerEntityInterface {
+export interface CreateHandlerOptionsBase extends CrudControllerEntityInterface {
   /** Method name for unique class naming */
   methodName?: string;
   /** Resolver class that controls decoration (defaults to CrudAdapterResolver) */
   resolverClass?: Type<CrudResolverInterface> & CrudResolverStatic;
 }
 
-interface CreateQueryHandlerOptions<
+export interface CreateQueryHandlerOptions<
   Entity extends PlainLiteralObject,
 > extends CreateHandlerOptionsBase {
   /** Base handler class to extend */
@@ -30,7 +30,7 @@ interface CreateQueryHandlerOptions<
   queryClass: Type;
 }
 
-interface CreateCommandHandlerOptions<
+export interface CreateCommandHandlerOptions<
   Entity extends PlainLiteralObject,
 > extends CreateHandlerOptionsBase {
   /** Base handler class to extend */

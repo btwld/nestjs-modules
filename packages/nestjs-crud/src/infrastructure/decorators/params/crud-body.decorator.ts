@@ -8,7 +8,7 @@ import { getMethodHandler } from '../../utils/crud-infra.utils.js';
 import { type CrudBodyMetadataInterface } from './interfaces/crud-body-metadata.interface.js';
 import { type CrudBodyOptionsInterface } from './interfaces/crud-body-options.interface.js';
 
-type CrudBodyDecoratorFn = (
+export type CrudBodyDecoratorFn = (
   options?: CrudBodyOptionsInterface,
 ) => ParameterDecorator;
 

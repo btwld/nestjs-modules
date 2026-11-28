@@ -8,7 +8,7 @@ import {
 
 export type ApiQueryMetadata = (ApiQueryOptions[] | undefined)[];
 
-type ApiQueryDecoratorFn = (
+export type ApiQueryDecoratorFn = (
   options?: ApiQueryOptions[],
 ) => <T>(
   target: object,

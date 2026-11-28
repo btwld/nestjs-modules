@@ -74,7 +74,7 @@ import {
 import { CrudMetadata } from './crud-metadata.service.js';
 
 /** A route's default filter, in any form it may be given. */
-type RouteFilter<Entity extends PlainLiteralObject> = NonNullable<
+export type RouteFilter<Entity extends PlainLiteralObject> = NonNullable<
   CrudQueryOptionsInterface<Entity>['filter']
 >;
 

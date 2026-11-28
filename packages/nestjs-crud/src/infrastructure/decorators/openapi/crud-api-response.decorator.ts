@@ -8,7 +8,7 @@ import {
 
 export type ApiResponseMetadata = (ApiResponseOptions | undefined)[];
 
-type ApiResponseDecoratorFn = (
+export type ApiResponseDecoratorFn = (
   options?: ApiResponseOptions,
 ) => <T>(
   target: object,

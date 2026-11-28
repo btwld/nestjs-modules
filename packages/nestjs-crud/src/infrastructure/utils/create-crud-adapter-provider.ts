@@ -17,7 +17,9 @@ import { type BuiltCrudAdapterInterface } from './interfaces/built-crud-adapter.
 /**
  * Configuration for creating a CRUD adapter provider
  */
-interface CreateCrudAdapterProviderConfig<Entity extends PlainLiteralObject> {
+export interface CreateCrudAdapterProviderConfig<
+  Entity extends PlainLiteralObject,
+> {
   /**
    * Entity key used for repository injection tokens.
    */

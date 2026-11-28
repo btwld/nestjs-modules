@@ -51,6 +51,62 @@ export class ActionSpecification extends CompositeSpecification<CrudSpecContextI
 }
 
 // @public (undocumented)
+export type ApiParamDecoratorFn = (options?: ApiParamOptions) => <T>(target: object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<T>) => void;
+
+// @public (undocumented)
+export type ApiParamMetadata = (ApiParamOptions | undefined)[];
+
+// @public (undocumented)
+export type ApiQueryDecoratorFn = (options?: ApiQueryOptions[]) => <T>(target: object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<T>) => void;
+
+// @public (undocumented)
+export type ApiQueryMetadata = (ApiQueryOptions[] | undefined)[];
+
+// @public (undocumented)
+export type ApiResponseDecoratorFn = (options?: ApiResponseOptions) => <T>(target: object, propertyKey: string | symbol, descriptor: TypedPropertyDescriptor<T>) => void;
+
+// @public (undocumented)
+export type ApiResponseMetadata = (ApiResponseOptions | undefined)[];
+
+// @public (undocumented)
+export enum CondOperator {
+    // (undocumented)
+    BETWEEN = "$between",
+    // (undocumented)
+    CONTAINS = "$contains",
+    // (undocumented)
+    ENDS = "$ends",
+    // (undocumented)
+    EQUALS = "$eq",
+    // (undocumented)
+    GREATER_THAN = "$gt",
+    // (undocumented)
+    GREATER_THAN_EQUALS = "$gte",
+    // (undocumented)
+    IN = "$in",
+    // (undocumented)
+    IS_NULL = "$null",
+    // (undocumented)
+    LOWER_THAN = "$lt",
+    // (undocumented)
+    LOWER_THAN_EQUALS = "$lte",
+    // (undocumented)
+    NOT_CONTAINS = "$ncontains",
+    // (undocumented)
+    NOT_ENDS = "$nends",
+    // (undocumented)
+    NOT_EQUALS = "$ne",
+    // (undocumented)
+    NOT_IN = "$nin",
+    // (undocumented)
+    NOT_NULL = "$nnull",
+    // (undocumented)
+    NOT_STARTS = "$nstarts",
+    // (undocumented)
+    STARTS = "$starts"
+}
+
+// @public (undocumented)
 export class ConfigurableCrudBuilder<Entity extends PlainLiteralObject, ExtraOptions extends PlainLiteralObject = PlainLiteralObject> {
     constructor(options: ConfigurableCrudOptions<Entity>);
     build(): ConfigurableCrudHost;
@@ -66,8 +122,6 @@ export interface ConfigurableCrudClassesMap {
 
 // @public
 export interface ConfigurableCrudClassOptions {
-    // Warning: (ae-forgotten-export) The symbol "CrudExtraDecoratorsInterface" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     controller: CrudControllerClassOptionsInterface & CrudExtraDecoratorsInterface;
 }
@@ -105,26 +159,52 @@ export type ConfigurableCrudOptions<Entity extends PlainLiteralObject> = Configu
 // @public (undocumented)
 export type ConfigurableCrudOptionsTransformer<Entity extends PlainLiteralObject, T extends PlainLiteralObject> = (options: ConfigurableCrudOptions<Entity>, extras?: T) => ConfigurableCrudOptions<Entity>;
 
+// @public (undocumented)
+export type ControllerTarget = Function;
+
 // @public
 export function createBatchSchema<T extends z.ZodType>(itemSchema: T): z.ZodObject<{
     bulk: z.ZodArray<T>;
 }, z.core.$strip>;
 
-// Warning: (ae-forgotten-export) The symbol "CreateCommandHandlerOptions" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "CrudCommandHandlerInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export function createCommandHandler<Entity extends PlainLiteralObject>(options: CreateCommandHandlerOptions<Entity>): Type<CrudCommandHandlerInterface<Entity>>;
 
-// Warning: (ae-forgotten-export) The symbol "CreateCrudAdapterProviderConfig" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+export interface CreateCommandHandlerOptions<Entity extends PlainLiteralObject> extends CreateHandlerOptionsBase {
+    baseClass: Type<CrudCommandHandlerInterface<Entity>>;
+    commandClass: Type;
+}
+
 // @public
 export function createCrudAdapterProvider<Entity extends PlainLiteralObject>(config: CreateCrudAdapterProviderConfig<Entity>): Provider<CrudAdapter<Entity>>;
 
-// Warning: (ae-forgotten-export) The symbol "CreateQueryHandlerOptions" needs to be exported by the entry point index.d.ts
-//
+// @public
+export interface CreateCrudAdapterProviderConfig<Entity extends PlainLiteralObject> {
+    adapter: Type<CrudAdapter<Entity>>;
+    entity: string;
+}
+
+// @public (undocumented)
+export interface CreateHandlerOptionsBase extends CrudControllerEntityInterface {
+    methodName?: string;
+    resolverClass?: Type<CrudResolverInterface> & CrudResolverStatic;
+}
+
 // @public
 export function createQueryHandler<Entity extends PlainLiteralObject>(options: CreateQueryHandlerOptions<Entity>): Type<CrudQueryBaseHandler<Entity>>;
+
+// @public (undocumented)
+export interface CreateQueryHandlerOptions<Entity extends PlainLiteralObject> extends CreateHandlerOptionsBase {
+    baseClass: Type<CrudQueryBaseHandler<Entity>>;
+    queryClass: Type;
+}
+
+// @public (undocumented)
+export const CRUD_ASYNC_OPTIONS_TYPE: ConfigurableModuleAsyncOptions<CrudModuleOptionsInterface, "create"> & Partial<CrudModuleOptionsExtrasInterface>;
+
+// @public (undocumented)
+export const CRUD_OPTIONS_TYPE: CrudModuleOptionsInterface & Partial<CrudModuleOptionsExtrasInterface>;
 
 // @public
 export const CRUD_REQUEST_POLICY_TOKEN = "CRUD_REQUEST_POLICY_TOKEN";
@@ -160,12 +240,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
         join?: boolean | undefined;
         narrow?: boolean | undefined;
     }): Promise<Entity>;
-    // Warning: (ae-forgotten-export) The symbol "CrudContextOptionsInterface" needs to be exported by the entry point index.d.ts
     getPrimaryParams(options: CrudContextOptionsInterface<Entity>): EntityColumn<Entity>[];
     protected getReadColumns(context: CrudContextInterface<Entity>): Pick<RepositoryFindOneOptions<Entity>, 'select' | 'within'>;
     protected getSelectFields(entity: string, query: CrudParsedQueryInterface<Entity>, options: CrudQueryOptionsInterface<Entity>): (keyof Entity)[];
     getSkip(query: CrudParsedQueryInterface<Entity>, take: number | null): number | null;
-    // Warning: (ae-forgotten-export) The symbol "CrudQueryOptionsInterface" needs to be exported by the entry point index.d.ts
     getTake(query: CrudParsedQueryInterface<Entity>, options: CrudQueryOptionsInterface<Entity>): number | null;
     // (undocumented)
     protected initColumnMetadata(): void;
@@ -216,8 +294,6 @@ export class CrudAdapterResolver implements CrudResolverInterface {
     update<Entity extends PlainLiteralObject>(ctx: CrudContextInterface<Entity>, dto: DeepPartial<Entity>): Promise<Entity>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudDecoratorMetadata" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudAllow: (<Entity extends PlainLiteralObject = PlainLiteralObject>(fields: CrudQueryOptionsInterface<Entity>["allow"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
@@ -227,43 +303,58 @@ export class CrudAllowAllPolicy implements CrudRequestPolicyInterface {
     check(): void;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudReflectableDecorator" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudApiBody: CrudReflectableDecorator<ApiBodyOptions, ApiBodyOptions>;
 
 // @public
 export function CrudApiOperation(options?: ApiOperationOptions): MethodDecorator;
 
-// Warning: (ae-forgotten-export) The symbol "ApiParamDecoratorFn" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ApiParamMetadata" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudApiParam: ApiParamDecoratorFn & CrudDecoratorMetadata<ApiParamMetadata>;
 
-// Warning: (ae-forgotten-export) The symbol "ApiQueryDecoratorFn" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ApiQueryMetadata" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudApiQuery: ApiQueryDecoratorFn & CrudDecoratorMetadata<ApiQueryMetadata>;
 
-// Warning: (ae-forgotten-export) The symbol "ApiResponseDecoratorFn" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ApiResponseMetadata" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudApiResponse: ApiResponseDecoratorFn & CrudDecoratorMetadata<ApiResponseMetadata>;
 
-// Warning: (ae-forgotten-export) The symbol "CrudBodyDecoratorFn" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "CrudBodyMetadataInterface" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+export type CrudAsyncOptions = Omit<typeof CRUD_ASYNC_OPTIONS_TYPE, 'global'>;
+
 // @public
 export const CrudBody: CrudBodyDecoratorFn & CrudDecoratorMetadata<CrudBodyMetadataInterface[]>;
+
+// @public (undocumented)
+export type CrudBodyDecoratorFn = (options?: CrudBodyOptionsInterface) => ParameterDecorator;
+
+// @public (undocumented)
+export interface CrudBodyMetadataInterface {
+    // (undocumented)
+    parameterIndex: number;
+    // (undocumented)
+    pipes: CrudBodyOptionsInterface['pipes'];
+    // (undocumented)
+    schema: CrudBodyOptionsInterface['schema'];
+    // (undocumented)
+    validation: CrudBodyOptionsInterface['validation'];
+}
+
+// @public (undocumented)
+export interface CrudBodyOptionsInterface {
+    // (undocumented)
+    pipes?: (Type<PipeTransform> | PipeTransform)[];
+    schema?: z.ZodType;
+    validation?: CrudBodyValidationOptionsInterface | false;
+}
+
+// @public
+export interface CrudBodyValidationOptionsInterface extends StandardSchemaValidationPipeOptions {
+    allowEmpty?: boolean;
+}
 
 // @public
 export const CrudCache: (<Entity extends PlainLiteralObject = PlainLiteralObject>(cache: CrudQueryOptionsInterface<Entity>["cache"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
-// Warning: (ae-forgotten-export) The symbol "CrudCommandOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudCommand: (<Entity extends PlainLiteralObject = PlainLiteralObject>(options: CrudCommandOptionsInterface<Entity>) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
@@ -276,15 +367,35 @@ export class CrudCommandBaseHandler<Entity extends PlainLiteralObject = PlainLit
     execute(_command: CrudCommandInterface<Entity>): Promise<Entity | Entity[] | null>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudCommandHandlerOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudCommandHandler: (<Entity extends PlainLiteralObject = PlainLiteralObject>(options?: CrudCommandHandlerOptionsInterface<Entity>) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
+
+// @public
+export interface CrudCommandHandlerInterface<Entity extends PlainLiteralObject = PlainLiteralObject, _Relations extends PlainLiteralObject[] = PlainLiteralObject[]> {
+    // (undocumented)
+    readonly crudAdapter?: CrudAdapter<Entity>;
+    // (undocumented)
+    execute(command: CrudCommandInterface<Entity>): Promise<Entity | Entity[] | null>;
+}
+
+// @public
+export interface CrudCommandHandlerOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> {
+    handler?: Type<CrudCommandHandlerInterface<Entity>>;
+    handlerTemplate?: Type<CrudCommandHandlerInterface<Entity>>;
+    resolved?: Type<CrudCommandHandlerInterface<Entity>>;
+}
 
 // @public
 export interface CrudCommandInterface<Entity extends PlainLiteralObject> {
     // (undocumented)
     readonly context: CrudContextInterface<Entity>;
+}
+
+// @public
+export interface CrudCommandOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> {
+    command?: Type<CrudCommandInterface<Entity>>;
+    commandTemplate?: Type<CrudCommandInterface<Entity>>;
+    resolved?: Type<CrudCommandInterface<Entity>>;
 }
 
 // @public
@@ -306,9 +417,17 @@ export interface CrudContextInterface<T extends PlainLiteralObject = PlainLitera
 }
 
 // @public (undocumented)
+export interface CrudContextOptionsInterface<T extends PlainLiteralObject> {
+    // (undocumented)
+    params?: CrudParamsOptionsInterface<T>;
+    // (undocumented)
+    query?: CrudQueryOptionsInterface<T>;
+    // (undocumented)
+    route?: CrudRouteOptionsInterface<T>;
+}
+
+// @public (undocumented)
 export class CrudContextOverlay<T extends PlainLiteralObject = PlainLiteralObject> extends ContextOverlayInterceptor {
-    // Warning: (ae-forgotten-export) The symbol "CrudMetaview" needs to be exported by the entry point index.d.ts
-    // Warning: (ae-forgotten-export) The symbol "CrudModuleSettingsInterface" needs to be exported by the entry point index.d.ts
     constructor(reflectionService: CrudMetaview<T>, moduleRef: ModuleRef, settings: CrudModuleSettingsInterface);
     // (undocumented)
     attach(context: ExecutionContext): void;
@@ -324,9 +443,12 @@ export interface CrudControllerClassOptionsInterface {
     class: Type;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudControllerEntityInterface" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "CrudTransactionalInterface" needs to be exported by the entry point index.d.ts
-//
+// @public
+export interface CrudControllerEntityInterface {
+    entity: string;
+    name?: string;
+}
+
 // @public
 export interface CrudControllerOptionsInterface<T extends PlainLiteralObject> extends ControllerOptions, CrudControllerEntityInterface, CrudTransactionalInterface {
     adapter?: CrudAdapterProvider<T>;
@@ -335,8 +457,6 @@ export interface CrudControllerOptionsInterface<T extends PlainLiteralObject> ex
     response?: CrudResponseConfig;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudRouteCommandOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudCreate: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
 
@@ -352,8 +472,6 @@ export class CrudCreateBatchCommand<Entity extends PlainLiteralObject, Creatable
     readonly dto: CrudCreateBatchInterface<Creatable>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudWithBodyCommandHandler" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class CrudCreateBatchHandler<Entity extends PlainLiteralObject = PlainLiteralObject, Body extends Entity = Entity> extends CrudWithBodyCommandHandler<Entity> {
     // (undocumented)
@@ -390,6 +508,16 @@ export class CrudDecoratorException extends CrudException {
 }
 
 // @public
+export interface CrudDecoratorMetadata<_TTransformed = unknown> {
+    // (undocumented)
+    DEDUPE_BY?: string;
+    // (undocumented)
+    KEY: string;
+    // (undocumented)
+    LOOKUP_TARGET: CrudMetadataLookupTarget;
+}
+
+// @public
 export const CrudDelete: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
 
 // @public (undocumented)
@@ -416,8 +544,17 @@ export class CrudException extends RuntimeException {
 // @public
 export const CrudExclude: (<Entity extends PlainLiteralObject = PlainLiteralObject>(exclude: CrudQueryOptionsInterface<Entity>["exclude"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
+// @public (undocumented)
+export interface CrudExtraDecoratorsInterface {
+    // (undocumented)
+    extraDecorators?: ReturnType<typeof applyDecorators>[];
+}
+
 // @public
 export const CrudFilter: (<Entity extends PlainLiteralObject = PlainLiteralObject>(filters: CrudQueryOptionsInterface<Entity>["filter"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
+
+// @public
+export type CrudForFeatureOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> = ConfigurableCrudOptions<Entity>;
 
 // @public
 export const CrudJoin: (<Entity extends PlainLiteralObject = PlainLiteralObject>(join: CrudQueryOptionsInterface<Entity>["join"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
@@ -425,8 +562,6 @@ export const CrudJoin: (<Entity extends PlainLiteralObject = PlainLiteralObject>
 // @public
 export const CrudLimit: (<Entity extends PlainLiteralObject = PlainLiteralObject>(limit: CrudQueryOptionsInterface<Entity>["limit"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
-// Warning: (ae-forgotten-export) The symbol "CrudRouteQueryOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudList: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteQueryOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
 
@@ -446,27 +581,105 @@ export class CrudListQuery<Entity extends PlainLiteralObject> implements CrudQue
 // @public
 export const CrudMaxLimit: (<Entity extends PlainLiteralObject = PlainLiteralObject>(maxLimit: CrudQueryOptionsInterface<Entity>["maxLimit"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
-// Warning: (ae-forgotten-export) The symbol "CrudModuleClass" needs to be exported by the entry point index.d.ts
-//
+// @public
+export const CrudMetadataLookupTarget: {
+    readonly Method: "method";
+    readonly Class: "class";
+    readonly Parameter: "parameter";
+    readonly MethodAndClass: "method-and-class";
+};
+
+// @public (undocumented)
+export type CrudMetadataLookupTarget = (typeof CrudMetadataLookupTarget)[keyof typeof CrudMetadataLookupTarget];
+
+// @public (undocumented)
+export class CrudMetaview<Entity extends PlainLiteralObject = PlainLiteralObject> {
+    // (undocumented)
+    getAdapter(target: ControllerTarget): Type | undefined;
+    getAllow(target: ControllerTarget, handler: MethodHandler): EntityColumn<Entity>[] | undefined;
+    // (undocumented)
+    getAllParamOptions(target: ControllerTarget, handler: MethodHandler): CrudParamsOptionsInterface<Entity> | undefined;
+    // (undocumented)
+    getAllSerializationOptions(target: ControllerTarget, handler: MethodHandler): CrudSerializationOptionsInterface | undefined;
+    // (undocumented)
+    getApiBodyOptions(handler: MethodHandler): ApiBodyOptions | undefined;
+    // (undocumented)
+    getApiParamsOptions(handler: MethodHandler): ApiParamOptions[] | undefined;
+    // (undocumented)
+    getApiQueryOptions(handler: MethodHandler): ApiQueryOptions[][] | undefined;
+    // (undocumented)
+    getApiResponseOptions(handler: MethodHandler): ApiResponseOptions[] | undefined;
+    // (undocumented)
+    getBodyParamOptions(handler: MethodHandler): CrudBodyMetadataInterface[] | undefined;
+    // (undocumented)
+    getCommand(handler: MethodHandler): CrudCommandOptionsInterface<Entity> | undefined;
+    // (undocumented)
+    getCommandHandler(handler: MethodHandler): CrudCommandHandlerOptionsInterface<Entity> | undefined;
+    // (undocumented)
+    getContextOptions(target: ControllerTarget, handler: MethodHandler): CrudOptionsInterface<Entity>;
+    // (undocumented)
+    getEntity(target: ControllerTarget): string | undefined;
+    getFilter(target: ControllerTarget, handler: MethodHandler): RouteFilter<Entity> | undefined;
+    // (undocumented)
+    getName(target: ControllerTarget): string | undefined;
+    // (undocumented)
+    getOperation(handler: MethodHandler): Operation | undefined;
+    // (undocumented)
+    getQuery(handler: MethodHandler): CrudQueryDecoratorOptionsInterface<Entity> | undefined;
+    // (undocumented)
+    getQueryHandler(handler: MethodHandler): CrudQueryHandlerOptionsInterface<Entity> | undefined;
+    // (undocumented)
+    getRequestBody(target: ControllerTarget, handler: MethodHandler): CrudSchema | undefined;
+    // (undocumented)
+    getRequestBodyBatch(target: ControllerTarget, handler: MethodHandler): CrudSchema | undefined;
+    // (undocumented)
+    getRequireVersion(target: ControllerTarget, handler: MethodHandler): boolean;
+    getResolver(target: ControllerTarget, handler: MethodHandler): (Type<CrudResolverInterface> & CrudResolverStatic) | undefined;
+    // (undocumented)
+    getResponsePaginated(target: ControllerTarget, handler: MethodHandler): CrudSchema | undefined;
+    // (undocumented)
+    getResponseResource(target: ControllerTarget, handler: MethodHandler): CrudSchema | undefined;
+    // (undocumented)
+    getReturnDeleted(target: ControllerTarget, handler: MethodHandler): boolean;
+    // (undocumented)
+    getReturnRestored(target: ControllerTarget, handler: MethodHandler): boolean;
+    // (undocumented)
+    getValidationOptions(target: ControllerTarget, handler?: MethodHandler): CrudValidationOptions<Entity> | undefined;
+}
+
 // @public (undocumented)
 export class CrudModule extends CrudModuleClass {
     static forFeature<Entity extends PlainLiteralObject = PlainLiteralObject>(options: CrudModuleForFeatureOptionsInterface<Entity>): DynamicModule;
     static forRoot(options: CrudOptions): DynamicModule;
     // (undocumented)
     static forRootAsync(options: CrudAsyncOptions): DynamicModule;
-    // Warning: (ae-forgotten-export) The symbol "CrudOptions" needs to be exported by the entry point index.d.ts
     static register(options: Omit<CrudOptions, 'settings'>): DynamicModule;
-    // Warning: (ae-forgotten-export) The symbol "CrudAsyncOptions" needs to be exported by the entry point index.d.ts
     static registerAsync(options: Omit<CrudAsyncOptions, 'useFactory'> & {
         useFactory?: (...args: Parameters<NonNullable<CrudAsyncOptions['useFactory']>>) => Omit<CrudModuleOptionsInterface, 'settings'> | Promise<Omit<CrudModuleOptionsInterface, 'settings'>>;
     }): DynamicModule;
 }
 
+// @public (undocumented)
+export const CrudModuleClass: ConfigurableModuleCls<CrudModuleOptionsInterface, "register", "create", CrudModuleOptionsExtrasInterface>;
+
 // @public
 export interface CrudModuleForFeatureOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> extends CrudModuleOptionsInterface {
-    // Warning: (ae-forgotten-export) The symbol "CrudForFeatureOptionsInterface" needs to be exported by the entry point index.d.ts
     crud: CrudForFeatureOptionsInterface<Entity>;
     requestPolicy?: CrudModuleOptionsInterface['requestPolicy'];
+}
+
+// @public (undocumented)
+export type CrudModuleOptionsExtrasInterface = Pick<DynamicModule, 'global' | 'imports'>;
+
+// @public (undocumented)
+export interface CrudModuleOptionsInterface {
+    requestPolicy?: CrudRequestPolicyInterface;
+    settings?: CrudModuleSettingsInterface;
+}
+
+// @public
+export interface CrudModuleSettingsInterface {
+    maxLimit?: number | false;
 }
 
 // @public
@@ -504,9 +717,19 @@ export class CrudOperationResolver implements CrudResolverInterface {
 }
 
 // @public (undocumented)
+export type CrudOptions = Omit<typeof CRUD_OPTIONS_TYPE, 'global'>;
+
+// @public (undocumented)
+export interface CrudOptionsInterface<T extends PlainLiteralObject> {
+    // (undocumented)
+    params?: CrudParamsOptionsInterface<T>;
+    // (undocumented)
+    query?: CrudQueryOptionsInterface<T>;
+    validation?: StandardSchemaValidationPipeOptions | false;
+}
+
+// @public (undocumented)
 export interface CrudParamOptionInterface<T extends PlainLiteralObject> {
-    // Warning: (ae-forgotten-export) The symbol "SwaggerEnumType" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     enum?: SwaggerEnumType;
     // (undocumented)
@@ -544,8 +767,6 @@ export interface CrudParsedQueryInterface<T extends PlainLiteralObject> {
     or: WhereCondition<T>[];
     // (undocumented)
     page: number | undefined;
-    // Warning: (ae-forgotten-export) The symbol "SCondition" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     search: SCondition<T> | undefined;
     // (undocumented)
@@ -570,13 +791,9 @@ export class CrudPreconditionRequiredException extends CrudException {
     };
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudQueryDecoratorOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudQuery: (<Entity extends PlainLiteralObject = PlainLiteralObject>(options: CrudQueryDecoratorOptionsInterface<Entity>) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
-// Warning: (ae-forgotten-export) The symbol "CrudQueryHandlerInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class CrudQueryBaseHandler<Entity extends PlainLiteralObject = PlainLiteralObject> implements CrudQueryHandlerInterface<Entity> {
     constructor(crudAdapter: CrudAdapter<Entity>);
@@ -587,6 +804,13 @@ export class CrudQueryBaseHandler<Entity extends PlainLiteralObject = PlainLiter
 }
 
 // @public
+export type CrudQueryDecoratorOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject> = {
+    query?: Type<CrudQueryInterface<Entity>>;
+    queryTemplate?: Type<CrudQueryInterface<Entity>>;
+    resolved?: Type<CrudQueryInterface<Entity>>;
+};
+
+// @public
 export class CrudQueryException extends CrudException {
     constructor(entityKey: string, options?: RuntimeExceptionOptions);
     // (undocumented)
@@ -595,15 +819,48 @@ export class CrudQueryException extends CrudException {
     };
 }
 
-// Warning: (ae-forgotten-export) The symbol "CrudQueryHandlerOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export const CrudQueryHandler: (<Entity extends PlainLiteralObject = PlainLiteralObject, Relations extends PlainLiteralObject[] = PlainLiteralObject[]>(options?: CrudQueryHandlerOptionsInterface<Entity, Relations>) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
+
+// @public
+export interface CrudQueryHandlerInterface<Entity extends PlainLiteralObject = PlainLiteralObject, _Relations extends PlainLiteralObject[] = PlainLiteralObject[]> {
+    // (undocumented)
+    crudAdapter: CrudAdapter<Entity>;
+    // (undocumented)
+    execute(query: CrudQueryInterface<Entity>): Promise<Entity | CrudResponsePaginatedInterface<Entity>>;
+}
+
+// @public
+export interface CrudQueryHandlerOptionsInterface<Entity extends PlainLiteralObject = PlainLiteralObject, Relations extends PlainLiteralObject[] = PlainLiteralObject[]> {
+    handler?: Type<CrudQueryHandlerInterface<Entity, Relations>>;
+    handlerTemplate?: Type<CrudQueryHandlerInterface<Entity, Relations>>;
+    resolved?: Type<CrudQueryHandlerInterface<Entity, Relations>>;
+}
 
 // @public
 export interface CrudQueryInterface<Entity extends PlainLiteralObject> {
     // (undocumented)
     readonly context: CrudContextInterface<Entity>;
+}
+
+// @public (undocumented)
+export interface CrudQueryOptionsInterface<T extends PlainLiteralObject> {
+    // (undocumented)
+    allow?: EntityColumn<T>[];
+    // (undocumented)
+    cache?: number | false;
+    // (undocumented)
+    exclude?: EntityColumn<T>[];
+    filter?: QueryFilterOption<T> | WhereClause[];
+    // (undocumented)
+    join?: JoinClause[];
+    // (undocumented)
+    limit?: number;
+    maxLimit?: number | false;
+    // (undocumented)
+    persist?: EntityColumn<T>[];
+    // (undocumented)
+    sort?: OrderSortKey<T>[];
 }
 
 // @public
@@ -626,6 +883,12 @@ export class CrudReadQuery<Entity extends PlainLiteralObject> implements CrudQue
     constructor(context: CrudContextInterface<Entity>);
     // (undocumented)
     readonly context: CrudContextInterface<Entity>;
+}
+
+// @public
+export interface CrudReflectableDecorator<TConstraint, TTransformed = TConstraint> extends ReflectableDecorator<TConstraint, TTransformed>, CrudDecoratorMetadata<TTransformed> {
+    // (undocumented)
+    <T extends TConstraint>(opts?: T): CustomDecorator;
 }
 
 // @public
@@ -678,6 +941,12 @@ export interface CrudRequestPolicyInterface {
 export const CrudRequireVersion: ((value?: boolean) => MethodDecorator & ClassDecorator) & CrudDecoratorMetadata<boolean>;
 
 // @public
+export interface CrudResolvedHandlerOptions {
+    // (undocumented)
+    resolved?: Type;
+}
+
+// @public
 export const CrudResolver: CrudReflectableDecorator<unknown, unknown>;
 
 // @public
@@ -700,6 +969,12 @@ export interface CrudResolverInterface {
     softDelete<Entity extends PlainLiteralObject>(ctx: CrudContextInterface<Entity>): Promise<Entity | null>;
     // (undocumented)
     update<Entity extends PlainLiteralObject>(ctx: CrudContextInterface<Entity>, dto: DeepPartial<Entity>): Promise<Entity>;
+}
+
+// @public
+export interface CrudResolverStatic {
+    decorateCommandHandler(handlerClass: Type, commandClass: Type): void;
+    decorateQueryHandler(handlerClass: Type, queryClass: Type): void;
 }
 
 // @public
@@ -755,6 +1030,49 @@ export const CrudReturnDeleted: CrudReflectableDecorator<boolean, boolean>;
 
 // @public
 export const CrudReturnRestored: CrudReflectableDecorator<boolean, boolean>;
+
+// @public (undocumented)
+export interface CrudRouteCommandOptionsInterface<T extends PlainLiteralObject = PlainLiteralObject> extends CrudRouteCtlrOptionsInterface<T>, CrudTransactionalInterface {
+    // (undocumented)
+    command?: Type<CrudCommandInterface<T>>;
+    // (undocumented)
+    commandHandler?: Type<CrudCommandHandlerInterface<T>>;
+}
+
+// @public (undocumented)
+export interface CrudRouteCtlrOptionsInterface<T extends PlainLiteralObject> {
+    // (undocumented)
+    api?: {
+        operation?: ApiOperationOptions;
+        query?: ApiQueryOptions[];
+        params?: ApiParamOptions;
+        body?: ApiBodyOptions;
+        response?: ApiResponseOptions;
+    };
+    // (undocumented)
+    path?: string | string[];
+    request?: CrudRequestConfig<T>;
+    response?: CrudResponseConfig;
+}
+
+// @public
+export interface CrudRouteOptionsInterface<T extends PlainLiteralObject> {
+    command?: Type<CrudCommandInterface<T>>;
+    commandHandler?: CrudResolvedHandlerOptions;
+    query?: Type<CrudQueryInterface<T>>;
+    queryHandler?: CrudResolvedHandlerOptions;
+    requireVersion?: boolean;
+    returnDeleted?: boolean;
+    returnRestored?: boolean;
+}
+
+// @public (undocumented)
+export interface CrudRouteQueryOptionsInterface<T extends PlainLiteralObject = PlainLiteralObject> extends CrudRouteCtlrOptionsInterface<T>, CrudTransactionalInterface {
+    // (undocumented)
+    query?: Type<CrudQueryInterface<T>>;
+    // (undocumented)
+    queryHandler?: Type<CrudQueryHandlerInterface<T>>;
+}
 
 // @public
 export type CrudSchema<T = unknown> = z.ZodType<T>;
@@ -819,6 +1137,11 @@ export interface CrudSpecContextInterface {
     operation: Operation;
 }
 
+// @public (undocumented)
+export interface CrudTransactionalInterface {
+    transactional?: boolean | TransactionalOptions;
+}
+
 // @public
 export const CrudUpdate: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
 
@@ -840,8 +1163,6 @@ export class CrudUpdateHandler<Entity extends PlainLiteralObject = PlainLiteralO
 // @public
 export const CrudValidate: (<Entity extends PlainLiteralObject = PlainLiteralObject>(options?: CrudValidationOptions<Entity>) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
-// Warning: (ae-forgotten-export) The symbol "CrudOptionsInterface" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export type CrudValidationOptions<Entity extends PlainLiteralObject> = CrudOptionsInterface<Entity>['validation'];
 
@@ -854,8 +1175,20 @@ export class CrudWithBodyCommand<Entity extends PlainLiteralObject, Body extends
     readonly dto: Body | CrudCreateBatchInterface<Body>;
 }
 
+// @public (undocumented)
+export class CrudWithBodyCommandHandler<Entity extends PlainLiteralObject = PlainLiteralObject, Body extends DeepPartial<Entity> = DeepPartial<Entity>> extends CrudCommandBaseHandler<Entity> {
+    constructor(crudAdapter: CrudAdapter<Entity>);
+    // (undocumented)
+    readonly crudAdapter: CrudAdapter<Entity>;
+    // (undocumented)
+    execute(_command: CrudWithBodyCommand<Entity, Body>): Promise<Entity | Entity[]>;
+}
+
 // @public
 export function InjectCrudAdapter(name: string): PropertyDecorator & ParameterDecorator;
+
+// @public (undocumented)
+export type MethodHandler = Function;
 
 export { Operation }
 
@@ -876,9 +1209,47 @@ export function paginatedSchema<T extends z.ZodType>(itemSchema: T): z.ZodObject
     pageCount: z.ZodNumber;
 }, z.core.$strip>;
 
-// Warnings were encountered during analysis:
-//
-// src/crud.module.ts:38:7 - (ae-forgotten-export) The symbol "CrudModuleOptionsInterface" needs to be exported by the entry point index.d.ts
+// @public (undocumented)
+export type QueryFilterOption<T extends PlainLiteralObject> = WhereCondition<T>[] | SCondition<T>;
+
+// @public
+export type RouteFilter<Entity extends PlainLiteralObject> = NonNullable<CrudQueryOptionsInterface<Entity>['filter']>;
+
+// @public (undocumented)
+export type SCondition<T extends PlainLiteralObject> = SFields<T> | SConditionAND<T>;
+
+// @public (undocumented)
+export type SConditionAND<T extends PlainLiteralObject> = {
+    [key: string]: unknown;
+    $and?: Array<SCondition<T>>;
+    $or?: never;
+};
+
+// @public (undocumented)
+export type SField = SPrimitivesVal | SFieldOperator;
+
+// @public (undocumented)
+export type SFieldOperator = {
+    [K in CondOperator]?: SFieldValues;
+} & {
+    $or?: SFieldOperator;
+    $and?: never;
+};
+
+// @public (undocumented)
+export type SFields<T extends PlainLiteralObject> = Partial<Record<EntityColumn<T>, SField | Array<SFields<T> | SConditionAND<T>> | undefined | null>> & {
+    $or?: Array<SCondition<T>>;
+    $and?: never;
+};
+
+// @public (undocumented)
+export type SFieldValues = SPrimitivesVal | Array<SPrimitivesVal>;
+
+// @public (undocumented)
+export type SPrimitivesVal = string | number | boolean;
+
+// @public (undocumented)
+export type SwaggerEnumType = (string | number | boolean)[] | Record<string, string | number | boolean | object>;
 
 // (No @packageDocumentation comment for this package)
 

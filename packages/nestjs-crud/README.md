@@ -1709,3 +1709,7 @@ Hook method decorators from `@concepta/nestjs-repository`:
 | --- | --- |
 | `@concepta/nestjs-crud` | Module, adapter, decorators, the adapter and operation resolvers, queries/commands/handlers, request policy, schema factories (`paginatedSchema`, `createBatchSchema`), specifications, exceptions |
 | `@concepta/nestjs-crud/optional/cqrs` | `CrudCqrsResolver`. Requires `@nestjs/cqrs` |
+
+The types `CrudCqrsResolver` uses, such as `CrudResolverInterface` and
+`CrudContextInterface`, come from `@concepta/nestjs-crud` itself; import them
+from there.

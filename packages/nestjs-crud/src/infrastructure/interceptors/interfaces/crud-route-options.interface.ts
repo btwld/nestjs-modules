@@ -6,7 +6,7 @@ import { type CrudQueryInterface } from '../../../application/queries/interfaces
 /**
  * Resolved handler options containing the handler class.
  */
-interface CrudResolvedHandlerOptions {
+export interface CrudResolvedHandlerOptions {
   resolved?: Type;
 }
 

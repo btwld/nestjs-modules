@@ -8,7 +8,7 @@ import {
 
 export type ApiParamMetadata = (ApiParamOptions | undefined)[];
 
-type ApiParamDecoratorFn = (
+export type ApiParamDecoratorFn = (
   options?: ApiParamOptions,
 ) => <T>(
   target: object,

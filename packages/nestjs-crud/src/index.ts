@@ -173,3 +173,91 @@ export { CrudCommandBaseHandler } from './application/commands/handlers/crud-com
 export { CrudQueryBaseHandler } from './application/queries/handlers/crud-query-base.handler.js';
 export { CrudCommandInterface } from './application/commands/interfaces/crud-command.interface.js';
 export { CrudQueryInterface } from './application/queries/interfaces/crud-query.interface.js';
+export { CrudCommandHandlerInterface } from './application/commands/interfaces/crud-command-handler.interface.js';
+export { CrudQueryHandlerInterface } from './application/queries/interfaces/crud-query-handler.interface.js';
+export { CrudWithBodyCommandHandler } from './application/commands/handlers/crud-with-body-command.handler.js';
+export {
+  CreateCommandHandlerOptions,
+  CreateHandlerOptionsBase,
+  CreateQueryHandlerOptions,
+} from './application/utils/create-operation-handlers.js';
+
+// ═══════════════════════════════════════════════════════════════════
+// Types the exports above reach
+// ═══════════════════════════════════════════════════════════════════
+
+// Module definition and options
+export {
+  CrudModuleClass,
+  CrudOptions,
+  CrudAsyncOptions,
+  CRUD_OPTIONS_TYPE,
+  CRUD_ASYNC_OPTIONS_TYPE,
+} from './crud.module-definition.js';
+export { CrudModuleOptionsExtrasInterface } from './infrastructure/config/interfaces/crud-module-options-extras.interface.js';
+export { ControllerTarget, MethodHandler } from './crud.types.js';
+export { CrudResolverStatic } from './infrastructure/resolvers/interfaces/crud-resolver.interface.js';
+export {
+  CrudResolvedHandlerOptions,
+  CrudRouteOptionsInterface,
+} from './infrastructure/interceptors/interfaces/crud-route-options.interface.js';
+export { QueryFilterOption } from './infrastructure/request/query-filter-option.type.js';
+export { CrudBodyOptionsInterface } from './infrastructure/decorators/params/interfaces/crud-body-options.interface.js';
+export { CrudBodyValidationOptionsInterface } from './infrastructure/decorators/params/interfaces/crud-body-validation-options.interface.js';
+export { CrudModuleOptionsInterface } from './infrastructure/config/interfaces/crud-module-options.interface.js';
+export { CrudModuleSettingsInterface } from './infrastructure/config/interfaces/crud-module-settings.interface.js';
+export { CrudForFeatureOptionsInterface } from './infrastructure/config/interfaces/crud-module-for-feature-options.interface.js';
+export { CreateCrudAdapterProviderConfig } from './infrastructure/utils/create-crud-adapter-provider.js';
+
+// Controller, route and request options
+export { CrudControllerEntityInterface } from './infrastructure/interfaces/crud-controller-entity.interface.js';
+export {
+  CrudRouteCommandOptionsInterface,
+  CrudRouteCtlrOptionsInterface,
+  CrudRouteQueryOptionsInterface,
+} from './infrastructure/interfaces/crud-route-ctlr-options.interface.js';
+export { CrudTransactionalInterface } from './infrastructure/interfaces/crud-transactional.interface.js';
+export { SwaggerEnumType } from './infrastructure/interfaces/crud-param-option.interface.js';
+export { CrudExtraDecoratorsInterface } from './infrastructure/utils/interfaces/crud-extra-decorators.interface.js';
+export { CrudContextOptionsInterface } from './infrastructure/interceptors/interfaces/crud-context-options.interface.js';
+export { CrudOptionsInterface } from './infrastructure/request/interfaces/crud-options.interface.js';
+export { CrudQueryOptionsInterface } from './infrastructure/request/interfaces/crud-query-options.interface.js';
+export {
+  SCondition,
+  SConditionAND,
+  CondOperator,
+  SField,
+  SFieldOperator,
+  SFieldValues,
+  SFields,
+  SPrimitivesVal,
+} from './infrastructure/request/crud-query.types.js';
+
+// Decorator option and metadata types
+export { CrudCommandOptionsInterface } from './infrastructure/decorators/routes/crud-command.decorator.js';
+export { CrudCommandHandlerOptionsInterface } from './infrastructure/decorators/routes/crud-command-handler.decorator.js';
+export { CrudQueryDecoratorOptionsInterface } from './infrastructure/decorators/routes/crud-query.decorator.js';
+export { CrudQueryHandlerOptionsInterface } from './infrastructure/decorators/routes/crud-query-handler.decorator.js';
+export { CrudBodyDecoratorFn } from './infrastructure/decorators/params/crud-body.decorator.js';
+export { CrudBodyMetadataInterface } from './infrastructure/decorators/params/interfaces/crud-body-metadata.interface.js';
+export {
+  ApiParamDecoratorFn,
+  ApiParamMetadata,
+} from './infrastructure/decorators/openapi/crud-api-param.decorator.js';
+export {
+  ApiQueryDecoratorFn,
+  ApiQueryMetadata,
+} from './infrastructure/decorators/openapi/crud-api-query.decorator.js';
+export {
+  ApiResponseDecoratorFn,
+  ApiResponseMetadata,
+} from './infrastructure/decorators/openapi/crud-api-response.decorator.js';
+export {
+  CrudDecoratorMetadata,
+  CrudMetadataLookupTarget,
+  CrudReflectableDecorator,
+} from './infrastructure/services/crud-metadata.service.js';
+export {
+  CrudMetaview,
+  RouteFilter,
+} from './infrastructure/services/crud-metaview.service.js';
