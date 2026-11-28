@@ -3,6 +3,7 @@ import { MetadataScanner } from '@nestjs/core';
 
 import { createCommand } from '../../../application/utils/create-operation-classes.js';
 import { createCommandHandler } from '../../../application/utils/create-operation-handlers.js';
+import { CrudDecoratorException } from '../../exceptions/crud-decorator.exception.js';
 import { CrudAdapterResolver } from '../../resolvers/crud-adapter.resolver.js';
 import { CrudMetaview } from '../../services/crud-metaview.service.js';
 import {
@@ -48,9 +49,9 @@ export const CrudInitCommand =
       const name = reflectionService.getName(classTarget);
 
       if (!entity) {
-        throw new Error(
-          `CrudCommand on ${classTarget.name}.${methodName} requires controller entity (use @CrudEntity or @CrudController)`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudCommand on ${classTarget.name}.${methodName} requires controller entity (use @CrudEntity or @CrudController)`,
+        });
       }
 
       const controllerName = getControllerName({ entity, name });
@@ -66,9 +67,9 @@ export const CrudInitCommand =
           commandOptions.commandTemplate,
         );
       } else {
-        throw new Error(
-          `CrudCommand on ${classTarget.name}.${methodName} requires either command or commandTemplate`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudCommand on ${classTarget.name}.${methodName} requires either command or commandTemplate`,
+        });
       }
 
       // Update command metadata with resolved
@@ -85,9 +86,9 @@ export const CrudInitCommand =
 
       // Handler options should always exist for command actions
       if (!handlerOptions) {
-        throw new Error(
-          `CrudCommandHandler on ${classTarget.name}.${methodName} requires handler options`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudCommandHandler on ${classTarget.name}.${methodName} requires handler options`,
+        });
       }
 
       let resolvedHandler: Type;
@@ -120,9 +121,9 @@ export const CrudInitCommand =
           resolverClass,
         });
       } else {
-        throw new Error(
-          `CrudCommandHandler on ${classTarget.name}.${methodName} requires either handler or handlerTemplate`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudCommandHandler on ${classTarget.name}.${methodName} requires either handler or handlerTemplate`,
+        });
       }
 
       // Update handler metadata with resolved

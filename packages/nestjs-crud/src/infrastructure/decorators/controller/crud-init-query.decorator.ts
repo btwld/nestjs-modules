@@ -64,9 +64,9 @@ export const CrudInitQuery =
       } else if (queryOptions.queryTemplate) {
         resolvedQuery = createQuery(controllerName, queryOptions.queryTemplate);
       } else {
-        throw new Error(
-          `CrudQuery on ${classTarget.name}.${methodName} requires either query or queryTemplate`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudQuery on ${classTarget.name}.${methodName} requires either query or queryTemplate`,
+        });
       }
 
       // Update query metadata with resolved
@@ -83,9 +83,9 @@ export const CrudInitQuery =
 
       // Handler options should always exist for query actions
       if (!handlerOptions) {
-        throw new Error(
-          `CrudQueryHandler on ${classTarget.name}.${methodName} requires handler options`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudQueryHandler on ${classTarget.name}.${methodName} requires handler options`,
+        });
       }
 
       let resolvedHandler: Type;
@@ -118,9 +118,9 @@ export const CrudInitQuery =
           resolverClass,
         });
       } else {
-        throw new Error(
-          `CrudQueryHandler on ${classTarget.name}.${methodName} requires either handler or handlerTemplate`,
-        );
+        throw new CrudDecoratorException({
+          message: `CrudQueryHandler on ${classTarget.name}.${methodName} requires either handler or handlerTemplate`,
+        });
       }
 
       // Update handler metadata with resolved

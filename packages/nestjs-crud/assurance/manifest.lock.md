@@ -675,6 +675,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:71f79c4072a6
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command handler with neither a clas…'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command on a controller with no ent…'
   - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command with neither a class nor a …'
   - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command with no handler options'
   - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a query handler with neither a class …'

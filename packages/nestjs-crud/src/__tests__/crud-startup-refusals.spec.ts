@@ -5,6 +5,7 @@ import { Operation, withNamedComponent } from '@concepta/nestjs-core';
 import { CrudCreateCommand } from '../application/commands/impl/crud-create.command.js';
 import { CrudReadQuery } from '../application/queries/impl/crud-read.query.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';
+import { CrudInit } from '../infrastructure/decorators/controller/crud-init.decorator.js';
 import { CrudApiOperation } from '../infrastructure/decorators/openapi/crud-api-operation.decorator.js';
 import { CrudCreate } from '../infrastructure/decorators/operations/crud-create.decorator.js';
 import { CrudRead } from '../infrastructure/decorators/operations/crud-read.decorator.js';
@@ -54,7 +55,12 @@ describe('ConfigurableCrudBuilder options', () => {
 
 describe('CrudInit', () => {
   // Operation decorators built by hand, each missing one piece.
-  it.for<{ name: string; decorators: MethodDecorator[]; message: RegExp }>([
+  it.for<{
+    name: string;
+    decorators: MethodDecorator[];
+    message: RegExp;
+    withoutEntity?: boolean;
+  }>([
     {
       name: 'a query with neither a class nor a template',
       decorators: [CrudOperation(Operation.Read), CrudQuery({})],
@@ -99,7 +105,13 @@ describe('CrudInit', () => {
       ],
       message: /CrudCommandHandler .* requires/,
     },
-  ])('refuses $name', ({ decorators, message }, ctx) =>
+    {
+      name: 'a command on a controller with no entity',
+      decorators: [CrudOperation(Operation.Create), CrudCommand({})],
+      message: /CrudCommand .* requires controller entity/,
+      withoutEntity: true,
+    },
+  ])('refuses $name', ({ decorators, message, withoutEntity }, ctx) =>
     covers('CRUD-INV-019', async (_ctx: unknown) => {
       // The method decorators go on before the class decorator runs.
       const decorate = () => {
@@ -115,10 +127,27 @@ describe('CrudInit', () => {
         for (const decorator of decorators) {
           decorator(Probe.prototype, 'handle', descriptor ?? {});
         }
-        CrudController({ path: 'refusal', entity: ENTITY })(Probe);
+        if (withoutEntity) {
+          CrudInit()(Probe);
+        } else {
+          CrudController({ path: 'refusal', entity: ENTITY })(Probe);
+        }
       };
 
-      expect(thrown(decorate)).toMatch(message);
+      let error: unknown;
+      try {
+        decorate();
+      } catch (caught: unknown) {
+        error = caught;
+      }
+
+      expect({
+        errorCode: error instanceof CrudException ? error.errorCode : 'none',
+        message: error instanceof Error ? error.message : 'nothing thrown',
+      }).toEqual({
+        errorCode: 'CRUD_DECORATOR_ERROR',
+        message: expect.stringMatching(message),
+      });
     })(ctx),
   );
 });
