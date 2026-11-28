@@ -142,10 +142,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-016
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-SEC-077
-- statement: sha256:e1aacbfc9bed
-- covers: none
+- statement: sha256:75cf5a062792
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/exposed-metadata.spec.ts › a repository’s metadata > is what its adapter reports, as an app injects it
 
 ## REPOSITORY-FEAT-017
 
@@ -302,15 +303,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-032
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: REPOSITORY-SEC-043
-- statement: sha256:581b76b71d50
+- statement: sha256:521d4229dd12
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › a read with withDeleted > find hands the adapter withDeleted with the relations it joins
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › a read with withDeleted > findAndCount hands the adapter withDeleted with the relations it joins
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › a read with withDeleted > findOne hands the adapter withDeleted with the relations it joins
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › what a count may take > hands the adapter only which rows match
-  - packages/nestjs-repository/src/repository/__tests__/read-rows.spec.ts › reading rows > reads soft-deleted rows only when withDeleted is set
 
 ## REPOSITORY-FEAT-033
 

@@ -3032,12 +3032,10 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-016',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Reported entity metadata',
-      statement:
-        'A repository’s metadata reports the entity’s name, type, URN, own ' +
-        'columns and declared relations.',
+      statement: `A repository registered through forRoot exposes, as its metadata, the metadata its adapter reports: the entity’s name, type, URN, own columns and declared relations. What each adapter reports is its conformance run’s.`,
       boundedBy: ['REPOSITORY-SEC-077'],
       evidence: {
         code: [
@@ -3435,12 +3433,10 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-032',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Reading soft-deleted rows',
-      statement:
-        'A read or count with withDeleted includes soft-deleted rows, on the ' +
-        'entity and on every relation it joins.',
+      statement: `A read or count with withDeleted hands the adapter withDeleted for the entity and with every relation it joins. Including the soft-deleted rows, the entity’s and its joined relations’, is the adapter’s, checked by its conformance run.`,
       boundedBy: ['REPOSITORY-SEC-043'],
       evidence: {
         code: [

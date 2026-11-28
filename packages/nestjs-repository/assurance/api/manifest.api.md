@@ -1997,10 +1997,10 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-016";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Reported entity metadata";
-        readonly statement: string;
+        readonly statement: "A repository registered through forRoot exposes, as its metadata, the metadata its adapter reports: the entity’s name, type, URN, own columns and declared relations. What each adapter reports is its conformance run’s.";
         readonly boundedBy: ["REPOSITORY-SEC-077"];
         readonly evidence: {
             readonly code: [{
@@ -2241,10 +2241,10 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-032";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Reading soft-deleted rows";
-        readonly statement: string;
+        readonly statement: "A read or count with withDeleted hands the adapter withDeleted for the entity and with every relation it joins. Including the soft-deleted rows, the entity’s and its joined relations’, is the adapter’s, checked by its conformance run.";
         readonly boundedBy: ["REPOSITORY-SEC-043"];
         readonly evidence: {
             readonly code: [{

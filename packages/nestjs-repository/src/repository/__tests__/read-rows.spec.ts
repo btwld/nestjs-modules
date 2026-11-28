@@ -93,27 +93,26 @@ describe('reading rows', () => {
     }),
   );
 
-  it(
-    'reads soft-deleted rows only when withDeleted is set',
-    covers('REPOSITORY-FEAT-032', async () => {
-      const [deleted] = await widgets.find({ where: Where.eq('name', 'a') });
-      if (deleted) await widgets.softDelete({ ...deleted, dateDeleted: null });
+  // The memory adapter's own filtering: what an adapter includes is its
+  // conformance run's, not a repository entry's.
+  it('reads soft-deleted rows only when withDeleted is set', async () => {
+    const [deleted] = await widgets.find({ where: Where.eq('name', 'a') });
+    if (deleted) await widgets.softDelete({ ...deleted, dateDeleted: null });
 
-      const live = await widgets.find({ where: RED, order: BY_NAME_DESC });
-      const all = await widgets.find({
-        where: RED,
-        order: BY_NAME_DESC,
-        withDeleted: true,
-      });
-      const counted = await widgets.count({ where: RED, withDeleted: true });
+    const live = await widgets.find({ where: RED, order: BY_NAME_DESC });
+    const all = await widgets.find({
+      where: RED,
+      order: BY_NAME_DESC,
+      withDeleted: true,
+    });
+    const counted = await widgets.count({ where: RED, withDeleted: true });
 
-      expect([names(live), names(all), counted]).toEqual([
-        ['d', 'c'],
-        ['d', 'c', 'a'],
-        3,
-      ]);
-    }),
-  );
+    expect([names(live), names(all), counted]).toEqual([
+      ['d', 'c'],
+      ['d', 'c', 'a'],
+      3,
+    ]);
+  });
 
   it(
     'count counts the rows where matches, whatever page is asked for',
