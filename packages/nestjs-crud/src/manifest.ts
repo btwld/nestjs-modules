@@ -741,8 +741,7 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-033',
-      status: 'accepted',
-      decidedIn: 'CRUD-DEC-021',
+      status: 'candidate',
       title: 'A filter $between gives two values',
       statement:
         'A filter or or condition with $between must give exactly two ' +
@@ -754,6 +753,8 @@ export const manifest = defineManifest({
             symbol: 'CrudQueryParser#conditionParser',
           },
         ],
+        decisions: ['CRUD-DEC-023'],
+        findings: ['CRUD-FND-067'],
       },
     },
     {

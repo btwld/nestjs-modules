@@ -1340,7 +1340,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-033
 
-- kind: SEC · status: accepted · decidedIn: CRUD-DEC-021
+- kind: SEC · status: candidate
 - statement: sha256:836b69e65bd3
 - covers:
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1, which does not give two values

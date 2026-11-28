@@ -494,8 +494,7 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-033";
-        readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-021";
+        readonly status: "candidate";
         readonly title: "A filter $between gives two values";
         readonly statement: string;
         readonly evidence: {
@@ -503,6 +502,8 @@ export const manifest: {
                 readonly file: "src/infrastructure/request/crud-query.parser.ts";
                 readonly symbol: "CrudQueryParser#conditionParser";
             }];
+            readonly decisions: ["CRUD-DEC-023"];
+            readonly findings: ["CRUD-FND-067"];
         };
     }, {
         readonly kind: "SEC";
