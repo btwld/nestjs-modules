@@ -15,6 +15,9 @@ For the module in scope (`packages/<pkg>`):
 - the findings ledger, `assurance/findings.json`: what is already open, fixed or settled;
 - the repository's `CLAUDE.md`, whose rules bind every module.
 
+An `ae-forgotten-export` warning on a subpath's API report for a symbol the package's `.` entry
+point exports is not a finding (SHARED-DEC-016).
+
 ## 2. Every finding cites an id or is labelled new
 
 Each finding names the manifest entry, decision record or ledger finding (`FND`) it is about.
