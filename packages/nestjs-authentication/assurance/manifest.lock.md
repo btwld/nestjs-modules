@@ -859,6 +859,12 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Validation > should throw AuthRouterProviderMissingException when provider is empty string
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Validation > should throw AuthRouterProviderMissingException when provider is missing
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses 'a blank provider' with a 400
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses 'a code whose state names a blank prov…' with a 400
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses 'a code whose state names no provider' with a 400
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses 'a code with a blank provider' with a 400
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses 'a provider that is not a string' with a 400
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses 'no provider' with a 400
 
 ## AUTHN-SEC-045
 

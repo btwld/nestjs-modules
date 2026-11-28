@@ -51,13 +51,16 @@ export class AuthRouterGuard implements CanActivate {
 
     // Handle callback case (when code is present)
     if (code) {
-      const callbackProvider = provider ?? this.extractProviderFromState(state);
+      // Trimmed before the check, so a provider of spaces is missing too.
+      const callbackProvider = (
+        provider ?? this.extractProviderFromState(state)
+      )?.trim();
 
       if (!callbackProvider) {
         throw new AuthRouterProviderMissingException();
       }
 
-      return this.executeProviderGuard(callbackProvider.trim(), context);
+      return this.executeProviderGuard(callbackProvider, context);
     }
 
     // Handle initial authorization request

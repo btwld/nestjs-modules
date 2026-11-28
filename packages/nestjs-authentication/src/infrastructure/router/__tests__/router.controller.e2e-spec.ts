@@ -140,6 +140,39 @@ describe('RouterController (e2e)', () => {
     );
   });
 
+  // Only a string provider counts, in the query or, with a code, the state.
+  it.for<{ name: string; url: string }>([
+    { name: 'no provider', url: '/auth-router/login' },
+    { name: 'a blank provider', url: '/auth-router/login?provider=%20%20' },
+    {
+      name: 'a provider that is not a string',
+      url: '/auth-router/login?provider[]=google',
+    },
+    {
+      name: 'a code whose state names no provider',
+      url: `/auth-router/callback?code=c&state=${encodeURIComponent('{}')}`,
+    },
+    {
+      name: 'a code with a blank provider',
+      url: '/auth-router/callback?code=c&provider=%20%20',
+    },
+    {
+      name: 'a code whose state names a blank provider',
+      url: `/auth-router/callback?code=c&state=${encodeURIComponent('{"provider":"  "}')}`,
+    },
+  ])('refuses $name with a 400', ({ url }, ctx) =>
+    covers('AUTHN-SEC-044', async (_ctx: unknown) => {
+      const spy = vi.spyOn(guardsRecord.google, 'canActivate');
+      const { status, body } = await supertest(app.getHttpServer()).get(url);
+
+      expect({ status, errorCode: body.errorCode }).toEqual({
+        status: 400,
+        errorCode: 'AUTH_ROUTER_PROVIDER_MISSING_ERROR',
+      });
+      expect(spy).not.toHaveBeenCalled();
+    })(ctx),
+  );
+
   it(
     'refuses a call that is not HTTP before asking any provider guard',
     covers('AUTHN-SEC-040', async () => {
