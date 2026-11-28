@@ -108,7 +108,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-FEAT-014
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: AUTHN-INV-023
 - statement: sha256:3cabeb0fcbd9
 - covers:
@@ -178,7 +178,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-FEAT-023
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: AUTHN-INV-010, AUTHN-INV-011
 - statement: sha256:10744ffd7c15
 - covers:
@@ -233,9 +233,44 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-FEAT-030
 
-- kind: FEAT · status: candidate
-- statement: sha256:41dc6f48601d
-- covers: none
+- kind: FEAT · status: observed
+- statement: sha256:aa55eb986904
+- covers:
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthRouterAuthenticationFailedExcepti…' has errorCode='AUTH_ROUTER_AUTHENTICATION_FAILED_ERR…'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthRouterConfigNotAvailableException' has errorCode='AUTH_ROUTER_CONFIG_NOT_AVAILABLE_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthRouterException (default)' has errorCode='AUTH_ROUTER_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthRouterGuardInvalidException' has errorCode='AUTH_ROUTER_GUARD_INVALID_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthRouterProviderMissingException' has errorCode='AUTH_ROUTER_PROVIDER_MISSING_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthRouterProviderNotSupportedExcepti…' has errorCode='AUTH_ROUTER_PROVIDER_NOT_SUPPORTED_ER…'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthTransportUnsupportedException' has errorCode='AUTH_TRANSPORT_UNSUPPORTED_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthUserConflictException' has errorCode='AUTH_USER_CONFLICT_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationAccessTokenException' has errorCode='AUTHENTICATION_ACCESS_TOKEN_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationEmailException' has errorCode='AUTHENTICATION_EMAIL_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationException (default)' has errorCode='AUTHENTICATION_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationFeatureConfigException' has errorCode='AUTHENTICATION_FEATURE_CONFIG_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationRefreshTokenException' has errorCode='AUTHENTICATION_REFRESH_TOKEN_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationStrategyRegistrationExc…' has errorCode='AUTHENTICATION_STRATEGY_REGISTRATION_…'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AuthenticationUserPortRequiredExcepti…' has errorCode='AUTHENTICATION_USER_PORT_REQUIRED_ERR…'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'JwtAuthenticationException (default)' has errorCode='AUTH_JWT_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'JwtException (default)' has errorCode='JWT_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'JwtSharedKeyException' has errorCode='AUTHENTICATION_JWT_SHARED_KEY_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'JwtUnauthorizedException' has errorCode='AUTH_JWT_UNAUTHORIZED_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'JwtVerifyException' has errorCode='JWT_VERIFY_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalException (default)' has errorCode='AUTH_LOCAL_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalInvalidCredentialsException' has errorCode='AUTH_LOCAL_INVALID_CREDENTIALS_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalInvalidLoginDataException' has errorCode='AUTH_LOCAL_INVALID_LOGIN_DATA_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalInvalidPasswordException' has errorCode='AUTH_LOCAL_INVALID_CREDENTIALS_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalUnauthorizedException (default)' has errorCode='AUTH_LOCAL_UNAUTHORIZED_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalUserInactiveException' has errorCode='AUTH_LOCAL_INVALID_CREDENTIALS_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'LocalUsernameNotFoundException' has errorCode='AUTH_LOCAL_INVALID_CREDENTIALS_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RecoveryException (default)' has errorCode='AUTH_RECOVERY_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RecoveryOtpInvalidException' has errorCode='AUTH_RECOVERY_OTP_INVALID_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RefreshException (default)' has errorCode='AUTH_REFRESH_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'RefreshUnauthorizedException' has errorCode='AUTH_REFRESH_NOT_AUTHORIZED_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TokenAlreadyRevokedException' has errorCode='TOKEN_ALREADY_REVOKED_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'TokenException (default)' has errorCode='TOKEN_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'VerifyException (default)' has errorCode='AUTH_VERIFY_ERROR'
+  - packages/nestjs-authentication/src/__tests__/exception-fault.spec.ts › exception fault classification > 'VerifyOtpInvalidException' has errorCode='AUTH_VERIFY_OTP_INVALID_ERROR'
 
 ## AUTHN-FEAT-031
 
@@ -316,7 +351,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-INV-010
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:b618b9ded675
 - covers:
   - packages/nestjs-authentication/src/infrastructure/passport/__tests__/jwt-passport.strategy.passport.spec.ts › JwtPassportStrategy under Passport > fails a request with no token with a 401
@@ -360,14 +395,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-INV-016
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:351f316bc18d
 - covers:
   - packages/nestjs-authentication/src/__tests__/registration.e2e-spec.ts › local sign-in without a login schema (e2e) > fails every sign-in with a 500
 
 ## AUTHN-INV-017
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:619738c1ef4f
 - covers:
   - packages/nestjs-authentication/src/__tests__/module-wiring.spec.ts › module wiring > builds no strategy or service whose settings key is absent
@@ -423,7 +458,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-INV-024
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:b217e17f732c
 - covers:
   - packages/nestjs-authentication/src/__tests__/registration.e2e-spec.ts › a register() registration (e2e) > adds the application-wide JWT guard with settings.strategies.jwt

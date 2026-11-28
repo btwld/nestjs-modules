@@ -1204,7 +1204,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'AUTHN-INV-010',
-      status: 'candidate',
+      status: 'observed',
       title: 'How the JWT Passport strategy fails',
       statement:
         'JwtPassportStrategy fails a request with no token with a 401, and ' +
@@ -1294,7 +1294,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'AUTHN-INV-016',
-      status: 'candidate',
+      status: 'observed',
       title: 'Local sign-in without a login schema fails closed',
       statement: 'With no loginSchema, every local sign-in fails with a 500.',
       evidence: { code: [LOCAL_STRATEGY] },
@@ -1302,7 +1302,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'AUTHN-INV-017',
-      status: 'candidate',
+      status: 'observed',
       title: 'A feature that isn’t configured isn’t built',
       statement:
         'A strategy or service whose settings key is absent is not built: ' +
@@ -1433,7 +1433,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'AUTHN-INV-024',
-      status: 'candidate',
+      status: 'observed',
       title: 'What every registration adds application-wide',
       statement:
         'Every registration of the module, register() included, adds the ' +
@@ -1697,7 +1697,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'AUTHN-FEAT-014',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Replacing the JWT messages',
       statement:
@@ -1862,7 +1862,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'AUTHN-FEAT-023',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Passport building blocks',
       statement:
@@ -1983,12 +1983,15 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'AUTHN-FEAT-030',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Stable error codes',
       statement:
-        'Each exception the module throws has its own errorCode ending in ' +
-        '_ERROR, which stays the same across releases.',
+        'Each exception the module throws has an errorCode ending in ' +
+        '_ERROR, which stays the same across releases; the local sign-in ' +
+        'refusals share one, by AUTHN-DEC-002. The exception spec’s ' +
+        'error-code table pins each class to its code, so a changed code ' +
+        'fails a test.',
       evidence: {
         code: [
           {

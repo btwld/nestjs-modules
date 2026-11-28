@@ -41,6 +41,7 @@ import { LocalUnauthorizedException } from '../infrastructure/strategies/local/e
 import { LocalException } from '../infrastructure/strategies/local/exceptions/local.exception.js';
 import { RefreshUnauthorizedException } from '../infrastructure/strategies/refresh/exceptions/refresh-unauthorized.exception.js';
 import { RefreshException } from '../infrastructure/strategies/refresh/exceptions/refresh.exception.js';
+import { covers } from '../manifest.covers.js';
 
 /**
  * Anti-drift check: every `RuntimeException` subclass in this package states
@@ -276,9 +277,13 @@ describe('exception fault classification', () => {
     expect(build().fault).toEqual(fault);
   });
 
-  it.each(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
-    expect(build().errorCode).toEqual(errorCode);
-  });
+  // Pins each class to its code, so a changed code fails here.
+  it.for(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }, ctx) =>
+    covers('AUTHN-FEAT-030', (_ctx: unknown) => {
+      expect(build().errorCode).toEqual(errorCode);
+      expect(errorCode).toMatch(/_ERROR$/);
+    })(ctx),
+  );
 
   it('every RuntimeException subclass in this package is listed above', async () => {
     const discovered = await collectRuntimeExceptionClassNames(

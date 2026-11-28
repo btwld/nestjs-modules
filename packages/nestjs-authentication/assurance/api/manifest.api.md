@@ -1080,7 +1080,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-010";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "How the JWT Passport strategy fails";
         readonly statement: string;
         readonly evidence: {
@@ -1152,7 +1152,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-016";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "Local sign-in without a login schema fails closed";
         readonly statement: "With no loginSchema, every local sign-in fails with a 500.";
         readonly evidence: {
@@ -1164,7 +1164,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-017";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "A feature that isn’t configured isn’t built";
         readonly statement: string;
         readonly evidence: {
@@ -1254,7 +1254,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-024";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "What every registration adds application-wide";
         readonly statement: string;
         readonly evidence: {
@@ -1460,7 +1460,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "AUTHN-FEAT-014";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Replacing the JWT messages";
         readonly statement: string;
@@ -1587,7 +1587,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "AUTHN-FEAT-023";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Passport building blocks";
         readonly statement: string;
@@ -1686,7 +1686,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "AUTHN-FEAT-030";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Stable error codes";
         readonly statement: string;
