@@ -21,6 +21,7 @@ import { TokenException } from '../domain/exceptions/token.exception.js';
 import { AuthTransportUnsupportedException } from '../infrastructure/exceptions/auth-transport-unsupported.exception.js';
 import { AuthUserConflictException } from '../infrastructure/exceptions/auth-user-conflict.exception.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
+import { AuthenticationStrategyRegistrationException } from '../infrastructure/exceptions/authentication-strategy-registration.exception.js';
 import { JwtVerifyException } from '../infrastructure/jwt/exceptions/jwt-verify.exception.js';
 import { JwtException } from '../infrastructure/jwt/exceptions/jwt.exception.js';
 import { RecoveryOtpInvalidException } from '../infrastructure/mfa/recovery/exceptions/recovery-otp-invalid.exception.js';
@@ -125,6 +126,12 @@ const CASES: {
     errorCode: 'AUTHENTICATION_FEATURE_CONFIG_ERROR',
     build: () =>
       new AuthenticationFeatureConfigException('someFeature', ['somePort']),
+    fault: 'usage',
+  },
+  {
+    name: 'AuthenticationStrategyRegistrationException',
+    errorCode: 'AUTHENTICATION_STRATEGY_REGISTRATION_ERROR',
+    build: () => new AuthenticationStrategyRegistrationException(),
     fault: 'usage',
   },
   {

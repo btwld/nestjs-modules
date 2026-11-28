@@ -964,3 +964,13 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should refuse an appGuard with 'no jwt strategy'
   - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should refuse an appGuard with 'no settings'
   - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should refuse an appGuard with 'no strategies'
+
+## AUTHN-SEC-067
+
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-008
+- statement: sha256:de792fb9ab23
+- covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > strategies in more than one registration > should fail startup with 'the local strategy' in a second registration
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > strategies in more than one registration > should fail startup with 'the refresh strategy' in a second registration
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > strategies in more than one registration > should fail startup with 'the same strategy' in a second registration
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > strategies in more than one registration > should start with a second registration that configures no strategy

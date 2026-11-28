@@ -67,6 +67,7 @@ export { AuthenticationAccessTokenException } from './application/exceptions/aut
 export { AuthenticationRefreshTokenException } from './application/exceptions/authentication-refresh-token.exception.js';
 export { AuthenticationUserPortRequiredException } from './application/exceptions/authentication-user-port-required.exception.js';
 export { AuthenticationFeatureConfigException } from './infrastructure/exceptions/authentication-feature-config.exception.js';
+export { AuthenticationStrategyRegistrationException } from './infrastructure/exceptions/authentication-strategy-registration.exception.js';
 
 export { processOAuthParams } from './infrastructure/utils/oauth-auth-params.util.js';
 

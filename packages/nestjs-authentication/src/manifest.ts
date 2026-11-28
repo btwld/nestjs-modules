@@ -879,6 +879,28 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'AUTHN-SEC-067',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-008',
+      title: 'Sign-in strategies come from one registration',
+      statement:
+        'Startup fails with AuthenticationStrategyRegistrationException ' +
+        'when, within one application, more than one registration of the ' +
+        'module configures a sign-in strategy (jwt, local or refresh). A ' +
+        'registration that configures none starts alongside one that does. ' +
+        'Registrations in other applications of the same process are not ' +
+        'counted.',
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/checks/strategy-registration.check.ts',
+            symbol: 'StrategyRegistrationCheck',
+          },
+        ],
+      },
+    },
     // Route audit
     {
       kind: 'SEC',

@@ -222,6 +222,11 @@ export interface AuthenticationStrategiesSettingsInterface {
     refresh?: RefreshStrategyPolicySettingsInterface;
 }
 
+// @public
+export class AuthenticationStrategyRegistrationException extends AuthenticationException {
+    constructor(options?: Omit<RuntimeExceptionOptions, 'message' | 'messageParams'>);
+}
+
 // @public (undocumented)
 export interface AuthenticationUserInterface {
     // (undocumented)

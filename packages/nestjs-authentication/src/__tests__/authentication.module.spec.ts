@@ -24,13 +24,19 @@ import {
   AUTHENTICATION_PASSWORD_PORT_TOKEN,
   AUTHENTICATION_USER_PORT_TOKEN,
 } from '../authentication.constants.js';
+import { type AuthenticationOptions } from '../authentication.module-definition.js';
 import { AuthenticationModule } from '../authentication.module.js';
 import { Token } from '../domain/aggregates/token.aggregate.js';
-import { JwtPolicy } from '../domain/policies/jwt.policy.js';
+import {
+  JwtPolicy,
+  type JwtPolicySettingsInterface,
+} from '../domain/policies/jwt.policy.js';
 import { JwtPort } from '../domain/ports/jwt.port.js';
 import { PasswordPort } from '../domain/ports/password.port.js';
 import { UserPort } from '../domain/ports/user.port.js';
+import { type AuthenticationStrategiesSettingsInterface } from '../infrastructure/config/interfaces/authentication-settings.interface.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
+import { AuthenticationStrategyRegistrationException } from '../infrastructure/exceptions/authentication-strategy-registration.exception.js';
 import { JwtService } from '../infrastructure/jwt/jwt.service.js';
 import { covers } from '../manifest.covers.js';
 
@@ -478,6 +484,85 @@ describe(AuthenticationModule, () => {
             'settings.strategies.jwt',
           ]),
         );
+      }),
+    );
+  });
+
+  // Passport keeps one strategy per name for the process, so a second
+  // registration's strategy would replace the first's.
+  describe('strategies in more than one registration', () => {
+    const JWT_SETTINGS: JwtPolicySettingsInterface = {
+      access: { secret: 'access-secret', signOptions: { expiresIn: '1h' } },
+      refresh: {
+        secret: 'refresh-secret',
+        signOptions: { expiresIn: '7d' },
+      },
+    };
+    const withStrategies = (
+      strategies: AuthenticationStrategiesSettingsInterface,
+    ): AuthenticationOptions => ({
+      appGuard: false,
+      settings: { jwt: JWT_SETTINGS, strategies },
+      ports: {
+        user: mockUserPortSettings,
+        password: mockPasswordPortSettings,
+        otp: stubOtpPortSettings,
+        recoveryNotification: stubRecoveryNotificationPortSettings,
+        verifyNotification: stubVerifyNotificationPortSettings,
+      },
+    });
+    const start = async (second: DynamicModule) => {
+      const moduleRef = await Test.createTestingModule(
+        testModuleFactory([
+          CqrsModule,
+          AuthenticationModule.forRoot(withStrategies({ jwt: {} })),
+          second,
+        ]),
+      ).compile();
+      try {
+        await moduleRef.init();
+      } finally {
+        await moduleRef.close().catch(() => undefined);
+      }
+    };
+
+    it.for<{ name: string; second: () => DynamicModule }>([
+      {
+        name: 'the same strategy',
+        second: () =>
+          AuthenticationModule.register(withStrategies({ jwt: {} })),
+      },
+      {
+        name: 'the refresh strategy',
+        second: () =>
+          AuthenticationModule.register(withStrategies({ refresh: {} })),
+      },
+      {
+        name: 'the local strategy',
+        second: () =>
+          AuthenticationModule.register(withStrategies({ local: {} })),
+      },
+    ])(
+      'should fail startup with $name in a second registration',
+      ({ second }, ctx) =>
+        covers('AUTHN-SEC-067', async (_ctx: unknown) => {
+          await expect(start(second())).rejects.toThrow(
+            new AuthenticationStrategyRegistrationException(),
+          );
+        })(ctx),
+    );
+
+    it(
+      'should start with a second registration that configures no strategy',
+      covers('AUTHN-SEC-067', async () => {
+        await expect(
+          start(
+            AuthenticationModule.register({
+              appGuard: false,
+              settings: { jwt: JWT_SETTINGS },
+            }),
+          ),
+        ).resolves.toBeUndefined();
       }),
     );
   });

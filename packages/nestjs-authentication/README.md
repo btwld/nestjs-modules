@@ -1222,7 +1222,18 @@ AuthenticationModule.forRoot({
 ```
 
 `forRoot` / `forRootAsync` set `global: true` (module available app-wide).
-`register` / `registerAsync` do not — use these for feature-scoped auth.
+`register` / `registerAsync` do not, but they are not feature-scoped auth:
+Passport keeps one strategy per name for the whole process, and each
+registration adds its own application-wide guard and interceptor. Configure
+`settings.strategies` in one registration only; startup fails with
+`AuthenticationStrategyRegistrationException` when more than one does in the
+same application. A further registration without strategies, for example to
+sign tokens with other keys, is fine.
+
+The check sees one application. Passport strategies are shared by the whole
+process, so two applications in one process that both configure strategies
+still replace each other's: run one application per process, or configure
+strategies in one of them.
 
 ### JWT Settings
 
@@ -1925,6 +1936,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `AuthTransportUnsupportedException` | A guard built with `AuthGuard()`, not turned off for the handler, or `AuthRouterGuard` ran on a call that isn't HTTP (401 over HTTP; `usage`) |
 | `AuthenticationUserPortRequiredException` | `validateToken` or a `ValidateAndVerify*` query ran with no `UserPort` configured (500, `usage`) |
 | `AuthenticationFeatureConfigException` | Feature misconfiguration |
+| `AuthenticationStrategyRegistrationException` | Strategies configured in more than one registration (startup) |
 
 ### Default CQRS Commands and Queries
 

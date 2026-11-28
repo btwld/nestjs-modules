@@ -786,6 +786,19 @@ export const manifest: {
         };
     }, {
         readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-067";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-008";
+        readonly title: "Sign-in strategies come from one registration";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/checks/strategy-registration.check.ts";
+                readonly symbol: "StrategyRegistrationCheck";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
         readonly id: "AUTHN-SEC-056";
         readonly status: "candidate";
         readonly title: "The audit reports guards turned off";

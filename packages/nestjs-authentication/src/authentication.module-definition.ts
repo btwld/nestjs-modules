@@ -29,6 +29,7 @@ import {
 import { GuardsPolicy } from './domain/policies/guards.policy.js';
 import { JwtPolicy } from './domain/policies/jwt.policy.js';
 import { AuthUserContextOverlay } from './gateways/auth-user-context.overlay.js';
+import { StrategyRegistrationCheck } from './infrastructure/checks/strategy-registration.check.js';
 import { authenticationDefaultConfig } from './infrastructure/config/authentication-default.config.js';
 import { type AuthenticationOptionsExtrasInterface } from './infrastructure/config/interfaces/authentication-options-extras.interface.js';
 import { type AuthenticationOptionsInterface } from './infrastructure/config/interfaces/authentication-options.interface.js';
@@ -184,6 +185,8 @@ export function createAuthenticationProviders(options: {
     createLocalStrategyProvider(RAW_OPTIONS_TOKEN),
     // Auth-Refresh feature
     createRefreshStrategyProvider(RAW_OPTIONS_TOKEN),
+    // Strategies come from one registration
+    StrategyRegistrationCheck,
     // Auth-Recovery feature
     createRecoveryServiceProvider(RAW_OPTIONS_TOKEN),
     // Auth-Verify feature
