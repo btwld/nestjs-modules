@@ -300,9 +300,9 @@ export class CrudMetaview<
   }
 
   /**
-   * Get the resolver class for a route.
-   *
-   * Resolution order: `method > controller > undefined` (caller uses module default)
+   * Get the resolver class for a route: the one its controller names, or
+   * `undefined` (the caller uses the module default). `@CrudResolver()`
+   * is class-only, so a method never names one.
    */
   public getResolver(
     target: ControllerTarget,

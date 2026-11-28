@@ -57,8 +57,9 @@ export interface CrudContextInterface<
    */
   precondition?: CrudPreconditionInterface;
   /**
-   * The entity's version column name, resolved alongside `precondition`.
-   * Lets `CrudETagInterceptor` emit `ETag` without a second adapter lookup.
+   * The entity's version column name, resolved only when `precondition`
+   * carries a version; `undefined` otherwise. Lets `CrudETagInterceptor`
+   * emit `ETag` without a second adapter lookup.
    */
   versionColumn?: string;
 }

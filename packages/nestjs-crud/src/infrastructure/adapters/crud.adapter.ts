@@ -75,9 +75,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * Wrap page into page-info
-   * override this method to create custom page-info response
-   * or set custom `serialize.list` dto in the controller's CrudOption
+   * Wrap page into page-info.
+   * Override this method to create a custom page-info response; the
+   * paginated response schema comes from `response.paginated` or
+   * `response.serialization.paginated`.
    *
    * @param data - array of data to be paginated
    * @param total - total number of items in the collection

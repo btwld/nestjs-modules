@@ -17,8 +17,10 @@ import { COMPARISON_OPERATORS } from './crud-query.validator.js';
  * Converts SCondition search trees (from ?s= JSON query param)
  * into canonical WhereClause AST nodes.
  *
- * This is a pure mapping — no entity column validation.
- * Field validation should be performed separately by the consumer.
+ * It checks no entity column: field names are checked by the consumer.
+ * A malformed search (a non-array `$and` or `$or`, an empty or unknown
+ * operator, or a value of the wrong shape for its operator) is refused
+ * with a 400.
  */
 export class SConditionConverter {
   private constructor() {}

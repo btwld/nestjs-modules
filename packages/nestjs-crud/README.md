@@ -761,15 +761,16 @@ the class, or give the options on its decorator.
   response: { resource: photoSchema, paginated: photoPaginatedSchema },
 })
 export class PhotoController {
+  // Generated methods call this.crudResolver: inject it under that name.
   constructor(
     @Inject(CrudAdapterResolver)
-    private readonly resolver: CrudResolverInterface,
+    protected readonly crudResolver: CrudResolverInterface,
   ) {}
 
   @CrudList()
   async list(@Ctx(CrudCtx) ctx: CrudContextInterface<PhotoEntity>) {
     // Custom list logic
-    return this.resolver.list(ctx);
+    return this.crudResolver.list(ctx);
   }
 }
 
@@ -1017,8 +1018,7 @@ interface CrudQueryOptionsInterface<T> {
 
 ## Query String Parameters
 
-The CRUD module parses HTTP query parameters into `CrudParsedQueryInterface`
-via `CrudQueryParser`.
+The CRUD module parses HTTP query parameters into `CrudParsedQueryInterface`.
 
 ### Parameters
 
@@ -1327,7 +1327,7 @@ adapter.
 
 A controller dispatches through `CrudAdapterResolver` unless it names
 another, in its controller options or with `@CrudResolver()` on the class
-or a method:
+(it is refused on a method):
 
 ```ts
 @CrudController({

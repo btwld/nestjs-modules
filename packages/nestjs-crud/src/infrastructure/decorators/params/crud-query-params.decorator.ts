@@ -19,8 +19,10 @@ import { type CrudParsedQueryInterface } from '../../request/interfaces/crud-par
  * a hand-written endpoint that doesn't fit one of those — a custom
  * search/aggregate/report route — has no other way to reuse this contract.
  *
- * Malformed input throws `CrudQueryParserException`, which surfaces as a
- * plain HTTP 400 the same way a pipe's rejection would. Only the parser's
+ * Malformed input is refused with a 400, the same way a pipe's rejection
+ * would be: `CrudQueryParserException` for a parameter that can't be
+ * parsed, and `CrudQueryValidatorException` for an unknown operator, a bad
+ * sort, or a number that isn't one. Only the parser's
  * checks run: whether a field names a column, and the `maxLimit` cap, are
  * the CRUD adapter's, so the route checks field names and caps `limit`
  * itself.
