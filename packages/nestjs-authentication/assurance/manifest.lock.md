@@ -518,8 +518,7 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: SEC · status: rejected · decidedIn: AUTHN-DEC-014
 - statement: sha256:6646f4bbff1f
-- covers:
-  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.strategy.spec.ts › LocalStrategy > validate > should fail to validate user
+- covers: none
 
 ## AUTHN-SEC-009
 

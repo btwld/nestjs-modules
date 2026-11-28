@@ -4,8 +4,6 @@ import { mock } from 'vitest-mock-extended';
 
 import { HttpStatus } from '@nestjs/common';
 
-import { type ReferenceIdInterface } from '@concepta/nestjs-core';
-
 import { type LocalServiceInterface } from '../../../../application/services/local/interfaces/local-service.interface.js';
 import { type LocalValidateUserInterface } from '../../../../application/services/local/interfaces/local-validate-user.interface.js';
 import { LocalService } from '../../../../application/services/local/local.service.js';
@@ -64,20 +62,6 @@ describe(LocalStrategy.name, () => {
       const result = await localStrategy.validate({}, USERNAME, PASSWORD);
       expect(result.id).toBe(user.id);
     });
-
-    it(
-      'should fail to validate user',
-      covers('AUTHN-SEC-008', async () => {
-        vi.spyOn(validateUserService, 'validateUser').mockImplementationOnce(
-          (_ctx, _dto: LocalValidateUserInterface) => {
-            return null as unknown as Promise<ReferenceIdInterface<string>>;
-          },
-        );
-
-        const t = () => localStrategy.validate({}, USERNAME, PASSWORD);
-        await expect(t).rejects.toThrow(LocalInvalidCredentialsException);
-      }),
-    );
 
     it('should fail to validate user with custom message', async () => {
       vi.spyOn(validateUserService, 'validateUser').mockImplementation(
