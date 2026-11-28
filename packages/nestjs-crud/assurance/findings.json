@@ -201,7 +201,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "CRUD-FEAT-040",
-    "summary": "No check asserts that @nestjs/cqrs is imported only from the ./optional/cqrs entry point.",
+    "summary": "The no-restricted-imports refusal itself has no cover: the CRUD-FEAT-040 covers scan today's sources, not the lint rule that keeps them so.",
     "evidence": [
       "packages/nestjs-crud/assurance/manifest.lock.md"
     ],

@@ -1202,7 +1202,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-018',
-      status: 'candidate',
+      status: 'observed',
       title: 'Builder options need a class or operations',
       statement:
         'ConfigurableCrudBuilder refuses options that give neither a ' +
@@ -1219,7 +1219,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-019',
-      status: 'candidate',
+      status: 'observed',
       title: 'Every operation method resolves its query or command',
       statement:
         'CrudInit refuses an operation method whose query or command class, ' +
@@ -1240,7 +1240,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-020',
-      status: 'candidate',
+      status: 'observed',
       title: 'Documented schemas need the JSON Schema bridge',
       statement:
         'A response schema, or (with @nestjs/swagger installed) a request ' +
@@ -1262,7 +1262,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-021',
-      status: 'candidate',
+      status: 'observed',
       title: 'CrudApiOperation needs an own property',
       statement:
         'CrudApiOperation refuses a property the decorated target does not ' +
@@ -1279,7 +1279,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-022',
-      status: 'candidate',
+      status: 'observed',
       title: 'CrudBody needs a method',
       statement: 'CrudBody refuses a property that is not a method.',
       evidence: {
@@ -1354,7 +1354,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-026',
-      status: 'candidate',
+      status: 'observed',
       title: 'A generated controller’s transactional setting',
       statement:
         'A generated controller with transactional set makes its operations ' +
@@ -2095,7 +2095,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'CRUD-FEAT-033',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Controller options',
       statement: `@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options, and passes host, version, scope and durable to Nest’s @Controller().`,
@@ -2217,7 +2217,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'CRUD-FEAT-040',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'wont',
       title: '@nestjs/cqrs only behind optional/cqrs',
       statement:

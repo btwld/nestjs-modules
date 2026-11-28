@@ -357,10 +357,17 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-FEAT-033
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: CRUD-INV-025
 - statement: sha256:10060893a53b
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > dispatches through its resolver
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > names the route’s query class after its name
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > reads through its adapter
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > serves the controller at its path, reading its entity
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > serves the controller only for its host
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > shapes a read by its response resource schema
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own CRUD controller options (e2e) > validates a body by its request body schema
   - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own Nest controller options (e2e) > a durable controller > is built once for each tenant
   - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own Nest controller options (e2e) > builds a request-scoped controller for each call
   - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own Nest controller options (e2e) > serves the controller at its version
@@ -416,9 +423,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-FEAT-040
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - statement: sha256:407d5756948a
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-optional-cqrs.spec.ts › @nestjs/cqrs in the CRUD package > is imported only by the CQRS resolver
+  - packages/nestjs-crud/src/__tests__/crud-optional-cqrs.spec.ts › @nestjs/cqrs in the CRUD package > is reached through the ./optional/cqrs entry point, which exports CrudCqrsResolver
 
 ## CRUD-FEAT-041
 
@@ -656,33 +665,46 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-INV-018
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:9f37ae688024
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › ConfigurableCrudBuilder options > with neither a class nor operations ('no operations') are refused
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › ConfigurableCrudBuilder options > with neither a class nor operations ('operations that are not an array') are refused
 
 ## CRUD-INV-019
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:71f79c4072a6
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command handler with neither a clas…'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command with neither a class nor a …'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a command with no handler options'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a query handler with neither a class …'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a query with neither a class nor a te…'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudInit > refuses 'a query with no handler options'
 
 ## CRUD-INV-020
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:76ed7bbb2e2d
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › a schema without the JSON Schema bridge > as a request body schema is refused when the decorators are applied
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › a schema without the JSON Schema bridge > as a response schema is refused when the decorators are applied
 
 ## CRUD-INV-021
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:b14f887d3b0d
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudApiOperation > refuses a property the target does not own
 
 ## CRUD-INV-022
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:f06738b94a90
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudBody > refuses 'a property that holds a value'
+  - packages/nestjs-crud/src/__tests__/crud-startup-refusals.spec.ts › CrudBody > refuses 'a property the target does not have'
 
 ## CRUD-INV-023
 
@@ -714,10 +736,15 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-INV-026
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - dependsOn: REPOSITORY-SEC-081
 - statement: sha256:c673240bfe71
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-generated-transactional.e2e-spec.ts › a generated controller with transactional set (e2e) > runs 'a read' in its own setting’s scope
+  - packages/nestjs-crud/src/__tests__/crud-generated-transactional.e2e-spec.ts › a generated controller with transactional set (e2e) > runs 'a write' in its own setting’s scope
+  - packages/nestjs-crud/src/__tests__/crud-generated-transactional.e2e-spec.ts › a generated controller with transactional set (e2e) > runs 'its list' in no scope
+  - packages/nestjs-crud/src/__tests__/crud-generated-transactional.e2e-spec.ts › a generated controller with transactional set (e2e) > runs 'its read' in no scope
+  - packages/nestjs-crud/src/__tests__/crud-generated-transactional.e2e-spec.ts › a generated controller with transactional set (e2e) > runs a write in the controller’s scope
 
 ## CRUD-INV-027
 

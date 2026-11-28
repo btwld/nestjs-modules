@@ -670,5 +670,20 @@
     "mergedFrom": [],
     "firstSeen": "2026-11-28",
     "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-047",
+    "fingerprint": "REPOSITORY|.:Transactional|returns|class and method both decorated",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "summary": "A class and its method both decorated @Transactional() register the transaction interceptor twice, so a call runs two nested scopes; today both take the method's options.",
+    "evidence": [
+      "packages/nestjs-repository/src/transaction/transactional.decorator.ts: Transactional",
+      "packages/nestjs-crud/src/__tests__/crud-generated-transactional.e2e-spec.ts: runs 'a write' in its own setting’s scope"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-28",
+    "resolution": null
   }
 ]

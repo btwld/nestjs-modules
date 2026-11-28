@@ -809,7 +809,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-018";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "Builder options need a class or operations";
         readonly statement: string;
         readonly evidence: {
@@ -821,7 +821,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-019";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "Every operation method resolves its query or command";
         readonly statement: string;
         readonly evidence: {
@@ -836,7 +836,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-020";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "Documented schemas need the JSON Schema bridge";
         readonly statement: string;
         readonly evidence: {
@@ -851,7 +851,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-021";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "CrudApiOperation needs an own property";
         readonly statement: string;
         readonly evidence: {
@@ -863,7 +863,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-022";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "CrudBody needs a method";
         readonly statement: "CrudBody refuses a property that is not a method.";
         readonly evidence: {
@@ -914,7 +914,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-026";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "A generated controller’s transactional setting";
         readonly statement: string;
         readonly dependsOn: ["REPOSITORY-SEC-081"];
@@ -1446,7 +1446,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "CRUD-FEAT-033";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Controller options";
         readonly statement: "@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options, and passes host, version, scope and durable to Nest’s @Controller().";
@@ -1544,7 +1544,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "CRUD-FEAT-040";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "wont";
         readonly title: "@nestjs/cqrs only behind optional/cqrs";
         readonly statement: string;
