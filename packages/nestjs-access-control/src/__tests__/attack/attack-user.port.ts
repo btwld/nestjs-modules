@@ -31,6 +31,7 @@ import {
   type UserPortSettings,
   type ValidateOtpQueryInterface,
   type ValidatePasswordCommandInterface,
+  type ValidateUnknownPasswordCommandInterface,
   type VerifyNotificationPortSettings,
 } from '@concepta/nestjs-authentication';
 import {
@@ -193,6 +194,18 @@ class AttackValidatePasswordCommand
   }
 }
 
+class AttackValidateUnknownPasswordCommand
+  extends Command<boolean>
+  implements ValidateUnknownPasswordCommandInterface
+{
+  constructor(
+    public readonly ctx: PlainLiteralObject,
+    public readonly password: string,
+  ) {
+    super();
+  }
+}
+
 class AttackSetPasswordCommand
   extends Command<void>
   implements SetPasswordCommandInterface
@@ -208,6 +221,7 @@ class AttackSetPasswordCommand
 
 export const attackPasswordPortSettings: PasswordPortSettings = {
   validateCommand: AttackValidatePasswordCommand,
+  validateUnknownCommand: AttackValidateUnknownPasswordCommand,
   setPasswordCommand: AttackSetPasswordCommand,
 };
 

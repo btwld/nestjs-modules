@@ -41,11 +41,15 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-003";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-002";
         readonly title: "An unknown username is refused";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
+                file: string;
+                symbol: string;
+            }, {
                 file: string;
                 symbol: string;
             }, {
@@ -56,7 +60,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-004";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-002";
         readonly title: "An inactive user is refused";
         readonly statement: string;
         readonly evidence: {
@@ -68,7 +73,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-005";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-002";
         readonly title: "A wrong password is refused";
         readonly statement: string;
         readonly evidence: {

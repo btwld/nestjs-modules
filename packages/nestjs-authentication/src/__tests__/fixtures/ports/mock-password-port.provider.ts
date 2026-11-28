@@ -9,6 +9,7 @@ import {
 import { ReferenceId, ReferenceIdInterface } from '@concepta/nestjs-core';
 
 import { AUTHENTICATION_PASSWORD_PORT_TOKEN } from '../../../authentication.constants.js';
+import { ValidateUnknownPasswordCommandInterface } from '../../../domain/ports/interfaces/validate-unknown-password-command.interface.js';
 import {
   PasswordPort,
   PasswordPortSettings,
@@ -17,6 +18,18 @@ import {
 } from '../../../domain/ports/password.port.js';
 
 // ── Mock commands ──
+
+export class MockValidateUnknownPasswordCommand
+  extends Command<boolean>
+  implements ValidateUnknownPasswordCommandInterface
+{
+  constructor(
+    public ctx: PlainLiteralObject,
+    public password: string,
+  ) {
+    super();
+  }
+}
 
 export class MockValidatePasswordCommand
   extends Command<boolean>
@@ -53,6 +66,15 @@ export class MockValidatePasswordHandler implements ICommandHandler<MockValidate
   }
 }
 
+@CommandHandler(MockValidateUnknownPasswordCommand)
+export class MockValidateUnknownPasswordHandler implements ICommandHandler<MockValidateUnknownPasswordCommand> {
+  async execute(
+    _command: MockValidateUnknownPasswordCommand,
+  ): Promise<boolean> {
+    return false;
+  }
+}
+
 @CommandHandler(MockSetPasswordCommand)
 export class MockSetPasswordHandler implements ICommandHandler<MockSetPasswordCommand> {
   async execute(_command: MockSetPasswordCommand): Promise<void> {
@@ -64,6 +86,7 @@ export class MockSetPasswordHandler implements ICommandHandler<MockSetPasswordCo
 
 export const mockPasswordPortSettings: PasswordPortSettings = {
   validateCommand: MockValidatePasswordCommand,
+  validateUnknownCommand: MockValidateUnknownPasswordCommand,
   setPasswordCommand: MockSetPasswordCommand,
 };
 
@@ -71,6 +94,7 @@ export const mockPasswordPortSettings: PasswordPortSettings = {
 
 export const mockPasswordPortHandlers = [
   MockValidatePasswordHandler,
+  MockValidateUnknownPasswordHandler,
   MockSetPasswordHandler,
 ];
 

@@ -204,6 +204,7 @@ export {
   ValidatePasswordCommandInterface,
   SetPasswordCommandInterface,
 } from './domain/ports/password.port.js';
+export { ValidateUnknownPasswordCommandInterface } from './domain/ports/interfaces/validate-unknown-password-command.interface.js';
 export {
   OtpPort,
   OtpPortSettings,

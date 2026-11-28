@@ -10,7 +10,7 @@ import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';
-import { LOGIN_SUCCESS } from './fixtures/constants.js';
+import { LOGIN_SUCCESS, USER_INACTIVE } from './fixtures/constants.js';
 import { LocalControllerFixture } from './fixtures/local.controller.fixture.js';
 
 describe('AuthLocalController (e2e)', () => {
@@ -61,6 +61,37 @@ describe('AuthLocalController (e2e)', () => {
           );
           expect(response.status).toBe(401);
         });
+    }),
+  );
+
+  it(
+    'POST auth/login sends the same response for every refused cause',
+    covers(['AUTHN-SEC-003', 'AUTHN-SEC-004', 'AUTHN-SEC-005'], async () => {
+      const signIn = (username: string, password: string) =>
+        supertest(app.getHttpServer())
+          .post('/auth/login')
+          .send({ username, password })
+          .then(({ status, body }) => ({ status, body }));
+
+      const unknown = await signIn('no_user', LOGIN_SUCCESS.password);
+      const inactive = await signIn(
+        USER_INACTIVE.username,
+        LOGIN_SUCCESS.password,
+      );
+      const wrong = await signIn(LOGIN_SUCCESS.username, 'wrong_password');
+
+      expect(unknown).toEqual({
+        status: 401,
+        body: {
+          statusCode: 401,
+          message:
+            'The provided username or password is incorrect. Please try again.',
+          errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
+          error: 'Unauthorized',
+        },
+      });
+      expect(inactive).toEqual(unknown);
+      expect(wrong).toEqual(unknown);
     }),
   );
 

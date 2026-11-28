@@ -30,18 +30,21 @@ export class LocalService implements LocalServiceInterface {
   ): Promise<ReferenceIdInterface> {
     const user = await this.userPort.getByUsername(ctx, dto.username);
 
+    // An unknown username still costs a password check, and the password is
+    // checked before `active`, so neither refusal tells the caller more.
     if (!user) {
+      await this.passwordPort.validateUnknown(ctx, dto.password);
       throw new LocalUsernameNotFoundException(dto.username);
-    }
-
-    if (user.active !== true) {
-      throw new LocalUserInactiveException(dto.username);
     }
 
     const isValid = await this.passwordPort.validate(ctx, dto.password, user);
 
     if (!isValid) {
       throw new LocalInvalidPasswordException(user.username);
+    }
+
+    if (user.active !== true) {
+      throw new LocalUserInactiveException(dto.username);
     }
 
     return user;

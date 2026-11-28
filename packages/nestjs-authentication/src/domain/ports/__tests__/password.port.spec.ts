@@ -7,12 +7,25 @@ import {
   type ReferenceIdInterface,
 } from '@concepta/nestjs-core';
 
+import { type ValidateUnknownPasswordCommandInterface } from '../interfaces/validate-unknown-password-command.interface.js';
 import {
   PasswordPort,
   type PasswordPortSettings,
   type SetPasswordCommandInterface,
   type ValidatePasswordCommandInterface,
 } from '../password.port.js';
+
+class MockValidateUnknownPasswordCommand
+  extends Command<boolean>
+  implements ValidateUnknownPasswordCommandInterface
+{
+  constructor(
+    public readonly ctx: PlainLiteralObject,
+    public readonly password: string,
+  ) {
+    super();
+  }
+}
 
 class MockValidatePasswordCommand
   extends Command<boolean>
@@ -46,6 +59,7 @@ describe(PasswordPort.name, () => {
 
   const portSettings: PasswordPortSettings = {
     validateCommand: MockValidatePasswordCommand,
+    validateUnknownCommand: MockValidateUnknownPasswordCommand,
     setPasswordCommand: MockSetPasswordCommand,
   };
 
@@ -79,6 +93,22 @@ describe(PasswordPort.name, () => {
 
       expect(commandBus.execute).toHaveBeenCalledWith(
         expect.objectContaining({ password: 'secret', target }),
+      );
+    });
+  });
+
+  describe('validateUnknown', () => {
+    it('should dispatch the unknown-user command with the password only', async () => {
+      vi.spyOn(commandBus, 'execute').mockResolvedValue(false);
+
+      const result = await port.validateUnknown({}, 'secret');
+
+      expect(result).toBe(false);
+      expect(commandBus.execute).toHaveBeenCalledWith(
+        expect.any(MockValidateUnknownPasswordCommand),
+      );
+      expect(commandBus.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ ctx: {}, password: 'secret' }),
       );
     });
   });

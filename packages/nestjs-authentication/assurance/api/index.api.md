@@ -626,7 +626,7 @@ export class LocalInvalidLoginDataException extends LocalException {
     constructor(options?: RuntimeExceptionOptions);
 }
 
-// @public (undocumented)
+// @public
 export class LocalInvalidPasswordException extends LocalInvalidCredentialsException {
     constructor(userName: string, options?: RuntimeExceptionOptions);
 }
@@ -680,12 +680,12 @@ export class LocalUnauthorizedException extends LocalException {
     constructor(options?: Omit<RuntimeExceptionOptions, 'httpStatus'>);
 }
 
-// @public (undocumented)
+// @public
 export class LocalUserInactiveException extends LocalInvalidCredentialsException {
     constructor(userName: string, options?: RuntimeExceptionOptions);
 }
 
-// @public (undocumented)
+// @public
 export class LocalUsernameNotFoundException extends LocalInvalidCredentialsException {
     constructor(userName: string, options?: RuntimeExceptionOptions);
 }
@@ -802,6 +802,7 @@ export class PasswordPort {
     setPassword(ctx: PlainLiteralObject, password: string, assigneeId: ReferenceId): Promise<void>;
     // (undocumented)
     validate(ctx: PlainLiteralObject, password: string, target: ReferenceIdInterface): Promise<boolean>;
+    validateUnknown(ctx: PlainLiteralObject, password: string): Promise<boolean>;
 }
 
 // @public (undocumented)
@@ -810,6 +811,7 @@ export interface PasswordPortSettings {
     setPasswordCommand: Type<SetPasswordCommandInterface>;
     // (undocumented)
     validateCommand: Type<ValidatePasswordCommandInterface>;
+    validateUnknownCommand: Type<ValidateUnknownPasswordCommandInterface>;
 }
 
 // @public
@@ -1277,6 +1279,14 @@ export interface ValidateTokenQueryInterface extends Query<boolean> {
     ctx: PlainLiteralObject;
     // (undocumented)
     payload: PlainLiteralObject;
+}
+
+// @public
+export interface ValidateUnknownPasswordCommandInterface extends Command<boolean> {
+    // (undocumented)
+    ctx: PlainLiteralObject;
+    // (undocumented)
+    password: string;
 }
 
 // @public (undocumented)

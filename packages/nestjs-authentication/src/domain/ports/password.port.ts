@@ -3,6 +3,8 @@ import { Command, CommandBus } from '@nestjs/cqrs';
 
 import { ReferenceId, ReferenceIdInterface } from '@concepta/nestjs-core';
 
+import { ValidateUnknownPasswordCommandInterface } from './interfaces/validate-unknown-password-command.interface.js';
+
 export interface ValidatePasswordCommandInterface extends Command<boolean> {
   ctx: PlainLiteralObject;
   password: string;
@@ -17,6 +19,12 @@ export interface SetPasswordCommandInterface extends Command<void> {
 
 export interface PasswordPortSettings {
   validateCommand: Type<ValidatePasswordCommandInterface>;
+  /**
+   * Sent for a username the user port did not find. Its handler hashes the
+   * password against a fixed dummy hash, returns `false` and looks nothing
+   * up, so an unknown username costs a hash like a known one.
+   */
+  validateUnknownCommand: Type<ValidateUnknownPasswordCommandInterface>;
   setPasswordCommand: Type<SetPasswordCommandInterface>;
 }
 
@@ -34,6 +42,20 @@ export class PasswordPort {
   ): Promise<boolean> {
     return this.commandBus.execute(
       new this.portSettings.validateCommand(ctx, password, target),
+    );
+  }
+
+  /**
+   * Checks a password submitted for a username the user port did not find.
+   * The handler hashes it against a fixed dummy hash and returns `false`;
+   * a sign-in is refused whatever it returns.
+   */
+  async validateUnknown(
+    ctx: PlainLiteralObject,
+    password: string,
+  ): Promise<boolean> {
+    return this.commandBus.execute(
+      new this.portSettings.validateUnknownCommand(ctx, password),
     );
   }
 

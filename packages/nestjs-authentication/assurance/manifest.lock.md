@@ -418,25 +418,39 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-003
 
-- kind: SEC · status: candidate
-- statement: sha256:54e1b953dae4
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-002
+- statement: sha256:694bdf9648b9
 - covers:
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > asks the password port for an unknown username, naming no user
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'a wrong password', logged as its own class
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'an inactive user', logged as its own class
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'an unknown username', logged as its own class
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > validateUser > should throw an error if no user is found for the given username
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login sends the same response for every refused cause
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login username not found
 
 ## AUTHN-SEC-004
 
-- kind: SEC · status: candidate
-- statement: sha256:9e0292814b6e
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-002
+- statement: sha256:fdfd2766d720
 - covers:
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > checks the password before whether the user is active
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'a wrong password', logged as its own class
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'an inactive user', logged as its own class
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'an unknown username', logged as its own class
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > validateUser > should throw an error if the user is inactive
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login sends the same response for every refused cause
 
 ## AUTHN-SEC-005
 
-- kind: SEC · status: candidate
-- statement: sha256:ad7e78d1cc27
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-002
+- statement: sha256:f7d0dc769140
 - covers:
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'a wrong password', logged as its own class
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'an inactive user', logged as its own class
+  - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal code > sends the one code for 'an unknown username', logged as its own class
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > validateUser > should throw an error if the password is invalid
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login sends the same response for every refused cause
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.strategy.spec.ts › LocalStrategy > validate > should be invalid on passwordPort.validate
 
 ## AUTHN-SEC-006

@@ -73,19 +73,19 @@ const CASES: {
   },
   {
     name: 'LocalInvalidPasswordException',
-    errorCode: 'AUTH_LOCAL_INVALID_PASSWORD_ERROR',
+    errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
     build: () => new LocalInvalidPasswordException('someUser'),
     fault: 'client',
   },
   {
     name: 'LocalUserInactiveException',
-    errorCode: 'AUTH_LOCAL_USER_INACTIVE_ERROR',
+    errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
     build: () => new LocalUserInactiveException('someUser'),
     fault: 'client',
   },
   {
     name: 'LocalUsernameNotFoundException',
-    errorCode: 'AUTH_LOCAL_USERNAME_NOT_FOUND_ERROR',
+    errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
     build: () => new LocalUsernameNotFoundException('someUser'),
     fault: 'client',
   },

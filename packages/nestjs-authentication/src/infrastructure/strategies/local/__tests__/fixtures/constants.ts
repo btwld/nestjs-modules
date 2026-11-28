@@ -13,3 +13,10 @@ export const USER_SUCCESS: LocalCredentialsInterface = {
   passwordHash: LOGIN_SUCCESS.password,
   username: LOGIN_SUCCESS.username,
 };
+
+export const USER_INACTIVE: LocalCredentialsInterface = {
+  id: randomUUID(),
+  active: false,
+  passwordHash: LOGIN_SUCCESS.password,
+  username: 'inactive_username',
+};

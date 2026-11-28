@@ -1,7 +1,11 @@
 import { Global, Module } from '@nestjs/common';
-import { CqrsModule, QueryHandler } from '@nestjs/cqrs';
+import { CommandHandler, CqrsModule, QueryHandler } from '@nestjs/cqrs';
 
-import { mockPasswordPortHandlers } from '../../../../../__tests__/fixtures/ports/mock-password-port.provider.js';
+import {
+  MockSetPasswordHandler,
+  MockValidatePasswordCommand,
+  MockValidateUnknownPasswordHandler,
+} from '../../../../../__tests__/fixtures/ports/mock-password-port.provider.js';
 import {
   MockGetUserByIdHandler,
   MockGetUserByEmailHandler,
@@ -10,12 +14,16 @@ import {
   MockUpdateUserHandler,
 } from '../../../../../__tests__/fixtures/ports/mock-user-port.provider.js';
 
-import { USER_SUCCESS } from './constants.js';
+import { LOGIN_SUCCESS, USER_INACTIVE, USER_SUCCESS } from './constants.js';
 
 @QueryHandler(MockGetUserByUsernameQuery)
 class GetUserByUsernameHandler {
   async execute(query: MockGetUserByUsernameQuery) {
-    return query.username === USER_SUCCESS.username ? USER_SUCCESS : null;
+    return (
+      [USER_SUCCESS, USER_INACTIVE].find(
+        (user) => user.username === query.username,
+      ) ?? null
+    );
   }
 }
 
@@ -23,6 +31,14 @@ class GetUserByUsernameHandler {
 class GetUserBySubjectHandler {
   async execute() {
     return USER_SUCCESS;
+  }
+}
+
+// Every stored user here has the one password.
+@CommandHandler(MockValidatePasswordCommand)
+class ValidatePasswordHandler {
+  async execute(command: MockValidatePasswordCommand) {
+    return command.password === LOGIN_SUCCESS.password;
   }
 }
 
@@ -40,8 +56,10 @@ class GetUserBySubjectHandler {
     GetUserBySubjectHandler,
     MockGetUserByEmailHandler,
     MockUpdateUserHandler,
-    // password port handlers
-    ...mockPasswordPortHandlers,
+    // password port handlers (validate compares the password)
+    ValidatePasswordHandler,
+    MockValidateUnknownPasswordHandler,
+    MockSetPasswordHandler,
   ],
 })
 export class UserModuleFixture {}

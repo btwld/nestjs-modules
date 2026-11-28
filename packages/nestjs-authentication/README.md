@@ -320,7 +320,51 @@ Alternatively, dispatch `ValidatePasswordCommand` from
 `@concepta/nestjs-password` itself on the `CommandBus` — the package registers
 its own `ValidatePasswordHandler` that performs the same check.
 
-Provide `SetPasswordCommand` in the same way (implementing
+When `UserPort` finds no user for a username, local sign-in sends
+`ValidateUnknownPasswordCommand` instead, with no target. Its handler hashes
+the password against a fixed dummy hash and returns `false`, so an unknown
+username costs a hash like a known one. It looks nothing up: there is no
+user to name. The sign-in is refused whatever it returns.
+
+```typescript
+// src/user/commands/validate-unknown-password.handler.ts
+import { randomUUID } from 'node:crypto';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import {
+  PasswordStorageService,
+  PasswordValidationService,
+} from '@concepta/nestjs-password';
+import { ValidateUnknownPasswordCommand } from './validate-unknown-password.command';
+
+@CommandHandler(ValidateUnknownPasswordCommand)
+export class ValidateUnknownPasswordHandler
+  implements ICommandHandler<ValidateUnknownPasswordCommand>
+{
+  // A real hash, made once like a stored one: comparing against a malformed
+  // hash returns at once and does no work.
+  private readonly dummy: Promise<{ passwordHash: string }>;
+
+  constructor(
+    passwordStorageService: PasswordStorageService,
+    private readonly passwordValidationService: PasswordValidationService,
+  ) {
+    this.dummy = passwordStorageService.hash(randomUUID());
+  }
+
+  async execute(command: ValidateUnknownPasswordCommand): Promise<boolean> {
+    const { passwordHash } = await this.dummy;
+    await this.passwordValidationService.validate({
+      password: command.password,
+      passwordHash,
+    });
+    return false;
+  }
+}
+```
+
+`ValidateUnknownPasswordCommand` implements
+`ValidateUnknownPasswordCommandInterface` (`ctx` and `password`). Provide
+`SetPasswordCommand` in the same way (implementing
 `SetPasswordCommandInterface`).
 
 ### Step 3 — Wire up the module
@@ -337,6 +381,7 @@ import { GetUserByUsernameQuery } from './user/queries/get-user-by-username.quer
 import { GetUserByEmailQuery } from './user/queries/get-user-by-email.query';
 import { UpdateUserCommand } from './user/commands/update-user.command';
 import { ValidatePasswordCommand } from './user/commands/validate-password.command';
+import { ValidateUnknownPasswordCommand } from './user/commands/validate-unknown-password.command';
 import { SetPasswordCommand } from './user/commands/set-password.command';
 import { userQueryHandlers, userCommandHandlers } from './user/user.handlers';
 import { passwordHandlers } from './user/password.handlers';
@@ -372,6 +417,7 @@ import { passwordHandlers } from './user/password.handlers';
         },
         password: {
           validateCommand: ValidatePasswordCommand,
+          validateUnknownCommand: ValidateUnknownPasswordCommand,
           setPasswordCommand: SetPasswordCommand,
         },
         // user, password, otp, recoveryNotification, verifyNotification are
@@ -1370,6 +1416,13 @@ as:
 }
 ```
 
+A local sign-in refused for an unknown username, an inactive user or a wrong
+password sends exactly this body, whatever the cause; the password is checked
+before whether the user is active. The cause is the exception's class
+(`LocalUsernameNotFoundException`, `LocalUserInactiveException`,
+`LocalInvalidPasswordException`), and the username is in its `context`, both
+for logs only.
+
 The full list of exported exception classes is in the
 [Exports Reference](#exports-reference).
 
@@ -1749,7 +1802,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 `GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
 `GetUserByUsernameQueryInterface`, `GetUserByEmailQueryInterface`,
 `UpdateUserCommandInterface`, `ValidatePasswordCommandInterface`,
-`SetPasswordCommandInterface`, `CreateOtpCommandInterface`,
+`ValidateUnknownPasswordCommandInterface`, `SetPasswordCommandInterface`, `CreateOtpCommandInterface`,
 `ValidateOtpQueryInterface`, `ClearOtpCommandInterface`,
 `SendRecoverLoginNotificationCommandInterface`,
 `SendRecoverPasswordNotificationCommandInterface`,

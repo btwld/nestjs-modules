@@ -17,6 +17,10 @@ const LOCAL_STRATEGY = {
   file: 'src/infrastructure/strategies/local/local.strategy.ts',
   symbol: 'LocalStrategy#validate',
 };
+const PASSWORD_PORT = {
+  file: 'src/domain/ports/password.port.ts',
+  symbol: 'PasswordPort#validateUnknown',
+};
 const LOCAL_GUARD = {
   file: 'src/infrastructure/strategies/local/local.guard.ts',
   symbol: 'LocalGuard',
@@ -118,32 +122,40 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-003',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-002',
       title: 'An unknown username is refused',
       statement:
         'A local sign-in naming a username the user port does not find is ' +
-        'refused with a 401 and the shared credentials message, before any ' +
-        'password is checked.',
-      evidence: { code: [LOCAL_SERVICE, LOCAL_STRATEGY] },
+        'refused with a 401, the shared credentials message and the shared ' +
+        'credentials code, once the password port has been asked to check ' +
+        'the password for an unknown username, naming no user. Whether that ' +
+        'check takes as long as a known user’s is the app’s.',
+      evidence: { code: [LOCAL_SERVICE, LOCAL_STRATEGY, PASSWORD_PORT] },
     },
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-004',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-002',
       title: 'An inactive user is refused',
       statement:
         'A local sign-in for a user whose active is not true is refused ' +
-        'with a 401, without the password port being asked.',
+        'with a 401 and the shared credentials code, only once the password ' +
+        'port has validated the password; a wrong password is refused as ' +
+        'one, whatever active is.',
       evidence: { code: [LOCAL_SERVICE] },
     },
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-005',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-002',
       title: 'A wrong password is refused',
       statement:
         'A local sign-in whose password the password port does not validate ' +
-        'is refused with a 401 and the shared credentials message.',
+        'is refused with a 401, the shared credentials message and the ' +
+        'shared credentials code.',
       evidence: { code: [LOCAL_SERVICE] },
     },
     {

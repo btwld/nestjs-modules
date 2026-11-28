@@ -73,6 +73,100 @@ describe(LocalService.name, () => {
     );
   });
 
+  // The wire sees one code; a log still sees the cause, as the class.
+  describe('the refusal code', () => {
+    const CODE = 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR';
+    const NAME = 'alice@example.com';
+    const stored = { id: 'uuid', username: NAME, email: NAME };
+
+    it.for<{
+      cause: string;
+      user: (typeof stored & { active: boolean }) | null;
+      valid: boolean;
+      type: new (userName: string) => Error;
+    }>([
+      {
+        cause: 'an unknown username',
+        user: null,
+        valid: true,
+        type: LocalUsernameNotFoundException,
+      },
+      {
+        cause: 'an inactive user',
+        user: { ...stored, active: false },
+        valid: true,
+        type: LocalUserInactiveException,
+      },
+      {
+        cause: 'a wrong password',
+        user: { ...stored, active: true },
+        valid: false,
+        type: LocalInvalidPasswordException,
+      },
+    ])(
+      'sends the one code for $cause, logged as its own class',
+      ({ user, valid, type }, ctx) =>
+        covers(
+          ['AUTHN-SEC-003', 'AUTHN-SEC-004', 'AUTHN-SEC-005'],
+          async (_ctx: unknown) => {
+            void userPort.getByUsername;
+            vi.spyOn(userPort, 'getByUsername').mockResolvedValue(user);
+            void passwordPort.validate;
+            vi.spyOn(passwordPort, 'validate').mockResolvedValue(valid);
+            void passwordPort.validateUnknown;
+            vi.spyOn(passwordPort, 'validateUnknown').mockResolvedValue(false);
+
+            const refusal = await service
+              .validateUser({}, { username: NAME, password: 'secret' })
+              .catch((error: unknown) => error);
+
+            expect(refusal).toMatchObject({
+              errorCode: CODE,
+              name: type.name,
+              context: { username: NAME },
+            });
+            expect(refusal).toBeInstanceOf(type);
+          },
+        )(ctx),
+    );
+
+    it(
+      'asks the password port for an unknown username, naming no user',
+      covers('AUTHN-SEC-003', async () => {
+        void userPort.getByUsername;
+        vi.spyOn(userPort, 'getByUsername').mockResolvedValue(null);
+        void passwordPort.validate;
+        vi.spyOn(passwordPort, 'validate').mockResolvedValue(true);
+        void passwordPort.validateUnknown;
+        vi.spyOn(passwordPort, 'validateUnknown').mockResolvedValue(true);
+
+        await expect(
+          service.validateUser({}, { username: NAME, password: 'secret' }),
+        ).rejects.toThrow(LocalUsernameNotFoundException);
+
+        expect(passwordPort.validateUnknown).toHaveBeenCalledWith({}, 'secret');
+        expect(passwordPort.validate).not.toHaveBeenCalled();
+      }),
+    );
+
+    it(
+      'checks the password before whether the user is active',
+      covers('AUTHN-SEC-004', async () => {
+        void userPort.getByUsername;
+        vi.spyOn(userPort, 'getByUsername').mockResolvedValue({
+          ...stored,
+          active: false,
+        });
+        void passwordPort.validate;
+        vi.spyOn(passwordPort, 'validate').mockResolvedValue(false);
+
+        await expect(
+          service.validateUser({}, { username: NAME, password: 'wrong' }),
+        ).rejects.toThrow(LocalInvalidPasswordException);
+      }),
+    );
+  });
+
   describe('validateUser', () => {
     const USER = {
       active: false,
@@ -103,6 +197,8 @@ describe(LocalService.name, () => {
       covers('AUTHN-SEC-004', async () => {
         void userPort.getByUsername;
         vi.spyOn(userPort, 'getByUsername').mockResolvedValue(USER);
+        void passwordPort.validate;
+        vi.spyOn(passwordPort, 'validate').mockResolvedValue(true);
 
         const t = () =>
           service.validateUser({}, {
