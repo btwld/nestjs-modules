@@ -56,6 +56,7 @@ const appPorts = () => {
   const consumed = vi.fn();
   const cleared = vi.fn();
   const setPassword = vi.fn();
+  const sendRecoverLogin = vi.fn();
   const sendRecoverPassword = vi.fn();
   const sendPasswordUpdated = vi.fn();
   const sendVerify = vi.fn();
@@ -75,6 +76,7 @@ const appPorts = () => {
     consumed,
     cleared,
     setPassword,
+    sendRecoverLogin,
     sendRecoverPassword,
     sendPasswordUpdated,
     sendVerify,
@@ -206,6 +208,7 @@ const start = async (
     .useValue(ports.otp)
     .overrideProvider(AUTHENTICATION_RECOVERY_NOTIFICATION_PORT_TOKEN)
     .useValue({
+      sendRecoverLogin: ports.sendRecoverLogin,
       sendRecoverPassword: ports.sendRecoverPassword,
       sendPasswordUpdated: ports.sendPasswordUpdated,
     })
@@ -240,6 +243,45 @@ describe('passcode flows (e2e)', () => {
     supertest(app.getHttpServer())
       .patch('/auth/verify/confirm')
       .send({ passcode });
+
+  // An email no user has: nothing is sent, no passcode is made, and the
+  // answer is the one a known email gets.
+  it.for<{
+    name: string;
+    path: string;
+    sends: 'sendRecoverLogin' | 'sendRecoverPassword' | 'sendVerify';
+  }>([
+    {
+      name: 'login recovery',
+      path: '/auth/recovery/login',
+      sends: 'sendRecoverLogin',
+    },
+    {
+      name: 'password recovery',
+      path: '/auth/recovery/password',
+      sends: 'sendRecoverPassword',
+    },
+    { name: 'verification', path: '/auth/verify/send', sends: 'sendVerify' },
+  ])(
+    'answers $name for an unknown email as for a known one, sending and creating nothing',
+    ({ path, sends }, ctx) =>
+      covers('AUTHN-SEC-024', async (_ctx: unknown) => {
+        const request = (email: string) =>
+          supertest(app.getHttpServer())
+            .post(path)
+            .send({ email })
+            .then(({ status, body }) => ({ status, body }));
+
+        const unknown = await request('nobody@example.com');
+        expect(ports[sends]).not.toHaveBeenCalled();
+        expect(ports.created).not.toHaveBeenCalled();
+        expect(ports.passcodes).toEqual([]);
+
+        const known = await request(ANA.email);
+        expect(unknown).toEqual(known);
+        expect(ports[sends]).toHaveBeenCalledTimes(1);
+      })(ctx),
+  );
 
   it.for<{
     name: string;

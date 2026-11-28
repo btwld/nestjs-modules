@@ -77,6 +77,27 @@ describe(RecoveryPolicy.name, () => {
         })(ctx),
     );
 
+    // An absent value turns the limit off too.
+    it.for<{ name: string; left: 'rateSeconds' | 'rateThreshold' }>([
+      { name: 'rateSeconds', left: 'rateSeconds' },
+      { name: 'rateThreshold', left: 'rateThreshold' },
+    ])('warns with $name absent', ({ left }, ctx) =>
+      covers('AUTHN-INV-002', (_ctx: unknown) => {
+        const otp = {
+          ...defaultSettings.otp,
+          rateSeconds: 60,
+          rateThreshold: 5,
+        };
+        Reflect.deleteProperty(otp, left);
+        new RecoveryPolicy({ otp });
+
+        expect(emitWarning).toHaveBeenCalledWith(
+          expect.stringContaining('OTP rate limiting is disabled'),
+          expect.anything(),
+        );
+      })(ctx),
+    );
+
     it(
       'does not warn when both are set',
       covers('AUTHN-INV-002', () => {

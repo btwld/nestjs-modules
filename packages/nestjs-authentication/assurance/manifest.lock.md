@@ -111,7 +111,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: FEAT · status: candidate
 - boundedBy: AUTHN-INV-023
 - statement: sha256:3cabeb0fcbd9
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/module-wiring.spec.ts › module wiring > replaces the JWT messages key by key with ports.jwt
 
 ## AUTHN-FEAT-015
 
@@ -180,7 +181,9 @@ Generated from the manifest and the test results. Do not edit.
 - kind: FEAT · status: candidate
 - boundedBy: AUTHN-INV-010, AUTHN-INV-011
 - statement: sha256:10744ffd7c15
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/passport/__tests__/own-strategy.e2e-spec.ts › a JWT strategy built from the building blocks (e2e) > refuses a caller with no token, or a token the module does not verify
+  - packages/nestjs-authentication/src/infrastructure/passport/__tests__/own-strategy.e2e-spec.ts › a JWT strategy built from the building blocks (e2e) > signs a caller in through the module’s token verification
 
 ## AUTHN-FEAT-024
 
@@ -256,6 +259,8 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:c06d836a0c28
 - covers:
   - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > does not warn when both are set
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with 'rateSeconds' absent
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with 'rateThreshold' absent
   - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with rateSeconds +0 and rateThreshold +0
   - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with rateSeconds +0 and rateThreshold 5
   - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with rateSeconds 60 and rateThreshold +0
@@ -313,7 +318,9 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: INV · status: candidate
 - statement: sha256:b618b9ded675
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/passport/__tests__/jwt-passport.strategy.passport.spec.ts › JwtPassportStrategy under Passport > fails a request with no token with a 401
+  - packages/nestjs-authentication/src/infrastructure/passport/__tests__/jwt-passport.strategy.passport.spec.ts › JwtPassportStrategy under Passport > turns a verification that throws into JwtVerifyException
 
 ## AUTHN-INV-011
 
@@ -355,13 +362,15 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: INV · status: candidate
 - statement: sha256:351f316bc18d
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/registration.e2e-spec.ts › local sign-in without a login schema (e2e) > fails every sign-in with a 500
 
 ## AUTHN-INV-017
 
 - kind: INV · status: candidate
 - statement: sha256:619738c1ef4f
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/module-wiring.spec.ts › module wiring > builds no strategy or service whose settings key is absent
 
 ## AUTHN-INV-018
 
@@ -416,7 +425,10 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: INV · status: candidate
 - statement: sha256:b217e17f732c
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/registration.e2e-spec.ts › a register() registration (e2e) > adds the application-wide JWT guard with settings.strategies.jwt
+  - packages/nestjs-authentication/src/__tests__/registration.e2e-spec.ts › a register() registration (e2e) > adds the requireAuth rule to the route audit
+  - packages/nestjs-authentication/src/__tests__/registration.e2e-spec.ts › a register() registration (e2e) > adds the user overlay to routes outside its module
 
 ## AUTHN-OVR-001
 
@@ -676,6 +688,9 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > send > sends nothing and refuses nothing for a known email past its limit
   - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcode-rate-limit.e2e-spec.ts › passcode requests past the rate limit (e2e) > answers 'password recovery' for a limited email with the same status and body
   - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcode-rate-limit.e2e-spec.ts › passcode requests past the rate limit (e2e) > answers 'verification' for a limited email with the same status and body
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > answers 'login recovery' for an unknown email as for a known one, sending and creating nothing
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > answers 'password recovery' for an unknown email as for a known one, sending and creating nothing
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcodes.e2e-spec.ts › passcode flows (e2e) > answers 'verification' for an unknown email as for a known one, sending and creating nothing
 
 ## AUTHN-SEC-025
 
