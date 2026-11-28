@@ -435,6 +435,8 @@ export const manifest = defineManifest({
         code: [
           { file: RECOVERY, symbol: 'RecoveryService#validatePasscode' },
           { file: VERIFY, symbol: 'VerifyService#validatePasscode' },
+          { file: RECOVERY, symbol: 'RecoveryService#updatePassword' },
+          { file: VERIFY, symbol: 'VerifyService#confirmUser' },
         ],
       },
     },
@@ -455,14 +457,15 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'AUTHN-SEC-030',
       status: 'accepted',
-      decidedIn: 'AUTHN-DEC-003',
+      decidedIn: 'AUTHN-DEC-006',
       title: 'Confirming sets nothing on the user',
       statement:
         'Confirming a user asks the user port to confirm the email of only ' +
         'the user the passcode was made for, and sets nothing on the user ' +
         'itself, active included. With no handler for the confirmation, ' +
-        'nobody is confirmed, the passcode is not cleared, and the ' +
-        'refusal’s message and safe message name neither the command nor ' +
+        'nobody is confirmed, the user’s other verification passcodes are ' +
+        'not cleared, and the refusal’s message and safe message name ' +
+        'neither the command nor ' +
         'the bus; once it returns the user, their verification passcodes ' +
         'are cleared.',
       evidence: {
@@ -472,6 +475,28 @@ export const manifest = defineManifest({
             file: 'src/domain/ports/user.port.ts',
             symbol: 'UserPort#confirmEmail',
           },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'AUTHN-SEC-065',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-006',
+      title: 'A passcode is used up in one call',
+      statement:
+        'A password update through recovery and a user confirmation each ' +
+        'use their passcode up through the OTP port’s consume, one call that ' +
+        'returns the passcode’s user; neither validates a passcode and then ' +
+        'clears it. Each then clears its feature’s passcodes of only the ' +
+        'user the passcode was made for. Whether two concurrent uses of one ' +
+        'passcode can both succeed is the consume handler’s and the app’s ' +
+        'transaction’s, not this module’s.',
+      evidence: {
+        code: [
+          { file: RECOVERY, symbol: 'RecoveryService#updatePassword' },
+          { file: VERIFY, symbol: 'VerifyService#confirmUser' },
+          { file: 'src/domain/ports/otp.port.ts', symbol: 'OtpPort#consume' },
         ],
       },
     },

@@ -122,7 +122,9 @@ export class RecoveryService {
   }
 
   /**
-   * Change user's password by providing it's OTP passcode and the new password.
+   * Changes a user's password with a recovery passcode. The passcode is used
+   * up through the OTP port's consume, then the recovery passcodes of only
+   * the user it was made for are cleared.
    *
    * @param ctx - context
    * @param passcode - OTP user's passcode
@@ -133,27 +135,31 @@ export class RecoveryService {
     passcode: string,
     newPassword: string,
   ): Promise<ReferenceIdInterface | null> {
-    // get otp by passcode
-    const otp = await this.validatePasscode(ctx, passcode);
+    const { otpCategory: category, otpNamespace: namespace } = this.policy;
 
-    // did we get an otp?
-    if (otp) {
-      // get user by otp assigneeId
-      const user = await this.userPort.getById(ctx, otp.assigneeId);
+    const otp = await this.otpPort.consume(ctx, namespace, {
+      category,
+      passcode,
+    });
 
-      if (user) {
-        await this.passwordPort.setPassword(ctx, newPassword, otp.assigneeId);
-
-        this.recoveryNotificationPort.sendPasswordUpdated(ctx, user.email);
-
-        await this.revokeAllUserPasswordRecoveries(ctx, user.email);
-      }
-
-      return user;
+    if (!otp) {
+      return null;
     }
 
-    // otp was not found
-    return null;
+    const user = await this.userPort.getById(ctx, otp.assigneeId);
+
+    if (user) {
+      await this.passwordPort.setPassword(ctx, newPassword, otp.assigneeId);
+
+      this.recoveryNotificationPort.sendPasswordUpdated(ctx, user.email);
+
+      await this.otpPort.clear(ctx, namespace, {
+        category,
+        assigneeId: otp.assigneeId,
+      });
+    }
+
+    return user;
   }
 
   /**

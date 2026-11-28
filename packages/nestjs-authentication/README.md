@@ -880,7 +880,7 @@ all requiring `ports.otp` and `ports.recoveryNotification`:
 | Recover login | `recoverLogin(ctx, email)` | Sends the user's username to their email |
 | Recover password | `recoverPassword(ctx, email)` | Generates an OTP passcode and sends it by email |
 | Validate passcode | `validatePasscode(ctx, passcode)` | Validates the OTP passcode |
-| Update password | `updatePassword(ctx, passcode, newPassword)` | Sets a new password and notifies the user |
+| Update password | `updatePassword(ctx, passcode, newPassword)` | Uses the passcode up, sets a new password, notifies the user and clears their recovery OTPs |
 | Revoke recoveries | `revokeAllUserPasswordRecoveries(ctx, email)` | Clears all active recovery OTPs for a user |
 
 **Exported symbols:** `RecoveryService`, `recoveryRecoverLoginSchema`,
@@ -987,6 +987,13 @@ sets nothing on the user itself: `active` means only "allowed to sign in",
 so a user you turned off stays off however often they verify, unless your
 handler turns them on. With no handler registered, confirming fails and
 confirms nobody.
+
+Updating a password and confirming a user both use their passcode up through
+the OTP port's `consume` (with `@concepta/nestjs-otp`, wire `consumeCommand`
+to its `ConsumeOtpCommand`), which returns the passcode's user and removes the
+passcode in one call. Each then clears the feature's passcodes of only that
+user. For a passcode to be single-use under concurrent requests, run the
+consume handler inside a transaction.
 
 **`VerifyService` methods:** `send(ctx, { email })`,
 `validatePasscode(ctx, { passcode })`, `confirmUser(ctx, { passcode })`,
@@ -1823,7 +1830,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `TokenPort` / `TokenPortSettings` | Issue/verify/validate access and refresh tokens |
 | `UserPort` / `UserPortSettings` | User lookup and email confirmation |
 | `PasswordPort` / `PasswordPortSettings` | Password validation and set |
-| `OtpPort` / `OtpPortSettings` | OTP create/validate/clear |
+| `OtpPort` / `OtpPortSettings` | OTP create/validate/consume/clear |
 | `RecoveryNotificationPort` / `RecoveryNotificationPortSettings` | Recovery email dispatch |
 | `VerifyNotificationPort` / `VerifyNotificationPortSettings` | Verify email dispatch |
 | `AUTHENTICATION_JWT_PORT_TOKEN` | Injection token for `JwtPort` |
@@ -1836,7 +1843,8 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 `ConfirmUserEmailCommandInterface`,
 `ValidatePasswordCommandInterface`,
 `ValidateUnknownPasswordCommandInterface`, `SetPasswordCommandInterface`, `CreateOtpCommandInterface`,
-`ValidateOtpQueryInterface`, `ClearOtpCommandInterface`,
+`ValidateOtpQueryInterface`, `ConsumeOtpCommandInterface`,
+`ClearOtpCommandInterface`,
 `SendRecoverLoginNotificationCommandInterface`,
 `SendRecoverPasswordNotificationCommandInterface`,
 `SendPasswordUpdatedNotificationCommandInterface`,

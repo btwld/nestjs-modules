@@ -184,8 +184,8 @@ describe(RecoveryService, () => {
     it(
       'should call password port setPassword',
       covers('AUTHN-SEC-026', async () => {
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
         void userPort.getById;
@@ -211,8 +211,8 @@ describe(RecoveryService, () => {
     it(
       'should send success email',
       covers('AUTHN-SEC-027', async () => {
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
         void userPort.getById;
@@ -238,8 +238,8 @@ describe(RecoveryService, () => {
     it(
       'should update password',
       covers('AUTHN-FEAT-007', async () => {
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
         void userPort.getById;
@@ -258,8 +258,8 @@ describe(RecoveryService, () => {
     );
 
     it('should fail to update password', async () => {
-      void otpPort.validate;
-      vi.spyOn(otpPort, 'validate').mockResolvedValue(null);
+      void otpPort.consume;
+      vi.spyOn(otpPort, 'consume').mockResolvedValue(null);
 
       const user = await recoveryService.updatePassword(
         {},
@@ -268,6 +268,43 @@ describe(RecoveryService, () => {
       );
 
       expect(user).toBeNull();
+      expect(passwordPort.setPassword).not.toHaveBeenCalled();
+      expect(otpPort.clear).not.toHaveBeenCalled();
     });
+
+    it(
+      'uses the passcode up in one call, and clears only its own user’s',
+      covers(['AUTHN-SEC-065', 'AUTHN-SEC-028'], async () => {
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
+        void userPort.getById;
+        vi.spyOn(userPort, 'getById').mockResolvedValue(UserFixture);
+        // An email lookup would find someone else.
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue({
+          ...UserFixture,
+          id: 'someone-else',
+        });
+
+        await recoveryService.updatePassword(
+          {},
+          'GOOD_PASSCODE',
+          '$!Abc123bsksl6764579',
+        );
+
+        expect(otpPort.consume).toHaveBeenCalledWith({}, policy.otpNamespace, {
+          category: policy.otpCategory,
+          passcode: 'GOOD_PASSCODE',
+        });
+        expect(otpPort.validate).not.toHaveBeenCalled();
+        expect(otpPort.clear).toHaveBeenCalledTimes(1);
+        expect(otpPort.clear).toHaveBeenCalledWith({}, policy.otpNamespace, {
+          category: policy.otpCategory,
+          assigneeId: UserFixture.id,
+        });
+      }),
+    );
   });
 });

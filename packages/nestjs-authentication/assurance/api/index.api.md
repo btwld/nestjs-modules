@@ -353,6 +353,16 @@ export interface ConfirmUserEmailCommandInterface extends Command<Authentication
     id: ReferenceId;
 }
 
+// @public
+export interface ConsumeOtpCommandInterface extends Command<AssigneeRelationInterface | null> {
+    // (undocumented)
+    ctx: PlainLiteralObject;
+    // (undocumented)
+    namespace: string;
+    // (undocumented)
+    otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>;
+}
+
 // @public (undocumented)
 export interface CreateOtpCommandInterface extends Command<AuthenticationOtpInterface> {
     // (undocumented)
@@ -792,6 +802,7 @@ export class OtpPort {
     constructor(portSettings: OtpPortSettings, commandBus: CommandBus, queryBus: QueryBus);
     // (undocumented)
     clear(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'assigneeId'>): Promise<void>;
+    consume(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>): Promise<AssigneeRelationInterface | null>;
     // Warning: (ae-forgotten-export) The symbol "OtpCreateOptions" needs to be exported by the entry point index.d.ts
     create(ctx: PlainLiteralObject, namespace: string, otp: AuthenticationOtpCreatableInterface, options?: OtpCreateOptions): Promise<AuthenticationOtpInterface>;
     // (undocumented)
@@ -802,6 +813,7 @@ export class OtpPort {
 export interface OtpPortSettings {
     // (undocumented)
     clearCommand: Type<ClearOtpCommandInterface>;
+    consumeCommand: Type<ConsumeOtpCommandInterface>;
     // (undocumented)
     createCommand: Type<CreateOtpCommandInterface>;
     // (undocumented)

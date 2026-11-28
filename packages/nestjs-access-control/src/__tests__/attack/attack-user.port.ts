@@ -7,6 +7,7 @@ import {
   type AuthenticationUserResult,
   type ClearOtpCommandInterface,
   type ConfirmUserEmailCommandInterface,
+  type ConsumeOtpCommandInterface,
   type CreateOtpCommandInterface,
   type GetUserByEmailQueryInterface,
   type GetUserByIdQueryInterface,
@@ -249,9 +250,26 @@ class AttackClearOtpCommand
   }
 }
 
+class AttackConsumeOtpCommand
+  extends Command<AssigneeRelationInterface | null>
+  implements ConsumeOtpCommandInterface
+{
+  constructor(
+    public readonly ctx: PlainLiteralObject,
+    public readonly namespace: string,
+    public readonly otp: Pick<
+      AuthenticationOtpInterface,
+      'category' | 'passcode'
+    >,
+  ) {
+    super();
+  }
+}
+
 export const attackOtpPortSettings: OtpPortSettings = {
   createCommand: AttackCreateOtpCommand,
   validateQuery: AttackValidateOtpQuery,
+  consumeCommand: AttackConsumeOtpCommand,
   clearCommand: AttackClearOtpCommand,
 };
 

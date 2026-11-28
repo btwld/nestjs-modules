@@ -396,6 +396,12 @@ export const manifest: {
             }, {
                 readonly file: "src/application/services/verify/verify.service.ts";
                 readonly symbol: "VerifyService#validatePasscode";
+            }, {
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#updatePassword";
+            }, {
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#confirmUser";
             }];
         };
     }, {
@@ -414,7 +420,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-030";
         readonly status: "accepted";
-        readonly decidedIn: "AUTHN-DEC-003";
+        readonly decidedIn: "AUTHN-DEC-006";
         readonly title: "Confirming sets nothing on the user";
         readonly statement: string;
         readonly evidence: {
@@ -424,6 +430,25 @@ export const manifest: {
             }, {
                 readonly file: "src/domain/ports/user.port.ts";
                 readonly symbol: "UserPort#confirmEmail";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-065";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-006";
+        readonly title: "A passcode is used up in one call";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/application/services/recovery/recovery.service.ts";
+                readonly symbol: "RecoveryService#updatePassword";
+            }, {
+                readonly file: "src/application/services/verify/verify.service.ts";
+                readonly symbol: "VerifyService#confirmUser";
+            }, {
+                readonly file: "src/domain/ports/otp.port.ts";
+                readonly symbol: "OtpPort#consume";
             }];
         };
     }, {

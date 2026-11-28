@@ -68,4 +68,5 @@ AUTHN-SEC-030, with its covering tests in `assurance/manifest.lock.md`.
 ## More Information
 
 Decided by Marshall Sorenson on 2026-11-25; the record and the removal of
-`update` on 2026-11-27.
+`update` on 2026-11-27. AUTHN-SEC-030's wording is superseded by
+AUTHN-DEC-006 (2026-11-28).

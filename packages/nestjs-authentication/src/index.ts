@@ -216,6 +216,7 @@ export {
   ValidateOtpQueryInterface,
   ClearOtpCommandInterface,
 } from './domain/ports/otp.port.js';
+export { ConsumeOtpCommandInterface } from './domain/ports/interfaces/consume-otp-command.interface.js';
 export {
   RecoveryNotificationPort,
   RecoveryNotificationPortSettings,

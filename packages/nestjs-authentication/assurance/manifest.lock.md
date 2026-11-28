@@ -644,7 +644,9 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: candidate
 - statement: sha256:78cc8ecab829
 - covers:
+  - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > uses the passcode up in one call, and clears only its own user’s
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > validatePasscode > should call otp validator
+  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > uses the passcode up in one call, and clears only its own user’s
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > validatePasscode > should call otp validator
 
 ## AUTHN-SEC-029
@@ -656,8 +658,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-030
 
-- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-003
-- statement: sha256:5040bbe21ccc
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-006
+- statement: sha256:29acdaa2e2d1
 - covers:
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > asks the user port to confirm the passcode’s user, and sets nothing
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > confirms nobody when the app handles no confirm command
@@ -919,3 +921,11 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'secret, as a string and a Buffer'
   - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > starts with separate keys of each kind
   - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > starts with two real key pairs, one for each side
+
+## AUTHN-SEC-065
+
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-006
+- statement: sha256:7947008d3a9c
+- covers:
+  - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > uses the passcode up in one call, and clears only its own user’s
+  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > uses the passcode up in one call, and clears only its own user’s

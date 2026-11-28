@@ -114,7 +114,9 @@ export class VerifyService {
   /**
    * Confirms the email of the user a passcode was made for, through the user
    * port's `confirmEmail`. What confirming does is the app's; this sets
-   * nothing on the user, `active` included.
+   * nothing on the user, `active` included. The passcode is used up through
+   * the OTP port's consume first; once the user is confirmed, the
+   * verification passcodes of only that user are cleared.
    *
    * @param ctx - context
    * @param params - Parameters for confirming user
@@ -124,15 +126,20 @@ export class VerifyService {
     params: VerifyConfirmParamsInterface,
   ): Promise<ReferenceIdInterface | null> {
     const { passcode } = params;
+    const { otpCategory: category, otpNamespace: namespace } = this.policy;
 
-    const otp = await this.validatePasscode(ctx, { passcode });
+    const otp = await this.otpPort.consume(ctx, namespace, {
+      category,
+      passcode,
+    });
 
     if (otp) {
       const user = await this.confirmEmail(ctx, otp.assigneeId);
 
       if (user) {
-        await this.revokeAllUserVerifyToken(ctx, {
-          email: user.email,
+        await this.otpPort.clear(ctx, namespace, {
+          category,
+          assigneeId: otp.assigneeId,
         });
 
         return user;

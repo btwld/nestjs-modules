@@ -3,6 +3,8 @@ import { Command, CommandBus, Query, QueryBus } from '@nestjs/cqrs';
 
 import { AssigneeRelationInterface, ReferenceId } from '@concepta/nestjs-core';
 
+import { type ConsumeOtpCommandInterface } from './interfaces/consume-otp-command.interface.js';
+
 export interface AuthenticationOtpCreatableInterface {
   category: string;
   type: string;
@@ -51,6 +53,11 @@ export interface ClearOtpCommandInterface extends Command<void> {
 export interface OtpPortSettings {
   createCommand: Type<CreateOtpCommandInterface>;
   validateQuery: Type<ValidateOtpQueryInterface>;
+  /**
+   * Uses a passcode up and returns its assignee. With nestjs-otp, its
+   * `ConsumeOtpCommand`.
+   */
+  consumeCommand: Type<ConsumeOtpCommandInterface>;
   clearCommand: Type<ClearOtpCommandInterface>;
 }
 
@@ -84,6 +91,22 @@ export class OtpPort {
   ): Promise<AssigneeRelationInterface | null> {
     return this.queryBus.execute(
       new this.portSettings.validateQuery(ctx, namespace, otp),
+    );
+  }
+
+  /**
+   * Uses a passcode up in one call: returns its assignee and removes it, or
+   * returns `null` when it does not validate. Whether two concurrent uses
+   * of one passcode can both succeed is the handler's and the app's
+   * transaction's.
+   */
+  async consume(
+    ctx: PlainLiteralObject,
+    namespace: string,
+    otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>,
+  ): Promise<AssigneeRelationInterface | null> {
+    return this.commandBus.execute(
+      new this.portSettings.consumeCommand(ctx, namespace, otp),
     );
   }
 

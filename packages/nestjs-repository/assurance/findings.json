@@ -638,5 +638,23 @@
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
     "resolution": "e9d2f994"
+  },
+  {
+    "id": "REPOSITORY-FND-045",
+    "fingerprint": "REPOSITORY-SEC-078|reports",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "REPOSITORY-SEC-078",
+    "summary": "On TypeORM, two concurrent deletes of one row outside a transaction can both report success: the adapter reads the row first without a lock, and remove() ignores the affected count. Inside the caller's transaction the read takes pessimistic_write (SELECT … FOR UPDATE), so a second delete waits and then finds no row; on SQLite no lock is taken, and one connection runs one transaction at a time. Read from the code, not raced. Drizzle deletes conditionally and refuses a zero count. The conformance suite checks a delete of a deleted row only sequentially.",
+    "evidence": [
+      "../nestjs-repository-typeorm/src/repository/typeorm-repository.ts",
+      "../nestjs-repository-typeorm/src/sqlite/typeorm-sqlite-repository.ts",
+      "../nestjs-repository-drizzle/src/repository/drizzle-repository.ts",
+      "src/conformance/sections/writes.section.ts"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-27",
+    "resolution": null
   }
 ]

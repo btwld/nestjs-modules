@@ -164,8 +164,8 @@ describe(VerifyService, () => {
     it(
       'asks the user port to confirm the passcode’s user, and sets nothing',
       covers('AUTHN-SEC-030', async () => {
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
         void userPort.confirmEmail;
@@ -183,7 +183,7 @@ describe(VerifyService, () => {
     );
 
     // With no handler for the confirm command, the bus throws: nobody is
-    // confirmed, and the passcode is not cleared.
+    // confirmed, and the user's other passcodes are not cleared.
     it(
       'confirms nobody when the app handles no confirm command',
       covers('AUTHN-SEC-030', async () => {
@@ -202,8 +202,8 @@ describe(VerifyService, () => {
           realUserPort,
           verifyNotificationPort,
         );
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
         const refusal = await service
@@ -232,8 +232,8 @@ describe(VerifyService, () => {
     it(
       'should confirm user',
       covers('AUTHN-FEAT-008', async () => {
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
         void userPort.confirmEmail;
@@ -253,14 +253,45 @@ describe(VerifyService, () => {
     it(
       'should fail to confirm user',
       covers('AUTHN-SEC-029', async () => {
-        void otpPort.validate;
-        vi.spyOn(otpPort, 'validate').mockResolvedValue(null);
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue(null);
 
         const t = async () => {
           await verifyService.confirmUser({}, { passcode: 'FAKE_PASSCODE' });
         };
 
         await expect(t).rejects.toThrow(VerifyOtpInvalidException);
+      }),
+    );
+
+    it(
+      'uses the passcode up in one call, and clears only its own user’s',
+      covers(['AUTHN-SEC-065', 'AUTHN-SEC-028'], async () => {
+        void otpPort.consume;
+        vi.spyOn(otpPort, 'consume').mockResolvedValue({
+          assigneeId: UserFixture.id,
+        });
+        void userPort.confirmEmail;
+        vi.spyOn(userPort, 'confirmEmail').mockResolvedValue(UserFixture);
+        // An email lookup would find someone else.
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue({
+          ...UserFixture,
+          id: 'someone-else',
+        });
+
+        await verifyService.confirmUser({}, { passcode: 'GOOD_PASSCODE' });
+
+        expect(otpPort.consume).toHaveBeenCalledWith({}, policy.otpNamespace, {
+          category: policy.otpCategory,
+          passcode: 'GOOD_PASSCODE',
+        });
+        expect(otpPort.validate).not.toHaveBeenCalled();
+        expect(otpPort.clear).toHaveBeenCalledTimes(1);
+        expect(otpPort.clear).toHaveBeenCalledWith({}, policy.otpNamespace, {
+          category: policy.otpCategory,
+          assigneeId: UserFixture.id,
+        });
       }),
     );
   });
