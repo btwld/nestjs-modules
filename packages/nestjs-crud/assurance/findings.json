@@ -6,7 +6,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "CRUD-INV-010",
-    "summary": "No test asserts that a failure building the CRUD context becomes a 500 CRUD_CONTEXT_ERROR while an HTTP exception passes unchanged.",
+    "summary": "No test asserts that a failure building the CRUD context becomes a 500 CRUD_CONTEXT_ERROR while an HTTP exception passes unchanged; the exception-fault spec only classifies the exception class.",
     "evidence": [
       "packages/nestjs-crud/assurance/manifest.lock.md"
     ],
@@ -51,7 +51,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "CRUD-INV-013",
-    "summary": "No test asserts that each CRUD metadata decorator refuses a wrong target with CRUD_DECORATOR_ERROR.",
+    "summary": "No test asserts that each CRUD metadata decorator refuses a wrong target with CRUD_DECORATOR_ERROR; the exception-fault spec only classifies the exception class.",
     "evidence": [
       "packages/nestjs-crud/assurance/manifest.lock.md"
     ],
@@ -956,6 +956,20 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
+    "resolution": null
+  },
+  {
+    "id": "CRUD-FND-068",
+    "fingerprint": "CRUD|.:CrudContextOverlay#constructor|api-change|CrudModuleSettingsInterface",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "CrudContextOverlay's constructor reaches CrudModuleSettingsInterface, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-crud/assurance/api/index.api.md: ae-forgotten-export CrudModuleSettingsInterface"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-28",
     "resolution": null
   }
 ]

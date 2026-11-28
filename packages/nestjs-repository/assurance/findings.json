@@ -4,7 +4,7 @@
     "fingerprint": "REPOSITORY-FEAT-002|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "settled",
     "cites": "REPOSITORY-FEAT-002",
     "summary": "No test asserts that the repository and its adapters open no transaction of their own.",
     "evidence": [
@@ -12,7 +12,7 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "REPOSITORY-DEC-025"
   },
   {
     "id": "REPOSITORY-FND-002",
@@ -261,7 +261,7 @@
     "aliases": [],
     "kind": "gap",
     "status": "open",
-    "summary": "The eager-results conformance cases need the book fixture's author relation declared eager; nothing documents or checks that requirement.",
+    "summary": "The eager-results conformance cases need the book fixture's author relation declared eager; the fixture interface's TSDoc documents it, but nothing checks it.",
     "evidence": [
       "README.md#testing-your-adapter",
       "src/conformance/sections/eager-results.section.ts"
@@ -615,7 +615,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "REPOSITORY-FEAT-032",
-    "summary": "No test asserts that withDeleted includes soft-deleted rows on the relations a read joins; the covers assert the count and the entity's own rows only.",
+    "summary": "No test asserts that withDeleted returns soft-deleted rows on the relations a read joins; the covers show only that the option reaches the adapter with the join, and that the entity's own soft-deleted rows return.",
     "evidence": [
       "src/repository/__tests__/read-options.spec.ts:hands the adapter only which rows match",
       "src/cascade/__tests__/cascade.spec.ts:soft deletes and restores related rows at every depth"
@@ -655,6 +655,20 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-27",
+    "resolution": null
+  },
+  {
+    "id": "REPOSITORY-FND-046",
+    "fingerprint": "REPOSITORY|.:FederationReader#constructor|api-change|RepositoryRegistryService",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "FederationReader's constructor reaches RepositoryRegistryService, which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-repository/assurance/api/index.api.md: ae-forgotten-export RepositoryRegistryService"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-28",
     "resolution": null
   }
 ]

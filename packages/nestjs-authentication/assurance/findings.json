@@ -4,13 +4,13 @@
     "fingerprint": "AUTHN-SEC-018|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-018",
     "summary": "No test presents an expired access or refresh token, so nothing asserts that a token past its expiry is refused.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "4523fe92"
   },
   {
     "id": "AUTHN-FND-002",
@@ -19,7 +19,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "AUTHN-SEC-024",
-    "summary": "No test asserts that a recovery or verification request for an unknown email sends nothing and creates no passcode; only known emails are tested.",
+    "summary": "No test asserts that a request for an unknown email creates no passcode, and no test covers a login recovery request for an unknown email; the same answer and no send are covered for password recovery and verification.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
@@ -30,78 +30,78 @@
     "fingerprint": "AUTHN-SEC-033|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-033",
     "summary": "No test puts @AuthPublic() on a controller in front of a guard built with canDisable, so a controller's mark opening its routes, and a route's own mark winning, are untested.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "cd961306"
   },
   {
     "id": "AUTHN-FND-004",
     "fingerprint": "AUTHN-SEC-047|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-047",
     "summary": "No test starts the JWT strategy without settings.jwt, so its startup refusal is untested.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "ccb92cbe"
   },
   {
     "id": "AUTHN-FND-005",
     "fingerprint": "AUTHN-SEC-049|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-049",
     "summary": "No test starts the refresh strategy without settings.jwt, so its startup refusal is untested.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "ccb92cbe"
   },
   {
     "id": "AUTHN-FND-006",
     "fingerprint": "AUTHN-SEC-051|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-051",
     "summary": "No test starts local sign-in without the user or password port; the module spec checks only that it starts with both.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "ccb92cbe"
   },
   {
     "id": "AUTHN-FND-007",
     "fingerprint": "AUTHN-SEC-052|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-052",
     "summary": "No test starts recovery without one of its four ports, so its startup refusal is untested.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "ccb92cbe"
   },
   {
     "id": "AUTHN-FND-008",
     "fingerprint": "AUTHN-SEC-053|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-SEC-053",
     "summary": "No test starts verification without one of its three ports, so its startup refusal is untested.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "ccb92cbe"
   },
   {
     "id": "AUTHN-FND-009",
@@ -110,7 +110,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "AUTHN-INV-002",
-    "summary": "No test asserts when OtpPolicy warns about an unlimited passcode rate.",
+    "summary": "No test asserts that OtpPolicy warns when rateSeconds or rateThreshold is absent; a value of 0 is covered.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
@@ -162,13 +162,13 @@
     "fingerprint": "AUTHN-INV-022|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "AUTHN-INV-022",
     "summary": "No test asserts how settings are merged, so the one-level merge that replaces a given otp object whole is untested.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "5088d818"
   },
   {
     "id": "AUTHN-FND-014",
@@ -375,6 +375,20 @@
     "evidence": [
       "src/infrastructure/strategies/local/local.strategy.ts:LocalStrategy",
       "src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-28",
+    "resolution": null
+  },
+  {
+    "id": "AUTHN-FND-029",
+    "fingerprint": "AUTHN|.:JwtSharedKeyException#constructor|api-change|SHARED",
+    "aliases": [],
+    "kind": "api-change",
+    "status": "open",
+    "summary": "JwtSharedKeyException's constructor reaches SHARED (its key parameter is keyof typeof SHARED), which the . entry point does not export (ae-forgotten-export).",
+    "evidence": [
+      "packages/nestjs-authentication/assurance/api/index.api.md: ae-forgotten-export SHARED"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-28",
