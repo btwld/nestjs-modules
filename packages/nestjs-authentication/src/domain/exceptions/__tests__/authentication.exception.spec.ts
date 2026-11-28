@@ -8,7 +8,7 @@ describe(AuthenticationException.name, () => {
     expect(exception).toBeInstanceOf(RuntimeException);
   });
 
-  it('should have default message "Credentials are incorrect."', () => {
+  it('should have the default message "Runtime Exception"', () => {
     const exception = new AuthenticationException();
 
     expect(exception.message).toEqual('Runtime Exception');

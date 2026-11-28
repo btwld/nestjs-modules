@@ -114,6 +114,11 @@ how a `SHARED` record comes to govern a later module's entries. What examining t
 for that module goes in the module's own record, which cites the `SHARED` record; the `SHARED`
 record isn't edited to say it.
 
+An accepted record may likewise gain a dated note, in its *More Information*, pointing to a later
+record that supersedes it in part, for one entry or one entry's wording: `AUTHN-DEC-003`'s note
+points to `AUTHN-DEC-006`, which superseded `AUTHN-SEC-030`'s wording. The note is the only
+change; the decision text itself never changes, and the record stays `accepted` for the rest.
+
 To **reopen one entry** that a batch record decided (say `REPOSITORY-SEC-004` in
 `REPOSITORY-DEC-005`):
 

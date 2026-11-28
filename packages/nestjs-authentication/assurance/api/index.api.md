@@ -745,9 +745,9 @@ export type OAuthAuthenticateOptionsInterface = Pick<OAuthParamsInterface, 'stat
 // @public
 export interface OAuthParamsInterface {
     invite_token?: string;
+    // (undocumented)
     provider?: string;
     redirect_to?: string;
-    // (undocumented)
     scopes?: string;
     // (undocumented)
     state?: string;

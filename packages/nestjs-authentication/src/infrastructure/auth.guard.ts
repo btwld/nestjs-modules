@@ -33,18 +33,14 @@ import { isHttpCall } from './utils/is-http-call.util.js';
  *
  * @example
  * ```ts
- * @UseGuards(AuthGuard('local'))
- * @Post('login')
- * async authenticateWithGuard(
- *   @AuthUser() user: LocalCredentialsInterface,
- * ): Promise<AuthenticationResponseInterface> {
+ * // A guard for a Passport strategy the app registers as 'api-key'.
+ * @Injectable()
+ * class ApiKeyGuard extends AuthGuard('api-key') {}
  *
- *   const token = this.issueTokenService.issueAccessToken(user.username);
- *
- *   return {
- *     ...user,
- *     ...token,
- *   };
+ * @UseGuards(ApiKeyGuard)
+ * @Get('report')
+ * report(@AuthUser() user: AuthenticatedUserInterface) {
+ *   return { signedInAs: user.id };
  * }
  * ```
  */

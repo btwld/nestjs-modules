@@ -2,11 +2,11 @@
  * Interface for OAuth authentication parameters that can be passed via query parameters
  */
 export interface OAuthParamsInterface {
+  provider?: string;
+
   /**
    * Comma-separated string of OAuth scopes
    */
-  provider?: string;
-
   scopes?: string;
 
   state?: string;

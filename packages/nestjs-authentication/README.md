@@ -41,6 +41,7 @@ class-validator DTO classes.
   - [Two-Tier CQRS Architecture](#two-tier-cqrs-architecture)
   - [Custom Notification Commands](#custom-notification-commands)
   - [Disabling the Global Guard](#disabling-the-global-guard)
+  - [What "public route" means](#what-public-route-means)
   - [Context Overlay](#context-overlay)
 - [Exports Reference](#exports-reference)
 - [Related Packages](#related-packages)
@@ -63,8 +64,9 @@ into a single package:
 
 Internally the module is structured in three layers:
 
-- **Domain** — aggregates, ports, policies, events, exceptions; zero framework
-  dependencies.
+- **Domain** — aggregates, ports, policies, events, exceptions; no Passport,
+  HTTP or JWT library code. The ports use Nest's `@Injectable()` and the CQRS
+  buses.
 - **Application** — CQRS command/query handlers that orchestrate the domain.
 - **Infrastructure** — Passport strategies, JWT service, Zod request schemas,
   config, the `AuthUserContextOverlay` gateway.
@@ -851,6 +853,11 @@ controller issues the new access + refresh pair with
 `IssueAuthenticatedResponseCommand` (see the
 [End-to-End Example](#end-to-end-example)).
 
+A refresh token can't be revoked, and refreshing doesn't retire the old one:
+it stays valid until it expires. Every refresh looks its user up, so turning
+the user off (or removing them) stops their refresh tokens; changing the
+refresh keys stops everyone's.
+
 **Exported symbols:** `RefreshGuard`, `refreshSchema` (validates
 `refreshToken` as a JWT via `z.jwt()`).
 
@@ -875,7 +882,8 @@ settings: {
 ### Password Recovery
 
 Activated by setting `settings.mfa.recovery`. Provides the following flows,
-all requiring `ports.otp` and `ports.recoveryNotification`:
+all requiring `ports.user`, `ports.password`, `ports.otp` and
+`ports.recoveryNotification`:
 
 | Flow | `RecoveryService` method | Description |
 |---|---|---|
@@ -946,7 +954,7 @@ settings: {
         type: 'uuid',
         expiresIn: '1h',
         duplicateStrategy: 'DEACTIVATE',
-        rateSeconds: 60,    // min seconds between requests per user
+        rateSeconds: 60,    // window, in seconds, that rateThreshold counts over
         rateThreshold: 5,   // max requests within rateSeconds window
       },
     },
@@ -1117,13 +1125,14 @@ GET /auth/callback?code=xxx&state={"provider":"google"}
 **Wiring provider guards:**
 
 ```typescript
+import { AuthGithubGuard } from '@concepta/nestjs-auth-github';
 import { AuthGoogleGuard } from '@concepta/nestjs-auth-google';
 
 AuthenticationModule.forRoot({
   // ...settings + ports...
   guards: [
-    { name: 'google', guard: new AuthGoogleGuard() },
-    { name: 'github', guard: new AuthGithubGuard() },
+    { name: 'google', guard: AuthGoogleGuard },
+    { name: 'github', guard: AuthGithubGuard },
   ],
 })
 ```
@@ -1501,7 +1510,7 @@ Your code
       ↓ calls JwtPort.signAccessToken()
       → JwtPort dispatches SignAccessTokenCommand
         → SignAccessTokenHandler
-            ↓ calls JwtService.sign()
+            ↓ calls JwtService.signAccessToken()
 ```
 
 The override point is the `JwtPort` tier: provide custom `ports.jwt` settings
@@ -1655,6 +1664,24 @@ export class AppModule {}
 
 `appGuard` applies only when `settings.strategies.jwt` is set; a guard given
 without it fails startup.
+
+### What "public route" means
+
+Several marks and settings open a route, and each means something slightly
+different today:
+
+| What you write | What it does |
+| --- | --- |
+| `@AuthPublic()` | Opens the route to guards built with `canDisable` (`JwtGuard`), signing nobody in. `LocalGuard`, `RefreshGuard` and `AuthRouterGuard` still run. Also sets core's public-route mark, which the route audit reads. |
+| `@AuthPublic()` on a controller | Opens every route of the controller the same way; a route's own mark wins. Warns on every request unless you pass `{ classLevel: true }`, which changes nothing else. |
+| `@AuthPublic({ optional: true })` | Opens the route, but signs in a caller whose credentials check out; a 401 lets the call through as nobody, any other error fails it. A route's own plain `@AuthPublic()` turns its controller's optional off. |
+| `isAuthPublic(...targets)` | Is `true` when any target carries the mark, with no precedence between them. |
+| `settings.guards.enable: false` | Opens every `canDisable` guard for every call. The route audit then reports one violation. |
+| `settings.guards.disable` | Opens a `canDisable` guard for the calls it returns `true` for, after the marks are read, signing nobody in. The route audit can't see it. |
+| Core's `@PublicRoute()` alone | The route audit counts the route as public, but it opens no guard. |
+
+The route audit reads only core's public-route mark, so it treats an optional
+route as public too.
 
 ### Context Overlay
 
@@ -1886,7 +1913,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 |---|---|
 | `Token` | Token lifecycle aggregate |
 | `TokenIssuedEvent` | Emitted when a token is issued |
-| `TokenRevokedEvent` | Emitted when a token is revoked |
+| `TokenRevokedEvent` | Raised by `Token.revoke()`; no shipped flow revokes a token or checks for one (see [Refresh Tokens](#refresh-tokens)) |
 | `NotificationSendFailedEvent` | Emitted when a verify/recovery notification send fails |
 | `TokenInterface` / `TokenType` / `TokenCreatableInterface` | Token shapes |
 | `TokenOptionsInterface` | Per-token JWT options (extends `JwtModuleOptions`) |

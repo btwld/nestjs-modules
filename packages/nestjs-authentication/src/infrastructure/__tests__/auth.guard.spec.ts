@@ -79,7 +79,7 @@ describe(AuthGuard.name, () => {
     }),
   );
 
-  it('should respect disable callback', async () => {
+  it('should activate when guards are turned off', async () => {
     const Guard = AuthGuard('local', { canDisable: true });
     const guardInstance = new Guard(
       new GuardsPolicy({ enable: false }),
