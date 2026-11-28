@@ -1,4 +1,5 @@
 import { CRUD_MODULE_PARAM_BODY_METADATA } from '../../../crud.constants.js';
+import { CrudDecoratorException } from '../../exceptions/crud-decorator.exception.js';
 import {
   CrudMetadataLookupTarget,
   CrudMetadata,
@@ -26,7 +27,15 @@ export const CrudBody = CrudMetadata.createWrappedDecorator<
   (decorator) =>
     (options?: CrudBodyOptionsInterface): ParameterDecorator =>
     (target, propertyKey, parameterIndex) => {
-      if (propertyKey === undefined) return;
+      // Only a method's own parameter: not a class, a constructor
+      // parameter or a method.
+      if (propertyKey === undefined || typeof parameterIndex !== 'number') {
+        const targetName =
+          typeof target === 'function' ? target.name : target.constructor.name;
+        throw new CrudDecoratorException({
+          message: `CrudBody can only be applied to a method parameter, but was applied at ${targetName}${propertyKey === undefined ? '' : `.${String(propertyKey)}`}`,
+        });
+      }
       const handler = getMethodHandler(target, propertyKey);
       const previousValues =
         CrudMetadata.get<CrudBodyMetadataInterface[]>(CrudBody, handler) ?? [];

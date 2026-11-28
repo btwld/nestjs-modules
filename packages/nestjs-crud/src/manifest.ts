@@ -1112,7 +1112,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-013',
-      status: 'candidate',
+      status: 'observed',
       title: 'CRUD decorators refuse a wrong target',
       statement:
         'Each CRUD metadata decorator refuses, with CRUD_DECORATOR_ERROR, a ' +

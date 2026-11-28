@@ -534,9 +534,89 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-INV-013
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:b61dc57cbe98
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudAdapter' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudAdapter' on a 'method' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudAdapter' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudAllow' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudAllow' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiBody' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiBody' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiBody' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiParam' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiParam' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiParam' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiQuery' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiQuery' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiQuery' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiResponse' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiResponse' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudApiResponse' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudBody' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudBody' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudBody' on a 'method' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCache' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCache' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommand' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommand' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommand' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommandHandler' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommandHandler' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommandHandler' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudEntity' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudEntity' on a 'method' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudEntity' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudExclude' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudExclude' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudFilter' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudFilter' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudJoin' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudJoin' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudLimit' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudLimit' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudMaxLimit' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudMaxLimit' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudName' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudName' on a 'method' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudName' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudOperation' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudOperation' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudOperation' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudParams' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudParams' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudPersist' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudPersist' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudQuery' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudQuery' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudQuery' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudQueryHandler' on a 'class' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudQueryHandler' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudQueryHandler' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudRequestBody' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudRequestBody' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudRequestBodyBatch' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudRequestBodyBatch' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudRequireVersion' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudRequireVersion' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResolver' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResolver' on a 'method' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResolver' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResponsePaginated' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResponsePaginated' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResponseResource' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudResponseResource' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudReturnDeleted' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudReturnDeleted' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudReturnRestored' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudReturnRestored' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudSerialize' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudSerialize' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudSort' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudSort' on a 'parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudValidate' on a 'constructor parameter' is refused
+  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudValidate' on a 'parameter' is refused
 
 ## CRUD-INV-014
 

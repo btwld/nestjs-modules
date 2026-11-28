@@ -746,7 +746,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-013";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "CRUD decorators refuse a wrong target";
         readonly statement: string;
         readonly evidence: {

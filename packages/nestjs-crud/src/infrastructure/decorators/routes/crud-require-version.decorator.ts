@@ -1,4 +1,3 @@
-import { applyDecorators } from '@nestjs/common';
 import { ApiResponse } from '@nestjs/swagger';
 
 import { CRUD_MODULE_ROUTE_REQUIRE_VERSION_METADATA } from '../../../crud.constants.js';
@@ -6,6 +5,7 @@ import {
   CrudMetadataLookupTarget,
   CrudMetadata,
 } from '../../services/crud-metadata.service.js';
+import { composeDecorators } from '../util/compose-decorators.js';
 
 /**
  * CRUD require version route decorator.
@@ -24,7 +24,7 @@ export const CrudRequireVersion = CrudMetadata.createWrappedDecorator<
     lookupTarget: CrudMetadataLookupTarget.MethodAndClass,
   },
   (decorator) => (value?: boolean) =>
-    applyDecorators(
+    composeDecorators(
       decorator(value),
       ...(value
         ? [
