@@ -1332,8 +1332,8 @@ Presence of an MFA key activates that feature:
 ```typescript
 settings: {
   mfa: {
-    recovery?: RecoveryPolicySettingsInterface; // { otp: OtpPolicySettingsInterface }
-    verify?: VerifyPolicySettingsInterface;     // { otp: OtpPolicySettingsInterface }
+    recovery?: AuthenticationMfaFeatureSettingsInterface; // { otp?: Partial<...> }
+    verify?: AuthenticationMfaFeatureSettingsInterface;   // { otp?: Partial<...> }
   },
 }
 ```
@@ -1354,7 +1354,17 @@ settings: {
 }
 ```
 
-Shipped defaults (deep-merged with your settings): both features use
+Each `otp` field you give replaces only that default; the rest keep theirs,
+so leaving out `rateSeconds` or `rateThreshold` keeps the rate limit. Either
+one at `0` turns the limit off and emits a warning.
+
+A known email past its passcode rate limit (the OTP port refusing with a 429)
+is answered as an unknown email is: nothing is sent, and the response has the
+same status and body, so the limit doesn't reveal whether an email has an
+account. A custom OTP port's create handler must refuse for its rate limit
+with an `HttpException` of status 429; any other error reaches the caller.
+
+Shipped defaults: both features use
 `namespace: 'userOtp'`, `type: 'uuid'`, `duplicateStrategy: 'DEACTIVATE'`,
 `rateSeconds: 60`, `rateThreshold: 5`; recovery uses
 `category: 'auth-recovery'` with `expiresIn: '1h'`, verify uses

@@ -30,7 +30,8 @@ export class OtpPolicy {
     this.otpRateSeconds = otp.rateSeconds ?? 0;
     this.otpRateThreshold = otp.rateThreshold ?? 0;
 
-    if (this.otpRateSeconds === 0 && this.otpRateThreshold === 0) {
+    // Either value at 0 turns the limit off.
+    if (this.otpRateSeconds === 0 || this.otpRateThreshold === 0) {
       process.emitWarning(
         `OTP rate limiting is disabled for category "${this.otpCategory}". ` +
           'Set rateSeconds and rateThreshold to prevent brute-force attacks.',

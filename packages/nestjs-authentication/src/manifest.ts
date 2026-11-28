@@ -358,16 +358,27 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-024',
-      status: 'candidate',
-      title: 'An unknown email gets nothing',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-005',
+      title: 'A request tells nothing about the email',
       statement:
         'A login recovery, password recovery or verification request for an ' +
-        'email no user has sends nothing and creates no passcode.',
+        'email no user has sends nothing and creates no passcode. One for a ' +
+        'known email whose passcode the OTP port refuses for its rate limit ' +
+        '(a 429) sends nothing either, and is answered with the same status ' +
+        'and body as one for an unknown email or one that sends. This relies ' +
+        'on the OTP port’s contract that a rate-limit refusal is an ' +
+        'HttpException with status 429; an OTP port that signals its limit ' +
+        'another way is not covered.',
       evidence: {
         code: [
           { file: RECOVERY, symbol: 'RecoveryService#recoverLogin' },
           { file: RECOVERY, symbol: 'RecoveryService#recoverPassword' },
           { file: VERIFY, symbol: 'VerifyService#send' },
+          {
+            file: 'src/application/utils/within-rate-limit.util.ts',
+            symbol: 'withinRateLimit',
+          },
         ],
       },
     },
@@ -950,11 +961,11 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'AUTHN-INV-002',
-      status: 'candidate',
+      status: 'observed',
       title: 'An unlimited passcode rate is warned about',
       statement:
-        'OtpPolicy warns when both rateSeconds and rateThreshold are 0 or ' +
-        'absent, and refuses nothing.',
+        'OtpPolicy warns when either rateSeconds or rateThreshold is 0 or ' +
+        'absent, since either turns the limit off, and refuses nothing.',
       evidence: {
         code: [
           { file: 'src/domain/policies/otp.policy.ts', symbol: 'OtpPolicy' },
@@ -1254,12 +1265,13 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'AUTHN-INV-022',
-      status: 'candidate',
-      title: 'Settings are merged one level deep',
+      status: 'observed',
+      title: 'Passcode settings are merged per field',
       statement:
-        'Each policy is built from its defaults overlaid by the app’s ' +
-        'settings one level deep, so a nested object the app gives, such as ' +
-        'otp, replaces the default object whole.',
+        'The recovery and verify policies are built from their defaults ' +
+        'overlaid by the app’s settings, with otp merged per field: each ' +
+        'otp field the app gives replaces only that default, so a rate ' +
+        'limit the app leaves out keeps its default.',
       evidence: {
         code: [
           {

@@ -244,9 +244,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-INV-002
 
-- kind: INV · status: candidate
-- statement: sha256:66377fd570a6
-- covers: none
+- kind: INV · status: observed
+- statement: sha256:c06d836a0c28
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > does not warn when both are set
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with rateSeconds +0 and rateThreshold +0
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with rateSeconds +0 and rateThreshold 5
+  - packages/nestjs-authentication/src/domain/policies/__tests__/recovery.policy.spec.ts › RecoveryPolicy > an unlimited rate > warns with rateSeconds 60 and rateThreshold +0
 
 ## AUTHN-INV-003
 
@@ -383,9 +387,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-INV-022
 
-- kind: INV · status: candidate
-- statement: sha256:61032289d072
-- covers: none
+- kind: INV · status: observed
+- statement: sha256:9eda7dec63f7
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/passcode-settings.spec.ts › passcode settings > keeps every default the app does not give
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/passcode-settings.spec.ts › passcode settings > keeps the rate limit when the app gives a whole passcode object without it
 
 ## AUTHN-INV-023
 
@@ -603,9 +609,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-024
 
-- kind: SEC · status: candidate
-- statement: sha256:96022c1397f5
-- covers: none
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-005
+- statement: sha256:d2023114f1ac
+- covers:
+  - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > recoverPassword > sends nothing and refuses nothing for a known email past its limit
+  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > send > sends nothing and refuses nothing for a known email past its limit
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcode-rate-limit.e2e-spec.ts › passcode requests past the rate limit (e2e) > answers 'password recovery' for a limited email with the same status and body
+  - packages/nestjs-authentication/src/infrastructure/mfa/__tests__/passcode-rate-limit.e2e-spec.ts › passcode requests past the rate limit (e2e) > answers 'verification' for a limited email with the same status and body
 
 ## AUTHN-SEC-025
 

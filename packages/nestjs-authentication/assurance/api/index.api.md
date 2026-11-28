@@ -91,12 +91,18 @@ export const AuthenticationGuard: () => ClassDecorator;
 export interface AuthenticationLoginInterface extends ReferenceUsernameInterface, PasswordPlainInterface {
 }
 
+// @public
+export interface AuthenticationMfaFeatureSettingsInterface {
+    // (undocumented)
+    otp?: Partial<RecoveryPolicySettingsInterface['otp'] & VerifyPolicySettingsInterface['otp']>;
+}
+
 // @public (undocumented)
 export interface AuthenticationMfaSettingsInterface {
     // (undocumented)
-    recovery?: RecoveryPolicySettingsInterface;
+    recovery?: AuthenticationMfaFeatureSettingsInterface;
     // (undocumented)
-    verify?: VerifyPolicySettingsInterface;
+    verify?: AuthenticationMfaFeatureSettingsInterface;
 }
 
 // Warning: (ae-forgotten-export) The symbol "AuthenticationModuleClass" needs to be exported by the entry point index.d.ts
@@ -787,8 +793,6 @@ export class OtpPort {
     // (undocumented)
     clear(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'assigneeId'>): Promise<void>;
     // Warning: (ae-forgotten-export) The symbol "OtpCreateOptions" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     create(ctx: PlainLiteralObject, namespace: string, otp: AuthenticationOtpCreatableInterface, options?: OtpCreateOptions): Promise<AuthenticationOtpInterface>;
     // (undocumented)
     validate(ctx: PlainLiteralObject, namespace: string, otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>): Promise<AssigneeRelationInterface | null>;

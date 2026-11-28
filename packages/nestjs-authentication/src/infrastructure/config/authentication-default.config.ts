@@ -2,19 +2,21 @@ import { ExtractJwt } from 'passport-jwt';
 
 import { registerAs } from '@nestjs/config';
 
+import { type RecoveryPolicySettingsInterface } from '../../domain/policies/recovery.policy.js';
+import { type VerifyPolicySettingsInterface } from '../../domain/policies/verify.policy.js';
 import { localLoginSchema } from '../strategies/local/schemas/local-login.schema.js';
 
-import {
-  type AuthenticationMfaSettingsInterface,
-  type AuthenticationStrategiesSettingsInterface,
-} from './interfaces/authentication-settings.interface.js';
+import { type AuthenticationStrategiesSettingsInterface } from './interfaces/authentication-settings.interface.js';
 
 export const AUTHENTICATION_MODULE_DEFAULTS_TOKEN =
   'AUTHENTICATION_MODULE_DEFAULTS_TOKEN';
 
 export interface AuthenticationModuleDefaultsInterface {
   strategies: Required<AuthenticationStrategiesSettingsInterface>;
-  mfa: Required<AuthenticationMfaSettingsInterface>;
+  mfa: {
+    recovery: RecoveryPolicySettingsInterface;
+    verify: VerifyPolicySettingsInterface;
+  };
 }
 
 /**

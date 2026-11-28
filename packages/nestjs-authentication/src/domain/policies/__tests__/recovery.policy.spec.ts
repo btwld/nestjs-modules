@@ -43,4 +43,49 @@ describe(RecoveryPolicy.name, () => {
       expect(policy.otpRateThreshold).toBe(5);
     }),
   );
+
+  // Either value at 0 turns the limit off, so either warns.
+  describe('an unlimited rate', () => {
+    let emitWarning: ReturnType<typeof vi.spyOn>;
+
+    beforeEach(() => {
+      emitWarning = vi
+        .spyOn(process, 'emitWarning')
+        .mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      emitWarning.mockRestore();
+    });
+
+    it.for<{ rateSeconds: number; rateThreshold: number }>([
+      { rateSeconds: 0, rateThreshold: 5 },
+      { rateSeconds: 60, rateThreshold: 0 },
+      { rateSeconds: 0, rateThreshold: 0 },
+    ])(
+      'warns with rateSeconds $rateSeconds and rateThreshold $rateThreshold',
+      ({ rateSeconds, rateThreshold }, ctx) =>
+        covers('AUTHN-INV-002', (_ctx: unknown) => {
+          new RecoveryPolicy({
+            otp: { ...defaultSettings.otp, rateSeconds, rateThreshold },
+          });
+
+          expect(emitWarning).toHaveBeenCalledWith(
+            expect.stringContaining('OTP rate limiting is disabled'),
+            expect.anything(),
+          );
+        })(ctx),
+    );
+
+    it(
+      'does not warn when both are set',
+      covers('AUTHN-INV-002', () => {
+        new RecoveryPolicy({
+          otp: { ...defaultSettings.otp, rateSeconds: 60, rateThreshold: 5 },
+        });
+
+        expect(emitWarning).not.toHaveBeenCalled();
+      }),
+    );
+  });
 });

@@ -16,6 +16,7 @@ import { OtpPort } from '../../../domain/ports/otp.port.js';
 import { PasswordPort } from '../../../domain/ports/password.port.js';
 import { RecoveryNotificationPort } from '../../../domain/ports/recovery-notification.port.js';
 import { UserPort } from '../../../domain/ports/user.port.js';
+import { withinRateLimit } from '../../utils/within-rate-limit.util.js';
 
 @Injectable()
 export class RecoveryService {
@@ -74,26 +75,31 @@ export class RecoveryService {
         otpRateThreshold: rateThreshold,
       } = this.policy;
 
-      // create an OTP save it in the database
-      const otp = await this.otpPort.create(
-        ctx,
-        namespace,
-        {
-          category,
-          type,
-          expiresIn,
-          assigneeId: user.id,
-          rateSeconds,
-          rateThreshold,
-        },
-        { duplicateStrategy, rateSeconds, rateThreshold },
+      // create an OTP save it in the database; past its rate limit, send
+      // nothing and answer as for an email no user has
+      const otp = await withinRateLimit(
+        this.otpPort.create(
+          ctx,
+          namespace,
+          {
+            category,
+            type,
+            expiresIn,
+            assigneeId: user.id,
+            rateSeconds,
+            rateThreshold,
+          },
+          { duplicateStrategy, rateSeconds, rateThreshold },
+        ),
       );
 
       // send an email with a recover OTP
-      this.recoveryNotificationPort.sendRecoverPassword(ctx, email, {
-        passcode: otp.passcode,
-        tokenExp: otp.expirationDate,
-      });
+      if (otp) {
+        this.recoveryNotificationPort.sendRecoverPassword(ctx, email, {
+          passcode: otp.passcode,
+          tokenExp: otp.expirationDate,
+        });
+      }
     }
 
     // !!! Falling through to void is intentional              !!!!

@@ -325,8 +325,9 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-024";
-        readonly status: "candidate";
-        readonly title: "An unknown email gets nothing";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-005";
+        readonly title: "A request tells nothing about the email";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -338,6 +339,9 @@ export const manifest: {
             }, {
                 readonly file: "src/application/services/verify/verify.service.ts";
                 readonly symbol: "VerifyService#send";
+            }, {
+                readonly file: "src/application/utils/within-rate-limit.util.ts";
+                readonly symbol: "withinRateLimit";
             }];
         };
     }, {
@@ -871,7 +875,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-002";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "An unlimited passcode rate is warned about";
         readonly statement: string;
         readonly evidence: {
@@ -1117,8 +1121,8 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-022";
-        readonly status: "candidate";
-        readonly title: "Settings are merged one level deep";
+        readonly status: "observed";
+        readonly title: "Passcode settings are merged per field";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{

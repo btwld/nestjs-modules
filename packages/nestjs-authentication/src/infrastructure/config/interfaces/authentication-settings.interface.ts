@@ -12,9 +12,20 @@ export interface AuthenticationStrategiesSettingsInterface {
   refresh?: RefreshStrategyPolicySettingsInterface;
 }
 
+/**
+ * A passcode feature's settings. Each `otp` field given replaces only that
+ * default; the rest keep theirs.
+ */
+export interface AuthenticationMfaFeatureSettingsInterface {
+  otp?: Partial<
+    RecoveryPolicySettingsInterface['otp'] &
+      VerifyPolicySettingsInterface['otp']
+  >;
+}
+
 export interface AuthenticationMfaSettingsInterface {
-  recovery?: RecoveryPolicySettingsInterface;
-  verify?: VerifyPolicySettingsInterface;
+  recovery?: AuthenticationMfaFeatureSettingsInterface;
+  verify?: AuthenticationMfaFeatureSettingsInterface;
 }
 
 export interface AuthenticationSettingsInterface {

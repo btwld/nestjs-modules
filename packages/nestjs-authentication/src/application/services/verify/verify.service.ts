@@ -20,6 +20,7 @@ import {
 import { VerifyNotificationPort } from '../../../domain/ports/verify-notification.port.js';
 import { VerifyException } from '../../../infrastructure/mfa/verify/exceptions/verify.exception.js';
 import { VerifyOtpInvalidException } from '../../exceptions/verify-otp-invalid.exception.js';
+import { withinRateLimit } from '../../utils/within-rate-limit.util.js';
 
 const CONFIRM_FAILED = 'The email could not be confirmed.';
 
@@ -64,24 +65,30 @@ export class VerifyService {
         otpRateThreshold: rateThreshold,
       } = this.policy;
 
-      const otp = await this.otpPort.create(
-        ctx,
-        namespace,
-        {
-          category,
-          type,
-          expiresIn,
-          assigneeId: user.id,
-          rateSeconds,
-          rateThreshold,
-        },
-        { duplicateStrategy, rateSeconds, rateThreshold },
+      // past its rate limit, send nothing and answer as for an email no user
+      // has
+      const otp = await withinRateLimit(
+        this.otpPort.create(
+          ctx,
+          namespace,
+          {
+            category,
+            type,
+            expiresIn,
+            assigneeId: user.id,
+            rateSeconds,
+            rateThreshold,
+          },
+          { duplicateStrategy, rateSeconds, rateThreshold },
+        ),
       );
 
-      this.verifyNotificationPort.sendVerify(ctx, email, {
-        passcode: otp.passcode,
-        tokenExp: otp.expirationDate,
-      });
+      if (otp) {
+        this.verifyNotificationPort.sendVerify(ctx, email, {
+          passcode: otp.passcode,
+          tokenExp: otp.expirationDate,
+        });
+      }
     }
 
     // !!! Falling through to void is intentional              !!!!

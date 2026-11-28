@@ -62,6 +62,10 @@ export class OtpPort {
     private readonly queryBus: QueryBus,
   ) {}
 
+  /**
+   * Creates a passcode for the assignee. A rate-limit refusal must be an
+   * HttpException with status 429; any other error is passed to the caller.
+   */
   async create(
     ctx: PlainLiteralObject,
     namespace: string,

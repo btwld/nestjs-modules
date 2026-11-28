@@ -1,5 +1,6 @@
 import { mock } from 'vitest-mock-extended';
 
+import { HttpException, HttpStatus } from '@nestjs/common';
 import { CommandBus, CqrsModule, QueryBus } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
@@ -85,6 +86,35 @@ describe(VerifyService, () => {
         );
       }),
     );
+
+    it(
+      'sends nothing and refuses nothing for a known email past its limit',
+      covers('AUTHN-SEC-024', async () => {
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+        void otpPort.create;
+        vi.spyOn(otpPort, 'create').mockRejectedValue(
+          new HttpException('limit', HttpStatus.TOO_MANY_REQUESTS),
+        );
+
+        await expect(
+          verifyService.send({}, { email: UserFixture.email }),
+        ).resolves.toBeUndefined();
+        expect(verifyNotificationPort.sendVerify).not.toHaveBeenCalled();
+      }),
+    );
+
+    it('passes on a passcode failure that is not the rate limit', async () => {
+      void userPort.getByEmail;
+      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+      void otpPort.create;
+      const failure = new Error('the passcode store is down');
+      vi.spyOn(otpPort, 'create').mockRejectedValue(failure);
+
+      await expect(
+        verifyService.send({}, { email: UserFixture.email }),
+      ).rejects.toBe(failure);
+    });
   });
 
   describe(VerifyService.prototype.validatePasscode, () => {

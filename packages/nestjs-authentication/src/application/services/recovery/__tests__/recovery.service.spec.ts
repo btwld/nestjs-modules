@@ -1,5 +1,7 @@
 import { mock } from 'vitest-mock-extended';
 
+import { HttpException, HttpStatus } from '@nestjs/common';
+
 import { RecoveryPolicy } from '../../../../domain/policies/recovery.policy.js';
 import { type OtpPort } from '../../../../domain/ports/otp.port.js';
 import { type PasswordPort } from '../../../../domain/ports/password.port.js';
@@ -108,6 +110,37 @@ describe(RecoveryService, () => {
         });
       }),
     );
+
+    it(
+      'sends nothing and refuses nothing for a known email past its limit',
+      covers('AUTHN-SEC-024', async () => {
+        void userPort.getByEmail;
+        vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+        void otpPort.create;
+        vi.spyOn(otpPort, 'create').mockRejectedValue(
+          new HttpException('limit', HttpStatus.TOO_MANY_REQUESTS),
+        );
+
+        await expect(
+          recoveryService.recoverPassword({}, UserFixture.email),
+        ).resolves.toBeUndefined();
+        expect(
+          recoveryNotificationPort.sendRecoverPassword,
+        ).not.toHaveBeenCalled();
+      }),
+    );
+
+    it('passes on a passcode failure that is not the rate limit', async () => {
+      void userPort.getByEmail;
+      vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
+      void otpPort.create;
+      const failure = new Error('the passcode store is down');
+      vi.spyOn(otpPort, 'create').mockRejectedValue(failure);
+
+      await expect(
+        recoveryService.recoverPassword({}, UserFixture.email),
+      ).rejects.toBe(failure);
+    });
   });
 
   describe(RecoveryService.prototype.validatePasscode, () => {

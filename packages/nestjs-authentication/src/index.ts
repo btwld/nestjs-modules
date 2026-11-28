@@ -46,6 +46,7 @@ export {
   AuthenticationSettingsInterface,
   AuthenticationStrategiesSettingsInterface,
   AuthenticationMfaSettingsInterface,
+  AuthenticationMfaFeatureSettingsInterface,
 } from './infrastructure/config/interfaces/authentication-settings.interface.js';
 export { OAuthAuthenticateOptionsInterface } from './infrastructure/config/interfaces/oauth-authenticate-options.interface.js';
 export { OAuthParamsInterface } from './infrastructure/config/interfaces/oauth-params.interface.js';
