@@ -85,7 +85,7 @@ Generated from the manifest and the test results. Do not edit.
 ## AUTHN-FEAT-011
 
 - kind: FEAT · status: observed
-- boundedBy: AUTHN-INV-018, AUTHN-INV-019, AUTHN-INV-020, AUTHN-SEC-054
+- boundedBy: AUTHN-INV-018, AUTHN-INV-019, AUTHN-INV-020, AUTHN-SEC-054, AUTHN-SEC-066
 - statement: sha256:5fbe9db36219
 - covers:
   - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register the appGuard instance itself, not one built for it
@@ -372,11 +372,14 @@ Generated from the manifest and the test results. Do not edit.
 ## AUTHN-INV-020
 
 - kind: INV · status: observed
-- statement: sha256:0c7170ebbaed
+- statement: sha256:aaecb6d267c1
 - covers:
-  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should ignore appGuard with 'no jwt strategy', registering no global guard
-  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should ignore appGuard with 'no settings', registering no global guard
-  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should ignore appGuard with 'no strategies', registering no global guard
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard with 'no jwt strategy' and 'appGuard false'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard with 'no jwt strategy' and 'no appGuard'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard with 'no settings' and 'appGuard false'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard with 'no settings' and 'no appGuard'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard with 'no strategies' and 'appGuard false'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard with 'no strategies' and 'no appGuard'
 
 ## AUTHN-INV-021
 
@@ -405,6 +408,28 @@ Generated from the manifest and the test results. Do not edit.
 - kind: INV · status: candidate
 - statement: sha256:b217e17f732c
 - covers: none
+
+## AUTHN-OVR-001
+
+- kind: OVR · status: accepted · decidedIn: AUTHN-DEC-007
+- statement: sha256:31ced28dbf53
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should always activate if guards are disabled globally
+
+## AUTHN-OVR-002
+
+- kind: OVR · status: accepted · decidedIn: AUTHN-DEC-007
+- statement: sha256:7fc08a7dce5c
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should respect guards.disable callback
+
+## AUTHN-OVR-003
+
+- kind: OVR · status: accepted · decidedIn: AUTHN-DEC-007
+- statement: sha256:333dac9c2fb7
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register no global guard when appGuard is false
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register the appGuard instance itself, not one built for it
 
 ## AUTHN-SEC-001
 
@@ -687,14 +712,14 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-034
 
-- kind: SEC · status: candidate
+- kind: SEC · status: rejected · decidedIn: AUTHN-DEC-007
 - statement: sha256:13ec77b6b127
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should always activate if guards are disabled globally
 
 ## AUTHN-SEC-035
 
-- kind: SEC · status: candidate
+- kind: SEC · status: rejected · decidedIn: AUTHN-DEC-007
 - statement: sha256:7fc08a7dce5c
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should respect guards.disable callback
@@ -929,3 +954,13 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-authentication/src/application/services/recovery/__tests__/recovery.service.spec.ts › RecoveryService > updatePassword > uses the passcode up in one call, and clears only its own user’s
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > uses the passcode up in one call, and clears only its own user’s
+
+## AUTHN-SEC-066
+
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-007
+- statement: sha256:11e0f1c07356
+- covers:
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > a sign-in strategy without a UserPort > should fail startup with an appGuard and no jwt strategy
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should refuse an appGuard with 'no jwt strategy'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should refuse an appGuard with 'no settings'
+  - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should refuse an appGuard with 'no strategies'

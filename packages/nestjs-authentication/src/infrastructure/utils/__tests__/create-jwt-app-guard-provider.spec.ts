@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { covers } from '../../../manifest.covers.js';
 import { type AuthenticationOptionsExtrasInterface } from '../../config/interfaces/authentication-options-extras.interface.js';
 import { type AuthenticationOptionsInterface } from '../../config/interfaces/authentication-options.interface.js';
+import { AuthenticationFeatureConfigException } from '../../exceptions/authentication-feature-config.exception.js';
 import { createJwtAppGuardProvider } from '../create-jwt-app-guard-provider.js';
 
 const OPTIONS = Symbol('options');
@@ -39,7 +40,7 @@ describe('createJwtAppGuardProvider', () => {
 
   it(
     'should register the appGuard instance itself, not one built for it',
-    covers(['AUTHN-INV-019', 'AUTHN-FEAT-011'], () => {
+    covers(['AUTHN-INV-019', 'AUTHN-FEAT-011', 'AUTHN-OVR-003'], () => {
       expect(appGuardFor(WITH_JWT, { appGuard: yours }, defaultGuard)).toBe(
         yours,
       );
@@ -48,23 +49,52 @@ describe('createJwtAppGuardProvider', () => {
 
   it(
     'should register no global guard when appGuard is false',
-    covers('AUTHN-INV-018', () => {
+    covers(['AUTHN-INV-018', 'AUTHN-OVR-003'], () => {
       expect(appGuardFor(WITH_JWT, { appGuard: false }, defaultGuard)).toBe(
         null,
       );
     }),
   );
 
-  it.for<{ name: string; options: AuthenticationOptionsInterface }>([
+  const WITHOUT_JWT: {
+    name: string;
+    options: AuthenticationOptionsInterface;
+  }[] = [
     { name: 'no settings', options: {} },
     { name: 'no strategies', options: { settings: {} } },
     { name: 'no jwt strategy', options: { settings: { strategies: {} } } },
-  ])(
-    'should ignore appGuard with $name, registering no global guard',
-    ({ options }, ctx) =>
+  ];
+
+  it.for(
+    WITHOUT_JWT.flatMap(
+      (
+        row,
+      ): (typeof row & {
+        extras: AuthenticationOptionsExtrasInterface;
+        given: string;
+      })[] => [
+        { ...row, extras: {}, given: 'no appGuard' },
+        { ...row, extras: { appGuard: false }, given: 'appGuard false' },
+      ],
+    ),
+  )(
+    'should register no global guard with $name and $given',
+    ({ options, extras }, ctx) =>
       covers('AUTHN-INV-020', (_ctx: unknown) => {
-        expect(appGuardFor(options, { appGuard: yours }, defaultGuard)).toBe(
-          null,
+        expect(appGuardFor(options, extras, defaultGuard)).toBe(null);
+      })(ctx),
+  );
+
+  it.for(WITHOUT_JWT)(
+    'should refuse an appGuard with $name',
+    ({ options }, ctx) =>
+      covers('AUTHN-SEC-066', (_ctx: unknown) => {
+        expect(() =>
+          appGuardFor(options, { appGuard: yours }, defaultGuard),
+        ).toThrow(
+          new AuthenticationFeatureConfigException('appGuard', [
+            'settings.strategies.jwt',
+          ]),
         );
       })(ctx),
   );

@@ -536,7 +536,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-034',
-      status: 'candidate',
+      status: 'rejected',
+      decidedIn: 'AUTHN-DEC-007',
       title: 'Turning guards off opens every disableable guard',
       statement:
         'With settings.guards.enable false, every guard built with ' +
@@ -547,7 +548,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-035',
-      status: 'candidate',
+      status: 'rejected',
+      decidedIn: 'AUTHN-DEC-007',
       title: 'The disable callback opens a guard per call',
       statement:
         'A settings.guards.disable callback returning true for a call lets ' +
@@ -854,6 +856,25 @@ export const manifest = defineManifest({
           {
             file: 'src/domain/policies/guards.policy.ts',
             symbol: 'GuardsPolicy',
+          },
+        ],
+      },
+    },
+    {
+      kind: 'SEC',
+      id: 'AUTHN-SEC-066',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-007',
+      title: 'An application-wide guard needs the JWT strategy',
+      statement:
+        'Startup fails with AuthenticationFeatureConfigException when ' +
+        'appGuard is a guard and settings.strategies.jwt is not set, so a ' +
+        'guard the app gives is never left unregistered.',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-app-guard-provider.ts`,
+            symbol: 'createJwtAppGuardProvider',
           },
         ],
       },
@@ -1255,10 +1276,10 @@ export const manifest = defineManifest({
       kind: 'INV',
       id: 'AUTHN-INV-020',
       status: 'observed',
-      title: 'appGuard needs the JWT strategy',
+      title: 'No application-wide guard without the JWT strategy',
       statement:
-        'Without settings.strategies.jwt, appGuard is ignored and no ' +
-        'application-wide guard is registered.',
+        'Without settings.strategies.jwt, no application-wide guard is ' +
+        'registered; appGuard false, or none, is accepted.',
       evidence: {
         code: [
           {
@@ -1557,6 +1578,7 @@ export const manifest = defineManifest({
       },
       boundedBy: [
         'AUTHN-SEC-054',
+        'AUTHN-SEC-066',
         'AUTHN-INV-018',
         'AUTHN-INV-019',
         'AUTHN-INV-020',
@@ -1892,6 +1914,57 @@ export const manifest = defineManifest({
         ],
       },
     },
+    // Overrides
+    {
+      kind: 'OVR',
+      id: 'AUTHN-OVR-001',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-007',
+      title: 'Guards turned off',
+      statement:
+        'With settings.guards.enable false, every guard built with ' +
+        'canDisable lets every call through unauthenticated, on any ' +
+        'transport; the requireAuth audit reports it (AUTHN-SEC-056).',
+      relaxes: 'AUTHN-SEC-055',
+      option: 'settings.guards.enable',
+      evidence: { code: [AUTH_GUARD] },
+    },
+    {
+      kind: 'OVR',
+      id: 'AUTHN-OVR-002',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-007',
+      title: 'Guards turned off per call',
+      statement:
+        'A settings.guards.disable callback returning true for a call lets ' +
+        'it through a guard built with canDisable, after the public-mark ' +
+        'check, signing nobody in.',
+      relaxes: 'AUTHN-SEC-055',
+      option: 'settings.guards.disable',
+      evidence: { code: [AUTH_GUARD] },
+    },
+    {
+      kind: 'OVR',
+      id: 'AUTHN-OVR-003',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-007',
+      title: 'Your own application-wide guard, or none',
+      statement:
+        'appGuard replaces JwtGuard as the application-wide guard with the ' +
+        'app’s own, or with false registers none, so a route is ' +
+        'authenticated only by a guard applied to it; the requireAuth audit ' +
+        'reports a route that has none (AUTHN-SEC-058).',
+      relaxes: 'AUTHN-SEC-054',
+      option: 'appGuard',
+      evidence: {
+        code: [
+          {
+            file: `${UTILS}/create-jwt-app-guard-provider.ts`,
+            symbol: 'createJwtAppGuardProvider',
+          },
+        ],
+      },
+    },
   ],
   retired: [],
   expectations: {
@@ -1908,8 +1981,10 @@ export const manifest = defineManifest({
         path: 'settings.strategies.jwt',
         absentMeans:
           'No JWT strategy and no application-wide guard: no route is ' +
-          'authenticated unless a guard is applied to it.',
-        classification: 'unclassified',
+          'authenticated unless a guard is applied to it, and the ' +
+          'requireAuth audit reports each route that has none.',
+        classification: 'feature-switch',
+        entry: 'AUTHN-FEAT-003',
       },
       {
         path: 'settings.strategies.jwt.jwtFromRequest',
@@ -1982,19 +2057,22 @@ export const manifest = defineManifest({
       {
         path: 'settings.guards.enable',
         absentMeans: 'Guards are on.',
-        classification: 'unclassified',
+        classification: 'override',
+        entry: 'AUTHN-OVR-001',
       },
       {
         path: 'settings.guards.disable',
         absentMeans: 'No call turns a guard off.',
-        classification: 'unclassified',
+        classification: 'override',
+        entry: 'AUTHN-OVR-002',
       },
       {
         path: 'appGuard',
         absentMeans:
           'JwtGuard is the application-wide guard when settings.strategies.jwt ' +
           'is set.',
-        classification: 'unclassified',
+        classification: 'override',
+        entry: 'AUTHN-OVR-003',
       },
       {
         path: 'guards',

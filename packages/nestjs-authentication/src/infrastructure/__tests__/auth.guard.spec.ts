@@ -45,7 +45,7 @@ describe(AuthGuard.name, () => {
 
   it(
     'should always activate if guards are disabled globally',
-    covers('AUTHN-SEC-034', async () => {
+    covers(['AUTHN-SEC-034', 'AUTHN-OVR-001'], async () => {
       vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
       const Guard = AuthGuard('local', { canDisable: true });
@@ -103,7 +103,7 @@ describe(AuthGuard.name, () => {
 
   it(
     'should respect guards.disable callback',
-    covers('AUTHN-SEC-035', async () => {
+    covers(['AUTHN-SEC-035', 'AUTHN-OVR-002'], async () => {
       vi.spyOn(reflector, 'get').mockReturnValue(undefined);
       const Guard = AuthGuard('local', { canDisable: true });
       const guardInstance = new Guard(

@@ -448,6 +448,38 @@ describe(AuthenticationModule, () => {
           );
         })(ctx),
     );
+
+    it(
+      'should fail startup with an appGuard and no jwt strategy',
+      covers('AUTHN-SEC-066', async () => {
+        const compiled = Test.createTestingModule(
+          testModuleFactory([
+            CqrsModule,
+            AuthenticationModule.forRoot({
+              appGuard: { canActivate: () => true },
+              settings: {
+                jwt: {
+                  access: {
+                    secret: 'access-secret',
+                    signOptions: { expiresIn: '1h' },
+                  },
+                  refresh: {
+                    secret: 'refresh-secret',
+                    signOptions: { expiresIn: '7d' },
+                  },
+                },
+              },
+            }),
+          ]),
+        ).compile();
+
+        await expect(compiled).rejects.toThrow(
+          new AuthenticationFeatureConfigException('appGuard', [
+            'settings.strategies.jwt',
+          ]),
+        );
+      }),
+    );
   });
 
   function commonVars() {

@@ -1433,7 +1433,9 @@ AuthenticationModule.forRoot({
   (see [Disabling the Global Guard](#disabling-the-global-guard)).
 - `guards` — registers named guards for `AuthRouterGuard` dispatch.
 
-`appGuard` applies only when `settings.strategies.jwt` is set.
+`appGuard` applies only when `settings.strategies.jwt` is set. A guard given
+as `appGuard` without it fails startup with
+`AuthenticationFeatureConfigException`, instead of being left unregistered.
 
 ---
 
@@ -1633,7 +1635,8 @@ class MyAppGuard extends JwtGuard {
 export class AppModule {}
 ```
 
-`appGuard` applies only when `settings.strategies.jwt` is set.
+`appGuard` applies only when `settings.strategies.jwt` is set; a guard given
+without it fails startup.
 
 ### Context Overlay
 

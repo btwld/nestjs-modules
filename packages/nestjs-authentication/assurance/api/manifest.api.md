@@ -499,7 +499,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-034";
-        readonly status: "candidate";
+        readonly status: "rejected";
+        readonly decidedIn: "AUTHN-DEC-007";
         readonly title: "Turning guards off opens every disableable guard";
         readonly statement: string;
         readonly evidence: {
@@ -511,7 +512,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-035";
-        readonly status: "candidate";
+        readonly status: "rejected";
+        readonly decidedIn: "AUTHN-DEC-007";
         readonly title: "The disable callback opens a guard per call";
         readonly statement: string;
         readonly evidence: {
@@ -767,6 +769,19 @@ export const manifest: {
             readonly code: [{
                 readonly file: "src/domain/policies/guards.policy.ts";
                 readonly symbol: "GuardsPolicy";
+            }];
+        };
+    }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-066";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-007";
+        readonly title: "An application-wide guard needs the JWT strategy";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
             }];
         };
     }, {
@@ -1123,7 +1138,7 @@ export const manifest: {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-020";
         readonly status: "observed";
-        readonly title: "appGuard needs the JWT strategy";
+        readonly title: "No application-wide guard without the JWT strategy";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -1350,7 +1365,7 @@ export const manifest: {
                 readonly symbol: "createJwtAppGuardProvider";
             }];
         };
-        readonly boundedBy: ["AUTHN-SEC-054", "AUTHN-INV-018", "AUTHN-INV-019", "AUTHN-INV-020"];
+        readonly boundedBy: ["AUTHN-SEC-054", "AUTHN-SEC-066", "AUTHN-INV-018", "AUTHN-INV-019", "AUTHN-INV-020"];
     }, {
         readonly kind: "FEAT";
         readonly id: "AUTHN-FEAT-012";
@@ -1616,6 +1631,51 @@ export const manifest: {
                 readonly symbol: "AuthenticationFeatureConfigException";
             }];
         };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "AUTHN-OVR-001";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-007";
+        readonly title: "Guards turned off";
+        readonly statement: string;
+        readonly relaxes: "AUTHN-SEC-055";
+        readonly option: "settings.guards.enable";
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "AUTHN-OVR-002";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-007";
+        readonly title: "Guards turned off per call";
+        readonly statement: string;
+        readonly relaxes: "AUTHN-SEC-055";
+        readonly option: "settings.guards.disable";
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
+        readonly kind: "OVR";
+        readonly id: "AUTHN-OVR-003";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-007";
+        readonly title: "Your own application-wide guard, or none";
+        readonly statement: string;
+        readonly relaxes: "AUTHN-SEC-054";
+        readonly option: "appGuard";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/utils/create-jwt-app-guard-provider.ts";
+                readonly symbol: "createJwtAppGuardProvider";
+            }];
+        };
     }];
     readonly retired: [];
     readonly expectations: {
@@ -1627,7 +1687,8 @@ export const manifest: {
         }, {
             readonly path: "settings.strategies.jwt";
             readonly absentMeans: string;
-            readonly classification: "unclassified";
+            readonly classification: "feature-switch";
+            readonly entry: "AUTHN-FEAT-003";
         }, {
             readonly path: "settings.strategies.jwt.jwtFromRequest";
             readonly absentMeans: "The token is read from the bearer Authorization header.";
@@ -1686,15 +1747,18 @@ export const manifest: {
         }, {
             readonly path: "settings.guards.enable";
             readonly absentMeans: "Guards are on.";
-            readonly classification: "unclassified";
+            readonly classification: "override";
+            readonly entry: "AUTHN-OVR-001";
         }, {
             readonly path: "settings.guards.disable";
             readonly absentMeans: "No call turns a guard off.";
-            readonly classification: "unclassified";
+            readonly classification: "override";
+            readonly entry: "AUTHN-OVR-002";
         }, {
             readonly path: "appGuard";
             readonly absentMeans: string;
-            readonly classification: "unclassified";
+            readonly classification: "override";
+            readonly entry: "AUTHN-OVR-003";
         }, {
             readonly path: "guards";
             readonly absentMeans: "No provider guards: a route using AuthRouterGuard fails to start.";
