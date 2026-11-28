@@ -1939,6 +1939,27 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'FEAT',
+      id: 'AUTHN-FEAT-031',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-010',
+      commitment: 'wont',
+      title: 'Express only',
+      statement:
+        'The module runs on Nest’s Express platform only: its guards and ' +
+        'strategies are Passport’s Express ones, and it does not run on ' +
+        'Fastify.',
+      evidence: {
+        code: [
+          { file: 'src/infrastructure/auth.guard.ts', symbol: 'AuthGuard' },
+          {
+            file: 'src/infrastructure/passport/passport-strategy.factory.ts',
+            symbol: 'PassportStrategyFactory',
+          },
+        ],
+      },
+    },
     // Overrides
     {
       kind: 'OVR',

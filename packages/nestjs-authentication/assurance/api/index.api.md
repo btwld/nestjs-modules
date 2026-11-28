@@ -815,7 +815,7 @@ export interface OtpPortSettings {
     validateQuery: Type<ValidateOtpQueryInterface>;
 }
 
-// @public (undocumented)
+// @public
 export const PassportStrategyFactory: <T extends Strategy>(strategy: Type<T>, strategyName: string) => new (...args: any[]) => T & {
     validate(...args: any[]): unknown;
 };

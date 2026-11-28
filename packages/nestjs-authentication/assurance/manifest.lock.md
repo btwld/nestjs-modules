@@ -234,6 +234,14 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:41dc6f48601d
 - covers: none
 
+## AUTHN-FEAT-031
+
+- kind: FEAT · status: accepted · decidedIn: AUTHN-DEC-010
+- statement: sha256:7a7faba64c85
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should use PassportAuthGuard for Express
+  - packages/nestjs-authentication/src/infrastructure/passport/__tests__/passport-strategy.factory.spec.ts › PassportStrategyFactory > should return a strategy configured for Express
+
 ## AUTHN-INV-001
 
 - kind: INV · status: observed

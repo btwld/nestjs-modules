@@ -37,7 +37,7 @@ describe(AuthGuard.name, () => {
 
   it(
     'should use PassportAuthGuard for Express',
-    covers('AUTHN-FEAT-016', () => {
+    covers(['AUTHN-FEAT-016', 'AUTHN-FEAT-031'], () => {
       AuthGuard('local');
       expect(PassportAuthGuard).toHaveBeenCalledWith('local');
     }),

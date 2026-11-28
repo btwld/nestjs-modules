@@ -104,6 +104,8 @@ Requirements:
 - **ESM-only** — the package ships native ES modules (no CommonJS build).
 - **Node.js >= 22.12**
 - **NestJS 12**
+- **Express** — the module runs on Nest's Express platform
+  (`@nestjs/platform-express`) only. Fastify is not supported.
 
 Zod v4 and `@standard-schema/spec` are regular dependencies — you do not need
 to install them yourself unless you author your own schemas.

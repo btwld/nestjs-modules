@@ -1644,6 +1644,23 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "FEAT";
+        readonly id: "AUTHN-FEAT-031";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-010";
+        readonly commitment: "wont";
+        readonly title: "Express only";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/auth.guard.ts";
+                readonly symbol: "AuthGuard";
+            }, {
+                readonly file: "src/infrastructure/passport/passport-strategy.factory.ts";
+                readonly symbol: "PassportStrategyFactory";
+            }];
+        };
+    }, {
         readonly kind: "OVR";
         readonly id: "AUTHN-OVR-001";
         readonly status: "accepted";

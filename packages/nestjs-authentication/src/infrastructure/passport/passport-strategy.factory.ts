@@ -1,17 +1,13 @@
 import { type Strategy } from 'passport-strategy';
 
-import { NotImplementedException, type Type } from '@nestjs/common';
+import { type Type } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 
+/**
+ * Builds the base class of a Passport strategy registered under
+ * `strategyName`. The module runs on Nest's Express platform only.
+ */
 export const PassportStrategyFactory = <T extends Strategy>(
   strategy: Type<T>,
   strategyName: string,
-) => {
-  const isExpress = true;
-
-  if (isExpress) {
-    return PassportStrategy<Type<T>>(strategy, strategyName);
-  } else {
-    throw new NotImplementedException();
-  }
-};
+) => PassportStrategy<Type<T>>(strategy, strategyName);

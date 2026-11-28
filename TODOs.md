@@ -85,16 +85,6 @@ done — see git history for what shipped. Reference notes that are not work liv
       refuse `fields` on actions that ask no columns, whether such an allow should count
       only when the call names one of its fields, or whether today's behaviour stays and
       is documented as the rule.
-  7. **Authentication guards and strategies assume Express** (S, unranked: moved from
-      code comments 2026-11-15) — `AuthGuard()` in
-      `packages/nestjs-authentication/src/infrastructure/auth.guard.ts` hard-codes
-      `const isExpress = true` ("TODO: Add logic to get this information dynamically"),
-      and `PassportStrategyFactory` in
-      `packages/nestjs-authentication/src/infrastructure/passport/passport-strategy.factory.ts`
-      does the same, with its non-Express branch throwing `NotImplementedException`
-      ("TODO: change to get from fastify"). Decide whether to detect the HTTP adapter
-      and support Fastify, or drop the dead branches and document Express as the only
-      platform.
   8. **Suspected bug: invitation Create/Delete always report `active: true`** (S,
       unranked: found in the comment scrub 2026-11-15) — `invitationSchema` in
       `packages/nestjs-invitation/src/infrastructure/schemas/invitation.schema.ts` gives

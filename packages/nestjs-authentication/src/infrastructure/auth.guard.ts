@@ -6,7 +6,6 @@ import {
   HttpException,
   Inject,
   Injectable,
-  NotImplementedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
@@ -29,7 +28,8 @@ import { markAuthenticationGuard } from './utils/authentication-guard.util.js';
 import { isHttpCall } from './utils/is-http-call.util.js';
 
 /**
- * A Guard to use passport for express or fastify
+ * A guard that signs a caller in through a Passport strategy, on Nest's
+ * Express platform.
  *
  * @example
  * ```ts
@@ -52,16 +52,7 @@ export const AuthGuard = (
   strategyName: string,
   options: AuthGuardOptions = { canDisable: false },
 ) => {
-  const isExpress = true;
-
-  // the base class
-  let AuthGuardBaseClass: AuthGuardCtr;
-
-  if (isExpress) {
-    AuthGuardBaseClass = PassportAuthGuard(strategyName);
-  } else {
-    AuthGuardBaseClass = FastifyAuthGuard(strategyName);
-  }
+  const AuthGuardBaseClass: AuthGuardCtr = PassportAuthGuard(strategyName);
 
   @Injectable()
   class AuthGuard extends AuthGuardBaseClass implements CanActivate {
@@ -242,15 +233,3 @@ function defineAuthUser(context: ExecutionContext): void {
     throw new AuthUserConflictException();
   }
 }
-
-export const FastifyAuthGuard = (_strategyName: string): AuthGuardCtr => {
-  class FastifyAuthGuard implements CanActivate {
-    canActivate(
-      _context: ExecutionContext,
-    ): ReturnType<CanActivate['canActivate']> {
-      throw new NotImplementedException();
-    }
-  }
-
-  return FastifyAuthGuard;
-};
