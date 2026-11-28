@@ -2,6 +2,7 @@ import { Inject, Injectable, PlainLiteralObject } from '@nestjs/common';
 
 import {
   AssigneeRelationInterface,
+  ReferenceId,
   ReferenceIdInterface,
 } from '@concepta/nestjs-core';
 
@@ -12,9 +13,15 @@ import {
 } from '../../../authentication.constants.js';
 import { VerifyPolicy } from '../../../domain/policies/verify.policy.js';
 import { OtpPort } from '../../../domain/ports/otp.port.js';
-import { UserPort } from '../../../domain/ports/user.port.js';
+import {
+  AuthenticationUserResult,
+  UserPort,
+} from '../../../domain/ports/user.port.js';
 import { VerifyNotificationPort } from '../../../domain/ports/verify-notification.port.js';
+import { VerifyException } from '../../../infrastructure/mfa/verify/exceptions/verify.exception.js';
 import { VerifyOtpInvalidException } from '../../exceptions/verify-otp-invalid.exception.js';
+
+const CONFIRM_FAILED = 'The email could not be confirmed.';
 
 import { VerifyConfirmParamsInterface } from './interfaces/verify-confirm-params.interface.js';
 import { VerifySendParamsInterface } from './interfaces/verify-send-params.interface.js';
@@ -98,7 +105,9 @@ export class VerifyService {
   }
 
   /**
-   * Confirms a user's account by validating their OTP passcode.
+   * Confirms the email of the user a passcode was made for, through the user
+   * port's `confirmEmail`. What confirming does is the app's; this sets
+   * nothing on the user, `active` included.
    *
    * @param ctx - context
    * @param params - Parameters for confirming user
@@ -112,9 +121,7 @@ export class VerifyService {
     const otp = await this.validatePasscode(ctx, { passcode });
 
     if (otp) {
-      const user = await this.userPort.update(ctx, otp.assigneeId, {
-        active: true,
-      });
+      const user = await this.confirmEmail(ctx, otp.assigneeId);
 
       if (user) {
         await this.revokeAllUserVerifyToken(ctx, {
@@ -126,6 +133,26 @@ export class VerifyService {
     }
 
     throw new VerifyOtpInvalidException();
+  }
+
+  /**
+   * Asks the user port to confirm the user's email. Whatever it throws, a
+   * missing handler included, is kept in the context: its message may name
+   * the command, and either message may be sent.
+   */
+  private async confirmEmail(
+    ctx: PlainLiteralObject,
+    id: ReferenceId,
+  ): Promise<AuthenticationUserResult> {
+    try {
+      return await this.userPort.confirmEmail(ctx, id);
+    } catch (e) {
+      throw new VerifyException({
+        message: CONFIRM_FAILED,
+        safeMessage: CONFIRM_FAILED,
+        originalError: e,
+      });
+    }
   }
 
   /**

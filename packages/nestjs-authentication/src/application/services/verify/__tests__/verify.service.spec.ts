@@ -1,9 +1,14 @@
 import { mock } from 'vitest-mock-extended';
 
+import { CommandBus, CqrsModule, QueryBus } from '@nestjs/cqrs';
+import { Test } from '@nestjs/testing';
+
+import { mockUserPortSettings } from '../../../../__tests__/fixtures/ports/mock-user-port.provider.js';
 import { VerifyPolicy } from '../../../../domain/policies/verify.policy.js';
 import { type OtpPort } from '../../../../domain/ports/otp.port.js';
-import { type UserPort } from '../../../../domain/ports/user.port.js';
+import { UserPort } from '../../../../domain/ports/user.port.js';
 import { type VerifyNotificationPort } from '../../../../domain/ports/verify-notification.port.js';
+import { VerifyException } from '../../../../infrastructure/mfa/verify/exceptions/verify.exception.js';
 import { covers } from '../../../../manifest.covers.js';
 import { VerifyOtpInvalidException } from '../../../exceptions/verify-otp-invalid.exception.js';
 import { VerifyService } from '../verify.service.js';
@@ -127,23 +132,70 @@ describe(VerifyService, () => {
 
   describe(VerifyService.prototype.confirmUser, () => {
     it(
-      'should call user port update',
+      'asks the user port to confirm the passcode’s user, and sets nothing',
       covers('AUTHN-SEC-030', async () => {
         void otpPort.validate;
         vi.spyOn(otpPort, 'validate').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
-        void userPort.update;
-        vi.spyOn(userPort, 'update').mockResolvedValue(UserFixture);
+        void userPort.confirmEmail;
+        vi.spyOn(userPort, 'confirmEmail').mockResolvedValue(UserFixture);
         void userPort.getByEmail;
         vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
 
         await verifyService.confirmUser({}, { passcode: 'GOOD_PASSCODE' });
 
-        expect(userPort.update).toHaveBeenCalledTimes(1);
-        expect(userPort.update).toHaveBeenCalledWith({}, UserFixture.id, {
-          active: true,
+        expect(userPort.confirmEmail).toHaveBeenCalledTimes(1);
+        expect(userPort.confirmEmail).toHaveBeenCalledWith({}, UserFixture.id);
+        // The port can set nothing else: it has no update.
+        expect(Reflect.has(UserPort.prototype, 'update')).toBe(false);
+      }),
+    );
+
+    // With no handler for the confirm command, the bus throws: nobody is
+    // confirmed, and the passcode is not cleared.
+    it(
+      'confirms nobody when the app handles no confirm command',
+      covers('AUTHN-SEC-030', async () => {
+        const moduleRef = await Test.createTestingModule({
+          imports: [CqrsModule],
+        }).compile();
+        await moduleRef.init();
+        const realUserPort = new UserPort(
+          mockUserPortSettings,
+          moduleRef.get(QueryBus),
+          moduleRef.get(CommandBus),
+        );
+        const service = new VerifyService(
+          policy,
+          otpPort,
+          realUserPort,
+          verifyNotificationPort,
+        );
+        void otpPort.validate;
+        vi.spyOn(otpPort, 'validate').mockResolvedValue({
+          assigneeId: UserFixture.id,
         });
+        const refusal = await service
+          .confirmUser({}, { passcode: 'GOOD_PASSCODE' })
+          .catch((error: unknown) => error);
+
+        expect(refusal).toBeInstanceOf(VerifyException);
+        // Either message may be sent: neither names the command or the bus.
+        const sent = {
+          message: Reflect.get(Object(refusal), 'message'),
+          safeMessage: Reflect.get(Object(refusal), 'safeMessage'),
+          body: JSON.stringify(
+            refusal instanceof VerifyException ? refusal.getResponse() : {},
+          ),
+        };
+        expect(sent.message).toEqual('The email could not be confirmed.');
+        expect(sent.safeMessage).toEqual('The email could not be confirmed.');
+        expect(JSON.stringify(sent)).not.toMatch(
+          /MockConfirmUserEmailCommand|handler|command|bus/i,
+        );
+        expect(otpPort.clear).not.toHaveBeenCalled();
+        await moduleRef.close();
       }),
     );
 
@@ -154,8 +206,8 @@ describe(VerifyService, () => {
         vi.spyOn(otpPort, 'validate').mockResolvedValue({
           assigneeId: UserFixture.id,
         });
-        void userPort.update;
-        vi.spyOn(userPort, 'update').mockResolvedValue(UserFixture);
+        void userPort.confirmEmail;
+        vi.spyOn(userPort, 'confirmEmail').mockResolvedValue(UserFixture);
         void userPort.getByEmail;
         vi.spyOn(userPort, 'getByEmail').mockResolvedValue(UserFixture);
 

@@ -147,7 +147,7 @@ import { AuthenticationModule } from '@concepta/nestjs-authentication';
           getBySubjectQuery: GetUserBySubjectQuery, // the JWT guard's lookup
           getByUsernameQuery: GetUserByUsernameQuery,
           getByEmailQuery: GetUserByEmailQuery,
-          updateCommand: UpdateUserCommand,
+          confirmEmailCommand: ConfirmUserEmailCommand,
         },
         password: { /* ... */ },
         otp: { /* ... */ },
@@ -255,10 +255,12 @@ export class GetUserByUsernameHandler
 ```
 
 Repeat this pattern for `GetUserByIdQuery`, `GetUserBySubjectQuery`,
-`GetUserByEmailQuery`, and `UpdateUserCommand` — each implementing the
+`GetUserByEmailQuery` and `ConfirmUserEmailCommand` — each implementing the
 corresponding interface exported from `@concepta/nestjs-authentication`
 (`GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
-`GetUserByEmailQueryInterface`, `UpdateUserCommandInterface`).
+`GetUserByEmailQueryInterface`, `ConfirmUserEmailCommandInterface`).
+`ConfirmUserEmailCommand` carries `ctx` and the `id` of the user whose email
+a verification passcode confirmed; see [Email Verification](#email-verification).
 
 ### Step 2 — Implement PasswordPort commands
 
@@ -379,7 +381,7 @@ import { GetUserByIdQuery } from './user/queries/get-user-by-id.query';
 import { GetUserBySubjectQuery } from './user/queries/get-user-by-subject.query';
 import { GetUserByUsernameQuery } from './user/queries/get-user-by-username.query';
 import { GetUserByEmailQuery } from './user/queries/get-user-by-email.query';
-import { UpdateUserCommand } from './user/commands/update-user.command';
+import { ConfirmUserEmailCommand } from './user/commands/confirm-user-email.command';
 import { ValidatePasswordCommand } from './user/commands/validate-password.command';
 import { ValidateUnknownPasswordCommand } from './user/commands/validate-unknown-password.command';
 import { SetPasswordCommand } from './user/commands/set-password.command';
@@ -413,7 +415,7 @@ import { passwordHandlers } from './user/password.handlers';
           getBySubjectQuery: GetUserBySubjectQuery,
           getByUsernameQuery: GetUserByUsernameQuery,
           getByEmailQuery: GetUserByEmailQuery,
-          updateCommand: UpdateUserCommand,
+          confirmEmailCommand: ConfirmUserEmailCommand,
         },
         password: {
           validateCommand: ValidatePasswordCommand,
@@ -977,8 +979,14 @@ Each command receives `(ctx, email, ...params)` — see
 ### Email Verification
 
 Activated by setting `settings.mfa.verify`. Provides OTP-based email
-verification using two endpoints — send and confirm — and toggles the user's
-`active` flag on successful confirmation.
+verification using two endpoints — send and confirm. A confirmed passcode
+sends `UserPort`'s `confirmEmailCommand` for the user it was made for; your
+handler decides what confirming does (record the verified email, activate a
+new account) and returns the user, or `null` if it finds none. Verification
+sets nothing on the user itself: `active` means only "allowed to sign in",
+so a user you turned off stays off however often they verify, unless your
+handler turns them on. With no handler registered, confirming fails and
+confirms nobody.
 
 **`VerifyService` methods:** `send(ctx, { email })`,
 `validatePasscode(ctx, { passcode })`, `confirmUser(ctx, { passcode })`,
@@ -1789,7 +1797,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 |---|---|
 | `JwtPort` / `JwtPortSettings` | Sign/verify raw JWTs |
 | `TokenPort` / `TokenPortSettings` | Issue/verify/validate access and refresh tokens |
-| `UserPort` / `UserPortSettings` | User lookup and update |
+| `UserPort` / `UserPortSettings` | User lookup and email confirmation |
 | `PasswordPort` / `PasswordPortSettings` | Password validation and set |
 | `OtpPort` / `OtpPortSettings` | OTP create/validate/clear |
 | `RecoveryNotificationPort` / `RecoveryNotificationPortSettings` | Recovery email dispatch |
@@ -1801,7 +1809,8 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 `VerifyTokenQueryInterface`, `ValidateTokenQueryInterface`,
 `GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
 `GetUserByUsernameQueryInterface`, `GetUserByEmailQueryInterface`,
-`UpdateUserCommandInterface`, `ValidatePasswordCommandInterface`,
+`ConfirmUserEmailCommandInterface`,
+`ValidatePasswordCommandInterface`,
 `ValidateUnknownPasswordCommandInterface`, `SetPasswordCommandInterface`, `CreateOtpCommandInterface`,
 `ValidateOtpQueryInterface`, `ClearOtpCommandInterface`,
 `SendRecoverLoginNotificationCommandInterface`,

@@ -6,7 +6,7 @@ import {
   MockGetUserByEmailHandler,
   MockGetUserByUsernameHandler,
   MockGetUserBySubjectQuery,
-  MockUpdateUserHandler,
+  MockConfirmUserEmailHandler,
 } from './ports/mock-user-port.provider.js';
 
 export const FIXTURE_USER = {
@@ -38,7 +38,7 @@ class GetUserBySubjectHandler {
     GetUserBySubjectHandler,
     MockGetUserByUsernameHandler,
     MockGetUserByEmailHandler,
-    MockUpdateUserHandler,
+    MockConfirmUserEmailHandler,
   ],
 })
 export class UserModuleFixture {}

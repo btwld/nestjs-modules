@@ -11,7 +11,7 @@ import {
   MockGetUserByEmailHandler,
   MockGetUserBySubjectQuery,
   MockGetUserByUsernameQuery,
-  MockUpdateUserHandler,
+  MockConfirmUserEmailHandler,
 } from '../../../../../__tests__/fixtures/ports/mock-user-port.provider.js';
 
 import { LOGIN_SUCCESS, USER_INACTIVE, USER_SUCCESS } from './constants.js';
@@ -55,7 +55,7 @@ class ValidatePasswordHandler {
     GetUserByUsernameHandler,
     GetUserBySubjectHandler,
     MockGetUserByEmailHandler,
-    MockUpdateUserHandler,
+    MockConfirmUserEmailHandler,
     // password port handlers (validate compares the password)
     ValidatePasswordHandler,
     MockValidateUnknownPasswordHandler,

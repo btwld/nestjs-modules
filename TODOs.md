@@ -131,6 +131,12 @@ done — see git history for what shipped. Reference notes that are not work liv
       Test each through a subclass that forces the fault, asserting the message names the
       entity key, never the class, and the context holds both.
 
+ 12. **Refuse at startup a verify feature whose confirm command has no handler** (S,
+      2026-11-27) — with `settings.mfa.verify` on and no handler registered for
+      `ports.user.confirmEmailCommand`, authentication starts, and every confirmation
+      fails with a 500 (`VerifyService` wraps the bus's error, so nothing leaks). Check
+      at startup that the bus has a handler for it and refuse to start otherwise.
+
 # Parked
 
 Not ranked: reference notes, and work waiting on something else.

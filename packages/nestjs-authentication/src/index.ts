@@ -196,8 +196,8 @@ export {
   GetUserBySubjectQueryInterface,
   GetUserByUsernameQueryInterface,
   GetUserByEmailQueryInterface,
-  UpdateUserCommandInterface,
 } from './domain/ports/user.port.js';
+export { ConfirmUserEmailCommandInterface } from './domain/ports/interfaces/confirm-user-email-command.interface.js';
 export {
   PasswordPort,
   PasswordPortSettings,

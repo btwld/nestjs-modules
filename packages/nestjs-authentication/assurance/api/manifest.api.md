@@ -407,13 +407,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-030";
-        readonly status: "candidate";
-        readonly title: "Confirming activates only the passcode’s user";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-003";
+        readonly title: "Confirming sets nothing on the user";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/application/services/verify/verify.service.ts";
                 readonly symbol: "VerifyService#confirmUser";
+            }, {
+                readonly file: "src/domain/ports/user.port.ts";
+                readonly symbol: "UserPort#confirmEmail";
             }];
         };
     }, {

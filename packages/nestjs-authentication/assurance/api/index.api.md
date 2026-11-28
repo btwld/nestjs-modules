@@ -339,6 +339,14 @@ export interface ClearOtpCommandInterface extends Command<void> {
     otp: Pick<AuthenticationOtpInterface, 'category' | 'assigneeId'>;
 }
 
+// @public
+export interface ConfirmUserEmailCommandInterface extends Command<AuthenticationUserResult> {
+    // (undocumented)
+    ctx: PlainLiteralObject;
+    // (undocumented)
+    id: ReferenceId;
+}
+
 // @public (undocumented)
 export interface CreateOtpCommandInterface extends Command<AuthenticationOtpInterface> {
     // (undocumented)
@@ -1172,18 +1180,9 @@ export class TokenRevokedEvent implements IEvent {
 export type TokenType = 'access' | 'refresh';
 
 // @public (undocumented)
-export interface UpdateUserCommandInterface extends Command<AuthenticationUserResult> {
-    // (undocumented)
-    ctx: PlainLiteralObject;
-    // (undocumented)
-    dto: Partial<AuthenticationUserInterface>;
-    // (undocumented)
-    id: ReferenceId;
-}
-
-// @public (undocumented)
 export class UserPort {
     constructor(portSettings: UserPortSettings, queryBus: QueryBus, commandBus: CommandBus);
+    confirmEmail(ctx: PlainLiteralObject, id: ReferenceId): Promise<AuthenticationUserResult>;
     // (undocumented)
     getByEmail(ctx: PlainLiteralObject, email: ReferenceEmail): Promise<AuthenticationUserResult>;
     // (undocumented)
@@ -1192,12 +1191,11 @@ export class UserPort {
     getBySubject(ctx: PlainLiteralObject, subject: ReferenceSubject): Promise<AuthenticationUserResult>;
     // (undocumented)
     getByUsername(ctx: PlainLiteralObject, username: string): Promise<AuthenticationUserResult>;
-    // (undocumented)
-    update(ctx: PlainLiteralObject, id: ReferenceId, dto: Partial<AuthenticationUserInterface>): Promise<AuthenticationUserResult>;
 }
 
 // @public (undocumented)
 export interface UserPortSettings {
+    confirmEmailCommand: Type<ConfirmUserEmailCommandInterface>;
     // (undocumented)
     getByEmailQuery: Type<GetUserByEmailQueryInterface>;
     // (undocumented)
@@ -1206,8 +1204,6 @@ export interface UserPortSettings {
     getBySubjectQuery: Type<GetUserBySubjectQueryInterface>;
     // (undocumented)
     getByUsernameQuery: Type<GetUserByUsernameQueryInterface>;
-    // (undocumented)
-    updateCommand: Type<UpdateUserCommandInterface>;
 }
 
 // @public (undocumented)

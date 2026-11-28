@@ -633,16 +633,17 @@ Generated from the manifest and the test results. Do not edit.
 ## AUTHN-SEC-029
 
 - kind: SEC · status: candidate
-- statement: sha256:e48d58b20150
+- statement: sha256:646cc7ef5c85
 - covers:
   - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > should fail to confirm user
 
 ## AUTHN-SEC-030
 
-- kind: SEC · status: candidate
-- statement: sha256:44ecfffadf26
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-003
+- statement: sha256:5040bbe21ccc
 - covers:
-  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > should call user port update
+  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > asks the user port to confirm the passcode’s user, and sets nothing
+  - packages/nestjs-authentication/src/application/services/verify/__tests__/verify.service.spec.ts › VerifyService > confirmUser > confirms nobody when the app handles no confirm command
 
 ## AUTHN-SEC-031
 

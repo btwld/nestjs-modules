@@ -428,8 +428,8 @@ export const manifest = defineManifest({
       title: 'An invalid confirmation code is refused',
       statement:
         'Confirming a user with a passcode that does not validate, or whose ' +
-        'update finds no user, is refused with VerifyOtpInvalidException, a ' +
-        '400.',
+        'confirmation finds no user, is refused with ' +
+        'VerifyOtpInvalidException, a 400.',
       evidence: {
         code: [{ file: VERIFY, symbol: 'VerifyService#confirmUser' }],
       },
@@ -437,13 +437,25 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-030',
-      status: 'candidate',
-      title: 'Confirming activates only the passcode’s user',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-003',
+      title: 'Confirming sets nothing on the user',
       statement:
-        'Confirming a user sets active to true only for the user the ' +
-        'passcode was made for, then clears their verification passcodes.',
+        'Confirming a user asks the user port to confirm the email of only ' +
+        'the user the passcode was made for, and sets nothing on the user ' +
+        'itself, active included. With no handler for the confirmation, ' +
+        'nobody is confirmed, the passcode is not cleared, and the ' +
+        'refusal’s message and safe message name neither the command nor ' +
+        'the bus; once it returns the user, their verification passcodes ' +
+        'are cleared.',
       evidence: {
-        code: [{ file: VERIFY, symbol: 'VerifyService#confirmUser' }],
+        code: [
+          { file: VERIFY, symbol: 'VerifyService#confirmUser' },
+          {
+            file: 'src/domain/ports/user.port.ts',
+            symbol: 'UserPort#confirmEmail',
+          },
+        ],
       },
     },
     // Guards and marks
