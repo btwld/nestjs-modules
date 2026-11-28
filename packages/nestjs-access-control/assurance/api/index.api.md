@@ -28,7 +28,13 @@ import { RuntimeExceptionOptions } from '@concepta/nestjs-core';
 import { Type } from '@nestjs/common';
 
 // @public (undocumented)
+export const ACCESS_CONTROL_ASYNC_OPTIONS_TYPE: ConfigurableModuleAsyncOptions<AccessControlOptionsInterface, "create"> & Partial<AccessControlOptionsExtrasInterface>;
+
+// @public (undocumented)
 export const ACCESS_CONTROL_MODULE_SETTINGS_TOKEN = "ACCESS_CONTROL_MODULE_SETTINGS_TOKEN";
+
+// @public (undocumented)
+export const ACCESS_CONTROL_OPTIONS_TYPE: AccessControlOptionsInterface & Partial<AccessControlOptionsExtrasInterface>;
 
 // @public
 export const ACCESS_REFUSALS: readonly ["no-actor", "no-grant", "denied", "field", "access-query", "authority"];
@@ -65,8 +71,6 @@ export class AccessContextOverlay extends ContextOverlayInterceptor {
     readonly ref: OverlayRef<"withActor", Actor, []>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "ACCESS_CONTROL_ASYNC_OPTIONS_TYPE" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export type AccessControlAsyncOptions = Omit<typeof ACCESS_CONTROL_ASYNC_OPTIONS_TYPE, 'global'>;
 
@@ -78,7 +82,6 @@ export interface AccessControlAuthorityInterface {
 
 // @public (undocumented)
 export class AccessControlContext implements AccessControlContextInterface {
-    // Warning: (ae-forgotten-export) The symbol "AccessControlContextArgsInterface" needs to be exported by the entry point index.d.ts
     constructor(ctxArgs: AccessControlContextArgsInterface);
     // (undocumented)
     getAbility(): AccessAbility;
@@ -92,6 +95,20 @@ export class AccessControlContext implements AccessControlContextInterface {
     getQuery(): AccessQueryInterface;
     // (undocumented)
     getRequest(property?: string): unknown;
+}
+
+// @public (undocumented)
+export interface AccessControlContextArgsInterface {
+    // (undocumented)
+    ability: AccessAbility;
+    // (undocumented)
+    ctx: PlainLiteralObject;
+    // (undocumented)
+    executionContext: ExecutionContext;
+    // (undocumented)
+    query: AccessQueryInterface;
+    // (undocumented)
+    request: unknown;
 }
 
 // @public
@@ -142,8 +159,6 @@ export class AccessControlGuard implements CanActivate {
     canActivate(context: ExecutionContext): Promise<boolean>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AccessControlModuleClass" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class AccessControlModule extends AccessControlModuleClass {
     // (undocumented)
@@ -158,10 +173,17 @@ export class AccessControlModule extends AccessControlModuleClass {
     static registerAsync(options: AccessControlAsyncOptions): DynamicModule;
 }
 
-// Warning: (ae-forgotten-export) The symbol "ACCESS_CONTROL_OPTIONS_TYPE" needs to be exported by the entry point index.d.ts
-//
+// @public (undocumented)
+export const AccessControlModuleClass: ConfigurableModuleCls<AccessControlOptionsInterface, "register", "create", AccessControlOptionsExtrasInterface>;
+
 // @public (undocumented)
 export type AccessControlOptions = Omit<typeof ACCESS_CONTROL_OPTIONS_TYPE, 'global'>;
+
+// @public (undocumented)
+export interface AccessControlOptionsExtrasInterface extends Pick<DynamicModule, 'global' | 'imports'> {
+    // (undocumented)
+    queryServices?: Provider<CanAccess>[];
+}
 
 // @public (undocumented)
 export interface AccessControlOptionsInterface {
