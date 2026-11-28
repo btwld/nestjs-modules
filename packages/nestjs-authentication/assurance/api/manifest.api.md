@@ -668,7 +668,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-047";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "The JWT strategy needs JWT settings";
         readonly statement: string;
         readonly evidence: {
@@ -680,7 +681,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-048";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "The JWT strategy needs a user port";
         readonly statement: string;
         readonly evidence: {
@@ -692,7 +694,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-049";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "The refresh strategy needs JWT settings";
         readonly statement: string;
         readonly evidence: {
@@ -704,7 +707,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-050";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "The refresh strategy needs a user port";
         readonly statement: string;
         readonly evidence: {
@@ -716,7 +720,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-051";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "Local sign-in needs its ports";
         readonly statement: string;
         readonly evidence: {
@@ -728,7 +733,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-052";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "Recovery needs its ports";
         readonly statement: string;
         readonly evidence: {
@@ -740,7 +746,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-053";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "Verification needs its ports";
         readonly statement: string;
         readonly evidence: {
@@ -752,7 +759,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-054";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "The JWT guard guards every route by default";
         readonly statement: string;
         readonly evidence: {
@@ -764,7 +772,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-055";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-012";
         readonly title: "Guards are on by default";
         readonly statement: string;
         readonly evidence: {

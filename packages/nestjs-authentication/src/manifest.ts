@@ -714,7 +714,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-047',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'The JWT strategy needs JWT settings',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -731,7 +732,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-048',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'The JWT strategy needs a user port',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -748,7 +750,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-049',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'The refresh strategy needs JWT settings',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -765,7 +768,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-050',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'The refresh strategy needs a user port',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -782,7 +786,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-051',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'Local sign-in needs its ports',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -800,7 +805,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-052',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'Recovery needs its ports',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -818,7 +824,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-053',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'Verification needs its ports',
       statement:
         'Startup fails with AuthenticationFeatureConfigException when ' +
@@ -836,7 +843,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-054',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'The JWT guard guards every route by default',
       statement:
         'With settings.strategies.jwt set and no appGuard, JwtGuard is the ' +
@@ -854,7 +862,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-055',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-012',
       title: 'Guards are on by default',
       statement:
         'Without settings.guards, guards are enabled and no disable ' +

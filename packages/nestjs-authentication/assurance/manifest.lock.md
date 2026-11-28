@@ -835,61 +835,77 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-047
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:81c32f3d2e55
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'the jwt strategy without settings.jwt'
 
 ## AUTHN-SEC-048
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:58d0fa75326e
 - covers:
   - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > a sign-in strategy without a UserPort > should fail startup with the 'jwt' strategy and no ports.user
 
 ## AUTHN-SEC-049
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:f7a641c98932
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'the refresh strategy without settings…'
 
 ## AUTHN-SEC-050
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:205ddd5365d4
 - covers:
   - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > a sign-in strategy without a UserPort > should fail startup with the 'refresh' strategy and no ports.user
 
 ## AUTHN-SEC-051
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:a5613228e15e
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'local sign-in without ports'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'local sign-in without the password po…'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'local sign-in without the user port'
 
 ## AUTHN-SEC-052
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:724b75f0d97f
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'recovery without the otp port'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'recovery without the password port'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'recovery without the recoveryNotifica…'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'recovery without the user port'
 
 ## AUTHN-SEC-053
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:e7891544ae9e
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'verification without the otp port'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'verification without the user port'
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > fails startup with 'verification without the verifyNotifi…'
 
 ## AUTHN-SEC-054
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:b25f5184eddf
 - covers:
+  - packages/nestjs-authentication/src/__tests__/app-guard.e2e-spec.ts › the application-wide JWT guard (e2e) > guards a route nobody marked
+  - packages/nestjs-authentication/src/__tests__/app-guard.e2e-spec.ts › the application-wide JWT guard (e2e) > lets a route opened with @AuthPublic() through
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > in an application > starts behind the global JWT guard
   - packages/nestjs-authentication/src/infrastructure/utils/__tests__/create-jwt-app-guard-provider.spec.ts › createJwtAppGuardProvider > should register the default JWT guard when no appGuard is given
 
 ## AUTHN-SEC-055
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-012
 - statement: sha256:fd51a74e5b53
 - covers:
+  - packages/nestjs-authentication/src/__tests__/app-guard.e2e-spec.ts › the application-wide JWT guard (e2e) > guards a route nobody marked
+  - packages/nestjs-authentication/src/__tests__/startup-refusals.spec.ts › startup refusals > turns guards on, with no disable callback, without settings.guards
   - packages/nestjs-authentication/src/domain/policies/__tests__/guards.policy.spec.ts › GuardsPolicy > should default enable to true and disable to always-false fn
 
 ## AUTHN-SEC-056
