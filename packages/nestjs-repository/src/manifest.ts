@@ -2766,7 +2766,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-005',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'Testing helpers',
       statement:

@@ -37,9 +37,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-005
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - statement: sha256:9fd29a3ef14a
-- covers: none
+- covers:
+  - packages/nestjs-repository/src/testing/__tests__/testing-helpers.spec.ts › the ./testing entry point > gives a mocked repository an implementer stubs and checks
+  - packages/nestjs-repository/src/testing/__tests__/testing-helpers.spec.ts › the ./testing entry point > gives a mocked transaction that runs the work and records its commit hooks
 
 ## REPOSITORY-FEAT-006
 

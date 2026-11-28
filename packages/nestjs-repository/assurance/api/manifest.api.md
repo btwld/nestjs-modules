@@ -1828,7 +1828,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-005";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "Testing helpers";
         readonly statement: string;
