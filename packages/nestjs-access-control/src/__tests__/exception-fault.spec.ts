@@ -70,6 +70,13 @@ describe('exception fault classification', () => {
       })(ctx),
   );
 
+  // With the check below, CASES is every exception the package defines.
+  it.for(CASES)('$name extends AccessControlException', ({ build }, ctx) =>
+    covers('ACCESS-FEAT-027', (_ctx: unknown) => {
+      expect(build()).toBeInstanceOf(AccessControlException);
+    })(ctx),
+  );
+
   it('every RuntimeException subclass in this package is listed above', async () => {
     const discovered = await collectRuntimeExceptionClassNames(
       SRC_DIR,

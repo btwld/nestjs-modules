@@ -1488,7 +1488,7 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'ACCESS-FEAT-027',
-      status: 'candidate',
+      status: 'observed',
       commitment: 'will',
       title: 'One base class for every module exception',
       statement:

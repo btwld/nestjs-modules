@@ -1215,7 +1215,7 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "ACCESS-FEAT-027";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly commitment: "will";
         readonly title: "One base class for every module exception";
         readonly statement: string;

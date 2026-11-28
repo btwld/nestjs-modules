@@ -1473,6 +1473,27 @@ describe(AccessControlService.name, () => {
       );
 
       it(
+        'reports no gate when no allow covers the resource, the deny pending',
+        covers('ACCESS-SEC-025', () => {
+          expect(
+            refusalUnder([
+              {
+                action: 'approve',
+                subject: 'contract',
+                inverted: true,
+                pending: 'DEC-7',
+              },
+            ]),
+          ).toEqual({
+            action: 'approve',
+            resource: 'contract',
+            actor: clerk,
+            refusal: 'denied',
+          });
+        }),
+      );
+
+      it(
         'reports no gate when a deny that applies is final, its reason included',
         covers('ACCESS-SEC-025', () => {
           expect(

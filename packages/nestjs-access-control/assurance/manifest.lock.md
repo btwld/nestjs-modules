@@ -22,6 +22,7 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > overrides the settings
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > forFeature > uses the feature actor resolver and grants
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > registration > fails startup for forFeature without forRoot
 
 ## ACCESS-FEAT-003
 
@@ -80,6 +81,7 @@ Generated from the manifest and the test results. Do not edit.
 - statement: sha256:1959c41b62ef
 - covers:
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers the access query services given to forFeature
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > registration > fails a call whose route names a query service no module registers
 
 ## ACCESS-FEAT-010
 
@@ -229,10 +231,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## ACCESS-FEAT-027
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: observed
 - boundedBy: ACCESS-INV-005
 - statement: sha256:e1a938e4fb49
-- covers: none
+- covers:
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessControlException' extends AccessControlException
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessRefusedException' extends AccessControlException
+  - packages/nestjs-access-control/src/__tests__/exception-fault.spec.ts › exception fault classification > 'AccessRulesInvalidException' extends AccessControlException
 
 ## ACCESS-FEAT-028
 
@@ -536,6 +541,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:4d78ba4c22e8
 - covers:
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > rules with conditions > fail startup from settings.grants
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > rules with conditions > fail the call from a grants provider
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > per-user rules from a grants provider > refuses rules a provider returns that cannot be used
   - packages/nestjs-access-control/src/gateways/http/__tests__/access-control.e2e-spec.ts › AccessControl (e2e) > as a route guard > fails a checked route when the grants provider returns unusable rules
 
@@ -608,6 +615,7 @@ Generated from the manifest and the test results. Do not edit.
 - covers:
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > on a field > reports no gate for a field no rule allows
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports no gate when a deny that applies is final, its reason included
+  - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports no gate when no allow covers the resource, the deny pending
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports the first gate given when every deny that applies is pending
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > refusal > gate > reports the gate of the pending deny that refused
 
@@ -616,6 +624,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: ACCESS-DEC-002
 - statement: sha256:2ee5b97669ed
 - covers:
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > assertFields under an authority > refuses a call no route checked
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > assertFields under an authority > refuses a denied field with access control’s own refusal
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > checks the fields under the action the route let the call through on
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > refuses a call that passed no route check
   - packages/nestjs-access-control/src/domain/services/__tests__/access-control.service.spec.ts › AccessControlService > assertFields > reuses the route decision, never resolving the rules again
@@ -711,6 +721,9 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is the filter the options give
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > app filter > is the module filter by default
   - packages/nestjs-access-control/src/__tests__/access-control.module.spec.ts › AccessControlModule > registers no application-wide filter or actor overlay for a feature
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the app filter > is none with appFilter false
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the app filter > is the app’s own interceptor when one is given
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the app filter > is the module’s own by default, removing a field the caller may not read
 
 ## ACCESS-SEC-035
 
@@ -743,6 +756,7 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: ACCESS-DEC-009
 - statement: sha256:7c9035306125
 - covers:
+  - packages/nestjs-access-control/src/__tests__/module-behaviour.e2e-spec.ts › access control module behaviour (e2e) > the actor overlay > defines the actor the resolver gives
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines a frozen copy of the actor the resolver returns
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines nothing when nobody is acting
   - packages/nestjs-access-control/src/gateways/__tests__/access-context.overlay.spec.ts › AccessContextOverlay > defines the actor the resolver works out, immutably
