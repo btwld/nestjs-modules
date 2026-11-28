@@ -265,7 +265,7 @@ describe(AuthenticationModule, () => {
                   },
                 },
                 refresh: {
-                  secret: 'TEMP',
+                  secret: 'TEMP-refresh',
                   signOptions: {
                     expiresIn: '99y',
                   },

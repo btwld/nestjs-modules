@@ -1,6 +1,67 @@
+import { KeyObject, createPrivateKey, createPublicKey } from 'node:crypto';
+
 import ms from 'ms';
 
+import { JwtSharedKeyException } from '../exceptions/jwt-shared-key.exception.js';
 import { type TokenOptionsInterface } from '../interfaces/token-options.interface.js';
+
+type JwtKey = TokenOptionsInterface['privateKey'];
+
+/** A key's bytes, however it is given. */
+function keyBytes(key: NonNullable<JwtKey>): Buffer {
+  if (typeof key === 'string' || Buffer.isBuffer(key)) {
+    return Buffer.from(key);
+  }
+  if (key instanceof KeyObject) {
+    return Buffer.from(JSON.stringify(key.export({ format: 'jwk' })));
+  }
+  return keyBytes(key.key);
+}
+
+/** Whether both sides set a key, and it is the same key. */
+function sameKey(a: JwtKey, b: JwtKey): boolean {
+  return a !== undefined && b !== undefined && keyBytes(a).equals(keyBytes(b));
+}
+
+/** A key's public half, as a JWK, or undefined for a key that can't be read. */
+function publicHalf(read: () => KeyObject): string | undefined {
+  try {
+    return JSON.stringify(read().export({ format: 'jwk' }));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The public halves a side's keys name: its public key, and the public half
+ * of its private key. Key material that can't be read as a key names none.
+ */
+function publicHalves(options: TokenOptionsInterface): string[] {
+  const { publicKey, privateKey } = options;
+  const halves: Array<string | undefined> = [];
+  if (publicKey !== undefined) {
+    halves.push(publicHalf(() => createPublicKey(publicKey)));
+  }
+  if (privateKey instanceof KeyObject) {
+    if (privateKey.type !== 'secret') {
+      halves.push(publicHalf(() => createPublicKey(privateKey)));
+    }
+  } else if (privateKey !== undefined) {
+    halves.push(
+      publicHalf(() => createPublicKey(createPrivateKey(privateKey))),
+    );
+  }
+  return halves.filter((half): half is string => half !== undefined);
+}
+
+/** Whether both sides' keys come from one key pair, whichever fields hold them. */
+function sharePair(
+  a: TokenOptionsInterface,
+  b: TokenOptionsInterface,
+): boolean {
+  const ofA = publicHalves(a);
+  return publicHalves(b).some((half) => ofA.includes(half));
+}
 
 export interface JwtPolicySettingsInterface {
   access?: TokenOptionsInterface;
@@ -35,11 +96,18 @@ export class JwtPolicy {
       );
     }
 
-    if (accessSecret !== undefined && accessSecret === refreshSecret) {
-      process.emitWarning(
-        'JWT access and refresh token secrets are identical. Use separate secrets to prevent token type confusion attacks.',
-        { code: 'ROCKETS_JWT_SHARED_SECRET' },
-      );
+    // A shared key would let a token of one type verify as the other.
+    if (sameKey(access.secret, refresh.secret)) {
+      throw new JwtSharedKeyException('secret');
+    }
+    if (sameKey(access.publicKey, refresh.publicKey)) {
+      throw new JwtSharedKeyException('publicKey');
+    }
+    if (sameKey(access.privateKey, refresh.privateKey)) {
+      throw new JwtSharedKeyException('privateKey');
+    }
+    if (sharePair(access, refresh)) {
+      throw new JwtSharedKeyException('keyPair');
     }
 
     if (!access.signOptions?.expiresIn) {

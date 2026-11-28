@@ -31,7 +31,7 @@ describe('RefreshController (e2e)', () => {
       'should return 201 with new tokens when refresh token is valid',
       covers('AUTHN-FEAT-006', async () => {
         const refreshToken = sign(
-          { sub: FIXTURE_USER.id },
+          { sub: FIXTURE_USER.id, token_use: 'refresh' },
           'test-refresh-secret',
         );
 
@@ -59,7 +59,10 @@ describe('RefreshController (e2e)', () => {
     it(
       'should return 401 when refresh token is signed with wrong secret',
       covers(['AUTHN-SEC-017', 'AUTHN-SEC-022'], async () => {
-        const wrongToken = sign({ sub: FIXTURE_USER.id }, 'wrong-secret');
+        const wrongToken = sign(
+          { sub: FIXTURE_USER.id, token_use: 'refresh' },
+          'wrong-secret',
+        );
 
         await supertest(app.getHttpServer())
           .post('/token/refresh')

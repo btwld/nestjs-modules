@@ -55,7 +55,10 @@ describe('JwtGuard (e2e)', () => {
     it(
       'should return 401 when token is signed with wrong secret',
       covers(['AUTHN-SEC-016', 'AUTHN-SEC-021'], async () => {
-        const token = sign({ sub: FIXTURE_USER.id }, 'wrong-secret');
+        const token = sign(
+          { sub: FIXTURE_USER.id, token_use: 'access' },
+          'wrong-secret',
+        );
 
         await supertest(app.getHttpServer())
           .get('/user/status')
@@ -67,7 +70,10 @@ describe('JwtGuard (e2e)', () => {
     it(
       'should return 200 when bearer token is valid',
       covers(['AUTHN-SEC-019', 'AUTHN-FEAT-003'], async () => {
-        const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
+        const token = sign(
+          { sub: FIXTURE_USER.id, token_use: 'access' },
+          'test-access-secret',
+        );
 
         await supertest(app.getHttpServer())
           .get('/user/status')
@@ -83,7 +89,7 @@ describe('JwtGuard (e2e)', () => {
   describe('on a message handler', () => {
     const signedMessage = () => ({
       headers: {
-        authorization: `Bearer ${sign({ sub: FIXTURE_USER.id }, 'test-access-secret')}`,
+        authorization: `Bearer ${sign({ sub: FIXTURE_USER.id, token_use: 'access' }, 'test-access-secret')}`,
       },
     });
     const contextOf = (message: object, handler: () => unknown) => {
@@ -151,7 +157,10 @@ describe('JwtGuard (e2e)', () => {
     it(
       'is defined by the guard, so a later guard sees the user',
       covers('AUTHN-SEC-041', async () => {
-        const token = sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
+        const token = sign(
+          { sub: FIXTURE_USER.id, token_use: 'access' },
+          'test-access-secret',
+        );
 
         await supertest(app.getHttpServer())
           .get('/user/ctx-in-guard')
@@ -178,7 +187,10 @@ describe('JwtGuard (e2e)', () => {
 
   describe('a failing user lookup', () => {
     const failing = () =>
-      sign({ sub: FAILING_LOOKUP_SUBJECT }, 'test-access-secret');
+      sign(
+        { sub: FAILING_LOOKUP_SUBJECT, token_use: 'access' },
+        'test-access-secret',
+      );
 
     it(
       'is refused with a 401 on a guarded route',
@@ -203,7 +215,8 @@ describe('JwtGuard (e2e)', () => {
   });
 
   describe('@AuthPublic({ optional: true })', () => {
-    const valid = () => sign({ sub: FIXTURE_USER.id }, 'test-access-secret');
+    const valid = () =>
+      sign({ sub: FIXTURE_USER.id, token_use: 'access' }, 'test-access-secret');
 
     it(
       'lets a caller without a token through as nobody',
@@ -227,7 +240,7 @@ describe('JwtGuard (e2e)', () => {
           .get('/user/optional')
           .set(
             'Authorization',
-            `Bearer ${sign({ sub: FIXTURE_USER.id }, 'wrong-secret')}`,
+            `Bearer ${sign({ sub: FIXTURE_USER.id, token_use: 'access' }, 'wrong-secret')}`,
           )
           .expect(200)
           .expect({ id: null });

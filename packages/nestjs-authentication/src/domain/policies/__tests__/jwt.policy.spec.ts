@@ -1,6 +1,10 @@
+import { createPrivateKey, generateKeyPairSync } from 'node:crypto';
+
 import { type MockInstance } from 'vitest';
 
 import { covers } from '../../../manifest.covers.js';
+import { JwtSharedKeyException } from '../../exceptions/jwt-shared-key.exception.js';
+import { type TokenOptionsInterface } from '../../interfaces/token-options.interface.js';
 import { JwtPolicy } from '../jwt.policy.js';
 
 describe(JwtPolicy.name, () => {
@@ -18,6 +22,20 @@ describe(JwtPolicy.name, () => {
 
   const strongSecret = 'a'.repeat(32);
   const otherStrongSecret = 'b'.repeat(32);
+  const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const PEM = pair.privateKey
+    .export({ format: 'pem', type: 'pkcs8' })
+    .toString();
+  const PUBLIC_PEM = pair.publicKey
+    .export({ format: 'pem', type: 'spki' })
+    .toString();
+  const other = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const OTHER_PEM = other.privateKey
+    .export({ format: 'pem', type: 'pkcs8' })
+    .toString();
+  const OTHER_PUBLIC_PEM = other.publicKey
+    .export({ format: 'pem', type: 'spki' })
+    .toString();
 
   describe('construction', () => {
     it('should default to empty options when none provided', () => {
@@ -48,20 +66,23 @@ describe(JwtPolicy.name, () => {
   });
 
   describe('security warnings', () => {
-    it('should warn when access secret is shorter than 32 characters', () => {
-      new JwtPolicy({
-        access: { secret: 'short', signOptions: { expiresIn: '15m' } },
-        refresh: {
-          secret: otherStrongSecret,
-          signOptions: { expiresIn: '7d' },
-        },
-      });
+    it(
+      'should warn when access secret is shorter than 32 characters',
+      covers('AUTHN-INV-001', () => {
+        new JwtPolicy({
+          access: { secret: 'short', signOptions: { expiresIn: '15m' } },
+          refresh: {
+            secret: otherStrongSecret,
+            signOptions: { expiresIn: '7d' },
+          },
+        });
 
-      expect(emitWarningSpy).toHaveBeenCalledWith(
-        expect.stringContaining('JWT access token secret is shorter than 32'),
-        { code: 'ROCKETS_JWT_WEAK_SECRET' },
-      );
-    });
+        expect(emitWarningSpy).toHaveBeenCalledWith(
+          expect.stringContaining('JWT access token secret is shorter than 32'),
+          { code: 'ROCKETS_JWT_WEAK_SECRET' },
+        );
+      }),
+    );
 
     it('should warn when refresh secret is shorter than 32 characters', () => {
       new JwtPolicy({
@@ -75,51 +96,138 @@ describe(JwtPolicy.name, () => {
       );
     });
 
+    // Equal bytes are one key, however each is given.
+    it.for<{
+      shared: string;
+      access: TokenOptionsInterface;
+      refresh: TokenOptionsInterface;
+    }>([
+      {
+        shared: 'secret',
+        access: { secret: strongSecret },
+        refresh: { secret: strongSecret },
+      },
+      {
+        shared: 'secret, as a string and a Buffer',
+        access: { secret: strongSecret },
+        refresh: { secret: Buffer.from(strongSecret) },
+      },
+      {
+        shared: 'public key',
+        access: { publicKey: 'pub', privateKey: 'priv-a' },
+        refresh: { publicKey: 'pub', privateKey: 'priv-r' },
+      },
+      {
+        shared: 'private key',
+        access: { publicKey: 'pub-a', privateKey: 'priv' },
+        refresh: { publicKey: 'pub-r', privateKey: 'priv' },
+      },
+      {
+        shared: 'private key, as two KeyObjects of one key',
+        access: { privateKey: createPrivateKey(PEM) },
+        refresh: { privateKey: createPrivateKey(PEM) },
+      },
+      {
+        shared: 'private key, as a string and a passphrase pair',
+        access: { privateKey: PEM },
+        refresh: { privateKey: { key: PEM, passphrase: 'unused' } },
+      },
+      {
+        shared:
+          'key pair, as one side’s private key and the other’s public key',
+        access: { privateKey: PEM, publicKey: OTHER_PUBLIC_PEM },
+        refresh: { privateKey: OTHER_PEM, publicKey: PUBLIC_PEM },
+      },
+      {
+        shared: 'key pair, as one side’s private key and the other’s only',
+        access: { privateKey: PEM },
+        refresh: { publicKey: PUBLIC_PEM },
+      },
+    ])('refuses to start with a shared $shared', ({ access, refresh }, ctx) =>
+      covers('AUTHN-SEC-064', (_ctx: unknown) => {
+        expect(
+          () =>
+            new JwtPolicy({
+              access: { ...access, signOptions: { expiresIn: '15m' } },
+              refresh: { ...refresh, signOptions: { expiresIn: '7d' } },
+            }),
+        ).toThrow(JwtSharedKeyException);
+      })(ctx),
+    );
+
     it(
-      'should warn when access and refresh secrets are identical',
+      'starts with separate keys of each kind',
+      covers('AUTHN-SEC-064', () => {
+        expect(
+          () =>
+            new JwtPolicy({
+              access: {
+                secret: strongSecret,
+                publicKey: 'pub-a',
+                privateKey: 'priv-a',
+                signOptions: { expiresIn: '15m' },
+              },
+              refresh: {
+                secret: otherStrongSecret,
+                publicKey: 'pub-r',
+                privateKey: 'priv-r',
+                signOptions: { expiresIn: '7d' },
+              },
+            }),
+        ).not.toThrow();
+      }),
+    );
+
+    it(
+      'starts with two real key pairs, one for each side',
+      covers('AUTHN-SEC-064', () => {
+        expect(
+          () =>
+            new JwtPolicy({
+              access: {
+                privateKey: PEM,
+                publicKey: PUBLIC_PEM,
+                signOptions: { expiresIn: '15m' },
+              },
+              refresh: {
+                privateKey: OTHER_PEM,
+                publicKey: OTHER_PUBLIC_PEM,
+                signOptions: { expiresIn: '7d' },
+              },
+            }),
+        ).not.toThrow();
+      }),
+    );
+
+    it('should start when neither side sets a key', () => {
+      expect(
+        () =>
+          new JwtPolicy({
+            access: { signOptions: { expiresIn: '15m' } },
+            refresh: { signOptions: { expiresIn: '7d' } },
+          }),
+      ).not.toThrow();
+    });
+
+    it(
+      'should warn when access expiresIn is not set',
       covers('AUTHN-INV-001', () => {
         new JwtPolicy({
-          access: { secret: strongSecret, signOptions: { expiresIn: '15m' } },
-          refresh: { secret: strongSecret, signOptions: { expiresIn: '7d' } },
+          access: { secret: strongSecret },
+          refresh: {
+            secret: otherStrongSecret,
+            signOptions: { expiresIn: '7d' },
+          },
         });
 
         expect(emitWarningSpy).toHaveBeenCalledWith(
           expect.stringContaining(
-            'JWT access and refresh token secrets are identical',
+            'JWT access token expiresIn is not set. Defaulting to 1h',
           ),
-          { code: 'ROCKETS_JWT_SHARED_SECRET' },
+          { code: 'ROCKETS_JWT_NO_EXPIRY' },
         );
       }),
     );
-
-    it('should not warn about shared secrets when both are undefined', () => {
-      new JwtPolicy({
-        access: { signOptions: { expiresIn: '15m' } },
-        refresh: { signOptions: { expiresIn: '7d' } },
-      });
-
-      const sharedCalls = emitWarningSpy.mock.calls.filter(
-        ([, opts]) => opts?.code === 'ROCKETS_JWT_SHARED_SECRET',
-      );
-      expect(sharedCalls).toHaveLength(0);
-    });
-
-    it('should warn when access expiresIn is not set', () => {
-      new JwtPolicy({
-        access: { secret: strongSecret },
-        refresh: {
-          secret: otherStrongSecret,
-          signOptions: { expiresIn: '7d' },
-        },
-      });
-
-      expect(emitWarningSpy).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'JWT access token expiresIn is not set. Defaulting to 1h',
-        ),
-        { code: 'ROCKETS_JWT_NO_EXPIRY' },
-      );
-    });
 
     it('should warn when refresh expiresIn is not set', () => {
       new JwtPolicy({

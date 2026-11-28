@@ -15,6 +15,7 @@ import { LocalUsernameNotFoundException } from '../application/exceptions/local-
 import { VerifyOtpInvalidException } from '../application/exceptions/verify-otp-invalid.exception.js';
 import { AuthenticationEmailException } from '../domain/exceptions/authentication-email.exception.js';
 import { AuthenticationException } from '../domain/exceptions/authentication.exception.js';
+import { JwtSharedKeyException } from '../domain/exceptions/jwt-shared-key.exception.js';
 import { TokenAlreadyRevokedException } from '../domain/exceptions/token-already-revoked.exception.js';
 import { TokenException } from '../domain/exceptions/token.exception.js';
 import { AuthTransportUnsupportedException } from '../infrastructure/exceptions/auth-transport-unsupported.exception.js';
@@ -124,6 +125,12 @@ const CASES: {
     errorCode: 'AUTHENTICATION_FEATURE_CONFIG_ERROR',
     build: () =>
       new AuthenticationFeatureConfigException('someFeature', ['somePort']),
+    fault: 'usage',
+  },
+  {
+    name: 'JwtSharedKeyException',
+    errorCode: 'AUTHENTICATION_JWT_SHARED_KEY_ERROR',
+    build: () => new JwtSharedKeyException('secret'),
     fault: 'usage',
   },
   {

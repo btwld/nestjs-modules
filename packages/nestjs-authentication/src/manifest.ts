@@ -269,21 +269,27 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-016',
-      status: 'candidate',
-      title: 'An access token is verified with the access key only',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-004',
+      title: 'Only an access token passes as one',
       statement:
-        'An access token is verified only with the access key settings; a ' +
-        'token signed with any other key is refused, the refresh key ' +
-        'included when the two keys differ.',
+        'The module’s JWT service verifies an access token only with the ' +
+        'access key settings, and refuses one whose token_use claim is not ' +
+        'access, whatever the keys: a refresh token, or a token without ' +
+        'the claim, is refused.',
       evidence: { code: [JWT_SERVICE] },
     },
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-017',
-      status: 'candidate',
-      title: 'A refresh token is verified with the refresh key only',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-004',
+      title: 'Only a refresh token passes as one',
       statement:
-        'A refresh token is verified only with the refresh key settings.',
+        'The module’s JWT service verifies a refresh token only with the ' +
+        'refresh key settings, and refuses one whose token_use claim is ' +
+        'not refresh, whatever the keys: an access token, or a token ' +
+        'without the claim, is refused.',
       evidence: { code: [JWT_SERVICE, REFRESH_STRATEGY] },
     },
     {
@@ -916,16 +922,29 @@ export const manifest = defineManifest({
         ],
       },
     },
+    {
+      kind: 'SEC',
+      id: 'AUTHN-SEC-064',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-004',
+      title: 'Access and refresh tokens never share a key',
+      statement:
+        'Startup is refused when the access and refresh settings share a ' +
+        'secret, a public key or a private key, compared by their bytes, ' +
+        'or name keys of one key pair in any of their key fields, compared ' +
+        'by public half. Key material that cannot be read as a key is ' +
+        'compared by its bytes only.',
+      evidence: { code: [JWT_POLICY] },
+    },
     // Behavioural invariants
     {
       kind: 'INV',
       id: 'AUTHN-INV-001',
       status: 'observed',
-      title: 'Unsafe JWT settings are warned about, not refused',
+      title: 'Weak JWT settings are warned about, not refused',
       statement:
-        'JwtPolicy warns when a secret is shorter than 32 characters, when ' +
-        'the access and refresh secrets are the same, and when an expiresIn ' +
-        'is missing, and refuses none of them.',
+        'JwtPolicy warns when a secret is shorter than 32 characters and ' +
+        'when an expiresIn is missing, and refuses neither.',
       evidence: { code: [JWT_POLICY] },
     },
     {

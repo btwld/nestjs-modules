@@ -237,9 +237,10 @@ Generated from the manifest and the test results. Do not edit.
 ## AUTHN-INV-001
 
 - kind: INV · status: observed
-- statement: sha256:41d61e4c7175
+- statement: sha256:e0e8f2cd13d6
 - covers:
-  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > should warn when access and refresh secrets are identical
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > should warn when access expiresIn is not set
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > should warn when access secret is shorter than 32 characters
 
 ## AUTHN-INV-002
 
@@ -535,18 +536,24 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-016
 
-- kind: SEC · status: candidate
-- statement: sha256:74a1758d83dd
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-004
+- statement: sha256:de47fbb3bc12
 - covers:
   - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRootAsync > should isolate TEMP secrets from global secrets - cross-verification should fail
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > the token type > accepts each token as its own type
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > the token type > refuses a refresh token as an access token, whatever the keys
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > the token type > refuses a token with no type, on either side
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 401 when token is signed with wrong secret
 
 ## AUTHN-SEC-017
 
-- kind: SEC · status: candidate
-- statement: sha256:885615edfe20
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-004
+- statement: sha256:d1e61a22ae13
 - covers:
   - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRootAsync > should isolate TEMP secrets from global secrets - cross-verification should fail
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > the token type > accepts each token as its own type
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > the token type > refuses a token with no type, on either side
+  - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > the token type > refuses an access token as a refresh token, whatever the keys
   - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should return 401 when refresh token is signed with wrong secret
 
 ## AUTHN-SEC-018
@@ -887,3 +894,18 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal message > names nothing for 'a wrong password'
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal message > names nothing for 'an inactive user'
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > the refusal message > names nothing for 'an unknown username'
+
+## AUTHN-SEC-064
+
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-004
+- statement: sha256:b2f78cef5677
+- covers:
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'key pair, as one side’s private key a…'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'private key'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'private key, as a string and a passph…'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'private key, as two KeyObjects of one…'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'public key'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'secret'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > refuses to start with a shared 'secret, as a string and a Buffer'
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > starts with separate keys of each kind
+  - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > security warnings > starts with two real key pairs, one for each side

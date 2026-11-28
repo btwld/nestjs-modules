@@ -548,6 +548,12 @@ export class JwtService {
     verifyRefreshToken(token: string): Promise<PlainLiteralObject>;
 }
 
+// @public
+export class JwtSharedKeyException extends AuthenticationException {
+    // Warning: (ae-forgotten-export) The symbol "SHARED" needs to be exported by the entry point index.d.ts
+    constructor(key: keyof typeof SHARED, options?: Omit<RuntimeExceptionOptions, 'message' | 'messageParams'>);
+}
+
 // Warning: (ae-forgotten-export) The symbol "JwtStrategy_base" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)

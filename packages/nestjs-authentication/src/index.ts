@@ -60,6 +60,7 @@ export {
 export { AuthenticationEmailException } from './domain/exceptions/authentication-email.exception.js';
 export { TokenException } from './domain/exceptions/token.exception.js';
 export { TokenAlreadyRevokedException } from './domain/exceptions/token-already-revoked.exception.js';
+export { JwtSharedKeyException } from './domain/exceptions/jwt-shared-key.exception.js';
 export { AuthenticationException } from './domain/exceptions/authentication.exception.js';
 export { AuthenticationAccessTokenException } from './application/exceptions/authentication-access-token.exception.js';
 export { AuthenticationRefreshTokenException } from './application/exceptions/authentication-refresh-token.exception.js';

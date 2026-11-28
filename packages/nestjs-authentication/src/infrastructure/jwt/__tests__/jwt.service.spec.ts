@@ -3,12 +3,14 @@ import { mock } from 'vitest-mock-extended';
 import { Token } from '../../../domain/aggregates/token.aggregate.js';
 import { JwtPolicy } from '../../../domain/policies/jwt.policy.js';
 import { covers } from '../../../manifest.covers.js';
-import { type NestJwtService } from '../jwt.externals.js';
+import { JwtVerifyException } from '../exceptions/jwt-verify.exception.js';
+import { NestJwtService } from '../jwt.externals.js';
 import { JwtService } from '../jwt.service.js';
 
 describe(JwtService, () => {
   const signedToken = 'signed-token';
-  const decoded = { sub: 'user-1' };
+  const decodedAccess = { sub: 'user-1', token_use: 'access' };
+  const decodedRefresh = { sub: 'user-1', token_use: 'refresh' };
 
   const iat = new Date('2025-01-01T00:00:00.000Z');
   const exp = new Date('2025-01-01T01:00:00.000Z');
@@ -58,6 +60,7 @@ describe(JwtService, () => {
             sub: 'user-1',
             iat: Math.floor(iat.getTime() / 1000),
             exp: Math.floor(exp.getTime() / 1000),
+            token_use: 'access',
           },
           { secret: 'access-secret' },
         );
@@ -92,7 +95,11 @@ describe(JwtService, () => {
 
       expect(result).toBe(signedToken);
       expect(nestJwtService.signAsync).toHaveBeenCalledWith(
-        expect.objectContaining({ sub: 'user-1', scope: 'offline_access' }),
+        expect.objectContaining({
+          sub: 'user-1',
+          scope: 'offline_access',
+          token_use: 'refresh',
+        }),
         { secret: 'refresh-secret' },
       );
     });
@@ -101,9 +108,9 @@ describe(JwtService, () => {
   describe(JwtService.prototype.verifyAccessToken, () => {
     it('should verify with access options', async () => {
       void nestJwtService.verifyAsync;
-      vi.spyOn(nestJwtService, 'verifyAsync').mockResolvedValue(decoded);
+      vi.spyOn(nestJwtService, 'verifyAsync').mockResolvedValue(decodedAccess);
       const result = await jwtService.verifyAccessToken(signedToken);
-      expect(result).toEqual(decoded);
+      expect(result).toEqual(decodedAccess);
       expect(nestJwtService.verifyAsync).toHaveBeenCalledWith(signedToken, {
         secret: 'access-secret',
       });
@@ -119,9 +126,9 @@ describe(JwtService, () => {
   describe(JwtService.prototype.verifyRefreshToken, () => {
     it('should verify with refresh options', async () => {
       void nestJwtService.verifyAsync;
-      vi.spyOn(nestJwtService, 'verifyAsync').mockResolvedValue(decoded);
+      vi.spyOn(nestJwtService, 'verifyAsync').mockResolvedValue(decodedRefresh);
       const result = await jwtService.verifyRefreshToken(signedToken);
-      expect(result).toEqual(decoded);
+      expect(result).toEqual(decodedRefresh);
       expect(nestJwtService.verifyAsync).toHaveBeenCalledWith(signedToken, {
         secret: 'refresh-secret',
       });
@@ -131,6 +138,8 @@ describe(JwtService, () => {
   describe('asymmetric key support (RS256)', () => {
     const privateKey = 'test-private-key';
     const publicKey = 'test-public-key';
+    const refreshPrivateKey = 'test-refresh-private-key';
+    const refreshPublicKey = 'test-refresh-public-key';
 
     let asymmetricJwtService: JwtService;
     let asymmetricNestJwtService: NestJwtService;
@@ -144,8 +153,8 @@ describe(JwtService, () => {
           signOptions: { algorithm: 'RS256', expiresIn: '1h' },
         },
         refresh: {
-          privateKey,
-          publicKey,
+          privateKey: refreshPrivateKey,
+          publicKey: refreshPublicKey,
           signOptions: { algorithm: 'RS256', expiresIn: '7d' },
         },
       });
@@ -185,7 +194,7 @@ describe(JwtService, () => {
         expect.objectContaining({ sub: 'user-1' }),
         expect.objectContaining({
           algorithm: 'RS256',
-          privateKey,
+          privateKey: refreshPrivateKey,
           secret: undefined,
         }),
       );
@@ -194,7 +203,7 @@ describe(JwtService, () => {
     it('should pass publicKey through on verifyAccessToken', async () => {
       void asymmetricNestJwtService.verifyAsync;
       vi.spyOn(asymmetricNestJwtService, 'verifyAsync').mockResolvedValue(
-        decoded,
+        decodedAccess,
       );
 
       await asymmetricJwtService.verifyAccessToken(signedToken);
@@ -208,16 +217,107 @@ describe(JwtService, () => {
     it('should pass publicKey through on verifyRefreshToken', async () => {
       void asymmetricNestJwtService.verifyAsync;
       vi.spyOn(asymmetricNestJwtService, 'verifyAsync').mockResolvedValue(
-        decoded,
+        decodedRefresh,
       );
 
       await asymmetricJwtService.verifyRefreshToken(signedToken);
 
       expect(asymmetricNestJwtService.verifyAsync).toHaveBeenCalledWith(
         signedToken,
-        expect.objectContaining({ publicKey, secret: undefined }),
+        expect.objectContaining({
+          publicKey: refreshPublicKey,
+          secret: undefined,
+        }),
       );
     });
+  });
+
+  // Signed and verified for real. One key serves as the refresh key of the
+  // issuer and the access key of the reader, so the key alone would pass.
+  describe('the token type', () => {
+    const KEY = 'a-key-thirty-two-characters-long!';
+    const OTHER = 'another-key-thirty-two-characters';
+
+    const serviceFor = (access: string, refresh: string) =>
+      new JwtService(
+        new JwtPolicy({
+          access: { secret: access, signOptions: { expiresIn: '1h' } },
+          refresh: { secret: refresh, signOptions: { expiresIn: '7d' } },
+        }),
+        new NestJwtService(),
+      );
+
+    const now = new Date();
+    const later = new Date(now.getTime() + 3_600_000);
+    const tokenOf = (type: 'access' | 'refresh') =>
+      new Token(`jti-${type}`, {
+        sub: 'user-1',
+        type,
+        scope: [],
+        iat: now,
+        exp: later,
+      });
+
+    it(
+      'refuses a refresh token as an access token, whatever the keys',
+      covers('AUTHN-SEC-016', async () => {
+        const issued = await serviceFor(OTHER, KEY).signRefreshToken(
+          tokenOf('refresh'),
+        );
+
+        await expect(
+          serviceFor(KEY, OTHER).verifyAccessToken(issued),
+        ).rejects.toThrow(JwtVerifyException);
+      }),
+    );
+
+    it(
+      'refuses an access token as a refresh token, whatever the keys',
+      covers('AUTHN-SEC-017', async () => {
+        const issued = await serviceFor(KEY, OTHER).signAccessToken(
+          tokenOf('access'),
+        );
+
+        await expect(
+          serviceFor(OTHER, KEY).verifyRefreshToken(issued),
+        ).rejects.toThrow(JwtVerifyException);
+      }),
+    );
+
+    it(
+      'refuses a token with no type, on either side',
+      covers(['AUTHN-SEC-016', 'AUTHN-SEC-017'], async () => {
+        const untyped = await new NestJwtService().signAsync(
+          { sub: 'user-1' },
+          { secret: KEY, expiresIn: '1h' },
+        );
+
+        await expect(
+          serviceFor(KEY, OTHER).verifyAccessToken(untyped),
+        ).rejects.toThrow(JwtVerifyException);
+        await expect(
+          serviceFor(OTHER, KEY).verifyRefreshToken(untyped),
+        ).rejects.toThrow(JwtVerifyException);
+      }),
+    );
+
+    it(
+      'accepts each token as its own type',
+      covers(['AUTHN-SEC-016', 'AUTHN-SEC-017'], async () => {
+        const service = serviceFor(KEY, OTHER);
+
+        await expect(
+          service.verifyAccessToken(
+            await service.signAccessToken(tokenOf('access')),
+          ),
+        ).resolves.toMatchObject({ sub: 'user-1', token_use: 'access' });
+        await expect(
+          service.verifyRefreshToken(
+            await service.signRefreshToken(tokenOf('refresh')),
+          ),
+        ).resolves.toMatchObject({ sub: 'user-1', token_use: 'refresh' });
+      }),
+    );
   });
 
   describe('JwtPolicy#getAccessExpiry / getRefreshExpiry', () => {

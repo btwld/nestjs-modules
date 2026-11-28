@@ -1271,9 +1271,21 @@ external token verification, override at the `JwtPort` tier instead — see
 Defaults when `signOptions.expiresIn` is omitted: access = **1h**, refresh =
 **24h** — and the module emits a `process.emitWarning`
 (`ROCKETS_JWT_NO_EXPIRY`) urging you to set it explicitly. Warnings are also
-emitted for secrets shorter than 32 characters (`ROCKETS_JWT_WEAK_SECRET`) and
-for identical access/refresh secrets (`ROCKETS_JWT_SHARED_SECRET`). Use
-separate secrets for access and refresh tokens.
+emitted for secrets shorter than 32 characters (`ROCKETS_JWT_WEAK_SECRET`).
+
+Access and refresh tokens need their own keys: startup fails with
+`JwtSharedKeyException` if `access` and `refresh` share a `secret`, a
+`publicKey` or a `privateKey` (compared by their bytes, however each is
+given), or name keys of one key pair in any of those fields, such as one
+side's private key and the other's public key (compared by public half; key
+material that can't be read as a key is compared by its bytes only).
+
+Every token the module signs also carries a `token_use` claim, `access` or
+`refresh`, and the module's verifier refuses a token whose claim
+isn't the type it is verifying, or that has none. A refresh token is never
+accepted as a bearer token, and an access token never mints new tokens,
+whatever the keys. Tokens issued before this claim existed are refused, so
+callers sign in again.
 
 ### Strategy Settings
 
@@ -1472,7 +1484,9 @@ provider (Azure AD/Entra, Auth0, etc.) instead, provide a
 that verifies against the provider's JWKS endpoint (e.g. via `jwks-rsa`) and
 checks `iss`/`aud` — this is the tier `create-verify-token-callback.util.ts`
 wires into the JWT Passport strategy for you, so no other module code needs
-to change.
+to change. A verifier you supply replaces the module's `token_use` check
+along with its key check: refusing the provider's other token types (an ID
+token, a refresh token) is yours, by whatever claim that provider writes.
 
 This alone does not "log in" a caller: `JwtStrategy.validate` still calls
 `UserPort.getBySubject` with the verified token's subject and throws
@@ -1865,6 +1879,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `AuthenticationEmailException` | Notification dispatch failure |
 | `TokenException` | Base token exception |
 | `TokenAlreadyRevokedException` | Token revoked twice |
+| `JwtSharedKeyException` | Access and refresh settings share a key (startup) |
 | `AuthenticationAccessTokenException` | Access token error |
 | `AuthenticationRefreshTokenException` | Refresh token error |
 | `JwtException` | Base JWT exception |

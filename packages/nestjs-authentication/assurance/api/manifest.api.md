@@ -218,8 +218,9 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-016";
-        readonly status: "candidate";
-        readonly title: "An access token is verified with the access key only";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-004";
+        readonly title: "Only an access token passes as one";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
@@ -230,9 +231,10 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-017";
-        readonly status: "candidate";
-        readonly title: "A refresh token is verified with the refresh key only";
-        readonly statement: "A refresh token is verified only with the refresh key settings.";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-004";
+        readonly title: "Only a refresh token passes as one";
+        readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 file: string;
@@ -842,10 +844,23 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "SEC";
+        readonly id: "AUTHN-SEC-064";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-004";
+        readonly title: "Access and refresh tokens never share a key";
+        readonly statement: string;
+        readonly evidence: {
+            readonly code: [{
+                file: string;
+                symbol: string;
+            }];
+        };
+    }, {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-001";
         readonly status: "observed";
-        readonly title: "Unsafe JWT settings are warned about, not refused";
+        readonly title: "Weak JWT settings are warned about, not refused";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
