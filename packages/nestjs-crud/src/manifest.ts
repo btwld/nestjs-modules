@@ -1055,7 +1055,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-010',
-      status: 'candidate',
+      status: 'observed',
       title: 'A context failure is an internal 500',
       statement:
         'A failure that is not an HTTP exception while the CRUD context is ' +
@@ -1073,7 +1073,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-011',
-      status: 'candidate',
+      status: 'observed',
       title: 'The CRUD context exists only on CRUD handlers',
       statement:
         'The CRUD context is attached only to a handler whose controller ' +
@@ -1090,7 +1090,7 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'CRUD-INV-012',
-      status: 'candidate',
+      status: 'observed',
       title: 'An unconfigured route fails before the policy',
       statement:
         'The operation and CQRS resolvers throw, before asking the request ' +

@@ -971,5 +971,21 @@
     "mergedFrom": [],
     "firstSeen": "2026-11-28",
     "resolution": "ad7f93c6"
+  },
+  {
+    "id": "CRUD-FND-069",
+    "fingerprint": "CRUD-INV-019|throws-code",
+    "aliases": [],
+    "kind": "gap",
+    "status": "open",
+    "cites": "CRUD-INV-019",
+    "summary": "CrudInit's startup refusals for an operation method whose query or command class, or handler, cannot be resolved are plain Errors with no errorCode, unlike the decorators' other refusals (CRUD_DECORATOR_ERROR).",
+    "evidence": [
+      "packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-query.decorator.ts: CrudInitQuery",
+      "packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-command.decorator.ts: CrudInitCommand"
+    ],
+    "mergedFrom": [],
+    "firstSeen": "2026-11-28",
+    "resolution": null
   }
 ]

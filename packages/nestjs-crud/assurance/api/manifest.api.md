@@ -707,7 +707,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-010";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "A context failure is an internal 500";
         readonly statement: string;
         readonly evidence: {
@@ -719,7 +719,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-011";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "The CRUD context exists only on CRUD handlers";
         readonly statement: string;
         readonly evidence: {
@@ -731,7 +731,7 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "CRUD-INV-012";
-        readonly status: "candidate";
+        readonly status: "observed";
         readonly title: "An unconfigured route fails before the policy";
         readonly statement: string;
         readonly evidence: {

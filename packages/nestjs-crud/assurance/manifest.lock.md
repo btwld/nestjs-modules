@@ -516,21 +516,28 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-INV-010
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:a320f9c8b252
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › the CRUD context (e2e) > a failure while it is built > that is an HTTP exception passes unchanged
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › the CRUD context (e2e) > a failure while it is built > that is not an HTTP exception is a 500 CRUD_CONTEXT_ERROR
 
 ## CRUD-INV-011
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:222e7e6b2f55
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › the CRUD context (e2e) > is attached > not to a CRUD operation on a controller with no entity
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › the CRUD context (e2e) > is attached > not to a handler with no CRUD operation
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › the CRUD context (e2e) > is attached > to a CRUD operation on a controller with an entity
 
 ## CRUD-INV-012
 
-- kind: INV · status: candidate
+- kind: INV · status: observed
 - statement: sha256:fb5fe3ef9205
-- covers: none
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › a route with no query configured (e2e) > fails in 'the CQRS resolver' before the request policy is asked
+  - packages/nestjs-crud/src/__tests__/crud-context-and-resolvers.e2e-spec.ts › a route with no query configured (e2e) > fails in 'the operation resolver' before the request policy is asked
 
 ## CRUD-INV-013
 
