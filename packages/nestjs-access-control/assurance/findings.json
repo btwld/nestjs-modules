@@ -82,13 +82,13 @@
     "fingerprint": "ACCESS-SEC-045|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "settled",
     "cites": "ACCESS-SEC-045",
     "summary": "No test asserts the response body a CRUD policy refusal sends; the policy spec checks the exception and its context only.",
     "evidence": ["src/gateways/http/__tests__/access-control-crud.policy.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "ACCESS-DEC-015"
   },
   {
     "id": "ACCESS-FND-008",
