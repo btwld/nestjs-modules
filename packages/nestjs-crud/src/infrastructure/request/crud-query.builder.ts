@@ -44,7 +44,6 @@ export class CrudQueryBuilder<
       limit: ['limit'],
       offset: ['offset'],
       page: ['page'],
-      cache: ['cache'],
       includeDeleted: ['includeDeleted'],
     },
   };
@@ -187,11 +186,6 @@ export class CrudQueryBuilder<
     return this;
   }
 
-  resetCache(): this {
-    this.setNumeric(0, 'cache');
-    return this;
-  }
-
   setIncludeDeleted(n: number): this {
     this.setNumeric(n, 'includeDeleted');
     return this;
@@ -272,10 +266,6 @@ export class CrudQueryBuilder<
       this.sortBy(params.sort);
     }
 
-    if (params.resetCache) {
-      this.resetCache();
-    }
-
     if (params.includeDeleted) {
       this.setIncludeDeleted(params.includeDeleted);
     }
@@ -335,7 +325,7 @@ export class CrudQueryBuilder<
 
   private setNumeric(
     n: number,
-    cond: 'limit' | 'offset' | 'page' | 'cache' | 'includeDeleted',
+    cond: 'limit' | 'offset' | 'page' | 'includeDeleted',
   ): void {
     if (!isNil(n)) {
       validateNumeric(n, cond);

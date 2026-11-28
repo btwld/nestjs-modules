@@ -211,8 +211,8 @@
   },
   {
     "id": "CRUD-FND-015",
-    "fingerprint": "CRUD|.:CrudCache|doc-claim|README.md",
-    "aliases": [],
+    "fingerprint": "CRUD|.:CrudQueryOptionsInterface|doc-claim|README.md",
+    "aliases": ["CRUD|.:CrudCache|doc-claim|README.md"],
     "kind": "stale-doc",
     "status": "open",
     "summary": "The README query-parameter table and the CrudCache TSDoc document a cache option; nothing in the package reads it.",

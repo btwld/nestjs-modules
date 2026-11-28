@@ -27,6 +27,5 @@ export interface CrudQueryOptionsInterface<T extends PlainLiteralObject> {
    * route uncapped.
    */
   maxLimit?: number | false;
-  cache?: number | false;
   join?: JoinClause[];
 }

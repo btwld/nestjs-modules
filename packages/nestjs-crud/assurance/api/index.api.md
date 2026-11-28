@@ -353,9 +353,6 @@ export interface CrudBodyValidationOptionsInterface extends StandardSchemaValida
 }
 
 // @public
-export const CrudCache: (<Entity extends PlainLiteralObject = PlainLiteralObject>(cache: CrudQueryOptionsInterface<Entity>["cache"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
-
-// @public
 export const CrudCommand: (<Entity extends PlainLiteralObject = PlainLiteralObject>(options: CrudCommandOptionsInterface<Entity>) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
 // @public
@@ -752,8 +749,6 @@ export interface CrudParamsOptionsInterface<T extends PlainLiteralObject> {
 // @public
 export interface CrudParsedQueryInterface<T extends PlainLiteralObject> {
     // (undocumented)
-    cache: number | undefined;
-    // (undocumented)
     fields: EntityColumn<T>[];
     // (undocumented)
     filter: WhereCondition<T>[];
@@ -847,8 +842,6 @@ export interface CrudQueryInterface<Entity extends PlainLiteralObject> {
 export interface CrudQueryOptionsInterface<T extends PlainLiteralObject> {
     // (undocumented)
     allow?: EntityColumn<T>[];
-    // (undocumented)
-    cache?: number | false;
     // (undocumented)
     exclude?: EntityColumn<T>[];
     filter?: QueryFilterOption<T> | WhereClause[];

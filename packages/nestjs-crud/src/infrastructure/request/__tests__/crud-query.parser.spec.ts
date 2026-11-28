@@ -22,7 +22,6 @@ const EMPTY_PARSED: CrudParsedQueryInterface<TestEntity> = {
   limit: undefined,
   offset: undefined,
   page: undefined,
-  cache: undefined,
   includeDeleted: undefined,
 };
 
@@ -703,29 +702,6 @@ describe('#request-query', () => {
         );
       });
 
-      describe('#parse cache', () => {
-        it('should set undefined, 1', () => {
-          const test = qp.parseQuery({ cache: '' });
-          expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
-        });
-        it('should set undefined, 2', () => {
-          const test = qp.parseQuery({ foo: '' });
-          expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
-        });
-        it('should throw an error', () => {
-          expect(qp.parseQuery.bind(qp, { cache: ['a'] })).toThrow(
-            CrudQueryValidatorException,
-          );
-        });
-        it('should set value', () => {
-          const test = qp.parseQuery({ cache: ['10'] });
-          expect(test.getParsedQuery()).toEqual({
-            ...EMPTY_PARSED,
-            cache: 10,
-          });
-        });
-      });
-
       describe('#parse includeDeleted', () => {
         it('should set undefined, 1', () => {
           const test = qp.parseQuery({ includeDeleted: '' });
@@ -914,7 +890,6 @@ describe('#request-query', () => {
           limit: '10',
           offset: '5',
           page: '2',
-          cache: '60',
           includeDeleted: '1',
         });
         expect(qp.getParsedQuery()).toEqual({
@@ -928,7 +903,6 @@ describe('#request-query', () => {
           limit: 10,
           offset: 5,
           page: 2,
-          cache: 60,
           includeDeleted: 1,
         });
       });

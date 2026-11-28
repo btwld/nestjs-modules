@@ -196,7 +196,7 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-013";
         readonly status: "accepted";
-        readonly decidedIn: "CRUD-DEC-004";
+        readonly decidedIn: "CRUD-DEC-022";
         readonly title: "Numeric query parameters must be numbers";
         readonly statement: string;
         readonly evidence: {

@@ -23,7 +23,6 @@ import { CrudBody } from '../decorators/params/crud-body.decorator.js';
 import { CrudBodyMetadataInterface } from '../decorators/params/interfaces/crud-body-metadata.interface.js';
 import { CrudAdapter } from '../decorators/routes/crud-adapter.decorator.js';
 import { CrudAllow } from '../decorators/routes/crud-allow.decorator.js';
-import { CrudCache } from '../decorators/routes/crud-cache.decorator.js';
 import {
   CrudCommandHandler,
   CrudCommandHandlerOptionsInterface,
@@ -103,7 +102,6 @@ export class CrudMetaview<
         sort: CrudMetadata.getHierarchyArray(CrudSort, handler, target),
         limit: CrudMetadata.getHierarchy(CrudLimit, handler, target),
         maxLimit: CrudMetadata.getHierarchy(CrudMaxLimit, handler, target),
-        cache: CrudMetadata.getHierarchy(CrudCache, handler, target),
         join: CrudMetadata.getHierarchyArray(CrudJoin, handler, target),
       },
     };

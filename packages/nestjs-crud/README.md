@@ -965,7 +965,6 @@ what a create writes, use row scope or the request policy.
 | `@CrudAllow(columns)` | Whitelist query-accessible columns |
 | `@CrudExclude(columns)` | Blacklist columns from queries |
 | `@CrudPersist(columns)` | Always include these columns in select |
-| `@CrudCache(seconds)` | Cache duration (pass `false` to disable) |
 | `@CrudSerialize(options)` | Serialization schema overrides (`{ resource?, paginated? }`) |
 | `@CrudValidate(options)` | `StandardSchemaValidationPipeOptions` or `false` to disable |
 | `@CrudReturnDeleted(bool)` | Return entity body on delete |
@@ -1011,7 +1010,6 @@ interface CrudQueryOptionsInterface<T> {
   sort?: OrderSortKey<T>[];
   limit?: number;
   maxLimit?: number | false;
-  cache?: number | false;
   join?: JoinClause[];
 }
 ```
@@ -1031,7 +1029,6 @@ The CRUD module parses HTTP query parameters into `CrudParsedQueryInterface`.
 | `limit` | whole number, 0 or more | `?limit=25` |
 | `offset` | whole number, 0 or more | `?offset=50` |
 | `page` | whole number, 0 or more (1-indexed) | `?page=3` |
-| `cache` | number (seconds) | `?cache=0` |
 | `includeDeleted` | `1` or `0` | `?includeDeleted=1` |
 | `s` | JSON search object | `?s={"name":{"$contains":"sunset"}}` |
 

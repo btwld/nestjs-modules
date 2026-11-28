@@ -57,8 +57,6 @@ export class CrudQueryParser<
 
   public page: number | undefined;
 
-  public cache: number | undefined;
-
   public includeDeleted: number | undefined;
 
   private _params: PlainLiteralObject = {};
@@ -92,7 +90,6 @@ export class CrudQueryParser<
       limit: this.limit,
       offset: this.offset,
       page: this.page,
-      cache: this.cache,
       includeDeleted: this.includeDeleted,
     };
   }
@@ -140,10 +137,6 @@ export class CrudQueryParser<
         this.page = this.parseQueryParam(
           'page',
           this.pagingParser.bind(this, 'page'),
-        )[0];
-        this.cache = this.parseQueryParam(
-          'cache',
-          this.numericParser.bind(this, 'cache'),
         )[0];
         this.includeDeleted = this.parseQueryParam(
           'includeDeleted',
@@ -363,7 +356,7 @@ export class CrudQueryParser<
     return sort;
   }
 
-  private numericParser(num: 'cache' | 'includeDeleted', data: string): number {
+  private numericParser(num: 'includeDeleted', data: string): number {
     const val = this.parseValue(data);
     validateNumeric(val, num);
 

@@ -10,7 +10,6 @@ export interface CrudQueryBuilderOptionsInterface {
     limit?: string[];
     offset?: string[];
     page?: string[];
-    cache?: string[];
     includeDeleted?: string[];
   };
 }

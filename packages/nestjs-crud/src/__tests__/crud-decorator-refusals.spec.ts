@@ -9,7 +9,6 @@ import { CrudApiResponse } from '../infrastructure/decorators/openapi/crud-api-r
 import { CrudBody } from '../infrastructure/decorators/params/crud-body.decorator.js';
 import { CrudAdapter } from '../infrastructure/decorators/routes/crud-adapter.decorator.js';
 import { CrudAllow } from '../infrastructure/decorators/routes/crud-allow.decorator.js';
-import { CrudCache } from '../infrastructure/decorators/routes/crud-cache.decorator.js';
 import { CrudCommandHandler } from '../infrastructure/decorators/routes/crud-command-handler.decorator.js';
 import { CrudCommand } from '../infrastructure/decorators/routes/crud-command.decorator.js';
 import { CrudEntity } from '../infrastructure/decorators/routes/crud-entity.decorator.js';
@@ -103,7 +102,6 @@ const methodOnly = {
 
 const methodOrClass = {
   CrudAllow: () => CrudAllow(['id']),
-  CrudCache: () => CrudCache(1000),
   CrudExclude: () => CrudExclude(['id']),
   CrudFilter: () => CrudFilter([]),
   CrudJoin: () => CrudJoin([]),

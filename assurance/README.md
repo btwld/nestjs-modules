@@ -223,4 +223,5 @@ A fingerprint is a readable string, never a hash, and never includes wording, re
 A new finding with the same fingerprint as an existing one, or as one of its `aliases`, isn't a
 new finding: it is appended to that finding's `mergedFrom`. A finding that matches a `settled`
 one is suppressed and still appended, which is how re-raised findings are counted. When a
-symbol is renamed, the renaming commit adds the old fingerprint to `aliases`.
+symbol is renamed or removed, the commit re-fingerprints the finding on the symbol that still
+carries (or held) the behaviour, and adds the old fingerprint to `aliases`.

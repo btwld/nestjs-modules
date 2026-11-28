@@ -42,7 +42,6 @@ export { CrudRestore } from './infrastructure/decorators/operations/crud-restore
 
 // route option decorators
 export { CrudAllow } from './infrastructure/decorators/routes/crud-allow.decorator.js';
-export { CrudCache } from './infrastructure/decorators/routes/crud-cache.decorator.js';
 export { CrudCommand } from './infrastructure/decorators/routes/crud-command.decorator.js';
 export { CrudCommandHandler } from './infrastructure/decorators/routes/crud-command-handler.decorator.js';
 export { CrudExclude } from './infrastructure/decorators/routes/crud-exclude.decorator.js';

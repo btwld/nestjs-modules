@@ -11,7 +11,7 @@ import { type CrudParsedQueryInterface } from '../../request/interfaces/crud-par
  * \@CrudQueryParams() parameter decorator
  *
  * Parses CRUD's standard query-string contract (filter, or, sort, fields,
- * limit, offset, page, cache, includeDeleted) via `CrudQueryParser` — the
+ * limit, offset, page, includeDeleted) via `CrudQueryParser` — the
  * same parser generated `@CrudList`/`@CrudRead` routes use — without
  * depending on `@CrudController`, an entity, or a `@Crud<Operation>` tag.
  * `CrudContextOverlay` (and, with it, `@Ctx(CrudCtx)` and `ctx.query`) only

@@ -184,9 +184,9 @@ describe('#request-query', () => {
       });
 
       it('should throw for undefined', () => {
-        expect(() => validateNumeric(undefined as any, 'cache')).toThrow(
-          CrudQueryValidatorException,
-        );
+        expect(() =>
+          validateNumeric(undefined as any, 'includeDeleted'),
+        ).toThrow(CrudQueryValidatorException);
       });
     });
 

@@ -22,7 +22,6 @@ export class Swagger {
       limit,
       offset,
       page,
-      cache,
       includeDeleted,
     } = Swagger.getQueryParamsNames();
     const docsLink = `<a href="https://www.npmjs.com/package/@concepta/nestjs-crud#query-string-parameters" target="_blank">Docs</a>`;
@@ -99,14 +98,6 @@ export class Swagger {
       schema: { type: 'integer' },
     };
 
-    const cacheMeta = {
-      name: cache,
-      description: `Reset cache (if was enabled). ${docsLink}`,
-      required: false,
-      in: 'query',
-      schema: { type: 'integer', minimum: 0, maximum: 1 },
-    };
-
     const includeDeletedMeta = {
       name: includeDeleted,
       description: `Include deleted. ${docsLink}`,
@@ -126,11 +117,10 @@ export class Swagger {
           limitMeta,
           offsetMeta,
           pageMeta,
-          cacheMeta,
           includeDeletedMeta,
         ];
       case Operation.Read:
-        return [fieldsMeta, cacheMeta, includeDeletedMeta];
+        return [fieldsMeta, includeDeletedMeta];
       default:
         return [];
     }
@@ -177,7 +167,6 @@ export class Swagger {
       limit: name('limit'),
       offset: name('offset'),
       page: name('page'),
-      cache: name('cache'),
       includeDeleted: name('includeDeleted'),
     };
   }

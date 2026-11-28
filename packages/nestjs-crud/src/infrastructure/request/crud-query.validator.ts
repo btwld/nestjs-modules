@@ -82,7 +82,7 @@ export function validateSort(sort: {
 
 export function validateNumeric(
   val: number,
-  num: 'limit' | 'offset' | 'page' | 'cache' | 'includeDeleted' | string,
+  num: 'limit' | 'offset' | 'page' | 'includeDeleted' | string,
 ): void {
   if (!isNumber(val)) {
     throw new CrudQueryValidatorException({

@@ -9,7 +9,7 @@ import { Swagger } from '../../utils/swagger.helper.js';
  * \@CrudQueryParamsApi() method decorator
  *
  * Documents CRUD's standard query-string contract (filter, or, sort,
- * fields, limit, offset, page, cache, includeDeleted) via `@ApiQuery` — the
+ * fields, limit, offset, page, includeDeleted) via `@ApiQuery` — the
  * exact same set `Swagger.createQueryParamsMeta` already generates for
  * `@CrudList`/`@CrudRead` routes — applied immediately at decoration time.
  * No class-scanning, no dependency on `CrudInit()`.

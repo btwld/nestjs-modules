@@ -137,7 +137,6 @@ describe('CrudModule swagger document', () => {
       'limit',
       'offset',
       'page',
-      'cache',
       'includeDeleted',
     ])('includes %s', (name) => {
       expect(paramNames(doc, '/photo', 'get')).toContain(name);
@@ -146,7 +145,7 @@ describe('CrudModule swagger document', () => {
 
   // ── Read query parameters ──────────────────────────────────────────────
   describe('Read query parameters', () => {
-    it.each(['select', 'cache', 'includeDeleted'])('includes %s', (name) => {
+    it.each(['select', 'includeDeleted'])('includes %s', (name) => {
       expect(paramNames(doc, '/photo/{id}', 'get')).toContain(name);
     });
   });

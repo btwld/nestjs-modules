@@ -61,4 +61,5 @@ Not recorded in the source.
 
 ## More Information
 
-Decided by Marshall Sorenson on 2026-11-19.
+Decided by Marshall Sorenson on 2026-11-19. CRUD-SEC-013's wording is
+superseded by CRUD-DEC-022 (2026-11-28).

@@ -300,11 +300,11 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'CRUD-SEC-013',
       status: 'accepted',
-      decidedIn: 'CRUD-DEC-004',
+      decidedIn: 'CRUD-DEC-022',
       title: 'Numeric query parameters must be numbers',
       statement:
-        'limit, offset, page, cache and includeDeleted must parse as numbers ' +
-        'that read back exactly as given, or the request is refused with 400 ' +
+        'limit, offset, page and includeDeleted must parse as numbers that ' +
+        'read back exactly as given, or the request is refused with 400 ' +
         'CRUD_QUERY_VALIDATOR_ERROR.',
       evidence: {
         code: [

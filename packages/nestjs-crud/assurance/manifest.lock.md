@@ -573,8 +573,6 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudBody' on a 'class' is refused
   - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudBody' on a 'constructor parameter' is refused
   - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudBody' on a 'method' is refused
-  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCache' on a 'constructor parameter' is refused
-  - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCache' on a 'parameter' is refused
   - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommand' on a 'class' is refused
   - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommand' on a 'constructor parameter' is refused
   - packages/nestjs-crud/src/__tests__/crud-decorator-refusals.spec.ts › a CRUD metadata decorator in the wrong place > 'CrudCommand' on a 'parameter' is refused
@@ -1018,9 +1016,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-013
 
-- kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
-- statement: sha256:ca66ce83472a
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-022
+- statement: sha256:30a43a7857fe
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-numeric-query-params.e2e-spec.ts › numeric query parameters (e2e) > refuses a 'includeDeleted' that is not a number
+  - packages/nestjs-crud/src/__tests__/crud-numeric-query-params.e2e-spec.ts › numeric query parameters (e2e) > refuses a 'limit' that is not a number
+  - packages/nestjs-crud/src/__tests__/crud-numeric-query-params.e2e-spec.ts › numeric query parameters (e2e) > refuses a 'offset' that is not a number
+  - packages/nestjs-crud/src/__tests__/crud-numeric-query-params.e2e-spec.ts › numeric query parameters (e2e) > refuses a 'page' that is not a number
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse limit > should throw an error
 
 ## CRUD-SEC-014
