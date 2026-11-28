@@ -808,19 +808,30 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-045
 
-- kind: SEC · status: candidate
-- statement: sha256:7c584abe7323
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-011
+- statement: sha256:ce25ffe68a6a
 - covers:
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Edge Cases > should handle provider name case sensitivity
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Support Validation > should refuse an unregistered provider without echoing its name
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Support Validation > should refuse the inherited name __proto__ as an unregistered provider
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Support Validation > should refuse the inherited name constructor as an unregistered provider
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Support Validation > should refuse the inherited name hasOwnProperty as an unregistered provider
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Support Validation > should refuse the inherited name toString as an unregistered provider
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Support Validation > should throw AuthRouterProviderNotSupportedException when provider is not in guards record
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > login > should send a fixed body for 'an inherited name'
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > login > should send a fixed body for 'an unregistered provider'
 
 ## AUTHN-SEC-046
 
-- kind: SEC · status: candidate
-- statement: sha256:4956ff8d3bf2
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-011
+- statement: sha256:997c1eb2b9d8
 - covers:
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Guard Execution Error Cases > should pass through an HttpException thrown by the delegated guard unwrapped
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Guard Execution Error Cases > should wrap 'a non-Error' from the provider guard in a generic 500
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Guard Execution Error Cases > should wrap 'an Error' from the provider guard in a generic 500
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Guard Execution Success Cases > should return false when guard returns boolean false
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Guard Instance Validation > should throw AuthRouterGuardInvalidException without echoing the provider
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > login > should send a fixed 500 body when the provider guard fails
 
 ## AUTHN-SEC-047
 

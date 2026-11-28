@@ -14,6 +14,8 @@ affects:
   - ACCESS-SEC-018
   - ACCESS-SEC-023
   - AUTHN-SEC-063
+  - AUTHN-SEC-045
+  - AUTHN-SEC-046
 ---
 
 # An exception's message is wire-safe; its context is for logs
@@ -85,3 +87,7 @@ followed it.
 was extracted.
 
 `affects` gained AUTHN-SEC-063 on 2026-11-25, when authentication was extracted.
+
+`affects` gained AUTHN-SEC-045 and AUTHN-SEC-046 on 2026-11-28, when the
+authentication router stopped echoing the provider and the provider guard's
+error.

@@ -642,7 +642,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-045";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-011";
         readonly title: "The router refuses an unregistered provider";
         readonly statement: string;
         readonly evidence: {
@@ -654,7 +655,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-046";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-011";
         readonly title: "The router passes the provider guard’s answer on";
         readonly statement: string;
         readonly evidence: {

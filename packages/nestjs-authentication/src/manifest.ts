@@ -683,23 +683,31 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-045',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-011',
       title: 'The router refuses an unregistered provider',
       statement:
         'A provider with no registered guard is refused with a 400 and ' +
         'AUTH_ROUTER_PROVIDER_NOT_SUPPORTED_ERROR; providers match by exact ' +
-        'name.',
+        'name, among the guards record’s own entries only, so a name it ' +
+        'inherits is refused too. Neither the message nor the safe message ' +
+        'names the provider asked for.',
       evidence: { code: [ROUTER] },
     },
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-046',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-011',
       title: 'The router passes the provider guard’s answer on',
       statement:
         'AuthRouterGuard returns the provider guard’s answer, a false being ' +
         'a 403, passes an HTTP exception it throws through unchanged, and ' +
-        'turns any other error into a 500.',
+        'turns any other error into a 500. The 500, and the refusal of a ' +
+        'registered guard with no canActivate, have a fixed message and ' +
+        'safe message that name neither the provider nor the guard’s error. ' +
+        'A passed-through HTTP exception’s message is the provider guard’s ' +
+        'own and is not covered here.',
       evidence: { code: [ROUTER] },
     },
     // Startup and wiring

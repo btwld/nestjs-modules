@@ -1156,9 +1156,16 @@ only router exception in the public exports. Client mistakes — a missing
 with **400 Bad Request**. Server-side misconfiguration (missing guard config,
 invalid guard) surfaces as 500. An `HttpException` thrown by the delegated
 provider guard (e.g. a Passport strategy rejecting credentials) is re-thrown
-unchanged — the router does not rewrite its status or body. Any other
+unchanged — the router does not rewrite its status or body, so its message is
+the provider guard's own. Any other
 unexpected failure from the provider guard is wrapped as
 `AuthRouterAuthenticationFailedException` with **500** and `fault: 'internal'`.
+
+The router's own refusals send a fixed message: none names the provider asked
+for or repeats what the provider guard said. The provider, and for a wrapped
+failure the guard's error, are in the exception's `context` for logs. A
+provider is a registered name only: a name a plain object inherits, such as
+`constructor`, is refused like any unregistered one.
 
 ---
 

@@ -7,7 +7,10 @@ import { AuthenticationModule } from '../../../authentication.module.js';
 import { covers } from '../../../manifest.covers.js';
 import { AuthRouterGuards } from '../auth-router.constants.js';
 
-import { AuthRouterFixtureGuard } from './fixtures/router-guards.fixture.js';
+import {
+  AuthRouterBrokenFixtureGuard,
+  AuthRouterFixtureGuard,
+} from './fixtures/router-guards.fixture.js';
 import { RouterControllerFixture } from './fixtures/router.controller.fixture.js';
 
 describe('RouterController (e2e)', () => {
@@ -23,6 +26,10 @@ describe('RouterController (e2e)', () => {
             {
               name: 'google',
               guard: AuthRouterFixtureGuard,
+            },
+            {
+              name: 'broken',
+              guard: AuthRouterBrokenFixtureGuard,
             },
           ],
         }),
@@ -73,6 +80,55 @@ describe('RouterController (e2e)', () => {
         .get('/auth-router/login?provider=unsupported')
         .expect(400);
     });
+
+    // The body names neither the provider asked for nor anything the
+    // provider guard said.
+    it.for<{ name: string; provider: string; sent: object }>([
+      {
+        name: 'an unregistered provider',
+        provider: 'unsupported-name',
+        sent: {
+          statusCode: 400,
+          message: 'The Auth Router provider is not supported.',
+          errorCode: 'AUTH_ROUTER_PROVIDER_NOT_SUPPORTED_ERROR',
+          error: 'Bad Request',
+        },
+      },
+      {
+        name: 'an inherited name',
+        provider: 'constructor',
+        sent: {
+          statusCode: 400,
+          message: 'The Auth Router provider is not supported.',
+          errorCode: 'AUTH_ROUTER_PROVIDER_NOT_SUPPORTED_ERROR',
+          error: 'Bad Request',
+        },
+      },
+    ])('should send a fixed body for $name', ({ provider, sent }, ctx) =>
+      covers('AUTHN-SEC-045', async (_ctx: unknown) => {
+        const { body } = await supertest(app.getHttpServer()).get(
+          `/auth-router/login?provider=${provider}`,
+        );
+
+        expect(body).toEqual(sent);
+      })(ctx),
+    );
+
+    it(
+      'should send a fixed 500 body when the provider guard fails',
+      covers('AUTHN-SEC-046', async () => {
+        const { body } = await supertest(app.getHttpServer()).get(
+          '/auth-router/login?provider=broken',
+        );
+
+        expect(body).toEqual({
+          statusCode: 500,
+          message: 'Auth Router authentication failed.',
+          errorCode: 'AUTH_ROUTER_AUTHENTICATION_FAILED_ERROR',
+          error: 'Internal Server Error',
+        });
+      }),
+    );
   });
 
   describe(RouterControllerFixture.prototype.callback, () => {
