@@ -359,8 +359,11 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: FEAT · status: candidate
 - boundedBy: CRUD-INV-025
-- statement: sha256:212006127ea5
-- covers: none
+- statement: sha256:10060893a53b
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own Nest controller options (e2e) > a durable controller > is built once for each tenant
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own Nest controller options (e2e) > builds a request-scoped controller for each call
+  - packages/nestjs-crud/src/__tests__/crud-controller-options.e2e-spec.ts › @CrudController’s own Nest controller options (e2e) > serves the controller at its version
 
 ## CRUD-FEAT-034
 

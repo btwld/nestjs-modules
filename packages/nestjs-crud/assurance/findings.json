@@ -186,7 +186,7 @@
     "kind": "untested-guarantee",
     "status": "open",
     "cites": "CRUD-FEAT-033",
-    "summary": "No test asserts the @CrudController options as a whole; individual options are covered by their own entries.",
+    "summary": "No test covering CRUD-FEAT-033 asserts @CrudController's path, host, entity, name, adapter, resolver, request or response options; version, scope and durable are covered.",
     "evidence": [
       "packages/nestjs-crud/assurance/manifest.lock.md"
     ],

@@ -687,6 +687,9 @@ CrudModule.forFeature<PhotoEntity>({
 })
 ```
 
+`@CrudController` also takes Nest's own `@Controller()` options, `host`,
+`version`, `scope` and `durable`, and they work as they do on `@Controller()`.
+
 Two rules for hand-written controllers:
 
 - Pass the `CrudCtx` overlay reference to `@Ctx(...)` — a bare `@Ctx()`

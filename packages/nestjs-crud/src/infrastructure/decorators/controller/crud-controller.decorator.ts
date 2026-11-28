@@ -28,6 +28,8 @@ import { CrudInit } from './crud-init.decorator.js';
  * CRUD controller decorator
  *
  * This decorator is a helper for calling the most common controller level decorators.
+ * Nest's own controller options (`path`, `host`, `version`, `scope`,
+ * `durable`) go to `@Controller()`.
  */
 export function CrudController<
   T extends PlainLiteralObject = PlainLiteralObject,
@@ -36,6 +38,9 @@ export function CrudController<
   const {
     path,
     host,
+    version,
+    scope,
+    durable,
     entity,
     name,
     adapter = CrudAdapterClass,
@@ -46,7 +51,7 @@ export function CrudController<
 
   // apply all decorators (CrudInit must be last — it resolves query/command metadata)
   return applyDecorators(
-    Controller({ path, host }),
+    Controller({ path, host, version, scope, durable }),
     CrudEntity(entity),
     CrudName(name),
     CrudAdapter(adapter),

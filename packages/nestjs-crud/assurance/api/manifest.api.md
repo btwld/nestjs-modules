@@ -1449,7 +1449,7 @@ export const manifest: {
         readonly status: "candidate";
         readonly commitment: "will";
         readonly title: "Controller options";
-        readonly statement: "@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options.";
+        readonly statement: "@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options, and passes host, version, scope and durable to Nest’s @Controller().";
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/infrastructure/decorators/controller/crud-controller.decorator.ts";

@@ -2098,8 +2098,7 @@ export const manifest = defineManifest({
       status: 'candidate',
       commitment: 'will',
       title: 'Controller options',
-      statement:
-        '@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options.',
+      statement: `@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options, and passes host, version, scope and durable to Nest’s @Controller().`,
       evidence: {
         code: [
           {
