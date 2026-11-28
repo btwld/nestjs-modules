@@ -1,3 +1,4 @@
+import { decode } from 'jsonwebtoken';
 import supertest from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
@@ -10,7 +11,12 @@ import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';
-import { LOGIN_SUCCESS, USER_INACTIVE } from './fixtures/constants.js';
+import {
+  LOGIN_SUCCESS,
+  STORE_DOWN_USERNAME,
+  USER_INACTIVE,
+  USER_SUCCESS,
+} from './fixtures/constants.js';
 import { LocalControllerFixture } from './fixtures/local.controller.fixture.js';
 
 describe('AuthLocalController (e2e)', () => {
@@ -43,6 +49,87 @@ describe('AuthLocalController (e2e)', () => {
           expect(response.body.refreshToken).toBeDefined();
           expect(response.status).toBe(201);
         });
+    }),
+  );
+
+  it(
+    'POST auth/login signs in the user the user port returned',
+    covers('AUTHN-SEC-006', async () => {
+      const { body } = await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send(LOGIN_SUCCESS)
+        .expect(201);
+      const claims = decode(body.accessToken);
+
+      expect(typeof claims === 'object' ? claims?.sub : undefined).toEqual(
+        USER_SUCCESS.id,
+      );
+    }),
+  );
+
+  // The failing-store username shows what runs first: a lookup would be a
+  // 500.
+  it.for<{
+    name: string;
+    password: unknown;
+    id: 'AUTHN-SEC-001' | 'AUTHN-SEC-002';
+    status: number;
+  }>([
+    {
+      name: 'a body loginSchema refuses',
+      password: 12345,
+      id: 'AUTHN-SEC-001',
+      status: 400,
+    },
+    {
+      name: 'an empty password',
+      password: '',
+      id: 'AUTHN-SEC-002',
+      status: 401,
+    },
+  ])(
+    'POST auth/login refuses $name before any user is looked up',
+    ({ password, id, status }, ctx) =>
+      covers(id, async (_ctx: unknown) => {
+        await supertest(app.getHttpServer())
+          .post('/auth/login')
+          .send({ username: STORE_DOWN_USERNAME, password })
+          .expect(status);
+      })(ctx),
+  );
+
+  it(
+    'POST auth/login refuses a body loginSchema refuses with its own code',
+    covers('AUTHN-SEC-001', async () => {
+      const { body } = await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: STORE_DOWN_USERNAME, password: 12345 })
+        .expect(400);
+
+      expect(body.errorCode).toEqual('AUTH_LOCAL_INVALID_LOGIN_DATA_ERROR');
+    }),
+  );
+
+  // A failing user store is a 500 whose body says nothing of the cause.
+  it(
+    'POST auth/login with a failing user lookup',
+    covers('AUTHN-SEC-007', async () => {
+      const { status, body } = await supertest(app.getHttpServer())
+        .post('/auth/login')
+        .send({ username: STORE_DOWN_USERNAME, password: 'any_password' });
+
+      expect({ status, body }).toEqual({
+        status: 500,
+        body: {
+          statusCode: 500,
+          message: expect.any(String),
+          errorCode: 'AUTH_LOCAL_ERROR',
+          error: 'Internal Server Error',
+        },
+      });
+      expect(JSON.stringify(body)).not.toMatch(
+        /store|db\.internal|store_down_username/,
+      );
     }),
   );
 

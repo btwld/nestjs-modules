@@ -14,7 +14,8 @@ export const manifest: {
     readonly entries: [{
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-001";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "The login body is checked before any lookup";
         readonly statement: string;
         readonly evidence: {
@@ -26,7 +27,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-002";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "A missing credential is refused before validation";
         readonly statement: string;
         readonly evidence: {
@@ -86,7 +88,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-006";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "A sign-in signs in the user found";
         readonly statement: string;
         readonly evidence: {
@@ -98,7 +101,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-007";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "A sign-in error that is not a refusal is a 500";
         readonly statement: string;
         readonly evidence: {
@@ -122,7 +126,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-009";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "Token validation needs a user port";
         readonly statement: string;
         readonly evidence: {
@@ -140,7 +145,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-010";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "Each token type is verified by its own method";
         readonly statement: string;
         readonly evidence: {
@@ -155,7 +161,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-011";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "An access token needs an active user";
         readonly statement: string;
         readonly evidence: {
@@ -167,7 +174,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-012";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "A refresh token needs an active user";
         readonly statement: string;
         readonly evidence: {
@@ -179,7 +187,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-013";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "Token validation answers false for a bad payload";
         readonly statement: string;
         readonly evidence: {
@@ -191,7 +200,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-014";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "What an issued token holds";
         readonly statement: string;
         readonly evidence: {
@@ -206,7 +216,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-015";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "Token expiry is computed one way";
         readonly statement: string;
         readonly evidence: {
@@ -247,7 +258,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-018";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "An expired token is refused";
         readonly statement: "A token past its expiry is refused.";
         readonly evidence: {
@@ -271,7 +283,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-020";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "A failing lookup is a 401 on a guarded route";
         readonly statement: string;
         readonly evidence: {
@@ -286,7 +299,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-021";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "Every JWT refusal looks the same";
         readonly statement: string;
         readonly evidence: {
@@ -301,7 +315,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-022";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "Every refresh refusal looks the same";
         readonly statement: string;
         readonly evidence: {
@@ -313,7 +328,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-023";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-013";
         readonly title: "A refresh signs in only an active user";
         readonly statement: string;
         readonly evidence: {

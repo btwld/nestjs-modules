@@ -4,7 +4,11 @@ import supertest from 'supertest';
 import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { FIXTURE_USER } from '../../../../__tests__/fixtures/user.module.fixture.js';
+import {
+  CHANGING_USER_SUBJECT,
+  FIXTURE_USER,
+  setChangingUserState,
+} from '../../../../__tests__/fixtures/user.module.fixture.js';
 import { covers } from '../../../../manifest.covers.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';
@@ -68,6 +72,94 @@ describe('RefreshController (e2e)', () => {
           .post('/token/refresh')
           .send({ refreshToken: wrongToken })
           .expect(401);
+      }),
+    );
+
+    // Nothing revokes a refresh token; the user lookup on every refresh is
+    // what stops one once its user is turned off or removed.
+    it.for<{ name: string; state: 'inactive' | 'removed' }>([
+      { name: 'turned off', state: 'inactive' },
+      { name: 'removed', state: 'removed' },
+    ])(
+      'should refuse a refresh token issued before its user was $name',
+      ({ state }, ctx) =>
+        covers('AUTHN-SEC-023', async (_ctx: unknown) => {
+          setChangingUserState('active');
+          const signedIn = await supertest(app.getHttpServer())
+            .post('/token/refresh')
+            .send({
+              refreshToken: sign(
+                { sub: CHANGING_USER_SUBJECT, token_use: 'refresh' },
+                'test-refresh-secret',
+              ),
+            });
+          expect(signedIn.status).toBe(201);
+          const issued: unknown = signedIn.body.refreshToken;
+          expect(typeof issued).toBe('string');
+
+          setChangingUserState(state);
+          try {
+            await supertest(app.getHttpServer())
+              .post('/token/refresh')
+              .send({ refreshToken: issued })
+              .expect(401);
+          } finally {
+            setChangingUserState('active');
+          }
+        })(ctx),
+    );
+
+    // Every cause gets the one body.
+    it(
+      'should send the same refusal for every cause',
+      covers(['AUTHN-SEC-022', 'AUTHN-SEC-018'], async () => {
+        const past = Math.floor(Date.now() / 1000) - 60;
+        const causes: string[] = [
+          'invalid.jwt.token',
+          sign({ sub: FIXTURE_USER.id, token_use: 'refresh' }, 'wrong-secret'),
+          sign(
+            {
+              sub: FIXTURE_USER.id,
+              token_use: 'refresh',
+              iat: past - 60,
+              exp: past,
+            },
+            'test-refresh-secret',
+          ),
+          sign(
+            { sub: FIXTURE_USER.id, token_use: 'access' },
+            'test-refresh-secret',
+          ),
+          sign(
+            { sub: CHANGING_USER_SUBJECT, token_use: 'refresh' },
+            'test-refresh-secret',
+          ),
+        ];
+        setChangingUserState('inactive');
+
+        try {
+          const sent = await Promise.all(
+            causes.map((refreshToken) =>
+              supertest(app.getHttpServer())
+                .post('/token/refresh')
+                .send({ refreshToken })
+                .then(({ status, body }) => ({ status, body })),
+            ),
+          );
+
+          expect(sent[0]).toEqual({
+            status: 401,
+            body: {
+              statusCode: 401,
+              message: expect.any(String),
+              errorCode: 'AUTH_REFRESH_NOT_AUTHORIZED_ERROR',
+              error: 'Unauthorized',
+            },
+          });
+          sent.forEach((each) => expect(each).toEqual(sent[0]));
+        } finally {
+          setChangingUserState('active');
+        }
       }),
     );
   });

@@ -17,11 +17,31 @@ export const FIXTURE_USER = {
 /** A subject whose lookup fails, as it would while the user store is down. */
 export const FAILING_LOOKUP_SUBJECT = 'failing-lookup-subject';
 
+/** A user whose state a test changes after they sign in. */
+export const CHANGING_USER_SUBJECT = 'changing-user-subject';
+
+let changingUserState: 'active' | 'inactive' | 'removed' = 'active';
+
+/** Sets what the user store holds for {@link CHANGING_USER_SUBJECT}. */
+export function setChangingUserState(
+  state: 'active' | 'inactive' | 'removed',
+): void {
+  changingUserState = state;
+}
+
 @QueryHandler(MockGetUserBySubjectQuery)
 class GetUserBySubjectHandler {
   async execute(query: MockGetUserBySubjectQuery) {
     if (query.subject === FAILING_LOOKUP_SUBJECT) {
       throw new Error('the user store is down');
+    }
+    if (query.subject === CHANGING_USER_SUBJECT) {
+      return changingUserState === 'removed'
+        ? null
+        : {
+            id: CHANGING_USER_SUBJECT,
+            active: changingUserState === 'active',
+          };
     }
     return FIXTURE_USER;
   }

@@ -100,7 +100,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-001',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'The login body is checked before any lookup',
       statement:
         'A local sign-in body is checked against loginSchema, keyed by the ' +
@@ -112,7 +113,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-002',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'A missing credential is refused before validation',
       statement:
         'A local sign-in missing its username or password, or with either ' +
@@ -161,7 +163,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-006',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'A sign-in signs in the user found',
       statement:
         'A successful local sign-in signs in exactly the user the user port ' +
@@ -171,7 +174,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-007',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'A sign-in error that is not a refusal is a 500',
       statement:
         'An error from validating local credentials that is not a ' +
@@ -193,7 +197,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-009',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'Token validation needs a user port',
       statement:
         'Without a user port, the token validation queries refuse with ' +
@@ -203,7 +208,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-010',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'Each token type is verified by its own method',
       statement:
         'ValidateAndVerifyAccessTokenQuery verifies through the JWT port’s ' +
@@ -214,7 +220,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-011',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'An access token needs an active user',
       statement:
         'A verified access token whose subject the user port does not find, ' +
@@ -225,7 +232,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-012',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'A refresh token needs an active user',
       statement:
         'A verified refresh token whose subject the user port does not find, ' +
@@ -236,7 +244,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-013',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'Token validation answers false for a bad payload',
       statement:
         'ValidateTokenQuery answers false, without throwing, for a payload ' +
@@ -247,7 +256,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-014',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'What an issued token holds',
       statement:
         'An issued token holds the subject given, a fresh random id, the ' +
@@ -258,7 +268,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-015',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'Token expiry is computed one way',
       statement:
         'A token’s expiry is its expiresIn after issue: a number is seconds, ' +
@@ -295,7 +306,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-018',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'An expired token is refused',
       statement: 'A token past its expiry is refused.',
       evidence: { code: [JWT_SERVICE] },
@@ -315,7 +327,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-020',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'A failing lookup is a 401 on a guarded route',
       statement:
         'On a route the JWT guard protects, a user lookup that fails is ' +
@@ -325,7 +338,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-021',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'Every JWT refusal looks the same',
       statement:
         'Every refusal by the JWT guard, whatever its cause, is ' +
@@ -336,7 +350,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-022',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'Every refresh refusal looks the same',
       statement:
         'Every refusal by the refresh guard, whatever its cause, is ' +
@@ -347,7 +362,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-023',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-013',
       title: 'A refresh signs in only an active user',
       statement:
         'The refresh strategy refuses a token whose user is not found or ' +

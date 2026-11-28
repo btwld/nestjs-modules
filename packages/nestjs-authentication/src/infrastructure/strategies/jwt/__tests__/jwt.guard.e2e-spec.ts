@@ -6,8 +6,10 @@ import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-hos
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import {
+  CHANGING_USER_SUBJECT,
   FAILING_LOOKUP_SUBJECT,
   FIXTURE_USER,
+  setChangingUserState,
 } from '../../../../__tests__/fixtures/user.module.fixture.js';
 import { covers } from '../../../../manifest.covers.js';
 import { AuthTransportUnsupportedException } from '../../../exceptions/auth-transport-unsupported.exception.js';
@@ -79,6 +81,81 @@ describe('JwtGuard (e2e)', () => {
           .get('/user/status')
           .set('Authorization', `Bearer ${token}`)
           .expect(200);
+      }),
+    );
+
+    it(
+      'should refuse a token issued before its user was turned off',
+      covers('AUTHN-SEC-019', async () => {
+        setChangingUserState('active');
+        const token = sign(
+          { sub: CHANGING_USER_SUBJECT, token_use: 'access' },
+          'test-access-secret',
+        );
+        const call = () =>
+          supertest(app.getHttpServer())
+            .get('/user/status')
+            .set('Authorization', `Bearer ${token}`);
+
+        try {
+          await call().expect(200);
+          setChangingUserState('inactive');
+          await call().expect(401);
+        } finally {
+          setChangingUserState('active');
+        }
+      }),
+    );
+
+    // Every cause gets the one body.
+    it(
+      'should send the same refusal for every cause',
+      covers(['AUTHN-SEC-021', 'AUTHN-SEC-018'], async () => {
+        const past = Math.floor(Date.now() / 1000) - 60;
+        const bearer = (claims: object, secret = 'test-access-secret') =>
+          `Bearer ${sign(claims, secret)}`;
+        const causes: (string | undefined)[] = [
+          undefined,
+          'Bearer invalid.jwt.token',
+          bearer({ sub: FIXTURE_USER.id, token_use: 'access' }, 'wrong-secret'),
+          bearer({
+            sub: FIXTURE_USER.id,
+            token_use: 'access',
+            iat: past - 60,
+            exp: past,
+          }),
+          bearer({ sub: FIXTURE_USER.id, token_use: 'refresh' }),
+          bearer({ sub: CHANGING_USER_SUBJECT, token_use: 'access' }),
+        ];
+        setChangingUserState('removed');
+
+        try {
+          const sent = await Promise.all(
+            causes.map((authorization) => {
+              const request = supertest(app.getHttpServer()).get(
+                '/user/status',
+              );
+              return (
+                authorization
+                  ? request.set('Authorization', authorization)
+                  : request
+              ).then(({ status, body }) => ({ status, body }));
+            }),
+          );
+
+          expect(sent[0]).toEqual({
+            status: 401,
+            body: {
+              statusCode: 401,
+              message: expect.any(String),
+              errorCode: 'AUTH_JWT_UNAUTHORIZED_ERROR',
+              error: 'Unauthorized',
+            },
+          });
+          sent.forEach((each) => expect(each).toEqual(sent[0]));
+        } finally {
+          setChangingUserState('active');
+        }
       }),
     );
   });

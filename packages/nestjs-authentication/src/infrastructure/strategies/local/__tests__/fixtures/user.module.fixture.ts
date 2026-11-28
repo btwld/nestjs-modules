@@ -14,11 +14,19 @@ import {
   MockConfirmUserEmailHandler,
 } from '../../../../../__tests__/fixtures/ports/mock-user-port.provider.js';
 
-import { LOGIN_SUCCESS, USER_INACTIVE, USER_SUCCESS } from './constants.js';
+import {
+  LOGIN_SUCCESS,
+  STORE_DOWN_USERNAME,
+  USER_INACTIVE,
+  USER_SUCCESS,
+} from './constants.js';
 
 @QueryHandler(MockGetUserByUsernameQuery)
 class GetUserByUsernameHandler {
   async execute(query: MockGetUserByUsernameQuery) {
+    if (query.username === STORE_DOWN_USERNAME) {
+      throw new Error('the user store at db.internal is down');
+    }
     return (
       [USER_SUCCESS, USER_INACTIVE].find(
         (user) => user.username === query.username,

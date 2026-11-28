@@ -442,20 +442,23 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-001
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:1ead14980856
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login numeric password
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login numeric username
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login refuses 'a body loginSchema refuses' before any user is looked up
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login refuses a body loginSchema refuses with its own code
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.strategy.spec.ts › LocalStrategy > validate > should throw BadRequest when login schema validation fails
 
 ## AUTHN-SEC-002
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:189b43dadef3
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login empty password
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login empty username
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login refuses 'an empty password' before any user is looked up
 
 ## AUTHN-SEC-003
 
@@ -496,17 +499,19 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-006
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:8b58e8b190cb
 - covers:
   - packages/nestjs-authentication/src/application/services/local/__tests__/local.service.spec.ts › LocalService > validateUser > should return the user if the user is found, active, and the password is valid
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login signs in the user the user port returned
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login success
 
 ## AUTHN-SEC-007
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:53ca337dd9ac
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.controller.e2e-spec.ts › AuthLocalController (e2e) > POST auth/login with a failing user lookup
   - packages/nestjs-authentication/src/infrastructure/strategies/local/__tests__/local.strategy.spec.ts › LocalStrategy > validate > should fail with internal server error
 
 ## AUTHN-SEC-008
@@ -518,57 +523,70 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-009
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:8df07b2110b5
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › the token queries without a user port > refuses before verifying anything
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-and-verify-access-token.handler.spec.ts › ValidateAndVerifyAccessTokenHandler > without UserPort > refuses to validate, rather than accepting every signed token
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-and-verify-refresh-token.handler.spec.ts › ValidateAndVerifyRefreshTokenHandler > without UserPort > refuses to validate, rather than accepting every signed token
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-token.handler.spec.ts › ValidateTokenHandler > without UserPort > refuses to validate, rather than accepting every signed token
 
 ## AUTHN-SEC-010
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:15e781629556
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > verifies each query with its own type: the other type fails it
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-and-verify-access-token.handler.spec.ts › ValidateAndVerifyAccessTokenHandler > with UserPort > should throw when JWT verify fails
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-and-verify-refresh-token.handler.spec.ts › ValidateAndVerifyRefreshTokenHandler > with UserPort > should throw when JWT verify fails
 
 ## AUTHN-SEC-011
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:8a67ad7966f5
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > refuses a verified token whose user is 'not found'
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > refuses a verified token whose user is 'turned off'
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-and-verify-access-token.handler.spec.ts › ValidateAndVerifyAccessTokenHandler > with UserPort > should throw AuthenticationAccessTokenException when user is not found
 
 ## AUTHN-SEC-012
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:0439cc8cfb75
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > refuses a verified token whose user is 'not found'
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > refuses a verified token whose user is 'turned off'
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-and-verify-refresh-token.handler.spec.ts › ValidateAndVerifyRefreshTokenHandler > with UserPort > should throw AuthenticationRefreshTokenException when user is not found
 
 ## AUTHN-SEC-013
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:fe502e95a3ce
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > answers false for 'a sub that is not a string'
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > answers false for 'a user not found'
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > answers false for 'a user turned off'
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-token.handler.spec.ts › ValidateTokenHandler > with UserPort > should return false when sub is not a string
   - packages/nestjs-authentication/src/application/queries/handlers/__tests__/validate-token.handler.spec.ts › ValidateTokenHandler > with UserPort > should return false when user is not found
 
 ## AUTHN-SEC-014
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:9590e97efce3
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > issues a token with the subject, a fresh id, its issue time and expiry, signed by its type
   - packages/nestjs-authentication/src/application/commands/handlers/__tests__/issue-authenticated-response.handler.spec.ts › IssueAuthenticatedResponseHandler > should sign access token with an access-type Token aggregate
   - packages/nestjs-authentication/src/application/commands/handlers/__tests__/issue-authenticated-response.handler.spec.ts › IssueAuthenticatedResponseHandler > should sign refresh token with a refresh-type Token aggregate
   - packages/nestjs-authentication/src/infrastructure/jwt/__tests__/jwt.service.spec.ts › JwtService > signAccessToken > should sign with JWT claims from token
 
 ## AUTHN-SEC-015
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:3b07f565376b
 - covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › token lifetimes > sets the expiry from 'a duration'
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › token lifetimes > sets the expiry from 'a number of seconds'
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › token lifetimes > sets the expiry from 'none, an hour and a day'
   - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > getAccessExpiry > should default to 1 hour when expiresIn is not set
   - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > getAccessExpiry > should multiply numeric expiresIn by 1000 (seconds)
   - packages/nestjs-authentication/src/domain/policies/__tests__/jwt.policy.spec.ts › JwtPolicy > getAccessExpiry > should parse string expiresIn via ms()
@@ -598,47 +616,55 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-018
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:a2c88d2727ba
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/__tests__/tokens.spec.ts › issuing and checking tokens > refuses an expired token
+  - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should send the same refusal for every cause
+  - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should send the same refusal for every cause
 
 ## AUTHN-SEC-019
 
 - kind: SEC · status: candidate
 - statement: sha256:f1beafb5e4e2
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should refuse a token issued before its user was turned off
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 200 when bearer token is valid
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.strategy.spec.ts › JwtStrategy > validate > should throw error
 
 ## AUTHN-SEC-020
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:4610cd8647f2
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > a failing user lookup > is refused with a 401 on a guarded route
 
 ## AUTHN-SEC-021
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:fb6f971d30b9
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 401 when bearer token is invalid
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 401 when no Authorization header is present
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 401 when token is signed with wrong secret
+  - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should send the same refusal for every cause
 
 ## AUTHN-SEC-022
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:49e8c5b760cc
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should return 401 when refresh token is invalid
   - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should return 401 when refresh token is signed with wrong secret
+  - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should send the same refusal for every cause
 
 ## AUTHN-SEC-023
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-013
 - statement: sha256:f7cc74562387
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should refuse a refresh token issued before its user was 'removed'
+  - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should refuse a refresh token issued before its user was 'turned off'
   - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.strategy.spec.ts › RefreshStrategy > validate > should throw UnauthorizedException
 
 ## AUTHN-SEC-024
