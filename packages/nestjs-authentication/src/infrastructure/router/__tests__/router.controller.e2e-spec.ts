@@ -1,11 +1,14 @@
 import supertest from 'supertest';
 
 import { type INestApplication, type CanActivate } from '@nestjs/common';
+import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { AuthenticationModule } from '../../../authentication.module.js';
 import { covers } from '../../../manifest.covers.js';
+import { AuthTransportUnsupportedException } from '../../exceptions/auth-transport-unsupported.exception.js';
 import { AuthRouterGuards } from '../auth-router.constants.js';
+import { AuthRouterGuard } from '../auth-router.guard.js';
 
 import {
   AuthRouterBrokenFixtureGuard,
@@ -42,6 +45,12 @@ describe('RouterController (e2e)', () => {
 
     // Get the guards record from the module
     guardsRecord = moduleFixture.get(AuthRouterGuards);
+  });
+
+  // The app is shared, so each test's spies go with it: no test sees
+  // another's calls.
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -130,6 +139,25 @@ describe('RouterController (e2e)', () => {
       }),
     );
   });
+
+  it(
+    'refuses a call that is not HTTP before asking any provider guard',
+    covers('AUTHN-SEC-040', async () => {
+      const spy = vi.spyOn(guardsRecord.google, 'canActivate');
+      const message = { query: { provider: 'google' } };
+      const context = new ExecutionContextHost(
+        [message, {}],
+        RouterControllerFixture,
+        RouterControllerFixture.prototype.login,
+      );
+      context.setType('rpc');
+
+      await expect(
+        moduleFixture.get(AuthRouterGuard).canActivate(context),
+      ).rejects.toBeInstanceOf(AuthTransportUnsupportedException);
+      expect(spy).not.toHaveBeenCalled();
+    }),
+  );
 
   describe(RouterControllerFixture.prototype.callback, () => {
     it('should call the Auth Router guard and return success response when provider is specified', async () => {

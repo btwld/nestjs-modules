@@ -272,7 +272,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-019";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-017";
         readonly title: "A bearer token signs in only an active user";
         readonly statement: string;
         readonly evidence: {
@@ -476,7 +477,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-031";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A guard that can’t be disabled always authenticates";
         readonly statement: string;
         readonly evidence: {
@@ -494,7 +496,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-032";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A public route is let through as nobody";
         readonly statement: string;
         readonly evidence: {
@@ -509,7 +512,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-033";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A controller’s public mark opens its routes";
         readonly statement: string;
         readonly evidence: {
@@ -547,7 +551,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-036";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "An optional route signs in a caller who can be";
         readonly statement: string;
         readonly evidence: {
@@ -559,7 +564,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-037";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A route’s plain public mark overrides its controller’s optional";
         readonly statement: string;
         readonly evidence: {
@@ -574,7 +580,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-038";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A guard refuses a call that is not HTTP";
         readonly statement: string;
         readonly evidence: {
@@ -589,7 +596,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-039";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A guard reading its own transport authenticates it";
         readonly statement: string;
         readonly evidence: {
@@ -601,7 +609,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-040";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "The router refuses a call that is not HTTP";
         readonly statement: string;
         readonly evidence: {
@@ -613,7 +622,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-041";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "The signed-in user is recorded once";
         readonly statement: string;
         readonly evidence: {
@@ -625,7 +635,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-042";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "A call signs in one user";
         readonly statement: string;
         readonly evidence: {
@@ -640,7 +651,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-043";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-016";
         readonly title: "@AuthUser() reads the recorded user";
         readonly statement: string;
         readonly evidence: {

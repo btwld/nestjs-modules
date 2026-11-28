@@ -316,7 +316,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-019',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-017',
       title: 'A bearer token signs in only an active user',
       statement:
         'The JWT strategy looks the token’s subject up through the user port ' +
@@ -526,7 +527,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-031',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A guard that can’t be disabled always authenticates',
       statement:
         'A guard built without canDisable always authenticates: no public ' +
@@ -536,7 +538,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-032',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A public route is let through as nobody',
       statement:
         'A guard built with canDisable lets a route marked @AuthPublic() ' +
@@ -547,7 +550,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-033',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A controller’s public mark opens its routes',
       statement:
         'An @AuthPublic() on a controller opens each of its routes to a ' +
@@ -582,7 +586,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-036',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'An optional route signs in a caller who can be',
       statement:
         'On a route marked @AuthPublic({ optional: true }), a guard built ' +
@@ -594,7 +599,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-037',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A route’s plain public mark overrides its controller’s optional',
       statement:
         'A route’s own plain @AuthPublic() turns off its controller’s ' +
@@ -604,7 +610,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-038',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A guard refuses a call that is not HTTP',
       statement:
         'Off HTTP, a guard built with AuthGuard() refuses the call with ' +
@@ -624,7 +631,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-039',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A guard reading its own transport authenticates it',
       statement:
         'A guard class that overrides getRequest authenticates the request ' +
@@ -634,7 +642,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-040',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'The router refuses a call that is not HTTP',
       statement:
         'AuthRouterGuard refuses a call that is not HTTP with ' +
@@ -645,7 +654,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-041',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'The signed-in user is recorded once',
       statement:
         'The first guard to authenticate an HTTP call defines AuthUserCtx ' +
@@ -656,7 +666,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-042',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: 'A call signs in one user',
       statement:
         'A second guard that authenticates a different user, or where ' +
@@ -675,7 +686,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-043',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-016',
       title: '@AuthUser() reads the recorded user',
       statement:
         '@AuthUser() returns the user AuthUserCtx records, never the ' +

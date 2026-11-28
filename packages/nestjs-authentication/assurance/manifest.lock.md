@@ -625,9 +625,10 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-019
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-017
 - statement: sha256:f1beafb5e4e2
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > two guards on one call > looks the user up with the call’s own context
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should refuse a token issued before its user was turned off
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > GET /user/status > should return 200 when bearer token is valid
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.strategy.spec.ts › JwtStrategy > validate > should throw error
@@ -739,24 +740,30 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-031
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:39c62966b597
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > should authenticate even with guards disabled when built without canDisable
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > a guard built without canDisable > authenticates a public route 'by default'
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > a guard built without canDisable > authenticates a public route 'with a disable callback'
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > a guard built without canDisable > authenticates a public route 'with guards turned off'
   - packages/nestjs-authentication/src/infrastructure/strategies/refresh/__tests__/refresh.controller.e2e-spec.ts › RefreshController (e2e) > POST /token/refresh > should return 401 when refresh token is invalid
 
 ## AUTHN-SEC-032
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:025406b3bb6c
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > marks > opens each route of a public controller, signing nobody in
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > @AuthPublic({ optional: true }) > leaves a plain public route without a user, token or not
 
 ## AUTHN-SEC-033
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:47de516d7b74
-- covers: none
+- covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > marks > lets a route’s own mark win over its controller’s
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > marks > opens each route of a public controller, signing nobody in
 
 ## AUTHN-SEC-034
 
@@ -774,10 +781,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-036
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:386faa813d4b
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > fails an optional route on any failure other than a refusal
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > marks > fails an optional route on an error that is not a 401
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > @AuthPublic({ optional: true }) > lets a caller with a bad token through as nobody, never 401
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > @AuthPublic({ optional: true }) > lets a caller without a token through as nobody
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > @AuthPublic({ optional: true }) > signs in a caller with a valid token
@@ -785,14 +793,15 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-037
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:dc7ef5469988
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > lets a method’s plain @AuthPublic() override its controller’s optional
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > marks > lets a route’s plain @AuthPublic() turn off its controller’s optional
 
 ## AUTHN-SEC-038
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:93489a4a9e70
 - covers:
   - packages/nestjs-authentication/src/infrastructure/strategies/jwt/__tests__/jwt.guard.e2e-spec.ts › JwtGuard (e2e) > on a message handler > lets an @AuthPublic() handler through
@@ -801,21 +810,23 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-039
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:5a0a04df3a0e
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > outside HTTP > authenticates a guard that reads its own transport’s request
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > off HTTP > authenticates the request a guard’s getRequest returns
 
 ## AUTHN-SEC-040
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:cf49e5a6e819
 - covers:
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > should refuse a call that is not HTTP, reading nothing
+  - packages/nestjs-authentication/src/infrastructure/router/__tests__/router.controller.e2e-spec.ts › RouterController (e2e) > refuses a call that is not HTTP before asking any provider guard
 
 ## AUTHN-SEC-041
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:315f9661a233
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > is defined immutably by the guard that authenticates the call
@@ -823,17 +834,21 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-042
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:4a958213976f
 - covers:
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > refuses a call on which a second guard authenticates someone else
   - packages/nestjs-authentication/src/infrastructure/__tests__/auth.guard.spec.ts › AuthGuard > the authenticated user > refuses a second user when either has no id to compare
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > two guards on one call > refuses the call when the second 'authenticates someone else'
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > two guards on one call > refuses the call when the second 'authenticates someone else, on an opt…'
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > two guards on one call > refuses the call when the second 'signs in a user with no id'
 
 ## AUTHN-SEC-043
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-016
 - statement: sha256:e7ce9bfd5be2
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/__tests__/guards.e2e-spec.ts › guards (e2e) > two guards on one call > hands the handler the user the guard signed in, not request.user
   - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/auth-user.decorator.spec.ts › AuthUser > should read the user via the overlay, not directly from the request
   - packages/nestjs-authentication/src/infrastructure/decorators/__tests__/auth-user.decorator.spec.ts › AuthUser > should refuse on WebSocket and leave the client untouched
 

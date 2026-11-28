@@ -29,9 +29,17 @@ export function setChangingUserState(
   changingUserState = state;
 }
 
+let lastSubjectLookupCtx: unknown;
+
+/** The context the user port's last subject lookup was asked with. */
+export function getLastSubjectLookupCtx(): unknown {
+  return lastSubjectLookupCtx;
+}
+
 @QueryHandler(MockGetUserBySubjectQuery)
 class GetUserBySubjectHandler {
   async execute(query: MockGetUserBySubjectQuery) {
+    lastSubjectLookupCtx = query.ctx;
     if (query.subject === FAILING_LOOKUP_SUBJECT) {
       throw new Error('the user store is down');
     }
