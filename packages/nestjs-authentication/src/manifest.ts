@@ -706,7 +706,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-044',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'The router needs a provider',
       statement:
         'AuthRouterGuard reads only string query values; a call whose ' +
@@ -956,7 +957,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-056',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'The audit reports guards turned off',
       statement:
         'requireAuth reports one application-wide violation when ' +
@@ -966,7 +968,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-057',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'The audit passes routes behind a global authentication guard',
       statement:
         'requireAuth passes every route when an application-wide guard is ' +
@@ -976,7 +979,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-058',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'The audit flags a route no authentication guard runs on',
       statement:
         'Without an application-wide authentication guard, requireAuth ' +
@@ -987,7 +991,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-059',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title:
         'The audit reports an application with no authenticated route once',
       statement:
@@ -998,7 +1003,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-060',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'A plain-object appGuard counts only itself',
       statement:
         'A plain-object appGuard does not make every plain-object ' +
@@ -1015,7 +1021,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-061',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'A public route is exempt from the audit',
       statement:
         'requireAuth exempts a route carrying core’s public-route mark, ' +
@@ -1025,7 +1032,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'AUTHN-SEC-062',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'AUTHN-DEC-018',
       title: 'An application with an unauthenticated route doesn’t start',
       statement:
         'With the route audit on, an application whose non-public route no ' +

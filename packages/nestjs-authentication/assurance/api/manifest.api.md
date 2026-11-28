@@ -664,7 +664,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-044";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "The router needs a provider";
         readonly statement: string;
         readonly evidence: {
@@ -845,7 +846,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-056";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "The audit reports guards turned off";
         readonly statement: string;
         readonly evidence: {
@@ -857,7 +859,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-057";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "The audit passes routes behind a global authentication guard";
         readonly statement: string;
         readonly evidence: {
@@ -869,7 +872,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-058";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "The audit flags a route no authentication guard runs on";
         readonly statement: string;
         readonly evidence: {
@@ -881,7 +885,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-059";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "The audit reports an application with no authenticated route once";
         readonly statement: string;
         readonly evidence: {
@@ -893,7 +898,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-060";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "A plain-object appGuard counts only itself";
         readonly statement: string;
         readonly evidence: {
@@ -905,7 +911,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-061";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "A public route is exempt from the audit";
         readonly statement: string;
         readonly evidence: {
@@ -920,7 +927,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "AUTHN-SEC-062";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "AUTHN-DEC-018";
         readonly title: "An application with an unauthenticated route doesn’t start";
         readonly statement: string;
         readonly evidence: {

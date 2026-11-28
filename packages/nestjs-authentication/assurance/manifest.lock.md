@@ -854,7 +854,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-044
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:3e5a935fa426
 - covers:
   - packages/nestjs-authentication/src/infrastructure/router/__tests__/auth-router.guard.spec.ts › AuthRouterGuard > canActivate - Provider Validation > should throw AuthRouterProviderMissingException when provider is empty string
@@ -970,51 +970,58 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-SEC-056
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:b1eac77e913d
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > reports once that guards are turned off
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > reports once when authentication guards are turned off
 
 ## AUTHN-SEC-057
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:7bc8b1b7b67b
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > starts behind a guard given as appGuard
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > in an application > starts behind the global JWT guard
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > passes every route when an authentication guard runs globally
 
 ## AUTHN-SEC-058
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:08761ed2614a
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > flags each route no authentication guard runs on
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > flags a route no authentication guard runs on
 
 ## AUTHN-SEC-059
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:b5e205275915
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > reports once when no route is authenticated
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > reports once when no route is authenticated
 
 ## AUTHN-SEC-060
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:0788c204ead8
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > does not count a plain-object guard because the appGuard is one
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > does not take a plain-object appGuard for every plain-object guard
 
 ## AUTHN-SEC-061
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:bf2c91578404
 - covers:
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > exempts a route marked @AuthPublic()
+  - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.app.spec.ts › requireAuth in an application > flags each route no authentication guard runs on
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > flags a route no authentication guard runs on
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > marks @AuthPublic() routes public for the audit
 
 ## AUTHN-SEC-062
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: AUTHN-DEC-018
 - statement: sha256:f6f50fd134c9
 - covers:
   - packages/nestjs-authentication/src/infrastructure/route-audit/__tests__/require-auth-route-audit.rule.spec.ts › RequireAuthRouteAuditRule > in an application > fails to start when no authentication guard runs

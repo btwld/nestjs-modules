@@ -146,7 +146,8 @@ describe('RouterController (e2e)', () => {
     { name: 'a blank provider', url: '/auth-router/login?provider=%20%20' },
     {
       name: 'a provider that is not a string',
-      url: '/auth-router/login?provider[]=google',
+      // A repeated key arrives as an array.
+      url: '/auth-router/login?provider=google&provider=google',
     },
     {
       name: 'a code whose state names no provider',
