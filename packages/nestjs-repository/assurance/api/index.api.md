@@ -37,6 +37,16 @@ import { Type } from '@nestjs/common';
 export const ACTIVITY_COLUMNS: readonly (keyof ActivityInterface)[];
 
 // @public
+export interface ActivityBinding {
+    // (undocumented)
+    readonly omit: ReadonlySet<string>;
+    readonly primaryColumn: string;
+    readonly store: RepositoryAdapter<PlainLiteralObject>;
+    // (undocumented)
+    readonly values: boolean;
+}
+
+// @public
 export class ActivityBootException extends RuntimeException {
     constructor(failures: string[], options?: RuntimeExceptionOptions);
     // (undocumented)
@@ -256,6 +266,15 @@ export class AuthorityUnboundException extends RuntimeException {
 }
 
 // @public
+export interface AuthorizedCallInterface {
+    readonly actions: ReadonlyMap<string, ReadonlySet<string> | undefined>;
+    readonly actor: Actor;
+    readonly gates: ReadonlyMap<string, Readonly<Partial<Record<string, string>>>>;
+    readonly linked: ReadonlySet<string>;
+    readonly readable: ReadonlySet<string> | undefined;
+}
+
+// @public
 export const BeforeCount: (spec?: SpecificationInterface, options?: PlainLiteralObject) => MethodDecorator;
 
 // @public
@@ -358,6 +377,20 @@ export const BeforeWrite: (specOrOptions?: SpecificationInterface | RepoWriteHoo
 export type BeforeWriteMethod<Entity extends PlainLiteralObject = PlainLiteralObject, Ctx extends PlainLiteralObject = PlainLiteralObject> = (data: DeepPartial<Entity> | DeepPartial<Entity>[], ctx?: Ctx) => Promise<DeepPartial<Entity> | DeepPartial<Entity>[]>;
 
 // @public
+export interface CascadeRelation {
+    // (undocumented)
+    readonly relation: RepositoryRelationMetadataInterface;
+    // (undocumented)
+    readonly target: RepositoryAdapter<PlainLiteralObject>;
+}
+
+// @public
+export type CascadeRemoval = 'delete' | 'softDelete' | 'restore';
+
+// @public
+export type CascadeSync = 'merge' | 'replace';
+
+// @public
 export class CascadeWriteException extends RuntimeException {
     constructor(entityKey: string, relation: string, expected: string, options?: EntityExceptionOptionsInterface);
     // (undocumented)
@@ -407,6 +440,9 @@ export class DeleteDateWriteException extends RuntimeException {
     };
 }
 
+// @public (undocumented)
+export type DescribeDatabaseErrorFn = (error: unknown) => RepositoryDatabaseErrorInterface | undefined;
+
 // @public
 export interface DynamicRepositoryModule extends Pick<DynamicModule, 'module' | 'imports' | 'providers'> {
     transactionFactories?: TransactionFactoryDescriptor[];
@@ -449,6 +485,9 @@ export class EntitySpecification implements SpecificationInterface {
         entity?: string;
     }): boolean;
 }
+
+// @public (undocumented)
+export type FailedFn = (error: unknown, ctx: PlainLiteralObject | undefined) => void;
 
 // @public
 export interface FederatedRelation {
@@ -656,8 +695,6 @@ export class RelationWriteException extends RuntimeException {
     };
 }
 
-// Warning: (ae-forgotten-export) The symbol "RepositoryContextInterface" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export const RepoCtx: OverlayRef<"withRepo", RepositoryContextInterface, []>;
 
@@ -715,10 +752,10 @@ export const RepoHookStrategy: {
 };
 
 // @public (undocumented)
+export type RepoPermeator<TIn, TOut, TResult = TOut> = IPermeator<TIn, TOut, TIn, unknown, PlainLiteralObject, TResult>;
+
+// @public (undocumented)
 export class RepoPermeatorFactory<Entity extends PlainLiteralObject = PlainLiteralObject> {
-    // Warning: (ae-forgotten-export) The symbol "RunHooksFn" needs to be exported by the entry point index.d.ts
-    // Warning: (ae-forgotten-export) The symbol "DescribeDatabaseErrorFn" needs to be exported by the entry point index.d.ts
-    // Warning: (ae-forgotten-export) The symbol "FailedFn" needs to be exported by the entry point index.d.ts
     constructor(runHooks: RunHooksFn, entityName: string, describeDatabaseError?: DescribeDatabaseErrorFn, failed?: FailedFn);
     // (undocumented)
     readonly count: RepoPermeator<RepositoryFindOptions<Entity>, number>;
@@ -730,8 +767,6 @@ export class RepoPermeatorFactory<Entity extends PlainLiteralObject = PlainLiter
     readonly delete: RepoPermeator<Entity, Entity>;
     // (undocumented)
     readonly deleteMany: RepoPermeator<Entity[], Entity[]>;
-    // Warning: (ae-forgotten-export) The symbol "RepoPermeator" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     readonly find: RepoPermeator<RepositoryFindOptions<Entity>, Entity[]>;
     // (undocumented)
@@ -758,16 +793,12 @@ export abstract class RepositoryAdapter<Entity extends PlainLiteralObject> imple
     constructor(entityKey: string, hookResolver?: HookResolverService | undefined);
     get allowsEagerRelations(): boolean;
     get authorityDeclaration(): AuthorityRegistration | undefined;
-    // Warning: (ae-forgotten-export) The symbol "CascadeSync" needs to be exported by the entry point index.d.ts
     authorizeCascade(actions: ActionEnum[], values: readonly DeepPartial<Entity>[], mode: 'create' | CascadeSync, ctx: PlainLiteralObject | undefined, linked: readonly string[], byKey: boolean): Promise<void>;
-    // Warning: (ae-forgotten-export) The symbol "AuthorizedCallInterface" needs to be exported by the entry point index.d.ts
     authorizeReach(actions: ActionEnum[], ctx: PlainLiteralObject | undefined): Promise<AuthorizedCallInterface | undefined>;
-    // Warning: (ae-forgotten-export) The symbol "CascadeRemoval" needs to be exported by the entry point index.d.ts
     authorizeRemovalReach(action: ActionEnum, operation: CascadeRemoval, ctx: PlainLiteralObject | undefined, decided: Set<object>): Promise<void>;
     bind(binding: RepositoryBindingInterface): void;
     get boundHooks(): readonly HookWithSpec[];
     protected cartesianProduct(groups: WhereClause[][][]): WhereClause[][];
-    // Warning: (ae-forgotten-export) The symbol "CascadeRelation" needs to be exported by the entry point index.d.ts
     get cascadeRelations(): ReadonlyMap<string, CascadeRelation>;
     // (undocumented)
     count(options?: RepositoryFindOptions<Entity>): Promise<number>;
@@ -873,13 +904,23 @@ export interface RepositoryAdapterRegistration<Adapter extends RepositoryAdapter
 }
 
 // @public
+export type RepositoryAdapterRegistrations<Adapters extends readonly RepositoryAdapterInterface[]> = {
+    [K in keyof Adapters]: RepositoryAdapterRegistration<Adapters[K]>;
+};
+
+// @public
 export interface RepositoryAuthorityOptionsInterface {
     required?: boolean;
 }
 
 // @public
+export interface RepositoryBaseOptions {
+    // (undocumented)
+    ctx?: PlainLiteralObject;
+}
+
+// @public
 export interface RepositoryBindingInterface {
-    // Warning: (ae-forgotten-export) The symbol "ActivityBinding" needs to be exported by the entry point index.d.ts
     readonly activity?: ActivityBinding;
     readonly allowEagerRelations?: boolean;
     readonly authority?: AuthorityRegistration;
@@ -909,8 +950,12 @@ export interface RepositoryColumnMetadataInterface<Entity extends PlainLiteralOb
     name: keyof Entity & string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "RepositoryBaseOptions" needs to be exported by the entry point index.d.ts
-//
+// @public
+export interface RepositoryContextInterface extends PlainLiteralObject {
+    // (undocumented)
+    entity: string;
+}
+
 // @public
 export interface RepositoryCountOptions extends RepositoryBaseOptions {
     // (undocumented)
@@ -1111,8 +1156,6 @@ export interface RepositoryRestoreOptions extends RepositoryWriteOptions {
     expectedVersion?: number;
 }
 
-// Warning: (ae-forgotten-export) The symbol "RepositoryRootRegistrationOptions" needs to be exported by the entry point index.d.ts
-//
 // @public
 export interface RepositoryRootAsyncOptions<Adapters extends readonly RepositoryAdapterInterface[]> extends RepositoryRootRegistrationOptions<Adapters> {
     inject?: InjectionToken[];
@@ -1121,6 +1164,12 @@ export interface RepositoryRootAsyncOptions<Adapters extends readonly Repository
 
 // @public
 export type RepositoryRootOptions<Adapters extends readonly RepositoryAdapterInterface[]> = RepositoryRootRegistrationOptions<Adapters> & RepositoryModuleOptionsInterface;
+
+// @public
+export interface RepositoryRootRegistrationOptions<Adapters extends readonly RepositoryAdapterInterface[]> {
+    adapters?: [...RepositoryAdapterRegistrations<Adapters>];
+    imports?: ModuleMetadata['imports'];
+}
 
 // @public
 export class RepositoryUnboundException extends RuntimeException {
@@ -1324,6 +1373,9 @@ export interface RowScopeWriteParams<Value extends PlainLiteralObject = PlainLit
     readonly value: Value;
 }
 
+// @public (undocumented)
+export type RunHooksFn = <T>(methodKey: HookMethodKeyType, payload: T, ctx: PlainLiteralObject | undefined, filter?: HookMethodFilter) => Promise<T>;
+
 // @public
 export type ScalarValue = string | number;
 
@@ -1397,6 +1449,17 @@ export interface TransactionFactoryInterface {
 }
 
 // @public
+export class TransactionFactoryRegistry {
+    // (undocumented)
+    get count(): number;
+    // (undocumented)
+    get(key: string): TransactionFactoryInterface | undefined;
+    queueFor(key: string): TransactionQueue | undefined;
+    // (undocumented)
+    register(key: string, factory: TransactionFactoryInterface): void;
+}
+
+// @public
 export class TransactionHeuristicCommitException extends RuntimeException {
     constructor(committedCount: number, rolledBackCount: number, options?: RuntimeExceptionOptions);
 }
@@ -1420,11 +1483,8 @@ export interface TransactionInterface {
     start(): Promise<void>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "TransactionManagerInterface" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class TransactionManager implements TransactionManagerInterface {
-    // Warning: (ae-forgotten-export) The symbol "TransactionFactoryRegistry" needs to be exported by the entry point index.d.ts
     constructor(registry: TransactionFactoryRegistry, readOnly?: boolean, scopeHost?: AppContextHost);
     // (undocumented)
     close(): void;
@@ -1455,6 +1515,31 @@ export class TransactionManager implements TransactionManagerInterface {
     onRollback(fn: () => void | Promise<void>): void;
     rollbackAll(): Promise<void>;
     get signal(): AbortSignal;
+}
+
+// @public
+export interface TransactionManagerInterface {
+    close(): void;
+    commitAll(): Promise<void>;
+    enter(): number;
+    exit(): number;
+    flushOnCommitCallbacks(): Promise<void>;
+    flushOnRollbackCallbacks(): Promise<void>;
+    getOrStart(key: string): Promise<TransactionInterface>;
+    readonly hasFailed: boolean;
+    readonly isClosed: boolean;
+    readonly isReadOnly: boolean;
+    readonly isSupported: boolean;
+    markFailed(reason?: unknown): void;
+    onCommit(fn: () => void | Promise<void>): void;
+    onRollback(fn: () => void | Promise<void>): void;
+    rollbackAll(): Promise<void>;
+    readonly signal: AbortSignal;
+}
+
+// @public
+export class TransactionQueue {
+    acquire(signal?: AbortSignal): Promise<() => void>;
 }
 
 // @public

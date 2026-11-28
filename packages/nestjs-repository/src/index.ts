@@ -35,6 +35,8 @@ export {
   RepositoryAdapterRegistration,
   RepositoryRootAsyncOptions,
   RepositoryRootOptions,
+  RepositoryRootRegistrationOptions,
+  RepositoryAdapterRegistrations,
 } from './interfaces/repository-root-options.interface.js';
 export { RepositoryModuleOptionsInterface } from './interfaces/repository-module-options.interface.js';
 export { RepositoryAuthorityOptionsInterface } from './interfaces/repository-authority-options.interface.js';
@@ -92,6 +94,14 @@ export {
   ACTIVITY_COLUMNS,
 } from './activity/interfaces/activity.interface.js';
 export { ActivityRegistration } from './activity/interfaces/activity-registration.interface.js';
+export { ActivityBinding } from './activity/interfaces/activity-binding.interface.js';
+
+// ═══════════════════════════════════════════════════════════════════
+// Cascade and authority
+// ═══════════════════════════════════════════════════════════════════
+export { CascadeRelation } from './cascade/cascade-relation.interface.js';
+export { CascadeRemoval, CascadeSync } from './cascade/cascade-writer.js';
+export { AuthorizedCallInterface } from './authority/interfaces/authorized-call.interface.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // Exceptions
@@ -144,9 +154,15 @@ export { TransactionScopeFailedException } from './exceptions/transaction-scope-
 // ═══════════════════════════════════════════════════════════════════
 export { TransactionFactoryInterface } from './interfaces/transaction-factory.interface.js';
 export { TransactionManager } from './transaction/transaction-manager.js';
+export { TransactionManagerInterface } from './transaction/interfaces/transaction-manager.interface.js';
+export { TransactionFactoryRegistry } from './transaction/transaction-factory-registry.js';
+export { TransactionQueue } from './transaction/transaction-queue.js';
 export { TransactionScope } from './transaction/transaction-scope.js';
 export { TransactionRunOptions } from './transaction/interfaces/transaction-run-options.interface.js';
-export { RepoCtx } from './context/interfaces/repository-context.interface.js';
+export {
+  RepoCtx,
+  RepositoryContextInterface,
+} from './context/interfaces/repository-context.interface.js';
 export { TrxCtx } from './transaction/interfaces/transaction-context.interface.js';
 export { TransactionalRunner } from './transaction/transactional-runner.js';
 export {
@@ -160,7 +176,13 @@ export { TransactionInterceptor } from './interceptors/transaction.interceptor.j
 // ═══════════════════════════════════════════════════════════════════
 // Permeators
 // ═══════════════════════════════════════════════════════════════════
-export { RepoPermeatorFactory } from './hooks/repo-permeator-factory.js';
+export {
+  RepoPermeatorFactory,
+  RepoPermeator,
+  RunHooksFn,
+  DescribeDatabaseErrorFn,
+  FailedFn,
+} from './hooks/repo-permeator-factory.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // Hooks
@@ -274,6 +296,7 @@ export { RepositoryRelationMetadataInterface } from './repository/interfaces/rep
 
 // Repository option types
 export {
+  RepositoryBaseOptions,
   RepositoryFindOneOptions,
   RepositoryFindOptions,
   RepositoryCountOptions,
