@@ -18,6 +18,11 @@ import {
   stubRecoveryNotificationPortSettings,
   stubVerifyNotificationPortSettings,
 } from '../__tests__/fixtures/ports/stub-unused-ports.fixture.js';
+import { IssueAccessTokenCommand } from '../application/commands/impl/issue-access-token.command.js';
+import { IssueRefreshTokenCommand } from '../application/commands/impl/issue-refresh-token.command.js';
+import { ValidateTokenQuery } from '../application/queries/impl/validate-token.query.js';
+import { VerifyAccessTokenQuery } from '../application/queries/impl/verify-access-token.query.js';
+import { VerifyRefreshTokenQuery } from '../application/queries/impl/verify-refresh-token.query.js';
 import { LocalService } from '../application/services/local/local.service.js';
 import {
   AUTHENTICATION_JWT_PORT_TOKEN,
@@ -34,6 +39,7 @@ import {
 import { JwtPort } from '../domain/ports/jwt.port.js';
 import { PasswordPort } from '../domain/ports/password.port.js';
 import { UserPort } from '../domain/ports/user.port.js';
+import { type AuthenticationPortsInterface } from '../infrastructure/config/interfaces/authentication-options.interface.js';
 import { type AuthenticationStrategiesSettingsInterface } from '../infrastructure/config/interfaces/authentication-settings.interface.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
 import { AuthenticationStrategyRegistrationException } from '../infrastructure/exceptions/authentication-strategy-registration.exception.js';
@@ -71,6 +77,30 @@ describe(AuthenticationModule, () => {
       covers(['AUTHN-INV-023', 'AUTHN-FEAT-001'], async () => {
         commonVars();
         commonTests();
+      }),
+    );
+
+    // The type check is the assertion: `tsc` fails on an unused
+    // `@ts-expect-error` if `ports` takes a `token` key again.
+    it(
+      'takes no token port settings',
+      covers('AUTHN-INV-023', () => {
+        const ports: AuthenticationPortsInterface = {
+          user: mockUserPortSettings,
+          password: mockPasswordPortSettings,
+          otp: stubOtpPortSettings,
+          recoveryNotification: stubRecoveryNotificationPortSettings,
+          verifyNotification: stubVerifyNotificationPortSettings,
+          // @ts-expect-error -- there is no token port to configure
+          token: {
+            issueAccessTokenCommand: IssueAccessTokenCommand,
+            issueRefreshTokenCommand: IssueRefreshTokenCommand,
+            verifyAccessTokenQuery: VerifyAccessTokenQuery,
+            verifyRefreshTokenQuery: VerifyRefreshTokenQuery,
+            validateTokenQuery: ValidateTokenQuery,
+          },
+        };
+        expect(Object.keys(ports)).toContain('user');
       }),
     );
   });

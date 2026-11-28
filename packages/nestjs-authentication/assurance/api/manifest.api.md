@@ -1190,15 +1190,12 @@ export const manifest: {
         readonly kind: "INV";
         readonly id: "AUTHN-INV-023";
         readonly status: "observed";
-        readonly title: "The JWT and token ports are always registered";
+        readonly title: "The JWT port is always registered";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/infrastructure/utils/create-jwt-port-provider.ts";
                 readonly symbol: "createJwtPortProvider";
-            }, {
-                readonly file: "src/infrastructure/utils/create-token-port-provider.ts";
-                readonly symbol: "createTokenPortProvider";
             }];
         };
     }, {
@@ -1424,15 +1421,17 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "AUTHN-FEAT-015";
-        readonly status: "candidate";
+        readonly status: "rejected";
+        readonly decidedIn: "AUTHN-DEC-009";
         readonly commitment: "will";
         readonly title: "Replacing the token messages";
         readonly statement: string;
         readonly evidence: {
             readonly code: [{
-                readonly file: "src/domain/ports/token.port.ts";
-                readonly symbol: "TokenPort";
+                readonly file: "src/infrastructure/config/interfaces/authentication-options.interface.ts";
+                readonly symbol: "AuthenticationPortsInterface";
             }];
+            readonly findings: ["AUTHN-FND-027"];
         };
     }, {
         readonly kind: "FEAT";
@@ -1807,11 +1806,6 @@ export const manifest: {
             readonly absentMeans: "The built-in JWT commands and queries.";
             readonly classification: "feature-switch";
             readonly entry: "AUTHN-FEAT-014";
-        }, {
-            readonly path: "ports.token";
-            readonly absentMeans: "The built-in token commands and queries.";
-            readonly classification: "feature-switch";
-            readonly entry: "AUTHN-FEAT-015";
         }];
     };
     readonly ports: [];

@@ -1325,19 +1325,20 @@ Omitting a strategy key entirely disables that strategy.
 The JWT and refresh strategies need a `ports.user` to start: they look up
 the token's user on every call and refuse a missing or inactive one.
 
-To check a token yourself, pick by whether its user must be looked up too:
+To check a token yourself, send one of these queries on your `QueryBus`,
+picked by whether its user must be looked up too:
 
 | Call | Checks |
 | --- | --- |
-| `TokenPort.verifyAccessToken` / `verifyRefreshToken` | The token only |
-| `TokenPort.validateToken(ctx, payload)` | A verified payload's user: `false` for a missing or inactive one |
+| `VerifyAccessTokenQuery` / `VerifyRefreshTokenQuery` | The token only |
+| `ValidateTokenQuery(ctx, payload)` | A verified payload's user: `false` for a missing or inactive one |
 | `ValidateAndVerifyAccessTokenQuery` / `ValidateAndVerifyRefreshTokenQuery` | The token, then its user: throws for a missing or inactive one |
 
 The user checks need a `UserPort`: without one they throw
 `AuthenticationUserPortRequiredException` (500, fault `usage`) before
 checking anything, reporting the missing port as a misconfiguration
 rather than refusing the caller. To check tokens another service issues
-without a `UserPort`, use `verifyAccessToken` / `verifyRefreshToken`.
+without a `UserPort`, use `VerifyAccessTokenQuery` / `VerifyRefreshTokenQuery`.
 
 ### MFA Settings
 
@@ -1398,7 +1399,6 @@ is provided, `user`, `password`, `otp`, `recoveryNotification` and
 ```typescript
 ports: {
   jwt?: JwtPortSettings;                        // optional; defaults are used if omitted
-  token?: TokenPortSettings;                    // optional; defaults are used if omitted
   user: UserPortSettings;                       // required
   password: PasswordPortSettings;               // required
   otp: OtpPortSettings;                         // required
@@ -1411,7 +1411,8 @@ Each setting object maps port methods to Command/Query constructor classes that
 your application registers as CQRS handlers. See the
 [End-to-End Example](#end-to-end-example) for a full wiring pattern.
 
-**Built-in default commands/queries** (exported and reusable for `ports.token`):
+**Built-in token commands/queries** (exported; send them on your
+`CommandBus` / `QueryBus`):
 
 | Symbol | Type |
 |---|---|
@@ -1424,8 +1425,8 @@ your application registers as CQRS handlers. See the
 | `ValidateAndVerifyAccessTokenQuery` | `Query<PlainLiteralObject>` |
 | `ValidateAndVerifyRefreshTokenQuery` | `Query<PlainLiteralObject>` |
 
-The built-in token handlers are always registered — point `ports.token` at
-these classes if you do not need custom token-issuance logic.
+The built-in token handlers are always registered. To change how tokens are
+signed or verified, override `ports.jwt`.
 
 ### Extras
 
@@ -1485,7 +1486,7 @@ The full list of exported exception classes is in the
 The module uses a two-tier CQRS chain for token operations:
 
 ```text
-TokenPort
+Your code
   ↓ dispatches IssueAccessTokenCommand
   → IssueAccessTokenHandler
       ↓ calls JwtPort.signAccessToken()
@@ -1494,12 +1495,9 @@ TokenPort
             ↓ calls JwtService.sign()
 ```
 
-This means you can override at either tier:
-
-- **Override at the JwtPort tier** — provide custom `ports.jwt` settings to
-  swap out the signing/verification CQRS classes (affects raw JWT operations).
-- **Override at the TokenPort tier** — provide custom `ports.token` settings to
-  swap out how access/refresh tokens are issued and verified.
+The override point is the `JwtPort` tier: provide custom `ports.jwt` settings
+to swap out the signing/verification CQRS classes. The token commands and
+queries above it are the module's own and always go through `JwtPort`.
 
 Default `JwtPort` settings use the built-in `SignAccessTokenCommand`,
 `SignRefreshTokenCommand`, `JwtVerifyAccessTokenQuery`, and
@@ -1739,12 +1737,11 @@ first. A guard on the controller runs before one on a method.
 The module's own sign-ins (local login, and the JWT and refresh guards,
 which need a `UserPort` to start) refuse a user whose `active` isn't
 `true`, the same way as a user `UserPort` can't find.
-`TokenPort.validateToken` (its default query, which `ports.token` can
-replace) and the `ValidateAndVerify*` queries look the user up too:
-`validateToken` answers `false` for a missing or inactive user, and the
-`ValidateAndVerify*` queries throw a 401. They require a `UserPort` and
+`ValidateTokenQuery` and the `ValidateAndVerify*` queries look the user up
+too: `ValidateTokenQuery` answers `false` for a missing or inactive user, and
+the `ValidateAndVerify*` queries throw a 401. They require a `UserPort` and
 throw `AuthenticationUserPortRequiredException` (500, `usage`) without one.
-`TokenPort.verifyAccessToken` / `verifyRefreshToken` check only the token.
+`VerifyAccessTokenQuery` / `VerifyRefreshTokenQuery` check only the token.
 A guard of your own looks
 nobody up: refuse inactive users in that guard. An `actorResolver` that
 returns no actor for them refuses only routes with a grant, `assert` (and
@@ -1841,7 +1838,6 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | Symbol | Description |
 |---|---|
 | `JwtPort` / `JwtPortSettings` | Sign/verify raw JWTs |
-| `TokenPort` / `TokenPortSettings` | Issue/verify/validate access and refresh tokens |
 | `UserPort` / `UserPortSettings` | User lookup and email confirmation |
 | `PasswordPort` / `PasswordPortSettings` | Password validation and set |
 | `OtpPort` / `OtpPortSettings` | OTP create/validate/consume/clear |
@@ -1850,9 +1846,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `AUTHENTICATION_JWT_PORT_TOKEN` | Injection token for `JwtPort` |
 
 **Port command/query contracts:** `SignTokenCommandInterface`,
-`JwtVerifyTokenQueryInterface`, `IssueTokenCommandInterface`,
-`VerifyTokenQueryInterface`, `ValidateTokenQueryInterface`,
-`GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
+`JwtVerifyTokenQueryInterface`, `GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
 `GetUserByUsernameQueryInterface`, `GetUserByEmailQueryInterface`,
 `ConfirmUserEmailCommandInterface`,
 `ValidatePasswordCommandInterface`,
@@ -1942,14 +1936,14 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 
 | Symbol | Tier |
 |---|---|
-| `IssueAccessTokenCommand` | TokenPort |
-| `IssueRefreshTokenCommand` | TokenPort |
-| `IssueAuthenticatedResponseCommand` | TokenPort |
-| `VerifyAccessTokenQuery` | TokenPort |
-| `VerifyRefreshTokenQuery` | TokenPort |
-| `ValidateTokenQuery` | TokenPort |
-| `ValidateAndVerifyAccessTokenQuery` (+ `ValidateAndVerifyAccessTokenQueryInterface`) | TokenPort |
-| `ValidateAndVerifyRefreshTokenQuery` (+ `ValidateAndVerifyRefreshTokenQueryInterface`) | TokenPort |
+| `IssueAccessTokenCommand` | Token |
+| `IssueRefreshTokenCommand` | Token |
+| `IssueAuthenticatedResponseCommand` | Token |
+| `VerifyAccessTokenQuery` | Token |
+| `VerifyRefreshTokenQuery` | Token |
+| `ValidateTokenQuery` | Token |
+| `ValidateAndVerifyAccessTokenQuery` (+ `ValidateAndVerifyAccessTokenQueryInterface`) | Token |
+| `ValidateAndVerifyRefreshTokenQuery` (+ `ValidateAndVerifyRefreshTokenQueryInterface`) | Token |
 | `SignAccessTokenCommand` | JwtPort |
 | `SignRefreshTokenCommand` | JwtPort |
 | `JwtVerifyAccessTokenQuery` | JwtPort |

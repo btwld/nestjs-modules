@@ -180,8 +180,6 @@ export interface AuthenticationPortsInterface {
     // (undocumented)
     recoveryNotification: RecoveryNotificationPortSettings;
     // (undocumented)
-    token?: TokenPortSettings;
-    // (undocumented)
     user: UserPortSettings;
     // (undocumented)
     verifyNotification: VerifyNotificationPortSettings;
@@ -442,7 +440,7 @@ export interface GuardsPolicySettingsInterface {
 export function isAuthPublic(...targets: object[]): boolean;
 
 // @public (undocumented)
-export class IssueAccessTokenCommand extends Command<string> implements IssueTokenCommandInterface {
+export class IssueAccessTokenCommand extends Command<string> {
     constructor(ctx: PlainLiteralObject, payload: AuthorizationPayloadInterface);
     // (undocumented)
     readonly ctx: PlainLiteralObject;
@@ -460,20 +458,12 @@ export class IssueAuthenticatedResponseCommand extends Command<AuthenticatedResp
 }
 
 // @public (undocumented)
-export class IssueRefreshTokenCommand extends Command<string> implements IssueTokenCommandInterface {
+export class IssueRefreshTokenCommand extends Command<string> {
     constructor(ctx: PlainLiteralObject, payload: AuthorizationPayloadInterface);
     // (undocumented)
     readonly ctx: PlainLiteralObject;
     // (undocumented)
     readonly payload: AuthorizationPayloadInterface;
-}
-
-// @public (undocumented)
-export interface IssueTokenCommandInterface extends Command<string> {
-    // (undocumented)
-    ctx: PlainLiteralObject;
-    // (undocumented)
-    payload: AuthorizationPayloadInterface;
 }
 
 // @public (undocumented)
@@ -1162,35 +1152,6 @@ export interface TokenOptionsInterface extends Omit<JwtModuleOptions, 'secretOrP
 }
 
 // @public (undocumented)
-export class TokenPort {
-    constructor(portSettings: TokenPortSettings, commandBus: CommandBus, queryBus: QueryBus);
-    // (undocumented)
-    issueAccessToken(ctx: PlainLiteralObject, payload: AuthorizationPayloadInterface): Promise<string>;
-    // (undocumented)
-    issueRefreshToken(ctx: PlainLiteralObject, payload: AuthorizationPayloadInterface): Promise<string>;
-    // (undocumented)
-    validateToken(ctx: PlainLiteralObject, payload: PlainLiteralObject): Promise<boolean>;
-    // (undocumented)
-    verifyAccessToken(ctx: PlainLiteralObject, token: string): Promise<PlainLiteralObject>;
-    // (undocumented)
-    verifyRefreshToken(ctx: PlainLiteralObject, token: string): Promise<PlainLiteralObject>;
-}
-
-// @public (undocumented)
-export interface TokenPortSettings {
-    // (undocumented)
-    issueAccessTokenCommand: Type<IssueTokenCommandInterface>;
-    // (undocumented)
-    issueRefreshTokenCommand: Type<IssueTokenCommandInterface>;
-    // (undocumented)
-    validateTokenQuery: Type<ValidateTokenQueryInterface>;
-    // (undocumented)
-    verifyAccessTokenQuery: Type<VerifyTokenQueryInterface>;
-    // (undocumented)
-    verifyRefreshTokenQuery: Type<VerifyTokenQueryInterface>;
-}
-
-// @public (undocumented)
 export class TokenRevokedEvent implements IEvent {
     constructor(eventContext: EventContextHost, token: TokenInterface & {
         id: string;
@@ -1288,20 +1249,12 @@ export interface ValidatePasswordCommandInterface extends Command<boolean> {
 }
 
 // @public (undocumented)
-export class ValidateTokenQuery extends Query<boolean> implements ValidateTokenQueryInterface {
+export class ValidateTokenQuery extends Query<boolean> {
     constructor(ctx: PlainLiteralObject, payload: PlainLiteralObject);
     // (undocumented)
     readonly ctx: PlainLiteralObject;
     // (undocumented)
     readonly payload: PlainLiteralObject;
-}
-
-// @public (undocumented)
-export interface ValidateTokenQueryInterface extends Query<boolean> {
-    // (undocumented)
-    ctx: PlainLiteralObject;
-    // (undocumented)
-    payload: PlainLiteralObject;
 }
 
 // @public
@@ -1313,7 +1266,7 @@ export interface ValidateUnknownPasswordCommandInterface extends Command<boolean
 }
 
 // @public (undocumented)
-export class VerifyAccessTokenQuery extends Query<PlainLiteralObject> implements VerifyTokenQueryInterface {
+export class VerifyAccessTokenQuery extends Query<PlainLiteralObject> {
     constructor(ctx: PlainLiteralObject, token: string);
     // (undocumented)
     readonly ctx: PlainLiteralObject;
@@ -1363,7 +1316,7 @@ export interface VerifyPolicySettingsInterface extends OtpPolicySettingsInterfac
 }
 
 // @public (undocumented)
-export class VerifyRefreshTokenQuery extends Query<PlainLiteralObject> implements VerifyTokenQueryInterface {
+export class VerifyRefreshTokenQuery extends Query<PlainLiteralObject> {
     constructor(ctx: PlainLiteralObject, token: string);
     // (undocumented)
     readonly ctx: PlainLiteralObject;
@@ -1389,14 +1342,6 @@ export class VerifyService {
     revokeAllUserVerifyToken(ctx: PlainLiteralObject, params: VerifySendParamsInterface): Promise<void>;
     send(ctx: PlainLiteralObject, params: VerifySendParamsInterface): Promise<void>;
     validatePasscode(ctx: PlainLiteralObject, params: VerifyConfirmParamsInterface): Promise<AssigneeRelationInterface | null>;
-}
-
-// @public (undocumented)
-export interface VerifyTokenQueryInterface extends Query<PlainLiteralObject> {
-    // (undocumented)
-    ctx: PlainLiteralObject;
-    // (undocumented)
-    token: string;
 }
 
 // @public (undocumented)

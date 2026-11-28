@@ -115,7 +115,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## AUTHN-FEAT-015
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: rejected · decidedIn: AUTHN-DEC-009
 - statement: sha256:9063dfdb19fe
 - covers: none
 
@@ -399,9 +399,10 @@ Generated from the manifest and the test results. Do not edit.
 ## AUTHN-INV-023
 
 - kind: INV · status: observed
-- statement: sha256:851104d0e575
+- statement: sha256:9be5e67e3ca6
 - covers:
   - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRoot > module should be loaded
+  - packages/nestjs-authentication/src/__tests__/authentication.module.spec.ts › AuthenticationModule > forRoot > takes no token port settings
 
 ## AUTHN-INV-024
 

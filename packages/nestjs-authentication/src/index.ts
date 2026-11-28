@@ -184,13 +184,6 @@ export {
 
 // domain ports
 export {
-  TokenPort,
-  TokenPortSettings,
-  IssueTokenCommandInterface,
-  VerifyTokenQueryInterface,
-  ValidateTokenQueryInterface,
-} from './domain/ports/token.port.js';
-export {
   UserPort,
   UserPortSettings,
   AuthenticationUserInterface,
@@ -234,7 +227,7 @@ export {
 // ports options
 export { AuthenticationPortsInterface } from './infrastructure/config/interfaces/authentication-options.interface.js';
 
-// default CQRS commands/queries (for TokenPort)
+// default CQRS commands/queries for issuing and checking tokens
 export { IssueAccessTokenCommand } from './application/commands/impl/issue-access-token.command.js';
 export { IssueRefreshTokenCommand } from './application/commands/impl/issue-refresh-token.command.js';
 export { IssueAuthenticatedResponseCommand } from './application/commands/impl/issue-authenticated-response.command.js';

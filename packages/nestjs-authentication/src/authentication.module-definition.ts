@@ -56,7 +56,6 @@ import { createRecoveryPolicyProvider } from './infrastructure/utils/create-reco
 import { createRecoveryServiceProvider } from './infrastructure/utils/create-recovery-service-provider.js';
 import { createRefreshStrategyPolicyProvider } from './infrastructure/utils/create-refresh-strategy-policy-provider.js';
 import { createRefreshStrategyProvider } from './infrastructure/utils/create-refresh-strategy-provider.js';
-import { createTokenPortProvider } from './infrastructure/utils/create-token-port-provider.js';
 import { createUserPortProvider } from './infrastructure/utils/create-user-port-provider.js';
 import { createVerifyNotificationPortProvider } from './infrastructure/utils/create-verify-notification-port-provider.js';
 import { createVerifyPolicyProvider } from './infrastructure/utils/create-verify-policy-provider.js';
@@ -167,7 +166,7 @@ export function createAuthenticationProviders(options: {
     SignRefreshTokenHandler,
     JwtVerifyAccessTokenHandler,
     JwtVerifyRefreshTokenHandler,
-    // CQRS handlers — TokenPort default handlers (application)
+    // CQRS handlers — issuing and checking tokens (application)
     IssueAccessTokenHandler,
     IssueRefreshTokenHandler,
     VerifyAccessTokenHandler,
@@ -209,7 +208,6 @@ export function createAuthenticationProviders(options: {
 export function createAuthenticationPortProviders(): Provider[] {
   return [
     createJwtPortProvider(RAW_OPTIONS_TOKEN),
-    createTokenPortProvider(RAW_OPTIONS_TOKEN),
     createUserPortProvider(RAW_OPTIONS_TOKEN),
     createPasswordPortProvider(RAW_OPTIONS_TOKEN),
     createOtpPortProvider(RAW_OPTIONS_TOKEN),

@@ -1357,20 +1357,16 @@ export const manifest = defineManifest({
       kind: 'INV',
       id: 'AUTHN-INV-023',
       status: 'observed',
-      title: 'The JWT and token ports are always registered',
+      title: 'The JWT port is always registered',
       statement:
-        'The JWT port and the token port are always registered, an app’s ' +
-        'ports.jwt or ports.token merged over the built-in messages key by ' +
-        'key.',
+        'The JWT port is always registered, an app’s ports.jwt merged over ' +
+        'the built-in messages key by key; there is no token port to ' +
+        'configure.',
       evidence: {
         code: [
           {
             file: `${UTILS}/create-jwt-port-provider.ts`,
             symbol: 'createJwtPortProvider',
-          },
-          {
-            file: `${UTILS}/create-token-port-provider.ts`,
-            symbol: 'createTokenPortProvider',
           },
         ],
       },
@@ -1661,14 +1657,21 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'AUTHN-FEAT-015',
-      status: 'candidate',
+      status: 'rejected',
+      decidedIn: 'AUTHN-DEC-009',
       commitment: 'will',
       title: 'Replacing the token messages',
       statement:
         'ports.token replaces the commands and queries of the token port, ' +
         'key by key.',
       evidence: {
-        code: [{ file: 'src/domain/ports/token.port.ts', symbol: 'TokenPort' }],
+        code: [
+          {
+            file: 'src/infrastructure/config/interfaces/authentication-options.interface.ts',
+            symbol: 'AuthenticationPortsInterface',
+          },
+        ],
+        findings: ['AUTHN-FND-027'],
       },
     },
     {
@@ -2143,12 +2146,6 @@ export const manifest = defineManifest({
         absentMeans: 'The built-in JWT commands and queries.',
         classification: 'feature-switch',
         entry: 'AUTHN-FEAT-014',
-      },
-      {
-        path: 'ports.token',
-        absentMeans: 'The built-in token commands and queries.',
-        classification: 'feature-switch',
-        entry: 'AUTHN-FEAT-015',
       },
     ],
   },

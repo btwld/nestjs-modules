@@ -201,13 +201,13 @@
     "fingerprint": "AUTHN-FEAT-015|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "settled",
     "cites": "AUTHN-FEAT-015",
     "summary": "No test overrides ports.token.",
     "evidence": ["packages/nestjs-authentication/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "AUTHN-DEC-009"
   },
   {
     "id": "AUTHN-FND-017",
@@ -352,7 +352,7 @@
     "fingerprint": "AUTHN-FEAT-015|doc-claim",
     "aliases": [],
     "kind": "gap",
-    "status": "open",
+    "status": "settled",
     "cites": "AUTHN-FEAT-015",
     "summary": "ports.token has no effect: the token port it configures is registered, but nothing injects or exports it, so an app's override changes nothing and nothing reports it. The README says it changes how tokens are issued and verified.",
     "evidence": [
@@ -362,6 +362,6 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-25",
-    "resolution": null
+    "resolution": "AUTHN-DEC-009"
   }
 ]
