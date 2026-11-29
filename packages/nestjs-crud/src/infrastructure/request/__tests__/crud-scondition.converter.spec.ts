@@ -1,5 +1,3 @@
-import { BadRequestException } from '@nestjs/common';
-
 import {
   Where,
   WhereCompoundOperator,
@@ -9,6 +7,7 @@ import {
 import { covers } from '../../../manifest.covers.js';
 import { type SCondition } from '../crud-query.types.js';
 import { SConditionConverter } from '../crud-scondition.converter.js';
+import { CrudQueryParserException } from '../exceptions/crud-query-parser.exception.js';
 
 interface TestEntity {
   id: string;
@@ -481,7 +480,7 @@ describe('SConditionConverter', () => {
       covers('CRUD-SEC-028', ({ json }) => {
         expect(() =>
           SConditionConverter.convert<TestEntity>(JSON.parse(json)),
-        ).toThrow(BadRequestException);
+        ).toThrow(CrudQueryParserException);
       }),
     );
   });
@@ -533,22 +532,22 @@ describe('SConditionConverter', () => {
 
   describe('validation errors', () => {
     it(
-      'should throw BadRequestException for $in with non-array value',
+      'should throw CrudQueryParserException for $in with non-array value',
       covers('CRUD-SEC-012', () => {
         expect(() =>
           SConditionConverter.convert<TestEntity>({
             status: { $in: 'not-array' },
           }),
-        ).toThrow(BadRequestException);
+        ).toThrow(CrudQueryParserException);
       }),
     );
 
-    it('should throw BadRequestException for $nin with non-array value', () => {
+    it('should throw CrudQueryParserException for $nin with non-array value', () => {
       expect(() =>
         SConditionConverter.convert<TestEntity>({
           status: { $nin: 'not-array' },
         }),
-      ).toThrow(BadRequestException);
+      ).toThrow(CrudQueryParserException);
     });
 
     it('should throw with message containing "requires array" for $in', () => {
@@ -560,22 +559,22 @@ describe('SConditionConverter', () => {
     });
 
     it(
-      'should throw BadRequestException for $between with single element',
+      'should throw CrudQueryParserException for $between with single element',
       covers('CRUD-SEC-012', () => {
         expect(() =>
           SConditionConverter.convert<TestEntity>({
             age: { $between: [1] as unknown as number },
           }),
-        ).toThrow(BadRequestException);
+        ).toThrow(CrudQueryParserException);
       }),
     );
 
-    it('should throw BadRequestException for $between with non-array', () => {
+    it('should throw CrudQueryParserException for $between with non-array', () => {
       expect(() =>
         SConditionConverter.convert<TestEntity>({
           age: { $between: 42 as unknown as number },
         }),
-      ).toThrow(BadRequestException);
+      ).toThrow(CrudQueryParserException);
     });
 
     it('should throw with BETWEEN message for invalid $between', () => {
@@ -586,12 +585,12 @@ describe('SConditionConverter', () => {
       ).toThrow(/BETWEEN operator requires an array with two elements/);
     });
 
-    it('should throw BadRequestException for empty operator object', () => {
+    it('should throw CrudQueryParserException for empty operator object', () => {
       expect(() =>
         SConditionConverter.convert<TestEntity>({
           age: {} as unknown as number,
         }),
-      ).toThrow(BadRequestException);
+      ).toThrow(CrudQueryParserException);
     });
 
     it('should throw with "Empty filter operator object" message', () => {

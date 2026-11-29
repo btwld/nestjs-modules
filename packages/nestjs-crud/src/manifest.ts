@@ -1478,6 +1478,25 @@ export const manifest = defineManifest({
       },
     },
     {
+      kind: 'INV',
+      id: 'CRUD-INV-032',
+      status: 'observed',
+      title: 'A malformed search is a parser refusal',
+      statement: `Every malformed s search is refused with 400 CRUD_QUERY_PARSER_ERROR: one that is not JSON or not an object, a non-array $and or $or, an $and beside other keys, an empty operator object, an unknown operator, and an $in, $nin or $between not given the values it takes.`,
+      evidence: {
+        code: [
+          {
+            file: 'src/infrastructure/request/crud-scondition.converter.ts',
+            symbol: 'SConditionConverter',
+          },
+          {
+            file: 'src/infrastructure/request/crud-query.parser.ts',
+            symbol: 'CrudQueryParser#parseSearchQueryParam',
+          },
+        ],
+      },
+    },
+    {
       kind: 'FEAT',
       id: 'CRUD-FEAT-001',
       status: 'observed',

@@ -1066,6 +1066,9 @@ section](../nestjs-repository/README.md#soft-deleted-immutability).
 | `$nnull` | Not null (no value needed) |
 | `$between` | Between exactly two values (comma-separated) |
 
+A search (`s`) naming any other operator, even beside one of these, is
+refused with `400` `CRUD_QUERY_PARSER_ERROR`, as is any malformed search.
+
 ### Filter Combination Rules
 
 - Multiple `filter` params are AND-combined

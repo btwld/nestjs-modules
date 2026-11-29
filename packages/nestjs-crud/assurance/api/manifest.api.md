@@ -994,6 +994,21 @@ export const manifest: {
             }];
         };
     }, {
+        readonly kind: "INV";
+        readonly id: "CRUD-INV-032";
+        readonly status: "observed";
+        readonly title: "A malformed search is a parser refusal";
+        readonly statement: "Every malformed s search is refused with 400 CRUD_QUERY_PARSER_ERROR: one that is not JSON or not an object, a non-array $and or $or, an $and beside other keys, an empty operator object, an unknown operator, and an $in, $nin or $between not given the values it takes.";
+        readonly evidence: {
+            readonly code: [{
+                readonly file: "src/infrastructure/request/crud-scondition.converter.ts";
+                readonly symbol: "SConditionConverter";
+            }, {
+                readonly file: "src/infrastructure/request/crud-query.parser.ts";
+                readonly symbol: "CrudQueryParser#parseSearchQueryParam";
+            }];
+        };
+    }, {
         readonly kind: "FEAT";
         readonly id: "CRUD-FEAT-001";
         readonly status: "observed";

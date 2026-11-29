@@ -796,6 +796,25 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-crud/src/__tests__/crud-response-paths.e2e-spec.ts › the response paths a CRUD request carries (e2e) > cannot be changed by code that runs before the policy
   - packages/nestjs-crud/src/__tests__/crud-response-paths.e2e-spec.ts › the response paths a CRUD request carries (e2e) > follow an operation’s own serialization schema
 
+## CRUD-INV-032
+
+- kind: INV · status: observed
+- statement: sha256:cd927d69fcc2
+- covers:
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'that is not JSON' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'that is not an object' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with $and beside other keys' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with a non-array $and' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with a non-array $or' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with an $in not given an array' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with an $nin not given an array' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with an empty operator object' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with an unknown operator beside a kno…' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with an unknown operator in a nested …' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > 'with an unknown operator' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > with a between condition given 'one value' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > with a between condition given 'three values' is refused with 400 CRUD_QUERY_PARSER_ERROR
+
 ## CRUD-OVR-001
 
 - kind: OVR · status: accepted · decidedIn: CRUD-DEC-020
@@ -1012,8 +1031,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: accepted · decidedIn: CRUD-DEC-004
 - statement: sha256:e9f1ef9bc63d
 - covers:
-  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > validation errors > should throw BadRequestException for $between with single element
-  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > validation errors > should throw BadRequestException for $in with non-array value
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > validation errors > should throw CrudQueryParserException for $between with single element
+  - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-scondition.converter.spec.ts › SConditionConverter > validation errors > should throw CrudQueryParserException for $in with non-array value
 
 ## CRUD-SEC-013
 
@@ -1343,6 +1362,8 @@ Generated from the manifest and the test results. Do not edit.
 - kind: SEC · status: candidate
 - statement: sha256:836b69e65bd3
 - covers:
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > with a between condition given 'one value' is refused with 400 CRUD_QUERY_PARSER_ERROR
+  - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > with a between condition given 'three values' is refused with 400 CRUD_QUERY_PARSER_ERROR
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1, which does not give two values
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse filter > refuses foo||$between||1,2,3, which does not give two values
   - packages/nestjs-crud/src/infrastructure/request/__tests__/crud-query.parser.spec.ts › #request-query > CrudQueryParser > #parseQuery > #parse or > refuses foo||$between||1, which does not give two values

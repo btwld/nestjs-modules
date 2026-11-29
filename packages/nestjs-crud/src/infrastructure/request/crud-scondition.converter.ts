@@ -1,4 +1,4 @@
-import { BadRequestException, type PlainLiteralObject } from '@nestjs/common';
+import { type PlainLiteralObject } from '@nestjs/common';
 
 import { isObject } from '@concepta/nestjs-core';
 import { Where, type WhereClause } from '@concepta/nestjs-repository';
@@ -12,6 +12,11 @@ import {
   type SFieldOperator,
 } from './crud-query.types.js';
 import { COMPARISON_OPERATORS } from './crud-query.validator.js';
+import { CrudQueryParserException } from './exceptions/crud-query-parser.exception.js';
+
+/** A malformed search, refused as every malformed query parameter is. */
+const malformed = (message: string): CrudQueryParserException =>
+  new CrudQueryParserException({ message });
 
 /**
  * Converts SCondition search trees (from ?s= JSON query param)
@@ -50,17 +55,17 @@ export class SConditionConverter {
     const { $and, $or } = search;
 
     if ($and !== undefined && !Array.isArray($and)) {
-      throw new BadRequestException('Invalid search: $and must be an array');
+      throw malformed('Invalid search: $and must be an array');
     }
 
     if ($or !== undefined && !Array.isArray($or)) {
-      throw new BadRequestException('Invalid search: $or must be an array');
+      throw malformed('Invalid search: $or must be an array');
     }
 
     // $and stands alone: each branch is ANDed, and so are the branches
     if ($and !== undefined) {
       if (Object.keys(search).length > 1) {
-        throw new BadRequestException(
+        throw malformed(
           'Invalid search: $and cannot have other keys beside it',
         );
       }
@@ -141,6 +146,8 @@ export class SConditionConverter {
   ): WhereClause[] {
     const conditions: WhereClause[] = [];
 
+    this.refuseUnknownOperators(operators, true);
+
     for (const key of COMPARISON_OPERATORS) {
       if (key in operators) {
         conditions.push(this.mapCondOperator(field, key, operators[key]));
@@ -150,6 +157,7 @@ export class SConditionConverter {
     // Handle nested $or — e.g. { $or: { $null: true, $eq: 1 } }
     if (operators.$or) {
       const orOperators = operators.$or;
+      this.refuseUnknownOperators(orOperators, false);
       const orConditions: WhereClause[] = [];
       for (const key of COMPARISON_OPERATORS) {
         if (key in orOperators) {
@@ -167,7 +175,7 @@ export class SConditionConverter {
     }
 
     if (conditions.length === 0) {
-      throw new BadRequestException('Empty filter operator object');
+      throw malformed('Empty filter operator object');
     }
 
     if (conditions.length === 1) {
@@ -190,27 +198,37 @@ export class SConditionConverter {
       (operator === CondOperator.IN || operator === CondOperator.NOT_IN) &&
       !Array.isArray(value)
     ) {
-      throw new BadRequestException(
-        `${sanitizeForMessage(operator)} requires array`,
-      );
+      throw malformed(`${sanitizeForMessage(operator)} requires array`);
     }
 
     if (operator === CondOperator.BETWEEN) {
       if (!Array.isArray(value) || value.length !== 2) {
-        throw new BadRequestException(
-          'BETWEEN operator requires an array with two elements',
-        );
+        throw malformed('BETWEEN operator requires an array with two elements');
       }
     }
 
-    const factory = COND_OPERATOR_FACTORY[operator];
+    return COND_OPERATOR_FACTORY[operator](field, value);
+  }
 
-    if (!factory) {
-      throw new BadRequestException(
-        `Unknown filter operator '${sanitizeForMessage(operator)}'`,
+  /**
+   * Refuse a key of an operator object that is no operator: read as
+   * nothing, it would drop the condition it meant to add. `$or` is a key
+   * only of a field's own operators.
+   */
+  private static refuseUnknownOperators(
+    operators: PlainLiteralObject,
+    allowOr: boolean,
+  ): void {
+    const unknown = Object.keys(operators).find(
+      (key) =>
+        !(allowOr && key === '$or') &&
+        !COMPARISON_OPERATORS.some((operator) => operator === key),
+    );
+
+    if (unknown !== undefined) {
+      throw malformed(
+        `Unknown filter operator '${sanitizeForMessage(unknown)}'`,
       );
     }
-
-    return factory(field, value);
   }
 }
