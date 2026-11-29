@@ -19,7 +19,7 @@
     "fingerprint": "REPOSITORY-FEAT-005|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-005",
     "summary": "No spec uses createMockRepository; only createMockTransaction is exercised.",
     "evidence": [
@@ -27,7 +27,7 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "009b7abc"
   },
   {
     "id": "REPOSITORY-FND-003",
@@ -49,7 +49,7 @@
     "fingerprint": "REPOSITORY-FEAT-016|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-016",
     "summary": "No test asserts what a repository's metadata reports.",
     "evidence": [
@@ -57,14 +57,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "1b29ec5f"
   },
   {
     "id": "REPOSITORY-FND-005",
     "fingerprint": "REPOSITORY-FEAT-037|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-037",
     "summary": "No test asserts that every refusal carries a fixed errorCode; several refusals carry none (see the throws-code finding).",
     "evidence": [
@@ -72,7 +72,7 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "08a5447b"
   },
   {
     "id": "REPOSITORY-FND-006",
@@ -109,7 +109,7 @@
     "fingerprint": "REPOSITORY-FEAT-037|throws-code",
     "aliases": [],
     "kind": "gap",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-037",
     "summary": "Several read refusals throw a plain RuntimeException with no errorCode of their own: an unknown relation, a filter or sort on a relation the read does not join, a sort through a to-many relation, a sort direction other than ASC or DESC, and a filter past the branch limit.",
     "evidence": [
@@ -118,14 +118,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "08a5447b"
   },
   {
     "id": "REPOSITORY-FND-009",
     "fingerprint": "REPOSITORY-INV-010|doc-claim",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-INV-010",
     "summary": "README \"Cancellation and timeouts\" says a new run() on the same ctx while abandoned work runs rejects with TransactionScopeFailedException; one that makes a repository call rejects with TransactionDoomedException.",
     "evidence": [
@@ -134,14 +134,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-010",
     "fingerprint": "REPOSITORY|.:CascadeWriteException|doc-claim|README.md",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "The README Exceptions table's CascadeWriteException row leaves out the 409 for a to-one relation found with more than one stored row.",
     "evidence": [
       "README.md#exceptions",
@@ -149,14 +149,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-011",
     "fingerprint": "REPOSITORY|.:HookBootException|doc-claim|README.md",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "The README Exceptions table says HookBootException lists every failure; the bind-time refusals (the same class twice, no hook resolver) throw on the first offender.",
     "evidence": [
       "README.md#exceptions",
@@ -164,14 +164,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-012",
     "fingerprint": "REPOSITORY|.:RepositoryModule#forRoot|doc-claim|README.md",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "The README's cascade startup list leaves out the refusal for a relation whose on.to is not a column of the related repository.",
     "evidence": [
       "README.md#cascading-writes",
@@ -179,28 +179,28 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-013",
     "fingerprint": "REPOSITORY|.:RepositoryUnboundException|doc-claim|src/exceptions/repository-unbound.exception.ts",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "RepositoryUnboundException's message and TSDoc list row scope, hooks and write policy as what an unbound repository lacks; authority, activity and cascade are bound too.",
     "evidence": [
       "src/exceptions/repository-unbound.exception.ts:RepositoryUnboundException"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "ff886806"
   },
   {
     "id": "REPOSITORY-FND-014",
     "fingerprint": "REPOSITORY|.:TransactionScope#onApplicationBootstrap|doc-claim|src/transaction/transaction-scope.ts",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "TransactionScope#onApplicationBootstrap's TSDoc says transaction factories register through forFeature; they register through forRoot.",
     "evidence": [
       "src/transaction/transaction-scope.ts:TransactionScope#onApplicationBootstrap",
@@ -208,14 +208,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-015",
     "fingerprint": "REPOSITORY|.:WritePolicyBootException|doc-claim|README.md",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "The README write-policy startup-checks table leaves out the refusal of a cascade from a mutable entity into append-only rows; it appears only under Cascading writes.",
     "evidence": [
       "README.md#write-policy",
@@ -223,14 +223,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-016",
     "fingerprint": "REPOSITORY|.:WritePolicyBootException|doc-claim|src/write-policy/exceptions/write-policy-boot.exception.ts",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "WritePolicyBootException's TSDoc lists a declaration that never reached the adapter, a check that no longer exists, and leaves out the checks it does carry.",
     "evidence": [
       "src/write-policy/exceptions/write-policy-boot.exception.ts:WritePolicyBootException",
@@ -238,14 +238,14 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-017",
     "fingerprint": "REPOSITORY|./optional/outbox:UnsupportedDurableDriverException|doc-claim|README.md",
     "aliases": [],
     "kind": "stale-doc",
-    "status": "open",
+    "status": "fixed",
     "summary": "UnsupportedDurableDriverException (DURABLE_DRIVER_UNSUPPORTED) is missing from the README Exceptions table.",
     "evidence": [
       "README.md#exceptions",
@@ -253,7 +253,7 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "0092aa67"
   },
   {
     "id": "REPOSITORY-FND-018",
@@ -613,7 +613,7 @@
     "fingerprint": "REPOSITORY-FEAT-032|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "REPOSITORY-FEAT-032",
     "summary": "No test asserts that withDeleted returns soft-deleted rows on the relations a read joins; the covers show only that the option reaches the adapter with the join, and that the entity's own soft-deleted rows return.",
     "evidence": [
@@ -622,7 +622,7 @@
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
-    "resolution": null
+    "resolution": "1b29ec5f"
   },
   {
     "id": "REPOSITORY-FND-044",

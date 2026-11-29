@@ -43,39 +43,39 @@
     "fingerprint": "ACCESS-FEAT-027|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-FEAT-027",
     "summary": "No test asserts that every exception the module throws extends AccessControlException; the exception spec checks each class's fault and errorCode only.",
     "evidence": ["packages/nestjs-access-control/assurance/manifest.lock.md"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-005",
     "fingerprint": "ACCESS-SEC-034|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-034",
     "summary": "No test checks which filter runs in an application started with appFilter false or with an interceptor of its own; an e2e app with appFilter false is checked only to start.",
     "evidence": ["src/__tests__/access-control.module.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-006",
     "fingerprint": "ACCESS-SEC-037|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-037",
     "summary": "No test asserts that without an actorResolver the module registers no actor overlay.",
     "evidence": ["src/gateways/__tests__/access-context.overlay.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "6a9bed00"
   },
   {
     "id": "ACCESS-FND-007",
@@ -95,65 +95,65 @@
     "fingerprint": "ACCESS-SEC-017|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-017",
     "summary": "No test in this package asserts that a rule with conditions is refused, in settings.grants at startup or from a grants provider at call time.",
     "evidence": ["src/domain/services/__tests__/access-control.service.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-009",
     "fingerprint": "ACCESS-FEAT-002|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-FEAT-002",
     "summary": "No test asserts that forFeature without a forRoot fails at startup.",
     "evidence": ["src/__tests__/access-control.module.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-010",
     "fingerprint": "ACCESS-FEAT-009|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-FEAT-009",
     "summary": "No test asserts that a route naming an access query service no module registers fails the call.",
     "evidence": ["src/__tests__/access-control.module.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-011",
     "fingerprint": "ACCESS-SEC-026|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-026",
     "summary": "No cover of the entry asserts how assertFields decides under an authority; the attack e2e reaches that path, but its 403 could come from access control or the repository.",
     "evidence": ["src/domain/services/__tests__/access-control.service.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-012",
     "fingerprint": "ACCESS-SEC-025|untested",
     "aliases": [],
     "kind": "untested-guarantee",
-    "status": "open",
+    "status": "fixed",
     "cites": "ACCESS-SEC-025",
     "summary": "No test asserts that a denied refusal carries no gate when no allow covers the whole resource.",
     "evidence": ["src/domain/services/__tests__/access-control.service.spec.ts"],
     "mergedFrom": [],
     "firstSeen": "2026-11-23",
-    "resolution": null
+    "resolution": "86dfd41e"
   },
   {
     "id": "ACCESS-FND-013",
