@@ -741,16 +741,19 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'CRUD-SEC-033',
-      status: 'candidate',
-      title: 'A filter $between gives two values',
-      statement:
-        'A filter or or condition with $between must give exactly two ' +
-        'values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.',
+      status: 'accepted',
+      decidedIn: 'CRUD-DEC-023',
+      title: 'A $between gives two values',
+      statement: `A filter or or condition, or an s search, with $between must give exactly two values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.`,
       evidence: {
         code: [
           {
             file: 'src/infrastructure/request/crud-query.parser.ts',
             symbol: 'CrudQueryParser#conditionParser',
+          },
+          {
+            file: 'src/infrastructure/request/crud-scondition.converter.ts',
+            symbol: 'SConditionConverter',
           },
         ],
         decisions: ['CRUD-DEC-023'],

@@ -1359,8 +1359,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## CRUD-SEC-033
 
-- kind: SEC · status: candidate
-- statement: sha256:836b69e65bd3
+- kind: SEC · status: accepted · decidedIn: CRUD-DEC-023
+- statement: sha256:06137139f4a0
 - covers:
   - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > with a between condition given 'one value' is refused with 400 CRUD_QUERY_PARSER_ERROR
   - packages/nestjs-crud/src/__tests__/crud-search-refusals.e2e-spec.ts › a malformed s search (e2e) > with a between condition given 'three values' is refused with 400 CRUD_QUERY_PARSER_ERROR

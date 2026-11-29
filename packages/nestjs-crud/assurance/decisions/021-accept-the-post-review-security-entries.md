@@ -62,4 +62,5 @@ Not recorded in the source.
 
 ## More Information
 
-Decided by Marshall Sorenson on 2026-11-23.
+Decided by Marshall Sorenson on 2026-11-23. CRUD-SEC-033's wording is
+superseded by CRUD-DEC-023 (2026-11-28).

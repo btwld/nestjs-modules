@@ -1,6 +1,6 @@
 ---
 id: CRUD-DEC-023
-status: proposed
+status: accepted
 date: 2026-11-28
 decision-makers: [Marshall Sorenson]
 consulted: []
@@ -53,4 +53,6 @@ application of a search `$between` given one value and three, listed in
 ## More Information
 
 Supersedes CRUD-DEC-021 for CRUD-SEC-033 only; the rest of that record
-stands. Proposed on 2026-11-28 (CRUD-FND-067).
+stands. Proposed on 2026-11-28 (CRUD-FND-067); the refusal was built in
+`09605b82`, alongside CRUD-INV-032 for every malformed search. Accepted by
+Marshall Sorenson on 2026-11-28.

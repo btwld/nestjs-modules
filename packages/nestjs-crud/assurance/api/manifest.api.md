@@ -494,13 +494,17 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "CRUD-SEC-033";
-        readonly status: "candidate";
-        readonly title: "A filter $between gives two values";
-        readonly statement: string;
+        readonly status: "accepted";
+        readonly decidedIn: "CRUD-DEC-023";
+        readonly title: "A $between gives two values";
+        readonly statement: "A filter or or condition, or an s search, with $between must give exactly two values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.";
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/infrastructure/request/crud-query.parser.ts";
                 readonly symbol: "CrudQueryParser#conditionParser";
+            }, {
+                readonly file: "src/infrastructure/request/crud-scondition.converter.ts";
+                readonly symbol: "SConditionConverter";
             }];
             readonly decisions: ["CRUD-DEC-023"];
             readonly findings: ["CRUD-FND-067"];
