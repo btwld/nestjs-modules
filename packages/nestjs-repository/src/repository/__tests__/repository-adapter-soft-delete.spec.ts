@@ -1,5 +1,6 @@
 import { SoftDeletedImmutableException } from '../../exceptions/soft-deleted-immutable.exception.js';
 import { covers } from '../../manifest.covers.js';
+import { bindRepository } from '../repository-adapter.js';
 
 import {
   type TestEntity,
@@ -32,7 +33,7 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
 
   beforeEach(() => {
     adapter = new TrackingTestRepositoryAdapter('test-entity');
-    adapter.bind({});
+    bindRepository(adapter, {});
   });
 
   describe('update', () => {
@@ -155,7 +156,7 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       'should check the row a hook names, when the caller named %s',
       covers('REPOSITORY-SEC-005', async ([_case, payload]) => {
         const rewriting = new KeyRewritingAdapter('test-entity');
-        rewriting.bind({});
+        bindRepository(rewriting, {});
         rewriting.findOneResult = softDeletedEntity();
 
         await expect(rewriting.upsert(payload)).rejects.toThrow(
@@ -290,7 +291,7 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
       'should refuse %s before the adapter',
       covers('REPOSITORY-INV-001', async ([operation, run]) => {
         const noDeleteDate = new NoDeleteDateAdapter('test-entity');
-        noDeleteDate.bind({});
+        bindRepository(noDeleteDate, {});
 
         await expect(run(noDeleteDate)).rejects.toThrow(
           expect.objectContaining({

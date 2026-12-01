@@ -10,6 +10,7 @@ import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recordin
 import { ReadOnlyScopeWriteException } from '../../exceptions/read-only-scope-write.exception.js';
 import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
+import { bindRepository } from '../../repository/repository-adapter.js';
 import { type TransactionContextInterface } from '../interfaces/transaction-context.interface.js';
 import { type TransactionInterface } from '../interfaces/transaction.interface.js';
 import { TransactionFactoryRegistry } from '../transaction-factory-registry.js';
@@ -73,7 +74,7 @@ async function refusedInReadOnlyRun(
   write: (typeof WRITES)[number][1],
 ) {
   const repo = new SoftDeletingRepository('employees');
-  repo.bind({});
+  bindRepository(repo, {});
   const error = await scopeOf(withFactory)
     .runReadOnly({}, (txCtx) => write(repo, txCtx))
     .then(
@@ -119,7 +120,7 @@ describe('a write inside a read-only scope', () => {
 
   it('lets a read run inside a read-only scope', async () => {
     const repo = new SoftDeletingRepository('employees');
-    repo.bind({});
+    bindRepository(repo, {});
 
     await expect(
       scopeOf(false).runReadOnly({}, (txCtx) => repo.find({ ctx: txCtx })),
@@ -128,7 +129,7 @@ describe('a write inside a read-only scope', () => {
 
   it('lets a write run inside a read-write scope', async () => {
     const repo = new SoftDeletingRepository('employees');
-    repo.bind({});
+    bindRepository(repo, {});
 
     await scopeOf(false).run({}, (txCtx) =>
       repo.create({ id: 'e2' }, { ctx: txCtx }),

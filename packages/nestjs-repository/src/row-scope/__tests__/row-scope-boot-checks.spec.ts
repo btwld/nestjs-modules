@@ -9,7 +9,11 @@ import { type RepositoryFederationBinding } from '../../repository/interfaces/re
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryRelationMetadataInterface } from '../../repository/interfaces/repository-relation-metadata.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  attachRowScope,
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { RepositoryRegistryService } from '../../services/repository-registry.service.js';
 import { type RowScopeRegistration } from '../interfaces/row-scope-registration.interface.js';
 import {
@@ -54,7 +58,7 @@ class StubAdapter extends RepositoryAdapter<PlainLiteralObject> {
     federation?: RepositoryFederationBinding,
   ) {
     super(entityKey);
-    this.bind({ rowScope: declaration, federation });
+    bindRepository(this, { rowScope: declaration, federation });
     this.metadata = {
       name: entityName,
       type: EntityClass as Type<PlainLiteralObject>,
@@ -115,7 +119,7 @@ const open = { access: 'open', reason: 'shared reference data' } as const;
 
 const boundScoped = (entityKey: string, entityName: string): StubAdapter => {
   const adapter = new StubAdapter(entityKey, entityName, scoped);
-  adapter.setRowScopeResolver(new Resolver());
+  attachRowScope(adapter, new Resolver());
   return adapter;
 };
 
@@ -197,7 +201,7 @@ describe('row scope boot checks', () => {
         [],
         'urn:memory:documents',
       );
-      invoices.setRowScopeResolver(new Resolver());
+      attachRowScope(invoices, new Resolver());
 
       const failures = checkRelationsIntoScoped([
         invoices,
@@ -325,7 +329,8 @@ describe('row scope boot checks', () => {
       'refuses an entity with no primary key, naming it',
       covers('REPOSITORY-SEC-049', () => {
         expect(() =>
-          new KeylessAdapter('orders', 'Order', scoped).setRowScopeResolver(
+          attachRowScope(
+            new KeylessAdapter('orders', 'Order', scoped),
             new Resolver(),
           ),
         ).toThrow(
@@ -339,7 +344,8 @@ describe('row scope boot checks', () => {
       'refuses a scope column the entity does not have, naming it',
       covers('REPOSITORY-SEC-049', () => {
         expect(() =>
-          new StubAdapter('orders', 'Order', scoped).setRowScopeResolver(
+          attachRowScope(
+            new StubAdapter('orders', 'Order', scoped),
             new TenantResolver(),
           ),
         ).toThrow(

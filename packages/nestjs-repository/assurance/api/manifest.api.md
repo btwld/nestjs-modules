@@ -331,7 +331,7 @@ export const manifest: {
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#setAuthority";
+                readonly symbol: "attachAuthority";
             }, {
                 readonly file: "src/repository.module-definition.ts";
                 readonly symbol: "assertResolversNotRequestScoped";
@@ -870,7 +870,7 @@ export const manifest: {
                 readonly symbol: "checkDeclarationCompleteness";
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#setRowScopeResolver";
+                readonly symbol: "attachRowScope";
             }];
         };
     }, {
@@ -1446,10 +1446,10 @@ export const manifest: {
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#bind";
+                readonly symbol: "bindRepository";
             }, {
                 readonly file: "src/repository/repository-adapter.ts";
-                readonly symbol: "RepositoryAdapter#setRowScopeResolver";
+                readonly symbol: "attachRowScope";
             }];
         };
     }, {
@@ -1503,6 +1503,12 @@ export const manifest: {
             }, {
                 readonly file: "src/repository-binding.check.ts";
                 readonly symbol: "RepositoryBindingCheck#getBinding";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "attachedFromDeclarations";
+            }, {
+                readonly file: "src/repository/repository-adapter.ts";
+                readonly symbol: "bindRepository";
             }];
         };
     }, {

@@ -18,6 +18,7 @@ import {
 } from '../interfaces/repository-options.interface.js';
 import { type RepositoryInterface } from '../interfaces/repository.interface.js';
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import { attachRowScope, bindRepository } from '../repository-adapter.js';
 import { SortOrder } from '../repository.types.js';
 import { Where } from '../where.helpers.js';
 
@@ -88,7 +89,7 @@ describe('what a read may name', () => {
         ],
         async () => {
           const repo = new ReadRecordingFixture('employees');
-          repo.bind({});
+          bindRepository(repo, {});
           const options: RepositoryFindOptions<EmployeeFixture> = {
             select: ['id', 'name'],
             join: JOIN_DEPARTMENT,
@@ -141,7 +142,7 @@ describe('what a read may name', () => {
       'refuses %s',
       covers('REPOSITORY-SEC-006', async ([_case, options, properties]) => {
         const repo = new ReadRecordingFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         const error = await refusal(read(repo, options));
 
@@ -209,7 +210,7 @@ describe('what a read may name', () => {
       'refuses %s',
       covers('REPOSITORY-SEC-007', async ([_case, options, message]) => {
         const repo = new ReadRecordingFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         const error = await refusal(read(repo, options));
 
@@ -239,10 +240,10 @@ describe('what a read may name', () => {
           return params.value;
         }
       }
-      repo.bind({
+      bindRepository(repo, {
         rowScope: { access: 'scoped', resolver: FiltersOnRelation },
       });
-      repo.setRowScopeResolver(new FiltersOnRelation());
+      attachRowScope(repo, new FiltersOnRelation());
 
       await expect(repo.find()).rejects.toThrow(UnknownColumnException);
       expect(repo.reads).toEqual([]);
@@ -258,7 +259,7 @@ describe('a read with withDeleted', () => {
     '%s hands the adapter withDeleted with the relations it joins',
     covers('REPOSITORY-FEAT-032', async ([_name, read]) => {
       const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       await read(repo, { join: JOIN_DEPARTMENT, withDeleted: true });
 
@@ -280,7 +281,7 @@ describe('what a count may take', () => {
     'hands the adapter only which rows match',
     covers(['REPOSITORY-INV-004', 'REPOSITORY-FEAT-032'], async () => {
       const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       await repo.count({
         ...MATCHING,
@@ -310,8 +311,8 @@ describe('what a count may take', () => {
           return params.value;
         }
       }
-      repo.bind({ rowScope: { access: 'scoped', resolver: Pages } });
-      repo.setRowScopeResolver(new Pages());
+      bindRepository(repo, { rowScope: { access: 'scoped', resolver: Pages } });
+      attachRowScope(repo, new Pages());
 
       await repo.count(MATCHING);
 
@@ -337,7 +338,7 @@ describe('the query a read hands the adapter', () => {
     it.for(OPTIONS)('hands on %s unchanged', ([, options], ctx) =>
       covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
         const repo = new ReadRecordingFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         await read(repo, options);
 
@@ -352,7 +353,7 @@ describe('the query a read hands the adapter', () => {
   )('count hands on %s unchanged', ([, options], ctx) =>
     covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
       const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       await repo.count(options);
 
@@ -378,7 +379,7 @@ describe('the query a read hands the adapter', () => {
   ])('%s with no options hands on nothing added', ([, call], ctx) =>
     covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
       const repo = new ReadRecordingFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       await call(repo);
 

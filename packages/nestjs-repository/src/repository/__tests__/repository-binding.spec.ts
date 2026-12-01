@@ -11,6 +11,7 @@ import {
   type RowScopeWriteParams,
 } from '../../row-scope/interfaces/row-scope.interface.js';
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import { attachRowScope, bindRepository } from '../repository-adapter.js';
 
 import {
   type TestEntity,
@@ -70,21 +71,23 @@ describe('repository binding', () => {
     'binds once',
     covers('REPOSITORY-SEC-070', () => {
       const repo = new TestRepositoryAdapter('rows');
-      repo.bind({});
+      bindRepository(repo, {});
 
-      expect(() => repo.bind({})).toThrow(RepositoryBootException);
+      expect(() => bindRepository(repo, {})).toThrow(RepositoryBootException);
     }),
   );
 
   it('scopes a scoped entity once its resolver is attached', async () => {
     const repo = new TestRepositoryAdapter('rows');
-    repo.bind({ rowScope: { access: 'scoped', resolver: Resolver } });
+    bindRepository(repo, {
+      rowScope: { access: 'scoped', resolver: Resolver },
+    });
 
     await expect(repo.count()).rejects.toThrow(RowScopeUnboundException);
 
     const resolver = new Resolver();
     const scopeQuery = vi.spyOn(resolver, 'scopeQuery');
-    repo.setRowScopeResolver(resolver);
+    attachRowScope(repo, resolver);
     await repo.count().catch(() => undefined);
 
     expect(scopeQuery).toHaveBeenCalledTimes(1);
@@ -94,10 +97,12 @@ describe('repository binding', () => {
     'attaches a resolver once',
     covers('REPOSITORY-SEC-070', () => {
       const repo = new TestRepositoryAdapter('rows');
-      repo.bind({ rowScope: { access: 'scoped', resolver: Resolver } });
-      repo.setRowScopeResolver(new Resolver());
+      bindRepository(repo, {
+        rowScope: { access: 'scoped', resolver: Resolver },
+      });
+      attachRowScope(repo, new Resolver());
 
-      expect(() => repo.setRowScopeResolver(new Resolver())).toThrow(
+      expect(() => attachRowScope(repo, new Resolver())).toThrow(
         RowScopeBootException,
       );
     }),

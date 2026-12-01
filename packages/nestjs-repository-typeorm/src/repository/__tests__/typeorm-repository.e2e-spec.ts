@@ -14,7 +14,6 @@ import { TEST_ENTITY_TOKEN } from '../../__fixtures__/repository/config/test.con
 import { TestEntityFixture } from '../../__fixtures__/repository/entity/test.entity.fixture.js';
 import { TestFactoryFixture } from '../../__fixtures__/repository/factory/test.factory.fixture.js';
 import { AppModuleFixture } from '../../__fixtures__/repository/module/app.module.fixture.js';
-import { TypeOrmSqliteRepository } from '../../sqlite/typeorm-sqlite-repository.js';
 import { TypeOrmRepository } from '../typeorm-repository.js';
 
 /**
@@ -143,19 +142,15 @@ describe(TypeOrmRepository, () => {
       transaction.mockRestore();
     });
 
-    it('a repository built by hand writes a versioned row', async () => {
-      const dataSource = moduleFixture.get(getDataSourceToken());
-      const bareRepository = new TypeOrmSqliteRepository(
-        dataSource.getRepository(TestEntityFixture),
-        { entityKey: 'bare-test-entity' },
-      );
-      bareRepository.bind({});
+    it('a write outside any run writes a versioned row', async () => {
       const entity = await testFactory.create({ firstName: 'Alice' });
 
-      const updated = await bareRepository.update(entity, { firstName: 'Bob' });
+      const updated = await testRepository.update(entity, { firstName: 'Bob' });
 
       expect(updated.firstName).toBe('Bob');
       expect(updated.version).toBe(entity.version + 1);
+      const [stored] = await testRepository.find();
+      expect(stored?.version).toBe(entity.version + 1);
     });
 
     it('a write in a run joins it, and rolls back with it', async () => {

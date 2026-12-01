@@ -2,6 +2,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 
 import { type RepositoryBindingInterface } from '../repository/interfaces/repository-binding.interface.js';
 import { type RepositoryMetadataInterface } from '../repository/interfaces/repository-metadata.interface.js';
+import { bindRepository } from '../repository/repository-adapter.js';
 import { SortOrder } from '../repository/repository.types.js';
 import { Where } from '../repository/where.helpers.js';
 import { TransactionFactoryRegistry } from '../transaction/transaction-factory-registry.js';
@@ -32,7 +33,7 @@ function repository<Entity extends PlainLiteralObject>(
   binding: RepositoryBindingInterface = {},
 ): MemoryRepositoryFixture<Entity> {
   const repo = new MemoryRepositoryFixture(key, metadata);
-  repo.bind(binding);
+  bindRepository(repo, binding);
   return repo;
 }
 

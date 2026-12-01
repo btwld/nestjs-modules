@@ -15,7 +15,7 @@ import {
   isWhereNever,
   type WhereClause,
 } from '../interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../repository-adapter.js';
+import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';
 import { WhereCompoundOperator } from '../repository.types.js';
 import { Where } from '../where.helpers.js';
 
@@ -28,7 +28,7 @@ describe(RepositoryAdapter.name, () => {
 
   beforeEach(() => {
     adapter = new TestRepositoryAdapter('test-entity');
-    adapter.bind({});
+    bindRepository(adapter, {});
   });
 
   describe('toDnf', () => {
@@ -178,7 +178,7 @@ describe(RepositoryAdapter.name, () => {
           }
         }
         const ending = new EndingAdapter('test-entity');
-        ending.bind({});
+        bindRepository(ending, {});
         const trx = new TransactionManager(new TransactionFactoryRegistry());
         const ctx = new AppContextHost();
         ctx.defineOverlay(TrxCtx, { trx });
@@ -230,7 +230,7 @@ describe(RepositoryAdapter.name, () => {
           }
 
           const reporting = new ReportingAdapter('test-entity');
-          reporting.bind({});
+          bindRepository(reporting, {});
           const failure = run(reporting);
 
           await expect(failure).rejects.toBeInstanceOf(
@@ -269,7 +269,7 @@ describe(RepositoryAdapter.name, () => {
           }
         }
         const reporting = new ReportingAdapter('test-entity');
-        reporting.bind({});
+        bindRepository(reporting, {});
 
         const error = await run(reporting).catch((caught: unknown) => caught);
 
@@ -301,7 +301,7 @@ describe(RepositoryAdapter.name, () => {
           }
         }
         const reporting = new ReportingAdapter('test-entity');
-        reporting.bind({});
+        bindRepository(reporting, {});
 
         for (const repository of [adapter, reporting]) {
           const error = await run(repository).catch(

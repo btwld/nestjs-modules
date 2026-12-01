@@ -16,6 +16,7 @@ import {
 } from '../../row-scope/interfaces/row-scope.interface.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import { attachRowScope, bindRepository } from '../repository-adapter.js';
 
 /** Employees with a delete date. */
 class SoftDeletingRepository extends RecordingRepositoryFixture {
@@ -72,7 +73,7 @@ describe('a delete date in the data of a write', () => {
     '%s: refuses a delete date with a value, writing nothing',
     covers('REPOSITORY-SEC-080', async ([_name, write]) => {
       const repo = new SoftDeletingRepository('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       expectRefused(
         await refusal(write(repo, { name: 'x', dateDeleted: deletedAt })),
@@ -87,7 +88,7 @@ describe('a delete date in the data of a write', () => {
     ),
   )('%s: allows a delete date of null', async ([_name, write]) => {
     const repo = new SoftDeletingRepository('employees');
-    repo.bind({});
+    bindRepository(repo, {});
 
     await write(repo, { name: 'x', dateDeleted: null });
 
@@ -111,8 +112,10 @@ describe('a delete date in the data of a write', () => {
         }
       }
       const repo = new SoftDeletingRepository('employees');
-      repo.bind({ rowScope: { access: 'scoped', resolver: SetsDeleteDate } });
-      repo.setRowScopeResolver(new SetsDeleteDate());
+      bindRepository(repo, {
+        rowScope: { access: 'scoped', resolver: SetsDeleteDate },
+      });
+      attachRowScope(repo, new SetsDeleteDate());
 
       expectRefused(await refusal(repo.create({ id: 'e2', name: 'x' })));
       expect(repo.written).toEqual([]);

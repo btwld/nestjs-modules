@@ -23,6 +23,7 @@ import { type JoinClause } from '../interfaces/join-clause.interface.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type RepositoryFindOptions } from '../interfaces/repository-options.interface.js';
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import { attachRowScope, bindRepository } from '../repository-adapter.js';
 import { SortOrder } from '../repository.types.js';
 import { Where } from '../where.helpers.js';
 
@@ -192,7 +193,7 @@ describe('what a result may hold', () => {
   describe.each(READS)('%s', (_name, read) => {
     it('returns a row holding its own columns', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       repo.rows = [{ id: 'e1', name: 'Ada', departmentId: 'd1' }];
 
       await expect(read(repo)).resolves.toEqual(repo.rows);
@@ -202,7 +203,7 @@ describe('what a result may hold', () => {
       'refuses a row holding a property that is not a column',
       covers('REPOSITORY-SEC-009', async () => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.rows = [{ id: 'e1', nickname: 'Ace' }];
 
         await expectUnasked(read(repo), 'nickname');
@@ -213,7 +214,7 @@ describe('what a result may hold', () => {
       'sends no name of a hidden column the driver returned',
       covers('REPOSITORY-SEC-009', async () => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.rows = [{ id: 'e1', passwordHash: 'x' }];
 
         const error = await refusal(read(repo));
@@ -232,7 +233,7 @@ describe('what a result may hold', () => {
 
     it('returns a row holding the columns its read selects', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       repo.rows = [{ id: 'e1', name: 'Ada' }];
 
       await expect(read(repo, undefined, ['id', 'name'])).resolves.toEqual(
@@ -244,7 +245,7 @@ describe('what a result may hold', () => {
       'refuses a row holding an own column its read did not select',
       covers('REPOSITORY-SEC-009', async () => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         // An adapter that ignored the select.
         repo.rows = [{ id: 'e1', name: 'Ada', departmentId: 'd1' }];
 
@@ -262,8 +263,8 @@ describe('what a result may hold', () => {
       'refuses a row scope resolver that %s',
       covers('REPOSITORY-SEC-009', async ([_case, resolver, widened]) => {
         const repo = new ResultFixture('employees');
-        repo.bind({ rowScope: { access: 'scoped', resolver } });
-        repo.setRowScopeResolver(new resolver());
+        bindRepository(repo, { rowScope: { access: 'scoped', resolver } });
+        attachRowScope(repo, new resolver());
 
         const error = await refusal(read(repo, undefined, ['id', 'name']));
 
@@ -289,7 +290,7 @@ describe('what a result may hold', () => {
       'refuses a relation the read did not join',
       covers(['REPOSITORY-SEC-009', 'REPOSITORY-FEAT-001'], async () => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
 
         await expectUnasked(read(repo), 'department');
@@ -298,7 +299,7 @@ describe('what a result may hold', () => {
 
     it('returns a joined relation holding its own columns', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
 
       await expect(read(repo, JOIN_DEPARTMENT)).resolves.toEqual(repo.rows);
@@ -306,7 +307,7 @@ describe('what a result may hold', () => {
 
     it('returns a joined relation that matched nothing', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       repo.rows = [{ id: 'e1', department: null }];
 
       await expect(read(repo, JOIN_DEPARTMENT)).resolves.toEqual(repo.rows);
@@ -319,7 +320,7 @@ describe('what a result may hold', () => {
       'refuses a joined relation %s',
       covers('REPOSITORY-SEC-009', async ([_case, row]) => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.rows = [row];
 
         const error = await refusal(read(repo, JOIN_DEPARTMENT));
@@ -345,7 +346,7 @@ describe('what a result may hold', () => {
       'refuses a joined relation holding more than its own columns',
       covers('REPOSITORY-SEC-009', async () => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.rows = [
           { id: 'e1', department: { id: 'd1', title: 'R&D', budget: 9 } },
         ];
@@ -358,7 +359,7 @@ describe('what a result may hold', () => {
       'refuses a joined to-many relation holding more than its own columns',
       covers('REPOSITORY-SEC-009', async () => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.rows = [{ id: 'e1', reports: [{ id: 'e2', salary: 1 }] }];
 
         await expectUnasked(
@@ -370,7 +371,7 @@ describe('what a result may hold', () => {
 
     it('ignores a property with no value', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       repo.rows = [{ id: 'e1', nickname: undefined }];
 
       await expect(read(repo)).resolves.toEqual(repo.rows);
@@ -408,7 +409,7 @@ describe('what a result may hold', () => {
       'is refused on %s when it holds more than its columns',
       covers('REPOSITORY-SEC-009', async ([_n, write]) => {
         const repo = new ResultFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         repo.writeResult = { id: 'e1', department: { id: 'd1' } };
 
         await expectUnasked(write(repo), 'department');
@@ -419,7 +420,7 @@ describe('what a result may hold', () => {
   describe('with allowEagerRelations', () => {
     function eagerRepository(): ResultFixture {
       const repo = new ResultFixture('employees');
-      repo.bind({ allowEagerRelations: true });
+      bindRepository(repo, { allowEagerRelations: true });
       return repo;
     }
 
@@ -494,7 +495,7 @@ describe('what a result may hold', () => {
     it('binds once', () => {
       const repo = eagerRepository();
 
-      expect(() => repo.bind({ allowEagerRelations: true })).toThrow(
+      expect(() => bindRepository(repo, { allowEagerRelations: true })).toThrow(
         RepositoryBootException,
       );
     });
@@ -506,7 +507,7 @@ describe('what a read may name about a joined relation', () => {
     'refuses a filter on a field that is not a column of the relation',
     covers('REPOSITORY-SEC-006', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       const error = await refusal(
         repo.find({
@@ -528,7 +529,7 @@ describe('what a read may name about a joined relation', () => {
     'refuses a sort on a field that is not a column of the relation',
     covers('REPOSITORY-SEC-006', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       const error = await refusal(
         repo.find({
@@ -552,7 +553,7 @@ describe('what a read may name about a joined relation', () => {
     'refuses a sort direction that is neither ascending nor descending',
     covers('REPOSITORY-SEC-006', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       // Parsed from a request, so any string can arrive.
       const order = JSON.parse('[{ "field": "name", "order": "asc" }]');
 
@@ -572,7 +573,7 @@ describe('what a read may name about a joined relation', () => {
     'refuses a filter too complex to translate, whatever the adapter',
     covers('REPOSITORY-SEC-008', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       const either = (field: string) =>
         Where.or(
           ...Array.from({ length: 8 }, (_, index) =>
@@ -598,7 +599,7 @@ describe('what a read may name about a joined relation', () => {
     'refuses an OR of more branches than the limit, as an AND that expands to them',
     covers('REPOSITORY-SEC-008', async () => {
       const repo = new ResultFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
       const either = (count: number) =>
         Where.or(
           ...Array.from({ length: count }, (_, index) =>

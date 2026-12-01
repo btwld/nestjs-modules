@@ -61,7 +61,11 @@ import { covers } from '../../manifest.covers.js';
 import { type RepositoryColumnMetadataInterface } from '../../repository/interfaces/repository-column-metadata.interface.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
-import { type RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  attachAuthority,
+  bindRepository,
+  type RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { SortOrder } from '../../repository/repository.types.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
@@ -179,10 +183,10 @@ describe('authority over related rows', () => {
       adapter: RepositoryAdapter<PlainLiteralObject>,
       authority: AuthorityFixture,
     ) {
-      adapter.bind({
+      bindRepository(adapter, {
         authority: { access: 'governed', authority: AuthorityFixture },
       });
-      adapter.setAuthority(authority);
+      attachAuthority(adapter, authority);
       return adapter;
     }
 
@@ -223,7 +227,7 @@ describe('authority over related rows', () => {
       );
 
       const employees = new EmployeesFixture('employees');
-      employees.bind({
+      bindRepository(employees, {
         relationsIntoGoverned: new Map([
           ['department', [departments]],
           ['projects', [projects, assignments]],
@@ -237,7 +241,7 @@ describe('authority over related rows', () => {
             }
           : {}),
       });
-      if (rootGoverned) employees.setAuthority(authority);
+      if (rootGoverned) attachAuthority(employees, authority);
       employees.rows = [EMPLOYEE];
       return { authority, employees };
     }

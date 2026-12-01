@@ -537,7 +537,7 @@ export const manifest = defineManifest({
         code: [
           {
             file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#setAuthority',
+            symbol: 'attachAuthority',
           },
           {
             file: 'src/repository.module-definition.ts',
@@ -1349,7 +1349,7 @@ export const manifest = defineManifest({
           },
           {
             file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#setRowScopeResolver',
+            symbol: 'attachRowScope',
           },
         ],
       },
@@ -2195,11 +2195,11 @@ export const manifest = defineManifest({
         code: [
           {
             file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#bind',
+            symbol: 'bindRepository',
           },
           {
             file: 'src/repository/repository-adapter.ts',
-            symbol: 'RepositoryAdapter#setRowScopeResolver',
+            symbol: 'attachRowScope',
           },
         ],
       },
@@ -2266,9 +2266,10 @@ export const manifest = defineManifest({
       title: 'Init-time binding checks',
       statement:
         'When the module initializes, startup fails if the repositories were ' +
-        'never bound, or if a scoped entity has no resolver or a governed ' +
-        'entity no authority attached, as when it depends on something ' +
-        'request-scoped.',
+        "never bound, or if a scoped entity's resolver or a governed " +
+        "entity's authority was not attached by forRoot from its " +
+        'declaration, as when it depends on something request-scoped. Only ' +
+        'forRoot binds a repository or attaches its resolver and authority.',
       evidence: {
         code: [
           {
@@ -2278,6 +2279,14 @@ export const manifest = defineManifest({
           {
             file: 'src/repository-binding.check.ts',
             symbol: 'RepositoryBindingCheck#getBinding',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'attachedFromDeclarations',
+          },
+          {
+            file: 'src/repository/repository-adapter.ts',
+            symbol: 'bindRepository',
           },
         ],
       },

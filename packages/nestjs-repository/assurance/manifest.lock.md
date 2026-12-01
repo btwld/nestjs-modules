@@ -1615,9 +1615,17 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-073
 
 - kind: SEC · status: candidate
-- statement: sha256:45ada97f10c5
+- statement: sha256:d526bdd9cd3a
 - covers:
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > offers no way to bind or attach a repository from outside the package
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > refuses to start with a resolver attached before forRoot attaches the singleton it declares
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > refuses to start with a resolver attached before startup, where the declared one is request-scoped
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > refuses to start with an authority attached before forRoot attaches the singleton it declares
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > refuses to start with an authority attached before startup, where the declared one is request-scoped
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > starts with a resolver forRoot attached from its declaration
+  - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > starts with an authority forRoot attached from its declaration
   - packages/nestjs-repository/src/authority/__tests__/authority-binding.spec.ts › authority binding > startup > should refuse an authority request-scoped through a dependency
+  - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope startup checks > refuses to start when forRootAsync settings depend on something request-scoped
   - packages/nestjs-repository/src/row-scope/__tests__/row-scope-binding.spec.ts › row scope startup checks > refuses to start when the resolver depends on something request-scoped
 
 ## REPOSITORY-SEC-074

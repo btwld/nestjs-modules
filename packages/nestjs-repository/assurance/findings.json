@@ -160,7 +160,7 @@
     "summary": "The README Exceptions table says HookBootException lists every failure; the bind-time refusals (the same class twice, no hook resolver) throw on the first offender.",
     "evidence": [
       "README.md#exceptions",
-      "src/repository/repository-adapter.ts:RepositoryAdapter#bind"
+      "src/repository/repository-adapter.ts:bindRepository"
     ],
     "mergedFrom": [],
     "firstSeen": "2026-11-16",
@@ -398,8 +398,10 @@
   },
   {
     "id": "REPOSITORY-FND-028",
-    "fingerprint": "REPOSITORY|.:RepositoryAdapter#bind|api-change|ActivityBinding",
-    "aliases": [],
+    "fingerprint": "REPOSITORY|.:RepositoryAdapter|api-change|ActivityBinding",
+    "aliases": [
+      "REPOSITORY|.:RepositoryAdapter#bind|api-change|ActivityBinding"
+    ],
     "kind": "api-change",
     "status": "fixed",
     "summary": "RepositoryAdapter#bind reaches ActivityBinding, which the . entry point does not export (ae-forgotten-export).",

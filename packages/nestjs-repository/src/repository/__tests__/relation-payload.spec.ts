@@ -21,6 +21,7 @@ import {
 } from '../../row-scope/interfaces/row-scope.interface.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import { attachRowScope, bindRepository } from '../repository-adapter.js';
 
 const employee: EmployeeFixture = { id: 'e1' };
 
@@ -90,7 +91,7 @@ describe('relations in write payloads', () => {
       'REPOSITORY-SEC-001',
       async ([_case, relation, value, foreignKey]) => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         await expectRefused(
           repo.update(employee, { [relation]: value }),
@@ -106,7 +107,7 @@ describe('relations in write payloads', () => {
     'names the foreign key column to send instead',
     covers('REPOSITORY-SEC-001', async () => {
       const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       await expect(
         repo.create({ id: 'e1', department: { id: 'd1' } }),
@@ -116,7 +117,7 @@ describe('relations in write payloads', () => {
 
   it('writes an owning relation through its foreign key column', async () => {
     const repo = new RecordingRepositoryFixture('employees');
-    repo.bind({});
+    bindRepository(repo, {});
 
     await repo.create({ id: 'e1', departmentId: 'd1' });
 
@@ -142,7 +143,7 @@ describe('relations in write payloads', () => {
         };
     }
     const repo = new MentoredRepository('employees');
-    repo.bind({});
+    bindRepository(repo, {});
 
     await expectRefused(repo.update(employee, { mentor: 'e2' }), 'mentor', []);
   });
@@ -158,7 +159,7 @@ describe('relations in write payloads', () => {
     'refuses an object in %s column',
     covers('REPOSITORY-SEC-001', async ([_case, body, column]) => {
       const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       const error = await refusal(repo.create(body));
 
@@ -177,7 +178,7 @@ describe('relations in write payloads', () => {
     'accepts %s as a key value',
     covers('REPOSITORY-SEC-001', async ([_case, departmentId]) => {
       const repo = new RecordingRepositoryFixture('employees');
-      repo.bind({});
+      bindRepository(repo, {});
 
       await repo.create({ id: 'e1', departmentId });
 
@@ -187,7 +188,7 @@ describe('relations in write payloads', () => {
 
   it('does not modify the caller’s payload', async () => {
     const repo = new RecordingRepositoryFixture('employees');
-    repo.bind({});
+    bindRepository(repo, {});
     const payload = { id: 'e1', department: undefined };
 
     await repo.create(payload);
@@ -198,7 +199,7 @@ describe('relations in write payloads', () => {
 
   it('ignores a relation that is undefined', async () => {
     const repo = new RecordingRepositoryFixture('employees');
-    repo.bind({});
+    bindRepository(repo, {});
 
     await repo.update(employee, {
       department: undefined,
@@ -243,7 +244,7 @@ describe('relations in write payloads', () => {
       'refuses on %s before the adapter is reached',
       covers('REPOSITORY-SEC-001', async ([_op, write]) => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         await expectRefused(write(repo), 'department', ['departmentId']);
         expect(repo.written).toEqual([]);
@@ -261,7 +262,7 @@ describe('relations in write payloads', () => {
       'refuses a property that is not a column',
       covers('REPOSITORY-SEC-001', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         const body: PlainLiteralObject = {
           id: 'e1',
           __reports__: [{ id: 'e2' }],
@@ -286,7 +287,7 @@ describe('relations in write payloads', () => {
       'refuses a function in place of a column value',
       covers('REPOSITORY-SEC-001', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         const error = await refusal(
           repo.create({ id: 'e1', name: () => '(SELECT 1)' }),
@@ -304,7 +305,7 @@ describe('relations in write payloads', () => {
       'leaves off a property with no value',
       covers('REPOSITORY-SEC-001', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         const body: PlainLiteralObject = { id: 'e1', extra: undefined };
 
         await repo.create(body);
@@ -317,7 +318,7 @@ describe('relations in write payloads', () => {
       'never passes on a property inherited from the payload’s prototype',
       covers('REPOSITORY-SEC-001', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         const payload: EmployeeFixture = Object.assign(
           Object.create({ reports: [{ id: 'e2' }] }),
           { id: 'e1' },
@@ -334,7 +335,7 @@ describe('relations in write payloads', () => {
       'never passes on a symbol-keyed property of the payload',
       covers('REPOSITORY-SEC-001', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         const payload: EmployeeFixture = {
           id: 'e1',
           [Symbol('reports')]: [{ id: 'e2' }],
@@ -352,7 +353,7 @@ describe('relations in write payloads', () => {
       'never passes on a symbol-keyed property of the row an update targets',
       covers('REPOSITORY-SEC-002', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         const stored: EmployeeFixture = {
           id: 'e1',
           [Symbol('reports')]: [{ id: 'e2' }],
@@ -370,7 +371,7 @@ describe('relations in write payloads', () => {
       'reduces the row an update targets to its columns',
       covers('REPOSITORY-SEC-002', async () => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         const stored: EmployeeFixture = {
           id: 'e1',
           name: 'x',
@@ -407,7 +408,7 @@ describe('relations in write payloads', () => {
             { ...EMPLOYEE_METADATA, type: InitializedEntity };
         }
         const repo = new InitializedRepository('employees');
-        repo.bind({});
+        bindRepository(repo, {});
 
         await repo.update({ id: 'e1' }, { name: 'y' });
 
@@ -454,8 +455,10 @@ describe('relations in write payloads', () => {
       'is refused on %s',
       covers('REPOSITORY-SEC-003', async ([_op, write]) => {
         const repo = new RecordingRepositoryFixture('employees');
-        repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
-        repo.setRowScopeResolver(new ChangesKey());
+        bindRepository(repo, {
+          rowScope: { access: 'scoped', resolver: ChangesKey },
+        });
+        attachRowScope(repo, new ChangesKey());
 
         await expect(write(repo)).rejects.toThrow(PrimaryKeyImmutableException);
         expect(repo.written).toEqual([]);
@@ -466,8 +469,10 @@ describe('relations in write payloads', () => {
       'is refused on %s',
       covers('REPOSITORY-SEC-003', async ([_op, write]) => {
         const repo = new SoftDeletingRepository('employees');
-        repo.bind({ rowScope: { access: 'scoped', resolver: ChangesKey } });
-        repo.setRowScopeResolver(new ChangesKey());
+        bindRepository(repo, {
+          rowScope: { access: 'scoped', resolver: ChangesKey },
+        });
+        attachRowScope(repo, new ChangesKey());
 
         await expect(write(repo, employee)).rejects.toThrow(
           PrimaryKeyImmutableException,
@@ -499,7 +504,7 @@ describe('relations in write payloads', () => {
       'is refused on %s',
       covers('REPOSITORY-SEC-003', async ([op, write]) => {
         const repo = new SoftDeletingRepository('employees');
-        repo.bind({});
+        bindRepository(repo, {});
         // A row as an untyped caller could pass it, its key left off.
         const keyless: EmployeeFixture = { id: 'e1', name: 'Ada' };
         Reflect.deleteProperty(keyless, 'id');
@@ -523,8 +528,10 @@ describe('relations in write payloads', () => {
       'is refused on %s when the row scope resolver drops it',
       covers('REPOSITORY-SEC-003', async ([_op, write]) => {
         const repo = new SoftDeletingRepository('employees');
-        repo.bind({ rowScope: { access: 'scoped', resolver: DropsKey } });
-        repo.setRowScopeResolver(new DropsKey());
+        bindRepository(repo, {
+          rowScope: { access: 'scoped', resolver: DropsKey },
+        });
+        attachRowScope(repo, new DropsKey());
 
         await expect(write(repo, employee)).rejects.toThrow(RuntimeException);
         expect(repo.removed).toEqual([]);
@@ -563,8 +570,10 @@ describe('relations in write payloads', () => {
 
     function scopedRepository(): RecordingRepositoryFixture {
       const repo = new SoftDeletableRepository('employees');
-      repo.bind({ rowScope: { access: 'scoped', resolver: AddsRelation } });
-      repo.setRowScopeResolver(new AddsRelation());
+      bindRepository(repo, {
+        rowScope: { access: 'scoped', resolver: AddsRelation },
+      });
+      attachRowScope(repo, new AddsRelation());
       return repo;
     }
 

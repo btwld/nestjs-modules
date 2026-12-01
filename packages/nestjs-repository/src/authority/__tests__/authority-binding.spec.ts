@@ -33,6 +33,10 @@ import {
 import { type RepositoryModuleOptionsInterface } from '../../interfaces/repository-module-options.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
 import { covers } from '../../manifest.covers.js';
+import {
+  attachAuthority,
+  bindRepository,
+} from '../../repository/repository-adapter.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
@@ -502,7 +506,7 @@ describe('authority binding', () => {
       covers('REPOSITORY-SEC-013', async () => {
         const { orders } = await ordersWith({});
 
-        expect(() => orders.setAuthority(new AuthorityFixture())).toThrow(
+        expect(() => attachAuthority(orders, new AuthorityFixture())).toThrow(
           AuthorityBootException,
         );
         // The attached one still decides.
@@ -517,7 +521,7 @@ describe('authority binding', () => {
           ORDER_TOKEN,
           ORDER_METADATA,
         );
-        orders.bind({ authority: GOVERNED.authority });
+        bindRepository(orders, { authority: GOVERNED.authority });
 
         await expect(orders.find({ ctx: ADMIN })).rejects.toThrow(
           AuthorityUnboundException,

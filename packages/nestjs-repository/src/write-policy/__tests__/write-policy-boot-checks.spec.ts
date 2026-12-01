@@ -5,7 +5,10 @@ import { type DeepPartial } from '@concepta/nestjs-core';
 import { covers } from '../../manifest.covers.js';
 import { type RepositoryColumnMetadataInterface } from '../../repository/interfaces/repository-column-metadata.interface.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { type WritePolicyRegistration } from '../interfaces/write-policy-registration.interface.js';
 import {
   checkNoSoftDeleteOnAppendOnly,
@@ -28,7 +31,7 @@ class StubAdapter extends RepositoryAdapter<PlainLiteralObject> {
     columns: RepositoryColumnMetadataInterface<PlainLiteralObject>[] = [],
   ) {
     super(entityKey);
-    this.bind({ writePolicy });
+    bindRepository(this, { writePolicy });
     this.metadata = {
       name: entityName,
       type: EntityClass as Type<PlainLiteralObject>,

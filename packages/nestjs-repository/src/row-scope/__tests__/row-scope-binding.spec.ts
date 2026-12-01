@@ -1119,30 +1119,43 @@ describe('row scope startup checks', () => {
     }),
   );
 
-  it('refuses to start when forRootAsync settings depend on something request-scoped', async () => {
-    // The settings would drag the binding, and every check behind it, into
-    // request scope, so none of them would run at startup.
-    @Injectable({ scope: Scope.REQUEST })
-    class PerRequestSettings {}
+  it(
+    'refuses to start when forRootAsync settings depend on something request-scoped',
+    covers('REPOSITORY-SEC-073', async () => {
+      // The settings would drag the binding, and every check behind it, into
+      // request scope, so none of them would run at startup.
+      @Injectable({ scope: Scope.REQUEST })
+      class PerRequestSettings {}
 
-    @Module({ providers: [PerRequestSettings], exports: [PerRequestSettings] })
-    class SettingsModule {}
+      @Module({
+        providers: [PerRequestSettings],
+        exports: [PerRequestSettings],
+      })
+      class SettingsModule {}
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        RepositoryModule.forRootAsync({
-          imports: [SettingsModule, ResolverModule],
-          inject: [PerRequestSettings],
-          useFactory: () => ({}),
-          adapters: [
-            { adapter: MemoryRepositoryModuleFixture, entities: [SCOPED[0]] },
-          ],
-        }),
-      ],
-    }).compile();
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          RepositoryModule.forRootAsync({
+            imports: [SettingsModule, ResolverModule],
+            inject: [PerRequestSettings],
+            useFactory: () => ({}),
+            adapters: [
+              {
+                adapter: MemoryRepositoryModuleFixture,
+                entities: [SCOPED[0]],
+              },
+            ],
+          }),
+        ],
+      }).compile();
 
-    await expect(moduleRef.init()).rejects.toThrow(RepositoryBootException);
-  });
+      const init = moduleRef.init();
+      await expect(init).rejects.toThrow(RepositoryBootException);
+      await expect(init).rejects.toThrow(
+        'The repositories were never bound at startup',
+      );
+    }),
+  );
 
   it('refuses to start when no forRoot import provides the resolver', async () => {
     await expect(compile([SCOPED[0]], {}, [])).rejects.toThrow(

@@ -14,7 +14,10 @@ import { HookBootException } from '../../exceptions/hook-boot.exception.js';
 import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryCreateOptions } from '../../repository/interfaces/repository-options.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { BeforeCreate, RepoHook } from '../repository-hook.decorators.js';
 
 interface Row extends PlainLiteralObject {
@@ -160,7 +163,7 @@ describe('repository hook registration', () => {
 
   const bound = (...hooks: Type[]): StampAdapter => {
     const adapter = new StampAdapter('rows', resolver);
-    adapter.bind({ hooks });
+    bindRepository(adapter, { hooks });
     return adapter;
   };
 
@@ -194,7 +197,7 @@ describe('repository hook registration', () => {
     'still runs a route-declared hook that was never registered',
     covers('REPOSITORY-FEAT-035', async () => {
       const adapter = new StampAdapter('rows', resolver);
-      adapter.bind({});
+      bindRepository(adapter, {});
 
       await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks(StampHook) });
 
@@ -219,9 +222,9 @@ describe('repository hook registration', () => {
     covers('REPOSITORY-SEC-063', () => {
       const adapter = new StampAdapter('rows', resolver);
 
-      expect(() => adapter.bind({ hooks: [SecondHook, SecondHook] })).toThrow(
-        HookBootException,
-      );
+      expect(() =>
+        bindRepository(adapter, { hooks: [SecondHook, SecondHook] }),
+      ).toThrow(HookBootException);
     }),
   );
 
@@ -307,15 +310,15 @@ describe('repository hook registration', () => {
       covers(['REPOSITORY-SEC-061', 'REPOSITORY-SEC-063'], () => {
         const noResolver = new StampAdapter('rows');
 
-        expect(() => noResolver.bind({ hooks: [StampHook] })).toThrow(
-          HookBootException,
-        );
+        expect(() =>
+          bindRepository(noResolver, { hooks: [StampHook] }),
+        ).toThrow(HookBootException);
       }),
     );
 
     it('still serves an entity that declared none', async () => {
       const noResolver = new StampAdapter('rows');
-      noResolver.bind({});
+      bindRepository(noResolver, {});
 
       await expect(noResolver.create({ id: 'row-1' })).resolves.toBeTruthy();
     });

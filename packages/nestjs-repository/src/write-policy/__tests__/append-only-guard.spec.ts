@@ -5,7 +5,10 @@ import { type DeepPartial } from '@concepta/nestjs-core';
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { AppendOnlyViolationException } from '../exceptions/append-only-violation.exception.js';
 import { type WritePolicyRegistration } from '../interfaces/write-policy-registration.interface.js';
 
@@ -27,7 +30,7 @@ class RecordingAdapter extends RepositoryAdapter<Row> {
 
   constructor(writePolicy?: WritePolicyRegistration, versioned = false) {
     super('items');
-    this.bind({ writePolicy });
+    bindRepository(this, { writePolicy });
     this.metadata = {
       name: 'Item',
       type: EntityClass as Type<Row>,

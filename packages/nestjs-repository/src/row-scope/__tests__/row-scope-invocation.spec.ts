@@ -16,7 +16,11 @@ import {
   type RepositoryUpsertOptions,
 } from '../../repository/interfaces/repository-options.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  attachRowScope,
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { Where } from '../../repository/where.helpers.js';
 import {
   type RowScopeInterface,
@@ -292,8 +296,8 @@ describe('row scope invocation guarantee', () => {
   beforeEach(() => {
     repo = new TestAdapter('rows');
     rowScope = new RecordingRowScope();
-    repo.bind({ rowScope: scopedTo(RecordingRowScope) });
-    repo.setRowScopeResolver(rowScope);
+    bindRepository(repo, { rowScope: scopedTo(RecordingRowScope) });
+    attachRowScope(repo, rowScope);
   });
 
   it('covers every operation in the contract', () => {
@@ -331,7 +335,7 @@ describe('row scope invocation guarantee', () => {
 
   it('never invokes the resolver when none is bound', async () => {
     const unscoped = new TestAdapter('rows');
-    unscoped.bind({});
+    bindRepository(unscoped, {});
 
     await unscoped.find({});
 
@@ -367,8 +371,8 @@ describe('row scope invocation guarantee', () => {
       'refuses the whole batch when any element is refused',
       covers('REPOSITORY-SEC-038', async () => {
         const refusingRepo = new TestAdapter('rows');
-        refusingRepo.bind({ rowScope: scopedTo(RefusingOn) });
-        refusingRepo.setRowScopeResolver(new RefusingOn('bad'));
+        bindRepository(refusingRepo, { rowScope: scopedTo(RefusingOn) });
+        attachRowScope(refusingRepo, new RefusingOn('bad'));
 
         await expect(
           refusingRepo.createMany([{ name: 'ok' }, { name: 'bad' }]),
@@ -413,8 +417,8 @@ describe('row scope invocation guarantee', () => {
       RowScopeOperation.UPSERT,
     ])('hands the adapter the stamped value for %s', async (operation) => {
       const stampingRepo = new TestAdapter('rows');
-      stampingRepo.bind({ rowScope: scopedTo(Stamping) });
-      stampingRepo.setRowScopeResolver(new Stamping());
+      bindRepository(stampingRepo, { rowScope: scopedTo(Stamping) });
+      attachRowScope(stampingRepo, new Stamping());
 
       await CALLS[operation].run(stampingRepo);
 
@@ -426,8 +430,8 @@ describe('row scope invocation guarantee', () => {
 
     it('hands the adapter every stamped element of a batch', async () => {
       const stampingRepo = new TestAdapter('rows');
-      stampingRepo.bind({ rowScope: scopedTo(Stamping) });
-      stampingRepo.setRowScopeResolver(new Stamping());
+      bindRepository(stampingRepo, { rowScope: scopedTo(Stamping) });
+      attachRowScope(stampingRepo, new Stamping());
 
       await stampingRepo.createMany([{ name: 'a' }, { name: 'b' }]);
 

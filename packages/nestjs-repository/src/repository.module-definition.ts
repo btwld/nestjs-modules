@@ -22,6 +22,10 @@ import { TransactionInterceptor } from './interceptors/transaction.interceptor.j
 import { type RepositoryModuleOptionsInterface } from './interfaces/repository-module-options.interface.js';
 import { type RelationConfig } from './interfaces/repository-provider-options.interface.js';
 import { type RepositoryAdapterRegistration } from './interfaces/repository-root-options.interface.js';
+import {
+  attachAuthority,
+  attachRowScope,
+} from './repository/repository-adapter.js';
 import { RepositoryBindingCheck } from './repository-binding.check.js';
 import {
   bindRepositories,
@@ -139,7 +143,7 @@ export function createRepositoryRootModule(params: {
     },
     // Row scope resolver — one provider per scoped entity, depending on the
     // repository, its resolver and the binding, so the resolver is attached
-    // after bind() declared the entity scoped, and before any onModuleInit
+    // after the binding declared the entity scoped, and before any onModuleInit
     // can run a seeder. Kept apart from the binding above: a resolver
     // depending on a request-scoped provider would keep the provider
     // injecting it from running at all, and the entity then refuses every
@@ -156,7 +160,8 @@ export function createRepositoryRootModule(params: {
             binding: RepositoryBinding,
             resolver: RowScopeInterface,
           ) => {
-            binding.get(options.key)?.setRowScopeResolver(resolver);
+            const adapter = binding.get(options.key);
+            if (adapter) attachRowScope(adapter, resolver, registration);
             return true;
           },
         },
@@ -178,7 +183,7 @@ export function createRepositoryRootModule(params: {
           ) => {
             const adapter = binding.get(options.key);
             if (!adapter) return true;
-            adapter.setAuthority(authority);
+            attachAuthority(adapter, authority, registration);
             authority.govern?.(
               options.key,
               adapter.metadata.columns.map(({ name }) => name),

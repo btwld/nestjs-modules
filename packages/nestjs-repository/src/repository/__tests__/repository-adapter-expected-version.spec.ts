@@ -2,6 +2,7 @@ import { RuntimeException } from '@concepta/nestjs-core';
 
 import { OptimisticLockException } from '../../exceptions/optimistic-lock.exception.js';
 import { covers } from '../../manifest.covers.js';
+import { bindRepository } from '../repository-adapter.js';
 
 import {
   type TestEntity,
@@ -31,7 +32,7 @@ describe('RepositoryAdapter expected version', () => {
 
   beforeEach(() => {
     adapter = new TrackingTestRepositoryAdapter('test-entity');
-    adapter.bind({});
+    bindRepository(adapter, {});
   });
 
   describe('update', () => {
@@ -377,7 +378,7 @@ describe('RepositoryAdapter expected version', () => {
 
     beforeEach(() => {
       noVersionAdapter = new TestRepositoryAdapterNoVersion('test-entity');
-      noVersionAdapter.bind({});
+      bindRepository(noVersionAdapter, {});
     });
 
     it(
@@ -402,7 +403,7 @@ describe('RepositoryAdapter expected version', () => {
       const trackingNoVersion = new TrackingTestRepositoryAdapterNoVersion(
         'test-entity',
       );
-      trackingNoVersion.bind({});
+      bindRepository(trackingNoVersion, {});
 
       await trackingNoVersion.update(entityWithVersion(1), { name: 'x' });
       await trackingNoVersion.replace(entityWithVersion(1), { name: 'x' });

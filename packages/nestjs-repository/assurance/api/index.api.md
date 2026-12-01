@@ -796,7 +796,6 @@ export abstract class RepositoryAdapter<Entity extends PlainLiteralObject> imple
     authorizeCascade(actions: ActionEnum[], values: readonly DeepPartial<Entity>[], mode: 'create' | CascadeSync, ctx: PlainLiteralObject | undefined, linked: readonly string[], byKey: boolean): Promise<void>;
     authorizeReach(actions: ActionEnum[], ctx: PlainLiteralObject | undefined): Promise<AuthorizedCallInterface | undefined>;
     authorizeRemovalReach(action: ActionEnum, operation: CascadeRemoval, ctx: PlainLiteralObject | undefined, decided: Set<object>): Promise<void>;
-    bind(binding: RepositoryBindingInterface): void;
     get boundHooks(): readonly HookWithSpec[];
     protected cartesianProduct(groups: WhereClause[][][]): WhereClause[][];
     get cascadeRelations(): ReadonlyMap<string, CascadeRelation>;
@@ -872,8 +871,6 @@ export abstract class RepositoryAdapter<Entity extends PlainLiteralObject> imple
     restore(entity: Entity, options?: RepositoryRestoreOptions): Promise<Entity>;
     get rowScopeDeclaration(): RowScopeRegistration | undefined;
     protected runHooks<T>(methodKey: HookMethodKeyType, payload: T, ctx: PlainLiteralObject | undefined, filter?: HookMethodFilter): Promise<T>;
-    setAuthority(authority: AuthorityInterface): void;
-    setRowScopeResolver(rowScope: RowScopeInterface): void;
     // (undocumented)
     softDelete(entity: Entity, options?: RepositoryDeleteOneOptions): Promise<Entity>;
     protected toDnf(clause: WhereClause): WhereClause[][];

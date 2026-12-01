@@ -4,6 +4,7 @@ import { type ModuleRef } from '@nestjs/core';
 import { AuthorityBootException } from './authority/exceptions/authority-boot.exception.js';
 import { isAuthorityGoverned } from './authority/interfaces/authority-registration.interface.js';
 import { RepositoryBootException } from './exceptions/repository-boot.exception.js';
+import { attachedFromDeclarations } from './repository/repository-adapter.js';
 import {
   REPOSITORY_BINDING,
   type RepositoryBinding,
@@ -17,9 +18,9 @@ import {
 
 /**
  * Refuse to start when the repositories were not bound at startup, a
- * adapter's transaction factory was never registered, a scoped entity's
- * resolver was never attached, or a governed entity's authority was never
- * attached.
+ * adapter's transaction factory was never registered, or a scoped entity's
+ * resolver or a governed entity's authority was not attached by
+ * `RepositoryModule.forRoot()` from its declaration.
  *
  * Runs once every provider is built, and depends on nothing that could be
  * request-scoped: anything request-scoped behind the binding, a transaction
@@ -38,17 +39,23 @@ export class RepositoryBindingCheck implements OnModuleInit {
 
     const failures = [...binding].flatMap(([key, adapter]) => {
       const declaration = adapter.rowScopeDeclaration;
-      if (!isRowScopeScoped(declaration) || adapter.hasRowScopeResolver) {
-        return [];
+      if (!isRowScopeScoped(declaration)) return [];
+      if (!adapter.hasRowScopeResolver) {
+        return [
+          `"${key}" declares the resolver ${declaration.resolver.name}, ` +
+            'which was never built at startup because it, or something it ' +
+            'depends on, is request-scoped. Keep the resolver and its ' +
+            'dependencies singleton-scoped and read the caller from the ' +
+            'scope each call hands it.',
+        ];
       }
-
-      return [
-        `"${key}" declares the resolver ${declaration.resolver.name}, which ` +
-          'was never built at startup because it, or something it depends ' +
-          'on, is request-scoped. Keep the resolver and its dependencies ' +
-          'singleton-scoped and read the caller from the scope each call ' +
-          'hands it.',
-      ];
+      if (!attachedFromDeclarations(adapter).rowScope) {
+        return [
+          `"${key}" has a resolver that RepositoryModule.forRoot() did not ` +
+            `attach from its declaration of ${declaration.resolver.name}.`,
+        ];
+      }
+      return [];
     });
 
     if (failures.length > 0) {
@@ -57,16 +64,22 @@ export class RepositoryBindingCheck implements OnModuleInit {
 
     const authorityFailures = [...binding].flatMap(([key, adapter]) => {
       const declaration = adapter.authorityDeclaration;
-      if (!isAuthorityGoverned(declaration) || adapter.hasAuthority) {
-        return [];
+      if (!isAuthorityGoverned(declaration)) return [];
+      if (!adapter.hasAuthority) {
+        return [
+          `"${key}" declares the authority ${declaration.authority.name}, ` +
+            'which was never built at startup because it, or something it ' +
+            'depends on, is request-scoped. Keep the authority and its ' +
+            'dependencies singleton-scoped and read the caller from ctx.',
+        ];
       }
-
-      return [
-        `"${key}" declares the authority ${declaration.authority.name}, ` +
-          'which was never built at startup because it, or something it ' +
-          'depends on, is request-scoped. Keep the authority and its ' +
-          'dependencies singleton-scoped and read the caller from ctx.',
-      ];
+      if (!attachedFromDeclarations(adapter).authority) {
+        return [
+          `"${key}" has an authority that RepositoryModule.forRoot() did ` +
+            `not attach from its declaration of ${declaration.authority.name}.`,
+        ];
+      }
+      return [];
     });
 
     if (authorityFailures.length > 0) {

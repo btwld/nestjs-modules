@@ -12,7 +12,7 @@ import {
   type RepositoryCreateOptions,
   type RepositoryFindOneOptions,
 } from '../interfaces/repository-options.interface.js';
-import { RepositoryAdapter } from '../repository-adapter.js';
+import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -52,7 +52,7 @@ class TestAdapter extends RepositoryAdapter<Row> {
     primary: 'id' | 'accountId' = 'id',
   ) {
     super('row');
-    this.bind({});
+    bindRepository(this, {});
     this.metadata = {
       name: 'Row',
       type: RowClass as Type<Row>,

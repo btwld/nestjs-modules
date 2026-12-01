@@ -10,7 +10,7 @@ import { RelationWriteException } from '../../exceptions/relation-write.exceptio
 import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type RepositoryUpdateOptions } from '../interfaces/repository-options.interface.js';
-import { RepositoryAdapter } from '../repository-adapter.js';
+import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -46,7 +46,7 @@ class TestAdapter extends RepositoryAdapter<Row> {
 
   constructor(primary: 'id' | 'accountId' | 'none' = 'id') {
     super('row');
-    this.bind({});
+    bindRepository(this, {});
     this.metadata = {
       ...metadataOf([
         column('id', primary === 'id'),

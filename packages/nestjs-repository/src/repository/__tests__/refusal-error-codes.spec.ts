@@ -55,6 +55,7 @@ import { TransactionFactoryRegistry } from '../../transaction/transaction-factor
 import { TransactionManager } from '../../transaction/transaction-manager.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { OrderBy } from '../order-by.helpers.js';
+import { bindRepository } from '../repository-adapter.js';
 import { SortOrder } from '../repository.types.js';
 import { Where } from '../where.helpers.js';
 
@@ -76,7 +77,7 @@ const untyped = (json: string) => JSON.parse(json);
 /** An employee repository bound as `forRoot` binds one: no deciders. */
 const employees = () => {
   const repository = new RecordingRepositoryFixture('employees');
-  repository.bind({});
+  bindRepository(repository, {});
   return repository;
 };
 

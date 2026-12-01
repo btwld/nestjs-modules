@@ -87,6 +87,7 @@ import {
 
 import { type FederatedCaller } from './interfaces/federated-caller.interface.js';
 import { type JoinClause } from './interfaces/join-clause.interface.js';
+import { type RepositoryAttachmentsInterface } from './interfaces/repository-attachments.interface.js';
 import { type RepositoryBindingInterface } from './interfaces/repository-binding.interface.js';
 import { type RepositoryDatabaseErrorInterface } from './interfaces/repository-database-error.interface.js';
 import { type RepositoryMetadataInterface } from './interfaces/repository-metadata.interface.js';
@@ -120,6 +121,176 @@ import { Where } from './where.helpers.js';
 let warnedHooksNotWired = false;
 
 /**
+ * What `RepositoryModule.forRoot()` bound and attached to each repository.
+ * Module-scoped and never exported, so only the functions below can write it.
+ */
+const ATTACHMENTS = new WeakMap<object, RepositoryAttachmentsInterface>();
+
+/** A repository nothing was bound or attached to. */
+const UNATTACHED: RepositoryAttachmentsInterface = {
+  hasHookResolver: false,
+  hooks: [],
+};
+
+/** What was bound and attached to `repository`. */
+function attachmentsOf(repository: object): RepositoryAttachmentsInterface {
+  return ATTACHMENTS.get(repository) ?? UNATTACHED;
+}
+
+/**
+ * Bind an entity's declarations: its row scope, hooks, write policy and eager
+ * opt-in, as its `RepositoryModule.forRoot()` entry declares them. Until it
+ * runs, the repository refuses every operation.
+ *
+ * Package-private: called by `RepositoryModule.forRoot()` only, never by an
+ * adapter, so no adapter can drop a declaration. Binds once: enforcement that
+ * can be swapped at runtime is not enforcement.
+ */
+export function bindRepository<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+  binding: RepositoryBindingInterface,
+): void {
+  const { entityKey } = repository;
+  const attachments = attachmentsOf(repository);
+  if (attachments.binding) {
+    throw new RepositoryBootException([
+      `"${entityKey}" is already bound. A repository is bound once, ` +
+        'at startup, and cannot be rebound.',
+    ]);
+  }
+
+  const hooks = (binding.hooks ?? []).map(normalizeHookOption);
+
+  // Refused rather than deduplicated: listing a class twice for one entity
+  // has no reading that differs from listing it once, so it is a typo, and
+  // running it twice would be silent — a doubled stamp looks identical.
+  const duplicate = hooks.find(
+    (config, i) => hooks.findIndex((c) => c.hook === config.hook) !== i,
+  );
+  if (duplicate) {
+    throw new HookBootException([
+      `Hook "${duplicate.hook.name}" is registered more than once for ` +
+        `"${entityKey}". Remove the duplicate.`,
+    ]);
+  }
+
+  if (hooks.length && !attachments.hasHookResolver) {
+    throw new HookBootException([
+      `"${entityKey}" declares hooks but no HookResolverService is ` +
+        'available to run them. Import CoreModule (e.g. ' +
+        'CoreModule.forRoot()).',
+    ]);
+  }
+
+  ATTACHMENTS.set(repository, { ...attachments, hooks, binding });
+}
+
+/**
+ * Attach the row scope resolver instance, after the binding declared the
+ * entity scoped, recording the declaration it was attached from.
+ *
+ * Separate from the binding because the instance comes from DI, through a
+ * provider of its own. Until it is attached, the entity refuses every
+ * operation rather than run unscoped. Attaches once.
+ *
+ * Refuses an entity without a primary key or without one of the resolver's
+ * `scopeColumns` — checked per entity, since one resolver may serve many.
+ *
+ * Package-private: called by `RepositoryModule.forRoot()` only.
+ */
+export function attachRowScope<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+  rowScope: RowScopeInterface,
+  origin?: RowScopeRegistration,
+): void {
+  const { entityKey, metadata } = repository;
+  const attachments = attachmentsOf(repository);
+  if (attachments.rowScope) {
+    throw new RowScopeBootException([
+      `"${entityKey}" already has a row scope resolver bound. ` +
+        'Resolvers are bound once, at startup, and cannot be replaced.',
+    ]);
+  }
+
+  const resolver = rowScope.constructor.name;
+  const columns = new Set(metadata.columns.map(({ name }) => name));
+  const failures = [
+    ...(metadata.columns.some(({ isPrimary }) => isPrimary)
+      ? []
+      : [
+          `"${entityKey}" has a row scope but no primary key column, ` +
+            'so a write cannot be checked against the one row it names.',
+        ]),
+    ...(rowScope.scopeColumns ?? [])
+      .map(({ column }) => column)
+      .filter((column) => !columns.has(column))
+      .map(
+        (column) =>
+          `${resolver} scopes by "${column}", which is not a column of ` +
+          `"${entityKey}". Add it to the entity, or give ` +
+          `"${entityKey}" a resolver of its own.`,
+      ),
+  ];
+  if (failures.length > 0) {
+    throw new RowScopeBootException(failures);
+  }
+
+  ATTACHMENTS.set(repository, {
+    ...attachments,
+    rowScope,
+    rowScopeOrigin: origin,
+  });
+}
+
+/**
+ * Attach the authority instance, after the binding declared the entity
+ * governed, recording the declaration it was attached from.
+ *
+ * Separate from the binding because the instance comes from DI, through a
+ * provider of its own. Until it is attached, the entity refuses every
+ * operation rather than run undecided. Attaches once.
+ *
+ * Package-private: called by `RepositoryModule.forRoot()` only.
+ */
+export function attachAuthority<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+  authority: AuthorityInterface,
+  origin?: AuthorityRegistration,
+): void {
+  const attachments = attachmentsOf(repository);
+  if (attachments.authority) {
+    throw new AuthorityBootException([
+      `"${repository.entityKey}" already has an authority attached. ` +
+        'Authorities are attached once, at startup, and cannot be replaced.',
+    ]);
+  }
+
+  ATTACHMENTS.set(repository, {
+    ...attachments,
+    authority,
+    authorityOrigin: origin,
+  });
+}
+
+/**
+ * Whether `repository`'s resolver and authority, where attached, were
+ * attached from the declarations it was bound with. Read by the startup
+ * check.
+ */
+export function attachedFromDeclarations<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+): { rowScope: boolean; authority: boolean } {
+  const { binding, rowScopeOrigin, authorityOrigin } =
+    attachmentsOf(repository);
+  return {
+    rowScope:
+      rowScopeOrigin !== undefined && rowScopeOrigin === binding?.rowScope,
+    authority:
+      authorityOrigin !== undefined && authorityOrigin === binding?.authority,
+  };
+}
+
+/**
  * Abstract repository adapter that implements entity hydration.
  *
  * Concrete repository implementations should extend this class and implement
@@ -150,10 +321,6 @@ export abstract class RepositoryAdapter<
   readonly entityKey: string;
 
   private _permeator?: RepoPermeatorFactory<Entity>;
-  private _binding?: RepositoryBindingInterface;
-  private _hooks: HookWithSpec[] = [];
-  private _rowScope?: RowScopeInterface;
-  private _authority?: AuthorityInterface;
   private _cascade?: CascadeWriter;
   private _activity?: ActivityWriter;
   private readonly _warnedDuplicates = new Set<Type>();
@@ -163,6 +330,10 @@ export abstract class RepositoryAdapter<
     protected readonly hookResolver?: HookResolverService,
   ) {
     this.entityKey = entityKey;
+    ATTACHMENTS.set(this, {
+      hasHookResolver: hookResolver !== undefined,
+      hooks: [],
+    });
 
     if (!hookResolver && !warnedHooksNotWired) {
       warnedHooksNotWired = true;
@@ -176,112 +347,24 @@ export abstract class RepositoryAdapter<
     }
   }
 
-  /**
-   * Bind this entity's declarations: its row scope, hooks, write policy and
-   * eager opt-in, as its `RepositoryModule.forRoot()` entry declares them.
-   *
-   * Called by `RepositoryModule.forRoot()`, never by a driver, so no driver
-   * can drop a declaration. Binds once: enforcement that can be swapped at
-   * runtime is not enforcement. Until it runs, the repository refuses every
-   * operation.
-   */
-  bind(binding: RepositoryBindingInterface): void {
-    if (this._binding) {
-      throw new RepositoryBootException([
-        `"${this.entityKey}" is already bound. A repository is bound once, ` +
-          'at startup, and cannot be rebound.',
-      ]);
-    }
-
-    const hooks = (binding.hooks ?? []).map(normalizeHookOption);
-
-    // Refused rather than deduplicated: listing a class twice for one entity
-    // has no reading that differs from listing it once, so it is a typo, and
-    // running it twice would be silent — a doubled stamp looks identical.
-    const duplicate = hooks.find(
-      (config, i) => hooks.findIndex((c) => c.hook === config.hook) !== i,
-    );
-    if (duplicate) {
-      throw new HookBootException([
-        `Hook "${duplicate.hook.name}" is registered more than once for ` +
-          `"${this.entityKey}". Remove the duplicate.`,
-      ]);
-    }
-
-    if (hooks.length && !this.hookResolver) {
-      throw new HookBootException([
-        `"${this.entityKey}" declares hooks but no HookResolverService is ` +
-          'available to run them. Import CoreModule (e.g. ' +
-          'CoreModule.forRoot()).',
-      ]);
-    }
-
-    this._hooks = hooks;
-    this._binding = binding;
+  /** The entity's declarations, once `RepositoryModule.forRoot()` bound them. */
+  private get _binding(): RepositoryBindingInterface | undefined {
+    return attachmentsOf(this).binding;
   }
 
-  /**
-   * Attach the row scope resolver instance, after `bind()` declared the
-   * entity scoped.
-   *
-   * Separate from `bind()` because the instance comes from DI, through a
-   * provider of its own. Until it is attached, the entity refuses every
-   * operation rather than run unscoped. Attaches once.
-   *
-   * Refuses an entity without a primary key or without one of the resolver's
-   * `scopeColumns` — checked per entity, since one resolver may serve many.
-   */
-  setRowScopeResolver(rowScope: RowScopeInterface): void {
-    if (this._rowScope) {
-      throw new RowScopeBootException([
-        `"${this.entityKey}" already has a row scope resolver bound. ` +
-          'Resolvers are bound once, at startup, and cannot be replaced.',
-      ]);
-    }
-
-    const resolver = rowScope.constructor.name;
-    const columns = new Set(this.metadata.columns.map(({ name }) => name));
-    const failures = [
-      ...(this.metadata.columns.some(({ isPrimary }) => isPrimary)
-        ? []
-        : [
-            `"${this.entityKey}" has a row scope but no primary key column, ` +
-              'so a write cannot be checked against the one row it names.',
-          ]),
-      ...(rowScope.scopeColumns ?? [])
-        .map(({ column }) => column)
-        .filter((column) => !columns.has(column))
-        .map(
-          (column) =>
-            `${resolver} scopes by "${column}", which is not a column of ` +
-            `"${this.entityKey}". Add it to the entity, or give ` +
-            `"${this.entityKey}" a resolver of its own.`,
-        ),
-    ];
-    if (failures.length > 0) {
-      throw new RowScopeBootException(failures);
-    }
-
-    this._rowScope = rowScope;
+  /** The bound hooks. */
+  private get _hooks(): HookWithSpec[] {
+    return attachmentsOf(this).hooks;
   }
 
-  /**
-   * Attach the authority instance, after `bind()` declared the entity
-   * governed.
-   *
-   * Separate from `bind()` because the instance comes from DI, through a
-   * provider of its own. Until it is attached, the entity refuses every
-   * operation rather than run undecided. Attaches once.
-   */
-  setAuthority(authority: AuthorityInterface): void {
-    if (this._authority) {
-      throw new AuthorityBootException([
-        `"${this.entityKey}" already has an authority attached. ` +
-          'Authorities are attached once, at startup, and cannot be replaced.',
-      ]);
-    }
+  /** The attached row scope resolver. */
+  private get _rowScope(): RowScopeInterface | undefined {
+    return attachmentsOf(this).rowScope;
+  }
 
-    this._authority = authority;
+  /** The attached authority. */
+  private get _authority(): AuthorityInterface | undefined {
+    return attachmentsOf(this).authority;
   }
 
   /**
@@ -519,9 +602,9 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * The binding, refusing every operation until `bind()` has run. Called first
-   * by every public operation, so a repository built outside
-   * `RepositoryModule.forRoot()` cannot run without its declarations.
+   * The binding, refusing every operation until `RepositoryModule.forRoot()`
+   * has bound it. Called first by every public operation, so a repository
+   * built outside `RepositoryModule.forRoot()` cannot run.
    */
   protected requireBinding(): RepositoryBindingInterface {
     if (!this._binding) {
