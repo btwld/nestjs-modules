@@ -1190,10 +1190,11 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-002";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-046";
         readonly commitment: "wont";
         readonly title: "No transactions of its own";
-        readonly statement: string;
+        readonly statement: "The repository never opens a transaction scope or starts a transaction of its own; a call runs in the transaction the caller’s scope holds, if any, and atomicity is the implementer’s.";
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/transaction/transaction-manager.ts";
@@ -1690,14 +1691,15 @@ export const manifest: {
     }, {
         readonly kind: "INV";
         readonly id: "REPOSITORY-INV-032";
-        readonly status: "candidate";
-        readonly title: "What an adapter registers";
-        readonly statement: string;
+        readonly status: "observed";
+        readonly title: "What forRoot registers from an adapter";
+        readonly statement: "RepositoryModule.forRoot() binds, under each entity’s repository token, the repository its adapter’s register provides, and registers the transaction factories the adapter returns.";
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/interfaces/repository-module.interface.ts";
                 readonly symbol: "RepositoryAdapterInterface";
             }];
+            readonly decisions: ["REPOSITORY-DEC-046"];
         };
     }, {
         readonly kind: "SEC";
@@ -1715,13 +1717,14 @@ export const manifest: {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-078";
         readonly status: "candidate";
-        readonly title: "An adapter translates the checked query faithfully";
-        readonly statement: string;
+        readonly title: "The checked query reaches the adapter unchanged";
+        readonly statement: "A read or count hands its adapter the checked select, where, order, join, skip, take and withDeleted unchanged, adding and dropping none.";
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";
                 readonly symbol: "RepositoryAdapter#doFind";
             }];
+            readonly decisions: ["REPOSITORY-DEC-046"];
         };
     }, {
         readonly kind: "SEC";
@@ -1782,7 +1785,8 @@ export const manifest: {
     }, {
         readonly kind: "FEAT";
         readonly id: "REPOSITORY-FEAT-007";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-046";
         readonly commitment: "wont";
         readonly title: "Adapters add nothing of their own";
         readonly statement: string;

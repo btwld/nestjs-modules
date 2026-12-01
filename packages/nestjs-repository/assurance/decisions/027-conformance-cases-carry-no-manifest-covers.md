@@ -58,3 +58,5 @@ Not recorded in the source.
 
 Source (local, untracked): `.claude/backup/session-4-extraction-plan.md` §6
 (the conformance-sections item) and §12; decided 2026-11-16.
+Superseded for REPOSITORY-INV-032, SEC-078 and FEAT-007 by
+REPOSITORY-DEC-046 (2026-12-01), which states their repository part.

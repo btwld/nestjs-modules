@@ -319,3 +319,44 @@ describe('what a count may take', () => {
     }),
   );
 });
+
+describe('the query a read hands the adapter', () => {
+  // Each option the checked query may hold, on its own, as the caller gave
+  // it: what the adapter then runs is its conformance run's.
+  const OPTIONS: [string, RepositoryFindOptions<EmployeeFixture>][] = [
+    ['select', { select: ['id', 'name'] }],
+    ['where', { where: Where.eq('name', 'Ada') }],
+    ['order', { order: [{ field: 'name', order: SortOrder.DESC }] }],
+    ['join', { join: JOIN_DEPARTMENT }],
+    ['skip', { skip: 10 }],
+    ['take', { take: 5 }],
+    ['withDeleted', { withDeleted: true }],
+  ];
+
+  describe.each(ROW_READS)('%s', (_name, read) => {
+    it.for(OPTIONS)('hands on %s unchanged', ([, options], ctx) =>
+      covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
+        const repo = new ReadRecordingFixture('employees');
+        repo.bind({});
+
+        await read(repo, options);
+
+        expect(repo.reads).toEqual([options]);
+      })(ctx),
+    );
+  });
+
+  // A count takes only which rows match.
+  it.for(
+    OPTIONS.filter(([name]) => ['where', 'join', 'withDeleted'].includes(name)),
+  )('count hands on %s unchanged', ([, options], ctx) =>
+    covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
+      const repo = new ReadRecordingFixture('employees');
+      repo.bind({});
+
+      await repo.count(options);
+
+      expect(repo.reads).toEqual([options]);
+    })(ctx),
+  );
+});

@@ -48,3 +48,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/CLAUDE.md:87` (rule 1, last sentence).
+REPOSITORY-FEAT-002's wording is superseded by REPOSITORY-DEC-046
+(2026-12-01).

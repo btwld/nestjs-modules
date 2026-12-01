@@ -1831,14 +1831,11 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-002',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-046',
       commitment: 'wont',
       title: 'No transactions of its own',
-      statement:
-        'The repository and its adapters never open a transaction or create ' +
-        'a transaction context: a call joins the transaction the caller’s ' +
-        'scope holds, through getOrStart, and atomicity is the ' +
-        'implementer’s.',
+      statement: `The repository never opens a transaction scope or starts a transaction of its own; a call runs in the transaction the caller’s scope holds, if any, and atomicity is the implementer’s.`,
       evidence: {
         code: [
           {
@@ -2554,12 +2551,9 @@ export const manifest = defineManifest({
     {
       kind: 'INV',
       id: 'REPOSITORY-INV-032',
-      status: 'candidate',
-      title: 'What an adapter registers',
-      statement:
-        'An adapter’s register returns, for each entity it is given, a ' +
-        'provider of a RepositoryAdapter under that entity’s repository ' +
-        'token, and the transaction factories it needs.',
+      status: 'observed',
+      title: 'What forRoot registers from an adapter',
+      statement: `RepositoryModule.forRoot() binds, under each entity’s repository token, the repository its adapter’s register provides, and registers the transaction factories the adapter returns.`,
       evidence: {
         code: [
           {
@@ -2567,6 +2561,7 @@ export const manifest = defineManifest({
             symbol: 'RepositoryAdapterInterface',
           },
         ],
+        decisions: ['REPOSITORY-DEC-046'],
       },
     },
     {
@@ -2592,11 +2587,8 @@ export const manifest = defineManifest({
       kind: 'SEC',
       id: 'REPOSITORY-SEC-078',
       status: 'candidate',
-      title: 'An adapter translates the checked query faithfully',
-      statement:
-        'An adapter runs the select, where, order, join, skip, take and ' +
-        'withDeleted it is handed exactly as given, and refuses what it ' +
-        'cannot translate (adapter contract).',
+      title: 'The checked query reaches the adapter unchanged',
+      statement: `A read or count hands its adapter the checked select, where, order, join, skip, take and withDeleted unchanged, adding and dropping none.`,
       evidence: {
         code: [
           {
@@ -2604,6 +2596,7 @@ export const manifest = defineManifest({
             symbol: 'RepositoryAdapter#doFind',
           },
         ],
+        decisions: ['REPOSITORY-DEC-046'],
       },
     },
     {
@@ -2695,7 +2688,8 @@ export const manifest = defineManifest({
     {
       kind: 'FEAT',
       id: 'REPOSITORY-FEAT-007',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-046',
       commitment: 'wont',
       title: 'Adapters add nothing of their own',
       statement:

@@ -54,3 +54,5 @@ Not recorded in the source.
 ## More Information
 
 Source (local, untracked): `.claude/CLAUDE.md:89` (rule 3).
+REPOSITORY-SEC-078's wording is superseded by REPOSITORY-DEC-046
+(2026-12-01).

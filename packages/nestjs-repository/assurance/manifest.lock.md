@@ -14,8 +14,8 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-002
 
-- kind: FEAT · status: candidate
-- statement: sha256:91e5e4e6df5a
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-046
+- statement: sha256:74b98dc3a4ca
 - covers:
   - packages/nestjs-repository/src/transaction/__tests__/no-own-transaction.spec.ts › the repository and transactions > opens no transaction and defines no transaction context for a call outside one
   - packages/nestjs-repository/src/transaction/__tests__/no-own-transaction.spec.ts › the repository and transactions > opens none of its own for a call inside the caller’s
@@ -56,7 +56,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-FEAT-007
 
-- kind: FEAT · status: candidate
+- kind: FEAT · status: accepted · decidedIn: REPOSITORY-DEC-046
 - boundedBy: REPOSITORY-SEC-009, REPOSITORY-SEC-078
 - statement: sha256:2e473f84bb7b
 - covers: none
@@ -721,9 +721,11 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-INV-032
 
-- kind: INV · status: candidate
-- statement: sha256:ff740551d1f3
-- covers: none
+- kind: INV · status: observed
+- statement: sha256:0f568ff8e376
+- covers:
+  - packages/nestjs-repository/src/__tests__/adapter-registration.spec.ts › what forRoot registers from an adapter > binds each entity’s repository under its token
+  - packages/nestjs-repository/src/__tests__/adapter-registration.spec.ts › what forRoot registers from an adapter > registers the transaction factories the adapter returns
 
 ## REPOSITORY-INV-033
 
@@ -1658,8 +1660,32 @@ Generated from the manifest and the test results. Do not edit.
 ## REPOSITORY-SEC-078
 
 - kind: SEC · status: candidate
-- statement: sha256:38b668018012
-- covers: none
+- statement: sha256:7c466df8a10d
+- covers:
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count hands on join unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count hands on where unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on join unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on order unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on select unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on skip unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on take unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on where unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on join unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on order unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on select unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on skip unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on take unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on where unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on join unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on order unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on select unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on skip unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on take unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on where unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on withDeleted unchanged
 
 ## REPOSITORY-SEC-079
 
