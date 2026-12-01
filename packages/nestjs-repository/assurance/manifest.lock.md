@@ -16,7 +16,9 @@ Generated from the manifest and the test results. Do not edit.
 
 - kind: FEAT · status: candidate
 - statement: sha256:91e5e4e6df5a
-- covers: none
+- covers:
+  - packages/nestjs-repository/src/transaction/__tests__/no-own-transaction.spec.ts › the repository and transactions > opens no transaction and defines no transaction context for a call outside one
+  - packages/nestjs-repository/src/transaction/__tests__/no-own-transaction.spec.ts › the repository and transactions > opens none of its own for a call inside the caller’s
 
 ## REPOSITORY-FEAT-003
 
