@@ -1716,9 +1716,10 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-078";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-046";
         readonly title: "The checked query reaches the adapter unchanged";
-        readonly statement: "A read or count hands its adapter the checked select, where, order, join, skip, take and withDeleted unchanged, adding and dropping none.";
+        readonly statement: "A read or count hands its adapter the select, where, order, join, skip, take and withDeleted of its checked query, unchanged: adding and dropping none, and adding none to a call that gives none. The checked query is the one its hooks and row scope leave, whose changes are covered by their own entries.";
         readonly evidence: {
             readonly code: [{
                 readonly file: "src/repository/repository-adapter.ts";

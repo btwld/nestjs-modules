@@ -359,4 +359,30 @@ describe('the query a read hands the adapter', () => {
       expect(repo.reads).toEqual([options]);
     })(ctx),
   );
+
+  /** The options a read handed the adapter that hold a value. */
+  const given = (reads: object[]) =>
+    reads.map((handed) =>
+      Object.entries(handed)
+        .filter(([, value]) => value !== undefined)
+        .map(([key]) => key),
+    );
+
+  // A call with no options: no select, join, take, skip, order or
+  // withDeleted of the repository's own.
+  it.for<[string, (repo: ReadRecordingFixture) => Promise<unknown>]>([
+    ['find', (repo) => repo.find()],
+    ['findOne', (repo) => repo.findOne({})],
+    ['findAndCount', (repo) => repo.findAndCount()],
+    ['count', (repo) => repo.count()],
+  ])('%s with no options hands on nothing added', ([, call], ctx) =>
+    covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
+      const repo = new ReadRecordingFixture('employees');
+      repo.bind({});
+
+      await call(repo);
+
+      expect(given(repo.reads)).toEqual([[]]);
+    })(ctx),
+  );
 });

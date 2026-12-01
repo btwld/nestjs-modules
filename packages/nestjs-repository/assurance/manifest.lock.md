@@ -1659,12 +1659,13 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-078
 
-- kind: SEC · status: candidate
-- statement: sha256:7c466df8a10d
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-046
+- statement: sha256:c7079b12ecb9
 - covers:
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count hands on join unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count hands on where unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > count with no options hands on nothing added
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on join unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on order unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on select unchanged
@@ -1672,6 +1673,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on take unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on where unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find > hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > find with no options hands on nothing added
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on join unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on order unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on select unchanged
@@ -1679,6 +1681,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on take unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on where unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount > hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findAndCount with no options hands on nothing added
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on join unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on order unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on select unchanged
@@ -1686,6 +1689,7 @@ Generated from the manifest and the test results. Do not edit.
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on take unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on where unchanged
   - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne > hands on withDeleted unchanged
+  - packages/nestjs-repository/src/repository/__tests__/read-options.spec.ts › the query a read hands the adapter > findOne with no options hands on nothing added
 
 ## REPOSITORY-SEC-079
 

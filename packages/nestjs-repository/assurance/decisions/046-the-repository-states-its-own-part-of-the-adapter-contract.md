@@ -97,3 +97,7 @@ Covers listed in `assurance/manifest.lock.md`:
 Supersedes REPOSITORY-DEC-025 for FEAT-002's wording, REPOSITORY-DEC-027 for
 INV-032, SEC-078 and FEAT-007, and REPOSITORY-DEC-026 for SEC-078's wording;
 the rest of each stands. Decided by Marshall Sorenson on 2026-12-01.
+REPOSITORY-SEC-078 was accepted on 2026-12-01 after its covers' review, with
+its wording made explicit: the checked query is the one its hooks and row
+scope leave, and a call that gives no option reaches the adapter with none
+added.

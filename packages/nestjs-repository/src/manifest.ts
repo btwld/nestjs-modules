@@ -2586,9 +2586,10 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-078',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-046',
       title: 'The checked query reaches the adapter unchanged',
-      statement: `A read or count hands its adapter the checked select, where, order, join, skip, take and withDeleted unchanged, adding and dropping none.`,
+      statement: `A read or count hands its adapter the select, where, order, join, skip, take and withDeleted of its checked query, unchanged: adding and dropping none, and adding none to a call that gives none. The checked query is the one its hooks and row scope leave, whose changes are covered by their own entries.`,
       evidence: {
         code: [
           {
