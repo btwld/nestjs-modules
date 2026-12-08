@@ -1493,7 +1493,8 @@ export const manifest: {
     }, {
         readonly kind: "SEC";
         readonly id: "REPOSITORY-SEC-073";
-        readonly status: "candidate";
+        readonly status: "accepted";
+        readonly decidedIn: "REPOSITORY-DEC-047";
         readonly title: "Init-time binding checks";
         readonly statement: string;
         readonly evidence: {

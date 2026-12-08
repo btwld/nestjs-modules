@@ -63,3 +63,5 @@ Not recorded in the source.
 ## More Information
 
 Decided by Marshall Sorenson on 2026-11-17.
+
+2026-12-01: REPOSITORY-SEC-073 is accepted in REPOSITORY-DEC-047.

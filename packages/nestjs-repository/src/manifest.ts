@@ -2262,7 +2262,8 @@ export const manifest = defineManifest({
     {
       kind: 'SEC',
       id: 'REPOSITORY-SEC-073',
-      status: 'candidate',
+      status: 'accepted',
+      decidedIn: 'REPOSITORY-DEC-047',
       title: 'Init-time binding checks',
       statement:
         'When the module initializes, startup fails if the repositories were ' +

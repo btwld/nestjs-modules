@@ -1614,7 +1614,7 @@ Generated from the manifest and the test results. Do not edit.
 
 ## REPOSITORY-SEC-073
 
-- kind: SEC · status: candidate
+- kind: SEC · status: accepted · decidedIn: REPOSITORY-DEC-047
 - statement: sha256:d526bdd9cd3a
 - covers:
   - packages/nestjs-repository/src/__tests__/repository-attachment.spec.ts › what binds and attaches a repository > offers no way to bind or attach a repository from outside the package
