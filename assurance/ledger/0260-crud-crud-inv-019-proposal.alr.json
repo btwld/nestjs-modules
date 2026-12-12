@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-019.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "CrudInit refuses an operation method whose query or command class, or handler, cannot be resolved.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-query.decorator.ts#CrudInitQuery",
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-command.decorator.ts#CrudInitCommand"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "Every operation method resolves its query or command"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-INV-019",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-019",
+    "digest": "sha256:fc722e5ac2576fe6b2eb0759bf72c8d56d18b87c7eaa49333d28ed228a458023"
+  }
+}

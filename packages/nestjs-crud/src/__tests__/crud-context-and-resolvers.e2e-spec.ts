@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 import { z } from 'zod';
 
@@ -32,7 +33,6 @@ import { type CrudRequestPolicyInterface } from '../infrastructure/policies/inte
 import { CrudCqrsResolver } from '../infrastructure/resolvers/crud-cqrs.resolver.js';
 import { CrudOperationResolver } from '../infrastructure/resolvers/crud-operation.resolver.js';
 import { type CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
-import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { default as ormConfig } from '../__fixtures__/ormconfig.fixture.js';

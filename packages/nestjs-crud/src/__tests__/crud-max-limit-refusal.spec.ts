@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Test } from '@nestjs/testing';
 
 import { CrudModule } from '../crud.module.js';
@@ -6,7 +8,6 @@ import { CrudMaxLimit } from '../infrastructure/decorators/routes/crud-max-limit
 import { CrudDecoratorException } from '../infrastructure/exceptions/crud-decorator.exception.js';
 import { CrudSettingsException } from '../infrastructure/exceptions/crud-settings.exception.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
-import { covers } from '../manifest.covers.js';
 
 /** Each maxLimit that is neither a positive whole number nor false. */
 const INVALID = [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY];

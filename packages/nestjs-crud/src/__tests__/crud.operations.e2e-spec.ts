@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
@@ -5,8 +6,6 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
 import { SeedingSource } from '@concepta/typeorm-seeding';
-
-import { covers } from '../manifest.covers.js';
 
 import { AppCcbCustomModuleFixture } from '../__fixtures__/app-ccb-custom.module.fixture.js';
 import { AppCcbSubModuleFixture } from '../__fixtures__/app-ccb-sub.module.fixture.js';

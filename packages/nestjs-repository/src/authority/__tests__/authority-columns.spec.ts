@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Module, type PlainLiteralObject } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -31,7 +33,6 @@ import { DeleteDateWriteException } from '../../exceptions/delete-date-write.exc
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
-import { covers } from '../../manifest.covers.js';
 import { SortOrder } from '../../repository/repository.types.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';

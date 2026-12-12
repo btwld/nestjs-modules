@@ -1,4 +1,5 @@
-import { covers } from '../../../manifest.covers.js';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { StaticAccessGrantsProvider } from '../static-access-grants.provider.js';
 
 describe(StaticAccessGrantsProvider.name, () => {

@@ -1,0 +1,41 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-035.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Each call takes the caller’s ctx, which carries its actor, its row scope, its transaction and its hooks.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveActor",
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveRowScopeContext"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Per-call context",
+          "commitment": "will",
+          "boundedBy": [
+            "REPOSITORY-SEC-016",
+            "REPOSITORY-SEC-041"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-FEAT-035",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-035",
+    "digest": "sha256:6127047ae426765640f17ce36f8ba5ebb051f3a5092ef2c7b632e5a3de7717e2"
+  }
+}

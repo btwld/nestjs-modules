@@ -1,0 +1,52 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-042",
+  "title": "A restore of a row that is not deleted writes nothing",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-058",
+      "content": {
+        "text": "An entity registered with activity records every write through the store’s own repository, with createMany and the caller’s ctx, one record per stored row the write altered.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Activity records go through the store with the caller’s ctx"
+          }
+        }
+      },
+      "supersedes": "REPOSITORY-DEC-029",
+      "because": "A restore of a row that is not deleted writes nothing."
+    },
+    {
+      "claim": "REPOSITORY-SEC-039",
+      "content": {
+        "text": "A softDelete of a row already soft-deleted, or a restore of a row whose stored copy is not soft-deleted, which writes nothing, still hands the row to the resolver first.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.softDelete"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A soft delete or restore that writes nothing still consults the resolver"
+          }
+        }
+      },
+      "supersedes": "REPOSITORY-DEC-035",
+      "because": "A restore of a row that is not deleted writes nothing."
+    }
+  ],
+  "context": "\n# A restore of a row that is not deleted writes nothing\n\n## Context and Problem Statement\n\n`restore` always wrote: a row that was not deleted was restored anyway,\nrecorded as a restore in the activity store, and its cascade restored every\nsoft-deleted related row, including rows deleted on their own. An activity\nrecord of a write that altered nothing contradicts REPOSITORY-SEC-058 (\"one\nrecord per stored row the write altered\"). A `softDelete` of a row already\ndeleted was a no-op already.\n\n## Decision Drivers\n\n- An activity record describes a stored row a write altered\n  (REPOSITORY-SEC-058).\n- A no-op is never a way around a refusal: the caller is authorized and\n  scoped as for a restore before the no-op answer is given.\n- The answer can't rest on the caller's copy of the row: a copy read before\n  the row was deleted still shows it live.\n\n## Considered Options\n\n- Make a restore of a row that is not deleted a no-op, decided from the\n  stored row.\n- The same no-op, decided from the caller's copy, as `softDelete` decides.\n- Keep restoring, and state in REPOSITORY-SEC-058 that a restore is recorded\n  whatever it changed.\n\n## Decision Outcome\n\nChosen option: \"Make a restore of a row that is not deleted a no-op, decided\nfrom the stored row\". After the authority's decision, the column check, the\ncascade's decision at entry and the version guard, the repository reads the\nrow by key with soft-deleted rows included, as its own call. When that row is\nnot deleted, the row-scope resolver is consulted and nothing is written,\nrecorded or cascaded; a restore stating a version the stored row has moved\npast then conflicts with `OPTIMISTIC_LOCK_CONFLICT`, as the write would\nhave, instead of succeeding. Otherwise the restore runs as before, and the\nresolver is consulted once, after hooks.\n\n### Consequences\n\n- A refused actor, or a row the resolver refuses, is refused whether or not\n  the row is deleted.\n- A restore costs one read by key more.\n- A restore of a parent that is not deleted restores no related row\n  (REPOSITORY-FEAT-025).\n- `softDelete` still decides \"already deleted\" from the caller's copy.\n\n### Confirmation\n\nREPOSITORY-SEC-058, accepted in this record, holds as stated; its covers\ninclude \"records nothing for a restore of a row that was never deleted\" in\n`activity.spec.ts`. REPOSITORY-SEC-039, accepted in this record, now names\nthe restore no-op beside the soft-delete one; its covers include \"restore of\na row that is not deleted\" in `row-scope-ordering.spec.ts`, and a cover in\n`row-scope-binding.spec.ts` that a caller out of scope gets the same refusal\nwhether the row is deleted or not. The cascade half\nis covered under REPOSITORY-FEAT-025. All are listed in\n`assurance/manifest.lock.md`.\n\n## More Information\n\nSupersedes REPOSITORY-DEC-029 for REPOSITORY-SEC-058 only, and\nREPOSITORY-DEC-035 for REPOSITORY-SEC-039 only. Raised as a\nreopen request in a review of the module; decided by Marshall Sorenson on\n2026-11-18. Superseded for REPOSITORY-SEC-039 only by REPOSITORY-DEC-043,\nwhich decides `softDelete`'s no-op from the stored row too.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a82e91a29a3d5f17995e5dbcca6e859073469135678d58e918c8ca72c97dd092"
+    }
+  ]
+}

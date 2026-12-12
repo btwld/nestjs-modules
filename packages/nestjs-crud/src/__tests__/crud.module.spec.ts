@@ -1,9 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { CRUD_MODULE_SETTINGS_TOKEN } from '../crud.constants.js';
 import { CrudModule } from '../crud.module.js';
 import { type CrudModuleSettingsInterface } from '../infrastructure/config/interfaces/crud-module-settings.interface.js';
-import { covers } from '../manifest.covers.js';
 
 describe(CrudModule, () => {
   let crudModule: CrudModule;

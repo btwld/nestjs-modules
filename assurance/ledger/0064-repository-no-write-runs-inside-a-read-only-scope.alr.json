@@ -1,0 +1,32 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-045",
+  "title": "No write runs inside a read-only scope",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-081",
+      "content": {
+        "text": "create, createMany, update, replace, upsert, delete, deleteMany, softDelete and restore called with a ctx in a scope started readOnly are refused with READ_ONLY_SCOPE_WRITE_ERROR at their entry, before the adapter, the same whether or not a transaction factory is registered. Nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNotReadOnly",
+          "ts:packages/nestjs-repository/src/exceptions/read-only-scope-write.exception.ts#ReadOnlyScopeWriteException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "No write runs inside a read-only scope"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# No write runs inside a read-only scope\n\n## Context and Problem Statement\n\nA read-only scope (`runReadOnly()`, `@Transactional({ readOnly: true })`)\npromised that its writes would not persist, and kept that promise by rolling\nback the transactions it held. A write in it still ran, and when no\ntransaction factory is registered there was no transaction to roll back, so\nthe write was stored.\n\n## Decision Drivers\n\n- A read-only scope keeps its promise without relying on a transaction.\n- The repository opens no transaction of its own.\n\n## Considered Options\n\n- Refuse a repository write inside a read-only scope, whether or not a\n  transaction exists.\n- Refuse a read-only run when no transaction factory is registered.\n- Keep the behaviour, and state the condition in REPOSITORY-INV-017 and in\n  the warning logged when no factory is registered.\n\n## Decision Outcome\n\nChosen option: \"Refuse a repository write inside a read-only scope, whether\nor not a transaction exists\". Every repository write (`create`,\n`createMany`, `update`, `replace`, `upsert`, `delete`, `deleteMany`,\n`softDelete`, `restore`) called with a ctx in a read-only scope is refused\nwith `READ_ONLY_SCOPE_WRITE_ERROR` at its entry, before any decision or\nread, the same way whether or not a transaction factory is registered.\nReads run as before. The scope still rolls back the transactions it holds.\n\n### Consequences\n\n- A read-only scope keeps writes out with no transaction factory registered.\n- A cascade, an activity record or a hook writing through another\n  repository with the caller's ctx is refused the same way.\n- Breaking: code that wrote inside a read-only scope, relying on the\n  rollback, now fails at the write.\n\n### Confirmation\n\nREPOSITORY-SEC-081, accepted in this record; its covers are in\n`read-only-writes.spec.ts`. REPOSITORY-INV-017, observed, restated to name\nthe refusal. Both are listed in `assurance/manifest.lock.md`.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-18.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:01a819706d9347a90c1f62f7a3a178dd7aacdb65d8e765a7dbac928741db10b7"
+    }
+  ]
+}

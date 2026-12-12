@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-005.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An update route merges the request body into the row it names and returns the row.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/operations/crud-update.decorator.ts#CrudUpdate"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Update",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-001",
+            "CRUD-SEC-016",
+            "CRUD-SEC-027",
+            "CRUD-INV-001"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-005",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-005",
+    "digest": "sha256:95b0da55ab3f16e192653149c5e9857394a4bf89c9bfedf3d71d92f7f315794a"
+  }
+}

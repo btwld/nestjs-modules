@@ -6,8 +6,9 @@
  *   node scripts/api-report.mjs --model   write only the API models
  *
  * Every mode also writes each entry's API model to
- * dist/api-extractor/<report>.api.json, which the manifest check reads its
- * API symbols from. It isn't committed: `--model` (run by test:manifest)
+ * dist/api-extractor/<report>.api.json, which the Rockets evidence profile
+ * reads adapter-slot symbols from. It isn't committed: `--model` (run by
+ * assurance:evidence)
  * rebuilds it from the current dist/.
  *
  * A package opts in with an `assurance/api-extractor.json` (the one base

@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-024.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The module exports the schemas of its sign-in, refresh, recovery, verification and token responses.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/schemas/local-login.schema.ts#localLoginSchema"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Request and response schemas",
+          "commitment": "will"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-024",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-024",
+    "digest": "sha256:2cd2b910070fedc235da82d364d37df73a47b87a4de9d72c1a4acfe73f0f1735"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-009",
+  "title": "Upsert is decided as create and update",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-015",
+      "content": {
+        "text": "On a governed entity, find, findOne, findAndCount and count are decided as read; create and createMany as create; update and replace as update; upsert as both create and update; delete and deleteMany as delete; softDelete as soft delete; restore as restore. A write that sets the delete date to a non-null value is also decided as soft delete. A refusal is AUTHORITY_REFUSED_ERROR (403), and nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorizeDeleteDate",
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-refused.exception.ts#AuthorityRefusedException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Each operation is decided by its own action"
+          }
+        }
+      },
+      "supersedes": "REPOSITORY-DEC-004",
+      "because": "Upsert is decided as create and update."
+    },
+    {
+      "claim": "REPOSITORY-SEC-024",
+      "content": {
+        "text": "On a governed entity, each column a write sets, other than the primary key that names the row and the foreign key a cascade links a related row by, must be allowed for every action the write is decided as, or it is refused with AUTHORITY_REFUSED_ERROR before anything is written; a replace needs every column but the primary key to be writable.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReplaceable"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A write’s columns must be allowed for every decided action"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Upsert is decided as create and update\n\n## Context and Problem Statement\n\nUpsert's verb, create or update, is only known from `findByKey`, which is\nskipped unless the entity is scoped or soft-deletable.\n\n## Decision Drivers\n\n- Don't leak whether the row exists.\n\n## Considered Options\n\n- Force the `findByKey` lookup on a governed entity, to learn the verb.\n- Decide upsert as both create and update.\n\n## Decision Outcome\n\nChosen option: \"Decide upsert as both create and update\", because deciding\nboth avoids leaking whether the row exists, so no forced `findByKey` is\nneeded. This changed while building; the plan had been to force the lookup.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-024, accepted in this record; SEC-015, accepted in\nREPOSITORY-DEC-039. Their covering tests are listed in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/object-authority-matrix-plan.md:187-189, 241, 290-291`.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2665ada528ec33bf395a967dc0518986c84ffd615df4c47341fcba3a466ffc62"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-027",
+  "title": "Conformance cases carry no manifest covers",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-007",
+      "content": {
+        "text": "An adapter adds no eager loading unless opted in, no implicit join and no count behind a field name (adapter contract).",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+        ],
+        "enforced": false,
+        "ext": {
+          "rockets": {
+            "kind": "FEAT",
+            "title": "Adapters add nothing of their own",
+            "commitment": "wont",
+            "boundedBy": [
+              "REPOSITORY-SEC-009",
+              "REPOSITORY-SEC-078"
+            ]
+          }
+        }
+      },
+      "supersedes": "REPOSITORY-DEC-026",
+      "because": "Conformance cases carry no manifest covers."
+    },
+    {
+      "claim": "REPOSITORY-SEC-078",
+      "content": {
+        "text": "An adapter runs the select, where, order, join, skip, take and withDeleted it is handed exactly as given, and refuses what it cannot translate (adapter contract).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doFind"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "An adapter translates the checked query faithfully"
+          }
+        }
+      },
+      "supersedes": "REPOSITORY-DEC-026",
+      "because": "Conformance cases carry no manifest covers."
+    }
+  ],
+  "context": "\n# Conformance cases carry no manifest covers\n\n## Context and Problem Statement\n\nWhether the cases of the shipped adapter conformance suite\n(`./conformance/adapter`) record which manifest entries they cover.\n\n## Decision Drivers\n\n- The suite is handed the test runner's `it`. Under vitest, `covers()`\n  records; under jest it does nothing. Under node:test, the context it is\n  passed has no `annotate`, so `covers()` throws and every case of that\n  adapter's conformance run would fail.\n- Recording covers would make `./conformance/adapter` load the manifest and\n  its schema library.\n\n## Considered Options\n\n1. `covers()` in the shipped conformance sections.\n2. No `covers()` in shipped code. Adapter-contract entries are covered by the\n   repository's own specs where those assert the rule; contract-only rules\n   stay `candidate`, each with a finding.\n\n## Decision Outcome\n\nChosen option: 2.\n\n### Consequences\n\nThe contract-only entries (REPOSITORY-INV-032, INV-033, SEC-077, SEC-078,\nSEC-079 and FEAT-007) stay `candidate` with no covering test.\n\n### Confirmation\n\n`pnpm test:manifest` lists the six entries as untested candidates.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/session-4-extraction-plan.md` §6\n(the conformance-sections item) and §12; decided 2026-11-16.\nSuperseded for REPOSITORY-INV-032, SEC-078 and FEAT-007 by\nREPOSITORY-DEC-046 (2026-12-01), which states their repository part.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6b7ff8d23cbfcf4e14b2d13c7ffb061fe3d4433e1aa27a24e3046b2fe452e8e3"
+    }
+  ]
+}

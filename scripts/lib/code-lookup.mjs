@@ -1,5 +1,5 @@
 /**
- * Code symbol lookup for the manifest check: resolves `Name` and
+ * Code symbol lookup for the Rockets evidence profile: resolves `Name` and
  * `Name#member` among the top-level declarations of a package source file,
  * through the TypeScript compiler API.
  *
@@ -55,7 +55,7 @@ function declaredSymbols(path) {
 
 /**
  * `codeSymbolExists(file, symbol)` for one package, `file` relative to
- * `pkgDir` (as the manifest's `evidence.code` cites it).
+ * `pkgDir` (the profile turns a claim's `ts:` subject into one).
  */
 export function codeLookup(pkgDir) {
   const cache = new Map();

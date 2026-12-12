@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { sign } from 'jsonwebtoken';
 import supertest from 'supertest';
 
@@ -11,7 +12,6 @@ import {
   FIXTURE_USER,
   setChangingUserState,
 } from '../../../../__tests__/fixtures/user.module.fixture.js';
-import { covers } from '../../../../manifest.covers.js';
 import { AuthTransportUnsupportedException } from '../../../exceptions/auth-transport-unsupported.exception.js';
 import { JwtGuard } from '../jwt.guard.js';
 

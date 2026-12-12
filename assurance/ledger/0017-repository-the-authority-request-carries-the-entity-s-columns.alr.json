@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-014",
+  "title": "The authority request carries the entity's columns",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-018",
+      "content": {
+        "text": "Every request to the authority names the actor, the entity key, the action and every own column of the entity. A write also asks about read, without refusing on it, to know what its result may hold.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The authority is asked with every own column"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# The authority request carries the entity's columns\n\n## Context and Problem Statement\n\nWhat the authority request tells an authority about the entity.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: `AuthorityRequestInterface.columns` holds the entity's own\ncolumn names, so an answer can allow every column but some. The decision\nstays a single allow list.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-018, accepted in this record. Its covering tests are listed\nin `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/object-authority-matrix-plan.md:330-332`.\n`AuthorityRequestInterface` is declared in nestjs-core; the repository fills\nit.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:21de162bf170fce72c194cf9742c24e429e63e87d64cbad7d12ccb54c8f43aa4"
+    }
+  ]
+}

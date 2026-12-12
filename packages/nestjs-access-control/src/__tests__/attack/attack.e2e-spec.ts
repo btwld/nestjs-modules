@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 
 import {
@@ -29,7 +30,6 @@ import {
 } from '@concepta/nestjs-repository';
 
 import { AccessRefusedException } from '../../domain/exceptions/access-refused.exception.js';
-import { covers } from '../../manifest.covers.js';
 
 import { AttackUserStore } from './attack-user.store.js';
 import {

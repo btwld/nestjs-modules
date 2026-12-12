@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { decode } from 'jsonwebtoken';
 
 import { CommandBus, CommandHandler, CqrsModule } from '@nestjs/cqrs';
@@ -16,7 +17,6 @@ import { JwtStrategy } from '../infrastructure/strategies/jwt/jwt.strategy.js';
 import { LocalStrategy } from '../infrastructure/strategies/local/local.strategy.js';
 import { RefreshStrategy } from '../infrastructure/strategies/refresh/refresh.strategy.js';
 import { DEFAULT_JWT_PORT_SETTINGS } from '../infrastructure/utils/create-jwt-port-provider.js';
-import { covers } from '../manifest.covers.js';
 
 import { mockPasswordPortSettings } from './fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from './fixtures/ports/mock-user-port.provider.js';

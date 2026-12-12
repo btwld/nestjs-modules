@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   Where,
   WhereCompoundOperator,
   WhereOperator,
 } from '@concepta/nestjs-repository';
 
-import { covers } from '../../../manifest.covers.js';
 import { type SCondition } from '../crud-query.types.js';
 import { SConditionConverter } from '../crud-scondition.converter.js';
 import { CrudQueryParserException } from '../exceptions/crud-query-parser.exception.js';

@@ -115,5 +115,5 @@ dist
 
 .claude/settings.local.json
 
-# Covers written by scripts/covers-reporter.mjs (pnpm test:manifest)
-assurance/.covers.json
+# Covers run files written by scripts/assurance-evidence.mjs (pnpm assurance:evidence)
+assurance/.runs/

@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-021.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Two adapters registering one transaction key fail with REPOSITORY_BOOT_CHECK_FAILED when forRoot is built.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctTransactionKeys"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "Transaction keys are unique across adapters"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-INV-021",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-021",
+    "digest": "sha256:d39821602085845c895a59c4e8ba5f26611ff6e06a90db9cb150596f38830a34"
+  }
+}

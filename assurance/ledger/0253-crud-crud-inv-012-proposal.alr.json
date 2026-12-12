@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-012.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The operation and CQRS resolvers throw, before asking the request policy, for a route whose query or command (or handler) is not configured.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-operation.resolver.ts#CrudOperationResolver",
+        "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-cqrs.resolver.ts#CrudCqrsResolver"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "An unconfigured route fails before the policy"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-INV-012",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-012",
+    "digest": "sha256:b88a64c52997c28eda9add7142780c90443287b5ce9957ae622959a77b5eb8d1"
+  }
+}

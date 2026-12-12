@@ -1,8 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial, RuntimeException } from '@concepta/nestjs-core';
 
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import {
   type RepositoryCountOptions,

@@ -1,10 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { AuthenticationUserPortRequiredException } from '../../../exceptions/authentication-user-port-required.exception.js';
 import { ValidateTokenQuery } from '../../impl/validate-token.query.js';
 import { ValidateTokenHandler } from '../validate-token.handler.js';

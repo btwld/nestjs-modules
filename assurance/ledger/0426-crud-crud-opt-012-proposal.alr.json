@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-012.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[11]",
+    "digest": "sha256:8434d8ae9a77339d7aec662e847088142a3c4fb455dd2636e9cebb3022e61281"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.query.sort` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-012). When it is absent: A list with no ?sort= passes no order.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "CRUD",
+          "package": "@concepta/nestjs-crud",
+          "path": "route.query.sort",
+          "absentMeans": "A list with no ?sort= passes no order.",
+          "classification": "feature-switch",
+          "entry": "CRUD-FEAT-012"
+        }
+      }
+    },
+    "reason": "An application sets route.query.sort; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

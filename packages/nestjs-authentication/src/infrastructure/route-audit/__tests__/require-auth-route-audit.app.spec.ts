@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   type CanActivate,
   Controller,
@@ -22,7 +24,6 @@ import {
 } from '../../../__tests__/fixtures/ports/stub-unused-ports.fixture.js';
 import { AuthenticationModule } from '../../../authentication.module.js';
 import { type GuardsPolicySettingsInterface } from '../../../domain/policies/guards.policy.js';
-import { covers } from '../../../manifest.covers.js';
 import { AuthPublic } from '../../decorators/auth-public.decorator.js';
 import { JwtGuard } from '../../strategies/jwt/jwt.guard.js';
 

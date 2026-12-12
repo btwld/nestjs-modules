@@ -1,0 +1,39 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-037.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "createCrudAdapterProvider provides an entity’s CRUD adapter.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/create-crud-adapter-provider.ts#createCrudAdapterProvider"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Adapter wiring",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-025"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-037",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-037",
+    "digest": "sha256:7b2aab8495d1482171370f33b3cacd97cd9f767896c1c735c5cd6fa71697a54b"
+  }
+}

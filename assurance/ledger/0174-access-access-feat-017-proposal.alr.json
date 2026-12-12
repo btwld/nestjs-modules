@@ -1,0 +1,39 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-017.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "decision names the grant a route let the call through on: who is acting, the action and the resource.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Reading the route’s decision",
+          "commitment": "will",
+          "boundedBy": [
+            "ACCESS-INV-003"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "ACCESS-FEAT-017",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-017",
+    "digest": "sha256:2fd5f89900e800927d27ae8a81100454e5ea3efa30c75c00aa6eed2256d2df43"
+  }
+}

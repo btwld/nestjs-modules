@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-005.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[4]",
+    "digest": "sha256:28b6d04e820bd77fb1ae3c813add8d5890823b491748e4ad5441f63274f35759"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `settings.strategies.local.usernameField` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-005). When it is absent: username, or the AUTH_LOCAL_USERNAME_FIELD variable.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "AUTHN",
+          "package": "@concepta/nestjs-authentication",
+          "path": "settings.strategies.local.usernameField",
+          "absentMeans": "username, or the AUTH_LOCAL_USERNAME_FIELD variable.",
+          "classification": "feature-switch",
+          "entry": "AUTHN-FEAT-005"
+        }
+      }
+    },
+    "reason": "An application sets settings.strategies.local.usernameField; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

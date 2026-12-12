@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-003.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A create route writes one row from the request body and returns it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/operations/crud-create.decorator.ts#CrudCreate"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Create",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-001",
+            "CRUD-SEC-016",
+            "CRUD-SEC-026",
+            "CRUD-INV-003"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-003",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-003",
+    "digest": "sha256:f6e60baaa772663fc6ded30f964f0dd4c483d7ded6c7d01cfcb5a23840058a24"
+  }
+}

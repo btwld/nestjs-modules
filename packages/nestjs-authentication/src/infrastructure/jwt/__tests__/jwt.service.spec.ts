@@ -1,8 +1,8 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { Token } from '../../../domain/aggregates/token.aggregate.js';
 import { JwtPolicy } from '../../../domain/policies/jwt.policy.js';
-import { covers } from '../../../manifest.covers.js';
 import { JwtVerifyException } from '../exceptions/jwt-verify.exception.js';
 import { NestJwtService } from '../jwt.externals.js';
 import { JwtService } from '../jwt.service.js';

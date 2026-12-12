@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants.js';
 
 import { ActionEnum } from '@concepta/nestjs-core';
 
 import { ACCESS_CONTROL_MODULE_GRANT_METADATA } from '../../../access-control.constants.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlGuard } from '../../http/access-control.guard.js';
 import { AccessControlGrant } from '../access-control-grant.decorator.js';
 

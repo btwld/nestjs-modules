@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
@@ -8,7 +10,6 @@ import {
 } from '../../__fixtures__/relation/employee.fixture.js';
 import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recording-repository.fixture.js';
 import { DeleteDateWriteException } from '../../exceptions/delete-date-write.exception.js';
-import { covers } from '../../manifest.covers.js';
 import {
   type RowScopeInterface,
   type RowScopeQueryParams,

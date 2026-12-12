@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { type INestApplication, type CanActivate } from '@nestjs/common';
@@ -5,7 +6,6 @@ import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-hos
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { AuthenticationModule } from '../../../authentication.module.js';
-import { covers } from '../../../manifest.covers.js';
 import { AuthTransportUnsupportedException } from '../../exceptions/auth-transport-unsupported.exception.js';
 import { AuthRouterGuards } from '../auth-router.constants.js';
 import { AuthRouterGuard } from '../auth-router.guard.js';

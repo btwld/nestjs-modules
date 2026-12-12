@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { BadRequestException } from '@nestjs/common';
 
-import { covers } from '../../../manifest.covers.js';
 import { parseIfMatch } from '../crud-precondition.parser.js';
 
 describe('parseIfMatch', () => {

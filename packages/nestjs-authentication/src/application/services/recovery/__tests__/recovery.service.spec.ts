@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { HttpException, HttpStatus } from '@nestjs/common';
@@ -7,7 +8,6 @@ import { type OtpPort } from '../../../../domain/ports/otp.port.js';
 import { type PasswordPort } from '../../../../domain/ports/password.port.js';
 import { type RecoveryNotificationPort } from '../../../../domain/ports/recovery-notification.port.js';
 import { type UserPort } from '../../../../domain/ports/user.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { RecoveryService } from '../recovery.service.js';
 
 describe(RecoveryService, () => {

@@ -1,0 +1,43 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-011.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "appGuard replaces JwtGuard as the application-wide guard, or with false registers none.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Your own application-wide guard",
+          "commitment": "will",
+          "boundedBy": [
+            "AUTHN-SEC-054",
+            "AUTHN-SEC-066",
+            "AUTHN-INV-018",
+            "AUTHN-INV-019",
+            "AUTHN-INV-020"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-011",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-011",
+    "digest": "sha256:37d65152d36527c0d98945d9432d618a9458935802b7e3e038463ef3f9825604"
+  }
+}

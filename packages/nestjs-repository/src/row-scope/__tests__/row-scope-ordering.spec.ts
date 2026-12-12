@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import {
@@ -12,7 +14,6 @@ import {
 } from '../../__fixtures__/column-metadata.fixture.js';
 import { SoftDeletedImmutableException } from '../../exceptions/soft-deleted-immutable.exception.js';
 import { RepoHookMethodKey } from '../../hooks/repository-hook.decorators.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import {
   type RepositoryDeleteOneOptions,

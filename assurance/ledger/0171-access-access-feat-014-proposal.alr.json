@@ -1,0 +1,44 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-014.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "can answers whether the acting actor may take an action on a resource, optionally on given fields.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Checking in a handler",
+          "commitment": "will",
+          "boundedBy": [
+            "ACCESS-SEC-002",
+            "ACCESS-SEC-004",
+            "ACCESS-SEC-005",
+            "ACCESS-SEC-006",
+            "ACCESS-SEC-007",
+            "ACCESS-SEC-019"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "ACCESS-FEAT-014",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-014",
+    "digest": "sha256:1a5c9d1adcb397ec8c68fff8aff3c4dc22fe317d64e2e71324787b7a76b61bcf"
+  }
+}

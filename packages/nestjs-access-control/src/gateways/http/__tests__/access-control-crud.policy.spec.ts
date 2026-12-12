@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import {
@@ -18,7 +20,6 @@ import { AccessRefusedException } from '../../../domain/exceptions/access-refuse
 import { AccessControlService } from '../../../domain/services/access-control.service.js';
 import { createAccessAbility } from '../../../domain/utils/create-access-ability.util.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessCtxDecisionSource } from '../../access-ctx-decision.source.js';
 import { AccessDecisionCtx } from '../../interfaces/access-decision-context.interface.js';
 import { AccessControlCrudPolicy } from '../access-control-crud.policy.js';
@@ -51,7 +52,6 @@ const NO_QUERY: CrudParsedQueryInterface<PlainLiteralObject> = {
   limit: undefined,
   offset: undefined,
   page: undefined,
-  cache: undefined,
   includeDeleted: undefined,
 };
 

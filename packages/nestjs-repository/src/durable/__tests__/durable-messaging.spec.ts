@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type Type } from '@nestjs/common';
 import {
   type NewOutboxMessage,
@@ -13,7 +15,6 @@ import {
   WidgetEntityFixture,
 } from '../../__fixtures__/memory/activity.fixture.js';
 import { TransactionScopeFailedException } from '../../exceptions/transaction-scope-failed.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { TransactionScope } from '../../transaction/transaction-scope.js';
 import { DurableMessagingModule } from '../durable-messaging.module.js';

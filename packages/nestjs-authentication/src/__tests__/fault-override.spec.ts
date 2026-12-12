@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { AuthenticationAccessTokenException } from '../application/exceptions/authentication-access-token.exception.js';
 import { AuthenticationRefreshTokenException } from '../application/exceptions/authentication-refresh-token.exception.js';
 import { AuthenticationUserPortRequiredException } from '../application/exceptions/authentication-user-port-required.exception.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
 import { JwtUnauthorizedException } from '../infrastructure/strategies/jwt/exceptions/jwt-unauthorized.exception.js';
 import { RefreshUnauthorizedException } from '../infrastructure/strategies/refresh/exceptions/refresh-unauthorized.exception.js';
-import { covers } from '../manifest.covers.js';
 
 /**
  * Regression check for classes whose constructor previously spread

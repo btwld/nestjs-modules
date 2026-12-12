@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-002.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[1]",
+    "digest": "sha256:8b5858b78c0bfec9e1a4e30028a42bafb16610b6e9691e3ac4de2334a9fb8b44"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.grantsProvider` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-004). When it is absent: A StaticAccessGrantsProvider over settings.grants, validated at startup (ACCESS-INV-001).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "ACCESS",
+          "package": "@concepta/nestjs-access-control",
+          "path": "forRoot.grantsProvider",
+          "absentMeans": "A StaticAccessGrantsProvider over settings.grants, validated at startup (ACCESS-INV-001).",
+          "classification": "feature-switch",
+          "entry": "ACCESS-FEAT-004"
+        }
+      }
+    },
+    "reason": "An application sets forRoot.grantsProvider; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

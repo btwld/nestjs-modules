@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   HttpStatus,
   Module,
@@ -45,7 +47,6 @@ import {
   RepoHook,
 } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
 import { type RowScopeRepository } from '../../row-scope/interfaces/row-scope.interface.js';

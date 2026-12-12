@@ -1,10 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { Controller, Get } from '@nestjs/common';
 import { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
-import { covers } from '../../../../manifest.covers.js';
 import { CrudQueryParams } from '../crud-query-params.decorator.js';
 
 // Proves `@CrudQueryParams()` works on a genuinely hand-written route: no

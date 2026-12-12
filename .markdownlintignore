@@ -1,4 +1,4 @@
 node_modules
 **/dist/**
 **/assurance/api/*.md
-**/assurance/manifest.lock.md
+assurance/REPORT.md

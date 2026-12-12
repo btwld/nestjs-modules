@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
@@ -10,7 +11,6 @@ import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeo
 
 import { CrudModule } from '../crud.module.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
-import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { default as ormConfig } from '../__fixtures__/ormconfig.fixture.js';

@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import {
@@ -27,7 +28,6 @@ import { type CanAccess } from '../../../domain/interfaces/can-access.interface.
 import { AccessControlService } from '../../../domain/services/access-control.service.js';
 import { createAccessAbility } from '../../../domain/utils/create-access-ability.util.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessDecisionCtx } from '../../interfaces/access-decision-context.interface.js';
 import { AccessControlGuard } from '../access-control.guard.js';
 

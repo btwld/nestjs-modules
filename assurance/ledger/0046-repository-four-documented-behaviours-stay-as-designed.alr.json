@@ -1,0 +1,49 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-029",
+  "title": "Four documented behaviours stay as designed",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-058",
+      "content": {
+        "text": "An entity registered with activity records every write through the store’s own repository, with createMany and the caller’s ctx, one record per stored row the write altered.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Activity records go through the store with the caller’s ctx"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-064",
+      "content": {
+        "text": "On an entity with writePolicy append-only, update, replace, upsert, delete, deleteMany, softDelete and restore are refused with APPEND_ONLY_VIOLATION before the adapter; create, createMany and reads are allowed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertAppendable",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/append-only-violation.exception.ts#AppendOnlyViolationException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Append-only entities refuse every change"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Four documented behaviours stay as designed\n\n## Context and Problem Statement\n\nFour behaviours of the repository were questioned during review: whether\neach should change, or stay and be documented.\n\n## Decision Drivers\n\n- The abstraction decides tables, rows and relations, not column values.\n- Each behaviour is already documented, or is documented by this decision.\n\n## Considered Options\n\n- Change each behaviour.\n- Keep each one, documented.\n\n## Decision Outcome\n\nChosen option: \"Keep each one, documented\".\n\n- A primary key the caller supplies on `create` or `upsert` is not checked\n  against the columns the actor may write. An app that must not let a caller\n  choose a key lets the database generate it.\n- With `activity.values`, the activity record copies the written values into\n  the store. Who may read them is the store's to decide, through its own\n  authority and `omit`.\n- A cascade into a to-one relation that holds more than one stored row is\n  refused with a 409 that says how many rows it found.\n- An append-only entity refuses a change before any authority decision, so\n  the refusal is the same whatever the caller may do.\n\n### Consequences\n\n- The README documents each of the four.\n\n### Confirmation\n\nREPOSITORY-SEC-058 and SEC-064, accepted in this record. Their covering tests\nare listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-17. Superseded for\nREPOSITORY-SEC-058 only by REPOSITORY-DEC-042.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c86365b2b1bd03b63796f991e47773ec55ce88005ef072131c5227d4aa259a67"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "settings.mfa.recovery gives RecoveryService: recovering a login, sending a password recovery passcode, and setting a new password with it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Login and password recovery",
+          "commitment": "will",
+          "boundedBy": [
+            "AUTHN-SEC-024",
+            "AUTHN-SEC-025",
+            "AUTHN-SEC-026",
+            "AUTHN-SEC-027",
+            "AUTHN-SEC-028",
+            "AUTHN-SEC-052"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-007",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-007",
+    "digest": "sha256:cbcc2efce08ab059155cb91da64480b55f94e9fd2f05ba0f4a9e569b9a2c623a"
+  }
+}

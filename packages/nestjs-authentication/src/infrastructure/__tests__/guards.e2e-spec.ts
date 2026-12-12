@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { sign } from 'jsonwebtoken';
 import { Strategy as LocalPassportStrategy } from 'passport-local';
 import supertest from 'supertest';
@@ -34,7 +35,6 @@ import {
 import { AuthenticationModule } from '../../authentication.module.js';
 import { type AuthenticatedUserInterface } from '../../domain/interfaces/authenticated-user.interface.js';
 import { type GuardsPolicySettingsInterface } from '../../domain/policies/guards.policy.js';
-import { covers } from '../../manifest.covers.js';
 import { AuthGuard } from '../auth.guard.js';
 import { AuthPublic } from '../decorators/auth-public.decorator.js';
 import { AuthUser } from '../decorators/auth-user.decorator.js';

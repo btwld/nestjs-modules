@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type CustomDecorator } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -12,7 +14,6 @@ import { CrudAllow } from '../infrastructure/decorators/routes/crud-allow.decora
 import { CrudExclude } from '../infrastructure/decorators/routes/crud-exclude.decorator.js';
 import { CrudDecoratorException } from '../infrastructure/exceptions/crud-decorator.exception.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
-import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { default as ormConfig } from '../__fixtures__/ormconfig.fixture.js';

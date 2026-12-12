@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -26,7 +28,6 @@ import {
   BeforeFind,
   RepoHook,
 } from '../../hooks/repository-hook.decorators.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
 import { TrxCtx } from '../../transaction/interfaces/transaction-context.interface.js';

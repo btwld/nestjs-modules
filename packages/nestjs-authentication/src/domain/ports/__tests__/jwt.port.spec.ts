@@ -1,10 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command, type CommandBus, Query, type QueryBus } from '@nestjs/cqrs';
 
 import { Token } from '../../../domain/aggregates/token.aggregate.js';
-import { covers } from '../../../manifest.covers.js';
 import {
   JwtPort,
   type JwtPortSettings,

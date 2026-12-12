@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   Inject,
   Injectable,
@@ -14,7 +16,6 @@ import {
 import { CrudModule } from '../crud.module.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
 import { type CrudRequestPolicyInterface } from '../infrastructure/policies/interfaces/crud-request-policy.interface.js';
-import { covers } from '../manifest.covers.js';
 
 /** Sees the policy as a resolver in the same module does. */
 @Injectable()

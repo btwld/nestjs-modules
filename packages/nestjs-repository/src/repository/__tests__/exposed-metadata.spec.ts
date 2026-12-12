@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Injectable, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -15,7 +17,6 @@ import {
   type OrderLineFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
 import { InjectDynamicRepository } from '../../decorators/inject-dynamic-repository.decorator.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { type RepositoryInterface } from '../interfaces/repository.interface.js';
 

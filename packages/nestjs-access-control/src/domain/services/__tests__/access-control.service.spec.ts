@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import {
@@ -13,7 +15,6 @@ import {
 
 import { sentBody } from '../../../__fixtures__/message-sending-filter.fixture.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlException } from '../../exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../../exceptions/access-refused.exception.js';
 import { AccessRulesInvalidException } from '../../exceptions/access-rules-invalid.exception.js';

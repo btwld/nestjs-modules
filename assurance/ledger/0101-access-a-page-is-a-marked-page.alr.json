@@ -1,0 +1,34 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-013",
+  "title": "A page is a marked page",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-032",
+      "content": {
+        "text": "A value markPage marked is treated as a page: each data item is projected as its own record, the wrapper’s other fields are filtered, and its numeric count, total, page, pageCount and limit are kept whatever the read rules say. A value only shaped like a page is projected as a record, its counters included, and a field of one of its data items is sent only when the read rules allow it both at its own path and under data.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Pages",
+            "dependsOn": [
+              "CRUD-INV-030"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A page is a marked page\n\n## Context and Problem Statement\n\nThe response filter treated any value with an array `data` and numeric\n`count`, `total`, `page` and `pageCount` as a page, keeping its counters\nwhatever the read rules said and checking each item at its own paths. Any\nhandler could return that shape. How should the filter tell a page?\n\n## Decision Drivers\n\n- A page's counters are kept whatever the read rules say, so only a list's\n  own page should get that.\n- Rules written for a page's items name the item's own fields, and a rule\n  written for a record's `data` names `data.<field>`; neither should stop\n  holding.\n\n## Considered Options\n\n- A page only on a CRUD list route, by the route.\n- A page only when marked, as CRUD's list route marks its page; a value\n  only shaped like one is a record.\n- As above, but a field of an unmarked page's item is kept only when\n  allowed both at its own path and under `data`.\n- Document it.\n\n## Decision Outcome\n\nChosen option: \"As above, but a field of an unmarked page's item is kept\nonly when allowed both at its own path and under `data`\".\n\n- A page is a value `markPage` marked. CRUD's list route marks the page it\n  sends (CRUD-INV-030).\n- A marked page is filtered as before: items at their own paths, counters\n  kept.\n- A value only shaped like a page is filtered as a record, its counters\n  included, and a field of one of its items is kept only when the read\n  rules allow it at both paths.\n- A custom list route that builds its own page marks it with `markPage`.\n\n### Consequences\n\n- Good, because only a page the application marked keeps its counters\n  whatever the rules say.\n- Good, because a deny on an item field holds whether it names the field\n  or `data.<field>`, marked or not.\n- Bad, because a caller allowed only some fields gets nothing of an\n  unmarked page, so a custom list route that built its own page must now\n  mark it.\n- ACCESS-SEC-032 is rewritten to say so, depends on CRUD-INV-030, and is\n  accepted here.\n\n### Confirmation\n\nACCESS-SEC-032, accepted in this record. Its covering tests are listed in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### A page only on a CRUD list route, by the route\n\n- Bad, because a custom list route could not have a page at all.\n\n### A page only when marked; an unmarked one is a record\n\n- Bad, because an unmarked page's items are then checked only under\n  `data`, so a deny written on an item's own field stops holding.\n\n### Document it\n\n- Bad, because any handler returning the shape keeps counters the rules\n  deny, and nothing reports it.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-24 and 2026-11-25, in the\naccess-control decision session and while building the change.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b48fec5619487d8e685fa8bf9ca193720a013cc1f2babb3f0f21ded25f133ed2"
+    }
+  ]
+}

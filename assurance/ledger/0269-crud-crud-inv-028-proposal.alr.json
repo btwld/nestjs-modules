@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-028.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "When an s parameter is present, the filter and or parameters are not parsed.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseQuery"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "A search replaces filter and or"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-INV-028",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-028",
+    "digest": "sha256:63410c65285ef1fbed5ceaadc2db9e333836f40dfc28ce16cbf14046ea8f6993"
+  }
+}

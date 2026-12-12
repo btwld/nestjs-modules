@@ -1,0 +1,109 @@
+{
+  "$comment": "Decided by Marshall Sorenson on 2026-12-11 (judgment-prep sheet: principles 1-4, ACCESS-INV-002 settled by ACCESS-DEC-006, uncaptured commitments as open proposals, deferrals, two standard claims) and on 2026-12-12 (clean import: no manifest mirrors, HEAD content, never-accepted entries and rejected records left out, entries about the retired manifest tooling left out, findings fixed before the ledger left out, answers to findings as the deciding records concluded).",
+  "sharedAreCrossReferences": true,
+  "settles": {
+    "REPOSITORY-SEC-031": [
+      "REPOSITORY-DEC-005"
+    ],
+    "REPOSITORY-SEC-021": [
+      "REPOSITORY-DEC-007"
+    ],
+    "REPOSITORY-FEAT-001": [
+      "REPOSITORY-DEC-026"
+    ],
+    "REPOSITORY-SEC-013": [
+      "REPOSITORY-DEC-015"
+    ],
+    "ACCESS-SEC-045": [
+      "ACCESS-DEC-014"
+    ],
+    "ACCESS-INV-002": [
+      "ACCESS-DEC-006"
+    ]
+  },
+  "newClaims": [
+    {
+      "id": "SHARED-STD-001",
+      "record": "SHARED-DEC-013",
+      "text": "Entity keys and entity classes are singular in shipped code, examples and docs (`invoice`, not `invoices`). `'user-rules'` is not an entity key and stays plural.",
+      "consequence": 1,
+      "enforced": false,
+      "subjects": [
+        "ts:packages/nestjs-core",
+        "ts:packages/nestjs-repository",
+        "ts:packages/nestjs-crud",
+        "ts:packages/nestjs-user",
+        "ts:packages/nestjs-role",
+        "ts:packages/nestjs-authentication",
+        "ts:packages/nestjs-access-control"
+      ]
+    },
+    {
+      "id": "SHARED-STD-002",
+      "record": "SHARED-DEC-016",
+      "text": "An `ae-forgotten-export` warning on a subpath entry point, for a symbol that `.` exports, is not a finding; one for a symbol no entry point exports is. A subpath's README says the types its exports use come from `.`.",
+      "consequence": 1,
+      "enforced": true,
+      "subjects": [
+        "file:scripts/api-report.mjs"
+      ]
+    }
+  ],
+  "draftProposals": [
+    {
+      "id": "REPOSITORY-DEC-030.claim",
+      "record": "REPOSITORY-DEC-030",
+      "text": "A read on a governed entity that sets withDeleted is decided for reading soft-deleted rows as well as for read, on the entity and on each relation it joins; a refusal is AUTHORITY_REFUSED_ERROR (403).",
+      "consequence": 3,
+      "enforced": false
+    },
+    {
+      "id": "SHARED-DEC-012.claim",
+      "record": "SHARED-DEC-012",
+      "text": "Every errorCode a package defines ends in `_ERROR`.",
+      "consequence": 1,
+      "enforced": false
+    },
+    {
+      "id": "SHARED-DEC-015.claim",
+      "record": "SHARED-DEC-015",
+      "text": "CrudQueryException's message names the entity key and its safeMessage is generic; the wrapped error is only on originalError.",
+      "consequence": 3,
+      "enforced": true,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ]
+    }
+  ],
+  "omit": {
+    "REPOSITORY-FEAT-030": "It describes the prototype manifest tooling (the ./manifest entry point and the manifest schema), not Rockets behaviour; the manifests are retired."
+  },
+  "slotSubjects": {
+    "REPOSITORY-SLOT-001": "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+  },
+  "answersByDecision": {
+    "SHARED-DEC-016": {
+      "outcome": "declined",
+      "reason": "SHARED-DEC-016: a symbol the `.` entry point exports counts as exported on every entry point, so this ae-forgotten-export warning on a subpath is not a finding; the subpath's README says its types come from `.`."
+    }
+  },
+  "findingAnswers": {
+    "REPOSITORY-FND-001": {
+      "decision": "REPOSITORY-DEC-046",
+      "outcome": "declined",
+      "reason": "REPOSITORY-DEC-046 states REPOSITORY-FEAT-002 as a won't: the repository never opens a transaction scope or starts a transaction of its own. Absence has no test, so the claim is not enforced and needs no cover; REPOSITORY-DEC-025, which first settled it, had recorded that no test covered it."
+    },
+    "ACCESS-FND-007": {
+      "outcome": "declined",
+      "reason": "ACCESS-DEC-015 concluded that a CRUD policy refusal needs no cover of its own for what it sends: AccessRefusedException builds its message from the action and the resource whoever throws it, and ACCESS-SEC-023's end-to-end test covers what a field refusal sends."
+    },
+    "AUTHN-FND-016": {
+      "outcome": "accepted",
+      "reason": "AUTHN-DEC-009 removed ports.token and the token port that the untested commitment described, so there is nothing left to cover; an app overrides ports.jwt to change how tokens are signed or verified."
+    },
+    "AUTHN-FND-027": {
+      "outcome": "accepted",
+      "reason": "AUTHN-DEC-009 removed ports.token and the token port, which nothing injected or exported, so the README's claim that it changes how tokens are issued and verified no longer applies; an app overrides ports.jwt instead."
+    }
+  }
+}

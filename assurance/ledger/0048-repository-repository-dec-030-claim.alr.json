@@ -1,0 +1,20 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-DEC-030.claim",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A read on a governed entity that sets withDeleted is decided for reading soft-deleted rows as well as for read, on the entity and on each relation it joins; a refusal is AUTHORITY_REFUSED_ERROR (403).",
+      "consequence": 3,
+      "enforced": false
+    },
+    "reason": "Decided in REPOSITORY-DEC-030 (Reading soft-deleted rows is its own action), which settled no claim for it."
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/assurance/decisions/030-reading-soft-deleted-rows-is-its-own-action.md",
+    "key": "REPOSITORY-DEC-030",
+    "digest": "sha256:3173afa5c3c33d645b058378e994fbb237f7162e9603f96eb5ae0d6546fa1056"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-003",
+  "title": "Verification sets nothing on the user; active means only allowed in",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-030",
+      "content": {
+        "text": "Confirming a user asks the user port to confirm the email of only the user the passcode was made for, and sets nothing on the user itself, active included. With no handler for the confirmation, nobody is confirmed, the passcode is not cleared, and the refusal’s message and safe message name neither the command nor the bus; once it returns the user, their verification passcodes are cleared.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser",
+          "ts:packages/nestjs-authentication/src/domain/ports/user.port.ts#UserPort.confirmEmail"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Confirming sets nothing on the user"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Verification sets nothing on the user; active means only allowed in\n\n## Context and Problem Statement\n\n`active === true` is authentication's only sign-in gate, for local, bearer\nand refresh sign-in. Email verification sent a passcode to any existing\nemail whatever `active` was, and confirming it set `active` to `true`. One\nflag meant both \"has verified their email\" and \"is allowed in\", so a user an\napp had turned off could turn themselves back on by verifying. What does\ndeactivation mean, and what may verifying change?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Verification sets nothing: confirming sends a user-port command of its\n  own, and the app decides what confirming does.\n- Keep one flag, but refuse to send or confirm verification for a user who\n  has been active before.\n- Keep it, and document that suspending a user needs another mechanism.\n\n## Decision Outcome\n\nChosen option: \"Verification sets nothing: confirming sends a user-port\ncommand of its own, and the app decides what confirming does\". Confirming a\npasscode sends `confirmEmailCommand` for the passcode's user; its handler\nreturns the user, or `null`. `active` means only \"allowed to sign in\". With\nno handler for the command, confirming fails and confirms nobody; whatever\nthe port throws is kept in the context, and the refusal's messages name\nneither the command nor the bus.\n\n### Consequences\n\n- `UserPortSettings` requires `confirmEmailCommand`.\n- The user port's `update` had no other caller, and is removed with\n  `updateCommand` and `UpdateUserCommandInterface`.\n- An app that activated new accounts through verification does so in its\n  confirm handler.\n\n### Confirmation\n\nAUTHN-SEC-030, with its covering tests in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### Refuse verification for a user who has been active before\n\n- Bad, because it needs a \"was active\" fact the user port does not report.\n\n### Document that suspension needs another mechanism\n\n- Bad, because it leaves the reactivation path open for every app that turns\n  users off with `active`.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-25; the record and the removal of\n`update` on 2026-11-27. AUTHN-SEC-030's wording is superseded by\nAUTHN-DEC-006 (2026-11-28).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6e489ea71958f2a67c1c69a4c144ea14b11550b020b38795a80218ebcadc33a6"
+    }
+  ]
+}

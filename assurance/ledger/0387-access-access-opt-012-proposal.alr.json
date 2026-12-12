@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-012.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[11]",
+    "digest": "sha256:dd12e001d6364c811dd97a6148b75feae1fd2ae0ef385da513beee81a5ad2be6"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forFeature.authority` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s authority.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "ACCESS",
+          "package": "@concepta/nestjs-access-control",
+          "path": "forFeature.authority",
+          "absentMeans": "The root’s authority.",
+          "classification": "feature-switch",
+          "entry": "ACCESS-FEAT-002"
+        }
+      }
+    },
+    "reason": "An application sets forFeature.authority; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

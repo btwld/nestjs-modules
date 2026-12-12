@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { CoreModule } from '@concepta/nestjs-core';
@@ -9,7 +11,6 @@ import {
 } from '../../__fixtures__/memory/activity.fixture.js';
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { type OrderClause, SortOrder } from '../repository.types.js';

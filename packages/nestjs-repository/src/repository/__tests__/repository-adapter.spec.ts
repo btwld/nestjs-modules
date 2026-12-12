@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   AppContextHost,
   HooksCtx,
@@ -7,7 +9,6 @@ import {
 import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RepositoryDatabaseException } from '../../exceptions/repository-database.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { TrxCtx } from '../../transaction/interfaces/transaction-context.interface.js';
 import { TransactionFactoryRegistry } from '../../transaction/transaction-factory-registry.js';
 import { TransactionManager } from '../../transaction/transaction-manager.js';

@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-024.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A route’s response is shaped by its resource or paginated schema.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-serialize.decorator.ts#CrudSerialize"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Response serialization",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-019",
+            "CRUD-SEC-020",
+            "CRUD-SEC-021",
+            "CRUD-SEC-022"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-024",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-024",
+    "digest": "sha256:645685a6eeafec5183eb25626dcd89023d64e89f02883fe84426cb914007fd20"
+  }
+}

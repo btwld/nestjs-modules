@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
@@ -38,7 +39,6 @@ import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.re
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { paginatedSchema } from '../infrastructure/schemas/crud-response-paginated.schema.js';
 import { createCrudAdapterProvider } from '../infrastructure/utils/create-crud-adapter-provider.js';
-import { covers } from '../manifest.covers.js';
 
 import { createCrudOperationClasses } from '../__fixtures__/crud/create-crud-operation-classes.fixture.js';
 import {

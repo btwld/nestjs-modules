@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { decode } from 'jsonwebtoken';
 import supertest from 'supertest';
 
@@ -7,7 +8,6 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { PasswordValidationService } from '@concepta/nestjs-password';
 
 import { LocalService } from '../../../../application/services/local/local.service.js';
-import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';

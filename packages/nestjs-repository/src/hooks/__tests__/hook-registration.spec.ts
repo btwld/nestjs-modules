@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
@@ -11,7 +12,6 @@ import {
 } from '@concepta/nestjs-core';
 
 import { HookBootException } from '../../exceptions/hook-boot.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryCreateOptions } from '../../repository/interfaces/repository-options.interface.js';
 import {

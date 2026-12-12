@@ -1,0 +1,32 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-016",
+  "title": "A soft delete or restore answers with a narrowed read",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-030",
+      "content": {
+        "text": "With returnDeleted or returnRestored, softDelete and restore answer with the row read again after the write, narrowed by the route as a read is, never with the row read before it. Without them, nothing more is read.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.softDelete",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.restore"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A soft delete or restore answers with a narrowed read"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A soft delete or restore answers with a narrowed read\n\n## Context and Problem Statement\n\nWith `returnDeleted` or `returnRestored`, softDelete and restore return the\nrow. Which row: the one read before the write, or one read after it?\n\n## Decision Drivers\n\n- The row read before a write is not narrowed (CRUD-SEC-027), so it may\n  hold columns the route would not return.\n- A row a route returns is narrowed as a read route's is.\n\n## Considered Options\n\n- Read the row again after the write, narrowed by the route.\n- Return the row read before the write.\n\n## Decision Outcome\n\nChosen option: \"Read the row again after the write, narrowed by the route\".\nWithout `returnDeleted` or `returnRestored`, nothing more is read.\n\n### Consequences\n\n- Good, because the answer holds only what a read of the route would.\n- Bad, because a route that returns the row makes one more read.\n\n### Confirmation\n\nCRUD-SEC-030, accepted in this record. Its covering tests are listed in\n`assurance/manifest.lock.md`. Read permission for these routes is\nCRUD-INV-029.\n\n## More Information\n\nAccepted by Marshall Sorenson on 2026-11-20.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:aac35ec88cfd68193e636bef732c61195013a730269ebf820cb22f5b21f61de2"
+    }
+  ]
+}

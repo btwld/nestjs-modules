@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-023.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "DurableMessaging.publish writes its messages in the caller’s scope, so they commit with it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "The outbox joins the run"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-INV-023",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-023",
+    "digest": "sha256:a5747787325028149c0e27695cc95726e34e86a6f55c527e61e1caa858c686d7"
+  }
+}

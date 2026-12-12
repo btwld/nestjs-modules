@@ -1,10 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
-import { covers } from '../manifest.covers.js';
 
 import { AppVersionedModuleFixture } from '../__fixtures__/app-versioned.module.fixture.js';
 import { VersionedFixture } from '../__fixtures__/versioned/versioned.entity.fixture.js';

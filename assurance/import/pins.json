@@ -1,0 +1,10 @@
+{
+  "$comment": "sha256 of the code the ledger and evidence checks run: the config, the evidence profile it imports, the lookups the profile uses, and the evidence script. Must agree with REQUIRED_PINS in scripts/assurance-check.mjs, which blocks when a file differs from its pin. Update a pin (here and in the script) only with the change it reviews.",
+  "files": {
+    "assurance/config.mjs": "d404d201806835fa2cf20e7c44960dc472f66e9b0b1872ab28cf390054c17bbe",
+    "scripts/assurance/rockets-profile.mjs": "6753b76de57373efd9821a11d61cceed9db68c1989341e1d6042131980731c66",
+    "scripts/assurance-evidence.mjs": "5bc444892a27e111dc93b2938f55d2be0f155978ea52026f13dd63be945d9141",
+    "scripts/lib/api-lookup.mjs": "312a954775581b01d12d5b9f99b2d8a6c8af2d8e99de5f3724f2288d78256ba0",
+    "scripts/lib/code-lookup.mjs": "1b333c88a7eb4b985541a05f8050eb4a2f2a30241b973bac6862d9a3a32b3404"
+  }
+}

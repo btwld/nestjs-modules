@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
 import {
@@ -25,7 +26,6 @@ import {
   ConfigurableCrudOptionsTransformer,
   MethodHandler,
 } from '../../../crud.types.js';
-import { covers } from '../../../manifest.covers.js';
 import { CrudAdapter } from '../../adapters/crud.adapter.js';
 import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudCreate } from '../../decorators/operations/crud-create.decorator.js';

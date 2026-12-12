@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
@@ -10,8 +11,6 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { standardSchemaConverter } from '@concepta/nestjs-core';
-
-import { covers } from '../manifest.covers.js';
 
 import { type OperationObject } from './openapi-types.js';
 

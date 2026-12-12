@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { type DataSource } from 'typeorm';
@@ -22,7 +23,6 @@ import { AccessControlService } from '../domain/services/access-control.service.
 import { AccessControlReadMany } from '../gateways/decorators/access-control-read-many.decorator.js';
 import { headerActorResolverFixture } from '../gateways/http/__tests__/fixtures/header-actor.resolver.fixture.js';
 import { AccessControlCrudPolicy } from '../gateways/http/access-control-crud.policy.js';
-import { covers } from '../manifest.covers.js';
 
 const NOTE = 'note';
 

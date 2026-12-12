@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-003.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[2]",
+    "digest": "sha256:001febcb0fd2072bf053ae1198fb544974be84abd9aa77456b11d1db70301d96"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.actorResolver` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-005). When it is absent: Only an ActorCtx already on the call names an actor, and no overlay defines one; a checked call without it is refused no-actor (ACCESS-SEC-002, ACCESS-SEC-037).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "ACCESS",
+          "package": "@concepta/nestjs-access-control",
+          "path": "forRoot.actorResolver",
+          "absentMeans": "Only an ActorCtx already on the call names an actor, and no overlay defines one; a checked call without it is refused no-actor (ACCESS-SEC-002, ACCESS-SEC-037).",
+          "classification": "feature-switch",
+          "entry": "ACCESS-FEAT-005"
+        }
+      }
+    },
+    "reason": "An application sets forRoot.actorResolver; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-018",
+  "title": "A `within` read option narrows the default selection",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-031",
+      "content": {
+        "text": "A read names, with select, the own columns the repository asks the adapter for; with no select, within is a ceiling on the columns it is given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "FEAT",
+            "title": "Column selection",
+            "commitment": "will",
+            "boundedBy": [
+              "REPOSITORY-SEC-020",
+              "REPOSITORY-SEC-021",
+              "REPOSITORY-SEC-022"
+            ]
+          }
+        }
+      },
+      "supersedes": "REPOSITORY-DEC-013",
+      "because": "A `within` read option narrows the default selection."
+    },
+    {
+      "claim": "REPOSITORY-SEC-022",
+      "content": {
+        "text": "A read with within and no select is given a select of the columns within names that the actor may read, before the row-scope resolver, unless that is every column, and within itself is not passed on; a name that is no column refuses with UNKNOWN_COLUMN, and a read left with no column is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "within becomes a select of readable columns"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A `within` read option narrows the default selection\n\n## Context and Problem Statement\n\nA review finding (HIGH): generated CRUD List sent every column as `select`,\nso a column-limited actor got a 403 on every list.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Option A: not recorded in the source.\n- Option B: a repository read option, `within`.\n\n## Decision Outcome\n\nChosen option: \"Option B\". When a read names no `select`, `within` limits\nthe default selection: the repository selects the columns `within` names\nthat the actor may read, and drops the rest without refusing. It refuses\nonly a `within` that can't be narrowed:\n\n- a name that is not a column of the entity (400);\n- a `within` that leaves nothing to read: a 403 when none of its columns is\n  readable, or a usage error when it names no column at all.\n\nCRUD List passes `?select=` as `select` and its route columns as `within`.\n\n### Consequences\n\n- A generated List passes its route's columns to the repository as\n  `within`, not `select`, so a `beforeFind` or `beforeFindAndCount` hook that\n  narrowed `select` on a List narrows `within` instead (the `cd2110d2`\n  commit's BREAKING CHANGE footer).\n\n### Confirmation\n\nREPOSITORY-SEC-022 and REPOSITORY-FEAT-031, accepted in this record. Their\ncovering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/branch-followup-review.md:45-48`; commit `cd2110d2`. The\nsource records a security review of the fix with no CRITICAL, HIGH or MEDIUM\nfindings.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2d7ef731fb1182133c905e572723b9c567674ebd4285625a66e9ea1e6377820e"
+    }
+  ]
+}

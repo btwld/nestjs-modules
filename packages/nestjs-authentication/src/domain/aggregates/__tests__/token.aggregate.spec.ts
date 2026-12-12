@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { createTestEventContext } from '@concepta/nestjs-core/testing';
 
-import { covers } from '../../../manifest.covers.js';
 import { TokenIssuedEvent } from '../../events/token-issued.event.js';
 import { TokenRevokedEvent } from '../../events/token-revoked.event.js';
 import { TokenAlreadyRevokedException } from '../../exceptions/token-already-revoked.exception.js';

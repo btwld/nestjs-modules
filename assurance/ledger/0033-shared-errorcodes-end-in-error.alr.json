@@ -1,0 +1,12 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-012",
+  "title": "errorCodes end in `_ERROR`",
+  "context": "\n# errorCodes end in `_ERROR`\n\n## Context and Problem Statement\n\nA naming convention for every `errorCode`.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: every `errorCode` ends in `_ERROR`. It binds every new code now,\nand the existing codes at their rename. The codes added on the access-control\nbranch were renamed at the time.\n\n### Consequences\n\n- The existing codes without the suffix are renamed in one sweep, as\n  REPOSITORY-FEAT-037 (stable errorCodes) is built. The rename is\n  wire-visible.\n- The sweep restates every accepted manifest entry that names an old code,\n  through the reopen path in `assurance/README.md`.\n\n### Confirmation\n\nREPOSITORY-FEAT-037, a candidate until the rename.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSources (local, untracked):\n`.claude/backup/branch-followup-review.md:97, 108-109` and\n`.claude/backup/plans/branch-followup-handoff.md:145`; commit `14626ff8`.\nThe review estimated the remaining codes at about 50 and\nabout 55; the specs counted 51.\n\nAccepted by Marshall Sorenson on 2026-11-23. The source's count of codes still\nto rename is left out: it changes as codes are added and renamed.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c3a4ec084b6f0051348436ddf0861a3e0719bfc7ed764865b5893b7f62fca518"
+    }
+  ]
+}

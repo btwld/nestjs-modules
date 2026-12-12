@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import {
@@ -25,7 +26,6 @@ import {
 import { LOGIN_SUCCESS } from '../infrastructure/strategies/local/__tests__/fixtures/constants.js';
 import { UserModuleFixture as LocalUserModuleFixture } from '../infrastructure/strategies/local/__tests__/fixtures/user.module.fixture.js';
 import { LocalGuard } from '../infrastructure/strategies/local/local.guard.js';
-import { covers } from '../manifest.covers.js';
 
 import { mockPasswordPortSettings } from './fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from './fixtures/ports/mock-user-port.provider.js';

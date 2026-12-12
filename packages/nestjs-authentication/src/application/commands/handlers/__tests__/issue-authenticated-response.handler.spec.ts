@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type EventPublisher } from '@nestjs/cqrs';
@@ -9,7 +10,6 @@ import { TokenIssuedEvent } from '../../../../domain/events/token-issued.event.j
 import { type AuthenticatedResponseInterface } from '../../../../domain/interfaces/authenticated-response.interface.js';
 import { type JwtPolicy } from '../../../../domain/policies/jwt.policy.js';
 import { type JwtPort } from '../../../../domain/ports/jwt.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { IssueAuthenticatedResponseCommand } from '../../impl/issue-authenticated-response.command.js';
 import { IssueAuthenticatedResponseHandler } from '../issue-authenticated-response.handler.js';
 

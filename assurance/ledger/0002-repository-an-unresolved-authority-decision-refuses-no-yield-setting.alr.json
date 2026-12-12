@@ -1,0 +1,85 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-001",
+  "title": "An unresolved authority decision refuses; no `yield` setting",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-014",
+      "content": {
+        "text": "Every call to a governed entity whose authority is not attached is refused with AUTHORITY_UNBOUND_ERROR, and nothing is read or written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireAuthority",
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-unbound.exception.ts#AuthorityUnboundException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A governed call before its authority is attached refuses"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-016",
+      "content": {
+        "text": "A call to a governed entity with no ctx, or no actor on it, is refused with AUTHORITY_REFUSED_ERROR before the authority is asked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveActor"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A governed call with no actor refuses"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-028",
+      "content": {
+        "text": "An AUTHORITY_REFUSED_ERROR message names only the action and the entity key; why it was refused, the actor, the columns and any pending gate are kept in its context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-refused.exception.ts#AuthorityRefusedException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A refusal’s message names only the action and entity"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-034",
+      "content": {
+        "text": "CaslAuthority refuses when no rule allows, lets a deny win whatever order the rules come in, and narrows columns by the fields its rules name.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.decide",
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.createSnapshot"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "CaslAuthority: a deny wins; no allow refuses"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# An unresolved authority decision refuses; no `yield` setting\n\n## Context and Problem Statement\n\nThe source states the constraint that matters most for the authority: a\nmissing or unresolved decision must refuse, never default to allow.\n\n## Decision Drivers\n\n- Fail closed: no default may turn a missing decision into an allow.\n\n## Considered Options\n\n- Always refuse an unresolved decision.\n- A `yield` setting.\n\n## Decision Outcome\n\nChosen option: \"Always refuse an unresolved decision\". There is no `yield`\nsetting. An action with no decision, or with an unresolved one, is refused\nwith an exception whose message names the action and entity; the actor and\ngate are in its context (SHARED-DEC-011). No default\nrule set ships, and an empty one refuses everything it is asked about.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-014, SEC-016, SEC-028 and SEC-034, accepted in this record.\nTheir covering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSources (local, untracked):\n`.claude/backup/object-authority-matrix-plan.md:34-35` and\n`.claude/backup/object-authority-matrix-handoff.md:37-38, 71-73`.\n\nThe source speaks of the rows of an authority matrix; the home-built matrix\nwas replaced by `CaslAuthority` (REPOSITORY-DEC-003). The later form of an\nunresolved deny is `pending` (SHARED-DEC-014).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:36faa80b4db218e96c4b78b58f1b11fc9d1b6f0a10fb5af15096049aaae74ede"
+    }
+  ]
+}

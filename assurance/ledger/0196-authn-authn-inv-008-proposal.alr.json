@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-008.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An authentication that lets a call through without setting the request’s user defines no AuthUserCtx.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "No user is recorded when none was signed in"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-INV-008",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-008",
+    "digest": "sha256:97ffcfdcd72babce02a7263ddcc76c199645b772aea0fe007d10f32eac40f36a"
+  }
+}

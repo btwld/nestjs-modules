@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type INestApplication } from '@nestjs/common';
 import {
   DocumentBuilder,
@@ -14,7 +16,6 @@ import { standardSchemaConverter } from '@concepta/nestjs-core';
 import { CrudModule } from '../crud.module.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';
 import { CrudCreate } from '../infrastructure/decorators/operations/crud-create.decorator.js';
-import { covers } from '../manifest.covers.js';
 
 import { type OperationObject, type ParameterObject } from './openapi-types.js';
 

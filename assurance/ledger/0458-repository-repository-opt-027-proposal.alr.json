@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-027.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[26]",
+    "digest": "sha256:3eee15a5b7ae23178006738ca18a6db87af7d9955d87ff24c43b095c03c00db1"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `DurableMessaging.outbox` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-006). When it is absent: OutboxModule.forRoot() runs with its own defaults.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "REPOSITORY",
+          "package": "@concepta/nestjs-repository",
+          "path": "DurableMessaging.outbox",
+          "absentMeans": "OutboxModule.forRoot() runs with its own defaults.",
+          "classification": "feature-switch",
+          "entry": "REPOSITORY-FEAT-006"
+        }
+      }
+    },
+    "reason": "An application sets DurableMessaging.outbox; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

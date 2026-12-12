@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Module, type PlainLiteralObject } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -18,7 +20,6 @@ import {
   type OrderFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
 import { AuthorityRefusedException } from '../../authority/exceptions/authority-refused.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { CaslAuthority } from '../casl-authority.js';

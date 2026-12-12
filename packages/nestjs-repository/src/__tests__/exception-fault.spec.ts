@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'url';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   RuntimeException,
   type RuntimeExceptionFault,
@@ -41,7 +43,6 @@ import { TransactionScopeFailedException } from '../exceptions/transaction-scope
 import { TransactionTimeoutException } from '../exceptions/transaction-timeout.exception.js';
 import { UnknownColumnException } from '../exceptions/unknown-column.exception.js';
 import { FederationException } from '../federation/exceptions/federation.exception.js';
-import { covers } from '../manifest.covers.js';
 import { RowScopeBootException } from '../row-scope/exceptions/row-scope-boot.exception.js';
 import { RowScopeUnboundException } from '../row-scope/exceptions/row-scope-unbound.exception.js';
 import { AppendOnlyViolationException } from '../write-policy/exceptions/append-only-violation.exception.js';
@@ -330,7 +331,7 @@ const CASES: ExceptionCase[] = [
 
 /**
  * Federation is on hold, so its exception is checked here but satisfies no
- * manifest entry.
+ * claim.
  */
 const FEDERATION_CASES: ExceptionCase[] = [
   {

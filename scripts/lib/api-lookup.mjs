@@ -1,5 +1,5 @@
 /**
- * API symbol lookup for the manifest check: resolves `Name` and
+ * API symbol lookup for the Rockets evidence profile: resolves `Name` and
  * `Name#member` in each entry point's API Extractor model, written by
  * `scripts/api-report.mjs` to `dist/api-extractor/<stem>.api.json`.
  *
@@ -50,7 +50,7 @@ export function loadApiLookup(pkgDir, pkg) {
     const path = apiModelPath(pkgDir, entry.types);
     if (!existsSync(path)) {
       errors.push(
-        `${pkg.name}: no API model for ${subpath} (${path.slice(pkgDir.length + 1)}); run pnpm test:manifest`,
+        `${pkg.name}: no API model for ${subpath} (${path.slice(pkgDir.length + 1)}); run node scripts/api-report.mjs --model`,
       );
       continue;
     }

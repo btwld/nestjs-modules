@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
@@ -21,7 +22,6 @@ import {
   AUTHENTICATION_VERIFY_NOTIFICATION_PORT_TOKEN,
 } from '../../../authentication.constants.js';
 import { AuthenticationModule } from '../../../authentication.module.js';
-import { covers } from '../../../manifest.covers.js';
 import { type AuthenticationMfaSettingsInterface } from '../../config/interfaces/authentication-settings.interface.js';
 import { RecoveryController } from '../recovery/__tests__/fixtures/recovery.controller.fixture.js';
 import { VerifyControllerFixture } from '../verify/__tests__/fixtures/verify.controller.fixture.js';

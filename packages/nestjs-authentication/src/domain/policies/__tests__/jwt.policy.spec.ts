@@ -1,8 +1,8 @@
 import { createPrivateKey, generateKeyPairSync } from 'node:crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { type MockInstance } from 'vitest';
 
-import { covers } from '../../../manifest.covers.js';
 import { JwtSharedKeyException } from '../../exceptions/jwt-shared-key.exception.js';
 import { type TokenOptionsInterface } from '../../interfaces/token-options.interface.js';
 import { JwtPolicy } from '../jwt.policy.js';

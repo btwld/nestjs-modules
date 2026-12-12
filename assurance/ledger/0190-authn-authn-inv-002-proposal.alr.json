@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-002.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "OtpPolicy warns when either rateSeconds or rateThreshold is 0 or absent, since either turns the limit off, and refuses nothing.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/domain/policies/otp.policy.ts#OtpPolicy"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "An unlimited passcode rate is warned about"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-INV-002",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-002",
+    "digest": "sha256:9829ec28ed79efbf961a8eb8d880a29bfcf86be65216f43c3e0b87fdf0e78e2b"
+  }
+}

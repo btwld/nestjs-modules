@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   type DynamicModule,
   Inject,
@@ -14,7 +16,6 @@ import { AuthorityBootException } from '../authority/exceptions/authority-boot.e
 import * as conformanceEntry from '../conformance-adapter.js';
 import * as entry from '../index.js';
 import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
-import { covers } from '../manifest.covers.js';
 import {
   attachAuthority,
   attachRowScope,

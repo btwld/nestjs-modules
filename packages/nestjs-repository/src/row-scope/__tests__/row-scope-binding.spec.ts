@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   type DynamicModule,
   HttpStatus,
@@ -64,7 +66,6 @@ import {
 } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryModuleOptionsInterface } from '../../interfaces/repository-module-options.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
 import { Where } from '../../repository/where.helpers.js';

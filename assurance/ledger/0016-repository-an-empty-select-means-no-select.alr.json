@@ -1,0 +1,37 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-013",
+  "title": "An empty `select` means no `select`",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-031",
+      "content": {
+        "text": "A read names, with select, the own columns the repository asks the adapter for; with no select, within is a ceiling on the columns it is given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "FEAT",
+            "title": "Column selection",
+            "commitment": "will",
+            "boundedBy": [
+              "REPOSITORY-SEC-020",
+              "REPOSITORY-SEC-021",
+              "REPOSITORY-SEC-022"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# An empty `select` means no `select`\n\n## Context and Problem Statement\n\nA review found (HIGH) that an empty `select` defeated narrowing, because\nevery adapter reads `[]` as all columns.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: `[]` is treated as no `select`, and narrowing to zero readable\ncolumns refuses.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-021, accepted in REPOSITORY-DEC-007, and REPOSITORY-FEAT-031,\naccepted in REPOSITORY-DEC-018. Their covering tests are listed in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/object-authority-matrix-plan.md:334-335`.\nThe source predates the adapter rename and says \"driver\".\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:58d7db2c4a9b3316696da4ed4e0e149517ab13868be0affb0b9b7cdee93b2eb4"
+    }
+  ]
+}

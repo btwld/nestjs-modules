@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-009.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "AuthUserContextOverlay defines AuthUserCtx from the request’s user on HTTP calls, immutably, and only when nothing has defined it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/gateways/auth-user-context.overlay.ts#AuthUserContextOverlay"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "The user overlay records the request’s user once"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-INV-009",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-009",
+    "digest": "sha256:89ac5a082ac080be483dd253671739ea14ece153aa96f5ca84c6a7f65c4e21d4"
+  }
+}

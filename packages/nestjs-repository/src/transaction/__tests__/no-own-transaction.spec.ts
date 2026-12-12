@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { type MockInstance } from 'vitest';
 
 import { type DynamicModule, Module } from '@nestjs/common';
@@ -13,7 +14,6 @@ import {
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { TrxCtx } from '../interfaces/transaction-context.interface.js';

@@ -1,9 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { BadRequestException } from '@nestjs/common';
 
 import { mockCrudContext } from '../../../../__fixtures__/crud/mocks/crud-context.mock.js';
 import { createPaginatedResponse } from '../../../../__fixtures__/crud/mocks/crud-paginated-response.mock.js';
 import { CrudQueryException } from '../../../../infrastructure/exceptions/crud-query.exception.js';
-import { covers } from '../../../../manifest.covers.js';
 import { CrudListQuery } from '../../impl/crud-list.query.js';
 import { CrudListHandler } from '../crud-list.handler.js';
 

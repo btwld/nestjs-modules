@@ -1,9 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command, type CommandBus, type EventBus } from '@nestjs/cqrs';
 
-import { covers } from '../../../manifest.covers.js';
 import { NotificationSendFailedEvent } from '../../events/notification-send-failed.event.js';
 import { AuthenticationEmailException } from '../../exceptions/authentication-email.exception.js';
 import {

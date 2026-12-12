@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
@@ -6,7 +7,6 @@ import { getAppContext } from '@concepta/nestjs-core';
 
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;
 
-import { covers } from '../../manifest.covers.js';
 import {
   AuthUserCtx,
   AuthUserContextOverlay,

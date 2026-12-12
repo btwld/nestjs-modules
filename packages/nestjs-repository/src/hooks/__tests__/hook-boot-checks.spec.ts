@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject } from '@nestjs/common';
@@ -5,7 +6,6 @@ import { ModuleRef } from '@nestjs/core';
 
 import { Hook, type HookWithSpec } from '@concepta/nestjs-core';
 
-import { covers } from '../../manifest.covers.js';
 import {
   checkHooksUsable,
   type HookBootTargetInterface,

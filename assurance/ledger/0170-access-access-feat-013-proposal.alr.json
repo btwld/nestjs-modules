@@ -1,0 +1,41 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-013.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@AccessControlQuery names access query services that decide a route’s call once a grant lets it in.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-query.decorator.ts#AccessControlQuery"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Record checks",
+          "commitment": "will",
+          "boundedBy": [
+            "ACCESS-SEC-011",
+            "ACCESS-SEC-012",
+            "ACCESS-INV-006"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "ACCESS-FEAT-013",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-013",
+    "digest": "sha256:7261234ab14c906b43d4ec60798086ffdee0848a7292a2c354094f69ccbc9ce8"
+  }
+}

@@ -33,7 +33,6 @@ const DEFAULT_PARSED_QUERY: CrudParsedQueryInterface<PlainLiteralObject> = {
   limit: undefined,
   offset: undefined,
   page: undefined,
-  cache: undefined,
   includeDeleted: undefined,
 };
 

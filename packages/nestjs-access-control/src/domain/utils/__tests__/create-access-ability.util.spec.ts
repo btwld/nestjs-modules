@@ -1,4 +1,5 @@
-import { covers } from '../../../manifest.covers.js';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { createAccessAbility } from '../create-access-ability.util.js';
 
 describe(createAccessAbility.name, () => {

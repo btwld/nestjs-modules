@@ -1,0 +1,34 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-023",
+  "title": "A search $between gives two values, as a filter's does",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-033",
+      "content": {
+        "text": "A filter or or condition, or an s search, with $between must give exactly two values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A $between gives two values"
+          }
+        }
+      },
+      "supersedes": "CRUD-DEC-021",
+      "because": "A search $between gives two values, as a filter's does."
+    }
+  ],
+  "context": "\n# A search $between gives two values, as a filter's does\n\n## Context and Problem Statement\n\nCRUD-SEC-033 states that a `filter` or `or` condition with `$between` must\ngive exactly two values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.\nA `$between` in the `s` search parameter is checked for two values too, but\nits refusal is a plain 400 with no errorCode (CRUD-FND-067). Should a\nsearch `$between` be refused as a filter's is, and SEC-033 say so?\n\n## Decision Drivers\n\n- A client tells one malformed query parameter from another by its\n  errorCode, whichever parameter it came in.\n- SEC-033 states what CRUD refuses, not only part of it.\n\n## Considered Options\n\n- Refuse a search `$between` that does not give two values with 400\n  CRUD_QUERY_PARSER_ERROR, and state `s` in SEC-033.\n- Keep the plain 400, and state SEC-033 for `filter` and `or` only, as now.\n\n## Decision Outcome\n\nChosen option: the first. SEC-033 reads: \"A filter or or condition, or an\ns search, with $between must give exactly two values, or it is refused\nwith 400 CRUD_QUERY_PARSER_ERROR.\"\n\n### Consequences\n\n- Good, because the three ways a query states a condition refuse the same\n  mistake the same way.\n- Neutral, because the response's status stays 400; only its errorCode is\n  added.\n\n### Confirmation\n\nCRUD-SEC-033, restated in this record, with a cover through a real\napplication of a search `$between` given one value and three, listed in\n`assurance/manifest.lock.md`.\n\n## More Information\n\nSupersedes CRUD-DEC-021 for CRUD-SEC-033 only; the rest of that record\nstands. Proposed on 2026-11-28 (CRUD-FND-067); the refusal was built in\n`09605b82`, alongside CRUD-INV-032 for every malformed search. Accepted by\nMarshall Sorenson on 2026-11-28.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b4c75479878f8669397d22fb941b62575bcd4494a36c1a9e9db5b92d65788803"
+    }
+  ]
+}

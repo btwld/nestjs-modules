@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Module, type Provider } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -10,7 +12,6 @@ import { CrudDecoratorException } from '../infrastructure/exceptions/crud-decora
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
 import { createCrudAdapterProvider } from '../infrastructure/utils/create-crud-adapter-provider.js';
 import { getDynamicAdapterToken } from '../infrastructure/utils/crud-infra.utils.js';
-import { covers } from '../manifest.covers.js';
 
 class AdminAdapter<T extends object> extends CrudAdapter<T> {}
 class PublicAdapter<T extends object> extends CrudAdapter<T> {}

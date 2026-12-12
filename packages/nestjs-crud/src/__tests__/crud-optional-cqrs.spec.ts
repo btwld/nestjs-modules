@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { covers } from '../manifest.covers.js';
+import { covers } from '@tsyche/assurance-ledger/covers';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PACKAGE = resolve(SRC, '..');

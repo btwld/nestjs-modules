@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-021.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "CrudApiOperation refuses a property the decorated target does not own.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/openapi/crud-api-operation.decorator.ts#CrudApiOperation"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "CrudApiOperation needs an own property"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-INV-021",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-021",
+    "digest": "sha256:3d39253371973647214ecaff23fdb99d64ca79d6b54e3682c2896663fd32705f"
+  }
+}

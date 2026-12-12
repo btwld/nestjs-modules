@@ -1,0 +1,59 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-020",
+  "title": "Only forRoot takes CRUD settings",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-031",
+      "content": {
+        "text": "A list route with no maxLimit of its own takes the maxLimit in forRoot’s settings, else 100, whatever order CRUD modules are imported in: only forRoot takes settings. A maxLimit of false, on the route or in forRoot’s settings, is the only way a list is left uncapped.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudSettingsProvider",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudRootSettingsReader",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-max-limit.decorator.ts#CrudMaxLimit",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A list is capped at 100 unless opted out"
+          }
+        }
+      },
+      "supersedes": "CRUD-DEC-017",
+      "because": "Only forRoot takes CRUD settings."
+    },
+    {
+      "claim": "CRUD-OVR-001",
+      "content": {
+        "text": "A maxLimit of false in forRoot’s settings leaves every list route with no maxLimit of its own uncapped, and @CrudMaxLimit(false) leaves its route uncapped. A list with no limit then returns every row.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "OVR",
+            "title": "A maxLimit of false leaves a list uncapped",
+            "relaxes": "CRUD-SEC-031",
+            "option": "forRoot.settings.maxLimit"
+          }
+        }
+      },
+      "supersedes": "CRUD-DEC-018",
+      "because": "Only forRoot takes CRUD settings."
+    }
+  ],
+  "context": "\n# Only forRoot takes CRUD settings\n\n## Context and Problem Statement\n\nEvery `forRoot()` and `register()` module added its own CRUD context\noverlay, and the first one to run on a request decided the route's\n`maxLimit` from its own module's settings. With `forRoot` and `register()`\ntogether, a route's cap depended on import order, so CRUD-SEC-031 and\nCRUD-OVR-001 were stated only for an app that registers CRUD through\n`forRoot` and `forFeature`. `register({ settings })` was never scoped to\nits own module. Where do a route's settings come from?\n\n## Decision Drivers\n\n- A route's settings never depend on the order CRUD modules are imported\n  in.\n- Settings fall back to the root the way the request policy does.\n- No startup map is needed for a setting to behave as documented.\n\n## Considered Options\n\n- Only `forRoot` takes settings; every other CRUD module reads them, else\n  the defaults.\n- Each route uses the settings of the module that declares it, found\n  through a controller-to-module map at startup.\n- Keep `register({ settings })`, and refuse at startup settings that differ\n  between CRUD modules.\n\n## Decision Outcome\n\nChosen option: the first. `register()` and `registerAsync()` take no\nsettings, and no module but `forRoot`'s reads its own options' settings.\nEvery CRUD module uses `forRoot`'s settings, else the defaults, so every\noverlay holds the same settings. A per-route cap is given with\n`@CrudMaxLimit`. CRUD-SEC-031 and CRUD-OVR-001 hold in any app.\n\n### Consequences\n\n- Good, because a route's cap is the same whichever module is imported\n  first.\n- Bad, because a `register()` module can no longer set a cap of its own;\n  its routes take `@CrudMaxLimit`.\n\n### Confirmation\n\nCRUD-SEC-031 and CRUD-OVR-001, restated in this record. Their covering\ntests, including both import orders of `forRoot` and `register()`, are\nlisted in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### A controller-to-module settings map\n\n- Good, because a `register()` module could keep its own settings.\n- Bad, because it leans on Nest's module structure at startup, more than\n  any other check.\n\n### Refuse differing settings at startup\n\n- Bad, because `register()` would accept settings only when they match\n  `forRoot`'s.\n\n## More Information\n\nSupersedes CRUD-DEC-017 for CRUD-SEC-031 and CRUD-DEC-018 for CRUD-OVR-001\nonly, dropping their narrowing to apps without `register()`; the decisions\nthose records record stand. Accepted by Marshall Sorenson on 2026-11-23.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:8d5f0d8e05689beee139606f863c715210c200b6290429f967390fdf836a145e"
+    }
+  ]
+}

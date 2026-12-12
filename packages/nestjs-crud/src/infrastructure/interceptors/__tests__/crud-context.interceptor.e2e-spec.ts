@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { Param, ParseIntPipe, Query } from '@nestjs/common';
@@ -15,7 +16,6 @@ import { TestCrudAdapter } from '../../../__fixtures__/crud/adapters/test-crud.a
 import { TestModel } from '../../../__fixtures__/crud/models/test.model.js';
 import { testModelSchema } from '../../../__fixtures__/crud/schemas/test-model.schema.js';
 import { CrudModule } from '../../../crud.module.js';
-import { covers } from '../../../manifest.covers.js';
 import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudList } from '../../decorators/operations/crud-list.decorator.js';
 import { CrudRead } from '../../decorators/operations/crud-read.decorator.js';

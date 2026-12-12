@@ -1,9 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { lastValueFrom, of } from 'rxjs';
 import { mock } from 'vitest-mock-extended';
 
 import { type CallHandler, type ExecutionContext } from '@nestjs/common';
 
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlFilter } from '../access-control.filter.js';
 
 describe(AccessControlFilter.name, () => {

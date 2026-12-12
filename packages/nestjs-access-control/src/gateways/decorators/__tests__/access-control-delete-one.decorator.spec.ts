@@ -1,9 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller } from '@nestjs/common';
 
 import { ActionEnum } from '@concepta/nestjs-core';
 
 import { ACCESS_CONTROL_MODULE_GRANT_METADATA } from '../../../access-control.constants.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlDeleteOne } from '../access-control-delete-one.decorator.js';
 
 describe('@AccessControlDeleteOne', () => {

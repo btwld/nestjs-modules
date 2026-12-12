@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { describe, expect, it } from 'vitest';
 
 import { type PlainLiteralObject } from '@nestjs/common';
@@ -7,7 +8,6 @@ import { type DeepPartial } from '@concepta/nestjs-core';
 import { InvalidColumnValueException } from '../../exceptions/invalid-column-value.exception.js';
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import { type RepositoryUpdateOptions } from '../interfaces/repository-options.interface.js';
 import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';

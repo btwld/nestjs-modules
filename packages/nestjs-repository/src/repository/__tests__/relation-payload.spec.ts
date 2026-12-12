@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import { RuntimeException } from '@concepta/nestjs-core';
@@ -13,7 +15,6 @@ import { InvalidColumnValueException } from '../../exceptions/invalid-column-val
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
-import { covers } from '../../manifest.covers.js';
 import {
   type RowScopeInterface,
   type RowScopeQueryParams,

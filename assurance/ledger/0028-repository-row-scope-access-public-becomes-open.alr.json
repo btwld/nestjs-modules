@@ -1,0 +1,48 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-019",
+  "title": "Row scope `{ access: 'public' }` becomes `'open'`",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-021",
+      "content": {
+        "text": "An entity declared scoped has its rows scoped by a resolver, built on RowScopeBase or written to RowScopeInterface, from the scope on the caller’s RowScopeCtx.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase",
+          "ts:packages/nestjs-repository/src/row-scope/interfaces/row-scope.interface.ts#RowScopeInterface"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "FEAT",
+            "title": "Row scope",
+            "commitment": "will",
+            "boundedBy": [
+              "REPOSITORY-SEC-001",
+              "REPOSITORY-SEC-003",
+              "REPOSITORY-SEC-006",
+              "REPOSITORY-SEC-007",
+              "REPOSITORY-SEC-008",
+              "REPOSITORY-SEC-038",
+              "REPOSITORY-SEC-040",
+              "REPOSITORY-SEC-041",
+              "REPOSITORY-SEC-043",
+              "REPOSITORY-SEC-044",
+              "REPOSITORY-SEC-045",
+              "REPOSITORY-SEC-046",
+              "REPOSITORY-SEC-049"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Row scope `{ access: 'public' }` becomes `'open'`\n\n## Context and Problem Statement\n\nPart of a round of vocabulary decisions across access control and the\nrepository.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: row scope's `{ access: 'public' }` becomes `'open'`, like\nauthority's. `@PublicRoute()` keeps its name.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-FEAT-021, accepted in this record. Its covering tests are listed\nin `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/branch-followup-review.md:99`;\nbuilt in commit `267a0b95`. The source records that the step carried no\nBREAKING CHANGE footers, by Marshall Sorenson's decision.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:5d381d42d6d29c284cfa2fa562f161b9e8b443e4f13ac739cea77f0ff8934ca4"
+    }
+  ]
+}

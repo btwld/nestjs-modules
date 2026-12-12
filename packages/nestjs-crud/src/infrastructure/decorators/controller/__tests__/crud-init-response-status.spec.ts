@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants.js';
 
-import { covers } from '../../../../manifest.covers.js';
 import { CrudDecoratorException } from '../../../exceptions/crud-decorator.exception.js';
 import { CrudDelete } from '../../operations/crud-delete.decorator.js';
 import { CrudRestore } from '../../operations/crud-restore.decorator.js';

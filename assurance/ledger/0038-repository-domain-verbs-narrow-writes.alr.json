@@ -1,0 +1,53 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-024",
+  "title": "Domain verbs narrow writes",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-019",
+      "content": {
+        "text": "A write naming its domain action (action) is decided as that action as well as its own, and both must allow it, every column it writes included; a refusal of either writes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A domain action is decided too, and only narrows"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-FEAT-034",
+      "content": {
+        "text": "A write names the domain operation it carries out with action, and is decided as that action too.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "FEAT",
+            "title": "Domain actions on writes",
+            "commitment": "will",
+            "boundedBy": [
+              "REPOSITORY-SEC-019"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Domain verbs narrow writes\n\n## Context and Problem Statement\n\nHow a domain operation is decided, as distinct from the write it makes.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: the aggregate checks state, and the authority checks the\nactor for the domain verb. The module's repository method per domain\noperation passes `action` (for example `'void'`) in its write options\n(`RepositoryWriteOptions`). The write is decided as its own action AND that\nverb, columns included, so the verb can only narrow it.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-019 and REPOSITORY-FEAT-034, accepted in this record. Their\ncovering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/plans/branch-followup-handoff.md:220-223, 237-241`.\n\nFor a domain verb with no write (`approve`, `export`), nestjs-core provides\n`assertAuthority`, which throws `AuthorityActionRefusedException`\n(`AUTHORITY_ACTION_REFUSED_ERROR`, a 403). The DDD reference shows the\nrepository-method pattern.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3222e3b1aa1135b50f76a9532f8aee3530aafc50a5aae53b5f2d53207584d52d"
+    }
+  ]
+}

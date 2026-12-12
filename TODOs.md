@@ -26,7 +26,7 @@ done — see git history for what shipped. Reference notes that are not work liv
       SQLite database, so suspect timeouts under CPU contention; confirm by pinning a
       failing spec to a single worker. Drop this item if neither recurs. Leaving it trains
       everyone to re-run a red suite rather than look.
-      Unidentified, 2026-11-22: `pnpm test:manifest --update` reported "e2e tests failed"
+      Unidentified, 2026-11-22: a full unit-then-e2e run reported "e2e tests failed"
       once; its output wasn't kept, so the failing test is unknown. The rerun passed.
 
   3. **Investigate zod 4.5.x's OpenAPI `$ref`/`$defs` hoisting change** — all packages
@@ -46,7 +46,7 @@ done — see git history for what shipped. Reference notes that are not work liv
       Drizzle driver 2, user 3, otp 1, cache 1, crud 1. Rename in one sweep, with the
       tests and READMEs that name them; list them with
       `grep -rhoE "errorCode = '[A-Z_]+'" packages/*/src | grep -v "_ERROR'"`. Each
-      accepted manifest entry naming an old code is restated through the reopen path
+      settled claim naming an old code is re-settled by a ledger decision
       (SHARED-DEC-012).
 
   5. **One meaning for "public route"** (M, DX) — "public" means different things

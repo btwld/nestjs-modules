@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type DynamicModule, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
 
 import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
-import { covers } from '../manifest.covers.js';
 import { RepositoryAdapter } from '../repository/repository-adapter.js';
 import { RepositoryModule } from '../repository.module.js';
 import { TransactionScope } from '../transaction/transaction-scope.js';

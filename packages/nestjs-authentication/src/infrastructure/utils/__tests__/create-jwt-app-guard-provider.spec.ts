@@ -1,7 +1,8 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type CanActivate } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
-import { covers } from '../../../manifest.covers.js';
 import { type AuthenticationOptionsExtrasInterface } from '../../config/interfaces/authentication-options-extras.interface.js';
 import { type AuthenticationOptionsInterface } from '../../config/interfaces/authentication-options.interface.js';
 import { AuthenticationFeatureConfigException } from '../../exceptions/authentication-feature-config.exception.js';

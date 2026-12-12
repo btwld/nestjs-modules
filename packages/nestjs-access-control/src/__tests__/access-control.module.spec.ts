@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Injectable, Module, type Provider } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -17,7 +19,6 @@ import { AccessControlService } from '../domain/services/access-control.service.
 import { AccessControlFilter } from '../gateways/http/access-control.filter.js';
 import { AccessControlGuard } from '../gateways/http/access-control.guard.js';
 import { type AccessControlSettingsInterface } from '../infrastructure/config/interfaces/access-control-settings.interface.js';
-import { covers } from '../manifest.covers.js';
 
 describe('AccessControlModule', () => {
   const grants: AccessGrants = {

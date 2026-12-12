@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { z } from 'zod';
@@ -22,7 +23,6 @@ import { CrudModule } from '../crud.module.js';
 import { CrudCtx } from '../infrastructure/interceptors/crud-context.overlay.js';
 import { paginatedSchema } from '../infrastructure/schemas/crud-response-paginated.schema.js';
 import { ConfigurableCrudBuilder } from '../infrastructure/utils/configurable-crud.builder.js';
-import { covers } from '../manifest.covers.js';
 
 const INVOICE = 'response-paths-invoice';
 

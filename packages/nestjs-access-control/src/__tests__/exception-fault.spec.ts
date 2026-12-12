@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'url';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   RuntimeException,
   type RuntimeExceptionFault,
@@ -9,11 +11,10 @@ import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing
 import { AccessControlException } from '../domain/exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../domain/exceptions/access-refused.exception.js';
 import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';
-import { covers } from '../manifest.covers.js';
 
 /**
  * Anti-drift check: every `RuntimeException` subclass in this package states
- * an expected `fault` here. A row names the manifest entries its checks
+ * an expected `fault` here. A row names the claims its checks
  * cover.
  */
 const CASES: {
@@ -21,7 +22,7 @@ const CASES: {
   build: () => RuntimeException;
   fault: RuntimeExceptionFault;
   errorCode: string;
-  covered: Parameters<typeof covers>[0];
+  covered: readonly string[];
 }[] = [
   {
     name: 'AccessControlException',
@@ -53,11 +54,19 @@ const CASES: {
 
 const SRC_DIR = fileURLToPath(new URL('..', import.meta.url));
 
+/**
+ * Apply a row's cover, handed the test's context. covers() refuses an empty
+ * list of ids, so a row that covers nothing runs its body bare.
+ */
+const coveredBy =
+  (ids: readonly string[], body: () => void) => (ctx: unknown) =>
+    ids.length > 0 ? covers(ids, (_ctx: unknown) => body())(ctx) : body();
+
 describe('exception fault classification', () => {
   // A row's ids are known only inside the test, so its cover is applied
   // there, handed the test's context.
   it.for(CASES)('$name has fault=$fault', ({ build, fault, covered }, ctx) =>
-    covers(covered, (_ctx: unknown) => {
+    coveredBy(covered, () => {
       expect(build().fault).toEqual(fault);
     })(ctx),
   );
@@ -65,7 +74,7 @@ describe('exception fault classification', () => {
   it.for(CASES)(
     '$name has errorCode=$errorCode',
     ({ build, errorCode, covered }, ctx) =>
-      covers(covered, (_ctx: unknown) => {
+      coveredBy(covered, () => {
         expect(build().errorCode).toEqual(errorCode);
       })(ctx),
   );

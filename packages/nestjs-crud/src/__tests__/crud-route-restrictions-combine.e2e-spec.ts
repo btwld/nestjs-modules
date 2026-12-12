@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 import { type DataSource } from 'typeorm';
 import { z } from 'zod';
@@ -21,7 +22,6 @@ import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.po
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { type CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { paginatedSchema } from '../infrastructure/schemas/crud-response-paginated.schema.js';
-import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { default as ormConfig } from '../__fixtures__/ormconfig.fixture.js';

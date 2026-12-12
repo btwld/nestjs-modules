@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-022.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[21]",
+    "digest": "sha256:80af580117d7ea6e63032ba077327f0d7b49283aface1e5428e6c5befaa58493"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.entity.relations.cascade` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-025). When it is absent: The relation is not written with the entity; a payload holding it is refused (REPOSITORY-SEC-001).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "REPOSITORY",
+          "package": "@concepta/nestjs-repository",
+          "path": "forRoot.entity.relations.cascade",
+          "absentMeans": "The relation is not written with the entity; a payload holding it is refused (REPOSITORY-SEC-001).",
+          "classification": "feature-switch",
+          "entry": "REPOSITORY-FEAT-025"
+        }
+      }
+    },
+    "reason": "An application sets forRoot.entity.relations.cascade; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

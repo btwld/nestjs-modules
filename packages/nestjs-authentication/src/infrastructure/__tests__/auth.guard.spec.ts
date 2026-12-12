@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { of } from 'rxjs';
 import { mock } from 'vitest-mock-extended';
 
@@ -16,7 +17,6 @@ import {
 
 import { GuardsPolicy } from '../../domain/policies/guards.policy.js';
 import { AuthUserCtx } from '../../gateways/auth-user-context.overlay.js';
-import { covers } from '../../manifest.covers.js';
 import { AuthGuard } from '../auth.guard.js';
 import { AuthPublic } from '../decorators/auth-public.decorator.js';
 import { AuthTransportUnsupportedException } from '../exceptions/auth-transport-unsupported.exception.js';
@@ -45,7 +45,7 @@ describe(AuthGuard.name, () => {
 
   it(
     'should always activate if guards are disabled globally',
-    covers(['AUTHN-SEC-034', 'AUTHN-OVR-001'], async () => {
+    covers(['AUTHN-OVR-001'], async () => {
       vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
 
       const Guard = AuthGuard('local', { canDisable: true });
@@ -103,7 +103,7 @@ describe(AuthGuard.name, () => {
 
   it(
     'should respect guards.disable callback',
-    covers(['AUTHN-SEC-035', 'AUTHN-OVR-002'], async () => {
+    covers(['AUTHN-OVR-002'], async () => {
       vi.spyOn(reflector, 'get').mockReturnValue(undefined);
       const Guard = AuthGuard('local', { canDisable: true });
       const guardInstance = new Guard(

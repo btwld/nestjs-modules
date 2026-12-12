@@ -1,4 +1,5 @@
-import { covers } from '../../../manifest.covers.js';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type CrudParamsOptionsInterface } from '../../interfaces/crud-params-options.interface.js';
 import { CrudQueryParser } from '../crud-query.parser.js';
 import { CrudQueryParserException } from '../exceptions/crud-query-parser.exception.js';

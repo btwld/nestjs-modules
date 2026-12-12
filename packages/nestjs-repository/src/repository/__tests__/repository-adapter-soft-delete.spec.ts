@@ -1,5 +1,6 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { SoftDeletedImmutableException } from '../../exceptions/soft-deleted-immutable.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { bindRepository } from '../repository-adapter.js';
 
 import {

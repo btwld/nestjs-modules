@@ -1,0 +1,82 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-034",
+  "title": "Accept the authority security entries",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-011",
+      "content": {
+        "text": "Each entity is governed by the authority it names, declared open with a reason, or undeclared. Only a governed entity is decided by an authority; an open or undeclared one is not.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireAuthority"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "An entity is governed, open or undeclared"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-017",
+      "content": {
+        "text": "A governed call is decided at its entry, before hooks and before any read the operation makes for itself, with the actor read from the ctx the caller passed, so a refusal never depends on what is stored.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Decided at entry, from the caller’s ctx"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-035",
+      "content": {
+        "text": "CaslAuthority reports a refusal as pending, with a gate, only when every deny that refuses it is pending; a deny that is not pending is final.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.decide"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "CaslAuthority: a gate only when every applicable deny is pending"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-037",
+      "content": {
+        "text": "CaslAuthority asks for the rules once per ctx and actor, so every check in a call agrees, and never answers one actor from another’s rules on the same ctx.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.snapshotFor"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "CaslAuthority: one snapshot per ctx and actor"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Accept the authority security entries\n\n## Context and Problem Statement\n\nThe repository's security entries were written as candidates, each stating\nonly what the code enforces. They are accepted by area. This record covers\nobject authority and `CaslAuthority`.\n\n## Decision Drivers\n\n- An entry decided by a more specific record is accepted there.\n- An entry whose statement a planned change will alter stays a candidate,\n  and is accepted with that change.\n\n## Considered Options\n\n- Accept the area's entries in one record.\n- Accept each entry in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's entries in one record\":\nREPOSITORY-SEC-011, SEC-017, SEC-035 and SEC-037.\n\n### Consequences\n\n- The area's other entries are accepted in the records that decide them:\n  REPOSITORY-DEC-001 (SEC-014, 016, 028, 034), DEC-005 (SEC-029, 030, 031),\n  DEC-006 (SEC-023), DEC-007 (SEC-020, 021), DEC-008 (SEC-026), DEC-009\n  (SEC-024), DEC-010 (SEC-027), DEC-012 (SEC-032), DEC-014 (SEC-018),\n  DEC-015 (SEC-013), DEC-018 (SEC-022), DEC-021 (SEC-025), DEC-022\n  (SEC-012), DEC-023 (SEC-036) and DEC-024 (SEC-019).\n- REPOSITORY-SEC-033 is accepted in REPOSITORY-DEC-016.\n- REPOSITORY-SEC-015 stays a candidate for now.\n\n### Confirmation\n\nREPOSITORY-SEC-011, SEC-017, SEC-035 and SEC-037, accepted in this record.\nTheir covering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-17.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:45d59d5e6b27d97db30acb4e07b58d5dfa0b0711da50b3a90abcdfb1eafc7e79"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-import { covers } from '../../../manifest.covers.js';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { AuthPublic } from '../auth-public.decorator.js';
 import { isAuthPublic } from '../is-auth-public.util.js';
 

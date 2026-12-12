@@ -1,0 +1,32 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-006",
+  "title": "Column checks see the caller's columns",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-023",
+      "content": {
+        "text": "Read and write column checks run on the call as the caller and its hooks shaped it, before the row-scope resolver adds or stamps its columns, so the actor needs no rights on those.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Column checks see the caller’s columns, not row scope’s"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Column checks see the caller's columns\n\n## Context and Problem Statement\n\nA column check can decide \"what the caller asked\" (after hooks, before row\nscope) or \"what runs\", which includes the columns row scope stamps, such as\n`tenantId`.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Check what the caller asked: after hooks, before row scope stamps.\n- Check what runs, including row-scope-stamped columns.\n\n## Decision Outcome\n\nChosen option: \"Check what the caller asked\". Column checks run after hooks\nand before row scope stamps its own columns.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-023, accepted in this record. Its covering tests are listed\nin `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### Check what runs, including row-scope-stamped columns\n\n- Bad, because the actor would then need rights on the stamped columns.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/object-authority-matrix-plan.md:175-179, 260`.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:4f474abc540a99c1bdb04923748a4ef0f42d1342cb30d0d8d43d75ad31133984"
+    }
+  ]
+}

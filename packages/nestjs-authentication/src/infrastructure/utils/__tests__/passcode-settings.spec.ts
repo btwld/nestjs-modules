@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
@@ -11,7 +13,6 @@ import {
 import { AuthenticationModule } from '../../../authentication.module.js';
 import { RecoveryPolicy } from '../../../domain/policies/recovery.policy.js';
 import { VerifyPolicy } from '../../../domain/policies/verify.policy.js';
-import { covers } from '../../../manifest.covers.js';
 import { type AuthenticationMfaSettingsInterface } from '../../config/interfaces/authentication-settings.interface.js';
 
 // Each passcode field the app gives replaces only that default.

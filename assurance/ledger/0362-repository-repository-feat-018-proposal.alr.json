@@ -1,0 +1,40 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-018.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "RepositoryModule.forFeature exposes repositories by key to a module, injected with @InjectDynamicRepository or the token from getDynamicRepositoryToken.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/decorators/inject-dynamic-repository.decorator.ts#InjectDynamicRepository",
+        "ts:packages/nestjs-repository/src/utils/get-dynamic-repository-token.ts#getDynamicRepositoryToken"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Inject a repository by key",
+          "commitment": "will",
+          "boundedBy": [
+            "REPOSITORY-SEC-075"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-FEAT-018",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-018",
+    "digest": "sha256:527f9d6e3882526ac01d3f3b894be5eba502dfdde724d33d8aac80e01d99bdec"
+  }
+}

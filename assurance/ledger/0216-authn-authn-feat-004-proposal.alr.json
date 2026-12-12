@@ -1,0 +1,44 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-004.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "settings.strategies.local signs a caller in by username and password through LocalGuard, checked by the user and password ports.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate",
+        "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Username and password sign-in",
+          "commitment": "will",
+          "boundedBy": [
+            "AUTHN-SEC-001",
+            "AUTHN-SEC-003",
+            "AUTHN-SEC-004",
+            "AUTHN-SEC-005",
+            "AUTHN-SEC-051"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-004",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-004",
+    "digest": "sha256:0282fa0118b388f4937c63e1649aff25b18552323ced8eebe363d94b8928f6e7"
+  }
+}

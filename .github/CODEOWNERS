@@ -1,0 +1,17 @@
+# The Assurance Ledger, the code that checks it and the tests it runs, and the
+# CI that runs the checks: a change to any of them needs the owner's review
+# (assurance/README.md, "CI").
+/assurance/                  @MrMaz
+/scripts/assurance*          @MrMaz
+/scripts/assurance/          @MrMaz
+/scripts/lib/ledger-state*   @MrMaz
+/scripts/lib/code-lookup*    @MrMaz
+/scripts/lib/api-lookup*     @MrMaz
+/scripts/api-report.mjs      @MrMaz
+/scripts/review-check.mjs    @MrMaz
+/scripts/lib/review-gates*   @MrMaz
+/package.json                @MrMaz
+/pnpm-lock.yaml              @MrMaz
+/vitest.config*.ts           @MrMaz
+/AGENTS.md                   @MrMaz
+/.github/                    @MrMaz

@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   type DynamicModule,
   Module,
@@ -9,7 +11,6 @@ import { Test } from '@nestjs/testing';
 import { targetColumnsFixture } from '../../__fixtures__/column-metadata.fixture.js';
 import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import { type RepositoryColumnMetadataInterface } from '../interfaces/repository-column-metadata.interface.js';

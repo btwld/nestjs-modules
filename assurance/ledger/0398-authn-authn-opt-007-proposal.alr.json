@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[6]",
+    "digest": "sha256:61bb18ef82f5fd01e72e4a0c5dea1ccbf17cc4fcf22a2a38df5dbb4549acf33c"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `settings.strategies.local.loginSchema` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-005). When it is absent: localLoginSchema.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "AUTHN",
+          "package": "@concepta/nestjs-authentication",
+          "path": "settings.strategies.local.loginSchema",
+          "absentMeans": "localLoginSchema.",
+          "classification": "feature-switch",
+          "entry": "AUTHN-FEAT-005"
+        }
+      }
+    },
+    "reason": "An application sets settings.strategies.local.loginSchema; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

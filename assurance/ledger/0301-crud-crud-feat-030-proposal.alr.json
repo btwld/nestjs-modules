@@ -1,0 +1,39 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-030.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "CrudModule.forRoot provides the CRUD module and its settings globally, and register provides the CRUD providers within one module.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/crud.module.ts#CrudModule"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "forRoot and register",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-003"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-030",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-030",
+    "digest": "sha256:a9a0cc6debb15c4d5b11c92eddf8ff1c1ccd7781d0639e3be74a6cbe0b914074"
+  }
+}

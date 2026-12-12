@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { HttpStatus } from '@nestjs/common';
@@ -13,7 +14,6 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';
 import { LocalInvalidLoginDataException } from '../exceptions/local-invalid-login-data.exception.js';
 import { LocalException } from '../exceptions/local.exception.js';

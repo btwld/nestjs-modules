@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-006.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "With an authority, a check is decided by the authority the repository decides by, narrowed by the actor’s denies.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Sharing the repository’s authority",
+          "commitment": "will",
+          "boundedBy": [
+            "ACCESS-SEC-006",
+            "ACCESS-SEC-007",
+            "ACCESS-SEC-008",
+            "ACCESS-INV-002"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "ACCESS-FEAT-006",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-006",
+    "digest": "sha256:aa16e0dd133ab3f06e4ae7bf3d795c92d0cbc621cb3696aa5969c8ce6a188b72"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-022",
+  "title": "The cache query parameter is removed",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-013",
+      "content": {
+        "text": "limit, offset, page and includeDeleted must parse as numbers that read back exactly as given, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.numericParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateNumeric"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Numeric query parameters must be numbers"
+          }
+        }
+      },
+      "supersedes": "CRUD-DEC-004",
+      "because": "The cache query parameter is removed."
+    }
+  ],
+  "context": "\n# The cache query parameter is removed\n\n## Context and Problem Statement\n\nCRUD parsed and validated a `cache` query parameter, documented it in\nOpenAPI, and took a `cache` route option through `@CrudCache` and\n`CrudQueryOptionsInterface`. Nothing in the package applied any of them, so\neach was a setting with no effect (CRUD-FND-015). CRUD-SEC-013 named\n`cache` among the numeric parameters a request must give as a number.\nShould the parameter stay, documented as having no effect, or go?\n\n## Decision Drivers\n\n- A public option does what it says, or isn't offered.\n- A parameter the module doesn't act on is treated like any other\n  parameter it doesn't know.\n\n## Considered Options\n\n- Remove the `cache` parameter, `@CrudCache` and the `cache` route option.\n- Keep them, documented as having no effect.\n- Make them work, by passing the value to the repository's reads.\n\n## Decision Outcome\n\nChosen option: the first. The parser no longer reads `cache`, so\n`?cache=` is ignored like any parameter the module doesn't know: a\nnon-numeric value, once a 400, is no longer refused. CRUD-SEC-013 names\nthe four numeric parameters that remain: limit, offset, page and\nincludeDeleted.\n\n### Consequences\n\n- Good, because no CRUD option claims a caching it doesn't do.\n- Bad, because a client sending `?cache=` with a non-numeric value now gets\n  its read rather than a 400; the parameter is wire-visible.\n- Neutral, because query caching that works is a separate piece of work.\n\n### Confirmation\n\nCRUD-SEC-013, restated in this record. Its covering tests, a request with\na malformed limit, offset, page or includeDeleted through a real\napplication, are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### Keep them, documented as having no effect\n\n- Bad, because a setting that is accepted and validated but does nothing\n  invites reliance on it.\n\n### Make them work\n\n- Bad, because it needs caching support from the repository, which offers\n  none today.\n\n## More Information\n\nSupersedes CRUD-DEC-004 for CRUD-SEC-013 only, dropping `cache` from its\nstatement; the rest of that record stands. Accepted by Marshall Sorenson on\n2026-11-28.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3a3822f5431021edae715a4fdb93554f4963d47759267833fb2439a5de11da59"
+    }
+  ]
+}

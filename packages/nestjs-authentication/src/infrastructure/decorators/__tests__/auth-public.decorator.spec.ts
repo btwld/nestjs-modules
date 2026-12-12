@@ -1,8 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
   AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
 } from '../../../authentication.constants.js';
-import { covers } from '../../../manifest.covers.js';
 import { AuthPublic } from '../auth-public.decorator.js';
 
 describe(AuthPublic.name, () => {

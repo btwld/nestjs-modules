@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
 import { Operation, withNamedComponent } from '@concepta/nestjs-core';
@@ -35,7 +36,6 @@ import { CrudSerialize } from '../infrastructure/decorators/routes/crud-serializ
 import { CrudSort } from '../infrastructure/decorators/routes/crud-sort.decorator.js';
 import { CrudValidate } from '../infrastructure/decorators/routes/crud-validate.decorator.js';
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
-import { covers } from '../manifest.covers.js';
 
 const schema = withNamedComponent(z.object({ id: z.string() }), 'Refused');
 

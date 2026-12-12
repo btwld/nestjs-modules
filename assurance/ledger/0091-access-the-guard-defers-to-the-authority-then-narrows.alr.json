@@ -1,0 +1,66 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-003",
+  "title": "The guard defers to the authority, then narrows",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-006",
+      "content": {
+        "text": "With an authority, each route grant is first decided by it, the resource as subject and the grant’s action as verb, with no columns. Any answer but allow refuses, with refusal authority and the gate when the refusal is pending, and the actor’s own rules cannot allow it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "With an authority, the authority decides first"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-007",
+      "content": {
+        "text": "Under an authority’s allow, the actor’s own allows are dropped and every one of their denies kept. The ability allows the action on the resource, and read only when the authority allows read too.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Under an authority, the actor’s rules only narrow"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-008",
+      "content": {
+        "text": "A resource is decided by the actor’s rules alone, never asking the authority, only when it is in except and the authority does not govern it, asked on every call.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "What the authority leaves out"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# The guard defers to the authority, then narrows\n\n## Context and Problem Statement\n\nWith an authority configured, how does the route guard combine the\nauthority with the actor's own access rules?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- The authority decides the route's verb on the resource; the actor's\n  access rules for that resource, if any, narrow it.\n- An `uncatalogued` list (not described further in the source).\n\n## Decision Outcome\n\nChosen option: \"The authority decides the route's verb on the resource\",\nthe resource being the object key. The actor's access-control rules for\nthat resource, if they have any, narrow it further; without any, the\nauthority's answer stands.\n\n### Consequences\n\n- Each grant is first decided by the authority, and any answer but allow\n  refuses (ACCESS-SEC-006).\n- Under the authority's allow, the actor's own allows are dropped and every\n  deny is kept (ACCESS-SEC-007).\n- A resource is left to the actor's rules only when `except` names it and\n  the authority doesn't govern it, checked on every call (ACCESS-SEC-008;\n  ACCESS-DEC-004).\n\n### Confirmation\n\nACCESS-SEC-006, SEC-007 and SEC-008, accepted in this record. Their\ncovering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/object-authority-matrix-plan.md:393, 495-497`.\n\nDecided by Marshall Sorenson on 2026-11-11. The source also gave non-entity\nroutes rules in the same set; `except` (ACCESS-DEC-004) took that place.\nAccepted on 2026-11-24 with the authority entries.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a2afc4ec56c7ca4cd4e916dd2f4e698ee51a0a5a87bfc2873e0c184f2c5d51ce"
+    }
+  ]
+}

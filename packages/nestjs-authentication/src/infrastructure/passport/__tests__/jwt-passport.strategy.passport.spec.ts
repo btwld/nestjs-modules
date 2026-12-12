@@ -1,8 +1,8 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Passport } from 'passport';
 
 import { HttpStatus } from '@nestjs/common';
 
-import { covers } from '../../../manifest.covers.js';
 import { JwtVerifyException } from '../../jwt/exceptions/jwt-verify.exception.js';
 import { JwtPassportStrategy } from '../jwt-passport.strategy.js';
 

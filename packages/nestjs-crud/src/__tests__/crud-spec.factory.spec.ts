@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { ActionEnum, Operation, Spec } from '@concepta/nestjs-core';
 
 import { ActionSpecification } from '../infrastructure/specifications/action.specification.js';
 import { CrudSpec } from '../infrastructure/specifications/crud-spec.factory.js';
 import { type CrudSpecContextInterface } from '../infrastructure/specifications/interfaces/crud-spec-context.interface.js';
 import { OperationSpecification } from '../infrastructure/specifications/operation.specification.js';
-import { covers } from '../manifest.covers.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Test Context Factory

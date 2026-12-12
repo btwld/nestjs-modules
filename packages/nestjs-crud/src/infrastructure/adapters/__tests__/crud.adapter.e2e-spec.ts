@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Column, Entity } from 'typeorm';
 
 import {
@@ -28,7 +29,6 @@ import { mockCrudParsedQuery } from '../../../__fixtures__/crud/mocks/crud-parse
 import { CompanyEntity } from '../../../__fixtures__/typeorm/company/company.entity.js';
 import { ProjectEntity } from '../../../__fixtures__/typeorm/project/project.entity.js';
 import { UserEntity } from '../../../__fixtures__/typeorm/users/user.entity.js';
-import { covers } from '../../../manifest.covers.js';
 import { CrudCtx } from '../../interceptors/crud-context.overlay.js';
 import { CrudContextInterface } from '../../interceptors/interfaces/crud-context.interface.js';
 import { CrudAdapter } from '../crud.adapter.js';

@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller, Get, Post } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -10,7 +12,6 @@ import {
 } from '@concepta/nestjs-core';
 
 import { AccessControlModule } from '../../../access-control.module.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlCreateOne } from '../../decorators/access-control-create-one.decorator.js';
 import { AccessControlReadMany } from '../../decorators/access-control-read-many.decorator.js';
 import { RequireAclRouteAuditRule } from '../require-acl-route-audit.rule.js';

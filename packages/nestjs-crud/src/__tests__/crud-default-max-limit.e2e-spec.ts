@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { Inject, type INestApplication, Module } from '@nestjs/common';
@@ -20,7 +21,6 @@ import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.po
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { type CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { createCrudAdapterProvider } from '../infrastructure/utils/create-crud-adapter-provider.js';
-import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { default as ormConfig } from '../__fixtures__/ormconfig.fixture.js';

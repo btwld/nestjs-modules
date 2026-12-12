@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { of } from 'rxjs';
 import { mock } from 'vitest-mock-extended';
 
@@ -6,7 +7,6 @@ import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-hos
 
 import { type Actor, ActorCtx, getAppContext } from '@concepta/nestjs-core';
 
-import { covers } from '../../manifest.covers.js';
 import { AccessContextOverlay } from '../access-context.overlay.js';
 
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;

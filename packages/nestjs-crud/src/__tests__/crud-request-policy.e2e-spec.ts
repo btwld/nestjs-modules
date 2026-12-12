@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { ForbiddenException, type INestApplication } from '@nestjs/common';
@@ -9,7 +10,6 @@ import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';
 import { type CrudRequestInterface } from '../infrastructure/policies/interfaces/crud-request.interface.js';
-import { covers } from '../manifest.covers.js';
 
 import { AppCcbCustomModuleFixture } from '../__fixtures__/app-ccb-custom.module.fixture.js';
 import { AppCcbSubModuleFixture } from '../__fixtures__/app-ccb-sub.module.fixture.js';

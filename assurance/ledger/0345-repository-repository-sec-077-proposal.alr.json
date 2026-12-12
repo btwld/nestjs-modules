@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-SEC-077.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An adapter’s metadata reports each of the entity’s own columns and declared relations, and nothing else, with each relation’s target columns and join pairs (adapter contract).",
+      "consequence": 3,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/interfaces/repository-metadata.interface.ts#RepositoryMetadataInterface"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "SEC",
+          "title": "An adapter reports exactly its own columns and declared relations"
+        }
+      }
+    },
+    "reason": "Proposed as a guarantee; not yet meant to hold."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-SEC-077",
+      "status": "candidate"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-SEC-077",
+    "digest": "sha256:fb1f6641a17a755e278334a2e226aa8d9357b84682908872159e2f786a1e0216"
+  }
+}

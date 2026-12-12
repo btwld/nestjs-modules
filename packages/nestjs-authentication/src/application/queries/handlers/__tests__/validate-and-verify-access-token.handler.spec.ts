@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type JwtPort } from '../../../../domain/ports/jwt.port.js';
@@ -5,7 +6,6 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { AuthenticationAccessTokenException } from '../../../exceptions/authentication-access-token.exception.js';
 import { AuthenticationUserPortRequiredException } from '../../../exceptions/authentication-user-port-required.exception.js';
 import { ValidateAndVerifyAccessTokenQuery } from '../../impl/validate-and-verify-access-token.query.js';

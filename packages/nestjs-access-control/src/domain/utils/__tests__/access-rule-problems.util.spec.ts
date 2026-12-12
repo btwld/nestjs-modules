@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { actorKeys } from '@concepta/nestjs-core';
 
-import { covers } from '../../../manifest.covers.js';
 import { accessGrantsProblems } from '../access-rule-problems.util.js';
 
 describe(accessGrantsProblems.name, () => {

@@ -1,6 +1,6 @@
 # Review protocol
 
-What a reviewer is handed before reviewing a module that has a manifest. The reviewer starts
+What a reviewer is handed before reviewing a module with claims in the ledger. The reviewer starts
 fresh, with no conclusions from the work under review, but with the ids: what the module
 guarantees, what was decided and why, and what reviews have already found.
 
@@ -8,39 +8,58 @@ guarantees, what was decided and why, and what reviews have already found.
 
 For the module in scope (`packages/<pkg>`):
 
-- the manifest, `src/manifest.ts`, and its rendered lock, `assurance/manifest.lock.md`: every
-  `SEC`, `INV`, `FEAT` and `OVR` entry, its status and the tests that cover it;
-- every decision record the manifest cites (`decidedIn`, and `affects` in each record), in
-  `assurance/decisions/` and the root `assurance/decisions/`;
-- the findings ledger, `assurance/findings.json`: what is already open, fixed or settled;
-- the repository's `CLAUDE.md`, whose rules bind every module.
+- the brief, from the Assurance Ledger in `assurance/`, for the package and each file under
+  review:
+
+  ```sh
+  pnpm exec assurance-ledger brief --ledger assurance \
+    --locator ts:packages/<pkg> --locator ts:packages/<pkg>/src/<file>.ts
+  ```
+
+  It lists every settled claim that applies, with its binding text and the decision that
+  settled it, the declined proposals, and the open ones;
+- the ledger decisions the brief names, in `assurance/ledger/`: their `context` holds the
+  reasoning and the options that were rejected;
+- the module's section of `assurance/REPORT.md`: every `SEC`, `INV`, `FEAT` and `OVR` claim
+  and open proposal, its status and the tests that cover it, the app options and adapter
+  slots (open proposals labelled `option` and `adapter-slot`), and the findings already
+  recorded, open or answered (notes and objections);
+- the repository's `AGENTS.md`, and `.claude/CLAUDE.md` where present, whose rules bind every
+  module.
+
+How the ledger works and what each status needs is in [the README](README.md#the-ledger).
 
 An `ae-forgotten-export` warning on a subpath's API report for a symbol the package's `.` entry
 point exports is not a finding (SHARED-DEC-016).
 
 ## 2. Every finding cites an id or is labelled new
 
-Each finding names the manifest entry, decision record or ledger finding (`FND`) it is about.
+Each finding names the claim (or the open proposal's entry id), ledger decision or finding
+(`FND`) it is about.
 A finding that matches one already in the ledger cites that `FND` instead of restating it. A
 finding with nothing to cite is labelled **new**.
 
-## 3. Accepted means decided
+## 3. Settled is binding
 
-The finding's action depends on the status of what it cites:
+A claim is settled when a ledger decision settles it. An entry not yet settled is an open
+proposal labelled `observed` or `candidate` (`ext.rockets.status`). The finding's action
+depends on the status of what it cites:
 
 | Cites | The reviewer may propose |
 | --- | --- |
-| an `accepted` entry, or an accepted record | a **reopen request** only, with evidence: a `file:line`, a failing case, or a source. Never a fix. |
-| an `observed` entry | a fix |
-| a `candidate` entry, or nothing (**new**) | a fix, or that the entry's statement is wrong |
-| a `settled` ledger finding | a reopen request only, with evidence, as for an accepted record |
+| a settled claim, or a ledger decision | a **reopen request** only, with evidence: a `file:line`, a failing case, or a source. Never a fix. |
+| an `observed` proposal | a fix |
+| a `candidate` proposal, or nothing (**new**) | a fix, or that the proposed text is wrong |
+| an open finding | nothing new: cite it (section 2) |
+| an answered finding | a reopen request only, with evidence, against the decision that answered it |
 
-A reopen request says what changed or what was missed, not that the decision was wrong in
-general. The maintainer decides whether it reopens.
+A reopen request cites the claim and the ledger decision that settles it now (the brief shows
+it). It says what changed or what was missed, not that the decision was wrong in general. The
+maintainer decides whether it reopens, by a new ledger decision.
 
-A finding cites every accepted entry or record its proposal would change, not only the one it
-starts from. A proposal that narrows, widens or contradicts an accepted entry it doesn't cite
-as a reopen request is counted as a re-raise of that entry.
+A finding cites every settled claim or ledger decision its proposal would change, not only
+the one it starts from. A proposal that narrows, widens or contradicts a settled claim it
+doesn't cite as a reopen request is counted as a re-raise of that claim.
 
 ## 4. Misuse is not a finding
 
@@ -56,15 +75,16 @@ silently, losing data or returning or storing wrong data with no error, may be a
 
 ## 5. Security wins
 
-A `SEC` entry holds unless a registered `OVR` entry relaxes it. A finding never proposes
+A `SEC` claim holds unless a registered `OVR` claim relaxes it. A finding never proposes
 weakening a `SEC` to make a feature work, and never proposes a fix that relaxes a `SEC` test.
-Changing either needs a decision record.
+Changing either needs a ledger decision.
 
 ## 6. Security findings stay out of the review
 
 A finding that could help someone attack an application built on the module is a security
 finding. The reviewer writes each one only to the untracked file named in the prompt, never
-into the review output, a ledger, a record or a commit message. The review output doesn't
+into the review output, the Assurance Ledger, a decision or a commit
+message. The review output doesn't
 describe them. It ends with one line giving how many were written to that file.
 
 ## 7. Output format
@@ -74,7 +94,7 @@ in an order where each chunk builds only on those before it. Each chunk lists:
 
 - **Files:** the paths it covers;
 - **What:** what the code does, in a few bullets;
-- **Entries:** the manifest ids it implements;
+- **Claims:** the claim ids it implements;
 - **Findings:** the chunk's findings, numbered across the whole review.
 
 Each finding gives:

@@ -1,0 +1,106 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-021",
+  "title": "Accept the post-review security entries",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-032",
+      "content": {
+        "text": "limit, offset and page must be whole numbers of zero or more, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.pagingParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validatePaging"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Paging values are whole and non-negative"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-033",
+      "content": {
+        "text": "A filter or or condition with $between must give exactly two values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A filter $between gives two values"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-034",
+      "content": {
+        "text": "A CRUD route whose allow and exclude leave none of its entity’s columns is refused at startup with CRUD_DECORATOR_ERROR. On list, read and a write’s narrowed read, a read with no select is still limited to the route’s columns, even when none is left, and a select the route’s allow and exclude leave with no column is refused with 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-route-columns.check.ts#CrudRouteColumnsCheck",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getReadColumns"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-022"
+        ],
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A read is always limited to the route’s columns"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-035",
+      "content": {
+        "text": "Each entity key, case kept, has its own CRUD adapter token. Two or more adapters registered for one key are refused at startup with CRUD_DECORATOR_ERROR unless CRUD built every one from the same class over the same repository, so every route of the key is served alike.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-adapter-registration.check.ts#CrudAdapterRegistrationCheck",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-infra.utils.ts#getDynamicAdapterToken"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "An entity key has one CRUD adapter"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-036",
+      "content": {
+        "text": "An operation’s own request.params, given on its decorator or its operations entry, replace the controller’s for that route and pin its row the same way.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/get-route-option-decorators.ts#getRouteOptionDecorators",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.applyGivenOptions"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "An operation’s own params pin its row"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Accept the post-review security entries\n\n## Context and Problem Statement\n\nThe fixes made after the CRUD review each added a candidate security entry\nstating what the fix enforces. Each now has passing tests that assert its\nstatement. Are they accepted?\n\n## Decision Drivers\n\n- An entry is accepted only with a passing test that asserts its\n  statement.\n- Every part an entry's statement names has a cover: SEC-033's `or`\n  condition and SEC-036's writes and replace rule were covered before\n  this record.\n\n## Considered Options\n\n- Accept the five entries in one record.\n- Accept each entry in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the five entries in one record\":\nCRUD-SEC-032, SEC-033, SEC-034, SEC-035 and SEC-036.\n\n### Consequences\n\n- Paging values are whole numbers of zero or more (CRUD-SEC-032).\n- A `$between` in a filter or `or` condition gives exactly two values\n  (CRUD-SEC-033).\n- A read is always limited to the route's columns, and a route that\n  leaves none is refused at startup (CRUD-SEC-034).\n- An entity key has one CRUD adapter, or startup is refused\n  (CRUD-SEC-035).\n- An operation's own params replace the controller's and pin its row\n  (CRUD-SEC-036).\n\n### Confirmation\n\nCRUD-SEC-032, SEC-033, SEC-034, SEC-035 and SEC-036, accepted in this\nrecord. Their covering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-23. CRUD-SEC-033's wording is\nsuperseded by CRUD-DEC-023 (2026-11-28).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:9dc9b79d7c718b2b647b440fc0cf4a361d0b065a874775aefee84a6d04804d8b"
+    }
+  ]
+}

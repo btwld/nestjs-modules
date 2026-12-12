@@ -1,0 +1,44 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-019.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An adapter extends RepositoryAdapter, implements its do* methods and metadata, and registers its entities through RepositoryAdapterInterface.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter",
+        "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Write an adapter",
+          "commitment": "will",
+          "boundedBy": [
+            "REPOSITORY-SEC-077",
+            "REPOSITORY-SEC-078",
+            "REPOSITORY-SEC-079",
+            "REPOSITORY-INV-032",
+            "REPOSITORY-INV-033"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-FEAT-019",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-019",
+    "digest": "sha256:49d3007a136f417f0ba96486fdf54b7c83f5ded8f0616eb648d6f2b187655b9d"
+  }
+}

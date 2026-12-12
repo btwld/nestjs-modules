@@ -1,8 +1,8 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type PasswordPort } from '../../../../domain/ports/password.port.js';
 import { type UserPort } from '../../../../domain/ports/user.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { LocalInvalidPasswordException } from '../../../exceptions/local-invalid-password.exception.js';
 import { LocalUserInactiveException } from '../../../exceptions/local-user-inactive.exception.js';
 import { LocalUsernameNotFoundException } from '../../../exceptions/local-username-not-found.exception.js';

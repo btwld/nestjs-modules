@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-032.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "RepositoryModule.forRoot() binds, under each entity’s repository token, the repository its adapter’s register provides, and registers the transaction factories the adapter returns.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "What forRoot registers from an adapter"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-INV-032",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-032",
+    "digest": "sha256:ab4c4fc72869c284e8fcc781a177a3e13c93601ae4ae325df40a42780e699844"
+  }
+}

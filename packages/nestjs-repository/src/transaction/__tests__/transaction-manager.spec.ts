@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { type Mock } from 'vitest';
 
 import { AppContextHost } from '@concepta/nestjs-core';
@@ -7,7 +8,6 @@ import { TransactionClosedException } from '../../exceptions/transaction-closed.
 import { TransactionCommitException } from '../../exceptions/transaction-commit.exception.js';
 import { TransactionDoomedException } from '../../exceptions/transaction-doomed.exception.js';
 import { TransactionHeuristicCommitException } from '../../exceptions/transaction-heuristic-commit.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { type TransactionInterface } from '../interfaces/transaction.interface.js';
 import { TransactionFactoryRegistry } from '../transaction-factory-registry.js';
 import { TransactionManager } from '../transaction-manager.js';

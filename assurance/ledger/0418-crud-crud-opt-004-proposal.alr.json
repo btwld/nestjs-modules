@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-004.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[3]",
+    "digest": "sha256:43ea67165964e4b76233f497b61151e97443d1612490ca53a0cc36ba6dbc49b6"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forFeature.requestPolicy` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The feature’s controllers run the root’s policy (CRUD-SEC-003).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "CRUD",
+          "package": "@concepta/nestjs-crud",
+          "path": "forFeature.requestPolicy",
+          "absentMeans": "The feature’s controllers run the root’s policy (CRUD-SEC-003).",
+          "classification": "feature-switch",
+          "entry": "CRUD-FEAT-028"
+        }
+      }
+    },
+    "reason": "An application sets forFeature.requestPolicy; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
 import { type DeepPartial } from '@concepta/nestjs-core';
@@ -13,7 +15,6 @@ import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recordin
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
-import { covers } from '../../manifest.covers.js';
 import {
   type RowScopeInterface,
   type RowScopeQueryParams,

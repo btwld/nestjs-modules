@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   Module,
   DynamicModule,
@@ -29,7 +31,6 @@ import { RepositoryDuplicateKeyException } from '../../exceptions/repository-dup
 import { RepositoryDuplicateUrnException } from '../../exceptions/repository-duplicate-urn.exception.js';
 import { type DynamicRepositoryModule } from '../../interfaces/repository-module.interface.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import {

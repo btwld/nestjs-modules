@@ -1,6 +1,6 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
-import { covers } from '../../../manifest.covers.js';
 import { LocalStrategyPolicy } from '../local-strategy.policy.js';
 
 const mockLoginSchema = z.object({});

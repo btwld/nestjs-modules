@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type DynamicModule, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -5,7 +7,6 @@ import { CoreModule, type DeepPartial } from '@concepta/nestjs-core';
 
 import { BeforeCreate, RepoHook } from '../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
-import { covers } from '../manifest.covers.js';
 import { RepositoryModule } from '../repository.module.js';
 import { getDynamicRepositoryToken } from '../utils/get-dynamic-repository-token.js';
 

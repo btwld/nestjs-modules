@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-013.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[12]",
+    "digest": "sha256:c41db5145280ec3ed153a8a2b8567e9f246bd59d4144eb5f45a834d1472d45e0"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.query.limit` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-013). When it is absent: A list with no ?limit= takes its maxLimit (100 by default), or every row when maxLimit is false.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "CRUD",
+          "package": "@concepta/nestjs-crud",
+          "path": "route.query.limit",
+          "absentMeans": "A list with no ?limit= takes its maxLimit (100 by default), or every row when maxLimit is false.",
+          "classification": "feature-switch",
+          "entry": "CRUD-FEAT-013"
+        }
+      }
+    },
+    "reason": "An application sets route.query.limit; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

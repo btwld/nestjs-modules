@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-003.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[2]",
+    "digest": "sha256:a7464a326e14be025c9730a194ef6267a4e9cbea7d9fbaa2a8646ef50894cea7"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.entity.allowEagerRelations` of @concepta/nestjs-repository (the switch of the override REPOSITORY-OVR-001). When it is absent: A result holding a relation the read did not join throws (REPOSITORY-SEC-009).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "REPOSITORY",
+          "package": "@concepta/nestjs-repository",
+          "path": "forRoot.entity.allowEagerRelations",
+          "absentMeans": "A result holding a relation the read did not join throws (REPOSITORY-SEC-009).",
+          "classification": "override",
+          "entry": "REPOSITORY-OVR-001"
+        }
+      }
+    },
+    "reason": "An application sets forRoot.entity.allowEagerRelations; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

@@ -1,6 +1,6 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
-import { covers } from '../../../manifest.covers.js';
 import { withEmptyBodyGuard } from '../crud-empty-body-guard.util.js';
 
 describe('withEmptyBodyGuard', () => {

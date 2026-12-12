@@ -92,7 +92,7 @@ describe('loadApiLookup', () => {
     const { apiSymbolExists, errors } = loadApiLookup(dir, pkg);
 
     expect(errors).toEqual([
-      '@scratch/widgets: no API model for ./extra (dist/api-extractor/extra.api.json); run pnpm test:manifest',
+      '@scratch/widgets: no API model for ./extra (dist/api-extractor/extra.api.json); run node scripts/api-report.mjs --model',
     ]);
     expect(apiSymbolExists('./extra', 'Widget')).toBe(false);
   });

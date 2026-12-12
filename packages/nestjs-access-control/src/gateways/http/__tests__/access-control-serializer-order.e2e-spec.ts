@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Observable, map } from 'rxjs';
 import supertest from 'supertest';
 
@@ -22,7 +23,6 @@ import { CoreModule } from '@concepta/nestjs-core';
 import { type AccessControlOptions } from '../../../access-control.module-definition.js';
 import { AccessControlModule } from '../../../access-control.module.js';
 import { AccessControlException } from '../../../domain/exceptions/access-control.exception.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlReadOne } from '../../decorators/access-control-read-one.decorator.js';
 
 class PersonFixture {

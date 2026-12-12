@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-040.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The package imports @nestjs/cqrs only from its ./optional/cqrs entry point, where CrudCqrsResolver is exported.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-cqrs.resolver.ts#CrudCqrsResolver"
+      ],
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "@nestjs/cqrs only behind optional/cqrs",
+          "commitment": "wont"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-040",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-040",
+    "digest": "sha256:e84baf95ba9d3b28818671e1be8cf14675539afa091b166c311f34158d0b47a5"
+  }
+}

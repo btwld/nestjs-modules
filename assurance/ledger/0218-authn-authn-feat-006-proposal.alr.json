@@ -1,0 +1,44 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-006.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "settings.strategies.refresh exchanges a refresh token for a new token pair through RefreshGuard.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.strategy.ts#RefreshStrategy.validate",
+        "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Token refresh",
+          "commitment": "will",
+          "boundedBy": [
+            "AUTHN-SEC-017",
+            "AUTHN-SEC-022",
+            "AUTHN-SEC-023",
+            "AUTHN-SEC-049",
+            "AUTHN-SEC-050"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-006",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-006",
+    "digest": "sha256:a435c8850deb9f544891489b55522d2eb05926bbf8a7b0a38a84bc8da10d4289"
+  }
+}

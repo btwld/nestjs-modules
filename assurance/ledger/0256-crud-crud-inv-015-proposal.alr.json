@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-015.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "ConfigurableCrudBuilder refuses, with CRUD_DECORATOR_ERROR, a controller class with an entity but no resolved CRUD operations and no adapter, as @CrudEntity without @CrudController leaves it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.build"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "The builder needs CRUD operations or an adapter"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-INV-015",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-015",
+    "digest": "sha256:4ecc56069d6b91cd249fd6cf472b853146e7ad0c4cadec602cba02320006981a"
+  }
+}

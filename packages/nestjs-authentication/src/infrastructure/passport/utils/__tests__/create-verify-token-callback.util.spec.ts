@@ -1,7 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type JwtPort } from '../../../../domain/ports/jwt.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { createVerifyTokenCallback } from '../create-verify-token-callback.util.js';
 
 describe('createVerifyTokenCallback', () => {

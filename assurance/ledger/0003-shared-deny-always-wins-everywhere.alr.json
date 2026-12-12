@@ -1,0 +1,12 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-002",
+  "title": "Deny always wins, everywhere",
+  "context": "\n# Deny always wins, everywhere\n\n## Context and Problem Statement\n\nNot recorded in the source.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: an explicit deny wins over any allow, at every layer.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-034 and REPOSITORY-SEC-035, accepted, with their covering tests\nin `packages/nestjs-repository/assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/object-authority-matrix-plan.md:32`.\n\nAccepted by Marshall Sorenson on 2026-11-23.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a6e9fe7a978c72308ebe99ff957bb51f6c2f8203a6d88d1addbce2ca77c51d40"
+    }
+  ]
+}

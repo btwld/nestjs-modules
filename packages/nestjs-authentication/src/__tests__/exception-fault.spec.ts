@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'url';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   RuntimeException,
   type RuntimeExceptionFault,
@@ -41,7 +43,6 @@ import { LocalUnauthorizedException } from '../infrastructure/strategies/local/e
 import { LocalException } from '../infrastructure/strategies/local/exceptions/local.exception.js';
 import { RefreshUnauthorizedException } from '../infrastructure/strategies/refresh/exceptions/refresh-unauthorized.exception.js';
 import { RefreshException } from '../infrastructure/strategies/refresh/exceptions/refresh.exception.js';
-import { covers } from '../manifest.covers.js';
 
 /**
  * Anti-drift check: every `RuntimeException` subclass in this package states

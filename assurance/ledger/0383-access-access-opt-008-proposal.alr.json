@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-008.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[7]",
+    "digest": "sha256:955422c8551bf11ab071214a0234d18491b99f3a17676b66648f355b38fab3c7"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.imports` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-010). When it is absent: Only the module’s own configuration is imported.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "ACCESS",
+          "package": "@concepta/nestjs-access-control",
+          "path": "forRoot.imports",
+          "absentMeans": "Only the module’s own configuration is imported.",
+          "classification": "feature-switch",
+          "entry": "ACCESS-FEAT-010"
+        }
+      }
+    },
+    "reason": "An application sets forRoot.imports; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

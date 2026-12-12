@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-013.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@AuthPublic() sets core’s public-route mark, the mark that opens a guard built with canDisable, and whether authentication is optional.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "What @AuthPublic() marks"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-INV-013",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-013",
+    "digest": "sha256:abb50aa7f71f46a2b9a4b1c244e17bdbaf03d0c91805fabb781d72645499e6a0"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-022",
+  "title": "An explicit \"governed application\" switch",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-012",
+      "content": {
+        "text": "With authority.required, through forRoot or forRootAsync, an entity with no authority declaration fails startup with AUTHORITY_BOOT_CHECK_FAILED_ERROR; one declared open with a reason starts.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkAuthorityDeclarationCompleteness"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "authority.required fails startup on an undeclared entity"
+          }
+        }
+      }
+    },
+    {
+      "claim": "REPOSITORY-FEAT-036",
+      "content": {
+        "text": "requireRowScopeDeclaration, requireWritePolicyDeclaration and authority.required each make an entity without that declaration a startup failure.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkAuthorityDeclarationCompleteness",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkDeclarationCompleteness",
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkWritePolicyCompleteness"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "FEAT",
+            "title": "Startup refusal of undeclared entities",
+            "commitment": "will",
+            "boundedBy": [
+              "REPOSITORY-SEC-012",
+              "REPOSITORY-SEC-049",
+              "REPOSITORY-SEC-065"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# An explicit \"governed application\" switch\n\n## Context and Problem Statement\n\nWhether an application is governed should be declared, not inferred.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Infer it from one governed entity.\n- An explicit app-level switch.\n- Flip the switch's default to on.\n- Force it on when an authority is registered.\n\n## Decision Outcome\n\nChosen option: \"An explicit app-level switch\":\n`RepositoryModule.forRoot({ authority: { required: true } })`\n(`RepositoryAuthorityOptionsInterface`), replacing\n`requireAuthorityDeclaration`. When it is on, every entity declares\n`governed`, or `open` with a reason, or startup fails. It stays off by\ndefault \"for now\"; its docs tell a governed app to turn it on, and the\ngoverned examples and the attack app do.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-012 and REPOSITORY-FEAT-036, accepted in this record. Their\ncovering tests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source. Flipping the default and forcing the switch on\nare recorded as not to be re-proposed.\n\n## More Information\n\nBuilt in commit `79774d97`; the default is off in\n`src/interfaces/repository-authority-options.interface.ts:6-12`. Sources\n(local, untracked): `.claude/backup/plans/branch-followup-handoff.md:208-210,\n226-228`, and a local note, `access-control-overhaul.md:105`, for \"for now\".\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:12d1bbab1b5e56fdde28e1287b9356441760361211a35254ebc7841ed4042bc3"
+    }
+  ]
+}

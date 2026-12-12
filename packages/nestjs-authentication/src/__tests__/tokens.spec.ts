@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { sign, verify } from 'jsonwebtoken';
 
 import { CommandBus, CqrsModule, QueryBus } from '@nestjs/cqrs';
@@ -15,7 +16,6 @@ import { AuthenticationModule } from '../authentication.module.js';
 import { type TokenOptionsInterface } from '../domain/interfaces/token-options.interface.js';
 import { type JwtPolicySettingsInterface } from '../domain/policies/jwt.policy.js';
 import { type AuthenticationPortsInterface } from '../infrastructure/config/interfaces/authentication-options.interface.js';
-import { covers } from '../manifest.covers.js';
 
 import { mockPasswordPortSettings } from './fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from './fixtures/ports/mock-user-port.provider.js';

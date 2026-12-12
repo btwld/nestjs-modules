@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { of } from 'rxjs';
 import { mock } from 'vitest-mock-extended';
 
@@ -10,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { covers } from '../../../manifest.covers.js';
 import { AuthTransportUnsupportedException } from '../../exceptions/auth-transport-unsupported.exception.js';
 import { AuthRouterGuards } from '../auth-router.constants.js';
 import { AuthRouterGuard } from '../auth-router.guard.js';

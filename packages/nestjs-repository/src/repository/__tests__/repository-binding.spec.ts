@@ -1,8 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryUnboundException } from '../../exceptions/repository-unbound.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { RowScopeBootException } from '../../row-scope/exceptions/row-scope-boot.exception.js';
 import { RowScopeUnboundException } from '../../row-scope/exceptions/row-scope-unbound.exception.js';
 import {

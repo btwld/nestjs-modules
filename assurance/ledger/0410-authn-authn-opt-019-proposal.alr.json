@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-019.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[18]",
+    "digest": "sha256:504f60718446920cd88468de24408888fb8732c00edf805cff5ac3bf71a75228"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `ports.password` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No password port: a feature that needs it refuses at startup.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "AUTHN",
+          "package": "@concepta/nestjs-authentication",
+          "path": "ports.password",
+          "absentMeans": "No password port: a feature that needs it refuses at startup.",
+          "classification": "feature-switch",
+          "entry": "AUTHN-FEAT-013"
+        }
+      }
+    },
+    "reason": "An application sets ports.password; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

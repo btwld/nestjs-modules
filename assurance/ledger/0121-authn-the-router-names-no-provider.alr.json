@@ -1,0 +1,48 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-011",
+  "title": "The router names no provider",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-045",
+      "content": {
+        "text": "A provider with no registered guard is refused with a 400 and AUTH_ROUTER_PROVIDER_NOT_SUPPORTED_ERROR; providers match by exact name, among the guards record’s own entries only, so a name it inherits is refused too. Neither the message nor the safe message names the provider asked for.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The router refuses an unregistered provider"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-046",
+      "content": {
+        "text": "AuthRouterGuard returns the provider guard’s answer, a false being a 403, passes an HTTP exception it throws through unchanged, and turns any other error into a 500. The 500, and the refusal of a registered guard with no canActivate, have a fixed message and safe message that name neither the provider nor the guard’s error. A passed-through HTTP exception’s message is the provider guard’s own and is not covered here.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The router passes the provider guard’s answer on"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# The router names no provider\n\n## Context and Problem Statement\n\nThe provider router's refusals echoed the provider a caller asked for, and a\nprovider guard's unexpected error went into the 500's safe message word for\nword. The router looked providers up on a plain object, so a name the object\ninherits, such as `constructor`, gave a 500 instead of a 400. What may the\nrouter's refusals say, and which names are providers?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Send a fixed message from each router refusal, keep the provider and the\n  guard's error in the context, and look providers up among the guards\n  record's own entries only.\n- Document the echo and the lookup.\n\n## Decision Outcome\n\nChosen option: \"Send a fixed message from each router refusal, keep the\nprovider and the guard's error in the context, and look providers up among\nthe guards record's own entries only\". The message part applies\nSHARED-DEC-015: either message may be sent, so neither holds more than is\nsafe on the wire. The lookup and the decision not to echo the provider are\nthis record's.\n\n### Consequences\n\n- Logs find the provider, and for a wrapped failure the guard's error, in\n  the exception's context.\n- An HTTP exception a provider guard throws is still passed through\n  unchanged, so its message is the provider guard's own.\n\n### Confirmation\n\nAUTHN-SEC-045 and AUTHN-SEC-046, with their covering tests in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### Document it\n\n- Bad, because a caller would still be told which names it tried, and the\n  500 would still repeat a provider guard's internals.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-25; the record on 2026-11-28.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:886b2ad97082dcfa22efdcc697d206826e8005ae83ffa0661efb904b5bd92f4e"
+    }
+  ]
+}

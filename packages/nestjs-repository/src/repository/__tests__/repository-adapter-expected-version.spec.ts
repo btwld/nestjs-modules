@@ -1,7 +1,8 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { RuntimeException } from '@concepta/nestjs-core';
 
 import { OptimisticLockException } from '../../exceptions/optimistic-lock.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { bindRepository } from '../repository-adapter.js';
 
 import {

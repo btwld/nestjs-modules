@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type Type } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -18,7 +20,6 @@ import {
   type OrderFixture,
 } from '../../__fixtures__/memory/order.fixture.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';

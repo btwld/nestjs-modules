@@ -1,0 +1,39 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-026.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "ACCESS_REFUSALS lists every refusal a check can report, for logs and handling.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/interfaces/access-refusal.type.ts#ACCESS_REFUSALS"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "The refusal categories",
+          "commitment": "will",
+          "boundedBy": [
+            "ACCESS-SEC-023"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "ACCESS-FEAT-026",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-026",
+    "digest": "sha256:bc87ede6cfb1901c197b570bd2a1dfb3e2a30dc1305bfbe21e3ce60a5bc23ff6"
+  }
+}

@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryInterface } from '../../repository/interfaces/repository.interface.js';
 import { Where } from '../../repository/where.helpers.js';
 import { createMockRepository, createMockTransaction } from '../../testing.js';

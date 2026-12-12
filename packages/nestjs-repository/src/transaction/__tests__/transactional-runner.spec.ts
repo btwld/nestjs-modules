@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { lastValueFrom, of, throwError } from 'rxjs';
 import { type Mocked } from 'vitest';
 
@@ -13,7 +14,6 @@ import {
 } from '@concepta/nestjs-core';
 
 import { TransactionFactoryInterface } from '../../interfaces/transaction-factory.interface.js';
-import { covers } from '../../manifest.covers.js';
 import { REPOSITORY_MODULE_OPTIONS } from '../../repository.constants.js';
 import { TrxCtx } from '../interfaces/transaction-context.interface.js';
 import { TransactionInterface } from '../interfaces/transaction.interface.js';

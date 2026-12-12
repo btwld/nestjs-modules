@@ -1,4 +1,5 @@
-import { covers } from '../../../manifest.covers.js';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type OAuthParamsInterface } from '../../config/interfaces/oauth-params.interface.js';
 import { processOAuthParams } from '../oauth-auth-params.util.js';
 

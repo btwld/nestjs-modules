@@ -1,0 +1,43 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-017.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "RepositoryModule.forRoot and forRootAsync register each adapter with its entities, imports and module options, and bind every repository at startup.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository.module.ts#RepositoryModule"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Register entities with adapters",
+          "commitment": "will",
+          "boundedBy": [
+            "REPOSITORY-SEC-067",
+            "REPOSITORY-SEC-068",
+            "REPOSITORY-SEC-071",
+            "REPOSITORY-SEC-072",
+            "REPOSITORY-SEC-073"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-FEAT-017",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-017",
+    "digest": "sha256:8287c2136089e73cf3590e260303cc7fc6532a5c4542ece05cda5b638eb98f64"
+  }
+}

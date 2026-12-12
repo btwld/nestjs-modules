@@ -49,15 +49,22 @@ describe('runGates', () => {
 });
 
 describe('REVIEW_GATES', () => {
-  it('runs lint, lint:md, tsc, test:all, test:manifest and api:check, in that order', () => {
+  it('runs lint, lint:md, tsc, test:all, assurance:check, assurance:evidence and api:check, in that order', () => {
     expect(REVIEW_GATES.map(({ name }) => name)).toEqual([
       'lint',
       'lint:md',
       'tsc -b',
       'test:all',
-      'test:manifest',
+      'assurance:check',
+      'assurance:evidence',
       'api:check',
     ]);
+  });
+
+  it('shows the output of assurance:check alone when it passes', () => {
+    expect(
+      REVIEW_GATES.filter((gate) => gate.echo).map(({ name }) => name),
+    ).toEqual(['assurance:check']);
   });
 
   it('fails lint on a warning', () => {

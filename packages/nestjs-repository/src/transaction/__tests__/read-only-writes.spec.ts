@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { RuntimeException } from '@concepta/nestjs-core';
 
 import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
@@ -8,7 +10,6 @@ import {
 } from '../../__fixtures__/relation/employee.fixture.js';
 import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recording-repository.fixture.js';
 import { ReadOnlyScopeWriteException } from '../../exceptions/read-only-scope-write.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { bindRepository } from '../../repository/repository-adapter.js';
 import { type TransactionContextInterface } from '../interfaces/transaction-context.interface.js';

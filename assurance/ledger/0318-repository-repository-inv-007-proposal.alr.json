@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Each activity record holds the entity key, URN, operation, the row’s primary key, the columns changed, their values when values is set, the time and the caller’s correlation id. A create or replace changes every own column, an update or upsert the columns its payload named less the key, a soft delete or restore the delete date column, and a delete none.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.changedColumns"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "The activity record’s shape"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-INV-007",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-007",
+    "digest": "sha256:187193530e51d09f173bfe0b795726386e01ca06e75a627ef50cb70055a0d7c9"
+  }
+}

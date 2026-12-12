@@ -1,0 +1,213 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-016",
+  "title": "A guard opens only what the app marks, and a call signs in one user",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-038",
+      "content": {
+        "text": "Off HTTP, a guard built with AuthGuard() refuses the call with AuthTransportUnsupportedException, a 401, before reading anything; a guard built with canDisable that the call’s marks or settings open lets it through as nobody.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/auth-transport-unsupported.exception.ts#AuthTransportUnsupportedException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A guard refuses a call that is not HTTP"
+          }
+        }
+      },
+      "supersedes": "AUTHN-DEC-001",
+      "because": "A guard opens only what the app marks, and a call signs in one user."
+    },
+    {
+      "claim": "AUTHN-SEC-039",
+      "content": {
+        "text": "A guard class that overrides getRequest authenticates the request it returns, and defines no AuthUserCtx off HTTP.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A guard reading its own transport authenticates it"
+          }
+        }
+      },
+      "supersedes": "AUTHN-DEC-001",
+      "because": "A guard opens only what the app marks, and a call signs in one user."
+    },
+    {
+      "claim": "AUTHN-SEC-040",
+      "content": {
+        "text": "AuthRouterGuard refuses a call that is not HTTP with AuthTransportUnsupportedException before reading its query or asking any provider guard.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The router refuses a call that is not HTTP"
+          }
+        }
+      },
+      "supersedes": "AUTHN-DEC-001",
+      "because": "A guard opens only what the app marks, and a call signs in one user."
+    },
+    {
+      "claim": "AUTHN-SEC-031",
+      "content": {
+        "text": "A guard built without canDisable always authenticates: no public mark, enable: false or disable callback opens it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.guard.ts#LocalGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A guard that can’t be disabled always authenticates"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-032",
+      "content": {
+        "text": "A guard built with canDisable lets a route marked @AuthPublic() through without authenticating, and signs nobody in even when a valid token is sent.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A public route is let through as nobody"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-033",
+      "content": {
+        "text": "An @AuthPublic() on a controller opens each of its routes to a guard built with canDisable; a route’s own mark wins over its controller’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A controller’s public mark opens its routes"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-036",
+      "content": {
+        "text": "On a route marked @AuthPublic({ optional: true }), a guard built with canDisable signs in a caller whose credentials check out, lets a caller refused with a 401 through as nobody, and fails the call on any other error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "An optional route signs in a caller who can be"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-037",
+      "content": {
+        "text": "A route’s own plain @AuthPublic() turns off its controller’s optional authentication.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A route’s plain public mark overrides its controller’s optional"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-041",
+      "content": {
+        "text": "The first guard to authenticate an HTTP call defines AuthUserCtx as the user it signed in, immutably, so every later check sees that user.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The signed-in user is recorded once"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-042",
+      "content": {
+        "text": "A second guard that authenticates a different user, or where either user has no id, refuses the call with AuthUserConflictException, a 401, an optional route included.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/auth-user-conflict.exception.ts#AuthUserConflictException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A call signs in one user"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-043",
+      "content": {
+        "text": "@AuthUser() returns the user AuthUserCtx records, never the request’s own user property, and refuses where there is no app context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-user.decorator.ts#AuthUser"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "@AuthUser() reads the recorded user"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A guard opens only what the app marks, and a call signs in one user\n\n## Context and Problem Statement\n\nThe module's guards decide who a call is: they authenticate it, open it\nwhere the app marks a route public, and record the signed-in user for the\nrest of the call. When is a guard open, what happens off HTTP, and what\ndoes a call with two guards sign in?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: a guard built without `canDisable` always authenticates. A\nguard built with it lets a route marked `@AuthPublic()`, on the route or its\ncontroller, through as nobody; a route's own mark wins over its\ncontroller's, and an optional route signs in a caller whose credentials\ncheck out, lets a 401 through as nobody and fails on any other error. Off\nHTTP a guard refuses before reading anything, unless its `getRequest`\nreturns that transport's request, and the router refuses before asking any\nprovider guard. The first guard to authenticate a call records its user\nimmutably, a second guard that signs in someone else or a user with no id\nrefuses the call, and `@AuthUser()` returns the recorded user, never\n`request.user`.\n\n### Consequences\n\n- A route is open only where the app marks it, and only to guards that can\n  be turned off.\n- A handler sees one user for the whole call.\n\n### Confirmation\n\nThe entries listed, with their covering tests in\n`assurance/manifest.lock.md`: the guards end to end through the real module,\nthe real JWT strategy and real Passport.\n\n## More Information\n\nApproved by Marshall Sorenson on 2026-11-25 with the extracted statements;\naccepted on 2026-11-28, when their real covers landed.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3ff2b4b5735d897fe4ea88bf964fecc8637ca88fb1ae6745286d8d5285b76dd4"
+    }
+  ]
+}

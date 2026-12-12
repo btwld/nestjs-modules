@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-020.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A response schema, or (with @nestjs/swagger installed) a request body schema, without the JSON Schema bridge is refused when the decorators are applied.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/util/apply-api-response.decorator.ts#applyApiResponse",
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-api-body.decorator.ts#CrudInitApiBody"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "Documented schemas need the JSON Schema bridge"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-INV-020",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-020",
+    "digest": "sha256:791ef2bc78b60e01202d96ba45c2f716dd35d3833870d99f677ce53c79d923e2"
+  }
+}

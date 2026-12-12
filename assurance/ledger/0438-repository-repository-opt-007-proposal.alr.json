@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[6]",
+    "digest": "sha256:d839cfa3cd62a102e552d5b730d5db61a8efc9378bbd66c205dd97cbf18d5768"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `call.expectedVersion` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-033). When it is absent: update and replace still guard on the version of the row passed; delete, softDelete and restore are not version-guarded.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "REPOSITORY",
+          "package": "@concepta/nestjs-repository",
+          "path": "call.expectedVersion",
+          "absentMeans": "update and replace still guard on the version of the row passed; delete, softDelete and restore are not version-guarded.",
+          "classification": "feature-switch",
+          "entry": "REPOSITORY-FEAT-033"
+        }
+      }
+    },
+    "reason": "An application sets call.expectedVersion; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

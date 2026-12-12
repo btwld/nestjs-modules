@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { sign } from 'jsonwebtoken';
 import { ExtractJwt } from 'passport-jwt';
 import supertest from 'supertest';
@@ -24,7 +25,6 @@ import { AUTHENTICATION_JWT_PORT_TOKEN } from '../../../authentication.constants
 import { AuthenticationModule } from '../../../authentication.module.js';
 import { type AuthenticatedUserInterface } from '../../../domain/interfaces/authenticated-user.interface.js';
 import { JwtPort } from '../../../domain/ports/jwt.port.js';
-import { covers } from '../../../manifest.covers.js';
 import { AuthGuard } from '../../auth.guard.js';
 import { AuthUser } from '../../decorators/auth-user.decorator.js';
 import { JwtPassportStrategy } from '../jwt-passport.strategy.js';

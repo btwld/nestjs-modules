@@ -1,10 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type ExecutionContext } from '@nestjs/common';
 
 import { ActorCtx, AppContextHost } from '@concepta/nestjs-core';
 
-import { covers } from '../../manifest.covers.js';
 import { ActorCtxResolver } from '../actor-ctx.resolver.js';
 
 describe(ActorCtxResolver.name, () => {

@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   DynamicModule,
   Inject,
@@ -44,7 +46,6 @@ import { type AuthenticationStrategiesSettingsInterface } from '../infrastructur
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
 import { AuthenticationStrategyRegistrationException } from '../infrastructure/exceptions/authentication-strategy-registration.exception.js';
 import { JwtService } from '../infrastructure/jwt/jwt.service.js';
-import { covers } from '../manifest.covers.js';
 
 describe(AuthenticationModule, () => {
   let testModule: TestingModule;

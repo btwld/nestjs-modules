@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
@@ -41,7 +42,6 @@ import { CrudOperationResolver } from '../infrastructure/resolvers/crud-operatio
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
 import { CrudMetaview } from '../infrastructure/services/crud-metaview.service.js';
 import { getDynamicAdapterToken } from '../infrastructure/utils/crud-infra.utils.js';
-import { covers } from '../manifest.covers.js';
 
 import { CRUD_TEST_COMPANY_ENTITY_NAME } from '../__fixtures__/crud-test.constants.js';
 import { CompanyEntity } from '../__fixtures__/typeorm/company/company.entity.js';

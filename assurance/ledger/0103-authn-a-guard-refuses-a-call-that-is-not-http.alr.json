@@ -1,0 +1,66 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-001",
+  "title": "A guard refuses a call that is not HTTP",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-038",
+      "content": {
+        "text": "Off HTTP, a guard built with AuthGuard() refuses the call with AuthTransportUnsupportedException, a 401, before reading anything; a guard built with canDisable that the call’s marks or settings open lets it through as nobody.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/auth-transport-unsupported.exception.ts#AuthTransportUnsupportedException"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A guard refuses a call that is not HTTP"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-039",
+      "content": {
+        "text": "A guard class that overrides getRequest authenticates the request it returns, and defines no AuthUserCtx off HTTP.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A guard reading its own transport authenticates it"
+          }
+        }
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-040",
+      "content": {
+        "text": "AuthRouterGuard refuses a call that is not HTTP with AuthTransportUnsupportedException before reading its query or asking any provider guard.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The router refuses a call that is not HTTP"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A guard refuses a call that is not HTTP\n\n## Context and Problem Statement\n\nA microservice that inherits the application's configuration runs its\nglobal guards on message handlers. There, the request a Passport strategy\nreads is the message payload, which the caller writes. What should a guard\nbuilt with `AuthGuard()` do with a call that is not HTTP?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- `getRequest` throws `AuthTransportUnsupportedException` off HTTP; a\n  subclass that overrides `getRequest` opts its transport in.\n- Refuse on the call's type (`getType()`).\n\n## Decision Outcome\n\nChosen option: \"`getRequest` throws `AuthTransportUnsupportedException` off\nHTTP; a subclass that overrides `getRequest` opts its transport in\".\n`AuthRouterGuard` refuses the same way, before reading a provider.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nAUTHN-SEC-038, SEC-039 and SEC-040, with their covering tests in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### Refuse on the call's type\n\n- Bad, because it broke guards that override `getRequest`.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/plans/branch-followup-handoff.md:129-137, 164-167`;\ncommits `f400c665`, `6673e88a`.\n\nDecided by Marshall Sorenson on 2026-11-14. Accepted on 2026-11-25; its\nentries are accepted as each gains a cover through the real component.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:93820452d345e8e652e9be0adf74bc8fc90f0214e55e4186fea39a1dfbcc5bef"
+    }
+  ]
+}

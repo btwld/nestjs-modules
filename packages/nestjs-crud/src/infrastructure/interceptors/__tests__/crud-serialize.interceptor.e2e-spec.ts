@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { tap } from 'rxjs/operators';
 import supertest from 'supertest';
 import { z } from 'zod';
@@ -27,7 +28,6 @@ import {
 } from '@concepta/nestjs-core';
 
 import { CrudModule } from '../../../crud.module.js';
-import { covers } from '../../../manifest.covers.js';
 import { CrudOperation } from '../../decorators/routes/crud-operation.decorator.js';
 import { CrudResponseResource } from '../../decorators/routes/crud-response-resource.decorator.js';
 import { CrudSerialize } from '../../decorators/routes/crud-serialize.decorator.js';

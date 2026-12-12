@@ -1,0 +1,40 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-020.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@AuthUser() injects the user the call was signed in as.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-user.decorator.ts#AuthUser"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Injecting the signed-in user",
+          "commitment": "will",
+          "boundedBy": [
+            "AUTHN-SEC-041",
+            "AUTHN-SEC-043"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-020",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-020",
+    "digest": "sha256:656f587cb8b1e7f21ab44016867a5ebdc046785511322b4ffdccca92ed26e0bc"
+  }
+}

@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { CoreModule, RuntimeException } from '@concepta/nestjs-core';
@@ -11,7 +13,6 @@ import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-r
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { getDynamicRepositoryToken } from '../../utils/get-dynamic-repository-token.js';
 import {

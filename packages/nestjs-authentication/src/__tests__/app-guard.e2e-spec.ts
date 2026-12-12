@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { sign } from 'jsonwebtoken';
 import supertest from 'supertest';
 
@@ -7,7 +8,6 @@ import { Test } from '@nestjs/testing';
 
 import { AuthenticationModule } from '../authentication.module.js';
 import { AuthPublic } from '../infrastructure/decorators/auth-public.decorator.js';
-import { covers } from '../manifest.covers.js';
 
 import { mockPasswordPortSettings } from './fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from './fixtures/ports/mock-user-port.provider.js';

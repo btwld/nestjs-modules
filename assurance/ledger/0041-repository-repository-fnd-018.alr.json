@@ -1,0 +1,32 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FND-018",
+  "by": "unknown",
+  "via": "importer",
+  "stance": "notes",
+  "content": "The eager-results conformance cases need the book fixture's author relation declared eager; the fixture interface's TSDoc documents it, but nothing checks it.",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/assurance/findings.json",
+    "key": "REPOSITORY-FND-018",
+    "digest": "sha256:6237c967bd79e23447228997c420beadbe9b27026d4a629c82530f5ecb0e0905"
+  },
+  "ext": {
+    "rockets": {
+      "kind": "gap"
+    },
+    "assurance": {
+      "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceFixtureBindings|doc-claim|README.md"
+    }
+  },
+  "examined": [
+    {
+      "locator": "file:packages/nestjs-repository/README.md",
+      "digest": "sha256:34cb6122665905bd08fad4ea01d8b7cd9fef56a0d8b108af3144037382e02584"
+    },
+    {
+      "locator": "ts:packages/nestjs-repository/src/conformance/sections/eager-results.section.ts",
+      "digest": "sha256:74e7526249ba7faad61c64c649d8e9bf1d4d96ceca36ddab5d5b20bf81311e12"
+    }
+  ],
+  "at": "2026-11-16T00:00:00Z"
+}

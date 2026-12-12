@@ -1,0 +1,43 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-016.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "AuthGuard() builds a Passport guard for a strategy, one an app can let settings and public marks turn off with canDisable.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Building a guard",
+          "commitment": "will",
+          "boundedBy": [
+            "AUTHN-SEC-031",
+            "AUTHN-SEC-032",
+            "AUTHN-SEC-038",
+            "AUTHN-SEC-041",
+            "AUTHN-SEC-042"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-FEAT-016",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-016",
+    "digest": "sha256:aca5395a096261ef2440a2a43e8dccbb90dcad281f5d74c93b5c22c17d98c505"
+  }
+}

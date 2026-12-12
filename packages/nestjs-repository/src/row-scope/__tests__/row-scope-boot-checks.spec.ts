@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial } from '@concepta/nestjs-core';
 
 import { targetColumnsFixture } from '../../__fixtures__/column-metadata.fixture.js';
 import { FederationReader } from '../../federation/federation-reader.service.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryFederationBinding } from '../../repository/interfaces/repository-binding.interface.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryRelationMetadataInterface } from '../../repository/interfaces/repository-relation-metadata.interface.js';

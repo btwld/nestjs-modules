@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-009.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[8]",
+    "digest": "sha256:05118dc66b9be8da85948725e98ac3f760500174fa45731bda2e99ce05808c21"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forFeature.settings` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s settings, and the root’s grantsProvider if it sets one. A feature’s own grants are used in place of the root’s grantsProvider unless the feature sets its own (ACCESS-INV-007).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "ACCESS",
+          "package": "@concepta/nestjs-access-control",
+          "path": "forFeature.settings",
+          "absentMeans": "The root’s settings, and the root’s grantsProvider if it sets one. A feature’s own grants are used in place of the root’s grantsProvider unless the feature sets its own (ACCESS-INV-007).",
+          "classification": "feature-switch",
+          "entry": "ACCESS-FEAT-002"
+        }
+      }
+    },
+    "reason": "An application sets forFeature.settings; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

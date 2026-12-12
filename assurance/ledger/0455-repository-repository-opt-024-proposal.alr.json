@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-024.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[23]",
+    "digest": "sha256:b3d37b1f56692ad496aaebbf66c1f90587858fe5c393e409d2f2849905bf321d"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `Transactional.timeout` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-003). When it is absent: The module’s defaultTimeout applies.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "REPOSITORY",
+          "package": "@concepta/nestjs-repository",
+          "path": "Transactional.timeout",
+          "absentMeans": "The module’s defaultTimeout applies.",
+          "classification": "feature-switch",
+          "entry": "REPOSITORY-FEAT-003"
+        }
+      }
+    },
+    "reason": "An application sets Transactional.timeout; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

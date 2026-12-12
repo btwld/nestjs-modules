@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
@@ -5,7 +6,6 @@ import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 import { RuntimeException } from '@concepta/nestjs-core';
 
 import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
-import { covers } from '../../manifest.covers.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
 import { type RowScopeBaseOptions } from '../interfaces/row-scope-base-options.interface.js';
 import {

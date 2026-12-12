@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants.js';
 
@@ -5,7 +7,6 @@ import { ACCESS_CONTROL_MODULE_QUERY_METADATA } from '../../../access-control.co
 import { AccessControlException } from '../../../domain/exceptions/access-control.exception.js';
 import { AccessControlContextInterface } from '../../../domain/interfaces/access-control-context.interface.js';
 import { CanAccess } from '../../../domain/interfaces/can-access.interface.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlGuard } from '../../http/access-control.guard.js';
 import { AccessControlQuery } from '../access-control-query.decorator.js';
 

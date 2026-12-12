@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FND-036",
+  "by": "unknown",
+  "via": "importer",
+  "stance": "notes",
+  "content": "ConformanceHarnessInterface#fixtures reaches RepositoryAdapterEntityOptions, which the ./conformance/adapter entry point does not export (ae-forgotten-export).",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/assurance/findings.json",
+    "key": "REPOSITORY-FND-036",
+    "digest": "sha256:b8964e7121af5e68bfe70bf30318a5b743239e7ba14f21d31df532e16d8cb6b8"
+  },
+  "ext": {
+    "rockets": {
+      "kind": "api-change"
+    },
+    "assurance": {
+      "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceHarnessInterface#fixtures|api-change|RepositoryAdapterEntityOptions"
+    }
+  },
+  "examined": [
+    {
+      "locator": "file:packages/nestjs-repository/assurance/api/conformance-adapter.api.md",
+      "digest": "sha256:34eaddfe362109ed121fcd5d823afc21ad8c9dffd30c464a4fbc5912407980d5"
+    }
+  ],
+  "at": "2026-11-16T00:00:00Z"
+}

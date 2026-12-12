@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-021",
+  "title": "A write whose row lacks a column it reads, which the actor can't read, is a 403",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-025",
+      "content": {
+        "text": "A write whose row lacks the version it checks or the delete date it reads is refused with AUTHORITY_REFUSED_ERROR at entry, before any hook or read, when the actor may not read that column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadsHeld"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A write whose row lacks a column it reads refuses when unreadable"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A write whose row lacks a column it reads, which the actor can't read, is a 403\n\n## Context and Problem Statement\n\n`update`, `replace` and `softDelete` (and `delete` and `restore` with\n`expectedVersion`) read the version or delete date from the row they are\ngiven. A row lacking it, from an actor who may not read that column, was a\n500.\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Refuse a write whose row lacks whatever the row would hold.\n- Refuse a write whose row lacks the version or delete date it reads, when\n  the actor may not read that column.\n\n## Decision Outcome\n\nChosen option: \"Refuse a write whose row lacks the version or delete date it\nreads, when the actor may not read that column\": a 403 at entry\n(`assertReadsHeld`).\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-025, accepted in this record. Its covering tests are listed\nin `assurance/manifest.lock.md`. The source names the tests in\n`authority-columns.spec.ts`, \"the columns a write reads from the row it is\ngiven\", and an e2e PATCH by a role hiding `deletedAt` → 403.\n\n## Pros and Cons of the Options\n\n### Refuse a write whose row lacks whatever the row would hold\n\n- Bad, because it broke write-only updates and cascades (14 tests).\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/plans/branch-followup-handoff.md:117-122, 182-183`; commit\n`9cfa65db`. Marshall Sorenson chose a 403 on 2026-11-14.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:594732c22f5e8d94e3b589a99ec10d8f9791eeeb374863edd650fef8a1b2c764"
+    }
+  ]
+}

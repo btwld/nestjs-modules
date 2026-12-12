@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-010.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "filter conditions (field||$operator||value) narrow a list, and or conditions widen it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "filter and or query parameters",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-004",
+            "CRUD-SEC-008",
+            "CRUD-SEC-009",
+            "CRUD-SEC-010"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-010",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-010",
+    "digest": "sha256:da0e23a9ce8e673ffd3176bcdb8a9446aff6a1d43275b71dfba62436d70b3dea"
+  }
+}

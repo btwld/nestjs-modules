@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { describe, expect, it } from 'vitest';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
@@ -6,7 +7,6 @@ import { type DeepPartial } from '@concepta/nestjs-core';
 
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import {
   type RepositoryCreateOptions,

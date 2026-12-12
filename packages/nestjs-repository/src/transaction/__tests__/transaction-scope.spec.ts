@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Logger, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -8,7 +10,6 @@ import { TransactionDoomedException } from '../../exceptions/transaction-doomed.
 import { TransactionReadOnlyConflictException } from '../../exceptions/transaction-read-only-conflict.exception.js';
 import { TransactionScopeFailedException } from '../../exceptions/transaction-scope-failed.exception.js';
 import { TransactionTimeoutException } from '../../exceptions/transaction-timeout.exception.js';
-import { covers } from '../../manifest.covers.js';
 import { REPOSITORY_MODULE_OPTIONS } from '../../repository.constants.js';
 import {
   type TransactionContextInterface,

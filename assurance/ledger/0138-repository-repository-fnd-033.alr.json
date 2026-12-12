@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FND-033",
+  "by": "unknown",
+  "via": "importer",
+  "stance": "notes",
+  "content": "createMockRepository reaches RepositoryInterface, which the ./testing entry point does not export (ae-forgotten-export).",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/assurance/findings.json",
+    "key": "REPOSITORY-FND-033",
+    "digest": "sha256:6609d110940e2c2657bc17d16531940fcb399d1b91b05929c984505c9e287b8f"
+  },
+  "ext": {
+    "rockets": {
+      "kind": "api-change"
+    },
+    "assurance": {
+      "fingerprint": "REPOSITORY|./testing:createMockRepository|api-change|RepositoryInterface"
+    }
+  },
+  "examined": [
+    {
+      "locator": "file:packages/nestjs-repository/assurance/api/testing.api.md",
+      "digest": "sha256:8cdba612b5a04d61ec2dc00902261c2514bbe8d6ff18e7c023339e8c538a868b"
+    }
+  ],
+  "at": "2026-11-16T00:00:00Z"
+}

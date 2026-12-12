@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Observable, map, of } from 'rxjs';
 import supertest from 'supertest';
 
@@ -39,7 +40,6 @@ import { type AccessGrants } from '../../../domain/interfaces/access-grants.type
 import { type CanAccess } from '../../../domain/interfaces/can-access.interface.js';
 import { AccessControlService } from '../../../domain/services/access-control.service.js';
 import { accessFieldPaths } from '../../../domain/utils/access-field-paths.util.js';
-import { covers } from '../../../manifest.covers.js';
 import { AccessControlDeleteOne } from '../../decorators/access-control-delete-one.decorator.js';
 import { AccessControlGrant } from '../../decorators/access-control-grant.decorator.js';
 import { AccessControlQuery } from '../../decorators/access-control-query.decorator.js';

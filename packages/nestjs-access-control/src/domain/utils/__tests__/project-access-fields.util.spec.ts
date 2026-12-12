@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { markPage } from '@concepta/nestjs-core';
 
-import { covers } from '../../../manifest.covers.js';
 import { canReadAccessField } from '../can-read-access-field.util.js';
 import { createAccessAbility } from '../create-access-ability.util.js';
 import { projectAccessFields } from '../project-access-fields.util.js';

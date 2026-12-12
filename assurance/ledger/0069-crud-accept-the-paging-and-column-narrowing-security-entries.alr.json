@@ -1,0 +1,54 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-005",
+  "title": "Accept the paging and column narrowing security entries",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-007",
+      "content": {
+        "text": "In the CRUD adapter, list and read pass a request’s select fields, with the persist and primary columns, to the repository as select. Without select fields they pass the route’s columns, with the persist and primary columns, as within, when that list is not empty.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getReadColumns"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-FEAT-031",
+          "REPOSITORY-SEC-022",
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-009"
+        ],
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "List and read narrow through select or within"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-014",
+      "content": {
+        "text": "In the CRUD adapter, on a route with maxLimit, a limit (from the request, else the route) above maxLimit is taken as maxLimit, and list takes maxLimit when neither gives one.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A route maxLimit caps a larger limit"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Accept the paging and column narrowing security entries\n\n## Context and Problem Statement\n\nCRUD's security entries were written as candidates, each stating only what\nthe code enforces. They are accepted by area. This record covers how a list\nor read is narrowed to columns and how a page is capped.\n\n## Decision Drivers\n\n- An entry is accepted only with a passing test that asserts its\n  statement.\n- The repository narrows column reads; CRUD tells it what the route and\n  the caller ask for.\n\n## Considered Options\n\n- Accept the area's entries in one record.\n- Accept each entry in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's entries in one record\":\nCRUD-SEC-007 and SEC-014.\n\n### Consequences\n\n- Read narrows the same way as List (CRUD-SEC-007).\n- A route's `maxLimit` caps a larger requested limit (CRUD-SEC-014).\n- CRUD-SEC-027 stays a candidate for now.\n\n### Confirmation\n\nCRUD-SEC-007 and SEC-014, accepted in this record. Their covering tests are\nlisted in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-19. Read narrowing like List was\ndecided on 2026-11-14.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:54fffcd77721865716530ccdf9b60e7c62f1682df4d70b5479c013fd8dcb08ec"
+    }
+  ]
+}

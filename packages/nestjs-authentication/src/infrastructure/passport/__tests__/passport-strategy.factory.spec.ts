@@ -1,8 +1,8 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Strategy } from 'passport-strategy';
 
 import { PassportStrategy } from '@nestjs/passport';
 
-import { covers } from '../../../manifest.covers.js';
 import { PassportStrategyFactory } from '../passport-strategy.factory.js';
 
 vi.mock('@nestjs/passport', () => ({

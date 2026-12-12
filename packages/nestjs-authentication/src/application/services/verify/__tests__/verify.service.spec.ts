@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { HttpException, HttpStatus } from '@nestjs/common';
@@ -10,7 +11,6 @@ import { type OtpPort } from '../../../../domain/ports/otp.port.js';
 import { UserPort } from '../../../../domain/ports/user.port.js';
 import { type VerifyNotificationPort } from '../../../../domain/ports/verify-notification.port.js';
 import { VerifyException } from '../../../../infrastructure/mfa/verify/exceptions/verify.exception.js';
-import { covers } from '../../../../manifest.covers.js';
 import { VerifyOtpInvalidException } from '../../../exceptions/verify-otp-invalid.exception.js';
 import { VerifyService } from '../verify.service.js';
 

@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Module } from '@nestjs/common';
@@ -11,7 +12,6 @@ import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeo
 
 import { AccessControlModule } from '../access-control.module.js';
 import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';
-import { covers } from '../manifest.covers.js';
 
 @Entity('except_ledger')
 class ExceptLedgerEntity {

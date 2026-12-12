@@ -1,0 +1,76 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-008",
+  "title": "Accept the context, action and wiring security entries",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-023",
+      "content": {
+        "text": "Every repository call the CRUD adapter makes carries the request’s CRUD context as ctx.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-015",
+          "REPOSITORY-SEC-016",
+          "REPOSITORY-SEC-041"
+        ],
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Repository calls carry the request’s CRUD context"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-024",
+      "content": {
+        "text": "operationToAction maps create and createBatch to CREATE, list and read to READ, update, replace and restore to UPDATE, and delete and softDelete to DELETE; the CRUD context’s action is set from it, and CrudActionCategory admits only those four.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-infra.utils.ts#operationToAction",
+          "ts:packages/nestjs-crud/src/infrastructure/specifications/interfaces/crud-action-category.type.ts#CrudActionCategory"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Each operation maps to one action category"
+          }
+        }
+      }
+    },
+    {
+      "claim": "CRUD-SEC-025",
+      "content": {
+        "text": "The adapter provider forFeature creates is constructed with the repository registered under the controller’s entity key, and that key is imported from the repository module; a key the root does not register fails startup.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/crud.module.ts#CrudModule",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/create-crud-adapter-provider.ts#createCrudAdapterProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-075",
+          "REPOSITORY-SEC-069"
+        ],
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "forFeature builds its adapter over the entity’s repository"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Accept the context, action and wiring security entries\n\n## Context and Problem Statement\n\nCRUD's security entries were written as candidates, each stating only what\nthe code enforces. They are accepted by area. This record covers the\ncontext every repository call carries, the action category a CRUD context\nholds, and the repository a feature module's adapter is built over.\n\nSoft delete and restore are actions of their own for an authority. CRUD's\ncontext also carries an action, used to choose which hooks and\nspecifications match. Whether that action should be the authority's action\nor a category is decided here.\n\n## Decision Drivers\n\n- An entry is accepted only with a passing test that asserts its\n  statement.\n- The repository decides soft delete and restore as their own actions,\n  whatever CRUD's context holds.\n- CRUD already tells soft delete and restore apart by operation.\n\n## Considered Options\n\n- The context's action is a category: restore counts as `UPDATE` and soft\n  delete as `DELETE`.\n- The context's action is the authority's action, including `softDelete`\n  and `restore`.\n\n## Decision Outcome\n\nChosen option: \"The context's action is a category\", because it chooses\nwhich hooks match, and a hook written for deletes or updates should run for\nsoft deletes and restores too. The repository still asks the authority for\n`softDelete` and `restore`. Accepted with it: CRUD-SEC-023, SEC-024 and\nSEC-025.\n\n### Consequences\n\n- Every repository call the CRUD adapter makes carries the request's CRUD\n  context (CRUD-SEC-023).\n- Each operation maps to one of four categories, and the context's action\n  is set from it (CRUD-SEC-024).\n- A feature module's adapter is built over the repository registered under\n  its entity key, and an unregistered key fails startup (CRUD-SEC-025).\n- Bad, because a policy that needs to tell soft delete from delete must\n  read the operation, not the action.\n\n### Confirmation\n\nCRUD-SEC-023, SEC-024 and SEC-025, accepted in this record. Their covering\ntests are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### The authority's action\n\n- Good, because a policy would see the same action the authority decides.\n- Bad, because hooks matching `UPDATE` or `DELETE` would stop running for\n  restores and soft deletes.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-13, when soft delete and restore\nbecame their own authority actions and the category was left as it was;\naccepted on 2026-11-19.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:0f10a9a316f77741bb87d2f218f897c3b750ad89ffd898cb88019780c91ad9f2"
+    }
+  ]
+}

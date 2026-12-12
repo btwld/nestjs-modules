@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type AuthorizationPayloadInterface } from '../../../../domain/interfaces/authorization-payload.interface.js';
@@ -9,7 +10,6 @@ import {
   type AuthenticationUserResult,
   type UserPort,
 } from '../../../../domain/ports/user.port.js';
-import { covers } from '../../../../manifest.covers.js';
 import { RefreshUnauthorizedException } from '../exceptions/refresh-unauthorized.exception.js';
 import { RefreshStrategy } from '../refresh.strategy.js';
 

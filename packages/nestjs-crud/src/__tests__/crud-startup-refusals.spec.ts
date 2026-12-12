@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
 import { Operation, withNamedComponent } from '@concepta/nestjs-core';
@@ -17,7 +18,6 @@ import { CrudQueryHandler } from '../infrastructure/decorators/routes/crud-query
 import { CrudQuery } from '../infrastructure/decorators/routes/crud-query.decorator.js';
 import { CrudException } from '../infrastructure/exceptions/crud.exception.js';
 import { ConfigurableCrudBuilder } from '../infrastructure/utils/configurable-crud.builder.js';
-import { covers } from '../manifest.covers.js';
 
 const ENTITY = 'refusal';
 

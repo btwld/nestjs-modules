@@ -3,13 +3,19 @@
  * the first one to fail. Check-only: no gate rewrites a file.
  */
 
-/** Each gate: a name and the pnpm script (with its arguments) it runs. */
+/**
+ * Each gate: a name, the pnpm script (with its arguments) it runs, and
+ * whether its output is shown even when it passes (`echo`).
+ * assurance:check echoes: the decisions recorded since the import and the
+ * base the change was checked against are for the reviewer.
+ */
 export const REVIEW_GATES = [
   { name: 'lint', args: ['lint', '--max-warnings=0'] },
   { name: 'lint:md', args: ['lint:md'] },
   { name: 'tsc -b', args: ['exec', 'tsc', '-b'] },
   { name: 'test:all', args: ['test:all'] },
-  { name: 'test:manifest', args: ['test:manifest'] },
+  { name: 'assurance:check', args: ['assurance:check'], echo: true },
+  { name: 'assurance:evidence', args: ['assurance:evidence'] },
   { name: 'api:check', args: ['api:check'] },
 ];
 

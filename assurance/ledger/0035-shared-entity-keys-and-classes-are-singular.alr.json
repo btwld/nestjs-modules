@@ -1,0 +1,36 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-013",
+  "title": "Entity keys and classes are singular",
+  "settles": [
+    {
+      "claim": "SHARED-STD-001",
+      "content": {
+        "text": "Entity keys and entity classes are singular in shipped code, examples and docs (`invoice`, not `invoices`). `'user-rules'` is not an entity key and stays plural.",
+        "consequence": 1,
+        "enforced": false,
+        "subjects": [
+          "ts:packages/nestjs-core",
+          "ts:packages/nestjs-repository",
+          "ts:packages/nestjs-crud",
+          "ts:packages/nestjs-user",
+          "ts:packages/nestjs-role",
+          "ts:packages/nestjs-authentication",
+          "ts:packages/nestjs-access-control"
+        ],
+        "ext": {
+          "rockets": {
+            "kind": "STD"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Entity keys and classes are singular\n\n## Context and Problem Statement\n\nA naming convention for entity keys and classes.\n\n## Decision Drivers\n\n- Marshall Sorenson's preference.\n\n## Considered Options\n\nNot recorded in the source.\n\n## Decision Outcome\n\nChosen option: entity keys and classes are singular. Examples and docs use\n`invoice` and `order`, not `invoices` and `orders`.\n\n### Consequences\n\n- `'user-rules'` stays plural: it is the per-user-grants resource in access\n  control, not an entity key.\n- `'user-credentials'`, the nestjs-user entity key, becomes\n  `'user-credential'`, though its aggregate is `UserCredentials`.\n\n### Confirmation\n\nNo manifest entry: a naming convention.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/branch-followup-review.md:100-101, 110-112`; commit\n`78063a55`. The open question is also recorded in\n`.claude/backup/branch-followup-handoff.md`.\n\nAccepted by Marshall Sorenson on 2026-11-23, deciding the two names the source\nleft open.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:0adf3fd439b0282302c7d21f4fd04576490d9c4add906b06790d374764758dde"
+    }
+  ]
+}

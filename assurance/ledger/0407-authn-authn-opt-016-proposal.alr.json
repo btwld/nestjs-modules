@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-016.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[15]",
+    "digest": "sha256:2181fe4d304444c7c6438aefbea6c09fa3079878911df6f1a78a5d162e4f8f30"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `appGuard` of @concepta/nestjs-authentication (the switch of the override AUTHN-OVR-003). When it is absent: JwtGuard is the application-wide guard when settings.strategies.jwt is set.",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "AUTHN",
+          "package": "@concepta/nestjs-authentication",
+          "path": "appGuard",
+          "absentMeans": "JwtGuard is the application-wide guard when settings.strategies.jwt is set.",
+          "classification": "override",
+          "entry": "AUTHN-OVR-003"
+        }
+      }
+    },
+    "reason": "An application sets appGuard; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

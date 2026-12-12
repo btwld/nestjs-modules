@@ -1,0 +1,39 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-033.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A write stating expectedVersion is refused when the row’s version differs from it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertExpectedVersion"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Cross-request optimistic locking",
+          "commitment": "will",
+          "boundedBy": [
+            "REPOSITORY-INV-002"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-FEAT-033",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-033",
+    "digest": "sha256:e04240be06d0d15a738531a0b05c0f8ecce71a60eac1e6dbe039c967eca20936"
+  }
+}

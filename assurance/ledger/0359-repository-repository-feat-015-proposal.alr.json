@@ -1,0 +1,44 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-015.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "softDelete sets a row’s delete date; restore clears it.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.softDelete",
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.restore"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Soft delete and restore",
+          "commitment": "will",
+          "boundedBy": [
+            "REPOSITORY-SEC-002",
+            "REPOSITORY-SEC-015",
+            "REPOSITORY-SEC-039",
+            "REPOSITORY-INV-001",
+            "REPOSITORY-INV-002"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "REPOSITORY-FEAT-015",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-015",
+    "digest": "sha256:69d08d7cd50f1b12e37e356e20634211b828154da40417e9a12983ab85bccbd7"
+  }
+}

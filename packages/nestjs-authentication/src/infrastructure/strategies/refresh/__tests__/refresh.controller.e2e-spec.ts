@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { sign } from 'jsonwebtoken';
 import supertest from 'supertest';
 
@@ -9,7 +10,6 @@ import {
   FIXTURE_USER,
   setChangingUserState,
 } from '../../../../__tests__/fixtures/user.module.fixture.js';
-import { covers } from '../../../../manifest.covers.js';
 
 import { AppModuleFixture } from './fixtures/app.module.fixture.js';
 

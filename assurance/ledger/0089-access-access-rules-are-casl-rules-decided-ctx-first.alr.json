@@ -1,0 +1,174 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-001",
+  "title": "Access rules are CASL rules, decided ctx-first",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-001",
+      "content": {
+        "text": "A route whose handler and controller declare no grant passes the guard without resolving an actor.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A route with no grant is not checked"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-002",
+      "content": {
+        "text": "With nobody acting, a checked route is refused with AccessRefusedException, refusal no-actor, naming the requested action; assert refuses the same way, can answers false and effectiveRules is empty.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Nobody acting is refused"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-003",
+      "content": {
+        "text": "An ActorCtx already on the call is the actor, ahead of the actor resolver; without either, nobody is acting. On a checked route the resolver is handed the execution context on HTTP only, so a message payload is never read as a request.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/actor-ctx.resolver.ts#ActorCtxResolver",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Who is acting"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-004",
+      "content": {
+        "text": "Nothing is allowed without an allow rule for the action and resource. A checked route lets a call in only on a grant the actor holds; otherwise it is refused, as no-grant, or as denied when a deny refused it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/create-access-ability.util.ts#createAccessAbility",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Nothing is allowed without an allow"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-005",
+      "content": {
+        "text": "Every deny is placed after every allow before the ability is built, so a deny wins whatever role, source or position it comes from.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/create-access-ability.util.ts#createAccessAbility"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A deny always wins"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-012",
+      "content": {
+        "text": "A route’s own grants, and its own access query services, replace its controller’s; they are never merged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A route’s grants replace its controller’s"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-013",
+      "content": {
+        "text": "After a call passes, the guard defines ActorCtx immutably, as a frozen copy of the actor, unless one is already defined.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The guard defines the actor once"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-015",
+      "content": {
+        "text": "As a route guard, the check runs before every interceptor, so a route interceptor cannot answer a checked route first.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "The check runs before any interceptor"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-016",
+      "content": {
+        "text": "AccessControlGrant and AccessControlQuery apply the guard. Each shortcut grants one fixed action: ReadOne and ReadMany read, CreateOne and CreateMany create, UpdateOne and ReplaceOne update, DeleteOne delete, SoftDeleteOne softDelete, RestoreOne restore.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-grant.decorator.ts#AccessControlGrant",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-query.decorator.ts#AccessControlQuery",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-soft-delete-one.decorator.ts#AccessControlSoftDeleteOne",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-restore-one.decorator.ts#AccessControlRestoreOne"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "Grant decorators apply the guard, each shortcut one action"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# Access rules are CASL rules, decided ctx-first\n\n## Context and Problem Statement\n\nAccess control was rebuilt. What rule format and engine does it decide\ncalls by, and how do its ports receive the call?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- CASL rules as JSON, on CASL's plain `Ability`.\n- The previous `accesscontrol` library.\n- A policy engine with its own policy language.\n\n## Decision Outcome\n\nChosen option: \"CASL rules as JSON, on CASL's plain `Ability`\", with no\nconditions matcher: a rule with conditions is refused. Denies are sorted\nafter every allow, so a deny always wins. Access control is ctx-first: the\nactor resolver, the grants provider and the decision source each take the\ncall's ctx first.\n\n### Consequences\n\n- The route guard decides on these rules. A route with no grant passes\n  unchecked; a checked call with nobody acting is refused; the actor is an\n  `ActorCtx` already on the call, else the resolver's (ACCESS-SEC-001,\n  ACCESS-SEC-002, ACCESS-SEC-003).\n- Nothing is allowed without an allow rule, and a deny wins whatever its\n  role, source or position (ACCESS-SEC-004, ACCESS-SEC-005).\n- A route's grants replace its controller's; the guard defines the actor\n  once, frozen, and runs before every interceptor; every grant decorator\n  applies it (ACCESS-SEC-012, ACCESS-SEC-013, ACCESS-SEC-015,\n  ACCESS-SEC-016).\n\n### Confirmation\n\nACCESS-SEC-001 to SEC-005, SEC-012, SEC-013, SEC-015 and SEC-016, accepted\nin this record. Their covering tests are listed in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### The previous `accesscontrol` library\n\n- Bad, because it covers CRUD routes only, with possession built in.\n\n### A policy engine with its own policy language\n\n- Bad, because its engine is a 4.4 MB WebAssembly module.\n- Bad, because its policy text doesn't match the shape of the grants.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/object-authority-matrix-plan.md:31-32`.\n\nDecided by Marshall Sorenson on 2026-11-09. Accepted on 2026-11-24 with the\nroute guard entries. ACCESS-SEC-011 and ACCESS-SEC-014 wait on how access\nquery services are handed the query.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2de814bbba95fefe3bedba803afa2acdb0c9746207544a4b6802607bc9cff8e9"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-004",
+  "title": "The authority decides every route but `except`",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-010",
+      "content": {
+        "text": "The except list is copied when the service is constructed, so a later change to the option’s array changes no check.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "except is copied at construction"
+          }
+        }
+      }
+    },
+    {
+      "claim": "ACCESS-OVR-001",
+      "content": {
+        "text": "A resource named in authority.except, and not governed by the authority, is decided by the actor’s grants alone, without asking the authority; a governed subject named there fails startup (ACCESS-SEC-009).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "OVR",
+            "title": "Resources left to the actor’s grants",
+            "relaxes": "ACCESS-SEC-006",
+            "option": "forRoot.authority.except"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# The authority decides every route but `except`\n\n## Context and Problem Statement\n\nSome resources exist only in the API. How does an implementer say which\nresources the authority leaves to the actor's grants?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- `authority: { authority, except? }`: the authority decides every route\n  except those on resources in `except`.\n- A `subjects` list naming what the authority decides.\n\n## Decision Outcome\n\nChosen option: \"`authority: { authority, except? }`\". The authority\ndecides every route except API-only resources in `except`, which grants\ndecide alone. The list is copied at construction.\n\n### Consequences\n\n- Good, because a misnamed or forgotten route is decided by the authority,\n  which fails closed, never left to grants.\n- `except` relaxes ACCESS-SEC-006 for the resources it names\n  (ACCESS-OVR-001), bounded by ACCESS-SEC-008 and ACCESS-SEC-009.\n- The list is copied when the service is constructed (ACCESS-SEC-010).\n\n### Confirmation\n\nACCESS-SEC-010 and ACCESS-OVR-001, accepted in this record. Their covering\ntests, and ACCESS-SEC-006's, are listed in `assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### A `subjects` list\n\n- Bad, because a misnamed or forgotten route would be left to grants.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/branch-review-guide.md:265-269`.\n\nDecided by Marshall Sorenson on 2026-11-13. The option was first named\n`decider`. Accepted on 2026-11-24 with the authority entries, classifying\n`except` as an override.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:1850d11af1a0168955811e99ca2710c9309f52bf6d5dad90466eaf14939fa2b3"
+    }
+  ]
+}

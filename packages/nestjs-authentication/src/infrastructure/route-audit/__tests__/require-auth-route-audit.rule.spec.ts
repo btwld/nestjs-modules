@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type CanActivate, Controller, Get, Injectable } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
@@ -18,7 +20,6 @@ import {
 } from '../../../__tests__/fixtures/ports/stub-unused-ports.fixture.js';
 import { AuthenticationModule } from '../../../authentication.module.js';
 import { GuardsPolicy } from '../../../domain/policies/guards.policy.js';
-import { covers } from '../../../manifest.covers.js';
 import { AuthGuard } from '../../auth.guard.js';
 import { AuthPublic } from '../../decorators/auth-public.decorator.js';
 import { AuthenticationGuard } from '../../decorators/authentication-guard.decorator.js';

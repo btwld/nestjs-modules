@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   ACCESS_CONTROL_MODULE_SETTINGS_TOKEN,
   ACCESS_REFUSALS,
@@ -28,7 +30,6 @@ import {
   StaticAccessGrantsProvider,
 } from '../index.js';
 import * as index from '../index.js';
-import { covers } from '../manifest.covers.js';
 
 describe('Index', () => {
   it('exports module and runtime classes', () => {

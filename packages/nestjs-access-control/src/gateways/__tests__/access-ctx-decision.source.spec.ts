@@ -1,8 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { AppContextHost } from '@concepta/nestjs-core';
 
 import { type AccessDecisionInterface } from '../../domain/interfaces/access-decision.interface.js';
 import { createAccessAbility } from '../../domain/utils/create-access-ability.util.js';
-import { covers } from '../../manifest.covers.js';
 import { AccessCtxDecisionSource } from '../access-ctx-decision.source.js';
 import { AccessDecisionCtx } from '../interfaces/access-decision-context.interface.js';
 

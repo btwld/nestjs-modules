@@ -1,0 +1,12 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-009",
+  "title": "One rule syntax for both layers; possession dropped",
+  "context": "\n# One rule syntax for both layers; possession dropped\n\n## Context and Problem Statement\n\nWhat syntax the repository's and access control's rules use, given two\nseparate layers (SHARED-DEC-008).\n\n## Decision Drivers\n\n- \"Separate layers, but the syntax is the same\" (Marshall Sorenson).\n\n## Considered Options\n\n- Keep possession (own/any).\n- Drop possession; ownership is row scope.\n\n## Decision Outcome\n\nChosen option: one rule type and one validator in nestjs-core\n(`AuthorityRuleInterface`, `authorityRuleProblems`; plain JSON, no CASL\nimport), with a bare-verb `action`, `subject`, `fields?`, `inverted?` and\n`reason?`. `CaslAuthority` validates what `rulesFor` returns, and access\ncontrol's rules are the same type. Only the meaning of `fields` differs: an\nexact column in the repository, an API path covering children in access\ncontrol.\n\n- The `manage` and `all` wildcards are refused in both layers.\n- Possession is dropped: there is no own or any. Ownership is row scope (the\n  implementer's resolver, for example clerks scoped to\n  `{ ownerId: actor.userId }`). Removed: `PossessionEnum`, the `:any` and\n  `:own` actions, `own-unchecked`, `@AccessControlOwnInHandler`, the query\n  service's own path, \"any before own\" ordering, and own-based response\n  filtering.\n\n### Consequences\n\nNot recorded in the source.\n\n### Confirmation\n\nREPOSITORY-SEC-036, accepted, with its covering tests in\n`packages/nestjs-repository/assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\nNot recorded in the source.\n\n## More Information\n\nSource (local, untracked): `.claude/backup/branch-review-guide.md:244-262`.\n\nThe source also has a deny's `reason` mean the decision still pending (the\ngate) in both layers; that was later replaced by `pending` (SHARED-DEC-014),\nand `reason` now explains a final deny.\n\nAccepted by Marshall Sorenson on 2026-11-23.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6f44a46dd6af54350ac9c1823686141bd1520caa8a1344733141055fba2fad93"
+    }
+  ]
+}

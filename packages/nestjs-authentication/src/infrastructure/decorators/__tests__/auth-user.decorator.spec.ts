@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
@@ -9,7 +10,6 @@ import { AppContextUnavailableException } from '@concepta/nestjs-core';
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;
 
 import { AuthUserContextOverlay } from '../../../gateways/auth-user-context.overlay.js';
-import { covers } from '../../../manifest.covers.js';
 import { AuthUser } from '../auth-user.decorator.js';
 
 type ParamFactory = (data: unknown, ctx: ExecutionContext) => unknown;

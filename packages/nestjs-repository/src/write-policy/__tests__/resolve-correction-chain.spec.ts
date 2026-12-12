@@ -1,6 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { covers } from '../../manifest.covers.js';
 import { type RepositoryInterface } from '../../repository/interfaces/repository.interface.js';
 import { CorrectionChainCycleException } from '../exceptions/correction-chain-cycle.exception.js';
 import { CorrectionChainDepthException } from '../exceptions/correction-chain-depth.exception.js';

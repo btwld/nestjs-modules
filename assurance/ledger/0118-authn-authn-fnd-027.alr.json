@@ -1,0 +1,32 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FND-027",
+  "by": "unknown",
+  "via": "importer",
+  "stance": "notes",
+  "content": "ports.token has no effect: the token port it configures is registered, but nothing injects or exports it, so an app's override changes nothing and nothing reports it. The README says it changes how tokens are issued and verified.",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/assurance/findings.json",
+    "key": "AUTHN-FND-027",
+    "digest": "sha256:ad6e15b3e37f02808212f72bddcd1fa13419962887cbd036a4032fd3c3e05ef4"
+  },
+  "ext": {
+    "rockets": {
+      "kind": "gap"
+    },
+    "assurance": {
+      "fingerprint": "AUTHN-FEAT-015|doc-claim"
+    }
+  },
+  "examined": [
+    {
+      "locator": "ts:packages/nestjs-authentication/src/authentication.module-definition.ts#createAuthenticationExports",
+      "digest": "sha256:b7f04cbd3a603259aa8354a83cba91bbe056a83a861c5b2654ff7b3f22ea84ed"
+    },
+    {
+      "locator": "file:packages/nestjs-authentication/README.md",
+      "digest": "sha256:48301ad417a7839710fbed072a69f2f813f81204ae56596a935a370113a0de97"
+    }
+  ],
+  "at": "2026-11-25T00:00:00Z"
+}

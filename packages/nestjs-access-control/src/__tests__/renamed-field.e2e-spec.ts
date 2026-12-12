@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { z } from 'zod';
@@ -27,7 +28,6 @@ import { AccessControlCreateOne } from '../gateways/decorators/access-control-cr
 import { AccessControlReadMany } from '../gateways/decorators/access-control-read-many.decorator.js';
 import { headerActorResolverFixture } from '../gateways/http/__tests__/fixtures/header-actor.resolver.fixture.js';
 import { AccessControlCrudPolicy } from '../gateways/http/access-control-crud.policy.js';
-import { covers } from '../manifest.covers.js';
 
 const INVOICE = 'renamed-field-invoice';
 

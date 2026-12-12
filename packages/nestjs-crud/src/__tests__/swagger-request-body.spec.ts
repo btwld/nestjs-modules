@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
 import { type INestApplication } from '@nestjs/common';
@@ -19,7 +20,6 @@ import { CrudController } from '../infrastructure/decorators/controller/crud-con
 import { CrudInit } from '../infrastructure/decorators/controller/crud-init.decorator.js';
 import { CrudCreate } from '../infrastructure/decorators/operations/crud-create.decorator.js';
 import { CrudBody } from '../infrastructure/decorators/params/crud-body.decorator.js';
-import { covers } from '../manifest.covers.js';
 
 import { type OperationObject } from './openapi-types.js';
 

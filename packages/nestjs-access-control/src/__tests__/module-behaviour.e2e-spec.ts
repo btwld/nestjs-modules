@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { type Observable, of } from 'rxjs';
 import supertest from 'supertest';
 
@@ -27,7 +28,6 @@ import { AccessControlReadOne } from '../gateways/decorators/access-control-read
 import { AccessControlUpdateOne } from '../gateways/decorators/access-control-update-one.decorator.js';
 import { headerActorResolverFixture } from '../gateways/http/__tests__/fixtures/header-actor.resolver.fixture.js';
 import { type AccessControlOptionsInterface } from '../infrastructure/config/interfaces/access-control-options.interface.js';
-import { covers } from '../manifest.covers.js';
 
 const PROFILE = { name: 'Jo', secret: 'hidden' };
 

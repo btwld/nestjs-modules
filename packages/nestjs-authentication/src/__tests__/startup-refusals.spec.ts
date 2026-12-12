@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
@@ -6,7 +8,6 @@ import { GuardsPolicy } from '../domain/policies/guards.policy.js';
 import { type AuthenticationPortsInterface } from '../infrastructure/config/interfaces/authentication-options.interface.js';
 import { type AuthenticationSettingsInterface } from '../infrastructure/config/interfaces/authentication-settings.interface.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
-import { covers } from '../manifest.covers.js';
 
 import { mockPasswordPortSettings } from './fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from './fixtures/ports/mock-user-port.provider.js';

@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-011.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The verify callback for access tokens calls only the access verification, and the one for refresh tokens only the refresh verification.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/passport/utils/create-verify-token-callback.util.ts#createVerifyTokenCallback"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "Each strategy verifies its own token type"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-INV-011",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-011",
+    "digest": "sha256:041c080c1c619b9240352848cf387cde69ea72d032bc5316816cfd837aa6e78d"
+  }
+}

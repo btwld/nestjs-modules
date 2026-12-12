@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-002.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A read route returns the one row its path params and query name.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/operations/crud-read.decorator.ts#CrudRead"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Read",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-001",
+            "CRUD-SEC-004",
+            "CRUD-SEC-007",
+            "CRUD-INV-001"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-002",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-002",
+    "digest": "sha256:41c84a64770553dd69f91c8fd7da7a6e432c995ec4563a365329af920c88fe19"
+  }
+}

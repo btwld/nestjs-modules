@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-005",
+  "title": "A governed subject can't be excepted",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-009",
+      "content": {
+        "text": "Startup fails with AccessRulesInvalidException when except names a subject the authority governs.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "ext": {
+          "rockets": {
+            "kind": "SEC",
+            "title": "A governed subject cannot be excepted"
+          }
+        }
+      }
+    }
+  ],
+  "context": "\n# A governed subject can't be excepted\n\n## Context and Problem Statement\n\n`authority.except` leaves resources to the actor's grants. What happens\nwhen it names a subject the authority governs?\n\n## Decision Drivers\n\nNot recorded in the source.\n\n## Considered Options\n\n- Fail startup when `except` names a subject the authority governs.\n- Check `except` against the authority's subjects beyond that.\n\n## Decision Outcome\n\nChosen option: \"Fail startup when `except` names a subject the authority\ngoverns\", with `AccessRulesInvalidException`. The authority decides such a\nsubject on every call regardless. `govern` and `governs` keep their names.\nAn authority with `govern` but no `governs` is not refused, since the\nrepository still decides the data.\n\n### Consequences\n\n- A governed subject in `except` fails startup (ACCESS-SEC-009).\n\n### Confirmation\n\nACCESS-SEC-009, accepted in this record. Its covering tests are listed in\n`assurance/manifest.lock.md`.\n\n## Pros and Cons of the Options\n\n### A further check\n\n- Bad, because it guards against configurations beyond what the module\n  can judge.\n\n## More Information\n\nSource (local, untracked):\n`.claude/backup/plans/branch-followup-handoff.md:21-22, 211-214`; commit\n`1f750d03`.\n\nDecided by Marshall Sorenson on 2026-11-15. Accepted on 2026-11-24 with the\nauthority entries.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:4c39da40c60179f47b8971c18a3ebaf0ce9cb9b172d2331f2af57424fd5f107e"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-019.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "resolve, authorize and refusal expose the steps of a check: who is acting with which rules, what an authority allows, and why a call is refused.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "Building blocks for a guard of the implementer’s",
+          "commitment": "will",
+          "boundedBy": [
+            "ACCESS-SEC-006",
+            "ACCESS-SEC-007",
+            "ACCESS-SEC-017",
+            "ACCESS-SEC-025"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "ACCESS-FEAT-019",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-019",
+    "digest": "sha256:1ef2d052151b4be91b80f2709b8938b8022bab496e0b7a93d6caf71f1033c9d2"
+  }
+}

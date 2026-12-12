@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-001.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[0]",
+    "digest": "sha256:3f5ff89b6efb055306cf7f227ce06b6835bb70dbd59d7f2caeb2c382f9b24960"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `RowScopeBase.joinable` of @concepta/nestjs-repository (the switch of the override REPOSITORY-OVR-002). When it is absent: No join into or out of the scoped entity (REPOSITORY-SEC-047).",
+      "consequence": 1,
+      "enforced": false,
+      "ext": {
+        "rockets": {
+          "kind": "option",
+          "module": "REPOSITORY",
+          "package": "@concepta/nestjs-repository",
+          "path": "RowScopeBase.joinable",
+          "absentMeans": "No join into or out of the scoped entity (REPOSITORY-SEC-047).",
+          "classification": "override",
+          "entry": "REPOSITORY-OVR-002"
+        }
+      }
+    },
+    "reason": "An application sets RowScopeBase.joinable; what its absence means is part of the module's contract."
+  },
+  "ext": {
+    "rockets": {
+      "label": "option"
+    }
+  }
+}

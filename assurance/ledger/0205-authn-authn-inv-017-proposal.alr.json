@@ -1,0 +1,36 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-017.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A strategy or service whose settings key is absent is not built: its provider resolves to null.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-strategy-provider.ts#createJwtStrategyProvider",
+        "ts:packages/nestjs-authentication/src/infrastructure/utils/create-recovery-service-provider.ts#createRecoveryServiceProvider"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "INV",
+          "title": "A feature that isn’t configured isn’t built"
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "AUTHN-INV-017",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-017",
+    "digest": "sha256:2c12b88c5da8d2953adb07f3195a424db9307593deaf707802922a47530eee77"
+  }
+}

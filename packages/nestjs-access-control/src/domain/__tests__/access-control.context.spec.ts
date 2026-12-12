@@ -1,10 +1,10 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type ExecutionContext } from '@nestjs/common';
 
 import { type Actor, AppContextHost } from '@concepta/nestjs-core';
 
-import { covers } from '../../manifest.covers.js';
 import { AccessControlContext } from '../access-control.context.js';
 import { type AccessQueryInterface } from '../interfaces/access-query.interface.js';
 import { createAccessAbility } from '../utils/create-access-ability.util.js';

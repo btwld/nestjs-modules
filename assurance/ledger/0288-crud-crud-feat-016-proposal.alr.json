@@ -1,0 +1,39 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-016.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@CrudPersist columns are always read by a list or read.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-persist.decorator.ts#CrudPersist"
+      ],
+      "enforced": true,
+      "ext": {
+        "rockets": {
+          "kind": "FEAT",
+          "title": "persist",
+          "commitment": "will",
+          "boundedBy": [
+            "CRUD-SEC-007"
+          ]
+        }
+      }
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "ext": {
+    "rockets": {
+      "entry": "CRUD-FEAT-016",
+      "status": "observed"
+    }
+  },
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-016",
+    "digest": "sha256:14f309f29317db18ec1cb73fe14ba71c25dbaf9b2b6376b68149a18f2b455b5a"
+  }
+}
