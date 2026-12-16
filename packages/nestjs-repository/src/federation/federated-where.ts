@@ -98,12 +98,19 @@ export function splitFederatedWhere(
   };
 }
 
-/** Every part of `clause` joined by a top-level `AND`, at any depth. */
+/**
+ * Every part of `clause` joined by a top-level `AND`, at any depth.
+ *
+ * An `AND` with no conditions becomes `Where.never()`, as it does in a plain
+ * read (see `toDnf`): flattening it to no parts would drop it, and the read
+ * would match every row.
+ */
 function conjuncts(clause: WhereClause): WhereClause[] {
   if (
     isWhereCompound(clause) &&
     clause.operator === WhereCompoundOperator.AND
   ) {
+    if (clause.conditions.length === 0) return [Where.never()];
     return clause.conditions.flatMap(conjuncts);
   }
   return [clause];

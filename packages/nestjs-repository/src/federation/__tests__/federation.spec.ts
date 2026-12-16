@@ -40,6 +40,7 @@ import {
   type RepositoryProviderOptions,
 } from '../../interfaces/repository-provider-options.interface.js';
 import { type RepositoryFindOptions } from '../../repository/interfaces/repository-options.interface.js';
+import { WhereCompoundOperator } from '../../repository/repository.types.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
 import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
@@ -615,6 +616,26 @@ describe('federated relations', () => {
       for (const where of [
         Where.never(),
         Where.and(Where.never(), published),
+      ]) {
+        expect(await authors.findAndCount({ where, join })).toEqual([[], 0]);
+        expect(await authors.count({ where, join })).toBe(0);
+      }
+    });
+
+    it('reads nothing under an empty AND or OR, with or without a federated filter', async () => {
+      // Where.and() refuses an empty list, so only a hand-built clause has
+      // one. A plain read matches nothing for it; a federated read must too.
+      const { authors } = await seeded();
+      const join = [{ relation: 'posts' }];
+      const emptyAnd = { operator: WhereCompoundOperator.AND, conditions: [] };
+      const emptyOr = { operator: WhereCompoundOperator.OR, conditions: [] };
+
+      for (const where of [
+        emptyAnd,
+        Where.and(emptyAnd, published),
+        Where.and(Where.and(emptyAnd), published),
+        emptyOr,
+        Where.and(emptyOr, published),
       ]) {
         expect(await authors.findAndCount({ where, join })).toEqual([[], 0]);
         expect(await authors.count({ where, join })).toBe(0);
