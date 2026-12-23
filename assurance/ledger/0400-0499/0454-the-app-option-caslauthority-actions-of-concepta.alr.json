@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-026.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[25]",
+    "digest": "sha256:448a9ef1b9a54b78cec1e543f59c396b7b81d135bb1c1948c479bc9c3d6bc157"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `CaslAuthority.actions` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-028). When it is absent: Rules may name only the six repository actions.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets CaslAuthority.actions; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-16T09:08:39-05:00"
+}

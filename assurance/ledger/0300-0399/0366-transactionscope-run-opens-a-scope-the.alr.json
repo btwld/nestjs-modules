@@ -1,0 +1,32 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-026.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "TransactionScope.run opens a scope the repository joins through TrxCtx, with getOrStart, onCommit and onRollback, under the module’s defaultTimeout.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+        "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.getOrStart"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "REPOSITORY-INV-009",
+        "REPOSITORY-INV-010",
+        "REPOSITORY-INV-011",
+        "REPOSITORY-INV-012",
+        "REPOSITORY-INV-019"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T09:08:39-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-026",
+    "digest": "sha256:a16db7d3f2f164f219490e8442a90f11d82b8dd1086b8f2fc3910cb6bc3915dd"
+  }
+}

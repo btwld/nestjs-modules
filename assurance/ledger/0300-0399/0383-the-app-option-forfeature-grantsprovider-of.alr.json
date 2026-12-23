@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-011.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[10]",
+    "digest": "sha256:4481a1e55e82ec02d66d293a410f9eb5f0256e6725c7d9066c4ce2593483e567"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forFeature.grantsProvider` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s grantsProvider.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-access-control"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets forFeature.grantsProvider; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-23T16:33:02-05:00"
+}

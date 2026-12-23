@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-028.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "once records the message in the inbox and runs the work in the scope; a second delivery of the same message reports a duplicate and runs nothing.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.once"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-028",
+    "digest": "sha256:4cf4d1779dbbdbe371658fd5cac576a559f9e912d48d2e0328938456ed7a3411"
+  }
+}

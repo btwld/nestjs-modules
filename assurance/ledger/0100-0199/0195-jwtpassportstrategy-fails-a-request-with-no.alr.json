@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-010.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "JwtPassportStrategy fails a request with no token with a 401, and turns a verification that throws into JwtVerifyException.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/passport/jwt-passport.strategy.ts#JwtPassportStrategy"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-28T14:47:18-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-010",
+    "digest": "sha256:aebe3912234bc0cc1f1a54d4920bd9178217ead0a0d044b44ba7a7a0b33b96bc"
+  }
+}

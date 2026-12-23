@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-001.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "softDelete and restore on an entity with no delete date column are refused as a usage error, before the adapter is called.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireDeleteDateColumn"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T07:47:57-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-001",
+    "digest": "sha256:0f602ddfefecdff0ffec1fca2a03afe3cd9871235c852b80a7f438cb234b4afb"
+  }
+}

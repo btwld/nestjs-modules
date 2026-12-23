@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-008.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Hooks run in a fixed order around each operation, transition hooks outside the operation’s own, and several hooks on one method run in the order they are declared.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/hooks/repo-permeator-factory.ts#RepoPermeatorFactory"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:35:54-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-008",
+    "digest": "sha256:fa949fa44dea7ec3b075ccb8c1762a84721539050a7ff6e4f88ccc39be5210d7"
+  }
+}

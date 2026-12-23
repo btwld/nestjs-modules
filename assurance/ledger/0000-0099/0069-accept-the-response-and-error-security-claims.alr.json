@@ -1,0 +1,62 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-007",
+  "title": "Accept the response and error security claims",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-018",
+      "content": {
+        "text": "The built-in list and read handlers rethrow an HTTP exception unchanged and wrap any other error as CRUD_QUERY_ERROR, a 500 with fault internal.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/application/queries/handlers/crud-list.handler.ts#CrudListHandler",
+          "ts:packages/nestjs-crud/src/application/queries/handlers/crud-read.handler.ts#CrudReadHandler",
+          "ts:packages/nestjs-crud/src/infrastructure/exceptions/crud-query.exception.ts#CrudQueryException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-019",
+      "content": {
+        "text": "Every object response a CRUD route returns, other than a file stream, is validated against the route’s response schema (the paginated one for a page, else the resource one), and the schema’s validated output is what is sent.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.serialize",
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.toSchema"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-021",
+      "content": {
+        "text": "An object response for which no response schema resolves is refused with a 500 CRUD_ERROR instead of being sent.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.serialize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-022",
+      "content": {
+        "text": "A handler’s serialization schemas resolve per call, an operation’s own over the controller’s, without changing the stored decorator metadata, so one handler’s resolution never reaches another.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.getOptions"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Accept the response and error security claims\n\n## Context and Problem Statement\n\nCRUD's security claims were written as open proposals, each stating only what\nthe code enforces. They are accepted by area. This decision covers what a\nresponse may hold and how an unexpected error reaches the caller.\n\n## Decision Drivers\n\n- A claim is accepted only with a passing test that asserts its\n  statement.\n- A proposal whose statement a planned change will alter stays open,\n  and is accepted with that change.\n\n## Considered Options\n\n- Accept the area's claims in one record.\n- Accept each claim in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's claims in one record\":\nCRUD-SEC-018, SEC-019, SEC-021 and SEC-022.\n\n### Consequences\n\n- An unexpected handler error is an internal `500` (CRUD-SEC-018).\n- An object response goes through its response schema, resolved for each\n  handler; with no schema it is refused with a `500` instead of being sent\n  (CRUD-SEC-019, CRUD-SEC-021, CRUD-SEC-022).\n- CRUD-SEC-020 stays an open proposal for now.\n\n### Confirmation\n\nCRUD-SEC-018, SEC-019, SEC-021 and SEC-022, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-19.\n\n",
+  "at": "2026-11-19T07:49:58-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:fc150fa42331291285e4203dcf22c8ae41a392f82bb47855850903a99c0b70cf"
+    }
+  ]
+}

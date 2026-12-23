@@ -1,0 +1,13 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-004",
+  "title": "Ship a pattern, not an opinion",
+  "context": "\n# Ship a pattern, not an opinion\n\n## Context and Problem Statement\n\nWhat \"no role logic in shipped code\" forbids.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: \"no role logic in shipped code\" forbids code that enforces\nspecific role logic, not a generic mechanism over implementer data. A\nshipped lookup of the actor's identifiers in an implementer's table, never\ninterpreting them, fits; hard-coded role names or role-based decisions\ndon't.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nNo claim: the decision limits what may be built, not what a module\nguarantees.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\nThe source's example of a fitting mechanism is the\nhome-built `MatrixAuthority`, which was not built (REPOSITORY-DEC-003).\n\nAccepted by Marshall Sorenson on 2026-11-23.\n\n",
+  "at": "2026-11-23T13:55:02-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:4343caa0876f4fefb8c5569159dd497b7ddee44e27dd6f3615f21d8828b45daf"
+    }
+  ]
+}

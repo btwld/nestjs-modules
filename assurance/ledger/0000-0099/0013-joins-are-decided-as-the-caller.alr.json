@@ -1,0 +1,27 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-010",
+  "title": "Joins are decided as the caller",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-027",
+      "content": {
+        "text": "A read joining a relation whose rows an authority governs is decided as read on that entity, as the caller of the ctx the call arrived with; a filter or sort on a column of it the actor may not read is refused, and each joined row holds only the columns the actor may read of it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorizeJoins",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableJoins"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Joins are decided as the caller\n\n## Context and Problem Statement\n\nHow a read that joins into governed rows is decided.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: joins are decided with the caller's ctx, even on an\nungoverned root, and on count too.\n\n- The binding gains `relationsIntoGoverned` (target and junction, by URN).\n  The public `authorizeReach(actions, ctx)` decides a reach through another\n  entity.\n- The junction is decided.\n- An unreadable joined column in a filter or sort is a 403\n  (`relation.field`).\n- Joined rows are trimmed to readable columns after the adapter\n  (`toReadableJoins`), since a join can't name columns.\n- Federated relations are skipped: their own repository decides.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-027, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\nThe source predates the adapter rename and says \"driver\".\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f0bbe990bed6b4bc271cab2d428e534a1b1a1d6ed51e09374b7a4b2e233dba30"
+    }
+  ]
+}

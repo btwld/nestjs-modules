@@ -1,0 +1,145 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-036",
+  "title": "Accept the cascade, activity, hook and write-policy security claims",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-050",
+      "content": {
+        "text": "A relation opted in to cascade is taken out of the parent’s payload and its rows are written through the related entity’s own repository, with the parent’s key set as their foreign key whatever the payload held; they never reach the parent’s adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.peel",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.create",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.linked"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-051",
+      "content": {
+        "text": "A cascade value that is not a list for a to-many relation, or not one row for a to-one relation, is refused with CASCADE_WRITE_REFUSED before anything is written. A to-one relation found with more than one stored row is refused with CASCADE_WRITE_REFUSED (409) before its related rows are written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.listOf",
+          "ts:packages/nestjs-repository/src/exceptions/cascade-write.exception.ts#CascadeWriteException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-055",
+      "content": {
+        "text": "A cascading delete, soft delete or restore finds every related row of every named row first, then removes them through their own repositories, at every depth, before the parent rows are written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.remove"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-057",
+      "content": {
+        "text": "Startup fails for a cascade relation from an entity that can change into append-only rows; from an append-only entity, only its creates cascade.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-boot-checks.ts#checkCascadeTargets"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-059",
+      "content": {
+        "text": "When the store refuses or fails to store a record, the write fails with ACTIVITY_WRITE_FAILED, keeping the store’s refusal status and fault, or as an internal error when the store breaks.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record",
+          "ts:packages/nestjs-repository/src/activity/exceptions/activity-write.exception.ts#ActivityWriteException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-060",
+      "content": {
+        "text": "Startup fails with ACTIVITY_BOOT_CHECK_FAILED for an activity registration on an entity with no primary key; with omit but no values, or omitting a column the entity lacks; whose store is not registered, is the entity itself, is itself recorded, is not append-only or lacks a column of the record; or whose store declares no row scope while the entity is scoped.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-boot-checks.ts#activityBindingOf",
+          "ts:packages/nestjs-repository/src/activity/exceptions/activity-boot.exception.ts#ActivityBootException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-061",
+      "content": {
+        "text": "Hooks registered for an entity in forRoot run on every call to it, whether or not the ctx carries hooks of its own, and with no ctx at all; a repository declaring hooks with no way to resolve them refuses to bind.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/repo-permeator-factory.ts#RepoPermeatorFactory"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-062",
+      "content": {
+        "text": "A call is decided, and its scope resolved, before its hooks run, so a hook cannot change who it is decided for; a hook passing its options or ctx to another repository is decided there as its caller, and the columns a hook adds to a related row are checked as the caller’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveRowScopeContext"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-063",
+      "content": {
+        "text": "Startup fails with HOOK_BOOT_CHECK_FAILED for a hook with no repository-hook decorator, one decorated for another subsystem, one the container cannot resolve, and the same hook class registered twice for one entity.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/hook-boot-checks.ts#checkHooksUsable",
+          "ts:packages/nestjs-repository/src/exceptions/hook-boot.exception.ts#HookBootException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-065",
+      "content": {
+        "text": "Startup fails with WRITE_POLICY_BOOT_CHECK_FAILED for an append-only entity with a delete date column and, with requireWritePolicyDeclaration, for an entity with no write policy.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkNoSoftDeleteOnAppendOnly",
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkWritePolicyCompleteness"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-066",
+      "content": {
+        "text": "resolveCorrectionChain follows a record’s corrections, with the caller’s ctx, and throws CORRECTION_CHAIN_DEPTH rather than return a superseded record when the chain is longer than maxDepth (100 when not given).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/resolve-correction-chain.ts#resolveCorrectionChain",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-depth.exception.ts#CorrectionChainDepthException"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Accept the cascade, activity, hook and write-policy security claims\n\n## Context and Problem Statement\n\nThe repository's security claims were written as open proposals, each stating\nonly what the code enforces. They are accepted by area. This decision covers\ncascades, activity records, hooks and write policy.\n\n## Decision Drivers\n\n- A claim decided by a more specific record is accepted there.\n\n## Considered Options\n\n- Accept the area's claims in one record.\n- Accept each claim in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's claims in one record\":\nREPOSITORY-SEC-050, SEC-051, SEC-055, SEC-057, SEC-059 to SEC-063, SEC-065\nand SEC-066.\n\n### Consequences\n\n- The area's other claims are accepted in the records that decide them:\n  REPOSITORY-DEC-012 (SEC-052), DEC-017 (SEC-053), DEC-020 (SEC-054,\n  SEC-056) and DEC-029 (SEC-058, SEC-064).\n\n### Confirmation\n\nThe eleven claims above, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-17. Superseded for\nREPOSITORY-SEC-066 only by REPOSITORY-DEC-041.\n\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:05dfda7ae9319805627e79ae140c440d2333b0dc25721a551a4ba267d2bfbcfa"
+    }
+  ]
+}

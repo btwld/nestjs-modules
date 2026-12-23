@@ -1,0 +1,27 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-019",
+  "title": "Row scope `{ access: 'public' }` becomes `'open'`",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-021",
+      "content": {
+        "text": "An entity declared scoped has its rows scoped by a resolver, built on RowScopeBase or written to RowScopeInterface, from the scope on the caller’s RowScopeCtx.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase",
+          "ts:packages/nestjs-repository/src/row-scope/interfaces/row-scope.interface.ts#RowScopeInterface"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Row scope `{ access: 'public' }` becomes `'open'`\n\n## Context and Problem Statement\n\nPart of a round of vocabulary decisions across access control and the\nrepository.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: row scope's `{ access: 'public' }` becomes `'open'`, like\nauthority's. `@PublicRoute()` keeps its name.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-FEAT-021, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository;\nbuilt in commit `267a0b95`. The source records that the step carried no\nBREAKING CHANGE footers, by Marshall Sorenson's decision.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:0f0a848f02da9f5b941013b004c496f76b6b3699aa9f279fcf932dca335fcd86"
+    }
+  ]
+}

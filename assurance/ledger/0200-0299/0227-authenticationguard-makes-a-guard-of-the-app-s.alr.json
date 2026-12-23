@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-019.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@AuthenticationGuard() makes a guard of the app’s own count as an authentication guard for the route audit.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/decorators/authentication-guard.decorator.ts#AuthenticationGuard"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "AUTHN-INV-015"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:23:11-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-019",
+    "digest": "sha256:8fc535543e2ce15ad9f1552ef5e81868b2cea50e13f5798234b6a7d3797c07be"
+  }
+}

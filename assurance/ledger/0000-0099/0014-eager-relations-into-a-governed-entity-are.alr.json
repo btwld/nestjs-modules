@@ -1,0 +1,27 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-011",
+  "title": "Eager relations into a governed entity are refused at boot",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-010",
+      "content": {
+        "text": "An entity registered with allowEagerRelations that has a relation into rows an authority governs fails startup with AUTHORITY_BOOT_CHECK_FAILED_ERROR, and one with a relation into rows with a row scope fails startup with ROW_SCOPE_BOOT_CHECK_FAILED.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkEagerRelationsIntoGoverned",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkEagerRelationsIntoScoped"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Eager relations into a governed entity are refused at boot\n\n## Context and Problem Statement\n\nEager results: no query names them.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: an eager opt-in into a governed entity is refused at boot with\n`AuthorityBootException`, as `relationsIntoScoped` is for row scope.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-010, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:4a14b3f2eeece60ca6dd8a5c2b79e8a999880d952e78fd67270289e29def8203"
+    }
+  ]
+}

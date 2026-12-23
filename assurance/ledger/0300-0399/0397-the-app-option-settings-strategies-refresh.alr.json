@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-009.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[8]",
+    "digest": "sha256:bf0fc3ac89ce96b725ede2442f768ed4e4574f6a9d9a48fe9a20ac7a7896a8e3"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `settings.strategies.refresh.jwtFromRequest` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-006). When it is absent: The token is read from the refreshToken body field.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-authentication"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets settings.strategies.refresh.jwtFromRequest; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-25T11:23:11-05:00"
+}

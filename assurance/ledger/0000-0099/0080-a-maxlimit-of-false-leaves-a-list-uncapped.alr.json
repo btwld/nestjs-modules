@@ -1,0 +1,30 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-018",
+  "title": "A maxLimit of false leaves a list uncapped",
+  "settles": [
+    {
+      "claim": "CRUD-OVR-001",
+      "content": {
+        "text": "In an app that registers CRUD only through forRoot and forFeature, a maxLimit of false in forRoot’s settings leaves every list route with no maxLimit of its own uncapped, and @CrudMaxLimit(false) leaves its route uncapped. A list with no limit then returns every row.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-031"
+        ]
+      }
+    }
+  ],
+  "context": "\n# A maxLimit of false leaves a list uncapped\n\n## Context and Problem Statement\n\nCRUD-SEC-031 caps every list. Some lists read a table that stays small and\nshould return every row. How does an app say so?\n\n## Decision Drivers\n\n- An opt-out of a security default is registered as an override, so it\n  shows among the module's claims.\n- The opt-out is explicit: no value but `false` turns the cap off.\n\n## Considered Options\n\n- `maxLimit: false`, in `forRoot`'s settings or as `@CrudMaxLimit(false)`.\n- A very large `maxLimit`.\n\n## Decision Outcome\n\nChosen option: \"`maxLimit: false`\". In `forRoot`'s settings it uncaps every\nlist route with no `maxLimit` of its own; `@CrudMaxLimit(false)` uncaps its\nroute. A list with no `limit` then returns every row. Like CRUD-SEC-031, it\nis stated for an app that registers CRUD only through `forRoot` and\n`forFeature`.\n\n### Consequences\n\n- Good, because an uncapped list is visible in the code and the module's claims.\n- Bad, because an uncapped list on a growing table returns more rows over\n  time.\n\n### Confirmation\n\nCRUD-OVR-001, accepted in this decision.\n\n## More Information\n\nAccepted by Marshall Sorenson on 2026-11-20.\n\n",
+  "at": "2026-11-20T08:10:29-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3344618f345bf11d3b3fa91eb1d974cea8d05340746f7b4101495d2c4715a336"
+    }
+  ]
+}

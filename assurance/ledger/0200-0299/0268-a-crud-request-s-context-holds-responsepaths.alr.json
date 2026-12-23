@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-031.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A CRUD request’s context holds responsePaths: every field path of one record the route’s response schema sends, without array positions. It is undefined when that schema’s output can’t be described in full, as when it transforms the record or passes unknown keys through. The array is frozen, and each read of the context gets its own copy, so code that runs before a request policy can’t change the paths the policy reads.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/crud-response-paths.util.ts#crudResponsePaths",
+        "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T09:18:26-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-031",
+    "digest": "sha256:d1c1a87fa2d1114fb38fdc48401c857419d139cde85178b31a98857f2afa41f6"
+  }
+}

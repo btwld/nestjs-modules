@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-035.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The CRUD decorators document each route’s responses and body, and CrudApiBody adds body options.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/openapi/crud-api-body.decorator.ts#CrudApiBody"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-INV-020"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-035",
+    "digest": "sha256:bf2aba815bfca68112c4484785e3e7f0b1385cebaee0161922dcfbfa402f22ca"
+  }
+}

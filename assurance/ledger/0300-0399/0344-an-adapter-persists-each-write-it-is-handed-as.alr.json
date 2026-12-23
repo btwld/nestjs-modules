@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-033.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An adapter persists each write it is handed as its verb says, and returns the stored row (adapter contract).",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doCreate"
+      ],
+      "enforced": true
+    },
+    "reason": "Proposed as a guarantee; not yet meant to hold."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-033",
+    "digest": "sha256:b4f0c01a1feb9fb7789e1443576ba4821b7740283613f4286bc5a4fd2f9ab8df"
+  }
+}

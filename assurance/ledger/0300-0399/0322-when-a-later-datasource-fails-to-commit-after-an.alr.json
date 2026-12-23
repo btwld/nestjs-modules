@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-014.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "When a later datasource fails to commit after an earlier one committed, commitAll rejects with TRANSACTION_HEURISTIC_COMMIT, and the committed one is not rolled back.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.commitAll",
+        "ts:packages/nestjs-repository/src/exceptions/transaction-heuristic-commit.exception.ts#TransactionHeuristicCommitException"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-014",
+    "digest": "sha256:2cd973bb5e8cb25a4dea889e2f8e32a2892659aca446425cff24f5cae8ae8232"
+  }
+}

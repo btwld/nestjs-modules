@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-024.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Every registration of the module, register() included, adds the user overlay as an application-wide interceptor and the requireAuth audit rule, and with settings.strategies.jwt the application-wide guard.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/authentication.module-definition.ts#createAuthenticationProviders"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-28T14:47:18-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-024",
+    "digest": "sha256:5866297a95cda1ac45b4fb83aa720b8b4c5dfa1dbd257fa6263b18c510988f45"
+  }
+}

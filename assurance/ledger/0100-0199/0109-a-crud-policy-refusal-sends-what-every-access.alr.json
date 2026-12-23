@@ -1,0 +1,20 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-015",
+  "title": "A CRUD policy refusal sends what every access refusal sends",
+  "answers": [
+    {
+      "statement": "ACCESS-FND-007",
+      "outcome": "declined",
+      "reason": "ACCESS-DEC-015 concluded that a CRUD policy refusal needs no cover of its own for what it sends: AccessRefusedException builds its message from the action and the resource whoever throws it, and ACCESS-SEC-023's end-to-end test covers what a field refusal sends."
+    }
+  ],
+  "context": "\n# A CRUD policy refusal sends what every access refusal sends\n\n## Context and Problem Statement\n\nACCESS-SEC-045 states what a CRUD policy refusal holds: an\nAccessRefusedException whose context holds the refusal and the refused\nfields. Its covers check the exception and its context, not the response\nbody it is sent as (ACCESS-FND-007). Does the policy's refusal need a cover\nof its own for what it sends, under SHARED-DEC-011 and SHARED-DEC-015?\n\n## Decision Drivers\n\n- SHARED-DEC-011: a refusal's message names the action and what it\n  governs; its category stays in the context.\n- SHARED-DEC-015: an exception's message is wire-safe.\n- A guarantee the exception class holds for every caller is tested once.\n\n## Considered Options\n\n- Settle it: the message is the exception class's, whoever throws it.\n- Add a cover of the CRUD policy refusal's body through a real CRUD app.\n\n## Decision Outcome\n\nChosen option: \"Settle it\". AccessRefusedException's constructor takes only\nthe refusal's details and builds its message from the action and the\nresource, \"Not allowed to %s %s\"; no thrower, the CRUD policy included,\ncan give it another. What any access refusal sends is what the CRUD\npolicy's sends.\n\n### Consequences\n\n- Good, because the body is tested where it is decided, the exception\n  class, not once per thrower.\n- Bad, because a thrower that wrapped or replaced the exception would not\n  be caught here; none does.\n\n### Confirmation\n\n`src/gateways/http/__tests__/access-control.e2e-spec.ts` › \"checks the\nfields a handler names under the grant the route let the caller in on\"\n(ACCESS-SEC-023): through a real application, a field refusal is sent with\nthe message \"Not allowed to update user\", while the refusal and the\nrefused fields are in the exception's context only. ACCESS-SEC-045's own\ncovers, in `access-control-crud.policy.spec.ts`, show the policy's refusal\nis that exception.\n\n## More Information\n\nSettles ACCESS-FND-007. Decided by Marshall Sorenson on 2026-11-28.\n\n",
+  "at": "2026-11-28T18:38:46-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a68e1dfaba47a9308efcc266a571554703e3e9bdc1c3586e861948d46f43e78e"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-013",
+  "title": "A write's pre-read is not narrowed",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-027",
+      "content": {
+        "text": "The row update, replace, delete, softDelete and restore read before writing is read with no select, within or join.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getOneOrFail"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-002"
+        ]
+      }
+    }
+  ],
+  "context": "\n# A write's pre-read is not narrowed\n\n## Context and Problem Statement\n\nUpdate, replace, delete, softDelete and restore read their row first, to\nhand it to the repository's write. Should that read be narrowed by the\nroute's select, within or join, as a read route's is?\n\n## Decision Drivers\n\n- The repository names a write's row from the row it is given\n  (REPOSITORY-SEC-002); a narrowed or joined row is not that row.\n- The row read first is never the write's answer (CRUD-SEC-030).\n\n## Considered Options\n\n- Read the row with no select, within or join.\n- Read it narrowed by the route.\n\n## Decision Outcome\n\nChosen option: \"Read the row with no select, within or join\". The pre-read\nonly names the row; what the caller sees is decided by the answer, not by\nthis read.\n\n### Consequences\n\n- Good, because the write is handed the whole row the repository expects.\n- Bad, because the pre-read reads columns the route would not return.\n\n### Confirmation\n\nCRUD-SEC-027, accepted in this decision.\n\n## More Information\n\nAccepted by Marshall Sorenson on 2026-11-20.\n\n",
+  "at": "2026-11-20T08:10:29-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:27976f3b42d56484c247d70df3b2ed6ca1e2af8ee991441b51c6dc9f04a772e5"
+    }
+  ]
+}

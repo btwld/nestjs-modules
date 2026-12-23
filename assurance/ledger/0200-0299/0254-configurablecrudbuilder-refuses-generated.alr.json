@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-016.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "ConfigurableCrudBuilder refuses generated operations that resolve to the same method name.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.validateOperations"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:13:52-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-016",
+    "digest": "sha256:653804ac58d33d29102fe3dcd63f3b7b625f7118b09290fb639f0a43dceb8510"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-008.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A softDelete route soft deletes the row it names and answers 204.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/operations/crud-soft-delete.decorator.ts#CrudSoftDelete"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-001",
+        "CRUD-SEC-027"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-008",
+    "digest": "sha256:88a769346527d6b8d7f23e3617fccee5a92521d1c2f93b0538585c9ed7aeca8b"
+  }
+}

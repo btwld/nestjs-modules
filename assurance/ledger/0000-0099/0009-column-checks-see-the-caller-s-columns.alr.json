@@ -1,0 +1,27 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-006",
+  "title": "Column checks see the caller's columns",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-023",
+      "content": {
+        "text": "Read and write column checks run on the call as the caller and its hooks shaped it, before the row-scope resolver adds or stamps its columns, so the actor needs no rights on those.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Column checks see the caller's columns\n\n## Context and Problem Statement\n\nA column check can decide \"what the caller asked\" (after hooks, before row\nscope) or \"what runs\", which includes the columns row scope stamps, such as\n`tenantId`.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\n- Check what the caller asked: after hooks, before row scope stamps.\n- Check what runs, including row-scope-stamped columns.\n\n## Decision Outcome\n\nChosen option: \"Check what the caller asked\". Column checks run after hooks\nand before row scope stamps its own columns.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-023, accepted in this decision.\n\n## Pros and Cons of the Options\n\n### Check what runs, including row-scope-stamped columns\n\n- Bad, because the actor would then need rights on the stamped columns.\n\n## More Information\n\nSource: notes kept outside the repository.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:07d0dcb5340002e3c331a9415ec13590ce31d2f01c5eb9a8c0ce3f58918e3bf9"
+    }
+  ]
+}

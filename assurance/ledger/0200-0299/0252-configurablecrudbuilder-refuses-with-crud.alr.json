@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-014.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "ConfigurableCrudBuilder refuses, with CRUD_DECORATOR_ERROR, a controller class with no entity metadata.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.build",
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.buildHybrid"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:13:52-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-014",
+    "digest": "sha256:eb1b1142eb0eeea07fd3cf377713b4c6b38e82f06f85b8f2493f05cfbc6b82c0"
+  }
+}

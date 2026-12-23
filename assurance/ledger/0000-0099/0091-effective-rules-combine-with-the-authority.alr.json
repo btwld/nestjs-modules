@@ -1,0 +1,26 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-006",
+  "title": "Effective rules combine with the authority",
+  "settles": [
+    {
+      "claim": "ACCESS-INV-002",
+      "content": {
+        "text": "effectiveRules returns the rules the acting actor is decided by, for a UI: with no authority, or one that gives no rules, the actor’s own; otherwise the authority’s rules on the subjects it decides, the actor’s allows on the subjects it leaves out, and every deny the actor holds. Allows come first, and each rule is a copy holding only action, subject, fields and inverted.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Effective rules combine with the authority\n\n## Context and Problem Statement\n\n`effectiveRules` shows a caller what they may do. Which rules does it\nreturn under an authority?\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: an authority may expose `rulesFor`. Outside `except`,\n`effectiveRules` returns the authority's allows plus every deny; inside\n`except`, the actor's own rules. Each rule is a copy holding only\n`action`, `subject`, `fields` and `inverted`. A custom authority without\n`rulesFor` keeps the actor's own rules, documented.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nACCESS-INV-002 and its covering tests.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n\nDecided by Marshall Sorenson on 2026-11-15. Accepted on 2026-11-24.\n\n",
+  "at": "2026-11-24T15:29:28-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2b772ba9afb9d6f24580fcb083563fe8792cfce81bf6f9404aa58e614a6abbde"
+    }
+  ]
+}

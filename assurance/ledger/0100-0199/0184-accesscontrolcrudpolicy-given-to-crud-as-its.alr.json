@@ -1,0 +1,35 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-030.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "AccessControlCrudPolicy, given to CRUD as its request policy, checks a request’s query fields and body under the grant the route let the call through on.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-001",
+        "CRUD-SEC-002",
+        "ACCESS-SEC-039",
+        "ACCESS-SEC-040",
+        "ACCESS-SEC-041",
+        "ACCESS-SEC-042",
+        "ACCESS-SEC-043",
+        "ACCESS-SEC-044",
+        "ACCESS-SEC-045"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-030",
+    "digest": "sha256:a03f0bc987f84acf8355e2d5507a741a90a90e8f68db09a15fbf173375e79917"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "authority.except names resources the authority doesn’t govern, which the actor’s grants then decide alone.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-SEC-008",
+        "ACCESS-SEC-009",
+        "ACCESS-SEC-010"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-007",
+    "digest": "sha256:693aac95428794620c2de56aa9dc5907741f68124542ccbd7ecc72a2275d1e47"
+  }
+}

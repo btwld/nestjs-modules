@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-001.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[0]",
+    "digest": "sha256:2470a8eb5fa9f1ac0fc60812462ac46085ce03ab984ea3ff3f1dc026d8a7cac2"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `settings.jwt` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-002). When it is absent: No keys: a strategy that needs them refuses at startup, and signing or verifying a token otherwise fails at the first call.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-authentication"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets settings.jwt; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-25T11:23:11-05:00"
+}

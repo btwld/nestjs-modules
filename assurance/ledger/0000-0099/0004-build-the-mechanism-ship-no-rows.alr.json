@@ -1,0 +1,13 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-005",
+  "title": "Build the mechanism, ship no rows",
+  "context": "\n# Build the mechanism, ship no rows\n\n## Context and Problem Statement\n\nThe authority rows themselves (who may create, update, approve, correct,\nreconcile, void or delete each object) were not yet decided, while the\nobject catalogue and authority mechanism were considered safe to build.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: build the mechanism; ship no rows. The modules ship the\nenforcement mechanism and no rows, presets or defaults. The rows are out of\nscope.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-FEAT-028, accepted, with its covering tests.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository. The\nhandoff is undated; the date is its file's last modification.\n\nAccepted by Marshall Sorenson on 2026-11-23.\n\n",
+  "at": "2026-11-23T13:55:02-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6167c2f029fc64fc762008b1c4049a7511ecc42e0e14a8b266809700469d51e6"
+    }
+  ]
+}

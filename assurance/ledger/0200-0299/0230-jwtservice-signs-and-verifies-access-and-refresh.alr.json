@@ -1,0 +1,30 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-022.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "JwtService signs and verifies access and refresh tokens with their settings.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "AUTHN-SEC-014",
+        "AUTHN-SEC-016",
+        "AUTHN-SEC-017",
+        "AUTHN-SEC-018"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:23:11-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-022",
+    "digest": "sha256:505b1131d9fc73f9780ec53b735a856b2f8d9c82fe6d5b947e849330dac9171a"
+  }
+}

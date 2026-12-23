@@ -1,0 +1,32 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-026.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The verify and validate queries check a token’s signature, and its user through the user port.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-token.handler.ts#ValidateTokenHandler.execute",
+        "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "AUTHN-SEC-009",
+        "AUTHN-SEC-010",
+        "AUTHN-SEC-011",
+        "AUTHN-SEC-012",
+        "AUTHN-SEC-013"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:23:11-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-026",
+    "digest": "sha256:2633e414be8fbf3bc23c8837816d159fee30c550137e90e54a965e90ad1c7b0e"
+  }
+}

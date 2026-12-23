@@ -1,0 +1,26 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-002.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "On a versioned entity, update and replace always hand the adapter a version guard taken from the row passed, overwriting one the caller supplied; delete, softDelete and restore hand one only when the caller states expectedVersion. A stated expectedVersion other than the row’s version is refused with OPTIMISTIC_LOCK_CONFLICT (409) before the adapter, also on a row already soft-deleted. A row passed without its version where a guard is needed, or expectedVersion on an entity with no version column, is refused as a usage error.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveVersionGuard",
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertExpectedVersion",
+        "ts:packages/nestjs-repository/src/exceptions/optimistic-lock.exception.ts#OptimisticLockException"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T07:47:57-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-002",
+    "digest": "sha256:1f6999b7da193d436a041b8641828aad0f80a84e9c7611ace9a5e5b712d68b1e"
+  }
+}

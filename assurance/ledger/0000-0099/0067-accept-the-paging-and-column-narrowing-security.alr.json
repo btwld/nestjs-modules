@@ -1,0 +1,43 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-005",
+  "title": "Accept the paging and column narrowing security claims",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-007",
+      "content": {
+        "text": "In the CRUD adapter, list and read pass a request’s select fields, with the persist and primary columns, to the repository as select. Without select fields they pass the route’s columns, with the persist and primary columns, as within, when that list is not empty.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getReadColumns"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-FEAT-031",
+          "REPOSITORY-SEC-022",
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-009"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-014",
+      "content": {
+        "text": "In the CRUD adapter, on a route with maxLimit, a limit (from the request, else the route) above maxLimit is taken as maxLimit, and list takes maxLimit when neither gives one.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Accept the paging and column narrowing security claims\n\n## Context and Problem Statement\n\nCRUD's security claims were written as open proposals, each stating only what\nthe code enforces. They are accepted by area. This decision covers how a list\nor read is narrowed to columns and how a page is capped.\n\n## Decision Drivers\n\n- A claim is accepted only with a passing test that asserts its\n  statement.\n- The repository narrows column reads; CRUD tells it what the route and\n  the caller ask for.\n\n## Considered Options\n\n- Accept the area's claims in one record.\n- Accept each claim in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's claims in one record\":\nCRUD-SEC-007 and SEC-014.\n\n### Consequences\n\n- Read narrows the same way as List (CRUD-SEC-007).\n- A route's `maxLimit` caps a larger requested limit (CRUD-SEC-014).\n- CRUD-SEC-027 stays an open proposal for now.\n\n### Confirmation\n\nCRUD-SEC-007 and SEC-014, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-19. Read narrowing like List was\ndecided on 2026-11-14.\n\n",
+  "at": "2026-11-19T07:49:58-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:07a41b742ec1a54a14884c302c2492abe9cea2cd5b0c974aeb53d54b47015eef"
+    }
+  ]
+}

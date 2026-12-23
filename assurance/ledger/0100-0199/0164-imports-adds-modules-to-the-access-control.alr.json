@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-010.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "imports adds modules to the access control module, for an async options factory to inject from.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/infrastructure/config/interfaces/access-control-options-extras.interface.ts#AccessControlOptionsExtrasInterface"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-010",
+    "digest": "sha256:dfb73aedd2b109909f6bf564cb345286721bd2300ef68075a15779c8d8461282"
+  }
+}

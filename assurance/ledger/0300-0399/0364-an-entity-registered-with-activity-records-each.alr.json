@@ -1,0 +1,31 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-024.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An entity registered with activity records each write in an append-only store, with the changed columns’ values when values is set, less those omit names.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "REPOSITORY-SEC-029",
+        "REPOSITORY-SEC-058",
+        "REPOSITORY-SEC-059",
+        "REPOSITORY-SEC-060",
+        "REPOSITORY-INV-007"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T09:08:39-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-024",
+    "digest": "sha256:ce533643070b447bb3efc05e7ffbfea9b4ec39291ca433f2c7b5454b2bb4e3ca"
+  }
+}

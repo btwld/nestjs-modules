@@ -1,0 +1,31 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-011.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "create and createMany insert new rows.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.create",
+        "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.createMany"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "REPOSITORY-SEC-001",
+        "REPOSITORY-SEC-004",
+        "REPOSITORY-SEC-024",
+        "REPOSITORY-SEC-045"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T09:08:39-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-011",
+    "digest": "sha256:97717c660389f08b8a5c640696d47492f4e77514914b08a5af38d5c4236a1c1d"
+  }
+}

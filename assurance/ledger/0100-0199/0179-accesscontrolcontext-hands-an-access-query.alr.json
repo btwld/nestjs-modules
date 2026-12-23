@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-025.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "AccessControlContext hands an access query service the call’s context, its execution context and request, the permitted grant and the ability.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/access-control.context.ts#AccessControlContext"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-SEC-027"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-025",
+    "digest": "sha256:9fffb2db1de7608180f77d86de93e53c76458f15552f0612fb9d12a6015ad4f4"
+  }
+}

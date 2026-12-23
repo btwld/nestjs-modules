@@ -1,0 +1,29 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-001.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "forRoot, forRootAsync, register and registerAsync each give a module providing the access control service, the guard and the response filter, configured from the options.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-INV-001",
+        "ACCESS-INV-008",
+        "ACCESS-SEC-034"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-001",
+    "digest": "sha256:dafe8ec901214d515aa3c707ad4b391bc7e2a601004833505ebf3847e4f265cf"
+  }
+}

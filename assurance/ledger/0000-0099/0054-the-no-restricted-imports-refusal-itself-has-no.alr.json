@@ -1,0 +1,19 @@
+{
+  "type": "statement",
+  "id": "CRUD-FND-014",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "notes",
+  "content": "The no-restricted-imports refusal itself has no cover: the CRUD-FEAT-040 covers scan today's sources, not the lint rule that keeps them so.",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/assurance/findings.json",
+    "key": "CRUD-FND-014",
+    "digest": "sha256:5f0f124c4fc59e15a58dc166fecad9b7a6ff915bf9cb2e326be378f209524af0"
+  },
+  "ext": {
+    "assurance": {
+      "fingerprint": "CRUD-FEAT-040|untested"
+    }
+  },
+  "at": "2026-11-18T22:04:09-05:00"
+}

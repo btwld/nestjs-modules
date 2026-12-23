@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-027.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A database error the adapter describes reaches the caller as a RepositoryDatabaseException naming the database and its own code.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/exceptions/repository-database.exception.ts#RepositoryDatabaseException"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "REPOSITORY-SEC-076"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T09:08:39-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-027",
+    "digest": "sha256:5bc1f5b20014c93fead1dc4f9d7122e5266e55c5a7028fb81919b0720e64964f"
+  }
+}

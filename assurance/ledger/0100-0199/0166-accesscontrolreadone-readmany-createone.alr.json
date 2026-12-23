@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-012.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "AccessControlReadOne, ReadMany, CreateOne, CreateMany, UpdateOne, ReplaceOne, DeleteOne, SoftDeleteOne and RestoreOne each grant one fixed action on the resource given.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-read-one.decorator.ts#AccessControlReadOne"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-SEC-016"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-012",
+    "digest": "sha256:13d3b2de8846c1f1b7a81dd8e5f82df97fe1625a29d064e5c4089d5c3aa7b778"
+  }
+}

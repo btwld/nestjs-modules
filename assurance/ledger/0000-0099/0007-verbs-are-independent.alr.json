@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-004",
+  "title": "Verbs are independent",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-015",
+      "content": {
+        "text": "On a governed entity, find, findOne, findAndCount and count are decided as read; create and createMany as create; update and replace as update; upsert as both create and update; delete and deleteMany as delete; softDelete as soft delete; restore as restore. A write that sets the delete date to a non-null value is also decided as soft delete. A refusal is AUTHORITY_REFUSED_ERROR (403), and nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorizeDeleteDate",
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-refused.exception.ts#AuthorityRefusedException"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Verbs are independent\n\n## Context and Problem Statement\n\nWhether a write needs the read verb as well as its own.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: a write needs only its own verb. Row scope stays a separate\nfeature.\n\n### Consequences\n\n- Row scope's pre-read is a call the repository makes itself, which no\n  authority decides (REPOSITORY-DEC-005), so on a scoped entity a write-only\n  actor can still write its own rows.\n\n### Confirmation\n\nREPOSITORY-SEC-015, still an open proposal.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:71389b17613a1b2abe6ea73f177d04b577ec30323418153a5dcdc699cc9a1f3f"
+    }
+  ]
+}

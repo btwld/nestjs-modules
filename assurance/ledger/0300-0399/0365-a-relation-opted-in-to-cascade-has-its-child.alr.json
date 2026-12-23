@@ -1,0 +1,34 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-025.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A relation opted in to cascade has its child rows created, updated, deleted, soft deleted and restored with the parent; a restore of a parent that is not deleted restores no child row.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "REPOSITORY-SEC-050",
+        "REPOSITORY-SEC-051",
+        "REPOSITORY-SEC-052",
+        "REPOSITORY-SEC-053",
+        "REPOSITORY-SEC-054",
+        "REPOSITORY-SEC-055",
+        "REPOSITORY-SEC-056",
+        "REPOSITORY-SEC-057"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T09:08:39-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-025",
+    "digest": "sha256:075dac5a57b1277ce2a3b78eb33080063f25604a3e19c5e237945d04c6e80c6c"
+  }
+}

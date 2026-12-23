@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-027.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A CRUD handler is given the CRUD context, with the path params parsed to their declared types.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudCtx"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-024",
+        "CRUD-INV-011"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-027",
+    "digest": "sha256:4898aee824fea0e77b611971b8c14c5039e85d4f8679c7f99fb13e9f8124ec69"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-027.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A Token publishes TokenIssuedEvent when issued and TokenRevokedEvent when revoked.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/domain/aggregates/token.aggregate.ts#Token"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "AUTHN-INV-006",
+        "AUTHN-INV-007"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:23:11-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-027",
+    "digest": "sha256:f4f7fda28694d45502a22d715eff4cea9bb35172663bc24721eda03a5c9f75d8"
+  }
+}

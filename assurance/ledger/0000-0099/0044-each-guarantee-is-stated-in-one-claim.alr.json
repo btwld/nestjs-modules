@@ -1,0 +1,40 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-028",
+  "title": "Each guarantee is stated in one claim",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-009",
+      "content": {
+        "text": "Every row the adapter returns to find, findOne, findAndCount and each write is checked before it reaches the caller: every enumerable own property of a result row, and of each relation it holds, must be an own column, or a joined relation holding only that relation’s own columns; anything else throws REPOSITORY_QUERY_ERROR, and so does a joined relation missing from a row. On a read that selects columns, a row’s own columns must be among them, or it throws the same way. A row-scope resolver that hands back a read selecting more than it was handed, or nothing, is refused with REPOSITORY_QUERY_ERROR before the adapter. A property whose value is undefined is not counted.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertRows",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertSelectKept",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.checkedRow",
+          "ts:packages/nestjs-repository/src/exceptions/repository-query.exception.ts#RepositoryQueryException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-OVR-003",
+      "content": {
+        "text": "A RowScopeBase relax function names the scope columns a caller is not held to on reads; those columns add no equality to its reads.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.relaxedColumns"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Each guarantee is stated in one claim\n\n## Context and Problem Statement\n\nFour places in the repository module stated one guarantee in two\nstatements. A guarantee stated twice can drift apart, and its covers split\nbetween the two.\n\n## Decision Drivers\n\n- Each guarantee has one statement and one set of covers.\n- A feature and the security claim that enforces it are not duplicates.\n\n## Considered Options\n\n- Keep every claim as written.\n- State each guarantee in one claim, and drop it from the other.\n\n## Decision Outcome\n\nChosen option: \"State each guarantee in one claim\".\n\n- REPOSITORY-SEC-042 (what a row scope resolver returns is checked) is\n  dropped. REPOSITORY-SEC-001, SEC-003, SEC-006, SEC-007 and SEC-008 each\n  already state their check as applying after the row-scope resolver, and\n  SEC-042's two covers already name SEC-003 and SEC-006.\n- REPOSITORY-SEC-013 no longer states that a governed entity with no\n  authority attached fails when the module initializes; REPOSITORY-SEC-073\n  owns the init-time checks.\n- REPOSITORY-OVR-003 no longer states that writes are not relaxed;\n  REPOSITORY-SEC-046 states it.\n- REPOSITORY-SEC-009 and REPOSITORY-FEAT-001 both stay. FEAT-001 is the\n  promise not to load relations nobody joined, and SEC-009 is the refusal\n  that enforces it, already in FEAT-001's `dependsOn`.\n\n### Consequences\n\n- The id REPOSITORY-SEC-042 stays recorded as dropped and is never\n  reused.\n\n### Confirmation\n\nThe coverage check of the time: REPOSITORY-SEC-042 is dropped in this\ndecision, and no test covers it.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-17.\n\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:68effba44b1730afbf5aabb74097bcfa8e71a7a52f9750910569de8ce8e1e21a"
+    }
+  ]
+}

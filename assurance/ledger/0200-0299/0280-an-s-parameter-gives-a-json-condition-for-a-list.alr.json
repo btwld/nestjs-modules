@@ -1,0 +1,30 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-011.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An s parameter gives a JSON condition for a list, in place of filter and or.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseSearchQueryParam"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-004",
+        "CRUD-SEC-011",
+        "CRUD-SEC-012",
+        "CRUD-INV-028"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-011",
+    "digest": "sha256:6c9fced0c448f6564b5717bd30fffc13fb8d68ddc5a9d7d09b9d91e896042e5c"
+  }
+}

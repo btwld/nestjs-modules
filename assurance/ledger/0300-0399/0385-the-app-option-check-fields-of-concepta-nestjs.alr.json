@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-013.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[12]",
+    "digest": "sha256:1ebc5b098c8e5f60b11e58f80d9ff354bca2bf7bc88aba07ec1038df7b5df522"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `check.fields` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-014). When it is absent: can and assert check the resource only: a deny naming fields doesn’t refuse, and an allow naming some fields lets the resource through.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-access-control"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets check.fields; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-23T16:33:02-05:00"
+}

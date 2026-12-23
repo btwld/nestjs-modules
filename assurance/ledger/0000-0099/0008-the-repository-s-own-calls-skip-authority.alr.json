@@ -1,0 +1,64 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-005",
+  "title": "The repository's own calls skip authority",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-029",
+      "content": {
+        "text": "The activity record of a decided write is written to its store without the store’s authority deciding it; a caller writing or reading the store directly is decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#internalCall"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-030",
+      "content": {
+        "text": "The read RowScopeBase makes to check that a row a write names is the caller’s is not decided by the entity’s authority, so an actor who may write but not read can write a row of theirs; a read the actor makes is decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.precheck",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#internalCall"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-031",
+      "content": {
+        "text": "The reads a cascade makes to find the related rows it writes or removes are not decided by the related entity’s authority; the writes themselves are decided as their caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.sync",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.remove"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-033",
+      "content": {
+        "text": "internalCall and linkedCall are exported from no entry point. A mark applies only to the options object it was made with, and only on the repository it names: a later call on the same ctx is decided as its caller. A read’s hooks are handed a copy of its options, never the marked object, so options a hook passes to any repository, the same one included, are decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#isInternalCall",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.hookOptions",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#linkedColumns"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# The repository's own calls skip authority\n\n## Context and Problem Statement\n\nThe repository makes calls of its own, such as activity record writes and\nrow scope's pre-check read. The question was how those calls are decided.\n\n## Decision Drivers\n\n- \"If the call originates from the system, bypass\" (Marshall Sorenson).\n\n## Considered Options\n\n- Calls the system itself makes skip authority.\n- A declared system actor for those calls.\n\n## Decision Outcome\n\nChosen option: \"Calls the system itself makes skip authority\".\n\n- Activity record writes and row scope's pre-check `findOne` skip authority.\n- Cascade child writes, hooks and `system:` actors are checked.\n- The adapter's pre-reads (`findByKey`, `assertNotExisting`,\n  `assertAllStored`) aren't repository calls, so there is nothing to check.\n- The marker is private to nestjs-repository and holds the options objects\n  the abstraction builds for its own calls.\n- CLAUDE.md's rule 5 records this as a sanctioned, abstraction-internal\n  exception.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-029, SEC-030 and SEC-031, accepted in this decision; SEC-033,\naccepted in REPOSITORY-DEC-016.\n\n## Pros and Cons of the Options\n\n### A declared system actor for those calls\n\n- Bad, because an immutable `ActorCtx` can't be redefined on a child ctx.\n- Bad, because a fresh ctx loses the caller's `TrxCtx` and row-scope keys.\n\n## More Information\n\nSource: notes kept outside the repository. The\nboundary was confirmed by Marshall Sorenson on 2026-11-10.\n\nThe source predates the adapter rename and says \"driver\". It describes the\nmarker as a `WeakSet`; the marks were later tied to the one repository they\nwere made for (REPOSITORY-DEC-016).\n\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:8bdc398fee6580292db5126b8cb73c5cb944331d58bdcad7daff753ea53d3cd8"
+    }
+  ]
+}

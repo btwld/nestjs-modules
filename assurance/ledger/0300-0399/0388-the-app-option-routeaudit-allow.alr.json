@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-016.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[15]",
+    "digest": "sha256:ba489325a26f795050359e54965b611a145cf53bbbdf9b395f88c98321e64867"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `routeAudit.allow.requireWriteGrants` of @concepta/nestjs-access-control (the switch of the override ACCESS-OVR-003). When it is absent: Every write route granted only read is a violation (ACCESS-SEC-046).",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-access-control"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets routeAudit.allow.requireWriteGrants; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-24T15:29:28-05:00"
+}

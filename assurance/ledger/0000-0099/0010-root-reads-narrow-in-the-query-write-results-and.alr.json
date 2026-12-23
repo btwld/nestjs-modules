@@ -1,0 +1,37 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-007",
+  "title": "Root reads narrow in the query; write results and joined rows are trimmed",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-020",
+      "content": {
+        "text": "On a governed entity, a read that selects, filters or sorts on a column the actor may not read, or joins, filters or sorts through a relation matched by one, is refused with AUTHORITY_REFUSED_ERROR before the adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadableColumns"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-021",
+      "content": {
+        "text": "On a governed entity, a read that selects nothing, or selects an empty list, is given a select of only the columns the actor may read, before the row-scope resolver, unless the actor may read every column; when the actor may read none, it is refused with AUTHORITY_REFUSED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Root reads narrow in the query; write results and joined rows are trimmed\n\n## Context and Problem Statement\n\nHow the repository applies the columns the authority allows a caller to\nread.\n\n## Decision Drivers\n\n- \"Extras throw\" must still hold for results.\n\n## Considered Options\n\n- Narrow the query before the adapter.\n- A refusal that doesn't distinguish an unknown column from an unreadable\n  one (discussed 2026-11-13).\n\n## Decision Outcome\n\nChosen option: \"Narrow the query before the adapter\".\n\n- The default selection narrows to readable columns before the adapter. This\n  is query narrowing, not result stripping, so \"extras throw\" still holds.\n- An explicit `select` of an unreadable column is a 403.\n- `where`, `order` and joins on unreadable columns refuse, since filtering\n  would reveal their values.\n- Write results can't be narrowed in a query, so they are trimmed to\n  readable columns after the adapter, keeping the primary key\n  (REPOSITORY-DEC-008). Joined rows are trimmed the same way, since a join\n  can't name its columns (REPOSITORY-DEC-010).\n- Trimming applies only to own columns the actor may not read. Any property\n  that is not an own column, or a joined relation's own column, still throws:\n  \"extras throw\" is about those, and is unchanged.\n- Access control's response filter stays silent.\n- An unknown column gets the same 403 as an unreadable one, for restricted\n  actors (2026-11-13), except in `within`, whose names are checked first\n  (REPOSITORY-DEC-018).\n\n### Consequences\n\n- Naming an unreadable column in `select`, `where` or `order` is a 403,\n  which tells the caller the column exists, while selecting nothing narrows\n  silently.\n\n### Confirmation\n\nREPOSITORY-SEC-020 and SEC-021, accepted in this decision. A root read's result is\nchecked against the columns it selects (REPOSITORY-SEC-009), so the\nnarrowing holds whatever the adapter returns.\n\n## Pros and Cons of the Options\n\n### A refusal that doesn't distinguish unknown from unreadable\n\nClosed on 2026-11-13 with no code change: the code already refused an\nunknown column with the same 403 as an unreadable one. The standards cited\nwere RFC 9110\n(400, 403, and 404 to hide), Google AIP-211 (permission before existence)\nand OWASP API3:2023.\n\n## More Information\n\nSource: notes kept outside the repository. Decided by Marshall\nSorenson on 2026-11-10 and re-confirmed on 2026-11-13.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:e4d0c2f940a81961423f7091c5d3c7b88f476bbcfdef6acf09004195fc593c06"
+    }
+  ]
+}

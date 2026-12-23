@@ -1,0 +1,30 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-008.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "appFilter chooses the application-wide response filter: the module’s by default, none with false, or the interceptor given.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlAppFilterProvider"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-SEC-028",
+        "ACCESS-SEC-033",
+        "ACCESS-SEC-034",
+        "ACCESS-SEC-035"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-008",
+    "digest": "sha256:b8b96f3c995886211dfece728e68ac489c61723a71810f69c27d26c03772295a"
+  }
+}

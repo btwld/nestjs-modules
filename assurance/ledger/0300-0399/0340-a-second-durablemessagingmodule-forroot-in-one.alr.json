@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-031.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A second DurableMessagingModule.forRoot in one application fails startup, with the same or other outbox options.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/durable/durable-messaging.module.ts#DurableMessagingModule"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-031",
+    "digest": "sha256:86e2892100462854a058f3fbabbb0ffe5f29110c5b4e603fced27e0d2a267715"
+  }
+}

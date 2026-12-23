@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-016.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[15]",
+    "digest": "sha256:8f4941f38743295390acd0d8774c388278371fa037cde1a2c67befae0c94e9d6"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.response.returnRestored` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-026). When it is absent: Restore answers 204 with no body.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets route.response.returnRestored; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-18T22:11:00-05:00"
+}

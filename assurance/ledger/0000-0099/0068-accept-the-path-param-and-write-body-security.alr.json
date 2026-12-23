@@ -1,0 +1,59 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-006",
+  "title": "Accept the path param and write body security claims",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-015",
+      "content": {
+        "text": "A path param must be configured with a field and a type through @CrudParams or the controller’s request.params, unless disabled, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR; a number or uuid param that does not parse as one is refused the same way.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.paramParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateParamOption"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-016",
+      "content": {
+        "text": "In the CRUD adapter, each path param configured through @CrudParams or the controller’s request.params, and not disabled, is ANDed as an equality into the where of list, read and every write’s pre-read, and its value replaces the body’s value for the same key on create, createBatch, update and replace.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.buildWhere",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.prepareEntityBeforeSave"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-001",
+          "REPOSITORY-SEC-024"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-026",
+      "content": {
+        "text": "Each CrudBody parameter is validated against the schema its decorator metadata resolves (the parameter’s own, else the method’s, else the class’s; the batch schema on createBatch), with the validation options resolved the same way; allowEmpty: false refuses an empty object.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-validation.decorator.ts#CrudInitValidation",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-empty-body-guard.util.ts#withEmptyBodyGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-001",
+          "REPOSITORY-SEC-024"
+        ]
+      }
+    }
+  ],
+  "context": "# Accept the path param and write body security claims\n\n## Context and Problem Statement\n\nCRUD's security claims were written as open proposals, each stating only what\nthe code enforces. They are accepted by area. This decision covers how path\nparams name the row a request reaches and how a write's body is checked.\n\n## Decision Drivers\n\n- A claim is accepted only with a passing test that asserts its\n  statement.\n- A claim states only what the code enforces today.\n\n## Considered Options\n\n- Accept the area's claims in one record.\n- Accept each claim in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's claims in one record\":\nCRUD-SEC-015, SEC-016 and SEC-026.\n\n### Consequences\n\n- Path params must be configured and typed (CRUD-SEC-015).\n- Each configured path param that is not disabled pins the row read and\n  replaces the body's value for its key (CRUD-SEC-016).\n- A CRUD body is validated against its resolved schema (CRUD-SEC-026).\n\n### Confirmation\n\nCRUD-SEC-015, SEC-016 and SEC-026, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-19.\n\n",
+  "at": "2026-11-19T07:49:58-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:bf79c99feec9c7812da812bd5ba53f447704399c4cd63b4efa30c18a640a7f2c"
+    }
+  ]
+}

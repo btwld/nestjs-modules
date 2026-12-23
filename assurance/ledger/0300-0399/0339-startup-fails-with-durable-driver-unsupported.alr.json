@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-030.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Startup fails with DURABLE_DRIVER_UNSUPPORTED when no repository is registered under the key.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.onModuleInit"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-030",
+    "digest": "sha256:cc97c0e5dd8fcbbbeee631c8d7510c69c511a5d3db0372b265044645eed3ab9f"
+  }
+}

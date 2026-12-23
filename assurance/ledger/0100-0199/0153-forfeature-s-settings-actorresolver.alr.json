@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "ACCESS-INV-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "forFeature’s settings, actorResolver, grantsProvider and queryServices replace the root’s for its module. Its own settings.grants replace the root’s grantsProvider too, unless it gives its own, and are validated at startup. It registers no application-wide filter or actor overlay.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule",
+        "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlProviders"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:22:45-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-INV-007",
+    "digest": "sha256:1d9dcf0d4c3f70c226573cf149eca34032a13b8753f036d56e9d2ac4bd0daeb4"
+  }
+}

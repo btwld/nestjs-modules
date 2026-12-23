@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-007.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[6]",
+    "digest": "sha256:ff0b248c3f2b54495413ff2415350526cd6c1390a83e65c2907d7e836e8921bb"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.query.allow` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-015). When it is absent: The route’s columns are every reported column of the entity, less exclude.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets route.query.allow; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-18T22:11:00-05:00"
+}

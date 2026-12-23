@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-011.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[10]",
+    "digest": "sha256:44aa81843a11c72443db933748556a88ded1de7054b0c2c69cb9afad769b39df"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.requireRowScopeDeclaration` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no rowScope starts unscoped.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets forRoot.requireRowScopeDeclaration; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-16T09:08:39-05:00"
+}

@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-002.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[1]",
+    "digest": "sha256:dd3b154fef4c0af0a1e7324ecc0ba4ade99c3b87cc801474508fb335a51ccf7f"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `RowScopeBase.relax` of @concepta/nestjs-repository (the switch of the override REPOSITORY-OVR-003). When it is absent: Every scope column is enforced on reads (REPOSITORY-SEC-043).",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets RowScopeBase.relax; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-16T08:26:20-05:00"
+}

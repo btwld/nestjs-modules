@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-010.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[9]",
+    "digest": "sha256:0a6068cee44c44395ea22fe57ddd6d15a0f89055e54386d748a47a334b5137aa"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.query.join` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-019). When it is absent: A list or read joins no relation.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets route.query.join; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-18T22:11:00-05:00"
+}

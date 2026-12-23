@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-021.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "accessFieldPaths lists the field paths of a value as it would be sent.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#accessFieldPaths"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-SEC-036"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-021",
+    "digest": "sha256:ea5d82c40594fe42d840a8d5b6b96e1607b1ed8cfa13f1a261d52c1d31b1d142"
+  }
+}

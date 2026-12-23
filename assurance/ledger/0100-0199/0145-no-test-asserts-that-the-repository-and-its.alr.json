@@ -1,0 +1,20 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FND-001",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "notes",
+  "content": "No test asserts that the repository and its adapters open no transaction of their own.",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/assurance/findings.json",
+    "key": "REPOSITORY-FND-001",
+    "digest": "sha256:b5f8714b4e3c18a7e59841081acaea2d28bce93958cbd5a10658b7bd993a72b7"
+  },
+  "ext": {
+    "assurance": {
+      "fingerprint": "REPOSITORY-FEAT-002|untested"
+    }
+  },
+  "about": "REPOSITORY-FEAT-002",
+  "at": "2026-11-18T10:49:30-05:00"
+}

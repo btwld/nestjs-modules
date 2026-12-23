@@ -1,0 +1,26 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-012",
+  "title": "A response that fails its schema is an internal 500",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-020",
+      "content": {
+        "text": "A response that fails its schema is refused with a 500 CRUD_ERROR of fault internal and is not sent. The schema’s issues are in neither its message nor its safe message, only in its original error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.toSchema"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# A response that fails its schema is an internal 500\n\n## Context and Problem Statement\n\nA response that doesn't match its declared schema is a server fault, and the\nschema's issues can name a column the caller may not see. What does the\ncaller get, and where do the issues go?\n\n## Decision Drivers\n\n- A response is sent only in the shape its schema declares.\n- An app filter may send an exception's message or safe message.\n\n## Considered Options\n\n- Refuse with a 500 whose message and safe message are generic, keeping the\n  issues on the original error.\n- Refuse with a 500 whose message holds the issues.\n\n## Decision Outcome\n\nChosen option: \"Refuse with a 500 whose message and safe message are\ngeneric, keeping the issues on the original error\". The response is not\nsent; the exception is a `CRUD_ERROR` of fault `internal`, and the issues\nare kept for logs only.\n\n### Consequences\n\n- Good, because no filter that sends a message can send the issues.\n- Bad, because the issues are found in logs, not in the response.\n\n### Confirmation\n\nCRUD-SEC-020, accepted in this decision.\n\n## More Information\n\nAccepted by Marshall Sorenson on 2026-11-20.\n\n",
+  "at": "2026-11-20T08:10:29-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b655de69ddaa4d67eee3d5f8529718573055257ce066340542fa00d4709d8e0b"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-021.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "AuthenticationFeatureConfigException is a 500 with AUTHENTICATION_FEATURE_CONFIG_ERROR whose message names the feature and what it lacks; its fault defaults to usage and can be overridden.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/exceptions/authentication-feature-config.exception.ts#AuthenticationFeatureConfigException"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:15:59-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-021",
+    "digest": "sha256:8b3e81a0c81113e7d7fb00773f9841ba387caa9bbb787bb0cc853badb4223ccd"
+  }
+}

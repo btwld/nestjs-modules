@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-015.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[14]",
+    "digest": "sha256:9e2b44ce68861d740ce97a2382ba800c8e9b14d52e05bf52a6fa1c6e5d32bd97"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.response.returnDeleted` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-026). When it is absent: Delete and soft delete answer 204 with no body.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets route.response.returnDeleted; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-18T22:11:00-05:00"
+}

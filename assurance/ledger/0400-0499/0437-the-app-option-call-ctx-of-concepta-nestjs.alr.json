@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-009.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[8]",
+    "digest": "sha256:5b42ca34031f7a42e2f5d9382ab00b98dfcc8d371478343759a57305926730ec"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `call.ctx` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-035). When it is absent: No actor and no scope: a governed entity refuses the call, and the row-scope resolver is handed no scope.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets call.ctx; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-16T09:08:39-05:00"
+}
