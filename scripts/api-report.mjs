@@ -3,19 +3,12 @@
  *
  *   node scripts/api-report.mjs           check: fail if any report changed
  *   node scripts/api-report.mjs --update  rewrite the reports
- *   node scripts/api-report.mjs --model   write only the API models
  *
- * Every mode also writes each entry's API model to
- * dist/api-extractor/<report>.api.json, which the Rockets evidence profile
- * reads adapter-slot symbols from. It isn't committed: `--model` (run by
- * assurance:evidence)
- * rebuilds it from the current dist/.
- *
- * A package opts in with an `assurance/api-extractor.json` (the one base
- * config). The entry list is generated from the package's `exports`
- * map: each entry's `types` file is the entry point, and its file stem names
- * the report (`./optional/casl` → dist/optional-casl.d.ts →
- * assurance/api/optional-casl.api.md). A new subpath gets a report with no list to
+ * A package opts in with an `api/api-extractor.json` (the one base config).
+ * The entry list is generated from the package's `exports` map: each entry's
+ * `types` file is the entry point, and its file stem names the report, next
+ * to the config (`./optional/casl` → dist/optional-casl.d.ts →
+ * api/optional-casl.api.md). A new subpath gets a report with no list to
  * edit. Run after `tsc -b`, since the reports are made from dist/.
  *
  * Every API Extractor and compiler message goes into the report file rather
@@ -30,22 +23,21 @@ import { Extractor, ExtractorConfig } from '@microsoft/api-extractor';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const update = process.argv.includes('--update');
-const modelOnly = process.argv.includes('--model');
 
 const packageDirs = readdirSync(join(ROOT, 'packages'))
   .map((name) => join(ROOT, 'packages', name))
-  .filter((dir) => existsSync(join(dir, 'assurance', 'api-extractor.json')));
+  .filter((dir) => existsSync(join(dir, 'api', 'api-extractor.json')));
 
 let failed = 0;
 let changed = 0;
 
 for (const pkgDir of packageDirs) {
-  const configObjectFullPath = join(pkgDir, 'assurance', 'api-extractor.json');
+  const configObjectFullPath = join(pkgDir, 'api', 'api-extractor.json');
   const packageJsonFullPath = join(pkgDir, 'package.json');
   const base = ExtractorConfig.loadFile(configObjectFullPath);
   const pkg = JSON.parse(readFileSync(packageJsonFullPath, 'utf8'));
   // API Extractor writes reports but won't create their folder.
-  if (update) mkdirSync(join(pkgDir, 'assurance', 'api'), { recursive: true });
+  if (update) mkdirSync(join(pkgDir, 'api'), { recursive: true });
 
   for (const [subpath, entry] of Object.entries(pkg.exports ?? {})) {
     const types = entry?.types;
@@ -65,13 +57,8 @@ for (const pkgDir of packageDirs) {
         mainEntryPointFilePath: entryFile,
         apiReport: {
           ...base.apiReport,
-          enabled: !modelOnly,
-          reportFileName: report,
-        },
-        docModel: {
-          ...base.docModel,
           enabled: true,
-          apiJsonFilePath: join(pkgDir, 'dist', 'api-extractor', `${report}.api.json`),
+          reportFileName: report,
         },
         compiler: {
           ...base.compiler,
@@ -86,7 +73,7 @@ for (const pkgDir of packageDirs) {
     });
 
     const result = Extractor.invoke(config, {
-      localBuild: update || modelOnly,
+      localBuild: update,
       showVerboseMessages: false,
       messageCallback: (message) => {
         // Messages are written into the report; keep the console for results.
@@ -99,9 +86,7 @@ for (const pkgDir of packageDirs) {
       },
     });
 
-    const where = modelOnly
-      ? `${pkg.name} ${subpath} → dist/api-extractor/${report}.api.json`
-      : `${pkg.name} ${subpath} → assurance/api/${report}.api.md`;
+    const where = `${pkg.name} ${subpath} → api/${report}.api.md`;
     if (result.apiReportChanged) changed++;
     if (!result.succeeded) {
       process.stderr.write(

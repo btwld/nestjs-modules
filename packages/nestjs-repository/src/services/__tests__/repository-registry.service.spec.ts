@@ -282,7 +282,7 @@ describe('RepositoryRegistryService', () => {
 
   it(
     'should throw when an adapter registers something other than a RepositoryAdapter',
-    covers(['REPOSITORY-SEC-071', 'REPOSITORY-FEAT-019'], async () => {
+    covers(['REPOSITORY-SEC-071', 'REPOSITORY-FEAT-019.proposal'], async () => {
       @Module({})
       class RawAdapter {
         static register(entities: RepositoryProviderOptions[]): DynamicModule {
@@ -636,7 +636,11 @@ describe('RepositoryModule.forFeature', () => {
   it(
     "binds every adapter's repositories",
     covers(
-      ['REPOSITORY-FEAT-017', 'REPOSITORY-FEAT-018', 'REPOSITORY-FEAT-019'],
+      [
+        'REPOSITORY-FEAT-017',
+        'REPOSITORY-FEAT-018',
+        'REPOSITORY-FEAT-019.proposal',
+      ],
       async () => {
         @Injectable()
         class BothService {

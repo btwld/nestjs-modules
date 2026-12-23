@@ -168,7 +168,7 @@ describe('CrudMetaview', () => {
   describe('getContextOptions (params)', () => {
     it(
       'uses a number id param when nothing configures params',
-      covers('CRUD-INV-025', () => {
+      covers('CRUD-INV-025.proposal', () => {
         class TestController {
           testMethod() {}
         }
@@ -183,7 +183,7 @@ describe('CrudMetaview', () => {
 
     it(
       'uses a string id param under @CrudController without request.params',
-      covers('CRUD-INV-025', () => {
+      covers('CRUD-INV-025.proposal', () => {
         @CrudController({ path: 'test', entity: 'test' })
         class TestController {
           testMethod() {}

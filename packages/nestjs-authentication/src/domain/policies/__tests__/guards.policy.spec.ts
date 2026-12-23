@@ -15,7 +15,7 @@ describe(GuardsPolicy.name, () => {
 
   it(
     'should apply provided enable flag',
-    covers('AUTHN-FEAT-010', () => {
+    covers('AUTHN-FEAT-010.proposal', () => {
       const policy = new GuardsPolicy({ enable: false });
 
       expect(policy.enable).toBe(false);

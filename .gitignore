@@ -115,5 +115,5 @@ dist
 
 .claude/settings.local.json
 
-# Covers run files written by scripts/assurance-evidence.mjs (pnpm assurance:evidence)
-assurance/.runs/
+# Record drafts written by assurance-ledger new; they enter the ledger only through accept or append
+assurance/drafts/

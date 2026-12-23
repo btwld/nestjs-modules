@@ -6,8 +6,8 @@
 /**
  * Each gate: a name, the pnpm script (with its arguments) it runs, and
  * whether its output is shown even when it passes (`echo`).
- * assurance:check echoes: the decisions recorded since the import and the
- * base the change was checked against are for the reviewer.
+ * assurance:check echoes: the base the change was checked against and the
+ * decisions it adds are for the reviewer.
  */
 export const REVIEW_GATES = [
   { name: 'lint', args: ['lint', '--max-warnings=0'] },

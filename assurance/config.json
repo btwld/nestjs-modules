@@ -1,0 +1,4 @@
+{
+  "$comment": "The ledger's config, read by @tsyche/assurance-ledger: data only, never executed. builtins registers the ts-provisional and files-provisional bindings the ledger requires.",
+  "builtins": true
+}

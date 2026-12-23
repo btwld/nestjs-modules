@@ -137,7 +137,7 @@ describe('@CrudController’s own Nest controller options (e2e)', () => {
 
   it(
     'serves the controller at its version',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       const { controller } = photoController({ version: '2' });
       app = await createApp(controller, (started) =>
         started.enableVersioning({ type: VersioningType.URI }),
@@ -157,7 +157,7 @@ describe('@CrudController’s own Nest controller options (e2e)', () => {
 
   it(
     'builds a request-scoped controller for each call',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       const { controller, built } = photoController({ scope: Scope.REQUEST });
       app = await createApp(controller);
       const photo = await seed(app);
@@ -203,7 +203,7 @@ describe('@CrudController’s own Nest controller options (e2e)', () => {
 
     it(
       'is built once for each tenant',
-      covers('CRUD-FEAT-033', async () => {
+      covers('CRUD-FEAT-033.proposal', async () => {
         const { controller, built } = photoController({
           scope: Scope.REQUEST,
           durable: true,
@@ -393,7 +393,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'serves the controller at its path, reading its entity',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(PathController);
       const photo = await seed(app);
 
@@ -408,7 +408,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'serves the controller only for its host',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(HostController);
       const photo = await seed(app);
 
@@ -425,7 +425,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'names the route’s query class after its name',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(NamedController);
 
       await http()
@@ -436,7 +436,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'reads through its adapter',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(AdaptedController);
       const photo = await seed(app);
 
@@ -451,7 +451,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'dispatches through its resolver',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(ResolvedController, undefined, [
         CqrsModule.forRoot(),
       ]);
@@ -468,7 +468,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'validates a body by its request body schema',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(RequestController);
 
       const refused = await http().post('/photo').send({ views: 'many' });
@@ -486,7 +486,7 @@ describe('@CrudController’s own CRUD controller options (e2e)', () => {
 
   it(
     'shapes a read by its response resource schema',
-    covers('CRUD-FEAT-033', async () => {
+    covers('CRUD-FEAT-033.proposal', async () => {
       app = await createApp(ResponseController);
       const photo = await seed(app);
 

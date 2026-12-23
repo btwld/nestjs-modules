@@ -298,6 +298,43 @@ describe('what a result may hold', () => {
       }),
     );
 
+    it.for<[string, JoinClause[] | undefined, EmployeeFixture, string]>([
+      [
+        'a relation loaded eagerly',
+        undefined,
+        { id: 'e1', department: { id: 'd1', title: 'R&D' } },
+        'department',
+      ],
+      [
+        'a relation joined beside the one the read joins',
+        JOIN_DEPARTMENT,
+        {
+          id: 'e1',
+          department: { id: 'd1', title: 'R&D' },
+          reports: [{ id: 'e2' }],
+        },
+        'reports',
+      ],
+      [
+        'a count behind a field name',
+        undefined,
+        { id: 'e1', reportsCount: 2 },
+        'reportsCount',
+      ],
+    ])(
+      'refuses what an adapter adds on its own: %s',
+      covers(
+        ['REPOSITORY-FEAT-007', 'REPOSITORY-SEC-009'],
+        async ([_case, join, row, property]) => {
+          const repo = new ResultFixture('employees');
+          bindRepository(repo, {});
+          repo.rows = [row];
+
+          await expectUnasked(read(repo, join), property);
+        },
+      ),
+    );
+
     it('returns a joined relation holding its own columns', async () => {
       const repo = new ResultFixture('employees');
       bindRepository(repo, {});

@@ -46,7 +46,7 @@ describe('a repository’s metadata', () => {
 
   it(
     'is what its adapter reports, as an app injects it',
-    covers('REPOSITORY-FEAT-016', async () => {
+    covers('REPOSITORY-FEAT-016.proposal', async () => {
       moduleRef = await Test.createTestingModule({
         imports: [
           CoreModule.forRoot(),
