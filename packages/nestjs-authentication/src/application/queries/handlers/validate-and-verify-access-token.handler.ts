@@ -36,7 +36,11 @@ export class ValidateAndVerifyAccessTokenHandler implements IQueryHandler<
     const payload = await this.jwtPort.verifyAccessToken(ctx, token);
 
     const { sub } = payload;
-    const user = await this.userPort.getBySubject(ctx, sub);
+    // A subject that isn't a string is refused like a missing user.
+    const user =
+      typeof sub === 'string'
+        ? await this.userPort.getBySubject(ctx, sub)
+        : null;
     // An inactive user is refused like a missing one.
     if (user?.active !== true) {
       throw new AuthenticationAccessTokenException();

@@ -1,0 +1,26 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-020",
+  "at": "2026-12-22T20:12:09-05:00",
+  "title": "A token check refuses a subject that is not a string",
+  "context": "\n# A token check refuses a subject that is not a string\n\n## Context and Problem Statement\n\nValidateTokenHandler looks a token's subject up only when it is a string. The access and refresh token checks (ValidateAndVerifyAccessTokenHandler, ValidateAndVerifyRefreshTokenHandler) passed whatever subject a verified token carried to the user port's getBySubject. The module writes the subject itself, so only a token signed with the app's key could carry another type.\n\n## Decision Drivers\n\n- One rule for every token check\n- The user port receives only the subject type it is declared to take\n\n## Decision Outcome\n\nChosen option: both checks refuse a subject that is not a string as they refuse a token whose user is not found, without asking the user port, because ValidateTokenHandler already does.\n\n### Confirmation\n\nAUTHN-SEC-068, covered in validate-and-verify-access-token.handler.spec.ts and validate-and-verify-refresh-token.handler.spec.ts (\"refuses a verified token whose subject is … without looking it up\", for a number, a missing subject, null and an object).\n",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-068",
+      "content": {
+        "text": "A verified access or refresh token whose subject is not a string is refused like a token whose user is not found, with AuthenticationAccessTokenException or AuthenticationRefreshTokenException (a 401), without asking the user port.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ]
+      }
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a91c11b056061b5ee71463b1e9c21109a2a4034ef4c9ad893ccfba239630a65b"
+    }
+  ]
+}

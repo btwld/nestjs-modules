@@ -253,10 +253,18 @@ export class GetUserByUsernameHandler
   ) {}
 
   async execute(query: GetUserByUsernameQuery): Promise<AuthenticationUserResult> {
-    return this.repo.findOne({ where: { username: query.username } });
+    return this.repo.findOne({
+      where: { username: query.username },
+      select: { id: true, email: true, username: true, active: true },
+    });
   }
 }
 ```
+
+The user these queries return is the one placed on `request.user`, unchanged,
+and a controller that returns it sends it to the client. Return only what is
+safe to send: never the password hash or salt. Password checks load the hash
+themselves (Step 2).
 
 Repeat this pattern for `GetUserByIdQuery`, `GetUserBySubjectQuery`,
 `GetUserByEmailQuery` and `ConfirmUserEmailCommand` — each implementing the

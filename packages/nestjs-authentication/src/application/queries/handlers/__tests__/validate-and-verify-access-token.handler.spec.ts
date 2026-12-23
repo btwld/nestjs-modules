@@ -69,6 +69,29 @@ describe(ValidateAndVerifyAccessTokenHandler.name, () => {
       }),
     );
 
+    test.for([
+      ['a number', 123],
+      ['missing', undefined],
+      ['null', null],
+      ['an object', { id: 'user-1' }],
+    ])(
+      'refuses a verified token whose subject is %s without looking it up',
+      covers('AUTHN-SEC-068', async ([, sub]) => {
+        void jwtPort.verifyAccessToken;
+        vi.spyOn(jwtPort, 'verifyAccessToken').mockResolvedValue({ sub });
+        void userPort.getBySubject;
+        const getBySubject = vi
+          .spyOn(userPort, 'getBySubject')
+          .mockResolvedValue(user);
+        const query = new ValidateAndVerifyAccessTokenQuery({}, token);
+
+        await expect(handler.execute(query)).rejects.toThrow(
+          AuthenticationAccessTokenException,
+        );
+        expect(getBySubject).not.toHaveBeenCalled();
+      }),
+    );
+
     it(
       'should throw when JWT verify fails',
       covers('AUTHN-SEC-010', async () => {
