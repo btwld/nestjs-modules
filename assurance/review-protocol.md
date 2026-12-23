@@ -20,36 +20,30 @@ For the module in scope (`packages/<pkg>`):
   settled it, the declined proposals, and the open ones;
 - the ledger decisions the brief names, in `assurance/ledger/`: their `context` holds the
   reasoning and the options that were rejected;
-- the module's section of `assurance/REPORT.md`: every `SEC`, `INV`, `FEAT` and `OVR` claim
-  and open proposal, its status and the tests that cover it, the app options and adapter
-  slots (open proposals labelled `option` and `adapter-slot`), and the findings already
-  recorded, open or answered (notes and objections);
+- the module's section of `assurance/REPORT.md`, generated from the ledger: its claims and open
+  proposals with the tests that cover them, and the findings already recorded, open or
+  answered;
 - the repository's `AGENTS.md`, and `.claude/CLAUDE.md` where present, whose rules bind every
   module.
 
-How the ledger works and what each status needs is in [the README](README.md#the-ledger).
-
-An `ae-forgotten-export` warning on a subpath's API report for a symbol the package's `.` entry
-point exports is not a finding (SHARED-DEC-016).
+How the ledger works is in [the README](README.md#the-ledger). Which `ae-forgotten-export`
+warnings are findings is SHARED-DEC-016's; read it in the ledger.
 
 ## 2. Every finding cites an id or is labelled new
 
-Each finding names the claim (or the open proposal's entry id), ledger decision or finding
-(`FND`) it is about.
+Each finding names the claim, open proposal, ledger decision or finding (`FND`) it is about.
 A finding that matches one already in the ledger cites that `FND` instead of restating it. A
 finding with nothing to cite is labelled **new**.
 
 ## 3. Settled is binding
 
-A claim is settled when a ledger decision settles it. An entry not yet settled is an open
-proposal labelled `observed` or `candidate` (`ext.rockets.status`). The finding's action
-depends on the status of what it cites:
+A claim is settled when a ledger decision settles it; anything else proposed is an open
+proposal. The finding's action depends on what it cites:
 
 | Cites | The reviewer may propose |
 | --- | --- |
 | a settled claim, or a ledger decision | a **reopen request** only, with evidence: a `file:line`, a failing case, or a source. Never a fix. |
-| an `observed` proposal | a fix |
-| a `candidate` proposal, or nothing (**new**) | a fix, or that the proposed text is wrong |
+| an open proposal, or nothing (**new**) | a fix, or that the proposed text is wrong |
 | an open finding | nothing new: cite it (section 2) |
 | an answered finding | a reopen request only, with evidence, against the decision that answered it |
 

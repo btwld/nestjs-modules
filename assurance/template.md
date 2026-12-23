@@ -2,7 +2,8 @@
 The `context` of a ledger decision, in Markdown: copy what follows this comment into the
 decision's `context` string (newlines as \n). It is the narrative, not binding: what is
 decided is in the decision's `settles` and `answers`. The title is the decision's `title`.
-A section the source doesn't cover says "Not recorded in the source".
+Leave out a section there is nothing to say in; never reconstruct reasoning. Name no command,
+tool or generated file: they move, and a decision is never edited.
 -->
 
 # <Short title: the problem and the chosen answer>
@@ -32,8 +33,8 @@ Chosen option: "<option>", because <justification>.
 
 ### Confirmation
 
-<The claims this decision settles and the covers() tests that confirm they hold, by id; after
-acceptance, `pnpm assurance:evidence --update` shows them in assurance/REPORT.md.>
+<The claims this decision settles, by id, and the tests that confirm they hold (their files and
+names; each declares the claim with covers()).>
 
 ## Pros and Cons of the Options
 
@@ -49,4 +50,5 @@ acceptance, `pnpm assurance:evidence --update` shows them in assurance/REPORT.md
 
 ## More Information
 
-<Links, related decisions, and where the decision came from (a plan, commit or review).>
+<Related decisions by id, and where the decision came from (a commit, or a source kept outside the
+repository, described without a path).>

@@ -135,9 +135,9 @@ Not ranked: reference notes, and work waiting on something else.
       refusals on the federated read path in
       `nestjs-repository/src/repository/repository-adapter.ts` name `metadata.name`: a
       sort by a federated relation, a federated join without its column selected, and a
-      hook changing the row scope of a read with federated relations. SHARED-DEC-015
-      covers non-federated exceptions only; when federation thaws, make them name the
-      entity key, with the class in the context.
+      hook changing the row scope of a read with federated relations. When federation
+      thaws, make them name the entity key, with the class in the context
+      (SHARED-DEC-015).
 
   * **Map common database errors to useful exceptions** — a failed query surfaces as
       `RepositoryDatabaseException`, which carries the raw `context.database` (the

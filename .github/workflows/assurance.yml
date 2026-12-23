@@ -1,31 +1,15 @@
 name: assurance
 
-# The Assurance Ledger checks (assurance/README.md, "CI").
-#
-# gate: the history gate. It runs ONLY code from the base: the check script,
-#   its config, profile and pins, and the checker installed from the base's
-#   lockfile. From the change it takes two paths as data, never as code:
-#   assurance/ledger.json and assurance/ledger/, extracted with `git archive`
-#   from the change's commit. It fails when a record already on the base is
-#   edited, removed or reordered, or something is inserted before it, and
-#   when an imported record changed. Because nothing from the change is
-#   checked out or executed, running on pull_request_target (which can see
-#   the base repository's token and secrets) is safe: the job asks for
-#   `contents: read` only, keeps no credentials in the checkout, and the
-#   change's records are parsed as JSON by the base's checker. A change to the
-#   gate itself takes effect once merged; CODEOWNERS makes that reviewed.
-# self: the change's own checks, on pull_request: its pins and constants agree
-#   (pnpm assurance:check) and its tests cover its claims
-#   (pnpm assurance:evidence).
-#
-# Until @tsyche/assurance-ledger is published to npm (package.json links it
-# from a local checkout), `pnpm install` can't resolve it here and neither job
-# can pass.
+# The Assurance Ledger history gate, from @tsyche/assurance-ledger's reusable
+# workflow (assurance/README.md, "CI"): only the base's code runs; the change's
+# ledger is taken as data and checked against the base's ledger. Its required
+# check is `ledger-gate / gate`. The change's own checks run in
+# assurance-self.yml, on another event, so no required check name is ever
+# reported by both events (a skipped job counts as passed). `uses:` is pinned
+# to a tsyche commit, so the gate changes only when this file does.
 
 on:
   pull_request_target:
-    branches: ['feature/version-8', 'main']
-  pull_request:
     branches: ['feature/version-8', 'main']
   push:
     branches: ['feature/version-8', 'main']
@@ -35,103 +19,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: assurance-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: assurance-gate-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  gate:
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Resolve the base and the change
-        id: refs
-        env:
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PUSH_BEFORE: ${{ github.event.before }}
-          PUSH_AFTER: ${{ github.event.after }}
-          MG_BASE: ${{ github.event.merge_group.base_sha }}
-          MG_HEAD: ${{ github.event.merge_group.head_sha }}
-        run: |
-          case "$EVENT" in
-            pull_request_target) base="$PR_BASE"; change="$PR_HEAD" ;;
-            push) base="$PUSH_BEFORE"; change="$PUSH_AFTER" ;;
-            merge_group) base="$MG_BASE"; change="$MG_HEAD" ;;
-            *) echo "::error::unexpected event $EVENT"; exit 1 ;;
-          esac
-          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
-            echo "::error::no base commit for this $EVENT; the gate refuses to run without one"
-            exit 1
-          fi
-          echo "base=$base" >> "$GITHUB_OUTPUT"
-          echo "change=$change" >> "$GITHUB_OUTPUT"
-
-      - name: Check out the base only
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.refs.outputs.base }}
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Is there a gate on the base?
-        id: has-gate
-        run: |
-          if [ -f scripts/assurance-check.mjs ]; then echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::The base has no assurance gate yet (the change that adds it is reviewed by hand); only the self job checks it."
-          fi
-
-      - name: Install pnpm
-        if: steps.has-gate.outputs.present == 'true'
-        uses: pnpm/action-setup@v4
-      - name: Use Node.js 22.x
-        if: steps.has-gate.outputs.present == 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22.x
-      - name: Install the base's dependencies
-        if: steps.has-gate.outputs.present == 'true'
-        run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: Take the change's ledger records as data
-        if: steps.has-gate.outputs.present == 'true'
-        env:
-          CHANGE: ${{ steps.refs.outputs.change }}
-          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-        run: |
-          git fetch --no-tags --depth=1 "$REPO_URL" "$CHANGE"
-          rm -rf assurance/ledger assurance/ledger.json
-          git archive "$CHANGE" assurance/ledger.json assurance/ledger | tar -x
-          echo "ledger records in the change: $(ls assurance/ledger | wc -l)"
-
-      - name: assurance:check (the base's gate, against the base)
-        if: steps.has-gate.outputs.present == 'true'
-        env:
-          ASSURANCE_BASE_REV: ${{ steps.refs.outputs.base }}
-        run: node scripts/assurance-check.mjs
-
-  self:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-      - name: Use Node.js 22.x
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22.x
-          cache: 'pnpm'
-      - name: Install
-        run: pnpm install --frozen-lockfile
-      - name: assurance:check (the change's own pins and constants)
-        env:
-          ASSURANCE_TARGET: origin/${{ github.base_ref }}
-        run: pnpm assurance:check
-      - name: assurance:evidence
-        run: pnpm assurance:evidence
+  ledger-gate:
+    uses: MrMaz/tsyche/.github/workflows/assurance-gate.yml@21cc6bfc78acb3442700656a2bc099d536bf7008 # main, 2026-12-22
+    with:
+      ledger-dir: assurance
+      package-manager: pnpm
+      node-version: 22.x

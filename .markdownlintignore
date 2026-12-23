@@ -1,4 +1,3 @@
 node_modules
 **/dist/**
-**/assurance/api/*.md
-assurance/REPORT.md
+packages/*/api/*.md
