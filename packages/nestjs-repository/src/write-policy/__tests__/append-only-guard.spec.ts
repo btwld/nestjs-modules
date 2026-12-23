@@ -1,10 +1,15 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial } from '@concepta/nestjs-core';
 
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { AppendOnlyViolationException } from '../exceptions/append-only-violation.exception.js';
 import { type WritePolicyRegistration } from '../interfaces/write-policy-registration.interface.js';
 
@@ -26,7 +31,7 @@ class RecordingAdapter extends RepositoryAdapter<Row> {
 
   constructor(writePolicy?: WritePolicyRegistration, versioned = false) {
     super('items');
-    this.bind({ writePolicy });
+    bindRepository(this, { writePolicy });
     this.metadata = {
       name: 'Item',
       type: EntityClass as Type<Row>,
@@ -150,11 +155,16 @@ const STORED_ROW_OPERATIONS: {
 
 describe('append-only guard', () => {
   describe('on an append-only entity', () => {
-    it.each(STORED_ROW_OPERATIONS)('refuses $operation', async ({ call }) => {
-      const adapter = new RecordingAdapter(appendOnly);
+    it.for(STORED_ROW_OPERATIONS)(
+      'refuses $operation',
+      covers('REPOSITORY-SEC-064', async ({ call }) => {
+        const adapter = new RecordingAdapter(appendOnly);
 
-      await expect(call(adapter)).rejects.toThrow(AppendOnlyViolationException);
-    });
+        await expect(call(adapter)).rejects.toThrow(
+          AppendOnlyViolationException,
+        );
+      }),
+    );
 
     it.each(STORED_ROW_OPERATIONS)(
       'refuses $operation before the adapter is reached',
@@ -225,17 +235,20 @@ describe('append-only guard', () => {
      * `create` is how an append-only record gets written, and how a
      * correction gets appended, so it has to stay open.
      */
-    it('allows create', async () => {
-      const adapter = new RecordingAdapter(appendOnly);
+    it(
+      'allows create',
+      covers('REPOSITORY-FEAT-023', async () => {
+        const adapter = new RecordingAdapter(appendOnly);
 
-      await adapter.create({ id: 'b', name: 'new' });
+        await adapter.create({ id: 'b', name: 'new' });
 
-      // A `findOne` precedes it: that is `assertNotExisting`, the existing
-      // guarantee that create inserts rather than updates. Worth noting here
-      // because it is a check-then-write, so an append-only entity with
-      // caller-supplied keys inherits that race — use generated keys.
-      expect(adapter.reached).toContain('create');
-    });
+        // A `findOne` precedes it: that is `assertNotExisting`, the existing
+        // refusal of a create naming a stored row. Worth noting here
+        // because it is a check-then-write, so an append-only entity with
+        // caller-supplied keys inherits that race — use generated keys.
+        expect(adapter.reached).toContain('create');
+      }),
+    );
 
     /**
      * The default duplicate-key message suggests `upsert`, which is refused
@@ -256,7 +269,7 @@ describe('append-only guard', () => {
       expect(error).toBeInstanceOf(EntityAlreadyExistsException);
       if (error instanceof EntityAlreadyExistsException) {
         expect(error.message).not.toContain('upsert');
-        expect(error.message).toContain('Item');
+        expect(error.message).toContain('items');
         expect(error.httpStatus).toBe(409);
       }
     });

@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-017.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[16]",
+    "digest": "sha256:ea2d4c60bf63aed5f30461dbebf02cdb4020942a41a0c60168cf3efd4648c0ef"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `guards` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-012). When it is absent: No provider guards: a route using AuthRouterGuard fails to start.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-authentication"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets guards; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-25T11:23:11-05:00"
+}

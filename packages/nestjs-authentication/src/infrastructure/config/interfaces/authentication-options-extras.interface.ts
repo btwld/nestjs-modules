@@ -8,7 +8,8 @@ export interface AuthenticationOptionsExtrasInterface extends Pick<
 > {
   /**
    * APP_GUARD configuration. Set to `false` to disable the global guard.
-   * Only applies when `settings.strategies.jwt` is configured.
+   * Only applies when `settings.strategies.jwt` is configured; a guard
+   * given without it fails startup.
    */
   appGuard?: false | CanActivate;
 

@@ -294,7 +294,9 @@ export class MemoryRepositoryFixture<
   ): number {
     const index = this.indexOf(entity);
     if (index === -1) {
-      throw new EntityNotFoundException(this.metadata.name, operation);
+      throw new EntityNotFoundException(this.entityKey, operation, {
+        entityName: this.metadata.name,
+      });
     }
     return index;
   }

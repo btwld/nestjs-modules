@@ -1,6 +1,9 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import { type RepositoryInterface } from '../../repository/interfaces/repository.interface.js';
+import { CorrectionChainCycleException } from '../exceptions/correction-chain-cycle.exception.js';
 import { CorrectionChainDepthException } from '../exceptions/correction-chain-depth.exception.js';
 import {
   type CorrectionChainRecord,
@@ -70,19 +73,22 @@ describe('resolveCorrectionChain', () => {
     expect(await resolveCorrectionChain(repository, original)).toBe(correction);
   });
 
-  it('follows a chain to the end', async () => {
-    const rows = [
-      item('a', null, '100.00'),
-      item('b', 'a', '90.00'),
-      item('c', 'b', '95.00'),
-      item('d', 'c', '93.00'),
-    ];
-    const { repository } = repositoryOf(rows);
+  it(
+    'follows a chain to the end',
+    covers('REPOSITORY-FEAT-023', async () => {
+      const rows = [
+        item('a', null, '100.00'),
+        item('b', 'a', '90.00'),
+        item('c', 'b', '95.00'),
+        item('d', 'c', '93.00'),
+      ];
+      const { repository } = repositoryOf(rows);
 
-    const effective = await resolveCorrectionChain(repository, rows[0]);
+      const effective = await resolveCorrectionChain(repository, rows[0]);
 
-    expect(effective.id).toBe('d');
-  });
+      expect(effective.id).toBe('d');
+    }),
+  );
 
   it('forwards the caller ctx on every read, so the chain joins their transaction and scope', async () => {
     const rows = [item('a', null, '100.00'), item('b', 'a', '90.00')];
@@ -118,24 +124,39 @@ describe('resolveCorrectionChain', () => {
     /**
      * Reachable whenever ids are caller-supplied: `create` stays open on an
      * append-only entity by design, so the repository layer cannot prevent
-     * `a` and `b` correcting each other. An unbounded walk would hang the
-     * request instead of answering it.
+     * `a` and `b` correcting each other. Every record on a cycle is
+     * corrected by another, so returning any of them would present a
+     * superseded record as the one in effect.
      */
-    it('terminates on a two-record cycle', async () => {
-      const rows = [item('a', 'b', '100.00'), item('b', 'a', '90.00')];
-      const { repository } = repositoryOf(rows);
+    it(
+      'refuses a two-record cycle',
+      covers('REPOSITORY-SEC-066', async () => {
+        const rows = [item('a', 'b', '100.00'), item('b', 'a', '90.00')];
+        const { repository, reads } = repositoryOf(rows);
 
-      const effective = await resolveCorrectionChain(repository, rows[0]);
+        const error = await resolveCorrectionChain(repository, rows[0]).catch(
+          (e: unknown) => e,
+        );
 
-      expect(effective.id).toBe('b');
-    });
+        expect(error).toBeInstanceOf(CorrectionChainCycleException);
+        expect(error).toMatchObject({
+          context: { recordId: 'a', repeatedId: 'a' },
+        });
+        expect(reads).toHaveLength(2);
+      }),
+    );
 
-    it('terminates on a self-reference', async () => {
-      const selfish = item('a', 'a', '100.00');
-      const { repository } = repositoryOf([selfish]);
+    it(
+      'refuses a self-reference',
+      covers('REPOSITORY-SEC-066', async () => {
+        const selfish = item('a', 'a', '100.00');
+        const { repository } = repositoryOf([selfish]);
 
-      expect(await resolveCorrectionChain(repository, selfish)).toBe(selfish);
-    });
+        await expect(
+          resolveCorrectionChain(repository, selfish),
+        ).rejects.toThrow(CorrectionChainCycleException);
+      }),
+    );
 
     const chainOf = (length: number) =>
       Array.from({ length }, (_, i) =>
@@ -157,14 +178,17 @@ describe('resolveCorrectionChain', () => {
      * Returning `r3` here would present a superseded record as the one in
      * effect.
      */
-    it('refuses a chain longer than maxDepth corrections', async () => {
-      const rows = chainOf(50);
-      const { repository, reads } = repositoryOf(rows);
+    it(
+      'refuses a chain longer than maxDepth corrections',
+      covers('REPOSITORY-SEC-066', async () => {
+        const rows = chainOf(50);
+        const { repository, reads } = repositoryOf(rows);
 
-      await expect(
-        resolveCorrectionChain(repository, rows[0], { maxDepth: 3 }),
-      ).rejects.toThrow(CorrectionChainDepthException);
-      expect(reads).toHaveLength(4);
-    });
+        await expect(
+          resolveCorrectionChain(repository, rows[0], { maxDepth: 3 }),
+        ).rejects.toThrow(CorrectionChainDepthException);
+        expect(reads).toHaveLength(4);
+      }),
+    );
   });
 });

@@ -1,9 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { describe, expect, it, vi } from 'vitest';
 
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
 import { RuntimeException } from '@concepta/nestjs-core';
 
+import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
 import { type RowScopeBaseOptions } from '../interfaces/row-scope-base-options.interface.js';
 import {
@@ -74,7 +76,7 @@ const repoWith = (
     );
   });
 
-  const repo: RowScopeRepository = { findOne, metadata };
+  const repo: RowScopeRepository = { entityKey: 'orders', findOne, metadata };
   return { repo, findOne };
 };
 
@@ -124,6 +126,7 @@ const read = (
   resolver.scopeQuery({
     operation: RowScopeOperation.FIND,
     options,
+    repository: repoOf().repo,
     scope,
     ctx: undefined,
   });
@@ -189,51 +192,82 @@ describe('RowScopeBase', () => {
       expect(lines.findOne).toHaveBeenCalledTimes(1);
     });
 
-    it('names the entity in its refusals', async () => {
+    it('names the entity key in its refusals, never the class', async () => {
       const lines = repoWith(SINGLE_KEY);
       const repository = {
         ...lines.repo,
+        entityKey: 'order-lines',
         metadata: { ...lines.repo.metadata, name: 'OrderLine' },
       };
 
-      await expect(
-        write({ resolver: new TestRowScope(), repository }, {}),
-      ).rejects.toThrow('OrderLine not found');
+      const error = await write(
+        { resolver: new TestRowScope(), repository },
+        {},
+      ).catch((caught: unknown) => caught);
+
+      expect(error).toHaveProperty('message', 'order-lines not found');
+      expectNamedByKey(error, 'order-lines', 'OrderLine');
+    });
+
+    it.for<
+      [string, Partial<RowScopeWriteParams<PlainLiteralObject, TenantScope>>]
+    >([
+      [
+        'an upsert with no key',
+        { operation: RowScopeOperation.UPSERT, value: { tenantId: 'acme' } },
+      ],
+      ['a target with an unusable key', { target: { id: { nested: 1 } } }],
+      ['a value scoped elsewhere', { value: { tenantId: 'other' } }],
+    ])('names the entity key, never the class, on %s', async ([, params]) => {
+      const error = await write(scopeOf(OWN_ROW), params).catch(
+        (caught: unknown) => caught,
+      );
+
+      expectNamedByKey(error, 'orders', 'Order');
     });
   });
 
   describe('rule 1 — reads inject the scope columns', () => {
-    it('adds an eq predicate for the scope column', () => {
-      expect(read(new TestRowScope())).toEqual({
-        where: { field: 'tenantId', operator: 'eq', value: 'acme' },
-      });
-    });
+    it(
+      'adds an eq predicate for the scope column',
+      covers(['REPOSITORY-SEC-043', 'REPOSITORY-FEAT-021'], () => {
+        expect(read(new TestRowScope())).toEqual({
+          where: { field: 'tenantId', operator: 'eq', value: 'acme' },
+        });
+      }),
+    );
 
-    it('conjoins onto the caller clause rather than replacing it', () => {
-      const caller: WhereClause = {
-        field: 'status',
-        operator: 'eq',
-        value: 'open',
-      };
+    it(
+      'conjoins onto the caller clause rather than replacing it',
+      covers('REPOSITORY-SEC-043', () => {
+        const caller: WhereClause = {
+          field: 'status',
+          operator: 'eq',
+          value: 'open',
+        };
 
-      expect(read(new TestRowScope(), { where: caller })).toEqual({
-        where: {
-          operator: 'and',
-          conditions: [
-            caller,
-            { field: 'tenantId', operator: 'eq', value: 'acme' },
-          ],
-        },
-      });
-    });
+        expect(read(new TestRowScope(), { where: caller })).toEqual({
+          where: {
+            operator: 'and',
+            conditions: [
+              caller,
+              { field: 'tenantId', operator: 'eq', value: 'acme' },
+            ],
+          },
+        });
+      }),
+    );
 
-    it('reads nothing when the scope resolves to no columns', () => {
-      // `return {}` is the natural way to write "this principal has no scope".
-      // It must read nothing rather than everything.
-      expect(read(new TestRowScope({ scope: [] }))).toEqual({
-        where: { never: true },
-      });
-    });
+    it(
+      'reads nothing when the scope resolves to no columns',
+      covers('REPOSITORY-SEC-043', () => {
+        // `return {}` is the natural way to write "this principal has no scope".
+        // It must read nothing rather than everything.
+        expect(read(new TestRowScope({ scope: [] }))).toEqual({
+          where: { never: true },
+        });
+      }),
+    );
 
     it('refuses a non-scalar scope value', async () => {
       expect(
@@ -245,39 +279,48 @@ describe('RowScopeBase', () => {
   });
 
   describe('rule 2 — the write pre-check', () => {
-    it('queries on the primary key and the scope column together', async () => {
-      const { repo, findOne } = repoOf(OWN_ROW);
-      await write(scoped(repo), { target: OWN_ROW });
+    it(
+      'queries on the primary key and the scope column together',
+      covers('REPOSITORY-SEC-044', async () => {
+        const { repo, findOne } = repoOf(OWN_ROW);
+        await write(scoped(repo), { target: OWN_ROW });
 
-      expect(findOne).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: {
-            operator: 'and',
-            conditions: [
-              { field: 'id', operator: 'eq', value: 'row-1' },
-              { field: 'tenantId', operator: 'eq', value: 'acme' },
-            ],
-          },
-          withDeleted: true,
-        }),
-      );
-    });
+        expect(findOne).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: {
+              operator: 'and',
+              conditions: [
+                { field: 'id', operator: 'eq', value: 'row-1' },
+                { field: 'tenantId', operator: 'eq', value: 'acme' },
+              ],
+            },
+            withDeleted: true,
+          }),
+        );
+      }),
+    );
 
-    it('refuses a target outside the scope', async () => {
-      const scope = scopeOf(FOREIGN_ROW);
+    it(
+      'refuses a target outside the scope',
+      covers('REPOSITORY-SEC-044', async () => {
+        const scope = scopeOf(FOREIGN_ROW);
 
-      expect(await statusOf(() => write(scope, { target: FOREIGN_ROW }))).toBe(
-        HttpStatus.NOT_FOUND,
-      );
-    });
+        expect(
+          await statusOf(() => write(scope, { target: FOREIGN_ROW })),
+        ).toBe(HttpStatus.NOT_FOUND);
+      }),
+    );
 
-    it('refuses a target with no resolvable key', async () => {
-      const scope = scopeOf(OWN_ROW);
+    it(
+      'refuses a target with no resolvable key',
+      covers('REPOSITORY-SEC-044', async () => {
+        const scope = scopeOf(OWN_ROW);
 
-      expect(await statusOf(() => write(scope, { target: {} }))).toBe(
-        HttpStatus.NOT_FOUND,
-      );
-    });
+        expect(await statusOf(() => write(scope, { target: {} }))).toBe(
+          HttpStatus.NOT_FOUND,
+        );
+      }),
+    );
 
     it('passes ctx through, so the read joins the caller transaction', async () => {
       const { repo, findOne } = repoOf(OWN_ROW);
@@ -322,11 +365,14 @@ describe('RowScopeBase', () => {
   });
 
   describe('rule 4 — the scope column takes precedence', () => {
-    it('stamps when the value omits the column', async () => {
-      await expect(
-        write(scopeOf(OWN_ROW), { value: { name: 'x' } }),
-      ).resolves.toEqual({ name: 'x', tenantId: 'acme' });
-    });
+    it(
+      'stamps when the value omits the column',
+      covers('REPOSITORY-SEC-045', async () => {
+        await expect(
+          write(scopeOf(OWN_ROW), { value: { name: 'x' } }),
+        ).resolves.toEqual({ name: 'x', tenantId: 'acme' });
+      }),
+    );
 
     it('passes a value that already agrees', async () => {
       await expect(
@@ -334,13 +380,16 @@ describe('RowScopeBase', () => {
       ).resolves.toEqual({ tenantId: 'acme' });
     });
 
-    it('refuses a value scoped elsewhere', async () => {
-      expect(
-        await statusOf(() =>
-          write(scopeOf(OWN_ROW), { value: { tenantId: 'other' } }),
-        ),
-      ).toBe(HttpStatus.FORBIDDEN);
-    });
+    it(
+      'refuses a value scoped elsewhere',
+      covers('REPOSITORY-SEC-045', async () => {
+        expect(
+          await statusOf(() =>
+            write(scopeOf(OWN_ROW), { value: { tenantId: 'other' } }),
+          ),
+        ).toBe(HttpStatus.FORBIDDEN);
+      }),
+    );
 
     it('returns a stamped copy rather than mutating the caller value', async () => {
       const value: PlainLiteralObject = { name: 'x' };
@@ -351,21 +400,24 @@ describe('RowScopeBase', () => {
       expect(result).toEqual({ name: 'x', tenantId: 'acme' });
     });
 
-    it('refuses every write when the scope resolves to no columns', async () => {
-      const scope = scoped(
-        repoOf(OWN_ROW).repo,
-        new TestRowScope({ scope: [] }),
-      );
+    it(
+      'refuses every write when the scope resolves to no columns',
+      covers('REPOSITORY-SEC-045', async () => {
+        const scope = scoped(
+          repoOf(OWN_ROW).repo,
+          new TestRowScope({ scope: [] }),
+        );
 
-      expect(
-        await statusOf(() =>
-          write(scope, {
-            operation: RowScopeOperation.CREATE,
-            target: undefined,
-          }),
-        ),
-      ).toBe(HttpStatus.FORBIDDEN);
-    });
+        expect(
+          await statusOf(() =>
+            write(scope, {
+              operation: RowScopeOperation.CREATE,
+              target: undefined,
+            }),
+          ),
+        ).toBe(HttpStatus.FORBIDDEN);
+      }),
+    );
   });
 
   describe('upsert', () => {
@@ -530,15 +582,20 @@ describe('RowScopeBase', () => {
       },
     );
 
-    it("leaves the caller's clause alone when every column is relaxed", () => {
-      const where: WhereClause = {
-        field: 'status',
-        operator: 'eq',
-        value: 'x',
-      };
+    it(
+      "leaves the caller's clause alone when every column is relaxed",
+      covers('REPOSITORY-OVR-003', () => {
+        const where: WhereClause = {
+          field: 'status',
+          operator: 'eq',
+          value: 'x',
+        };
 
-      expect(read(relaxing(), { where }, caller('global'))).toEqual({ where });
-    });
+        expect(read(relaxing(), { where }, caller('global'))).toEqual({
+          where,
+        });
+      }),
+    );
 
     // `relax` names columns, so a column read from another key relaxes by
     // its column, and a key's name relaxes nothing.
@@ -565,44 +622,53 @@ describe('RowScopeBase', () => {
       expect(relaxing().relaxedColumns(undefined)).toEqual([]);
     });
 
-    it('needs no value for a relaxed column on a read, but does on a write', async () => {
-      const resolver = relaxing();
-      const noRegion = { tenantId: 'acme', role: 'tenant' };
+    it(
+      'needs no value for a relaxed column on a read, but does on a write',
+      covers(['REPOSITORY-SEC-046', 'REPOSITORY-OVR-003'], async () => {
+        const resolver = relaxing();
+        const noRegion = { tenantId: 'acme', role: 'tenant' };
 
-      expect(read(resolver, {}, noRegion)).toEqual({ where: tenantEq });
-      expect(
-        await statusOf(() =>
-          write(scoped(repoOf().repo, resolver), {
+        expect(read(resolver, {}, noRegion)).toEqual({ where: tenantEq });
+        expect(
+          await statusOf(() =>
+            write(scoped(repoOf().repo, resolver), {
+              operation: RowScopeOperation.CREATE,
+              target: undefined,
+              scope: noRegion,
+            }),
+          ),
+        ).toBe(HttpStatus.FORBIDDEN);
+      }),
+    );
+
+    it(
+      'still cannot write outside its own scope',
+      covers('REPOSITORY-SEC-046', async () => {
+        const scope = scoped(repoOf(FOREIGN_ROW).repo, relaxing());
+
+        expect(
+          await statusOf(() =>
+            write(scope, { target: FOREIGN_ROW, scope: caller('global') }),
+          ),
+        ).toBe(HttpStatus.NOT_FOUND);
+      }),
+    );
+
+    it(
+      'still stamps its full scope on a create',
+      covers('REPOSITORY-SEC-046', async () => {
+        const scope = scoped(repoOf().repo, relaxing());
+
+        await expect(
+          write(scope, {
             operation: RowScopeOperation.CREATE,
+            value: { name: 'x' },
             target: undefined,
-            scope: noRegion,
+            scope: caller('global'),
           }),
-        ),
-      ).toBe(HttpStatus.FORBIDDEN);
-    });
-
-    it('still cannot write outside its own scope', async () => {
-      const scope = scoped(repoOf(FOREIGN_ROW).repo, relaxing());
-
-      expect(
-        await statusOf(() =>
-          write(scope, { target: FOREIGN_ROW, scope: caller('global') }),
-        ),
-      ).toBe(HttpStatus.NOT_FOUND);
-    });
-
-    it('still stamps its full scope on a create', async () => {
-      const scope = scoped(repoOf().repo, relaxing());
-
-      await expect(
-        write(scope, {
-          operation: RowScopeOperation.CREATE,
-          value: { name: 'x' },
-          target: undefined,
-          scope: caller('global'),
-        }),
-      ).resolves.toEqual({ name: 'x', tenantId: 'acme', region: 'eu' });
-    });
+        ).resolves.toEqual({ name: 'x', tenantId: 'acme', region: 'eu' });
+      }),
+    );
   });
 
   describe('composite scope', () => {

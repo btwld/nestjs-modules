@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OPT-022.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "expectations.options[21]",
+    "digest": "sha256:5802ef5242ebf2ee68fe3fd41d47dfd132f7d6768ec58dbf93b9e91331f7d3b1"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `ports.verifyNotification` of @concepta/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No verification mail port: verification refuses at startup.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-authentication"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets ports.verifyNotification; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-25T11:23:11-05:00"
+}

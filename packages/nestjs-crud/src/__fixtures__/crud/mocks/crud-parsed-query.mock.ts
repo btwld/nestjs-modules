@@ -14,7 +14,6 @@ export function mockCrudParsedQuery<T extends PlainLiteralObject>(
     limit: undefined,
     offset: undefined,
     page: undefined,
-    cache: undefined,
     includeDeleted: undefined,
     ...overrides,
   };

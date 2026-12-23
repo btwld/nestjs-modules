@@ -9,10 +9,11 @@ import { AuthGuard } from '../../auth.guard.js';
 import { JwtUnauthorizedException } from './exceptions/jwt-unauthorized.exception.js';
 import { JWT_STRATEGY_NAME } from './jwt.constants.js';
 
+/** The base `JwtGuard` extends: an `AuthGuard` for the JWT strategy. */
+export const JwtGuardBase = AuthGuard(JWT_STRATEGY_NAME, { canDisable: true });
+
 @Injectable()
-export class JwtGuard extends AuthGuard(JWT_STRATEGY_NAME, {
-  canDisable: true,
-}) {
+export class JwtGuard extends JwtGuardBase {
   constructor(guardsPolicy: GuardsPolicy, reflector: Reflector) {
     super(guardsPolicy, reflector);
   }

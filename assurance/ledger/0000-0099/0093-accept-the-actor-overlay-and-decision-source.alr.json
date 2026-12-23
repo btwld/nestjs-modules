@@ -1,0 +1,37 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-009",
+  "title": "Accept the actor overlay and decision source claims",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-037",
+      "content": {
+        "text": "On an HTTP call with no ActorCtx, the overlay defines one from the actor resolver, immutably and as a frozen copy; it never replaces an actor already defined, defines nothing when nobody is acting, and never asks the resolver on another transport.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/access-context.overlay.ts#AccessContextOverlay"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-038",
+      "content": {
+        "text": "AccessCtxDecisionSource returns the decision the route guard defined, and nothing for a call no route checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/access-ctx-decision.source.ts#AccessCtxDecisionSource"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Accept the actor overlay and decision source claims\n\n## Context and Problem Statement\n\nAccess control's security claims were written as open proposals, each stating\nonly what the code enforces. They are accepted by area. This decision covers\nhow the actor is defined on a call's context, and how the route's decision\nis read back.\n\n## Decision Drivers\n\n- A claim is accepted only with a passing test that asserts its\n  statement.\n\n## Considered Options\n\n- Accept the area's claims in one record.\n- Accept each claim in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's claims in one record\": ACCESS-SEC-037\nand SEC-038.\n\n### Consequences\n\n- On HTTP, the overlay defines a missing `ActorCtx` from the actor\n  resolver, immutably and frozen, and never replaces one\n  (ACCESS-SEC-037).\n- `AccessCtxDecisionSource` returns only the decision the route guard\n  recorded (ACCESS-SEC-038).\n\n### Confirmation\n\nACCESS-SEC-037 and SEC-038, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-24.\n\n",
+  "at": "2026-11-24T15:29:28-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:1679dabb4bcd45c335ded0316c37c5d785531f309d8b64dbbc82cb742191734c"
+    }
+  ]
+}

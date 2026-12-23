@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'url';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   RuntimeException,
   type RuntimeExceptionFault,
@@ -14,19 +16,23 @@ import { AuthorityUnboundException } from '../authority/exceptions/authority-unb
 import { CaslAuthorityRulesInvalidException } from '../casl/exceptions/casl-authority-rules-invalid.exception.js';
 import { UnsupportedDurableDriverException } from '../durable/exceptions/unsupported-durable-driver.exception.js';
 import { CascadeWriteException } from '../exceptions/cascade-write.exception.js';
+import { DeleteDateWriteException } from '../exceptions/delete-date-write.exception.js';
 import { EntityAlreadyExistsException } from '../exceptions/entity-already-exists.exception.js';
 import { EntityNotFoundException } from '../exceptions/entity-not-found.exception.js';
 import { HookBootException } from '../exceptions/hook-boot.exception.js';
 import { InvalidColumnValueException } from '../exceptions/invalid-column-value.exception.js';
 import { OptimisticLockException } from '../exceptions/optimistic-lock.exception.js';
 import { PrimaryKeyImmutableException } from '../exceptions/primary-key-immutable.exception.js';
+import { ReadOnlyScopeWriteException } from '../exceptions/read-only-scope-write.exception.js';
 import { RelationWriteException } from '../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
 import { RepositoryDatabaseException } from '../exceptions/repository-database.exception.js';
 import { RepositoryDuplicateKeyException } from '../exceptions/repository-duplicate-key.exception.js';
 import { RepositoryDuplicateUrnException } from '../exceptions/repository-duplicate-urn.exception.js';
+import { RepositoryInternalException } from '../exceptions/repository-internal.exception.js';
 import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';
 import { RepositoryUnboundException } from '../exceptions/repository-unbound.exception.js';
+import { RepositoryWriteRefusedException } from '../exceptions/repository-write-refused.exception.js';
 import { SoftDeletedImmutableException } from '../exceptions/soft-deleted-immutable.exception.js';
 import { TransactionClosedException } from '../exceptions/transaction-closed.exception.js';
 import { TransactionCommitException } from '../exceptions/transaction-commit.exception.js';
@@ -40,6 +46,7 @@ import { FederationException } from '../federation/exceptions/federation.excepti
 import { RowScopeBootException } from '../row-scope/exceptions/row-scope-boot.exception.js';
 import { RowScopeUnboundException } from '../row-scope/exceptions/row-scope-unbound.exception.js';
 import { AppendOnlyViolationException } from '../write-policy/exceptions/append-only-violation.exception.js';
+import { CorrectionChainCycleException } from '../write-policy/exceptions/correction-chain-cycle.exception.js';
 import { CorrectionChainDepthException } from '../write-policy/exceptions/correction-chain-depth.exception.js';
 import { WritePolicyBootException } from '../write-policy/exceptions/write-policy-boot.exception.js';
 
@@ -47,12 +54,14 @@ import { WritePolicyBootException } from '../write-policy/exceptions/write-polic
  * Anti-drift check: every `RuntimeException` subclass in this package states
  * an expected `fault` here.
  */
-const CASES: {
+type ExceptionCase = {
   name: string;
   build: () => RuntimeException;
   fault: RuntimeExceptionFault;
   errorCode: string;
-}[] = [
+};
+
+const CASES: ExceptionCase[] = [
   {
     name: 'OptimisticLockException',
     errorCode: 'OPTIMISTIC_LOCK_CONFLICT',
@@ -81,6 +90,18 @@ const CASES: {
     name: 'RepositoryQueryException',
     errorCode: 'REPOSITORY_QUERY_ERROR',
     build: () => new RepositoryQueryException('SomeEntity'),
+    fault: 'internal',
+  },
+  {
+    name: 'RepositoryWriteRefusedException',
+    errorCode: 'REPOSITORY_WRITE_REFUSED_ERROR',
+    build: () => new RepositoryWriteRefusedException('SomeEntity'),
+    fault: 'usage',
+  },
+  {
+    name: 'RepositoryInternalException',
+    errorCode: 'REPOSITORY_INTERNAL_ERROR',
+    build: () => new RepositoryInternalException('SomeEntity'),
     fault: 'internal',
   },
   {
@@ -116,6 +137,19 @@ const CASES: {
     errorCode: 'RELATION_WRITE_REFUSED',
     build: () => new RelationWriteException('SomeEntity', 'children', []),
     fault: 'client',
+  },
+  {
+    name: 'DeleteDateWriteException',
+    errorCode: 'DELETE_DATE_WRITE_REFUSED_ERROR',
+    build: () => new DeleteDateWriteException('SomeEntity', 'dateDeleted'),
+    fault: 'client',
+  },
+  {
+    // The calling code wrote inside its own read-only scope.
+    name: 'ReadOnlyScopeWriteException',
+    errorCode: 'READ_ONLY_SCOPE_WRITE_ERROR',
+    build: () => new ReadOnlyScopeWriteException('SomeEntity', 'create'),
+    fault: 'usage',
   },
   {
     name: 'CascadeWriteException',
@@ -183,12 +217,6 @@ const CASES: {
     name: 'TransactionTimeoutException',
     errorCode: 'TRANSACTION_TIMEOUT',
     build: () => new TransactionTimeoutException(1000),
-    fault: 'internal',
-  },
-  {
-    name: 'FederationException',
-    errorCode: 'FEDERATION_ERROR',
-    build: () => new FederationException(),
     fault: 'internal',
   },
   {
@@ -285,6 +313,14 @@ const CASES: {
     fault: 'internal',
   },
   {
+    // Stored records correct each other; no request caused it and no retry
+    // fixes it.
+    name: 'CorrectionChainCycleException',
+    errorCode: 'CORRECTION_CHAIN_CYCLE_ERROR',
+    build: () => new CorrectionChainCycleException('some-id', 'some-id'),
+    fault: 'internal',
+  },
+  {
     name: 'UnsupportedDurableDriverException',
     errorCode: 'DURABLE_DRIVER_UNSUPPORTED',
     build: () =>
@@ -293,24 +329,58 @@ const CASES: {
   },
 ];
 
+/**
+ * Federation is on hold, so its exception is checked here but satisfies no
+ * claim.
+ */
+const FEDERATION_CASES: ExceptionCase[] = [
+  {
+    name: 'FederationException',
+    errorCode: 'FEDERATION_ERROR',
+    build: () => new FederationException(),
+    fault: 'internal',
+  },
+];
+
 const SRC_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 describe('exception fault classification', () => {
-  it.each(CASES)('$name has fault=$fault', ({ build, fault }) => {
-    expect(build().fault).toEqual(fault);
-  });
+  it.for(CASES)(
+    '$name has fault=$fault',
+    covers('REPOSITORY-INV-022', ({ build, fault }) => {
+      expect(build().fault).toEqual(fault);
+    }),
+  );
 
-  it.each(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
-    expect(build().errorCode).toEqual(errorCode);
-  });
+  it.for(CASES)(
+    '$name has errorCode=$errorCode',
+    covers('REPOSITORY-INV-022', ({ build, errorCode }) => {
+      expect(build().errorCode).toEqual(errorCode);
+    }),
+  );
 
-  it('every RuntimeException subclass in this package is listed above', async () => {
-    const discovered = await collectRuntimeExceptionClassNames(
-      SRC_DIR,
-      RuntimeException,
-    );
-    const expected = new Set(CASES.map((c) => c.build().constructor.name));
-    const missing = discovered.filter((name) => !expected.has(name));
-    expect(missing).toEqual([]);
-  });
+  it.for(FEDERATION_CASES)(
+    '$name has fault=$fault and errorCode=$errorCode',
+    ({ build, fault, errorCode }) => {
+      const exception = build();
+
+      expect(exception.fault).toEqual(fault);
+      expect(exception.errorCode).toEqual(errorCode);
+    },
+  );
+
+  it(
+    'every RuntimeException subclass in this package is listed above',
+    covers('REPOSITORY-INV-022', async () => {
+      const discovered = await collectRuntimeExceptionClassNames(
+        SRC_DIR,
+        RuntimeException,
+      );
+      const expected = new Set(
+        [...CASES, ...FEDERATION_CASES].map((c) => c.build().constructor.name),
+      );
+      const missing = discovered.filter((name) => !expected.has(name));
+      expect(missing).toEqual([]);
+    }),
+  );
 });

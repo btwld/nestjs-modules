@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-017.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "ConfigurableCrudBuilder refuses a hybrid operations entry whose method already exists with a different operation.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.buildHybrid"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:13:52-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-017",
+    "digest": "sha256:5c00f461fe96fbd02beda6d2c4789a109823b72cc1c6a48a82d9d0047e63f00d"
+  }
+}

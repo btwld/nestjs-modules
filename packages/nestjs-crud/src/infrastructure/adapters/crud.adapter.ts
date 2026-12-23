@@ -47,10 +47,6 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   // Metadata
   // ═══════════════════════════════════════════════════════════════════════════
 
-  entityName(): string {
-    return this.repository.metadata.name;
-  }
-
   entityType(): Type<Entity> {
     return this.repository.metadata.type;
   }
@@ -79,9 +75,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * Wrap page into page-info
-   * override this method to create custom page-info response
-   * or set custom `serialize.list` dto in the controller's CrudOption
+   * Wrap page into page-info.
+   * Override this method to create a custom page-info response; the
+   * paginated response schema comes from `response.paginated` or
+   * `response.serialization.paginated`.
    *
    * @param data - array of data to be paginated
    * @param total - total number of items in the collection
@@ -114,19 +111,18 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     query: CrudParsedQueryInterface<Entity>,
     options: CrudQueryOptionsInterface<Entity>,
   ): number | null {
+    // `false` is an explicit opt-out: the route is uncapped.
+    const maxLimit = options.maxLimit === false ? undefined : options.maxLimit;
+
     if (query.limit) {
-      return options.maxLimit
-        ? Math.min(query.limit, options.maxLimit)
-        : query.limit;
+      return maxLimit ? Math.min(query.limit, maxLimit) : query.limit;
     }
 
     if (options.limit) {
-      return options.maxLimit
-        ? Math.min(options.limit, options.maxLimit)
-        : options.limit;
+      return maxLimit ? Math.min(options.limit, maxLimit) : options.limit;
     }
 
-    return options.maxLimit ?? null;
+    return maxLimit ?? null;
   }
 
   /**
@@ -189,6 +185,18 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   }
 
   /**
+   * The entity's columns a route's allow and exclude leave, before its
+   * primary and persist columns are added.
+   *
+   * @param options - the route's query options
+   */
+  routeAllowedColumns(
+    options: CrudQueryOptionsInterface<Entity>,
+  ): EntityColumn<Entity>[] {
+    return this.getAllowedColumns(this.entityColumns, options);
+  }
+
+  /**
    * Type guard to check if a string is a valid entity column name.
    */
   protected isEntityColumn(key: string): key is keyof Entity & string {
@@ -209,6 +217,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
    * Get select fields without alias prefix.
    */
   protected getSelectFields(
+    entity: string,
     query: CrudParsedQueryInterface<Entity>,
     options: CrudQueryOptionsInterface<Entity>,
   ): (keyof Entity)[] {
@@ -221,7 +230,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     );
     if (unknown !== undefined) {
       throw new BadRequestException(
-        `Invalid select field '${sanitizeForMessage(String(unknown))}' for entity '${this.entityName()}'`,
+        `Invalid select field '${sanitizeForMessage(String(unknown))}' for entity '${entity}'`,
       );
     }
 
@@ -247,18 +256,30 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
    * one the caller may not read. Without any, the route's columns are only
    * the most each row holds: the repository leaves out what the caller may
    * not read rather than refusing the read.
+   *
+   * The route's columns are passed even when there are none, which the
+   * repository refuses: an empty select would read every column. A select
+   * the route leaves with no column is refused here, with 400.
    */
   protected getReadColumns(
     context: CrudContextInterface<Entity>,
   ): Pick<RepositoryFindOneOptions<Entity>, 'select' | 'within'> {
     const { query, options } = context;
-    const columns = this.getSelectFields(query, options.query ?? {});
-    const asked = Boolean(query.fields?.length);
+    const columns = this.getSelectFields(
+      context.entity,
+      query,
+      options.query ?? {},
+    );
 
-    return {
-      select: asked && columns.length > 0 ? columns : undefined,
-      within: !asked && columns.length > 0 ? columns : undefined,
-    };
+    if (!query.fields?.length) return { within: columns };
+
+    if (columns.length === 0) {
+      throw new BadRequestException(
+        `No selected field may be read on this route for entity '${context.entity}'`,
+      );
+    }
+
+    return { select: columns };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -326,8 +347,12 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
       (d): d is DeepPartial<Entity> => !isUndefined(d),
     );
 
-    if (!bulk.length) {
-      throw new BadRequestException('Empty data. Nothing to save.');
+    // Every element is written or none is: a batch never writes fewer rows
+    // than the request, and the policy, saw.
+    if (bulk.length !== preparedBulk.length) {
+      throw new BadRequestException(
+        'Invalid request body. Every bulk element must be an object.',
+      );
     }
 
     return this.repository.createMany(bulk, { ctx: context });
@@ -393,6 +418,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   /**
    * Soft delete one entity by setting its delete date.
    *
+   * A soft delete of a row already deleted writes nothing and would answer
+   * with the row read first, which the route doesn't narrow; so the answer
+   * is the row read again after the write, narrowed by the route.
+   *
    * @param context - The CRUD context interface.
    * @returns A promise resolving to the soft-deleted entity, or null if returnDeleted is false.
    */
@@ -401,16 +430,21 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   ): Promise<Entity | null> {
     const { returnDeleted = false } = context.options?.route ?? {};
     const found = await this.getOneOrFail(context);
-    const deleted = await this.repository.softDelete(found, {
+    await this.repository.softDelete(found, {
       ctx: context,
       expectedVersion: context.precondition?.version,
     });
 
-    return returnDeleted ? deleted : null;
+    return returnDeleted
+      ? this.getOneOrFail(context, { withDeleted: true, narrow: true })
+      : null;
   }
 
   /**
    * Restore one soft-deleted entity.
+   *
+   * As for a soft delete, the answer is the row read again after the write,
+   * narrowed by the route, never the row read first.
    *
    * @param context - The CRUD context interface.
    * @returns A promise resolving to the restored entity, or null if returnRestored is false.
@@ -418,12 +452,12 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   async restore(context: CrudContextInterface<Entity>): Promise<Entity | null> {
     const { returnRestored = false } = context.options?.route ?? {};
     const found = await this.getOneOrFail(context, { withDeleted: true });
-    const restored = await this.repository.restore(found, {
+    await this.repository.restore(found, {
       ctx: context,
       expectedVersion: context.precondition?.version,
     });
 
-    return returnRestored ? restored : null;
+    return returnRestored ? this.getOneOrFail(context, { narrow: true }) : null;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -470,7 +504,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
     // Build and validate where clause from all filter sources
     const where = this.buildWhere(context);
-    this.validateWhereFields(where);
+    this.validateWhereFields(context.entity, where);
 
     const columns = narrow ? this.getReadColumns(context) : {};
 
@@ -490,7 +524,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     const found = await this.repository.findOne(findOptions);
 
     if (!found) {
-      throw new NotFoundException(`${this.entityName()} not found`);
+      throw new NotFoundException(`${context.entity} not found`);
     }
 
     return found;
@@ -514,14 +548,14 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
     // Build and validate where clause from all filter sources
     const where = this.buildWhere(context);
-    this.validateWhereFields(where);
+    this.validateWhereFields(context.entity, where);
 
     const columns = this.getReadColumns(context);
 
     // Build and validate order clause
     const order =
       query.sort.length > 0 ? query.sort : (queryOptions.sort ?? []);
-    this.validateSortFields(order);
+    this.validateSortFields(context.entity, order);
 
     // Calculate pagination
     const take = this.getTake(query, queryOptions);
@@ -610,8 +644,14 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   /**
    * Validate all field names in a WhereClause tree against entity columns.
    * Throws BadRequestException for any invalid field.
+   *
+   * @param entity - the entity key the refusal names
+   * @param clause - the where clause to validate
    */
-  protected validateWhereFields(clause: WhereClause | undefined): void {
+  protected validateWhereFields(
+    entity: string,
+    clause: WhereClause | undefined,
+  ): void {
     if (!clause) return;
 
     // An always-false node has no field to validate — nothing to skip past,
@@ -624,12 +664,12 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
       if (!this.isEntityColumn(clause.field)) {
         throw new BadRequestException(
-          `Invalid filter field '${sanitizeForMessage(clause.field)}' for entity '${this.entityName()}'`,
+          `Invalid filter field '${sanitizeForMessage(clause.field)}' for entity '${entity}'`,
         );
       }
     } else {
       for (const child of clause.conditions) {
-        this.validateWhereFields(child);
+        this.validateWhereFields(entity, child);
       }
     }
   }
@@ -637,8 +677,14 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
   /**
    * Validate each sort key's field against entity columns.
    * Throws BadRequestException for any invalid field.
+   *
+   * @param entity - the entity key the refusal names
+   * @param order - the sort keys to validate
    */
-  protected validateSortFields(order: OrderSortKey<Entity>[]): void {
+  protected validateSortFields(
+    entity: string,
+    order: OrderSortKey<Entity>[],
+  ): void {
     const unknown = order.find(
       // A relation-tagged key sorts by a joined entity's column
       (key) => !key.relation && !this.isEntityColumn(key.field),
@@ -646,7 +692,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
 
     if (unknown !== undefined) {
       throw new BadRequestException(
-        `Invalid sort field '${sanitizeForMessage(unknown.field)}' for entity '${this.entityName()}'`,
+        `Invalid sort field '${sanitizeForMessage(unknown.field)}' for entity '${entity}'`,
       );
     }
   }

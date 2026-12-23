@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { createTestEventContext } from '@concepta/nestjs-core/testing';
 
 import { TokenIssuedEvent } from '../../events/token-issued.event.js';
@@ -44,12 +46,15 @@ describe(Token.name, () => {
       expect(token.scope).toEqual([]);
     });
 
-    it('should apply TokenIssuedEvent', () => {
-      const token = Token.create(eventContext, makeDto());
-      const events = token.getUncommittedEvents();
-      expect(events).toHaveLength(1);
-      expect(events[0]).toBeInstanceOf(TokenIssuedEvent);
-    });
+    it(
+      'should apply TokenIssuedEvent',
+      covers('AUTHN-FEAT-027', () => {
+        const token = Token.create(eventContext, makeDto());
+        const events = token.getUncommittedEvents();
+        expect(events).toHaveLength(1);
+        expect(events[0]).toBeInstanceOf(TokenIssuedEvent);
+      }),
+    );
 
     it('should include refreshedFrom on TokenIssuedEvent when supplied', () => {
       const prevId = 'prev-token-id';
@@ -150,13 +155,16 @@ describe(Token.name, () => {
       expect(token.revokedAt).toEqual(now);
     });
 
-    it('should throw TokenAlreadyRevokedException on double revoke', () => {
-      const token = Token.create(eventContext, makeDto());
-      token.revoke(eventContext);
-      expect(() => token.revoke(eventContext)).toThrow(
-        TokenAlreadyRevokedException,
-      );
-    });
+    it(
+      'should throw TokenAlreadyRevokedException on double revoke',
+      covers('AUTHN-INV-007', () => {
+        const token = Token.create(eventContext, makeDto());
+        token.revoke(eventContext);
+        expect(() => token.revoke(eventContext)).toThrow(
+          TokenAlreadyRevokedException,
+        );
+      }),
+    );
 
     it('should not increment version', () => {
       const token = Token.create(eventContext, makeDto());

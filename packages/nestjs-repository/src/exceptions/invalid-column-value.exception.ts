@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when a write payload gives a column a value an adapter
@@ -12,26 +11,33 @@ import {
  */
 export class InvalidColumnValueException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     properties: string[];
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     properties: string[],
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message:
         'Cannot write %s: %s must be a plain value — never a function, and ' +
         'for a key column never an object',
-      messageParams: [entityName, properties.join(', ')],
+      messageParams: [entityKey, properties.join(', ')],
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, properties };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      properties,
+    };
     this.errorCode = 'INVALID_COLUMN_VALUE';
   }
 }

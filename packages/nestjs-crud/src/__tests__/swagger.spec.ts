@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type INestApplication } from '@nestjs/common';
 import {
   DocumentBuilder,
@@ -136,7 +138,6 @@ describe('CrudModule swagger document', () => {
       'limit',
       'offset',
       'page',
-      'cache',
       'includeDeleted',
     ])('includes %s', (name) => {
       expect(paramNames(doc, '/photo', 'get')).toContain(name);
@@ -145,7 +146,7 @@ describe('CrudModule swagger document', () => {
 
   // ── Read query parameters ──────────────────────────────────────────────
   describe('Read query parameters', () => {
-    it.each(['select', 'cache', 'includeDeleted'])('includes %s', (name) => {
+    it.each(['select', 'includeDeleted'])('includes %s', (name) => {
       expect(paramNames(doc, '/photo/{id}', 'get')).toContain(name);
     });
   });
@@ -184,10 +185,13 @@ describe('CrudModule swagger document', () => {
       expect(JSON.stringify(resp)).toContain('PhotoPaginated');
     });
 
-    it('Read 200 references Photo', () => {
-      const resp = getOp(doc, '/photo/{id}', 'get')?.responses?.['200'];
-      expect(JSON.stringify(resp)).toContain('Photo');
-    });
+    it(
+      'Read 200 references Photo',
+      covers('CRUD-FEAT-035', () => {
+        const resp = getOp(doc, '/photo/{id}', 'get')?.responses?.['200'];
+        expect(JSON.stringify(resp)).toContain('Photo');
+      }),
+    );
   });
 
   // ── Component schemas ──────────────────────────────────────────────────

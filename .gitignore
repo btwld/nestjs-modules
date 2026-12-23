@@ -114,3 +114,6 @@ dist
 /docs
 
 .claude/settings.local.json
+
+# Record drafts written by assurance-ledger new; they enter the ledger only through accept or append
+assurance/drafts/

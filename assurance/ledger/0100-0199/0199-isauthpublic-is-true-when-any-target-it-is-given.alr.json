@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-014.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "isAuthPublic is true when any target it is given carries @AuthPublic().",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/decorators/is-auth-public.util.ts#isAuthPublic"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:15:59-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-014",
+    "digest": "sha256:9d2f1bb68f5c02739e7895ec78ac786e665578c13c6a51b563ef834fbb252317"
+  }
+}

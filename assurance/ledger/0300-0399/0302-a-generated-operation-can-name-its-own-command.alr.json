@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-034.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A generated operation can name its own command handler.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-INV-016"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-034",
+    "digest": "sha256:06de366e9475f549d467b6bcf6b5806a82490f0b2de8c553dfe01d1c1e0026b7"
+  }
+}

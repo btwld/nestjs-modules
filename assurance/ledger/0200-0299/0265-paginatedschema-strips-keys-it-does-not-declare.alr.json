@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-027.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "paginatedSchema strips keys it does not declare and refuses an item that fails the item schema; createBatchSchema refuses an empty bulk.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/schemas/crud-response-paginated.schema.ts#paginatedSchema",
+        "ts:packages/nestjs-crud/src/infrastructure/schemas/crud-create-batch.schema.ts#createBatchSchema"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:13:52-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-027",
+    "digest": "sha256:3fd922ba1adb92157331a62b820b517d7d991690568da428cf39543879cd153d"
+  }
+}

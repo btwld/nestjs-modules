@@ -1,8 +1,10 @@
+import { type INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { CoreModule } from '@concepta/nestjs-core';
 
 import { type RepositoryAdapterInterface } from '../interfaces/repository-module.interface.js';
+import { type RepositoryAdapterEntityOptions } from '../interfaces/repository-root-options.interface.js';
 import { RepositoryModule } from '../repository.module.js';
 
 import { ConformanceContext } from './conformance-context.js';
@@ -48,7 +50,33 @@ export function runRepositoryConformance<
   harness: ConformanceHarnessInterface<Adapter>,
   test: ConformanceTestApiInterface,
 ): void {
-  const { fixtures } = harness;
+  const { fixtures, removableItem } = harness;
+
+  // Async, so an adapter refusing an entity as it registers it fails the
+  // returned promise like any other startup failure.
+  const appWith = async (
+    entities: RepositoryAdapterEntityOptions<Adapter>[],
+  ): Promise<INestApplicationContext> =>
+    NestFactory.createApplicationContext(
+      {
+        module: ConformanceRootModule,
+        imports: [
+          CoreModule.forRoot(),
+          ...(harness.imports ?? []),
+          RepositoryModule.forRoot({
+            adapters: [
+              {
+                adapter: harness.adapter,
+                entities,
+                options: harness.adapterOptions,
+              },
+            ],
+          }),
+        ],
+      },
+      // Throw a startup failure into the test run instead of exiting.
+      { abortOnError: false },
+    );
 
   const ctx = new ConformanceContext(
     {
@@ -67,37 +95,19 @@ export function runRepositoryConformance<
         tenantOrderLine: fixtures.tenantOrderLine,
       },
       createApp: () =>
-        NestFactory.createApplicationContext(
-          {
-            module: ConformanceRootModule,
-            imports: [
-              CoreModule.forRoot(),
-              ...(harness.imports ?? []),
-              RepositoryModule.forRoot({
-                adapters: [
-                  {
-                    adapter: harness.adapter,
-                    entities: [
-                      fixtures.item,
-                      fixtures.plainItem,
-                      fixtures.uniqueItem,
-                      fixtures.author,
-                      fixtures.award,
-                      fixtures.book,
-                      fixtures.bookWithEagerAuthor,
-                      fixtures.tag,
-                      fixtures.tenantOrder,
-                      fixtures.tenantOrderLine,
-                    ],
-                    options: harness.adapterOptions,
-                  },
-                ],
-              }),
-            ],
-          },
-          // Throw a startup failure into the test run instead of exiting.
-          { abortOnError: false },
-        ),
+        appWith([
+          fixtures.item,
+          fixtures.plainItem,
+          fixtures.uniqueItem,
+          fixtures.author,
+          fixtures.award,
+          fixtures.book,
+          fixtures.bookWithEagerAuthor,
+          fixtures.tag,
+          fixtures.tenantOrder,
+          fixtures.tenantOrderLine,
+        ]),
+      createRemovableApp: removableItem && (() => appWith([removableItem])),
       reset: (app) => harness.reset(app),
       linkBookTag: harness.linkBookTag?.bind(harness),
     },

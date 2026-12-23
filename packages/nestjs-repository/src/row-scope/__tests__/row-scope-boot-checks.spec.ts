@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial } from '@concepta/nestjs-core';
@@ -8,7 +10,11 @@ import { type RepositoryFederationBinding } from '../../repository/interfaces/re
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryRelationMetadataInterface } from '../../repository/interfaces/repository-relation-metadata.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  attachRowScope,
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { RepositoryRegistryService } from '../../services/repository-registry.service.js';
 import { type RowScopeRegistration } from '../interfaces/row-scope-registration.interface.js';
 import {
@@ -53,7 +59,7 @@ class StubAdapter extends RepositoryAdapter<PlainLiteralObject> {
     federation?: RepositoryFederationBinding,
   ) {
     super(entityKey);
-    this.bind({ rowScope: declaration, federation });
+    bindRepository(this, { rowScope: declaration, federation });
     this.metadata = {
       name: entityName,
       type: EntityClass as Type<PlainLiteralObject>,
@@ -114,7 +120,7 @@ const open = { access: 'open', reason: 'shared reference data' } as const;
 
 const boundScoped = (entityKey: string, entityName: string): StubAdapter => {
   const adapter = new StubAdapter(entityKey, entityName, scoped);
-  adapter.setRowScopeResolver(new Resolver());
+  attachRowScope(adapter, new Resolver());
   return adapter;
 };
 
@@ -167,21 +173,24 @@ describe('row scope boot checks', () => {
       expect(failures).toEqual([]);
     });
 
-    it('fails an owning relation as well as an inverse one', () => {
-      const failures = checkRelationsIntoScoped([
-        boundScoped('orders', 'Order'),
-        new StubAdapter('notes', 'Note', open, [
-          toScoped('order', {
-            cardinality: 'one',
-            on: { from: 'orderId', to: 'id' },
-            foreignKey: [{ from: 'orderId', to: 'id' }],
-          }),
-        ]),
-      ]);
+    it(
+      'fails an owning relation as well as an inverse one',
+      covers('REPOSITORY-SEC-049', () => {
+        const failures = checkRelationsIntoScoped([
+          boundScoped('orders', 'Order'),
+          new StubAdapter('notes', 'Note', open, [
+            toScoped('order', {
+              cardinality: 'one',
+              on: { from: 'orderId', to: 'id' },
+              foreignKey: [{ from: 'orderId', to: 'id' }],
+            }),
+          ]),
+        ]);
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain('"order" relation');
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain('"order" relation');
+      }),
+    );
 
     it('fails a relation into rows a differently named scoped entity reads', () => {
       // Two classes over one table, e.g. a single-table inheritance child
@@ -193,7 +202,7 @@ describe('row scope boot checks', () => {
         [],
         'urn:memory:documents',
       );
-      invoices.setRowScopeResolver(new Resolver());
+      attachRowScope(invoices, new Resolver());
 
       const failures = checkRelationsIntoScoped([
         invoices,
@@ -221,30 +230,33 @@ describe('row scope boot checks', () => {
       expect(failures).toEqual([]);
     });
 
-    it('fails a many-to-many whose junction rows are scoped', () => {
-      const failures = checkRelationsIntoScoped([
-        boundScoped('assignments', 'Assignment'),
-        new StubAdapter('users', 'User', open, [
-          toScoped('roles', {
-            targetEntity: 'Role',
-            targetUrn: 'urn:memory:Role',
-            on: { from: 'id', to: 'id' },
-            through: {
-              urn: 'urn:memory:Assignment',
-              fromKey: 'userId',
-              toKey: 'roleId',
-            },
-          }),
-        ]),
-      ]);
+    it(
+      'fails a many-to-many whose junction rows are scoped',
+      covers('REPOSITORY-SEC-049', () => {
+        const failures = checkRelationsIntoScoped([
+          boundScoped('assignments', 'Assignment'),
+          new StubAdapter('users', 'User', open, [
+            toScoped('roles', {
+              targetEntity: 'Role',
+              targetUrn: 'urn:memory:Role',
+              on: { from: 'id', to: 'id' },
+              through: {
+                urn: 'urn:memory:Assignment',
+                fromKey: 'userId',
+                toKey: 'roleId',
+              },
+            }),
+          ]),
+        ]);
 
-      expect(failures).toEqual([
-        '"users" has no row scope, but its "roles" relation reads through the ' +
-          'rows of "assignments", which has one. Reading "roles" would follow ' +
-          'links the caller is not allowed to see. Give "users" a row scope ' +
-          'in forRoot(), or remove "roles" from the entity.',
-      ]);
-    });
+        expect(failures).toEqual([
+          '"users" has no row scope, but its "roles" relation reads through the ' +
+            'rows of "assignments", which has one. Reading "roles" would follow ' +
+            'links the caller is not allowed to see. Give "users" a row scope ' +
+            'in forRoot(), or remove "roles" from the entity.',
+        ]);
+      }),
+    );
 
     it('passes relations between two scoped or two unscoped entities', () => {
       const adapters = [
@@ -314,27 +326,35 @@ describe('row scope boot checks', () => {
         { ...this.metadata, columns: [] };
     }
 
-    it('refuses an entity with no primary key, naming it', () => {
-      expect(() =>
-        new KeylessAdapter('orders', 'Order', scoped).setRowScopeResolver(
-          new Resolver(),
-        ),
-      ).toThrow(
-        '"orders" has a row scope but no primary key column, so a write ' +
-          'cannot be checked against the one row it names.',
-      );
-    });
+    it(
+      'refuses an entity with no primary key, naming it',
+      covers('REPOSITORY-SEC-049', () => {
+        expect(() =>
+          attachRowScope(
+            new KeylessAdapter('orders', 'Order', scoped),
+            new Resolver(),
+          ),
+        ).toThrow(
+          '"orders" has a row scope but no primary key column, so a write ' +
+            'cannot be checked against the one row it names.',
+        );
+      }),
+    );
 
-    it('refuses a scope column the entity does not have, naming it', () => {
-      expect(() =>
-        new StubAdapter('orders', 'Order', scoped).setRowScopeResolver(
-          new TenantResolver(),
-        ),
-      ).toThrow(
-        'Resolver scopes by "tenantId", which is not a column of "orders". ' +
-          'Add it to the entity, or give "orders" a resolver of its own.',
-      );
-    });
+    it(
+      'refuses a scope column the entity does not have, naming it',
+      covers('REPOSITORY-SEC-049', () => {
+        expect(() =>
+          attachRowScope(
+            new StubAdapter('orders', 'Order', scoped),
+            new TenantResolver(),
+          ),
+        ).toThrow(
+          'Resolver scopes by "tenantId", which is not a column of "orders". ' +
+            'Add it to the entity, or give "orders" a resolver of its own.',
+        );
+      }),
+    );
   });
 
   describe('declaration completeness', () => {
@@ -347,13 +367,16 @@ describe('row scope boot checks', () => {
       ).toEqual([]);
     });
 
-    it('fails an entity with no declaration', () => {
-      const failures = checkDeclarationCompleteness([
-        new StubAdapter('a', 'A'),
-      ]);
+    it(
+      'fails an entity with no declaration',
+      covers(['REPOSITORY-SEC-049', 'REPOSITORY-FEAT-036'], () => {
+        const failures = checkDeclarationCompleteness([
+          new StubAdapter('a', 'A'),
+        ]);
 
-      expect(failures).toHaveLength(1);
-      expect(failures[0]).toContain('"a"');
-    });
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).toContain('"a"');
+      }),
+    );
   });
 });

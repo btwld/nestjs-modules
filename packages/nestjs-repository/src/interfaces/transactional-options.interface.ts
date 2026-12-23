@@ -3,7 +3,8 @@
  */
 export interface TransactionalOptions {
   /**
-   * If true, transaction always rolls back (for read-only operations).
+   * If true, the scope is read-only: a repository write in it throws
+   * `ReadOnlyScopeWriteException`, and its transactions always roll back.
    * Defaults to false.
    */
   readOnly?: boolean;

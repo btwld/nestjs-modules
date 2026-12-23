@@ -39,7 +39,6 @@ describe('#query', () => {
             limit: ['limit'],
             offset: ['offset'],
             page: ['page'],
-            cache: ['cache'],
             includeDeleted: ['includeDeleted'],
           },
         });
@@ -58,7 +57,6 @@ describe('#query', () => {
             limit: ['limit'],
             offset: ['offset'],
             page: ['page'],
-            cache: ['cache'],
             includeDeleted: ['includeDeleted'],
           },
         });
@@ -266,14 +264,6 @@ describe('#query', () => {
       });
     });
 
-    describe('#resetCache', () => {
-      it('should set cache', () => {
-        expect(qb.queryObject).toEqual({});
-        qb.resetCache();
-        expect(qb.queryObject).toEqual({ cache: 0 });
-      });
-    });
-
     describe('#cond', () => {
       it('should throw an error, 1', () => {
         expect((qb as any).cond).toThrow(CrudQueryValidatorException);
@@ -331,11 +321,10 @@ describe('#query', () => {
           .setOffset(2)
           .setPage(3)
           .sortBy({ field: 'foo', order: 'DESC' })
-          .resetCache()
           .setIncludeDeleted(1)
           .query(false);
         expect(test).toEqual(
-          'select=foo,bar&filter[0]=is||$nnull&or[0]=ok||$ne||false&limit=1&offset=2&page=3&sort[0]=foo,DESC&cache=0&includeDeleted=1',
+          'select=foo,bar&filter[0]=is||$nnull&or[0]=ok||$ne||false&limit=1&offset=2&page=3&sort[0]=foo,DESC&includeDeleted=1',
         );
       });
     });
@@ -376,10 +365,9 @@ describe('#query', () => {
           offset: 2,
           page: 3,
           sort: [['foo', 'DESC']],
-          resetCache: true,
         }).query(false);
         expect(test).toEqual(
-          'select=foo,bar&filter[0]=is||$nnull&or[0]=ok||$ne||false&limit=1&offset=2&page=3&sort[0]=foo,DESC&cache=0',
+          'select=foo,bar&filter[0]=is||$nnull&or[0]=ok||$ne||false&limit=1&offset=2&page=3&sort[0]=foo,DESC',
         );
       });
       it('should return a valid query string, 2', () => {

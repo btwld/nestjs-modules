@@ -16,10 +16,14 @@ export function createRecoveryPolicyProvider(
     useFactory: (
       options: AuthenticationOptionsInterface,
       defaults: AuthenticationModuleDefaultsInterface,
-    ) =>
-      new RecoveryPolicy({
+    ) => {
+      const given = options.settings?.mfa?.recovery ?? {};
+      // each passcode field given replaces only that default
+      return new RecoveryPolicy({
         ...defaults.mfa.recovery,
-        ...(options.settings?.mfa?.recovery ?? {}),
-      }),
+        ...given,
+        otp: { ...defaults.mfa.recovery.otp, ...given.otp },
+      });
+    },
   };
 }

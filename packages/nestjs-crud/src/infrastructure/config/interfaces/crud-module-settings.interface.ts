@@ -1,9 +1,14 @@
 /**
- * Module-wide crud settings. Currently empty — a per-route response
- * type/paginated type (`CrudResponseConfig`/`CrudSerializationOptionsInterface`)
- * is always resolved per-operation via decorators, never as a module-wide
- * default, since a single fallback schema would never be meaningful across
- * a module's distinct entities. Kept as an extension point for genuinely
- * module-wide settings, should one ever be needed.
+ * App-wide crud settings, given to `forRoot()` as `settings`. Every CRUD
+ * module uses them, `register()` and `forFeature()` included, whatever the
+ * order they're imported in; without `forRoot()`, the defaults apply.
  */
-export interface CrudModuleSettingsInterface {}
+export interface CrudModuleSettingsInterface {
+  /**
+   * The most rows a list returns when its route gives no maxLimit of its
+   * own; a larger `?limit=` is taken as this. Defaults to `100`. `false`
+   * leaves those lists uncapped. Any value but a positive whole number or
+   * `false` is refused at startup with `CRUD_SETTINGS_ERROR`.
+   */
+  maxLimit?: number | false;
+}

@@ -1,0 +1,29 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-028.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "forRoot, forRootAsync, register, registerAsync and forFeature take a requestPolicy that decides whether each CRUD request may run; with none given anywhere, an allow-all policy lets every request run.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudProviders"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-001",
+        "CRUD-SEC-002",
+        "CRUD-SEC-003"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-028",
+    "digest": "sha256:368ad03952a462ff21264b843ff11d57646223915e86ae2772afc855120eab3e"
+  }
+}

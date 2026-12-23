@@ -358,6 +358,10 @@ does.
   mark that a row changed.
 - **Database defaults, triggers and generated columns** are your database's:
   what they write reaches the row unchecked, and comes back in the result.
+- **Getters on the entity class.** A result is an instance of your entity
+  class, so a getter you declare on it runs when your code reads it, after
+  the repository has checked the result. What it computes or reads is not
+  checked.
 
 ## Transaction Support
 

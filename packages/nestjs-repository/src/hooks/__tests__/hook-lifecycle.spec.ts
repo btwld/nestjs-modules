@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type Type } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -396,18 +398,21 @@ describe('repository hooks', () => {
       expect(hooks.calls).toEqual(calls);
     });
 
-    it('runs the hooks for restore in order', async () => {
-      await orders.softDelete(order);
+    it(
+      'runs the hooks for restore in order',
+      covers('REPOSITORY-INV-008', async () => {
+        await orders.softDelete(order);
 
-      await orders.restore(order, { ctx });
+        await orders.restore(order, { ctx });
 
-      expect(hooks.calls).toEqual([
-        'beforeTransition',
-        'beforeRestore',
-        'afterRestore',
-        'afterTransition',
-      ]);
-    });
+        expect(hooks.calls).toEqual([
+          'beforeTransition',
+          'beforeRestore',
+          'afterRestore',
+          'afterTransition',
+        ]);
+      }),
+    );
 
     it('runs the read hooks when nothing is found', async () => {
       expect(
@@ -497,23 +502,26 @@ describe('repository hooks', () => {
       expect(created.tenantId).toBe('caller');
     });
 
-    it("lets a { replace: true } hook override the caller's value", async () => {
-      @RepoHook()
-      class StampHook {
-        @BeforeCreate({ replace: true })
-        async stamp(data: DeepPartial<Order>) {
-          return { ...data, tenantId: 'hook' };
+    it(
+      "lets a { replace: true } hook override the caller's value",
+      covers('REPOSITORY-FEAT-020', async () => {
+        @RepoHook()
+        class StampHook {
+          @BeforeCreate({ replace: true })
+          async stamp(data: DeepPartial<Order>) {
+            return { ...data, tenantId: 'hook' };
+          }
         }
-      }
-      await boot(StampHook);
+        await boot(StampHook);
 
-      const created = await orders.create(
-        { description: 'new', tenantId: 'caller' },
-        { ctx: ctxWithHooks(StampHook) },
-      );
+        const created = await orders.create(
+          { description: 'new', tenantId: 'caller' },
+          { ctx: ctxWithHooks(StampHook) },
+        );
 
-      expect(created.tenantId).toBe('hook');
-    });
+        expect(created.tenantId).toBe('hook');
+      }),
+    );
 
     it('applies a default hook and a { replace: true } hook together', async () => {
       // `calls` proves both ran: a default hook losing to the caller looks the
@@ -570,32 +578,35 @@ describe('repository hooks', () => {
     expect(found.map((order) => order.description)).toEqual(['second']);
   });
 
-  it('runs several hooks on one method in the order they are declared', async () => {
-    const calls: string[] = [];
+  it(
+    'runs several hooks on one method in the order they are declared',
+    covers('REPOSITORY-INV-008', async () => {
+      const calls: string[] = [];
 
-    @RepoHook()
-    class FirstHook {
-      @BeforeFind()
-      async record(options: RepositoryFindOptions<Order>) {
-        calls.push('first');
-        return options;
+      @RepoHook()
+      class FirstHook {
+        @BeforeFind()
+        async record(options: RepositoryFindOptions<Order>) {
+          calls.push('first');
+          return options;
+        }
       }
-    }
 
-    @RepoHook()
-    class SecondHook {
-      @BeforeFind()
-      async record(options: RepositoryFindOptions<Order>) {
-        calls.push('second');
-        return options;
+      @RepoHook()
+      class SecondHook {
+        @BeforeFind()
+        async record(options: RepositoryFindOptions<Order>) {
+          calls.push('second');
+          return options;
+        }
       }
-    }
-    await boot(FirstHook, SecondHook);
+      await boot(FirstHook, SecondHook);
 
-    await orders.find({ ctx: ctxWithHooks(FirstHook, SecondHook) });
+      await orders.find({ ctx: ctxWithHooks(FirstHook, SecondHook) });
 
-    expect(calls).toEqual(['first', 'second']);
-  });
+      expect(calls).toEqual(['first', 'second']);
+    }),
+  );
 
   // The README's "Defining a Hook" example.
   describe('the README tenant hook', () => {

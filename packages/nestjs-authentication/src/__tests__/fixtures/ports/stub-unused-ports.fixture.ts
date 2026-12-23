@@ -6,6 +6,7 @@ import {
   type ReferenceEmail,
 } from '@concepta/nestjs-core';
 
+import { type ConsumeOtpCommandInterface } from '../../../domain/ports/interfaces/consume-otp-command.interface.js';
 import {
   type AuthenticationOtpCreatableInterface,
   type AuthenticationOtpInterface,
@@ -74,9 +75,23 @@ class StubClearOtpCommand
   }
 }
 
+class StubConsumeOtpCommand
+  extends Command<AssigneeRelationInterface | null>
+  implements ConsumeOtpCommandInterface
+{
+  constructor(
+    public ctx: PlainLiteralObject,
+    public namespace: string,
+    public otp: Pick<AuthenticationOtpInterface, 'category' | 'passcode'>,
+  ) {
+    super();
+  }
+}
+
 export const stubOtpPortSettings: OtpPortSettings = {
   createCommand: StubCreateOtpCommand,
   validateQuery: StubValidateOtpQuery,
+  consumeCommand: StubConsumeOtpCommand,
   clearCommand: StubClearOtpCommand,
 };
 

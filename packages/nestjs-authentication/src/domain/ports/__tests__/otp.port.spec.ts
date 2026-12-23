@@ -4,6 +4,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 
 import { type AssigneeRelationInterface } from '@concepta/nestjs-core';
 
+import { type ConsumeOtpCommandInterface } from '../interfaces/consume-otp-command.interface.js';
 import {
   OtpPort,
   type OtpPortSettings,
@@ -68,6 +69,22 @@ class MockClearOtpCommand
   }
 }
 
+class MockConsumeOtpCommand
+  extends Command<AssigneeRelationInterface | null>
+  implements ConsumeOtpCommandInterface
+{
+  constructor(
+    public readonly ctx: PlainLiteralObject,
+    public readonly namespace: string,
+    public readonly otp: Pick<
+      AuthenticationOtpInterface,
+      'category' | 'passcode'
+    >,
+  ) {
+    super();
+  }
+}
+
 describe(OtpPort.name, () => {
   let port: OtpPort;
   let commandBus: CommandBus;
@@ -76,6 +93,7 @@ describe(OtpPort.name, () => {
   const portSettings: OtpPortSettings = {
     createCommand: MockCreateOtpCommand,
     validateQuery: MockValidateOtpQuery,
+    consumeCommand: MockConsumeOtpCommand,
     clearCommand: MockClearOtpCommand,
   };
 
@@ -153,6 +171,27 @@ describe(OtpPort.name, () => {
       });
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('consume', () => {
+    it('dispatches the consume command with its arguments', async () => {
+      const assignee = { assigneeId: 'user-1' };
+      vi.spyOn(commandBus, 'execute').mockResolvedValue(assignee);
+
+      const result = await port.consume({}, 'userOtp', {
+        category: 'test',
+        passcode: '123456',
+      });
+
+      expect(result).toEqual(assignee);
+      expect(commandBus.execute).toHaveBeenCalledWith(
+        new MockConsumeOtpCommand({}, 'userOtp', {
+          category: 'test',
+          passcode: '123456',
+        }),
+      );
+      expect(queryBus.execute).not.toHaveBeenCalled();
     });
   });
 

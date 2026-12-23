@@ -9,9 +9,10 @@ import {
  *
  * `readOnly` is decided once, by whichever `run()` created the scope —
  * every later participant just joins it. Silently ignoring a conflicting
- * `readOnly` would either roll back writes the caller expected to persist,
- * or let a `runReadOnly()` call's "must not persist" guarantee be silently
- * dropped, in each case without any error to explain why.
+ * `readOnly` would either refuse the writes of a caller that expected them
+ * to persist, or let writes run in a scope a `runReadOnly()` call opened,
+ * in each case without any error to explain why. Inside a read-only scope a
+ * repository write throws `ReadOnlyScopeWriteException`.
  */
 export class TransactionReadOnlyConflictException extends RuntimeException {
   constructor(options?: RuntimeExceptionOptions) {

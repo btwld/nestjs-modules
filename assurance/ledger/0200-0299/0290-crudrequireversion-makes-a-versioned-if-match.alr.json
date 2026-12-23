@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-022.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@CrudRequireVersion makes a versioned If-Match required on a route’s writes; a write that sends one succeeds.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-require-version.decorator.ts#CrudRequireVersion"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-INV-006"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-022",
+    "digest": "sha256:77919e8928e10ab05a42edc36d7eea97bccda0dc7088982d4f8e4a04372cf7e9"
+  }
+}

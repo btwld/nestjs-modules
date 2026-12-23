@@ -6,6 +6,7 @@ import { CrudCreateBatchHandler } from '../../../application/commands/handlers/c
 import { CrudCreateBatchCommand } from '../../../application/commands/impl/crud-create-batch.command.js';
 import { CRUD_MODULE_ROUTE_CREATE_MANY_DEFAULT_PATH } from '../../../crud.constants.js';
 import { type CrudRouteCommandOptionsInterface } from '../../interfaces/crud-route-ctlr-options.interface.js';
+import { getRouteOptionDecorators } from '../../utils/get-route-option-decorators.js';
 import { getTransactionalDecorators } from '../../utils/get-transactional-decorators.js';
 import { CrudApiBody } from '../openapi/crud-api-body.decorator.js';
 import { CrudApiOperation } from '../openapi/crud-api-operation.decorator.js';
@@ -54,6 +55,7 @@ export const CrudCreateBatch = <
       ? []
       : [CrudRequestBodyBatch(bodyBatchSchema)]),
     CrudValidate(request?.validation),
+    ...getRouteOptionDecorators<T>(request, response),
     CrudSerialize(response?.serialization),
     CrudApiOperation(api?.operation),
     // Stores api.body for crud-init-api-body.decorator.ts to read and merge

@@ -61,14 +61,19 @@ export class Otp extends MutableAggregate<OtpInterface> {
     const { category, type, assigneeId, passcode, expiresIn } = props;
     const now = new Date();
 
-    const otp = new Otp(id, {
-      category,
-      type,
-      assigneeId,
-      passcode,
-      expirationDate: getExpirationDate(expiresIn, now),
-      active: true,
-    });
+    const otp = new Otp(
+      id,
+      {
+        category,
+        type,
+        assigneeId,
+        passcode,
+        expirationDate: getExpirationDate(expiresIn, now),
+        active: true,
+      },
+      1,
+      MutableAggregate.createdAt(now),
+    );
 
     otp.apply(new OtpCreatedEvent(eventContext, otp.toPlain()));
 

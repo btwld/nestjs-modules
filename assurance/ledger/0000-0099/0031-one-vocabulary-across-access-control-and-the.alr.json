@@ -1,0 +1,13 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-010",
+  "title": "One vocabulary across access control and the repository",
+  "context": "\n# One vocabulary across access control and the repository\n\n## Context and Problem Statement\n\nPart of a round of vocabulary decisions across access control and the\nrepository.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option:\n\n- The inner key is `authority` in both: the repository's\n  `{ access: 'governed', authority }` (unchanged), and access control's\n  `authority: { authority, except }` (was `decider`).\n- `subject` is used only inside rules; the authority request's `object`\n  becomes `subject`.\n- Access control says `resource` everywhere, refusal details included (was\n  `subject`). Repository exceptions carry `entityKey`.\n- The refusal category `reason` becomes `refusal`; `reason` stays human\n  text.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-018, accepted, with its covering tests.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository;\ncommit `267a0b95`.\n\nAccepted by Marshall Sorenson on 2026-11-23.\n\n",
+  "at": "2026-11-23T13:55:02-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:1f493c1121772f13df5da17760c7ab1e0ff364bfed26604c2bd4b4f0d1038335"
+    }
+  ]
+}

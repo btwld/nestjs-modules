@@ -1,10 +1,11 @@
 import {
   ConfigurableModuleBuilder,
   type DynamicModule,
+  type NestInterceptor,
   type Provider,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_INTERCEPTOR, ApplicationConfig } from '@nestjs/core';
 
 import { createSettingsProvider } from '@concepta/nestjs-core';
 
@@ -15,6 +16,7 @@ import { accessGrantsProblems } from './domain/utils/access-rule-problems.util.j
 import { AccessContextOverlay } from './gateways/access-context.overlay.js';
 import { AccessCtxDecisionSource } from './gateways/access-ctx-decision.source.js';
 import { ActorCtxResolver } from './gateways/actor-ctx.resolver.js';
+import { AccessControlSerializerOrderCheck } from './gateways/http/access-control-serializer-order.check.js';
 import { AccessControlFilter } from './gateways/http/access-control.filter.js';
 import { AccessControlGuard } from './gateways/http/access-control.guard.js';
 import { RequireAclRouteAuditRule } from './gateways/http/require-acl-route-audit.rule.js';
@@ -112,6 +114,7 @@ export function createAccessControlProviders(options: {
     ...(appWide
       ? [
           createAccessControlAppFilterProvider(options.overrides),
+          createAccessControlSerializerOrderCheckProvider(options.overrides),
           createAccessControlContextOverlayProvider(options.overrides),
         ]
       : []),
@@ -139,7 +142,8 @@ export function createAccessControlSettingsProvider(
 /**
  * Builds the service from the options' actor resolver, grants provider and
  * authority. Without a grants provider, the settings' grants are used, and
- * invalid grants fail startup.
+ * invalid grants fail startup. A feature's own `settings.grants` are used
+ * over the root's grants provider, unless the feature gives its own.
  */
 export function createAccessControlServiceProvider(
   optionsOverrides?: AccessControlOptions,
@@ -157,8 +161,13 @@ export function createAccessControlServiceProvider(
         optionsOverrides?.actorResolver ?? options.actorResolver,
       );
 
+      // A feature's own grants replace the root's grants provider; its own
+      // grants provider replaces both.
       const grantsProvider =
-        optionsOverrides?.grantsProvider ?? options.grantsProvider;
+        optionsOverrides?.grantsProvider ??
+        (optionsOverrides?.settings?.grants === undefined
+          ? options.grantsProvider
+          : undefined);
       const authority = optionsOverrides?.authority ?? options.authority;
 
       if (grantsProvider) {
@@ -174,7 +183,7 @@ export function createAccessControlServiceProvider(
       const problems = accessGrantsProblems(grants);
 
       if (problems.length) {
-        throw new AccessRulesInvalidException(problems);
+        throw new AccessRulesInvalidException(problems, { startup: true });
       }
 
       return new AccessControlService(
@@ -188,8 +197,10 @@ export function createAccessControlServiceProvider(
 }
 
 /**
- * With an actor resolver, registers the overlay that defines `ActorCtx` on
- * every HTTP call, so routes without a grant have an actor too.
+ * Registers the overlay that defines `ActorCtx` on every HTTP call, so
+ * routes without a grant have an actor too. Without an actor resolver it
+ * passes calls through, so no application-wide interceptor is ever null,
+ * whether the options are given or resolved by a factory.
  */
 export function createAccessControlContextOverlayProvider(
   optionsOverrides?: AccessControlOptions,
@@ -197,13 +208,22 @@ export function createAccessControlContextOverlayProvider(
   return {
     provide: APP_INTERCEPTOR,
     inject: [RAW_OPTIONS_TOKEN],
-    useFactory: (options: AccessControlOptionsInterface) => {
-      const actorResolver =
-        optionsOverrides?.actorResolver ?? options.actorResolver;
-
-      return actorResolver ? new AccessContextOverlay(actorResolver) : null;
-    },
+    useFactory: (options: AccessControlOptionsInterface) =>
+      new AccessContextOverlay(
+        optionsOverrides?.actorResolver ?? options.actorResolver,
+      ),
   };
+}
+
+/** The application-wide filter the options name, or `null` for none. */
+function appFilterOf(
+  optionsOverrides: AccessControlOptions | undefined,
+  options: AccessControlOptionsInterface,
+  defaultFilter: AccessControlFilter,
+): NestInterceptor | null {
+  const appFilter = optionsOverrides?.appFilter ?? options.appFilter;
+
+  return appFilter === false ? null : (appFilter ?? defaultFilter);
 }
 
 export function createAccessControlAppFilterProvider(
@@ -215,14 +235,28 @@ export function createAccessControlAppFilterProvider(
     useFactory: (
       options: AccessControlOptionsInterface,
       defaultFilter: AccessControlFilter,
-    ) => {
-      const appFilter = optionsOverrides?.appFilter ?? options.appFilter;
+    ) => appFilterOf(optionsOverrides, options, defaultFilter),
+  };
+}
 
-      if (appFilter === false) {
-        return null;
-      } else {
-        return appFilter ?? defaultFilter;
-      }
-    },
+/**
+ * Refuses startup when a class serializer would run before the
+ * application-wide filter; does nothing without one.
+ */
+export function createAccessControlSerializerOrderCheckProvider(
+  optionsOverrides?: AccessControlOptions,
+): Provider {
+  return {
+    provide: AccessControlSerializerOrderCheck,
+    inject: [ApplicationConfig, RAW_OPTIONS_TOKEN, AccessControlFilter],
+    useFactory: (
+      config: ApplicationConfig,
+      options: AccessControlOptionsInterface,
+      defaultFilter: AccessControlFilter,
+    ) =>
+      new AccessControlSerializerOrderCheck(
+        config,
+        appFilterOf(optionsOverrides, options, defaultFilter),
+      ),
   };
 }

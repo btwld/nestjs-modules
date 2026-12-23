@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-013.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[12]",
+    "digest": "sha256:24281099aff1ef2c6353cef7d24c17db2ad4b9e61511dfef4baae3e76ea08238"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.authority.required` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no authority declaration is open, with nobody having decided so.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets forRoot.authority.required; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-16T09:08:39-05:00"
+}

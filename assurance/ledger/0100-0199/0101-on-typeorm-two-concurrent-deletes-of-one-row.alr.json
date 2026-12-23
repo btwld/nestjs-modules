@@ -1,0 +1,38 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FND-045",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "notes",
+  "content": "On TypeORM, two concurrent deletes of one row outside a transaction can both report success: the adapter reads the row first without a lock, and remove() ignores the affected count. Inside the caller's transaction the read takes pessimistic_write (SELECT … FOR UPDATE), so a second delete waits and then finds no row; on SQLite no lock is taken, and one connection runs one transaction at a time. Read from the code, not raced. Drizzle deletes conditionally and refuses a zero count. The conformance suite checks a delete of a deleted row only sequentially.",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/assurance/findings.json",
+    "key": "REPOSITORY-FND-045",
+    "digest": "sha256:888c2302ffb3f7cc308fe5223be0b4bcd14ebfd204b6cae0a99652f573d1dbf8"
+  },
+  "ext": {
+    "assurance": {
+      "fingerprint": "REPOSITORY-SEC-078|reports"
+    }
+  },
+  "examined": [
+    {
+      "locator": "ts:packages/nestjs-repository-typeorm/src/repository/typeorm-repository.ts",
+      "digest": "sha256:0f1726e5eb072ce0ed02c54c205cf40ca2f70273fdd63e6867e0945115718b86"
+    },
+    {
+      "locator": "ts:packages/nestjs-repository-typeorm/src/sqlite/typeorm-sqlite-repository.ts",
+      "digest": "sha256:9ae1eb53313d7d932b2f0900709334ed6749bdb0ea3b1b40329e0c30878092df"
+    },
+    {
+      "locator": "ts:packages/nestjs-repository-drizzle/src/repository/drizzle-repository.ts",
+      "digest": "sha256:04036e86c4fae0a8255659a3a0ae29fe1899fe75c1efe519767df58b2fffbfab"
+    },
+    {
+      "locator": "ts:packages/nestjs-repository/src/conformance/sections/writes.section.ts",
+      "digest": "sha256:30e3a65496a44b6e22396c15a029579b23b4b8d8c045ecf8591f5fb8bee1f63a"
+    }
+  ],
+  "about": "REPOSITORY-SEC-078",
+  "at": "2026-11-28T09:01:28-05:00"
+}

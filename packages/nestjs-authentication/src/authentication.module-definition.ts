@@ -29,6 +29,7 @@ import {
 import { GuardsPolicy } from './domain/policies/guards.policy.js';
 import { JwtPolicy } from './domain/policies/jwt.policy.js';
 import { AuthUserContextOverlay } from './gateways/auth-user-context.overlay.js';
+import { StrategyRegistrationCheck } from './infrastructure/checks/strategy-registration.check.js';
 import { authenticationDefaultConfig } from './infrastructure/config/authentication-default.config.js';
 import { type AuthenticationOptionsExtrasInterface } from './infrastructure/config/interfaces/authentication-options-extras.interface.js';
 import { type AuthenticationOptionsInterface } from './infrastructure/config/interfaces/authentication-options.interface.js';
@@ -55,7 +56,6 @@ import { createRecoveryPolicyProvider } from './infrastructure/utils/create-reco
 import { createRecoveryServiceProvider } from './infrastructure/utils/create-recovery-service-provider.js';
 import { createRefreshStrategyPolicyProvider } from './infrastructure/utils/create-refresh-strategy-policy-provider.js';
 import { createRefreshStrategyProvider } from './infrastructure/utils/create-refresh-strategy-provider.js';
-import { createTokenPortProvider } from './infrastructure/utils/create-token-port-provider.js';
 import { createUserPortProvider } from './infrastructure/utils/create-user-port-provider.js';
 import { createVerifyNotificationPortProvider } from './infrastructure/utils/create-verify-notification-port-provider.js';
 import { createVerifyPolicyProvider } from './infrastructure/utils/create-verify-policy-provider.js';
@@ -166,7 +166,7 @@ export function createAuthenticationProviders(options: {
     SignRefreshTokenHandler,
     JwtVerifyAccessTokenHandler,
     JwtVerifyRefreshTokenHandler,
-    // CQRS handlers — TokenPort default handlers (application)
+    // CQRS handlers — issuing and checking tokens (application)
     IssueAccessTokenHandler,
     IssueRefreshTokenHandler,
     VerifyAccessTokenHandler,
@@ -184,6 +184,8 @@ export function createAuthenticationProviders(options: {
     createLocalStrategyProvider(RAW_OPTIONS_TOKEN),
     // Auth-Refresh feature
     createRefreshStrategyProvider(RAW_OPTIONS_TOKEN),
+    // Strategies come from one registration
+    StrategyRegistrationCheck,
     // Auth-Recovery feature
     createRecoveryServiceProvider(RAW_OPTIONS_TOKEN),
     // Auth-Verify feature
@@ -206,7 +208,6 @@ export function createAuthenticationProviders(options: {
 export function createAuthenticationPortProviders(): Provider[] {
   return [
     createJwtPortProvider(RAW_OPTIONS_TOKEN),
-    createTokenPortProvider(RAW_OPTIONS_TOKEN),
     createUserPortProvider(RAW_OPTIONS_TOKEN),
     createPasswordPortProvider(RAW_OPTIONS_TOKEN),
     createOtpPortProvider(RAW_OPTIONS_TOKEN),

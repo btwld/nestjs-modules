@@ -41,6 +41,7 @@ class-validator DTO classes.
   - [Two-Tier CQRS Architecture](#two-tier-cqrs-architecture)
   - [Custom Notification Commands](#custom-notification-commands)
   - [Disabling the Global Guard](#disabling-the-global-guard)
+  - [What "public route" means](#what-public-route-means)
   - [Context Overlay](#context-overlay)
 - [Exports Reference](#exports-reference)
 - [Related Packages](#related-packages)
@@ -63,8 +64,9 @@ into a single package:
 
 Internally the module is structured in three layers:
 
-- **Domain** — aggregates, ports, policies, events, exceptions; zero framework
-  dependencies.
+- **Domain** — aggregates, ports, policies, events, exceptions; no Passport,
+  HTTP or JWT library code. The ports use Nest's `@Injectable()` and the CQRS
+  buses.
 - **Application** — CQRS command/query handlers that orchestrate the domain.
 - **Infrastructure** — Passport strategies, JWT service, Zod request schemas,
   config, the `AuthUserContextOverlay` gateway.
@@ -104,6 +106,8 @@ Requirements:
 - **ESM-only** — the package ships native ES modules (no CommonJS build).
 - **Node.js >= 22.12**
 - **NestJS 12**
+- **Express** — the module runs on Nest's Express platform
+  (`@nestjs/platform-express`) only. Fastify is not supported.
 
 Zod v4 and `@standard-schema/spec` are regular dependencies — you do not need
 to install them yourself unless you author your own schemas.
@@ -147,7 +151,7 @@ import { AuthenticationModule } from '@concepta/nestjs-authentication';
           getBySubjectQuery: GetUserBySubjectQuery, // the JWT guard's lookup
           getByUsernameQuery: GetUserByUsernameQuery,
           getByEmailQuery: GetUserByEmailQuery,
-          updateCommand: UpdateUserCommand,
+          confirmEmailCommand: ConfirmUserEmailCommand,
         },
         password: { /* ... */ },
         otp: { /* ... */ },
@@ -255,10 +259,12 @@ export class GetUserByUsernameHandler
 ```
 
 Repeat this pattern for `GetUserByIdQuery`, `GetUserBySubjectQuery`,
-`GetUserByEmailQuery`, and `UpdateUserCommand` — each implementing the
+`GetUserByEmailQuery` and `ConfirmUserEmailCommand` — each implementing the
 corresponding interface exported from `@concepta/nestjs-authentication`
 (`GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
-`GetUserByEmailQueryInterface`, `UpdateUserCommandInterface`).
+`GetUserByEmailQueryInterface`, `ConfirmUserEmailCommandInterface`).
+`ConfirmUserEmailCommand` carries `ctx` and the `id` of the user whose email
+a verification passcode confirmed; see [Email Verification](#email-verification).
 
 ### Step 2 — Implement PasswordPort commands
 
@@ -320,7 +326,51 @@ Alternatively, dispatch `ValidatePasswordCommand` from
 `@concepta/nestjs-password` itself on the `CommandBus` — the package registers
 its own `ValidatePasswordHandler` that performs the same check.
 
-Provide `SetPasswordCommand` in the same way (implementing
+When `UserPort` finds no user for a username, local sign-in sends
+`ValidateUnknownPasswordCommand` instead, with no target. Its handler hashes
+the password against a fixed dummy hash and returns `false`, so an unknown
+username costs a hash like a known one. It looks nothing up: there is no
+user to name. The sign-in is refused whatever it returns.
+
+```typescript
+// src/user/commands/validate-unknown-password.handler.ts
+import { randomUUID } from 'node:crypto';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import {
+  PasswordStorageService,
+  PasswordValidationService,
+} from '@concepta/nestjs-password';
+import { ValidateUnknownPasswordCommand } from './validate-unknown-password.command';
+
+@CommandHandler(ValidateUnknownPasswordCommand)
+export class ValidateUnknownPasswordHandler
+  implements ICommandHandler<ValidateUnknownPasswordCommand>
+{
+  // A real hash, made once like a stored one: comparing against a malformed
+  // hash returns at once and does no work.
+  private readonly dummy: Promise<{ passwordHash: string }>;
+
+  constructor(
+    passwordStorageService: PasswordStorageService,
+    private readonly passwordValidationService: PasswordValidationService,
+  ) {
+    this.dummy = passwordStorageService.hash(randomUUID());
+  }
+
+  async execute(command: ValidateUnknownPasswordCommand): Promise<boolean> {
+    const { passwordHash } = await this.dummy;
+    await this.passwordValidationService.validate({
+      password: command.password,
+      passwordHash,
+    });
+    return false;
+  }
+}
+```
+
+`ValidateUnknownPasswordCommand` implements
+`ValidateUnknownPasswordCommandInterface` (`ctx` and `password`). Provide
+`SetPasswordCommand` in the same way (implementing
 `SetPasswordCommandInterface`).
 
 ### Step 3 — Wire up the module
@@ -335,8 +385,9 @@ import { GetUserByIdQuery } from './user/queries/get-user-by-id.query';
 import { GetUserBySubjectQuery } from './user/queries/get-user-by-subject.query';
 import { GetUserByUsernameQuery } from './user/queries/get-user-by-username.query';
 import { GetUserByEmailQuery } from './user/queries/get-user-by-email.query';
-import { UpdateUserCommand } from './user/commands/update-user.command';
+import { ConfirmUserEmailCommand } from './user/commands/confirm-user-email.command';
 import { ValidatePasswordCommand } from './user/commands/validate-password.command';
+import { ValidateUnknownPasswordCommand } from './user/commands/validate-unknown-password.command';
 import { SetPasswordCommand } from './user/commands/set-password.command';
 import { userQueryHandlers, userCommandHandlers } from './user/user.handlers';
 import { passwordHandlers } from './user/password.handlers';
@@ -368,10 +419,11 @@ import { passwordHandlers } from './user/password.handlers';
           getBySubjectQuery: GetUserBySubjectQuery,
           getByUsernameQuery: GetUserByUsernameQuery,
           getByEmailQuery: GetUserByEmailQuery,
-          updateCommand: UpdateUserCommand,
+          confirmEmailCommand: ConfirmUserEmailCommand,
         },
         password: {
           validateCommand: ValidatePasswordCommand,
+          validateUnknownCommand: ValidateUnknownPasswordCommand,
           setPasswordCommand: SetPasswordCommand,
         },
         // user, password, otp, recoveryNotification, verifyNotification are
@@ -801,6 +853,11 @@ controller issues the new access + refresh pair with
 `IssueAuthenticatedResponseCommand` (see the
 [End-to-End Example](#end-to-end-example)).
 
+A refresh token can't be revoked, and refreshing doesn't retire the old one:
+it stays valid until it expires. Every refresh looks its user up, so turning
+the user off (or removing them) stops their refresh tokens; changing the
+refresh keys stops everyone's.
+
 **Exported symbols:** `RefreshGuard`, `refreshSchema` (validates
 `refreshToken` as a JWT via `z.jwt()`).
 
@@ -825,14 +882,15 @@ settings: {
 ### Password Recovery
 
 Activated by setting `settings.mfa.recovery`. Provides the following flows,
-all requiring `ports.otp` and `ports.recoveryNotification`:
+all requiring `ports.user`, `ports.password`, `ports.otp` and
+`ports.recoveryNotification`:
 
 | Flow | `RecoveryService` method | Description |
 |---|---|---|
 | Recover login | `recoverLogin(ctx, email)` | Sends the user's username to their email |
 | Recover password | `recoverPassword(ctx, email)` | Generates an OTP passcode and sends it by email |
 | Validate passcode | `validatePasscode(ctx, passcode)` | Validates the OTP passcode |
-| Update password | `updatePassword(ctx, passcode, newPassword)` | Sets a new password and notifies the user |
+| Update password | `updatePassword(ctx, passcode, newPassword)` | Uses the passcode up, sets a new password, notifies the user and clears their recovery OTPs |
 | Revoke recoveries | `revokeAllUserPasswordRecoveries(ctx, email)` | Clears all active recovery OTPs for a user |
 
 **Exported symbols:** `RecoveryService`, `recoveryRecoverLoginSchema`,
@@ -896,7 +954,7 @@ settings: {
         type: 'uuid',
         expiresIn: '1h',
         duplicateStrategy: 'DEACTIVATE',
-        rateSeconds: 60,    // min seconds between requests per user
+        rateSeconds: 60,    // window, in seconds, that rateThreshold counts over
         rateThreshold: 5,   // max requests within rateSeconds window
       },
     },
@@ -931,8 +989,21 @@ Each command receives `(ctx, email, ...params)` — see
 ### Email Verification
 
 Activated by setting `settings.mfa.verify`. Provides OTP-based email
-verification using two endpoints — send and confirm — and toggles the user's
-`active` flag on successful confirmation.
+verification using two endpoints — send and confirm. A confirmed passcode
+sends `UserPort`'s `confirmEmailCommand` for the user it was made for; your
+handler decides what confirming does (record the verified email, activate a
+new account) and returns the user, or `null` if it finds none. Verification
+sets nothing on the user itself: `active` means only "allowed to sign in",
+so a user you turned off stays off however often they verify, unless your
+handler turns them on. With no handler registered, confirming fails and
+confirms nobody.
+
+Updating a password and confirming a user both use their passcode up through
+the OTP port's `consume` (with `@concepta/nestjs-otp`, wire `consumeCommand`
+to its `ConsumeOtpCommand`), which returns the passcode's user and removes the
+passcode in one call. Each then clears the feature's passcodes of only that
+user. For a passcode to be single-use under concurrent requests, run the
+consume handler inside a transaction.
 
 **`VerifyService` methods:** `send(ctx, { email })`,
 `validatePasscode(ctx, { passcode })`, `confirmUser(ctx, { passcode })`,
@@ -1054,13 +1125,14 @@ GET /auth/callback?code=xxx&state={"provider":"google"}
 **Wiring provider guards:**
 
 ```typescript
+import { AuthGithubGuard } from '@concepta/nestjs-auth-github';
 import { AuthGoogleGuard } from '@concepta/nestjs-auth-google';
 
 AuthenticationModule.forRoot({
   // ...settings + ports...
   guards: [
-    { name: 'google', guard: new AuthGoogleGuard() },
-    { name: 'github', guard: new AuthGithubGuard() },
+    { name: 'google', guard: AuthGoogleGuard },
+    { name: 'github', guard: AuthGithubGuard },
   ],
 })
 ```
@@ -1093,9 +1165,16 @@ only router exception in the public exports. Client mistakes — a missing
 with **400 Bad Request**. Server-side misconfiguration (missing guard config,
 invalid guard) surfaces as 500. An `HttpException` thrown by the delegated
 provider guard (e.g. a Passport strategy rejecting credentials) is re-thrown
-unchanged — the router does not rewrite its status or body. Any other
+unchanged — the router does not rewrite its status or body, so its message is
+the provider guard's own. Any other
 unexpected failure from the provider guard is wrapped as
 `AuthRouterAuthenticationFailedException` with **500** and `fault: 'internal'`.
+
+The router's own refusals send a fixed message: none names the provider asked
+for or repeats what the provider guard said. The provider, and for a wrapped
+failure the guard's error, are in the exception's `context` for logs. A
+provider is a registered name only: a name a plain object inherits, such as
+`constructor`, is refused like any unregistered one.
 
 ---
 
@@ -1161,7 +1240,18 @@ AuthenticationModule.forRoot({
 ```
 
 `forRoot` / `forRootAsync` set `global: true` (module available app-wide).
-`register` / `registerAsync` do not — use these for feature-scoped auth.
+`register` / `registerAsync` do not, but they are not feature-scoped auth:
+Passport keeps one strategy per name for the whole process, and each
+registration adds its own application-wide guard and interceptor. Configure
+`settings.strategies` in one registration only; startup fails with
+`AuthenticationStrategyRegistrationException` when more than one does in the
+same application. A further registration without strategies, for example to
+sign tokens with other keys, is fine.
+
+The check sees one application. Passport strategies are shared by the whole
+process, so two applications in one process that both configure strategies
+still replace each other's: run one application per process, or configure
+strategies in one of them.
 
 ### JWT Settings
 
@@ -1217,9 +1307,21 @@ external token verification, override at the `JwtPort` tier instead — see
 Defaults when `signOptions.expiresIn` is omitted: access = **1h**, refresh =
 **24h** — and the module emits a `process.emitWarning`
 (`ROCKETS_JWT_NO_EXPIRY`) urging you to set it explicitly. Warnings are also
-emitted for secrets shorter than 32 characters (`ROCKETS_JWT_WEAK_SECRET`) and
-for identical access/refresh secrets (`ROCKETS_JWT_SHARED_SECRET`). Use
-separate secrets for access and refresh tokens.
+emitted for secrets shorter than 32 characters (`ROCKETS_JWT_WEAK_SECRET`).
+
+Access and refresh tokens need their own keys: startup fails with
+`JwtSharedKeyException` if `access` and `refresh` share a `secret`, a
+`publicKey` or a `privateKey` (compared by their bytes, however each is
+given), or name keys of one key pair in any of those fields, such as one
+side's private key and the other's public key (compared by public half; key
+material that can't be read as a key is compared by its bytes only).
+
+Every token the module signs also carries a `token_use` claim, `access` or
+`refresh`, and the module's verifier refuses a token whose claim
+isn't the type it is verifying, or that has none. A refresh token is never
+accepted as a bearer token, and an access token never mints new tokens,
+whatever the keys. Tokens issued before this claim existed are refused, so
+callers sign in again.
 
 ### Strategy Settings
 
@@ -1241,19 +1343,20 @@ Omitting a strategy key entirely disables that strategy.
 The JWT and refresh strategies need a `ports.user` to start: they look up
 the token's user on every call and refuse a missing or inactive one.
 
-To check a token yourself, pick by whether its user must be looked up too:
+To check a token yourself, send one of these queries on your `QueryBus`,
+picked by whether its user must be looked up too:
 
 | Call | Checks |
 | --- | --- |
-| `TokenPort.verifyAccessToken` / `verifyRefreshToken` | The token only |
-| `TokenPort.validateToken(ctx, payload)` | A verified payload's user: `false` for a missing or inactive one |
+| `VerifyAccessTokenQuery` / `VerifyRefreshTokenQuery` | The token only |
+| `ValidateTokenQuery(ctx, payload)` | A verified payload's user: `false` for a missing or inactive one |
 | `ValidateAndVerifyAccessTokenQuery` / `ValidateAndVerifyRefreshTokenQuery` | The token, then its user: throws for a missing or inactive one |
 
 The user checks need a `UserPort`: without one they throw
 `AuthenticationUserPortRequiredException` (500, fault `usage`) before
 checking anything, reporting the missing port as a misconfiguration
 rather than refusing the caller. To check tokens another service issues
-without a `UserPort`, use `verifyAccessToken` / `verifyRefreshToken`.
+without a `UserPort`, use `VerifyAccessTokenQuery` / `VerifyRefreshTokenQuery`.
 
 ### MFA Settings
 
@@ -1266,8 +1369,8 @@ Presence of an MFA key activates that feature:
 ```typescript
 settings: {
   mfa: {
-    recovery?: RecoveryPolicySettingsInterface; // { otp: OtpPolicySettingsInterface }
-    verify?: VerifyPolicySettingsInterface;     // { otp: OtpPolicySettingsInterface }
+    recovery?: AuthenticationMfaFeatureSettingsInterface; // { otp?: Partial<...> }
+    verify?: AuthenticationMfaFeatureSettingsInterface;   // { otp?: Partial<...> }
   },
 }
 ```
@@ -1288,7 +1391,17 @@ settings: {
 }
 ```
 
-Shipped defaults (deep-merged with your settings): both features use
+Each `otp` field you give replaces only that default; the rest keep theirs,
+so leaving out `rateSeconds` or `rateThreshold` keeps the rate limit. Either
+one at `0` turns the limit off and emits a warning.
+
+A known email past its passcode rate limit (the OTP port refusing with a 429)
+is answered as an unknown email is: nothing is sent, and the response has the
+same status and body, so the limit doesn't reveal whether an email has an
+account. A custom OTP port's create handler must refuse for its rate limit
+with an `HttpException` of status 429; any other error reaches the caller.
+
+Shipped defaults: both features use
 `namespace: 'userOtp'`, `type: 'uuid'`, `duplicateStrategy: 'DEACTIVATE'`,
 `rateSeconds: 60`, `rateThreshold: 5`; recovery uses
 `category: 'auth-recovery'` with `expiresIn: '1h'`, verify uses
@@ -1304,7 +1417,6 @@ is provided, `user`, `password`, `otp`, `recoveryNotification` and
 ```typescript
 ports: {
   jwt?: JwtPortSettings;                        // optional; defaults are used if omitted
-  token?: TokenPortSettings;                    // optional; defaults are used if omitted
   user: UserPortSettings;                       // required
   password: PasswordPortSettings;               // required
   otp: OtpPortSettings;                         // required
@@ -1317,7 +1429,8 @@ Each setting object maps port methods to Command/Query constructor classes that
 your application registers as CQRS handlers. See the
 [End-to-End Example](#end-to-end-example) for a full wiring pattern.
 
-**Built-in default commands/queries** (exported and reusable for `ports.token`):
+**Built-in token commands/queries** (exported; send them on your
+`CommandBus` / `QueryBus`):
 
 | Symbol | Type |
 |---|---|
@@ -1330,8 +1443,8 @@ your application registers as CQRS handlers. See the
 | `ValidateAndVerifyAccessTokenQuery` | `Query<PlainLiteralObject>` |
 | `ValidateAndVerifyRefreshTokenQuery` | `Query<PlainLiteralObject>` |
 
-The built-in token handlers are always registered — point `ports.token` at
-these classes if you do not need custom token-issuance logic.
+The built-in token handlers are always registered. To change how tokens are
+signed or verified, override `ports.jwt`.
 
 ### Extras
 
@@ -1350,7 +1463,9 @@ AuthenticationModule.forRoot({
   (see [Disabling the Global Guard](#disabling-the-global-guard)).
 - `guards` — registers named guards for `AuthRouterGuard` dispatch.
 
-`appGuard` applies only when `settings.strategies.jwt` is set.
+`appGuard` applies only when `settings.strategies.jwt` is set. A guard given
+as `appGuard` without it fails startup with
+`AuthenticationFeatureConfigException`, instead of being left unregistered.
 
 ---
 
@@ -1370,6 +1485,13 @@ as:
 }
 ```
 
+A local sign-in refused for an unknown username, an inactive user or a wrong
+password sends exactly this body, whatever the cause; the password is checked
+before whether the user is active. The cause is the exception's class
+(`LocalUsernameNotFoundException`, `LocalUserInactiveException`,
+`LocalInvalidPasswordException`), and the username is in its `context`, both
+for logs only.
+
 The full list of exported exception classes is in the
 [Exports Reference](#exports-reference).
 
@@ -1382,21 +1504,18 @@ The full list of exported exception classes is in the
 The module uses a two-tier CQRS chain for token operations:
 
 ```text
-TokenPort
+Your code
   ↓ dispatches IssueAccessTokenCommand
   → IssueAccessTokenHandler
       ↓ calls JwtPort.signAccessToken()
       → JwtPort dispatches SignAccessTokenCommand
         → SignAccessTokenHandler
-            ↓ calls JwtService.sign()
+            ↓ calls JwtService.signAccessToken()
 ```
 
-This means you can override at either tier:
-
-- **Override at the JwtPort tier** — provide custom `ports.jwt` settings to
-  swap out the signing/verification CQRS classes (affects raw JWT operations).
-- **Override at the TokenPort tier** — provide custom `ports.token` settings to
-  swap out how access/refresh tokens are issued and verified.
+The override point is the `JwtPort` tier: provide custom `ports.jwt` settings
+to swap out the signing/verification CQRS classes. The token commands and
+queries above it are the module's own and always go through `JwtPort`.
 
 Default `JwtPort` settings use the built-in `SignAccessTokenCommand`,
 `SignRefreshTokenCommand`, `JwtVerifyAccessTokenQuery`, and
@@ -1411,7 +1530,9 @@ provider (Azure AD/Entra, Auth0, etc.) instead, provide a
 that verifies against the provider's JWKS endpoint (e.g. via `jwks-rsa`) and
 checks `iss`/`aud` — this is the tier `create-verify-token-callback.util.ts`
 wires into the JWT Passport strategy for you, so no other module code needs
-to change.
+to change. A verifier you supply replaces the module's `token_use` check
+along with its key check: refusing the provider's other token types (an ID
+token, a refresh token) is yours, by whatever claim that provider writes.
 
 This alone does not "log in" a caller: `JwtStrategy.validate` still calls
 `UserPort.getBySubject` with the verified token's subject and throws
@@ -1541,7 +1662,26 @@ class MyAppGuard extends JwtGuard {
 export class AppModule {}
 ```
 
-`appGuard` applies only when `settings.strategies.jwt` is set.
+`appGuard` applies only when `settings.strategies.jwt` is set; a guard given
+without it fails startup.
+
+### What "public route" means
+
+Several marks and settings open a route, and each means something slightly
+different today:
+
+| What you write | What it does |
+| --- | --- |
+| `@AuthPublic()` | Opens the route to guards built with `canDisable` (`JwtGuard`), signing nobody in. `LocalGuard`, `RefreshGuard` and `AuthRouterGuard` still run. Also sets core's public-route mark, which the route audit reads. |
+| `@AuthPublic()` on a controller | Opens every route of the controller the same way; a route's own mark wins. Warns on every request unless you pass `{ classLevel: true }`, which changes nothing else. |
+| `@AuthPublic({ optional: true })` | Opens the route, but signs in a caller whose credentials check out; a 401 lets the call through as nobody, any other error fails it. A route's own plain `@AuthPublic()` turns its controller's optional off. |
+| `isAuthPublic(...targets)` | Is `true` when any target carries the mark, with no precedence between them. |
+| `settings.guards.enable: false` | Opens every `canDisable` guard for every call. The route audit then reports one violation. |
+| `settings.guards.disable` | Opens a `canDisable` guard for the calls it returns `true` for, after the marks are read, signing nobody in. The route audit can't see it. |
+| Core's `@PublicRoute()` alone | The route audit counts the route as public, but it opens no guard. |
+
+The route audit reads only core's public-route mark, so it treats an optional
+route as public too.
 
 ### Context Overlay
 
@@ -1633,12 +1773,11 @@ first. A guard on the controller runs before one on a method.
 The module's own sign-ins (local login, and the JWT and refresh guards,
 which need a `UserPort` to start) refuse a user whose `active` isn't
 `true`, the same way as a user `UserPort` can't find.
-`TokenPort.validateToken` (its default query, which `ports.token` can
-replace) and the `ValidateAndVerify*` queries look the user up too:
-`validateToken` answers `false` for a missing or inactive user, and the
-`ValidateAndVerify*` queries throw a 401. They require a `UserPort` and
+`ValidateTokenQuery` and the `ValidateAndVerify*` queries look the user up
+too: `ValidateTokenQuery` answers `false` for a missing or inactive user, and
+the `ValidateAndVerify*` queries throw a 401. They require a `UserPort` and
 throw `AuthenticationUserPortRequiredException` (500, `usage`) without one.
-`TokenPort.verifyAccessToken` / `verifyRefreshToken` check only the token.
+`VerifyAccessTokenQuery` / `VerifyRefreshTokenQuery` check only the token.
 A guard of your own looks
 nobody up: refuse inactive users in that guard. An `actorResolver` that
 returns no actor for them refuses only routes with a grant, `assert` (and
@@ -1735,22 +1874,21 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | Symbol | Description |
 |---|---|
 | `JwtPort` / `JwtPortSettings` | Sign/verify raw JWTs |
-| `TokenPort` / `TokenPortSettings` | Issue/verify/validate access and refresh tokens |
-| `UserPort` / `UserPortSettings` | User lookup and update |
+| `UserPort` / `UserPortSettings` | User lookup and email confirmation |
 | `PasswordPort` / `PasswordPortSettings` | Password validation and set |
-| `OtpPort` / `OtpPortSettings` | OTP create/validate/clear |
+| `OtpPort` / `OtpPortSettings` | OTP create/validate/consume/clear |
 | `RecoveryNotificationPort` / `RecoveryNotificationPortSettings` | Recovery email dispatch |
 | `VerifyNotificationPort` / `VerifyNotificationPortSettings` | Verify email dispatch |
 | `AUTHENTICATION_JWT_PORT_TOKEN` | Injection token for `JwtPort` |
 
 **Port command/query contracts:** `SignTokenCommandInterface`,
-`JwtVerifyTokenQueryInterface`, `IssueTokenCommandInterface`,
-`VerifyTokenQueryInterface`, `ValidateTokenQueryInterface`,
-`GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
+`JwtVerifyTokenQueryInterface`, `GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
 `GetUserByUsernameQueryInterface`, `GetUserByEmailQueryInterface`,
-`UpdateUserCommandInterface`, `ValidatePasswordCommandInterface`,
-`SetPasswordCommandInterface`, `CreateOtpCommandInterface`,
-`ValidateOtpQueryInterface`, `ClearOtpCommandInterface`,
+`ConfirmUserEmailCommandInterface`,
+`ValidatePasswordCommandInterface`,
+`ValidateUnknownPasswordCommandInterface`, `SetPasswordCommandInterface`, `CreateOtpCommandInterface`,
+`ValidateOtpQueryInterface`, `ConsumeOtpCommandInterface`,
+`ClearOtpCommandInterface`,
 `SendRecoverLoginNotificationCommandInterface`,
 `SendRecoverPasswordNotificationCommandInterface`,
 `SendPasswordUpdatedNotificationCommandInterface`,
@@ -1775,7 +1913,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 |---|---|
 | `Token` | Token lifecycle aggregate |
 | `TokenIssuedEvent` | Emitted when a token is issued |
-| `TokenRevokedEvent` | Emitted when a token is revoked |
+| `TokenRevokedEvent` | Raised by `Token.revoke()`; no shipped flow revokes a token or checks for one (see [Refresh Tokens](#refresh-tokens)) |
 | `NotificationSendFailedEvent` | Emitted when a verify/recovery notification send fails |
 | `TokenInterface` / `TokenType` / `TokenCreatableInterface` | Token shapes |
 | `TokenOptionsInterface` | Per-token JWT options (extends `JwtModuleOptions`) |
@@ -1803,6 +1941,7 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `AuthenticationEmailException` | Notification dispatch failure |
 | `TokenException` | Base token exception |
 | `TokenAlreadyRevokedException` | Token revoked twice |
+| `JwtSharedKeyException` | Access and refresh settings share a key (startup) |
 | `AuthenticationAccessTokenException` | Access token error |
 | `AuthenticationRefreshTokenException` | Refresh token error |
 | `JwtException` | Base JWT exception |
@@ -1827,19 +1966,20 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `AuthTransportUnsupportedException` | A guard built with `AuthGuard()`, not turned off for the handler, or `AuthRouterGuard` ran on a call that isn't HTTP (401 over HTTP; `usage`) |
 | `AuthenticationUserPortRequiredException` | `validateToken` or a `ValidateAndVerify*` query ran with no `UserPort` configured (500, `usage`) |
 | `AuthenticationFeatureConfigException` | Feature misconfiguration |
+| `AuthenticationStrategyRegistrationException` | Strategies configured in more than one registration (startup) |
 
 ### Default CQRS Commands and Queries
 
 | Symbol | Tier |
 |---|---|
-| `IssueAccessTokenCommand` | TokenPort |
-| `IssueRefreshTokenCommand` | TokenPort |
-| `IssueAuthenticatedResponseCommand` | TokenPort |
-| `VerifyAccessTokenQuery` | TokenPort |
-| `VerifyRefreshTokenQuery` | TokenPort |
-| `ValidateTokenQuery` | TokenPort |
-| `ValidateAndVerifyAccessTokenQuery` (+ `ValidateAndVerifyAccessTokenQueryInterface`) | TokenPort |
-| `ValidateAndVerifyRefreshTokenQuery` (+ `ValidateAndVerifyRefreshTokenQueryInterface`) | TokenPort |
+| `IssueAccessTokenCommand` | Token |
+| `IssueRefreshTokenCommand` | Token |
+| `IssueAuthenticatedResponseCommand` | Token |
+| `VerifyAccessTokenQuery` | Token |
+| `VerifyRefreshTokenQuery` | Token |
+| `ValidateTokenQuery` | Token |
+| `ValidateAndVerifyAccessTokenQuery` (+ `ValidateAndVerifyAccessTokenQueryInterface`) | Token |
+| `ValidateAndVerifyRefreshTokenQuery` (+ `ValidateAndVerifyRefreshTokenQueryInterface`) | Token |
 | `SignAccessTokenCommand` | JwtPort |
 | `SignRefreshTokenCommand` | JwtPort |
 | `JwtVerifyAccessTokenQuery` | JwtPort |

@@ -9,6 +9,7 @@ import {
   type DeepPartial,
   isObject,
   RuntimeException,
+  type RuntimeExceptionOptions,
   type HookMethodFilter,
   type HookMethodKeyType,
   type HookResolverService,
@@ -40,16 +41,21 @@ import {
   CascadeWriter,
 } from '../cascade/cascade-writer.js';
 import { RepoCtx } from '../context/interfaces/repository-context.interface.js';
+import { DeleteDateWriteException } from '../exceptions/delete-date-write.exception.js';
 import { EntityAlreadyExistsException } from '../exceptions/entity-already-exists.exception.js';
+import { type EntityExceptionOptionsInterface } from '../exceptions/entity-exception-options.interface.js';
 import { EntityNotFoundException } from '../exceptions/entity-not-found.exception.js';
 import { HookBootException } from '../exceptions/hook-boot.exception.js';
 import { InvalidColumnValueException } from '../exceptions/invalid-column-value.exception.js';
 import { OptimisticLockException } from '../exceptions/optimistic-lock.exception.js';
 import { PrimaryKeyImmutableException } from '../exceptions/primary-key-immutable.exception.js';
+import { ReadOnlyScopeWriteException } from '../exceptions/read-only-scope-write.exception.js';
 import { RelationWriteException } from '../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
+import { RepositoryInternalException } from '../exceptions/repository-internal.exception.js';
 import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';
 import { RepositoryUnboundException } from '../exceptions/repository-unbound.exception.js';
+import { RepositoryWriteRefusedException } from '../exceptions/repository-write-refused.exception.js';
 import { SoftDeletedImmutableException } from '../exceptions/soft-deleted-immutable.exception.js';
 import { UnknownColumnException } from '../exceptions/unknown-column.exception.js';
 import { FederationException } from '../federation/exceptions/federation.exception.js';
@@ -81,6 +87,7 @@ import {
 
 import { type FederatedCaller } from './interfaces/federated-caller.interface.js';
 import { type JoinClause } from './interfaces/join-clause.interface.js';
+import { type RepositoryAttachmentsInterface } from './interfaces/repository-attachments.interface.js';
 import { type RepositoryBindingInterface } from './interfaces/repository-binding.interface.js';
 import { type RepositoryDatabaseErrorInterface } from './interfaces/repository-database-error.interface.js';
 import { type RepositoryMetadataInterface } from './interfaces/repository-metadata.interface.js';
@@ -114,6 +121,176 @@ import { Where } from './where.helpers.js';
 let warnedHooksNotWired = false;
 
 /**
+ * What `RepositoryModule.forRoot()` bound and attached to each repository.
+ * Module-scoped and never exported, so only the functions below can write it.
+ */
+const ATTACHMENTS = new WeakMap<object, RepositoryAttachmentsInterface>();
+
+/** A repository nothing was bound or attached to. */
+const UNATTACHED: RepositoryAttachmentsInterface = {
+  hasHookResolver: false,
+  hooks: [],
+};
+
+/** What was bound and attached to `repository`. */
+function attachmentsOf(repository: object): RepositoryAttachmentsInterface {
+  return ATTACHMENTS.get(repository) ?? UNATTACHED;
+}
+
+/**
+ * Bind an entity's declarations: its row scope, hooks, write policy and eager
+ * opt-in, as its `RepositoryModule.forRoot()` entry declares them. Until it
+ * runs, the repository refuses every operation.
+ *
+ * Package-private: called by `RepositoryModule.forRoot()` only, never by an
+ * adapter, so no adapter can drop a declaration. Binds once: enforcement that
+ * can be swapped at runtime is not enforcement.
+ */
+export function bindRepository<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+  binding: RepositoryBindingInterface,
+): void {
+  const { entityKey } = repository;
+  const attachments = attachmentsOf(repository);
+  if (attachments.binding) {
+    throw new RepositoryBootException([
+      `"${entityKey}" is already bound. A repository is bound once, ` +
+        'at startup, and cannot be rebound.',
+    ]);
+  }
+
+  const hooks = (binding.hooks ?? []).map(normalizeHookOption);
+
+  // Refused rather than deduplicated: listing a class twice for one entity
+  // has no reading that differs from listing it once, so it is a typo, and
+  // running it twice would be silent — a doubled stamp looks identical.
+  const duplicate = hooks.find(
+    (config, i) => hooks.findIndex((c) => c.hook === config.hook) !== i,
+  );
+  if (duplicate) {
+    throw new HookBootException([
+      `Hook "${duplicate.hook.name}" is registered more than once for ` +
+        `"${entityKey}". Remove the duplicate.`,
+    ]);
+  }
+
+  if (hooks.length && !attachments.hasHookResolver) {
+    throw new HookBootException([
+      `"${entityKey}" declares hooks but no HookResolverService is ` +
+        'available to run them. Import CoreModule (e.g. ' +
+        'CoreModule.forRoot()).',
+    ]);
+  }
+
+  ATTACHMENTS.set(repository, { ...attachments, hooks, binding });
+}
+
+/**
+ * Attach the row scope resolver instance, after the binding declared the
+ * entity scoped, recording the declaration it was attached from.
+ *
+ * Separate from the binding because the instance comes from DI, through a
+ * provider of its own. Until it is attached, the entity refuses every
+ * operation rather than run unscoped. Attaches once.
+ *
+ * Refuses an entity without a primary key or without one of the resolver's
+ * `scopeColumns` — checked per entity, since one resolver may serve many.
+ *
+ * Package-private: called by `RepositoryModule.forRoot()` only.
+ */
+export function attachRowScope<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+  rowScope: RowScopeInterface,
+  origin?: RowScopeRegistration,
+): void {
+  const { entityKey, metadata } = repository;
+  const attachments = attachmentsOf(repository);
+  if (attachments.rowScope) {
+    throw new RowScopeBootException([
+      `"${entityKey}" already has a row scope resolver bound. ` +
+        'Resolvers are bound once, at startup, and cannot be replaced.',
+    ]);
+  }
+
+  const resolver = rowScope.constructor.name;
+  const columns = new Set(metadata.columns.map(({ name }) => name));
+  const failures = [
+    ...(metadata.columns.some(({ isPrimary }) => isPrimary)
+      ? []
+      : [
+          `"${entityKey}" has a row scope but no primary key column, ` +
+            'so a write cannot be checked against the one row it names.',
+        ]),
+    ...(rowScope.scopeColumns ?? [])
+      .map(({ column }) => column)
+      .filter((column) => !columns.has(column))
+      .map(
+        (column) =>
+          `${resolver} scopes by "${column}", which is not a column of ` +
+          `"${entityKey}". Add it to the entity, or give ` +
+          `"${entityKey}" a resolver of its own.`,
+      ),
+  ];
+  if (failures.length > 0) {
+    throw new RowScopeBootException(failures);
+  }
+
+  ATTACHMENTS.set(repository, {
+    ...attachments,
+    rowScope,
+    rowScopeOrigin: origin,
+  });
+}
+
+/**
+ * Attach the authority instance, after the binding declared the entity
+ * governed, recording the declaration it was attached from.
+ *
+ * Separate from the binding because the instance comes from DI, through a
+ * provider of its own. Until it is attached, the entity refuses every
+ * operation rather than run undecided. Attaches once.
+ *
+ * Package-private: called by `RepositoryModule.forRoot()` only.
+ */
+export function attachAuthority<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+  authority: AuthorityInterface,
+  origin?: AuthorityRegistration,
+): void {
+  const attachments = attachmentsOf(repository);
+  if (attachments.authority) {
+    throw new AuthorityBootException([
+      `"${repository.entityKey}" already has an authority attached. ` +
+        'Authorities are attached once, at startup, and cannot be replaced.',
+    ]);
+  }
+
+  ATTACHMENTS.set(repository, {
+    ...attachments,
+    authority,
+    authorityOrigin: origin,
+  });
+}
+
+/**
+ * Whether `repository`'s resolver and authority, where attached, were
+ * attached from the declarations it was bound with. Read by the startup
+ * check.
+ */
+export function attachedFromDeclarations<Entity extends PlainLiteralObject>(
+  repository: RepositoryAdapter<Entity>,
+): { rowScope: boolean; authority: boolean } {
+  const { binding, rowScopeOrigin, authorityOrigin } =
+    attachmentsOf(repository);
+  return {
+    rowScope:
+      rowScopeOrigin !== undefined && rowScopeOrigin === binding?.rowScope,
+    authority:
+      authorityOrigin !== undefined && authorityOrigin === binding?.authority,
+  };
+}
+
+/**
  * Abstract repository adapter that implements entity hydration.
  *
  * Concrete repository implementations should extend this class and implement
@@ -144,10 +321,6 @@ export abstract class RepositoryAdapter<
   readonly entityKey: string;
 
   private _permeator?: RepoPermeatorFactory<Entity>;
-  private _binding?: RepositoryBindingInterface;
-  private _hooks: HookWithSpec[] = [];
-  private _rowScope?: RowScopeInterface;
-  private _authority?: AuthorityInterface;
   private _cascade?: CascadeWriter;
   private _activity?: ActivityWriter;
   private readonly _warnedDuplicates = new Set<Type>();
@@ -157,6 +330,10 @@ export abstract class RepositoryAdapter<
     protected readonly hookResolver?: HookResolverService,
   ) {
     this.entityKey = entityKey;
+    ATTACHMENTS.set(this, {
+      hasHookResolver: hookResolver !== undefined,
+      hooks: [],
+    });
 
     if (!hookResolver && !warnedHooksNotWired) {
       warnedHooksNotWired = true;
@@ -170,112 +347,24 @@ export abstract class RepositoryAdapter<
     }
   }
 
-  /**
-   * Bind this entity's declarations: its row scope, hooks, write policy and
-   * eager opt-in, as its `RepositoryModule.forRoot()` entry declares them.
-   *
-   * Called by `RepositoryModule.forRoot()`, never by a driver, so no driver
-   * can drop a declaration. Binds once: enforcement that can be swapped at
-   * runtime is not enforcement. Until it runs, the repository refuses every
-   * operation.
-   */
-  bind(binding: RepositoryBindingInterface): void {
-    if (this._binding) {
-      throw new RepositoryBootException([
-        `"${this.entityKey}" is already bound. A repository is bound once, ` +
-          'at startup, and cannot be rebound.',
-      ]);
-    }
-
-    const hooks = (binding.hooks ?? []).map(normalizeHookOption);
-
-    // Refused rather than deduplicated: listing a class twice for one entity
-    // has no reading that differs from listing it once, so it is a typo, and
-    // running it twice would be silent — a doubled stamp looks identical.
-    const duplicate = hooks.find(
-      (config, i) => hooks.findIndex((c) => c.hook === config.hook) !== i,
-    );
-    if (duplicate) {
-      throw new HookBootException([
-        `Hook "${duplicate.hook.name}" is registered more than once for ` +
-          `"${this.entityKey}". Remove the duplicate.`,
-      ]);
-    }
-
-    if (hooks.length && !this.hookResolver) {
-      throw new HookBootException([
-        `"${this.entityKey}" declares hooks but no HookResolverService is ` +
-          'available to run them. Import CoreModule (e.g. ' +
-          'CoreModule.forRoot()).',
-      ]);
-    }
-
-    this._hooks = hooks;
-    this._binding = binding;
+  /** The entity's declarations, once `RepositoryModule.forRoot()` bound them. */
+  private get _binding(): RepositoryBindingInterface | undefined {
+    return attachmentsOf(this).binding;
   }
 
-  /**
-   * Attach the row scope resolver instance, after `bind()` declared the
-   * entity scoped.
-   *
-   * Separate from `bind()` because the instance comes from DI, through a
-   * provider of its own. Until it is attached, the entity refuses every
-   * operation rather than run unscoped. Attaches once.
-   *
-   * Refuses an entity without a primary key or without one of the resolver's
-   * `scopeColumns` — checked per entity, since one resolver may serve many.
-   */
-  setRowScopeResolver(rowScope: RowScopeInterface): void {
-    if (this._rowScope) {
-      throw new RowScopeBootException([
-        `"${this.entityKey}" already has a row scope resolver bound. ` +
-          'Resolvers are bound once, at startup, and cannot be replaced.',
-      ]);
-    }
-
-    const resolver = rowScope.constructor.name;
-    const columns = new Set(this.metadata.columns.map(({ name }) => name));
-    const failures = [
-      ...(this.metadata.columns.some(({ isPrimary }) => isPrimary)
-        ? []
-        : [
-            `"${this.entityKey}" has a row scope but no primary key column, ` +
-              'so a write cannot be checked against the one row it names.',
-          ]),
-      ...(rowScope.scopeColumns ?? [])
-        .map(({ column }) => column)
-        .filter((column) => !columns.has(column))
-        .map(
-          (column) =>
-            `${resolver} scopes by "${column}", which is not a column of ` +
-            `"${this.entityKey}". Add it to the entity, or give ` +
-            `"${this.entityKey}" a resolver of its own.`,
-        ),
-    ];
-    if (failures.length > 0) {
-      throw new RowScopeBootException(failures);
-    }
-
-    this._rowScope = rowScope;
+  /** The bound hooks. */
+  private get _hooks(): HookWithSpec[] {
+    return attachmentsOf(this).hooks;
   }
 
-  /**
-   * Attach the authority instance, after `bind()` declared the entity
-   * governed.
-   *
-   * Separate from `bind()` because the instance comes from DI, through a
-   * provider of its own. Until it is attached, the entity refuses every
-   * operation rather than run undecided. Attaches once.
-   */
-  setAuthority(authority: AuthorityInterface): void {
-    if (this._authority) {
-      throw new AuthorityBootException([
-        `"${this.entityKey}" already has an authority attached. ` +
-          'Authorities are attached once, at startup, and cannot be replaced.',
-      ]);
-    }
+  /** The attached row scope resolver. */
+  private get _rowScope(): RowScopeInterface | undefined {
+    return attachmentsOf(this).rowScope;
+  }
 
-    this._authority = authority;
+  /** The attached authority. */
+  private get _authority(): AuthorityInterface | undefined {
+    return attachmentsOf(this).authority;
   }
 
   /**
@@ -320,7 +409,7 @@ export abstract class RepositoryAdapter<
 
   /**
    * Whether a result may hold declared relations nobody joined, loaded by the
-   * driver on its own. Drivers read this to decide whether to load them.
+   * adapter on its own. Adapters read this to decide whether to load them.
    */
   get allowsEagerRelations(): boolean {
     return this._binding?.allowEagerRelations ?? false;
@@ -445,11 +534,7 @@ export abstract class RepositoryAdapter<
         primaryColumn === undefined ||
         named[primaryColumn] !== undefined;
 
-      await this.authorizeDeleteDate(
-        call,
-        [named],
-        linkedCall({ ctx }, this, linked),
-      );
+      this.assertNoDeleteDate([named]);
 
       if (!mayBeStored) {
         this.assertWritable(only([ActionEnum.CREATE]), [named]);
@@ -485,8 +570,9 @@ export abstract class RepositoryAdapter<
 
   private get cascade(): CascadeWriter {
     this._cascade ??= new CascadeWriter(
-      this.metadata.name,
+      this.entityKey,
       this.cascadeRelations,
+      this.metadata.name,
     );
     return this._cascade;
   }
@@ -516,9 +602,9 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * The binding, refusing every operation until `bind()` has run. Called first
-   * by every public operation, so a repository built outside
-   * `RepositoryModule.forRoot()` cannot run without its declarations.
+   * The binding, refusing every operation until `RepositoryModule.forRoot()`
+   * has bound it. Called first by every public operation, so a repository
+   * built outside `RepositoryModule.forRoot()` cannot run.
    */
   protected requireBinding(): RepositoryBindingInterface {
     if (!this._binding) {
@@ -753,9 +839,10 @@ export abstract class RepositoryAdapter<
       (column) => !columns.includes(column),
     );
     if (unknown.length > 0) {
-      throw new UnknownColumnException(this.metadata.name, unknown, {
+      throw new UnknownColumnException(this.entityKey, unknown, {
         message: 'Cannot read %s — not a column of this entity: %s',
-        messageParams: [this.metadata.name, unknown.join(', ')],
+        messageParams: [this.entityKey, unknown.join(', ')],
+        ...this.entityNamed,
       });
     }
 
@@ -786,10 +873,11 @@ export abstract class RepositoryAdapter<
         });
       }
       // An empty select would read every column, past the ceiling.
-      throw new RepositoryQueryException(this.metadata.name, {
+      throw new RepositoryQueryException(this.entityKey, {
         message: 'Cannot read %s within no column: `within` names none',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'usage',
+        entityName: this.metadata.name,
       });
     }
 
@@ -960,20 +1048,21 @@ export abstract class RepositoryAdapter<
   }
 
   /**
-   * Refuse `values` setting the delete date unless the actor may also soft
-   * delete: a write that sets it soft deletes the row, whatever the write is
-   * called. Decided as the call's own actions are, from `options`.
+   * Refuse `values` setting the delete date to anything but `null`: a write
+   * that set it would soft delete the row without the cascade, row-scope
+   * operation or activity record of `softDelete`, which is the one write
+   * that sets it. Governed or not, as the other data-in checks are.
    */
-  private async authorizeDeleteDate(
-    call: AuthorizedCallInterface | undefined,
-    values: PlainLiteralObject[],
-    options: PlainLiteralObject | undefined,
-  ): Promise<void> {
+  private assertNoDeleteDate(values: PlainLiteralObject[]): void {
     const column = this.getDeleteDateColumn();
-    if (!call || column === undefined) return;
+    if (column === undefined) return;
 
-    if (values.some((value) => value[column] != null)) {
-      await this.authorize([ActionEnum.SOFT_DELETE], options);
+    if (values.some((value) => isObject(value) && value[column] != null)) {
+      throw new DeleteDateWriteException(
+        this.entityKey,
+        column,
+        this.entityNamed,
+      );
     }
   }
 
@@ -1068,6 +1157,54 @@ export abstract class RepositoryAdapter<
     return normalizeActor(appCtx.with(ActorCtx));
   }
 
+  /**
+   * The entity's class name, as the options of a refusal about this entity,
+   * which keeps it in its context: a refusal's message names the entity key
+   * (`entityKey`), never the class.
+   */
+  protected get entityNamed(): EntityExceptionOptionsInterface {
+    return { entityName: this.metadata.name };
+  }
+
+  /**
+   * A `RuntimeException` about this entity. Its message names the entity key
+   * (`entityKey`), never the class; its context holds the key and the class
+   * name.
+   */
+  protected entityError(options: RuntimeExceptionOptions): RuntimeException {
+    const error = new RuntimeException(options);
+    error.context = {
+      ...error.context,
+      entityKey: this.entityKey,
+      entityName: this.metadata.name,
+    };
+    return error;
+  }
+
+  /**
+   * The repository's refusal of a query it was given. The message is sent
+   * as given, as before: no generic safe message replaces it.
+   */
+  private queryRefusal(
+    options: RuntimeExceptionOptions,
+  ): RepositoryQueryException {
+    return new RepositoryQueryException(this.entityKey, {
+      safeMessage: undefined,
+      ...options,
+      ...this.entityNamed,
+    });
+  }
+
+  /** The repository's refusal of a write it cannot carry out as given. */
+  private writeRefusal(
+    options: RuntimeExceptionOptions,
+  ): RepositoryWriteRefusedException {
+    return new RepositoryWriteRefusedException(this.entityKey, {
+      ...options,
+      ...this.entityNamed,
+    });
+  }
+
   protected get permeator(): RepoPermeatorFactory<Entity> {
     if (!this._permeator) {
       this._permeator = new RepoPermeatorFactory<Entity>(
@@ -1088,6 +1225,25 @@ export abstract class RepositoryAdapter<
    */
   protected endsTransaction(_error: unknown): boolean {
     return false;
+  }
+
+  /**
+   * Refuse a write whose `ctx` is in a read-only transaction scope, at the
+   * write's entry: the scope's rollback keeps nothing out when no transaction
+   * factory is registered, so the write never runs.
+   */
+  private assertNotReadOnly(
+    operation: string,
+    ctx: PlainLiteralObject | undefined,
+  ): void {
+    const host = AppContextHost.from(ctx);
+    if (host.supports(TrxCtx) && host.with(TrxCtx).trx.isReadOnly) {
+      throw new ReadOnlyScopeWriteException(
+        this.entityKey,
+        operation,
+        this.entityNamed,
+      );
+    }
   }
 
   /**
@@ -1156,8 +1312,7 @@ export abstract class RepositoryAdapter<
    *
    * Called from inside each operation's permeate callback, so scoping lands
    * after hooks and immediately before `do*` — a hook cannot run after scope
-   * has been applied. Whatever the resolver returns goes to the driver
-   * untouched.
+   * has been applied.
    *
    * `scope` is resolved from the caller's context *before* hooks ran, which is
    * what stops a hook returning `{ ...options, ctx: other }` from choosing
@@ -1181,14 +1336,44 @@ export abstract class RepositoryAdapter<
       ? await rowScope.scopeQuery({
           operation,
           options: readable,
+          repository: this,
           ctx: readable.ctx,
           scope,
         })
       : readable;
 
     this.assertReadable(scoped, operation, scope);
+    this.assertSelectKept(readable, scoped);
 
     return scoped;
+  }
+
+  /**
+   * Refuse a resolver's read that selects more than the read it was handed.
+   * With no select, or a column outside the one it was handed, it would read
+   * columns the caller's read left out.
+   */
+  private assertSelectKept(
+    handed: RepositoryFindOneOptions<Entity>,
+    returned: RepositoryFindOneOptions<Entity>,
+  ): void {
+    const narrowed = (handed.select ?? []).map(String);
+    if (narrowed.length === 0) return;
+
+    const selected = (returned.select ?? []).map(String);
+    const added = selected.filter((column) => !narrowed.includes(column));
+    if (selected.length > 0 && added.length === 0) return;
+
+    throw new RepositoryQueryException(this.entityKey, {
+      message:
+        'The row scope resolver of %s widened the columns a read selects: %s',
+      entityName: this.metadata.name,
+      messageParams: [
+        this.entityKey,
+        added.length > 0 ? added.join(', ') : 'every column',
+      ],
+      fault: 'usage',
+    });
   }
 
   /**
@@ -1232,11 +1417,12 @@ export abstract class RepositoryAdapter<
     ];
     const unknown = [...new Set(fields)].filter((field) => !columns.has(field));
     if (unknown.length > 0) {
-      throw new UnknownColumnException(this.metadata.name, unknown, {
+      throw new UnknownColumnException(this.entityKey, unknown, {
         message:
           'Cannot read %s — not a column of this entity: %s. Select, filter ' +
           'and sort on its own columns, and on a relation through join',
-        messageParams: [this.metadata.name, unknown.join(', ')],
+        messageParams: [this.entityKey, unknown.join(', ')],
+        ...this.entityNamed,
       });
     }
 
@@ -1250,9 +1436,9 @@ export abstract class RepositoryAdapter<
       (relation) => !relations.has(relation),
     );
     if (undeclared !== undefined) {
-      throw new RuntimeException({
+      throw this.queryRefusal({
         message: 'Unknown relation "%s" on entity "%s"',
-        messageParams: [undeclared, this.metadata.name],
+        messageParams: [undeclared, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1272,27 +1458,36 @@ export abstract class RepositoryAdapter<
         ? undefined
         : this.sharedScopeJoin(intoScoped, scope);
     if (intoScoped !== undefined && shared !== undefined) {
-      throw new RuntimeException({
-        message:
-          'Cannot join "%s" of %s: the rows it reads are scoped on the same ' +
-          'terms, but the join leaves out %s, so it could reach rows outside ' +
-          'that scope. Make the relation join on (%s).',
-        messageParams: [
-          intoScoped,
-          this.metadata.name,
-          shared.missing.join(', '),
-          [...new Set([...shared.missing, ...shared.columns])].join(', '),
-        ],
+      const joinOn = [...new Set([...shared.missing, ...shared.columns])];
+      // Neither message names a scope column, as RowScopeBase's refusals
+      // don't: the columns the join leaves out, and the join that would fix
+      // it, are in the context, for the logs.
+      const message =
+        'Cannot join "%s" of %s: the join could reach rows outside the ' +
+        'scope of the rows it reads';
+      const messageParams = [intoScoped, this.entityKey];
+      const refusal = this.queryRefusal({
+        message,
+        messageParams,
+        safeMessage: message,
+        safeMessageParams: messageParams,
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
+      refusal.context = {
+        ...refusal.context,
+        relation: intoScoped,
+        missing: shared.missing,
+        joinOn,
+      };
+      throw refusal;
     }
     if (intoScoped !== undefined) {
-      throw new RuntimeException({
+      throw this.queryRefusal({
         message:
           'Cannot join "%s" of %s: the rows it reads have a row scope, which ' +
           'a join would bypass. Read them through their own repository.',
-        messageParams: [intoScoped, this.metadata.name],
+        messageParams: [intoScoped, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1300,11 +1495,11 @@ export abstract class RepositoryAdapter<
 
     const unjoined = tagged.find((relation) => !joined.includes(relation));
     if (unjoined !== undefined) {
-      throw new RuntimeException({
+      throw this.queryRefusal({
         message:
           'Cannot filter or sort on relation "%s" of %s without joining it. ' +
           'Add it to join.',
-        messageParams: [unjoined, this.metadata.name],
+        messageParams: [unjoined, this.entityKey],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1323,16 +1518,16 @@ export abstract class RepositoryAdapter<
         ),
       ];
       if (unknownRelated.length > 0) {
-        throw new UnknownColumnException(this.metadata.name, unknownRelated, {
+        throw new UnknownColumnException(this.entityKey, unknownRelated, {
           message:
-            'Cannot read %s.%s — not a column of %s: %s. Filter and sort on ' +
-            'its own columns',
+            'Cannot read %s.%s — not a column of the related entity: %s. ' +
+            'Filter and sort on its own columns',
           messageParams: [
-            this.metadata.name,
+            this.entityKey,
             relation.name,
-            relation.targetEntity,
             unknownRelated.join(', '),
           ],
+          ...this.entityNamed,
         });
       }
     }
@@ -1346,13 +1541,13 @@ export abstract class RepositoryAdapter<
           ?.cardinality === 'many',
     );
     if (toMany?.relation !== undefined) {
-      throw new RuntimeException({
+      throw this.queryRefusal({
         message:
           'Cannot sort %s by "%s.%s": each row holds many %s, so there is ' +
           'no one value to sort it by. Sort by a to-one relation or an own ' +
           'column',
         messageParams: [
-          this.metadata.name,
+          this.entityKey,
           toMany.relation,
           toMany.field,
           toMany.relation,
@@ -1369,9 +1564,9 @@ export abstract class RepositoryAdapter<
       return value !== SortOrder.ASC && value !== SortOrder.DESC;
     });
     if (direction !== undefined) {
-      throw new RuntimeException({
+      throw this.queryRefusal({
         message: 'Cannot sort %s on "%s": the direction must be ASC or DESC',
-        messageParams: [this.metadata.name, direction.field],
+        messageParams: [this.entityKey, direction.field],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });
@@ -1555,13 +1750,19 @@ export abstract class RepositoryAdapter<
   /**
    * Throw when a row the driver returned is not what the call asked for. A row
    * holds each relation in `join`, holding that relation's own columns, and may
-   * hold its own columns; with `allowEagerRelations`, also any other declared
-   * relation, holding its own columns too. A joined relation that is absent or
-   * `undefined` is refused; any other property whose value is `undefined`
-   * carries nothing and is not counted.
+   * hold its own columns, only those in `select` when it names any; with
+   * `allowEagerRelations`, also any other declared relation, holding its own
+   * columns too. A joined relation that is absent or `undefined` is refused;
+   * any other property whose value is `undefined` carries nothing and is not
+   * counted.
    */
-  private assertRows(rows: (Entity | null)[], join: JoinClause[] = []): void {
+  private assertRows(
+    rows: (Entity | null)[],
+    join: JoinClause[] = [],
+    select: readonly unknown[] = [],
+  ): void {
     const columns = new Set(this.metadata.columns.map((column) => column.name));
+    const selected = new Set(select.map(String));
     const relationColumns = new Map(
       (this.metadata.relations ?? []).map((relation) => [
         relation.name,
@@ -1582,7 +1783,11 @@ export abstract class RepositoryAdapter<
 
       for (const key of Object.keys(values)) {
         const value: unknown = values[key];
-        if (value === undefined || columns.has(key)) continue;
+        if (value === undefined) continue;
+        if (columns.has(key)) {
+          if (selected.size > 0 && !selected.has(key)) unexpected.add(key);
+          continue;
+        }
 
         const targetColumns = relationColumns.get(key);
         if (targetColumns && (joined.has(key) || this.allowsEagerRelations)) {
@@ -1610,19 +1815,20 @@ export abstract class RepositoryAdapter<
     }
 
     if (missing.size > 0) {
-      throw new RepositoryQueryException(this.metadata.name, {
+      throw new RepositoryQueryException(this.entityKey, {
         message:
           'The driver returned %s rows without relations their read joins: %s',
-        messageParams: [this.metadata.name, [...missing].join(', ')],
+        messageParams: [this.entityKey, [...missing].join(', ')],
+        entityName: this.metadata.name,
       });
     }
 
     if (unexpected.size > 0) {
-      throw new RepositoryQueryException(this.metadata.name, {
-        message:
-          'The driver returned %s properties nothing asked for: %s. A result ' +
-          'holds its own columns and the relations its read joins',
-        messageParams: [this.metadata.name, [...unexpected].join(', ')],
+      throw new RepositoryQueryException(this.entityKey, {
+        message: "Result for '%s' holds properties nothing asked for",
+        messageParams: [this.entityKey],
+        entityName: this.metadata.name,
+        properties: [...unexpected],
       });
     }
   }
@@ -1644,14 +1850,10 @@ export abstract class RepositoryAdapter<
   ): void {
     if (rows.length === inputs.length) return;
 
-    throw new RepositoryQueryException(this.metadata.name, {
+    throw new RepositoryQueryException(this.entityKey, {
       message: 'The driver returned %d rows for %d %s %s inputs',
-      messageParams: [
-        rows.length,
-        inputs.length,
-        this.metadata.name,
-        operation,
-      ],
+      messageParams: [rows.length, inputs.length, this.entityKey, operation],
+      entityName: this.metadata.name,
     });
   }
 
@@ -1753,13 +1955,25 @@ export abstract class RepositoryAdapter<
 
   // Query operations
 
+  /**
+   * A copy of a read's options for its hooks. The call was decided on the
+   * caller's own object, which may carry a mark for a call the repository
+   * makes itself; a hook is handed the copy, unmarked, so passing it to
+   * any repository, this one included, is decided as its caller.
+   */
+  private hookOptions<Options extends PlainLiteralObject>(
+    options: Options,
+  ): Options {
+    return { ...options };
+  }
+
   async find(options: RepositoryFindOptions<Entity> = {}): Promise<Entity[]> {
     this.requireBinding();
     const call = await this.authorize([ActionEnum.READ], options);
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.find.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.FIND,
@@ -1772,7 +1986,7 @@ export abstract class RepositoryAdapter<
           await this.toDriverQuery(query, { ctx: options.ctx, scope }),
         );
         await this.attachFederated(rows, query, { ctx: options.ctx, scope });
-        this.assertRows(rows, query.join);
+        this.assertRows(rows, query.join, query.select);
         this.toReadableJoins(rows, joins);
         return rows;
       },
@@ -1792,7 +2006,7 @@ export abstract class RepositoryAdapter<
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.findOne.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.FIND_ONE,
@@ -1805,7 +2019,7 @@ export abstract class RepositoryAdapter<
           await this.toDriverQuery(query, { ctx: options.ctx, scope }),
         );
         await this.attachFederated([row], query, { ctx: options.ctx, scope });
-        this.assertRows([row], query.join);
+        this.assertRows([row], query.join, query.select);
         this.toReadableJoins([row], joins);
         return row;
       },
@@ -1823,7 +2037,7 @@ export abstract class RepositoryAdapter<
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.count.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.COUNT,
@@ -1857,7 +2071,7 @@ export abstract class RepositoryAdapter<
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.findAndCount.permeate(
-      options,
+      this.hookOptions(options),
       async (scoped) => {
         const query = await this.applyQueryScope(
           RowScopeOperation.FIND_AND_COUNT,
@@ -1870,7 +2084,7 @@ export abstract class RepositoryAdapter<
           await this.toDriverQuery(query, { ctx: options.ctx, scope }),
         );
         await this.attachFederated(rows, query, { ctx: options.ctx, scope });
-        this.assertRows(rows, query.join);
+        this.assertRows(rows, query.join, query.select);
         this.toReadableJoins(rows, joins);
         return [rows, total];
       },
@@ -1889,6 +2103,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryCreateOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('create', options?.ctx);
     const call = await this.authorize(
       [ActionEnum.CREATE],
       options,
@@ -1899,8 +2114,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const { own, children } = this.cascade.peel(scoped);
         const values = this.toOwnColumns(own);
+        this.assertNoDeleteDate([values]);
         this.assertWritable(call, [values]);
-        await this.authorizeDeleteDate(call, [values], options);
         await this.cascade.authorize(children, 'create', options?.ctx);
         const value = this.toOwnColumns(
           await this.applyWriteScope(
@@ -1910,6 +2125,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([value]);
         await this.assertNotExisting(value, options?.ctx);
         const row = this.checkedRow(await this.doCreate(value, options));
         await this.activity?.record('create', [row], options?.ctx);
@@ -1930,6 +2146,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryCreateOptions,
   ): Promise<Entity[]> {
     this.requireBinding();
+    this.assertNotReadOnly('createMany', options?.ctx);
     const call = await this.authorize(
       [ActionEnum.CREATE],
       options,
@@ -1940,8 +2157,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const peeled = scoped.map((entity) => this.cascade.peel(entity));
         const owned = peeled.map(({ own }) => this.toOwnColumns(own));
+        this.assertNoDeleteDate(owned);
         this.assertWritable(call, owned);
-        await this.authorizeDeleteDate(call, owned, options);
         for (const { children } of peeled) {
           await this.cascade.authorize(children, 'create', options?.ctx);
         }
@@ -1953,6 +2170,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           )
         ).map((entity) => this.toOwnColumns(entity));
+        this.assertNoDeleteDate(values);
+        this.assertDistinctNewKeys(values);
         for (const value of values) {
           await this.assertNotExisting(value, options?.ctx);
         }
@@ -1990,6 +2209,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryUpdateOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('update', options?.ctx);
     this.assertAppendable('update');
     const call = await this.authorize(
       [ActionEnum.UPDATE],
@@ -1997,6 +2217,7 @@ export abstract class RepositoryAdapter<
       options?.action,
     );
     const stored = this.toStoredRow(entity);
+    this.assertNamesRow(stored, 'update');
     this.assertReadsHeld(call, stored, { version: true, deleteDate: true });
     const versionGuard = this.resolveVersionGuard(stored, options, 'guard');
     this.assertMutable(stored);
@@ -2007,9 +2228,9 @@ export abstract class RepositoryAdapter<
         // Checked on the hooks' output and again on the resolver's, since
         // either could move the write to another row.
         const values = this.toOwnColumns(own);
+        this.assertNoDeleteDate([values]);
         this.assertKeyUnchanged(stored, values);
         this.assertWritable(call, [values]);
-        await this.authorizeDeleteDate(call, [values], options);
         await this.cascade.authorize(children, 'merge', options?.ctx);
         const written = this.toOwnColumns(
           await this.applyWriteScope(
@@ -2019,7 +2240,9 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([written]);
         this.assertKeyUnchanged(stored, written);
+        await this.assertStoredMutable(stored, options?.ctx);
         const row = this.checkedRow(
           await this.doUpdate(stored, written, { ...options, versionGuard }),
         );
@@ -2047,6 +2270,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryUpsertOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('upsert', options?.ctx);
     this.assertAppendable('upsert');
     // Either, depending on what is stored: deciding both keeps the answer
     // from revealing which.
@@ -2060,8 +2284,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const { own, children } = this.cascade.peel(scoped);
         const reduced = this.toOwnColumns(own);
+        this.assertNoDeleteDate([reduced]);
         this.assertWritable(call, [reduced]);
-        await this.authorizeDeleteDate(call, [reduced], options);
         await this.cascade.authorize(children, 'replace', options?.ctx);
         // After hooks, so the row found is the row the payload now names.
         const stored = await this.findByKey(reduced, options?.ctx);
@@ -2073,6 +2297,7 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([written]);
         // After row scope, so a soft-deleted row in another scope is not found
         // rather than reported as soft-deleted.
         if (stored) this.assertMutable(stored);
@@ -2102,6 +2327,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryUpdateOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('replace', options?.ctx);
     this.assertAppendable('replace');
     const call = await this.authorize(
       [ActionEnum.UPDATE],
@@ -2110,6 +2336,7 @@ export abstract class RepositoryAdapter<
     );
     this.assertReplaceable(call);
     const stored = this.toStoredRow(entity);
+    this.assertNamesRow(stored, 'replace');
     this.assertReadsHeld(call, stored, { version: true, deleteDate: true });
     const versionGuard = this.resolveVersionGuard(stored, options, 'guard');
     this.assertMutable(stored);
@@ -2118,8 +2345,8 @@ export abstract class RepositoryAdapter<
       async (scoped) => {
         const { own, children } = this.cascade.peel(scoped);
         const values = this.toOwnColumns(own);
+        this.assertNoDeleteDate([values]);
         this.assertKeyUnchanged(stored, values);
-        await this.authorizeDeleteDate(call, [values], options);
         await this.cascade.authorize(children, 'replace', options?.ctx);
         const written = this.toOwnColumns(
           await this.applyWriteScope(
@@ -2129,7 +2356,9 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertNoDeleteDate([written]);
         this.assertKeyUnchanged(stored, written);
+        await this.assertStoredMutable(stored, options?.ctx);
         const row = this.checkedRow(
           await this.doReplace(stored, written, { ...options, versionGuard }),
         );
@@ -2159,6 +2388,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryDeleteOneOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('delete', options?.ctx);
     this.assertAppendable('delete');
     const call = await this.authorize(
       [ActionEnum.DELETE],
@@ -2171,6 +2401,7 @@ export abstract class RepositoryAdapter<
     });
     await this.authorizeCascadeRemoval('delete', options?.ctx);
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
+    const named = this.namedKey(entity);
     return this.permeator.delete.permeate(
       entity,
       async (scoped) => {
@@ -2183,6 +2414,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertKeyUnchanged(named, value);
+        this.assertNamesRow(value, 'delete');
         await this.cascade.remove([value], 'delete', options?.ctx);
         const row = this.checkedRow(
           await this.doDelete(value, { ...options, versionGuard }),
@@ -2205,6 +2438,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryDeleteOptions,
   ): Promise<Entity[]> {
     this.requireBinding();
+    this.assertNotReadOnly('deleteMany', options?.ctx);
     this.assertAppendable('deleteMany');
     const call = await this.authorize(
       [ActionEnum.DELETE],
@@ -2212,10 +2446,14 @@ export abstract class RepositoryAdapter<
       options?.action,
     );
     await this.authorizeCascadeRemoval('delete', options?.ctx);
+    const named = entities.map((entity) => this.namedKey(entity));
     return this.permeator.deleteMany.permeate(
       entities,
       async (scoped) => {
         const stored = scoped.map((entity) => this.toStoredRow(entity));
+        // Against the count taken before hooks: each row's key is checked
+        // by index below, so an added or dropped row would shift them.
+        this.assertSameRowCount(named, stored);
         const values = (
           await this.applyWriteScopeMany(
             RowScopeOperation.DELETE_MANY,
@@ -2224,6 +2462,10 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           )
         ).map((entity) => this.toStoredRow(entity));
+        values.forEach((value, index) => {
+          this.assertKeyUnchanged(named[index] ?? {}, value);
+          this.assertNamesRow(value, 'deleteMany');
+        });
         if (this.cascadeRelations.size > 0) {
           await this.assertAllStored(values, options?.ctx);
         }
@@ -2250,6 +2492,7 @@ export abstract class RepositoryAdapter<
     options?: RepositoryDeleteOneOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('softDelete', options?.ctx);
     this.assertAppendable('softDelete');
     const deleteDateColumn = this.requireDeleteDateColumn('softDelete');
     // Ahead of the no-op for a row already deleted, so that answer is given
@@ -2270,7 +2513,16 @@ export abstract class RepositoryAdapter<
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
     this.assertHoldsDeleteDate(entity, deleteDateColumn);
 
-    if (this.isSoftDeleted(entity, deleteDateColumn)) {
+    // Decided from the stored row, read by key with soft-deleted rows
+    // included, not from the caller's copy: a copy read while the row was
+    // deleted still shows it deleted after a restore. The read is the
+    // repository's own, like the create guard's, and decides nothing on its
+    // own.
+    const where = this.keyClause(entity);
+    const storedRow = where
+      ? await this.doFindOne({ where, withDeleted: true, ctx: options?.ctx })
+      : null;
+    if (storedRow && this.isSoftDeleted(storedRow, deleteDateColumn)) {
       // The no-op below returns without reaching the permeator, so scope is
       // consulted here or not at all — and "already deleted" must not become a
       // way to soft-delete a row the caller was never allowed to touch. The
@@ -2283,11 +2535,22 @@ export abstract class RepositoryAdapter<
         stored,
         options?.ctx,
       );
+      // A guarded soft delete from a read the stored row has moved past
+      // conflicts, as the write would have, instead of quietly succeeding.
+      // Checked after the resolver, so a conflict never reveals a row it
+      // refuses.
+      if (
+        versionGuard &&
+        storedRow[versionGuard.column] !== versionGuard.value
+      ) {
+        throw new OptimisticLockException(this.entityKey, this.entityNamed);
+      }
 
       // Idempotent rather than rejected: a retried delete must not fail.
       return entity;
     }
 
+    const named = this.namedKey(entity);
     return this.permeator.softDelete.permeate(
       entity,
       async (scoped) => {
@@ -2300,6 +2563,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertKeyUnchanged(named, value);
+        this.assertNamesRow(value, 'softDelete');
         await this.cascade.remove([value], 'softDelete', options?.ctx);
         const row = this.checkedRow(
           await this.doSoftDelete(value, { ...options, versionGuard }),
@@ -2322,8 +2587,11 @@ export abstract class RepositoryAdapter<
     options?: RepositoryRestoreOptions,
   ): Promise<Entity> {
     this.requireBinding();
+    this.assertNotReadOnly('restore', options?.ctx);
     this.assertAppendable('restore');
-    this.requireDeleteDateColumn('restore');
+    const deleteDateColumn = this.requireDeleteDateColumn('restore');
+    // Ahead of the no-op for a row that is not deleted, so that answer is
+    // given only to a caller allowed to restore.
     const call = await this.authorize(
       [ActionEnum.RESTORE],
       options,
@@ -2335,6 +2603,43 @@ export abstract class RepositoryAdapter<
     });
     await this.authorizeCascadeRemoval('restore', options?.ctx);
     const versionGuard = this.resolveVersionGuard(entity, options, 'skip');
+
+    // Decided from the stored row, read by key with soft-deleted rows
+    // included, not from the caller's copy: a copy read before the row was
+    // deleted still shows it live. The read is the repository's own, like
+    // the create guard's, and decides nothing on its own.
+    const where = this.keyClause(entity);
+    const storedRow = where
+      ? await this.doFindOne({ where, withDeleted: true, ctx: options?.ctx })
+      : null;
+    if (storedRow && !this.isSoftDeleted(storedRow, deleteDateColumn)) {
+      // The no-op below returns without reaching the permeator, so scope is
+      // consulted here or not at all: "not deleted" must not become a way to
+      // learn about a row the caller was never allowed to touch. The
+      // resolver's value is discarded; nothing is written.
+      const stored = this.toStoredRow(entity);
+      await this.applyWriteScope(
+        RowScopeOperation.RESTORE,
+        stored,
+        stored,
+        options?.ctx,
+      );
+      // A guarded restore from a read the stored row has moved past
+      // conflicts, as the write would have, instead of quietly succeeding.
+      // Checked after the resolver, so a conflict never reveals a row it
+      // refuses.
+      if (
+        versionGuard &&
+        storedRow[versionGuard.column] !== versionGuard.value
+      ) {
+        throw new OptimisticLockException(this.entityKey, this.entityNamed);
+      }
+
+      // Nothing to restore: nothing is written, recorded or cascaded.
+      return entity;
+    }
+
+    const named = this.namedKey(entity);
     return this.permeator.restore.permeate(
       entity,
       async (scoped) => {
@@ -2347,6 +2652,8 @@ export abstract class RepositoryAdapter<
             options?.ctx,
           ),
         );
+        this.assertKeyUnchanged(named, value);
+        this.assertNamesRow(value, 'restore');
         await this.cascade.remove([value], 'restore', options?.ctx);
         const row = this.checkedRow(
           await this.doRestore(value, { ...options, versionGuard }),
@@ -2398,9 +2705,27 @@ export abstract class RepositoryAdapter<
     const column = this.getDeleteDateColumn();
     if (column) return column;
 
-    throw new RuntimeException({
+    throw this.writeRefusal({
       message: 'Cannot %s %s: the entity has no soft-delete column',
-      messageParams: [operation, this.metadata.name],
+      messageParams: [operation, this.entityKey],
+      fault: 'usage',
+    });
+  }
+
+  /**
+   * A write naming a stored row identifies it by its primary key, so the row
+   * handed to the adapter must hold one: without it, which row is written
+   * would be up to the adapter.
+   */
+  private assertNamesRow(entity: PlainLiteralObject, operation: string): void {
+    const primaryColumn = this.getPrimaryColumn();
+    if (primaryColumn === undefined || entity[primaryColumn] != null) return;
+
+    throw this.writeRefusal({
+      message:
+        'Cannot %s "%s": the row passed holds no "%s". ' +
+        'Pass the row as read, with its primary key',
+      messageParams: [operation, this.entityKey, primaryColumn],
       fault: 'usage',
     });
   }
@@ -2410,11 +2735,6 @@ export abstract class RepositoryAdapter<
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * A soft-deleted row is immutable everywhere except through `restore()`.
-   * Enforced here — once, for every driver — rather than per-implementation,
-   * so no driver can forget or diverge from the invariant. See #471.
-   */
-  /**
    * Whether a row is soft-deleted is read from the row passed, so it must
    * hold the column: without it a soft-deleted row would pass as live.
    */
@@ -2423,11 +2743,11 @@ export abstract class RepositoryAdapter<
     deleteDateColumn: keyof Entity & string,
   ): void {
     if (!(deleteDateColumn in entity)) {
-      throw new RuntimeException({
+      throw this.writeRefusal({
         message:
           'Cannot write "%s": the row passed holds no "%s". ' +
           'Pass the row as read, with its delete date',
-        messageParams: [this.metadata.name, deleteDateColumn],
+        messageParams: [this.entityKey, deleteDateColumn],
         fault: 'usage',
       });
     }
@@ -2460,13 +2780,21 @@ export abstract class RepositoryAdapter<
    */
   private assertAppendable(operation: string): void {
     if (isAppendOnly(this.writePolicyDeclaration)) {
-      throw new AppendOnlyViolationException(this.metadata.name, operation);
+      throw new AppendOnlyViolationException(
+        this.entityKey,
+        operation,
+        this.entityNamed,
+      );
     }
   }
 
   /**
    * Throw `SoftDeletedImmutableException` if `entity` is currently
    * soft-deleted. `restore()` is the only way back.
+   *
+   * A soft-deleted row is immutable everywhere except through `restore()`.
+   * Enforced here — once, for every driver — rather than per-implementation,
+   * so no driver can forget or diverge from the invariant. See #471.
    */
   private assertMutable(entity: Entity): void {
     const deleteDateColumn = this.getDeleteDateColumn();
@@ -2475,19 +2803,43 @@ export abstract class RepositoryAdapter<
     this.assertHoldsDeleteDate(entity, deleteDateColumn);
 
     if (this.isSoftDeleted(entity, deleteDateColumn)) {
-      throw new SoftDeletedImmutableException(this.metadata.name);
+      throw new SoftDeletedImmutableException(this.entityKey, this.entityNamed);
     }
   }
 
   /**
-   * Enforce that a create inserts rather than updates, whatever the driver's
-   * write primitive does with a key that names a row.
+   * Throw `SoftDeletedImmutableException` if the stored row `row` names is
+   * soft-deleted, whatever the row passed says: it may have been read before
+   * the stored one was soft deleted.
+   *
+   * Reads via `doFindOne` by key alone, soft-deleted rows included, bypassing
+   * hooks and row scope; called after the row-scope resolver, so a row in
+   * another scope is refused there rather than reported here. Atomic with the
+   * write only as the caller's transaction makes it.
+   */
+  private async assertStoredMutable(
+    row: Entity,
+    ctx?: PlainLiteralObject,
+  ): Promise<void> {
+    if (!this.getDeleteDateColumn()) return;
+
+    const where = this.keyClause(row);
+    if (!where) return;
+
+    const current = await this.doFindOne({ where, withDeleted: true, ctx });
+    if (current) this.assertMutable(current);
+  }
+
+  /**
+   * Refuse a create whose key names a stored row, whatever the adapter's
+   * write primitive does with a key that names a row. The check and the write
+   * are atomic only as the caller's transaction makes them.
    *
    * Reads via `doFindOne`, bypassing hooks and row scope: the question is
    * whether the key is taken, not whether the caller may see the row. A key is
    * only checkable when the primary key is present. `withDeleted` because
-   * a soft-deleted row still occupies its key. See "Create Inserts, It Never
-   * Updates" in the README.
+   * a soft-deleted row still occupies its key. See "At Repeatable Read or
+   * Stronger, a Create Naming a Stored Row Is Refused" in the README.
    */
   private async assertNotExisting(
     entity: DeepPartial<Entity>,
@@ -2501,7 +2853,7 @@ export abstract class RepositoryAdapter<
     if (existing) {
       // The default message points at `upsert`, which append-only refuses.
       throw new EntityAlreadyExistsException(
-        this.metadata.name,
+        this.entityKey,
         isAppendOnly(this.writePolicyDeclaration)
           ? {
               message:
@@ -2509,16 +2861,41 @@ export abstract class RepositoryAdapter<
                 'exists — append-only records are never overwritten. Give a ' +
                 'new record an id the application generates, never one from ' +
                 'the request',
+              ...this.entityNamed,
             }
-          : undefined,
+          : this.entityNamed,
       );
     }
   }
 
   /**
-   * An equality clause on the primary key, read as given, or `undefined` when
-   * the key is absent — nothing to identify a row with.
+   * Refuse a `createMany` whose values name one primary key more than once.
+   * Each value is checked against stored rows only, so two values naming the
+   * same new key would both pass, and what the adapter then does with the
+   * second is its own choice.
    */
+  private assertDistinctNewKeys(values: DeepPartial<Entity>[]): void {
+    const primaryColumn = this.getPrimaryColumn();
+    if (primaryColumn === undefined) return;
+
+    // A value with no key reads nothing in the create guard (`keyClause`),
+    // so it names no key here either.
+    const keys = values
+      .filter((value) => isObject(value))
+      .map((value): unknown => {
+        const row: PlainLiteralObject = value;
+        return row[primaryColumn];
+      })
+      .filter((key) => key !== undefined);
+    if (this.distinctKeys(keys).length === keys.length) return;
+
+    throw new EntityAlreadyExistsException(this.entityKey, {
+      message:
+        'Cannot create %s: two of the records given name the same primary key',
+      ...this.entityNamed,
+    });
+  }
+
   /**
    * Refuse a `deleteMany` naming a row that is no longer stored before its
    * cascade runs: the cascade removes each row's related rows first, so a
@@ -2540,10 +2917,18 @@ export abstract class RepositoryAdapter<
       ctx,
     });
     if (stored.length < keys.length) {
-      throw new EntityNotFoundException(this.metadata.name, 'deleteMany');
+      throw new EntityNotFoundException(
+        this.entityKey,
+        'deleteMany',
+        this.entityNamed,
+      );
     }
   }
 
+  /**
+   * An equality clause on the primary key, read as given, or `undefined` when
+   * the key is absent — nothing to identify a row with.
+   */
   private keyClause(entity: DeepPartial<Entity>): WhereClause | undefined {
     const primaryColumn = this.getPrimaryColumn();
     if (primaryColumn === undefined || !isObject(entity)) return undefined;
@@ -2590,7 +2975,8 @@ export abstract class RepositoryAdapter<
    *
    * A property whose value is `undefined` carries nothing and is left off, so it
    * neither reaches the driver nor fails a check — an entity class compiled
-   * with standard class fields defines every declared property that way.
+   * with standard class fields defines every declared property that way. A
+   * symbol-keyed property names no column and is left off too.
    *
    * Checks the payload of every write; see `toStoredRow` for the row a
    * write names.
@@ -2599,6 +2985,11 @@ export abstract class RepositoryAdapter<
     if (!isObject(payload)) return payload;
 
     const owned = { ...payload };
+    // A column is named by a string; a spread also copies symbol keys, which
+    // no check below reads.
+    for (const symbol of Object.getOwnPropertySymbols(owned)) {
+      Reflect.deleteProperty(owned, symbol);
+    }
     const values: PlainLiteralObject = owned;
     for (const key of Object.keys(values)) {
       if (values[key] === undefined) delete values[key];
@@ -2609,11 +3000,12 @@ export abstract class RepositoryAdapter<
       if (!(relation.name in values)) continue;
 
       throw new RelationWriteException(
-        this.metadata.name,
+        this.entityKey,
         relation.name,
         (relation.foreignKey ?? [])
           .map((column) => column.from)
           .filter((column) => column !== relation.name),
+        this.entityNamed,
       );
     }
 
@@ -2634,12 +3026,20 @@ export abstract class RepositoryAdapter<
         (keys.has(key) && !this.isKeyValue(values[key])),
     );
     if (invalid.length) {
-      throw new InvalidColumnValueException(this.metadata.name, invalid);
+      throw new InvalidColumnValueException(
+        this.entityKey,
+        invalid,
+        this.entityNamed,
+      );
     }
 
     const unknown = Object.keys(values).filter((key) => !allowed.has(key));
     if (unknown.length) {
-      throw new UnknownColumnException(this.metadata.name, unknown);
+      throw new UnknownColumnException(
+        this.entityKey,
+        unknown,
+        this.entityNamed,
+      );
     }
 
     return owned;
@@ -2719,7 +3119,9 @@ export abstract class RepositoryAdapter<
    * their data carries field values, not a target. A primary key arriving
    * through the data decides the row instead — the write lands on a row the
    * caller never named. For `upsert`, `target` is the payload whose key the
-   * row scope resolver checked, so its output cannot move the write either.
+   * row scope resolver checked, so its output cannot move the write either;
+   * for the delete family, it is the key the caller named, copied before
+   * hooks ran, so neither hooks nor the resolver can move the write.
    *
    * Both arguments are already checked to hold only their own columns.
    */
@@ -2734,9 +3136,50 @@ export abstract class RepositoryAdapter<
       primaryColumn in values &&
       !this.sameKey(values[primaryColumn], target[primaryColumn])
     ) {
-      throw new PrimaryKeyImmutableException(this.metadata.name, [
-        primaryColumn,
-      ]);
+      throw new PrimaryKeyImmutableException(
+        this.entityKey,
+        [primaryColumn],
+        this.entityNamed,
+      );
+    }
+  }
+
+  /**
+   * The primary key of the row a delete-family call names, copied before its
+   * hooks run.
+   *
+   * Hooks receive the caller's row itself, so one can change its key in
+   * place; the copy keeps the key as the caller named it. A date or binary
+   * key is copied too, since either can be changed in place as well.
+   */
+  private namedKey(row: PlainLiteralObject): PlainLiteralObject {
+    const primaryColumn = this.getPrimaryColumn();
+    if (primaryColumn === undefined || !isObject(row)) return {};
+
+    const key: unknown = row[primaryColumn];
+    if (key instanceof Date) {
+      return { [primaryColumn]: new Date(key.getTime()) };
+    }
+    if (key instanceof Uint8Array) {
+      return { [primaryColumn]: new Uint8Array(key) };
+    }
+    return { [primaryColumn]: key };
+  }
+
+  /**
+   * Refuse a batch whose hooks handed on more or fewer rows than the caller
+   * named: an added row would be written too, a dropped one left out.
+   */
+  private assertSameRowCount(
+    named: readonly PlainLiteralObject[],
+    handed: readonly PlainLiteralObject[],
+  ): void {
+    if (handed.length !== named.length) {
+      throw this.writeRefusal({
+        message: 'Cannot write "%s": its hooks changed how many rows it names',
+        messageParams: [this.entityKey],
+        fault: 'usage',
+      });
     }
   }
 
@@ -2761,18 +3204,18 @@ export abstract class RepositoryAdapter<
     const versionColumn = this.getVersionColumn();
 
     if (!versionColumn) {
-      throw new RuntimeException({
+      throw this.writeRefusal({
         message:
           'Cannot enforce an expected version on "%s": the entity has no ' +
           'version column',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'usage',
       });
     }
 
     // Numeric compare: a bigint version column hydrates as a string.
     if (Number(entity[versionColumn]) !== expectedVersion) {
-      throw new OptimisticLockException(this.metadata.name);
+      throw new OptimisticLockException(this.entityKey, this.entityNamed);
     }
   }
 
@@ -2793,11 +3236,11 @@ export abstract class RepositoryAdapter<
       options?.expectedVersion !== undefined || whenUnspecified === 'guard';
 
     if (column && guarded && entity[column] == null) {
-      throw new RuntimeException({
+      throw this.writeRefusal({
         message:
           'Cannot guard a write of "%s": the row passed holds no "%s". ' +
           'Pass the row as read, with its version',
-        messageParams: [this.metadata.name, column],
+        messageParams: [this.entityKey, column],
         fault: 'usage',
       });
     }
@@ -2846,9 +3289,11 @@ export abstract class RepositoryAdapter<
     }
 
     if (!isWhereCompound(clause)) {
-      throw new RuntimeException({
-        message: 'Unrecognized where clause node',
-        fault: 'internal',
+      throw new RepositoryInternalException(this.entityKey, {
+        message:
+          'Cannot read %s: the filter holds a clause it does not recognize',
+        messageParams: [this.entityKey],
+        ...this.entityNamed,
       });
     }
 
@@ -2880,12 +3325,18 @@ export abstract class RepositoryAdapter<
         return this.cartesianProduct(groups);
       }
 
-      default:
-        throw new RuntimeException({
-          message: 'Unrecognized where compound operator "%s"',
-          messageParams: [operator],
-          fault: 'internal',
+      default: {
+        // The operator is the caller's value: the context holds it, for
+        // the logs; the message doesn't.
+        const refusal = new RepositoryInternalException(this.entityKey, {
+          message:
+            'Cannot read %s: the filter holds a clause it does not recognize',
+          messageParams: [this.entityKey],
+          ...this.entityNamed,
         });
+        refusal.context = { ...refusal.context, operator };
+        throw refusal;
+      }
     }
   }
 
@@ -2912,9 +3363,9 @@ export abstract class RepositoryAdapter<
    */
   private assertDnfBranches(count: number): void {
     if (count > RepositoryAdapter.MAX_DNF_BRANCHES) {
-      throw new RuntimeException({
-        message: 'Where clause too complex: exceeded %d DNF branches',
-        messageParams: [RepositoryAdapter.MAX_DNF_BRANCHES],
+      throw this.queryRefusal({
+        message: 'Cannot read %s: the filter has more than %d branches',
+        messageParams: [this.entityKey, RepositoryAdapter.MAX_DNF_BRANCHES],
         httpStatus: HttpStatus.BAD_REQUEST,
         fault: 'client',
       });

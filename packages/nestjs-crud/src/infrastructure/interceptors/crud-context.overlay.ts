@@ -16,13 +16,19 @@ import {
   OverlayRef,
 } from '@concepta/nestjs-core';
 
+import {
+  CRUD_DEFAULT_MAX_LIMIT,
+  CRUD_MODULE_SETTINGS_TOKEN,
+} from '../../crud.constants.js';
 import { ControllerTarget, MethodHandler } from '../../crud.types.js';
+import { CrudModuleSettingsInterface } from '../config/interfaces/crud-module-settings.interface.js';
 import { CrudContextException } from '../exceptions/crud-context.exception.js';
 import { CrudPreconditionRequiredException } from '../exceptions/crud-precondition-required.exception.js';
 import { parseIfMatch } from '../request/crud-precondition.parser.js';
 import { CrudQueryParser } from '../request/crud-query.parser.js';
 import { CrudMetaview } from '../services/crud-metaview.service.js';
 import { operationToAction } from '../utils/crud-infra.utils.js';
+import { crudResponsePaths } from '../utils/crud-response-paths.util.js';
 import { resolveCrudAdapter } from '../utils/resolve-crud-adapter.js';
 
 import { CrudContextInterface } from './interfaces/crud-context.interface.js';
@@ -53,6 +59,8 @@ export class CrudContextOverlay<
     @Inject(forwardRef(() => CrudMetaview))
     private reflectionService: CrudMetaview<T>,
     private moduleRef: ModuleRef,
+    @Inject(CRUD_MODULE_SETTINGS_TOKEN)
+    private settings: CrudModuleSettingsInterface,
   ) {
     super();
   }
@@ -142,12 +150,29 @@ export class CrudContextOverlay<
         params: parser.getRouteParams(),
         query: parser.getParsedQuery(),
         options: {
-          query: ctxOptions.query,
+          // A route with no maxLimit of its own takes the settings', else
+          // the default; only `false` leaves it uncapped.
+          query: {
+            ...ctxOptions.query,
+            maxLimit:
+              ctxOptions.query?.maxLimit ??
+              this.settings.maxLimit ??
+              CRUD_DEFAULT_MAX_LIMIT,
+          },
           params: ctxOptions.params,
           route,
         },
         precondition,
         versionColumn,
+        // The paths of the schema `CrudSerializeInterceptor` sends one record
+        // through, frozen. Each read of `CrudCtx` gets its own copy of the
+        // context, so the array is all that readers share, and code that
+        // runs before a request policy can't change what it decides by.
+        responsePaths: crudResponsePaths(
+          this.reflectionService.getAllSerializationOptions(target, handler)
+            ?.resource ??
+            this.reflectionService.getResponseResource(target, handler),
+        ),
       };
 
       return result;

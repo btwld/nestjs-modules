@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Injectable, Module, type Provider } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -9,6 +11,7 @@ import {
   createAccessControlProviders,
 } from '../access-control.module-definition.js';
 import { AccessControlModule } from '../access-control.module.js';
+import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';
 import { type AccessActorResolverInterface } from '../domain/interfaces/access-actor-resolver.interface.js';
 import { type AccessGrants } from '../domain/interfaces/access-grants.type.js';
 import { type CanAccess } from '../domain/interfaces/can-access.interface.js';
@@ -33,13 +36,19 @@ describe('AccessControlModule', () => {
   }
 
   function commonTests() {
-    it('registers the service', async () => {
-      expect(service).toBeInstanceOf(AccessControlService);
-    });
+    it(
+      'registers the service',
+      covers('ACCESS-FEAT-001', async () => {
+        expect(service).toBeInstanceOf(AccessControlService);
+      }),
+    );
 
-    it('settings should be correct', async () => {
-      expect(settings).toEqual({ grants });
-    });
+    it(
+      'settings should be correct',
+      covers('ACCESS-FEAT-028', async () => {
+        expect(settings).toEqual({ grants });
+      }),
+    );
   }
 
   const resolveProviders = async (testModule: TestingModule) => {
@@ -64,7 +73,10 @@ describe('AccessControlModule', () => {
 
     commonTests();
 
-    it('resolves its providers', () => resolveProviders(testModule));
+    it(
+      'resolves its providers',
+      covers('ACCESS-FEAT-001', () => resolveProviders(testModule)),
+    );
   });
 
   describe(AccessControlModule.forRoot, () => {
@@ -143,106 +155,222 @@ describe('AccessControlModule', () => {
       setVars(testModule);
     });
 
-    it('overrides the settings', () => {
-      expect(settings).toEqual({ grants: featureGrants });
-    });
+    it(
+      'overrides the settings',
+      covers(['ACCESS-INV-007', 'ACCESS-FEAT-002'], () => {
+        expect(settings).toEqual({ grants: featureGrants });
+      }),
+    );
 
-    it('uses the feature actor resolver and grants', async () => {
-      expect(await service.can({}, 'approve', 'contract')).toEqual(true);
-    });
-  });
-
-  it('registers no application-wide filter or actor overlay for a feature', () => {
-    const actorResolver = { actorFor: async () => undefined };
-    const appWide = (providers: Provider[] = []) =>
-      providers.filter(
-        (provider) =>
-          typeof provider === 'object' &&
-          'provide' in provider &&
-          provider.provide === APP_INTERCEPTOR,
-      ).length;
-
-    expect(
-      appWide(createAccessControlProviders({ overrides: { actorResolver } })),
-    ).toEqual(2);
-    expect(
-      appWide(AccessControlModule.forFeature({ actorResolver }).providers),
-    ).toEqual(0);
-  });
-
-  it('registers the access query services given to forFeature', async () => {
-    @Injectable()
-    class FeatureQuery implements CanAccess {
-      async canAccess(): Promise<boolean> {
-        return true;
-      }
-    }
-
-    const testModule = await Test.createTestingModule({
-      imports: [
-        AccessControlModule.forRoot({ settings: { grants } }),
-        AccessControlModule.forFeature({
-          settings: { grants },
-          queryServices: [FeatureQuery],
-        }),
-      ],
-    }).compile();
-
-    expect(testModule.get(FeatureQuery, { strict: false })).toBeInstanceOf(
-      FeatureQuery,
+    it(
+      'uses the feature actor resolver and grants',
+      covers(['ACCESS-INV-007', 'ACCESS-FEAT-002'], async () => {
+        expect(await service.can({}, 'approve', 'contract')).toEqual(true);
+      }),
     );
   });
 
-  it('is global from forRoot and forRootAsync only', () => {
-    const options = { settings: { grants } };
-    const asyncOptions = { useFactory: () => options };
+  describe('a feature under a root grantsProvider', () => {
+    const clerk: AccessActorResolverInterface = {
+      actorFor: async () => ({ kind: 'role', roles: ['clerk'] }),
+    };
+    const rootProvider = {
+      rulesFor: async () => [{ action: 'read', subject: 'invoice' }],
+    };
 
-    expect(AccessControlModule.register(options).global).toBe(false);
-    expect(AccessControlModule.registerAsync(asyncOptions).global).toBe(false);
-    expect(AccessControlModule.forRoot(options).global).toBe(true);
-    expect(AccessControlModule.forRootAsync(asyncOptions).global).toBe(true);
-  });
+    const featureService = async (feature: AccessControlOptions) => {
+      @Module({
+        imports: [
+          AccessControlModule.forRoot({ grantsProvider: rootProvider }),
+        ],
+      })
+      class RootTest {}
 
-  it('adds the imports it is given', () => {
-    @Module({})
-    class ExtraModule {}
+      @Module({
+        imports: [RootTest, AccessControlModule.forFeature(feature)],
+      })
+      class FeatureTest {}
 
-    // toContain passes on undefined, so the whole list is matched.
-    expect(
-      AccessControlModule.register({ imports: [ExtraModule] }).imports,
-    ).toEqual([expect.anything(), ExtraModule]);
-    expect(
-      AccessControlModule.forFeature({ imports: [ExtraModule] }).imports,
-    ).toEqual([expect.anything(), ExtraModule]);
-  });
+      const testModule = await Test.createTestingModule({
+        imports: [FeatureTest],
+      }).compile();
 
-  it('injects into an async factory from the imports it is given', async () => {
-    @Injectable()
-    class GrantsSource {
-      readonly grants = grants;
-    }
+      return testModule.get(AccessControlService);
+    };
 
-    @Module({ providers: [GrantsSource], exports: [GrantsSource] })
-    class GrantsSourceModule {}
+    it(
+      'is decided by its own settings.grants',
+      covers('ACCESS-INV-007', async () => {
+        const featured = await featureService({
+          actorResolver: clerk,
+          settings: {
+            grants: {
+              'role:clerk': [{ action: 'approve', subject: 'contract' }],
+            },
+          },
+        });
 
-    const testModule = await Test.createTestingModule({
-      imports: [
-        AccessControlModule.forRootAsync({
-          imports: [GrantsSourceModule],
-          inject: [GrantsSource],
-          useFactory: (source: GrantsSource) => ({
-            settings: { grants: source.grants },
+        expect(await featured.can({}, 'approve', 'contract')).toEqual(true);
+        expect(await featured.can({}, 'read', 'invoice')).toEqual(false);
+      }),
+    );
+
+    it(
+      'refuses its own invalid settings.grants at startup',
+      covers('ACCESS-INV-007', async () => {
+        await expect(
+          featureService({
+            settings: {
+              grants: {
+                'not a key': [{ action: 'read', subject: 'invoice' }],
+              },
+            },
           }),
-        }),
-      ],
-    }).compile();
+        ).rejects.toThrow(AccessRulesInvalidException);
+      }),
+    );
 
-    expect(
-      testModule.get<AccessControlSettingsInterface>(
-        ACCESS_CONTROL_MODULE_SETTINGS_TOKEN,
-      ),
-    ).toEqual({ grants });
+    it(
+      'keeps the root’s grantsProvider without grants of its own',
+      covers('ACCESS-INV-007', async () => {
+        const featured = await featureService({
+          actorResolver: clerk,
+          settings: {},
+        });
+
+        expect(await featured.can({}, 'read', 'invoice')).toEqual(true);
+      }),
+    );
+
+    it(
+      'keeps its own grantsProvider over its own settings.grants',
+      covers('ACCESS-INV-007', async () => {
+        const featured = await featureService({
+          actorResolver: clerk,
+          grantsProvider: {
+            rulesFor: async () => [{ action: 'void', subject: 'invoice' }],
+          },
+          settings: {
+            grants: {
+              'role:clerk': [{ action: 'approve', subject: 'contract' }],
+            },
+          },
+        });
+
+        expect(await featured.can({}, 'void', 'invoice')).toEqual(true);
+        expect(await featured.can({}, 'approve', 'contract')).toEqual(false);
+      }),
+    );
   });
+
+  it(
+    'registers no application-wide filter or actor overlay for a feature',
+    covers(['ACCESS-SEC-034', 'ACCESS-INV-007'], () => {
+      const actorResolver = { actorFor: async () => undefined };
+      const appWide = (providers: Provider[] = []) =>
+        providers.filter(
+          (provider) =>
+            typeof provider === 'object' &&
+            'provide' in provider &&
+            provider.provide === APP_INTERCEPTOR,
+        ).length;
+
+      expect(
+        appWide(createAccessControlProviders({ overrides: { actorResolver } })),
+      ).toEqual(2);
+      expect(
+        appWide(AccessControlModule.forFeature({ actorResolver }).providers),
+      ).toEqual(0);
+    }),
+  );
+
+  it(
+    'registers the access query services given to forFeature',
+    covers(['ACCESS-INV-007', 'ACCESS-FEAT-009'], async () => {
+      @Injectable()
+      class FeatureQuery implements CanAccess {
+        async canAccess(): Promise<boolean> {
+          return true;
+        }
+      }
+
+      const testModule = await Test.createTestingModule({
+        imports: [
+          AccessControlModule.forRoot({ settings: { grants } }),
+          AccessControlModule.forFeature({
+            settings: { grants },
+            queryServices: [FeatureQuery],
+          }),
+        ],
+      }).compile();
+
+      expect(testModule.get(FeatureQuery, { strict: false })).toBeInstanceOf(
+        FeatureQuery,
+      );
+    }),
+  );
+
+  it(
+    'is global from forRoot and forRootAsync only',
+    covers('ACCESS-INV-008', () => {
+      const options = { settings: { grants } };
+      const asyncOptions = { useFactory: () => options };
+
+      expect(AccessControlModule.register(options).global).toBe(false);
+      expect(AccessControlModule.registerAsync(asyncOptions).global).toBe(
+        false,
+      );
+      expect(AccessControlModule.forRoot(options).global).toBe(true);
+      expect(AccessControlModule.forRootAsync(asyncOptions).global).toBe(true);
+    }),
+  );
+
+  it(
+    'adds the imports it is given',
+    covers('ACCESS-FEAT-010', () => {
+      @Module({})
+      class ExtraModule {}
+
+      // toContain passes on undefined, so the whole list is matched.
+      expect(
+        AccessControlModule.register({ imports: [ExtraModule] }).imports,
+      ).toEqual([expect.anything(), ExtraModule]);
+      expect(
+        AccessControlModule.forFeature({ imports: [ExtraModule] }).imports,
+      ).toEqual([expect.anything(), ExtraModule]);
+    }),
+  );
+
+  it(
+    'injects into an async factory from the imports it is given',
+    covers(['ACCESS-FEAT-010', 'ACCESS-FEAT-028'], async () => {
+      @Injectable()
+      class GrantsSource {
+        readonly grants = grants;
+      }
+
+      @Module({ providers: [GrantsSource], exports: [GrantsSource] })
+      class GrantsSourceModule {}
+
+      const testModule = await Test.createTestingModule({
+        imports: [
+          AccessControlModule.forRootAsync({
+            imports: [GrantsSourceModule],
+            inject: [GrantsSource],
+            useFactory: (source: GrantsSource) => ({
+              settings: { grants: source.grants },
+            }),
+          }),
+        ],
+      }).compile();
+
+      expect(
+        testModule.get<AccessControlSettingsInterface>(
+          ACCESS_CONTROL_MODULE_SETTINGS_TOKEN,
+        ),
+      ).toEqual({ grants });
+    }),
+  );
 
   describe('app filter', () => {
     @Injectable()
@@ -263,38 +391,53 @@ describe('AccessControlModule', () => {
       return provider.useFactory(options, defaultFilter);
     };
 
-    it('is the module filter by default', () => {
-      expect(appFilterFor({})).toBe(defaultFilter);
-    });
+    it(
+      'is the module filter by default',
+      covers(['ACCESS-SEC-034', 'ACCESS-FEAT-008'], () => {
+        expect(appFilterFor({})).toBe(defaultFilter);
+      }),
+    );
 
-    it('is left out when the options turn it off', () => {
-      expect(appFilterFor({ appFilter: false })).toBeNull();
-    });
+    it(
+      'is left out when the options turn it off',
+      covers(['ACCESS-SEC-034', 'ACCESS-FEAT-008'], () => {
+        expect(appFilterFor({ appFilter: false })).toBeNull();
+      }),
+    );
 
-    it('is the filter the options give', () => {
-      const custom = new CustomFilter();
+    it(
+      'is the filter the options give',
+      covers(['ACCESS-SEC-034', 'ACCESS-FEAT-008'], () => {
+        const custom = new CustomFilter();
 
-      expect(appFilterFor({ appFilter: custom })).toBe(custom);
-    });
+        expect(appFilterFor({ appFilter: custom })).toBe(custom);
+      }),
+    );
 
-    it('follows overrides before the options', () => {
-      expect(appFilterFor({}, { appFilter: false })).toBeNull();
-    });
-  });
-
-  it('fails startup on grants keyed by no actor kind', async () => {
-    await expect(
-      Test.createTestingModule({
-        imports: [
-          AccessControlModule.register({
-            settings: {
-              grants: { clerk: [{ action: 'read', subject: 'user' }] },
-            },
-          }),
-        ],
-      }).compile(),
-    ).rejects.toThrow(
-      'grants key "clerk": must be role:<name> or system:<name>',
+    it(
+      'follows overrides before the options',
+      covers('ACCESS-SEC-034', () => {
+        expect(appFilterFor({}, { appFilter: false })).toBeNull();
+      }),
     );
   });
+
+  it(
+    'fails startup on grants keyed by no actor kind',
+    covers('ACCESS-INV-001', async () => {
+      await expect(
+        Test.createTestingModule({
+          imports: [
+            AccessControlModule.register({
+              settings: {
+                grants: { clerk: [{ action: 'read', subject: 'user' }] },
+              },
+            }),
+          ],
+        }).compile(),
+      ).rejects.toThrow(
+        'grants key "clerk": must be role:<name> or system:<name>',
+      );
+    }),
+  );
 });

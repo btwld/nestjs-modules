@@ -3,7 +3,11 @@ export { AccessControlModule } from './access-control.module.js';
 export {
   AccessControlOptions,
   AccessControlAsyncOptions,
+  AccessControlModuleClass,
+  ACCESS_CONTROL_OPTIONS_TYPE,
+  ACCESS_CONTROL_ASYNC_OPTIONS_TYPE,
 } from './access-control.module-definition.js';
+export { AccessControlOptionsExtrasInterface } from './infrastructure/config/interfaces/access-control-options-extras.interface.js';
 
 // Constants
 export { ACCESS_CONTROL_MODULE_SETTINGS_TOKEN } from './access-control.constants.js';
@@ -36,12 +40,14 @@ export { AccessControlService } from './domain/services/access-control.service.j
 export { AccessControlException } from './domain/exceptions/access-control.exception.js';
 export { AccessRefusedException } from './domain/exceptions/access-refused.exception.js';
 export { AccessRulesInvalidException } from './domain/exceptions/access-rules-invalid.exception.js';
+export { AccessRulesInvalidExceptionOptionsInterface } from './domain/exceptions/access-rules-invalid-exception-options.interface.js';
 export { accessFieldPaths } from './domain/utils/access-field-paths.util.js';
 export { AccessAbility } from './domain/interfaces/access-ability.type.js';
 export { AccessActorResolverInterface } from './domain/interfaces/access-actor-resolver.interface.js';
 export { AccessCheckOptionsInterface } from './domain/interfaces/access-check-options.interface.js';
 export { AccessControlAuthorityInterface } from './domain/interfaces/access-control-authority.interface.js';
 export { AccessControlContextInterface } from './domain/interfaces/access-control-context.interface.js';
+export { AccessControlContextArgsInterface } from './domain/interfaces/access-control-context-args.interface.js';
 export { AccessControlGrantOptionInterface } from './domain/interfaces/access-control-grant-option.interface.js';
 export { AccessControlQueryOptionInterface } from './domain/interfaces/access-control-query-option.interface.js';
 export { AccessDecisionInterface } from './domain/interfaces/access-decision.interface.js';

@@ -1,0 +1,13 @@
+{
+  "type": "decision",
+  "id": "SHARED-DEC-011",
+  "title": "Refusal messages name the action and the entity key, nothing more",
+  "context": "\n# Refusal messages name the action and the entity key, nothing more\n\n## Context and Problem Statement\n\nWhat a refusal tells the caller.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: each layer's message names the action and what it governs: the\nentity key in the repository, the resource in access control. The refusal\ncategory and the gate stay in the exception's context, never on the wire. Two\nexception types and codes remain.\n\n### Consequences\n\n- A refusal's body is `statusCode`, `message`, `errorCode` and `error` only\n  (security review of the refusal paths).\n\n### Confirmation\n\nREPOSITORY-SEC-028, accepted, with its covering tests.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n\nAccepted by Marshall Sorenson on 2026-11-23, once the repository's other\nrefusals named the entity key too (`90591c88`, `c40f291c`, `cbe29bc1`). The\nsource said \"both layers' messages name the action and the entity key\";\naccess control's names the resource it governs.\n\n`affects` gained ACCESS-SEC-023 on 2026-11-24, when access control was\nextracted.\n\n",
+  "at": "2026-11-23T13:55:02-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f1beacd86a5f852b238c8bf0acd17e93be04c16aa114b8a450737385d5c5623f"
+    }
+  ]
+}

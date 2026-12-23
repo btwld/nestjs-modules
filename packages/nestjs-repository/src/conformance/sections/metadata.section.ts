@@ -151,6 +151,24 @@ export function metadataSection(ctx: ConformanceContext): void {
   const { it } = ctx.test;
   const columns = columnsFor(ctx.capabilities.softDelete === 'supported');
 
+  if (ctx.capabilities.softDelete === 'refused') {
+    it('metadata: refuses at startup an entity declaring a remove date', async () => {
+      // Throws here, failing the case, when the harness has no removableItem.
+      const start = ctx.removableApp();
+      const app = await start().then(
+        (started) => started,
+        () => undefined,
+      );
+      if (app === undefined) return;
+
+      await app.close();
+      assert.fail(
+        'An adapter that refuses soft delete started with an entity ' +
+          'declaring a remove date',
+      );
+    });
+  }
+
   it('metadata: names each entity by its class', () => {
     for (const key of KEYS) {
       const { metadata } = ctx.repo(key);

@@ -1,0 +1,29 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FEAT-009.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Where and OrderBy build filters and sorts from the operators, compound and never clauses, with type guards for each clause kind.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository/where.helpers.ts#Where",
+        "ts:packages/nestjs-repository/src/repository/order-by.helpers.ts#OrderBy"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "REPOSITORY-SEC-006",
+        "REPOSITORY-SEC-008"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T09:08:39-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-FEAT-009",
+    "digest": "sha256:591ec9cfeb016a7e883059dac0f5671b2be149f7ce3db893cbf5bce0ef1eba14"
+  }
+}

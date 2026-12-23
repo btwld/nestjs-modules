@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
 import { withEmptyBodyGuard } from '../crud-empty-body-guard.util.js';
@@ -17,16 +18,19 @@ describe('withEmptyBodyGuard', () => {
     expect(schema.safeParse({}).success).toBe(true);
   });
 
-  it('rejects an empty object when allowEmptyBody is false', () => {
-    const schema = withEmptyBodyGuard(optionalSchema, false);
-    const result = schema.safeParse({});
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.message).toEqual(
-        'Body must not be empty.',
-      );
-    }
-  });
+  it(
+    'rejects an empty object when allowEmptyBody is false',
+    covers('CRUD-SEC-026', () => {
+      const schema = withEmptyBodyGuard(optionalSchema, false);
+      const result = schema.safeParse({});
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.message).toEqual(
+          'Body must not be empty.',
+        );
+      }
+    }),
+  );
 
   it('accepts a non-empty object when allowEmptyBody is false', () => {
     const schema = withEmptyBodyGuard(optionalSchema, false);

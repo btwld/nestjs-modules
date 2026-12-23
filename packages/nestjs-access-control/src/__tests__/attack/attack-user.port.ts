@@ -1,19 +1,13 @@
 import { type PlainLiteralObject } from '@nestjs/common';
-import {
-  Command,
-  CommandHandler,
-  type ICommandHandler,
-  type IQueryHandler,
-  Query,
-  QueryHandler,
-} from '@nestjs/cqrs';
+import { Command, type IQueryHandler, Query, QueryHandler } from '@nestjs/cqrs';
 
 import {
   type AuthenticationOtpCreatableInterface,
   type AuthenticationOtpInterface,
-  type AuthenticationUserInterface,
   type AuthenticationUserResult,
   type ClearOtpCommandInterface,
+  type ConfirmUserEmailCommandInterface,
+  type ConsumeOtpCommandInterface,
   type CreateOtpCommandInterface,
   type GetUserByEmailQueryInterface,
   type GetUserByIdQueryInterface,
@@ -27,10 +21,10 @@ import {
   type SendRecoverPasswordNotificationCommandInterface,
   type SendVerifyNotificationCommandInterface,
   type SetPasswordCommandInterface,
-  type UpdateUserCommandInterface,
   type UserPortSettings,
   type ValidateOtpQueryInterface,
   type ValidatePasswordCommandInterface,
+  type ValidateUnknownPasswordCommandInterface,
   type VerifyNotificationPortSettings,
 } from '@concepta/nestjs-authentication';
 import {
@@ -91,14 +85,14 @@ export class GetAttackUserByEmailQuery
   }
 }
 
-export class UpdateAttackUserCommand
+// Not dispatched: this application does not verify emails.
+class ConfirmAttackUserEmailCommand
   extends Command<AuthenticationUserResult>
-  implements UpdateUserCommandInterface
+  implements ConfirmUserEmailCommandInterface
 {
   constructor(
     public readonly ctx: PlainLiteralObject,
     public readonly id: string,
-    public readonly dto: Partial<AuthenticationUserInterface>,
   ) {
     super();
   }
@@ -148,24 +142,12 @@ export class GetAttackUserByEmailHandler implements IQueryHandler<GetAttackUserB
   }
 }
 
-@CommandHandler(UpdateAttackUserCommand)
-export class UpdateAttackUserHandler implements ICommandHandler<UpdateAttackUserCommand> {
-  constructor(private readonly users: AttackUserStore) {}
-
-  async execute(
-    command: UpdateAttackUserCommand,
-  ): Promise<AuthenticationUserResult> {
-    this.users.update(command.id, command.dto);
-    return this.users.byId(command.id);
-  }
-}
-
 export const attackUserPortSettings: UserPortSettings = {
   getByIdQuery: GetAttackUserByIdQuery,
   getBySubjectQuery: GetAttackUserBySubjectQuery,
   getByUsernameQuery: GetAttackUserByUsernameQuery,
   getByEmailQuery: GetAttackUserByEmailQuery,
-  updateCommand: UpdateAttackUserCommand,
+  confirmEmailCommand: ConfirmAttackUserEmailCommand,
 };
 
 export const attackUserPortHandlers = [
@@ -173,7 +155,6 @@ export const attackUserPortHandlers = [
   GetAttackUserBySubjectHandler,
   GetAttackUserByUsernameHandler,
   GetAttackUserByEmailHandler,
-  UpdateAttackUserHandler,
 ];
 
 // The ports authentication requires beside the user port. This application
@@ -188,6 +169,18 @@ class AttackValidatePasswordCommand
     public readonly ctx: PlainLiteralObject,
     public readonly password: string,
     public readonly target: ReferenceIdInterface,
+  ) {
+    super();
+  }
+}
+
+class AttackValidateUnknownPasswordCommand
+  extends Command<boolean>
+  implements ValidateUnknownPasswordCommandInterface
+{
+  constructor(
+    public readonly ctx: PlainLiteralObject,
+    public readonly password: string,
   ) {
     super();
   }
@@ -208,6 +201,7 @@ class AttackSetPasswordCommand
 
 export const attackPasswordPortSettings: PasswordPortSettings = {
   validateCommand: AttackValidatePasswordCommand,
+  validateUnknownCommand: AttackValidateUnknownPasswordCommand,
   setPasswordCommand: AttackSetPasswordCommand,
 };
 
@@ -256,9 +250,26 @@ class AttackClearOtpCommand
   }
 }
 
+class AttackConsumeOtpCommand
+  extends Command<AssigneeRelationInterface | null>
+  implements ConsumeOtpCommandInterface
+{
+  constructor(
+    public readonly ctx: PlainLiteralObject,
+    public readonly namespace: string,
+    public readonly otp: Pick<
+      AuthenticationOtpInterface,
+      'category' | 'passcode'
+    >,
+  ) {
+    super();
+  }
+}
+
 export const attackOtpPortSettings: OtpPortSettings = {
   createCommand: AttackCreateOtpCommand,
   validateQuery: AttackValidateOtpQuery,
+  consumeCommand: AttackConsumeOtpCommand,
   clearCommand: AttackClearOtpCommand,
 };
 

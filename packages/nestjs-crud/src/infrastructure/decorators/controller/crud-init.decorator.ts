@@ -7,6 +7,7 @@ import { CrudInitApiResponse } from './crud-init-api-response.decorator.js';
 import { CrudInitCommand } from './crud-init-command.decorator.js';
 import { CrudInitETag } from './crud-init-etag.decorator.js';
 import { CrudInitQuery } from './crud-init-query.decorator.js';
+import { CrudInitResponseStatus } from './crud-init-response-status.decorator.js';
 import { CrudInitSerialization } from './crud-init-serialization.decorator.js';
 import { CrudInitValidation } from './crud-init-validation.decorator.js';
 
@@ -17,7 +18,7 @@ import { CrudInitValidation } from './crud-init-validation.decorator.js';
  * Can be re-run safely after metadata changes (e.g., by ConfigurableCrudBuilder).
  *
  * `CrudInitETag()` must stay immediately after `CrudInitSerialization()` —
- * see that decorator's doc comment for why the order is load-bearing.
+ * see `CrudETagInterceptor`'s doc comment for why the order is load-bearing.
  */
 export const CrudInit = () =>
   applyDecorators(
@@ -30,4 +31,5 @@ export const CrudInit = () =>
     CrudInitApiQuery(),
     CrudInitApiParams(),
     CrudInitApiResponse(),
+    CrudInitResponseStatus(),
   );

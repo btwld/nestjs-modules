@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-025.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "With no params configured, a route under @CrudController uses an id param of type string as the primary key; a route with no CrudParams anywhere, without @CrudController, uses an id param of type number.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/services/crud-metaview.service.ts#CrudMetaview.getContextOptions",
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-controller.decorator.ts#CrudController"
+      ],
+      "enforced": true
+    },
+    "reason": "Proposed as a guarantee; not yet meant to hold."
+  },
+  "at": "2026-11-18T21:13:52-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-025",
+    "digest": "sha256:b327a6159af2b0468cdcfd18abce99a8fce813294bedcde55b844998b6bfa038"
+  }
+}

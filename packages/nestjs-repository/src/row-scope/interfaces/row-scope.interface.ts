@@ -18,12 +18,14 @@ export interface RowScopeColumn {
 
 /**
  * The repository a write is scoped for, as a resolver sees it: its public
- * `findOne`, its name and its columns.
+ * `findOne`, its entity key, its class name and its columns.
  */
 export interface RowScopeRepository extends Pick<
   RepositoryInterface<PlainLiteralObject>,
   'findOne'
 > {
+  /** The key the entity is registered under, which a refusal names. */
+  readonly entityKey: string;
   readonly metadata: {
     readonly name: string;
     readonly columns: readonly {
@@ -42,6 +44,9 @@ export interface RowScopeQueryParams<
 > {
   readonly operation: RowScopeQueryOperation;
   readonly options: Options;
+
+  /** The repository being read, whose entity key a refusal names. */
+  readonly repository: RowScopeRepository;
 
   /**
    * The context the adapter will run this operation under.
@@ -103,10 +108,11 @@ export interface RowScopeWriteParams<
  * The row scope callback contract.
  *
  * An implementation owns *all* enforcement: the read predicate, stamping,
- * refusing, and any visibility read it needs to decide. The framework owns
- * exactly one guarantee — that these methods are invoked at every repository
- * entry point, with that operation's real input, before the adapter sees it.
- * It never inspects, verifies, or second-guesses what they return.
+ * refusing, and any visibility read it needs to decide. The framework
+ * guarantees that these methods are invoked at every repository entry point,
+ * with that operation's real input, before the adapter sees it. What they
+ * return passes the repository's own checks, as the caller's input does, but
+ * nothing verifies that it is scoped.
  *
  * A refusal must be a `RuntimeException` (or subclass). Repositories are not
  * part of the transport layer, so which HTTP status a refusal deserves is a
@@ -166,7 +172,9 @@ export interface RowScopeInterface<
   /**
    * Return the options the adapter should run, scoped to the caller.
    *
-   * Whatever is returned is handed to the adapter untouched.
+   * What is returned is checked as the caller's read is (own columns,
+   * declared and joined relations, the filter limit), then handed to the
+   * adapter unchanged.
    */
   scopeQuery<Options extends { where?: WhereClause }>(
     params: RowScopeQueryParams<Options, Scope>,

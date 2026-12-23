@@ -18,3 +18,11 @@ export class AuthRouterFixtureGuard implements CanActivate {
     return true;
   }
 }
+
+/** A provider guard that fails unexpectedly, naming its internals. */
+@Injectable()
+export class AuthRouterBrokenFixtureGuard implements CanActivate {
+  canActivate(_context: ExecutionContext): boolean {
+    throw new Error('upstream token endpoint https://idp.internal timed out');
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-012",
+  "title": "A cascade is decided before the parent is written",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-032",
+      "content": {
+        "text": "On a cascade’s create or update of a related row, the foreign key the repository sets to the parent’s key is not counted against the actor’s columns; the same column written by a caller directly is checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.linkedOptions",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#linkedCall"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-052",
+      "content": {
+        "text": "Before the parent is written, every action a cascade write could take on each related entity is decided as the caller: create for a create; update and create for a merge, and delete where a to-one is set to null or a replace leaves to-many rows out, with that delete decided on everything it reaches. A refusal writes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.authorize"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# A cascade is decided before the parent is written\n\n## Context and Problem Statement\n\nHow a write that cascades to related rows is decided.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: the cascade is decided before the parent is written\n(`CascadeWriter.authorize`), with conservative verbs.\n\n- create → create; merge → update and create (plus delete for a to-one set\n  to `null`); replace → update and create, plus delete for a to-many, or\n  for a to-one set to `null`.\n- Removals are decided at each operation's entry, on every cascade relation\n  (REPOSITORY-DEC-020). `remove` then finds every child (internal reads)\n  before it writes; `deleteMany` finds every parent's children before\n  writing any.\n- The cascade's child-locating finds are internal calls.\n- `authorizeCascade` checks each child's own columns, and its own cascades,\n  before the parent write.\n- The cascade's linking FK is exempt from the child's write column check;\n  its value is always the parent's key.\n\n### Consequences\n\n- Accepted gap: a column a hook adds to a child is refused at the child's\n  own write, after the parent, because hooks haven't run on the values yet.\n\n### Confirmation\n\nREPOSITORY-SEC-032 and SEC-052, accepted in this decision; SEC-031, accepted\nin REPOSITORY-DEC-005.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository. The\nrelated rows' columns are also covered by REPOSITORY-DEC-017, and cascade\nremovals by REPOSITORY-DEC-020.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:fc6b7fcf81fe847db1d23b4091dbd31dc90ee3d87323c6b14ac591bf06871300"
+    }
+  ]
+}

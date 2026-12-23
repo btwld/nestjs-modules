@@ -1,0 +1,41 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-024",
+  "title": "Domain verbs narrow writes",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-019",
+      "content": {
+        "text": "A write naming its domain action (action) is decided as that action as well as its own, and both must allow it, every column it writes included; a refusal of either writes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-FEAT-034",
+      "content": {
+        "text": "A write names the domain operation it carries out with action, and is decided as that action too.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-019"
+        ]
+      }
+    }
+  ],
+  "context": "\n# Domain verbs narrow writes\n\n## Context and Problem Statement\n\nHow a domain operation is decided, as distinct from the write it makes.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: the aggregate checks state, and the authority checks the\nactor for the domain verb. The module's repository method per domain\noperation passes `action` (for example `'void'`) in its write options\n(`RepositoryWriteOptions`). The write is decided as its own action AND that\nverb, columns included, so the verb can only narrow it.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-019 and REPOSITORY-FEAT-034, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n\nFor a domain verb with no write (`approve`, `export`), nestjs-core provides\n`assertAuthority`, which throws `AuthorityActionRefusedException`\n(`AUTHORITY_ACTION_REFUSED_ERROR`, a 403). The DDD reference shows the\nrepository-method pattern.\n\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:11d9d6a69c9fba2816dafd4e4d052bd1ece8f7178b4bb759815e82f430234c3f"
+    }
+  ]
+}

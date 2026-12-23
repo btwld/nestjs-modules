@@ -8,13 +8,9 @@ import { type CacheInterface } from '../../domain/interfaces/cache.interface.js'
 /**
  * `expiresIn` is intentionally NOT part of this (response) schema — it is
  * request-only. The persisted/response entity only ever carries the
- * computed `expirationDate`; the legacy `CacheDto` class declared `expiresIn`
- * as `@Expose()`d too, but since response data never actually has it,
- * class-transformer silently serialized it as `undefined` (dropped by
- * JSON). Zod's `.parse()` is stricter and correctly rejects a declared
- * required field that's actually absent, so `expiresIn` is added only on
- * the request schemas (`cacheCreateSchema`/`cacheUpdateSchema`) where
- * clients genuinely send it.
+ * computed `expirationDate`, and `.parse()` rejects a declared required
+ * field that's absent, so `expiresIn` is added only on the request schemas
+ * (`cacheCreateSchema`/`cacheUpdateSchema`), where clients send it.
  */
 export const cacheSchema = withNamedComponent(
   conformsTo<CacheInterface>()(

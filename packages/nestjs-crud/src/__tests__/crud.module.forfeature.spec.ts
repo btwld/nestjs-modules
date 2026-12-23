@@ -1,8 +1,17 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
 
-import { Get, Inject, INestApplication } from '@nestjs/common';
+import {
+  type DynamicModule,
+  ForbiddenException,
+  Get,
+  Inject,
+  INestApplication,
+  Logger,
+  Module,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 
@@ -16,6 +25,7 @@ import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeo
 import { CrudUpdateHandler } from '../application/commands/handlers/crud-update.handler.js';
 import { CrudListHandler } from '../application/queries/handlers/crud-list.handler.js';
 import { CrudListQuery } from '../application/queries/impl/crud-list.query.js';
+import { CRUD_NO_REQUEST_POLICY_WARNING } from '../crud.constants.js';
 import { CrudModule } from '../crud.module.js';
 import { CrudAdapter } from '../infrastructure/adapters/crud.adapter.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';
@@ -25,6 +35,8 @@ import { CrudRead } from '../infrastructure/decorators/operations/crud-read.deco
 import { CrudUpdate } from '../infrastructure/decorators/operations/crud-update.decorator.js';
 import { CrudCtx } from '../infrastructure/interceptors/crud-context.overlay.js';
 import { CrudContextInterface } from '../infrastructure/interceptors/interfaces/crud-context.interface.js';
+import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
+import { type CrudRequestPolicyInterface } from '../infrastructure/policies/interfaces/crud-request-policy.interface.js';
 import { CrudAdapterResolver } from '../infrastructure/resolvers/crud-adapter.resolver.js';
 import { CrudOperationResolver } from '../infrastructure/resolvers/crud-operation.resolver.js';
 import { CrudResolverInterface } from '../infrastructure/resolvers/interfaces/crud-resolver.interface.js';
@@ -132,13 +144,32 @@ describe('CrudModule.forFeature', () => {
       await app?.close();
     });
 
-    it('should create adapter provider', () => {
-      const adapter = testModule.get(
-        getDynamicAdapterToken(CRUD_TEST_COMPANY_ENTITY_NAME),
-      );
-      expect(adapter).toBeDefined();
-      expect(adapter).toBeInstanceOf(CrudAdapter);
-    });
+    it(
+      'should create adapter provider',
+      covers('CRUD-FEAT-037', () => {
+        const adapter = testModule.get(
+          getDynamicAdapterToken(CRUD_TEST_COMPANY_ENTITY_NAME),
+        );
+        expect(adapter).toBeDefined();
+        expect(adapter).toBeInstanceOf(CrudAdapter);
+      }),
+    );
+
+    it(
+      'should build the adapter over the repository registered under the entity key',
+      covers('CRUD-SEC-025', () => {
+        const adapter = testModule.get(
+          getDynamicAdapterToken(CRUD_TEST_COMPANY_ENTITY_NAME),
+          { strict: false },
+        );
+        const repository = testModule.get(
+          getDynamicRepositoryToken(CRUD_TEST_COMPANY_ENTITY_NAME),
+          { strict: false },
+        );
+
+        expect(Reflect.get(adapter, 'repository')).toBe(repository);
+      }),
+    );
 
     it('should generate a controller class', () => {
       expect(generatedController).toBeDefined();
@@ -195,6 +226,159 @@ describe('CrudModule.forFeature', () => {
       const res = await request(server).get('/companies/1');
       expect(res.status).toBe(200);
       expect(res.body.id).toBe(1);
+    });
+  });
+
+  describe('an entity key the root does not register', () => {
+    it(
+      'should fail startup',
+      covers('CRUD-SEC-025', async () => {
+        const start = async () => {
+          const moduleRef = await Test.createTestingModule({
+            imports: [
+              TypeOrmModule.forRoot(ormSqliteConfig),
+              RepositoryModule.forRoot({
+                adapters: [
+                  {
+                    adapter: TypeOrmSqliteRepositoryModule,
+                    entities: [
+                      {
+                        key: CRUD_TEST_COMPANY_ENTITY_NAME,
+                        entity: CompanyEntity,
+                      },
+                    ],
+                  },
+                ],
+              }),
+              CrudModule.forRoot({}),
+              CrudModule.forFeature<CompanyEntity>({
+                crud: {
+                  controller: {
+                    path: 'unregistered',
+                    entity: 'unregistered',
+                    adapter: CrudAdapter,
+                    request: { body: companySchema },
+                    response: {
+                      resource: companySchema,
+                      paginated: companyPaginatedSchema,
+                    },
+                  },
+                  operations: [{ operation: Operation.List }],
+                },
+              }),
+            ],
+          }).compile();
+          const app = moduleRef.createNestApplication();
+          try {
+            await app.init();
+          } finally {
+            await app.close();
+          }
+        };
+
+        await expect(start()).rejects.toThrow(
+          expect.objectContaining({
+            errorCode: 'REPOSITORY_BOOT_CHECK_FAILED',
+          }),
+        );
+      }),
+    );
+  });
+
+  describe('the request policy its controllers run', () => {
+    const refusing = (): CrudRequestPolicyInterface => ({
+      check: () => {
+        throw new ForbiddenException();
+      },
+    });
+
+    const feature = (requestPolicy?: CrudRequestPolicyInterface) =>
+      CrudModule.forFeature<CompanyEntity>({
+        requestPolicy,
+        crud: {
+          controller: {
+            path: 'companies',
+            entity: CRUD_TEST_COMPANY_ENTITY_NAME,
+            adapter: CrudAdapter,
+            request: { body: companySchema },
+            response: {
+              resource: companySchema,
+              paginated: companyPaginatedSchema,
+            },
+          },
+          operations: [{ operation: Operation.List }],
+        },
+      });
+
+    async function listStatus(imports: DynamicModule[]) {
+      @Module({ imports })
+      class FeatureModule {}
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          TypeOrmModule.forRoot(ormSqliteConfig),
+          RepositoryModule.forRoot({
+            adapters: [
+              {
+                adapter: TypeOrmSqliteRepositoryModule,
+                entities: [
+                  { key: CRUD_TEST_COMPANY_ENTITY_NAME, entity: CompanyEntity },
+                ],
+              },
+            ],
+          }),
+          FeatureModule,
+        ],
+      }).compile();
+      const app = moduleRef.createNestApplication();
+      try {
+        await app.init();
+        const res = await request(app.getHttpServer()).get('/companies');
+        return res.status;
+      } finally {
+        await app.close();
+      }
+    }
+
+    it(
+      'runs the policy given to forFeature, instead of the root one',
+      covers(['CRUD-SEC-003', 'CRUD-FEAT-028'], async () => {
+        expect(
+          await listStatus([
+            CrudModule.forRoot({ requestPolicy: new CrudAllowAllPolicy() }),
+            feature(refusing()),
+          ]),
+        ).toEqual(403);
+      }),
+    );
+
+    it(
+      'runs the root policy when forFeature gives none',
+      covers(['CRUD-SEC-003', 'CRUD-FEAT-030'], async () => {
+        expect(
+          await listStatus([
+            CrudModule.forRoot({ requestPolicy: refusing() }),
+            feature(),
+          ]),
+        ).toEqual(403);
+      }),
+    );
+
+    describe('with no policy anywhere', () => {
+      afterEach(() => vi.restoreAllMocks());
+
+      it(
+        'lets every request run and warns once at startup',
+        covers(['CRUD-FEAT-028', 'CRUD-FEAT-041'], async () => {
+          const warn = vi.spyOn(Logger.prototype, 'warn');
+
+          expect(await listStatus([CrudModule.forRoot({}), feature()])).toEqual(
+            200,
+          );
+          expect(warn).toHaveBeenCalledTimes(1);
+          expect(warn).toHaveBeenCalledWith(CRUD_NO_REQUEST_POLICY_WARNING);
+        }),
+      );
     });
   });
 
@@ -725,16 +909,19 @@ describe('CrudModule.forFeature', () => {
       expect(handlerOptions?.resolved).toBe(CustomListHandler);
     });
 
-    it('should reject data exceeding custom schema constraints', async () => {
-      const server = app.getHttpServer();
-      // Name is 20 chars - exceeds strictCompanyCreateSchema's max(10)
-      const dto = { name: 'This Name Is Too Long', domain: 'toolong.com' };
-      const res = await request(server).post('/company-d').send(dto);
-      expect(res.status).toBe(400);
-      expect(res.body.message).toContain(
-        'name: Too big: expected string to have <=10 characters',
-      );
-    });
+    it(
+      'should reject data exceeding custom schema constraints',
+      covers('CRUD-FEAT-038', async () => {
+        const server = app.getHttpServer();
+        // Name is 20 chars - exceeds strictCompanyCreateSchema's max(10)
+        const dto = { name: 'This Name Is Too Long', domain: 'toolong.com' };
+        const res = await request(server).post('/company-d').send(dto);
+        expect(res.status).toBe(400);
+        expect(res.body.message).toContain(
+          'name: Too big: expected string to have <=10 characters',
+        );
+      }),
+    );
 
     it('should accept valid data within custom schema constraints', async () => {
       const server = app.getHttpServer();
@@ -757,16 +944,19 @@ describe('CrudModule.forFeature', () => {
       );
     });
 
-    it('should use custom command handler for update', async () => {
-      const server = app.getHttpServer();
-      // Name is 5 chars - within MaxLength(5) limit for update
-      // Custom handler prefixes with "Updated: "
-      const dto = { name: 'Short', domain: 'updated.com' };
-      const res = await request(server).patch('/company-d/1').send(dto);
-      expect(res.status).toBe(200);
-      expect(res.body.id).toBe(1);
-      expect(res.body.name).toBe('Updated: Short');
-    });
+    it(
+      'should use custom command handler for update',
+      covers('CRUD-FEAT-034', async () => {
+        const server = app.getHttpServer();
+        // Name is 5 chars - within MaxLength(5) limit for update
+        // Custom handler prefixes with "Updated: "
+        const dto = { name: 'Short', domain: 'updated.com' };
+        const res = await request(server).patch('/company-d/1').send(dto);
+        expect(res.status).toBe(200);
+        expect(res.body.id).toBe(1);
+        expect(res.body.name).toBe('Updated: Short');
+      }),
+    );
 
     it('should use custom query handler for list', async () => {
       const server = app.getHttpServer();

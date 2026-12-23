@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { CRUD_MODULE_SETTINGS_TOKEN } from '../crud.constants.js';
@@ -64,9 +66,12 @@ describe(CrudModule, () => {
   }
 
   function commonProviderTests() {
-    it('providers should be loaded', async () => {
-      expect(crudModule).toBeInstanceOf(CrudModule);
-      expect(crudSettings).toBeInstanceOf(Object);
-    });
+    it(
+      'providers should be loaded',
+      covers('CRUD-FEAT-030', async () => {
+        expect(crudModule).toBeInstanceOf(CrudModule);
+        expect(crudSettings).toBeInstanceOf(Object);
+      }),
+    );
   }
 });

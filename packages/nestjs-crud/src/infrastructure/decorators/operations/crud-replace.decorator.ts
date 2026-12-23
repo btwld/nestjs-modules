@@ -7,6 +7,7 @@ import { CrudReplaceHandler } from '../../../application/commands/handlers/crud-
 import { CrudReplaceCommand } from '../../../application/commands/impl/crud-replace.command.js';
 import { CRUD_MODULE_ROUTE_ID_DEFAULT_PATH } from '../../../crud.constants.js';
 import { type CrudRouteCommandOptionsInterface } from '../../interfaces/crud-route-ctlr-options.interface.js';
+import { getRouteOptionDecorators } from '../../utils/get-route-option-decorators.js';
 import { getTransactionalDecorators } from '../../utils/get-transactional-decorators.js';
 import { Swagger } from '../../utils/swagger.helper.js';
 import { CrudApiBody } from '../openapi/crud-api-body.decorator.js';
@@ -51,6 +52,7 @@ export const CrudReplace = <T extends PlainLiteralObject = PlainLiteralObject>(
     // controller-level default for validation and docs resolution.
     ...(bodySchema === undefined ? [] : [CrudRequestBody(bodySchema)]),
     CrudValidate(request?.validation),
+    ...getRouteOptionDecorators<T>(request, response),
     CrudRequireVersion(request?.requireVersion),
     CrudSerialize(response?.serialization),
     CrudApiOperation(api?.operation),

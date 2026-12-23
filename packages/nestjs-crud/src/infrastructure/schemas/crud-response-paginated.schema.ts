@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Schema equivalent of `CrudResponsePaginatedDto<T>` — the Zod counterpart
- * used by schema-based (migrated) CRUD packages.
+ * The paginated List response for a CRUD resource.
  *
  * Callers wrap the result with `withNamedComponent` to register it as its
  * own OpenAPI component, e.g.

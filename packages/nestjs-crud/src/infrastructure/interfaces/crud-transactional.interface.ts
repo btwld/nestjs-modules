@@ -8,7 +8,8 @@ export interface CrudTransactionalInterface {
    * When an options object, applies `@Transactional(options)`.
    * When `false` or omitted, no transaction decorator is applied.
    *
-   * On controller options: applies to all write operations (Create, Update, Replace, Delete, etc.)
+   * On the builder's generated controller: applies to all write operations
+   * (Create, Update, Replace, Delete, etc.); `@CrudController` does not take it.
    * On operation options: overrides the controller-level setting for that operation.
    */
   transactional?: boolean | TransactionalOptions;

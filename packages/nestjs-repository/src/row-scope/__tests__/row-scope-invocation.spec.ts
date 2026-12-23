@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial, RuntimeException } from '@concepta/nestjs-core';
@@ -15,7 +17,11 @@ import {
   type RepositoryUpsertOptions,
 } from '../../repository/interfaces/repository-options.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  attachRowScope,
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { Where } from '../../repository/where.helpers.js';
 import {
   type RowScopeInterface,
@@ -291,8 +297,8 @@ describe('row scope invocation guarantee', () => {
   beforeEach(() => {
     repo = new TestAdapter('rows');
     rowScope = new RecordingRowScope();
-    repo.bind({ rowScope: scopedTo(RecordingRowScope) });
-    repo.setRowScopeResolver(rowScope);
+    bindRepository(repo, { rowScope: scopedTo(RecordingRowScope) });
+    attachRowScope(repo, rowScope);
   });
 
   it('covers every operation in the contract', () => {
@@ -316,18 +322,21 @@ describe('row scope invocation guarantee', () => {
     },
   );
 
-  it('invokes the resolver before the adapter sees the call', async () => {
-    await repo.find({});
+  it(
+    'invokes the resolver before the adapter sees the call',
+    covers('REPOSITORY-SEC-038', async () => {
+      await repo.find({});
 
-    expect(rowScope.operations()).toEqual([RowScopeOperation.FIND]);
-    expect(repo.received.map((r) => r.operation)).toEqual([
-      RowScopeOperation.FIND,
-    ]);
-  });
+      expect(rowScope.operations()).toEqual([RowScopeOperation.FIND]);
+      expect(repo.received.map((r) => r.operation)).toEqual([
+        RowScopeOperation.FIND,
+      ]);
+    }),
+  );
 
   it('never invokes the resolver when none is bound', async () => {
     const unscoped = new TestAdapter('rows');
-    unscoped.bind({});
+    bindRepository(unscoped, {});
 
     await unscoped.find({});
 
@@ -336,33 +345,42 @@ describe('row scope invocation guarantee', () => {
   });
 
   describe('batch operations', () => {
-    it('invokes the resolver once per createMany element', async () => {
-      await repo.createMany([{ name: 'a' }, { name: 'b' }]);
+    it(
+      'invokes the resolver once per createMany element',
+      covers('REPOSITORY-SEC-038', async () => {
+        await repo.createMany([{ name: 'a' }, { name: 'b' }]);
 
-      expect(rowScope.writes.map((w) => w.value)).toEqual([
-        { name: 'a' },
-        { name: 'b' },
-      ]);
-    });
+        expect(rowScope.writes.map((w) => w.value)).toEqual([
+          { name: 'a' },
+          { name: 'b' },
+        ]);
+      }),
+    );
 
-    it('invokes the resolver once per deleteMany element, with each row as its own target', async () => {
-      const rows = [row({ id: 'a' }), row({ id: 'b' })];
+    it(
+      'invokes the resolver once per deleteMany element, with each row as its own target',
+      covers('REPOSITORY-SEC-038', async () => {
+        const rows = [row({ id: 'a' }), row({ id: 'b' })];
 
-      await repo.deleteMany(rows);
+        await repo.deleteMany(rows);
 
-      expect(rowScope.writes.map((w) => w.target)).toEqual(rows);
-    });
+        expect(rowScope.writes.map((w) => w.target)).toEqual(rows);
+      }),
+    );
 
-    it('refuses the whole batch when any element is refused', async () => {
-      const refusingRepo = new TestAdapter('rows');
-      refusingRepo.bind({ rowScope: scopedTo(RefusingOn) });
-      refusingRepo.setRowScopeResolver(new RefusingOn('bad'));
+    it(
+      'refuses the whole batch when any element is refused',
+      covers('REPOSITORY-SEC-038', async () => {
+        const refusingRepo = new TestAdapter('rows');
+        bindRepository(refusingRepo, { rowScope: scopedTo(RefusingOn) });
+        attachRowScope(refusingRepo, new RefusingOn('bad'));
 
-      await expect(
-        refusingRepo.createMany([{ name: 'ok' }, { name: 'bad' }]),
-      ).rejects.toThrow(RuntimeException);
-      expect(refusingRepo.received).toHaveLength(0);
-    });
+        await expect(
+          refusingRepo.createMany([{ name: 'ok' }, { name: 'bad' }]),
+        ).rejects.toThrow(RuntimeException);
+        expect(refusingRepo.received).toHaveLength(0);
+      }),
+    );
   });
 
   describe("the resolver's returned value is what the adapter runs", () => {
@@ -400,8 +418,8 @@ describe('row scope invocation guarantee', () => {
       RowScopeOperation.UPSERT,
     ])('hands the adapter the stamped value for %s', async (operation) => {
       const stampingRepo = new TestAdapter('rows');
-      stampingRepo.bind({ rowScope: scopedTo(Stamping) });
-      stampingRepo.setRowScopeResolver(new Stamping());
+      bindRepository(stampingRepo, { rowScope: scopedTo(Stamping) });
+      attachRowScope(stampingRepo, new Stamping());
 
       await CALLS[operation].run(stampingRepo);
 
@@ -413,8 +431,8 @@ describe('row scope invocation guarantee', () => {
 
     it('hands the adapter every stamped element of a batch', async () => {
       const stampingRepo = new TestAdapter('rows');
-      stampingRepo.bind({ rowScope: scopedTo(Stamping) });
-      stampingRepo.setRowScopeResolver(new Stamping());
+      bindRepository(stampingRepo, { rowScope: scopedTo(Stamping) });
+      attachRowScope(stampingRepo, new Stamping());
 
       await stampingRepo.createMany([{ name: 'a' }, { name: 'b' }]);
 

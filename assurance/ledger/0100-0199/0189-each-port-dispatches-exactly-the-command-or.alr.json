@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-INV-004.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Each port dispatches exactly the command or query it is configured with, passing the context and its arguments in order.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/domain/ports/jwt.port.ts#JwtPort"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:15:59-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-INV-004",
+    "digest": "sha256:63340e65b008c2f7611d13b75478ae20aff549c872d05c63100486f6c4c093d1"
+  }
+}

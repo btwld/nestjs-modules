@@ -12,6 +12,7 @@ import {
 
 import { type ConformanceCapabilitiesInterface } from './conformance-capabilities.interface.js';
 import { type ConformanceFixturesInterface } from './conformance-fixtures.interface.js';
+import { type ConformanceItemInterface } from './conformance-item.interface.js';
 
 /**
  * How an adapter registers one fixture: its own entity options, with an
@@ -63,6 +64,14 @@ export interface ConformanceHarnessInterface<
 
   /** The optional capabilities the adapter provides. */
   capabilities: ConformanceCapabilitiesInterface;
+
+  /**
+   * An item entity whose `removedAt` the adapter's own vocabulary declares
+   * as its remove date. Needed only when the adapter refuses `softDelete`:
+   * the suite starts an application with it alone, and that startup must
+   * fail.
+   */
+  removableItem?: ConformanceFixtureBinding<Adapter, ConformanceItemInterface>;
 
   /** Empty every fixture's rows. Runs before each case. */
   reset(app: INestApplicationContext): Promise<void>;

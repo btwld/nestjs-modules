@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { of } from 'rxjs';
 import { mock } from 'vitest-mock-extended';
 
@@ -103,34 +104,43 @@ describe(AuthRouterGuard.name, () => {
 
   // A message carries the caller's own payload, so no provider is read
   // from it and no provider guard runs.
-  it('should refuse a call that is not HTTP, reading nothing', async () => {
-    const context = mock<ExecutionContext>();
-    context.getType.mockReturnValue('rpc');
-    const google = vi.spyOn(mockAuthRouterGuards.google, 'canActivate');
+  it(
+    'should refuse a call that is not HTTP, reading nothing',
+    covers('AUTHN-SEC-040', async () => {
+      const context = mock<ExecutionContext>();
+      context.getType.mockReturnValue('rpc');
+      const google = vi.spyOn(mockAuthRouterGuards.google, 'canActivate');
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      AuthTransportUnsupportedException,
-    );
-    expect(context.switchToHttp).not.toHaveBeenCalled();
-    expect(google).not.toHaveBeenCalled();
-  });
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        AuthTransportUnsupportedException,
+      );
+      expect(context.switchToHttp).not.toHaveBeenCalled();
+      expect(google).not.toHaveBeenCalled();
+    }),
+  );
 
   describe('canActivate - Provider Validation', () => {
-    it('should throw AuthRouterProviderMissingException when provider is missing', async () => {
-      mockExecutionContext = createMockExecutionContext();
+    it(
+      'should throw AuthRouterProviderMissingException when provider is missing',
+      covers('AUTHN-SEC-044', async () => {
+        mockExecutionContext = createMockExecutionContext();
 
-      await expect(
-        guard.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterProviderMissingException);
-    });
+        await expect(
+          guard.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(AuthRouterProviderMissingException);
+      }),
+    );
 
-    it('should throw AuthRouterProviderMissingException when provider is empty string', async () => {
-      mockExecutionContext = createMockExecutionContext('');
+    it(
+      'should throw AuthRouterProviderMissingException when provider is empty string',
+      covers('AUTHN-SEC-044', async () => {
+        mockExecutionContext = createMockExecutionContext('');
 
-      await expect(
-        guard.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterProviderMissingException);
-    });
+        await expect(
+          guard.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(AuthRouterProviderMissingException);
+      }),
+    );
 
     it('should throw AuthRouterProviderMissingException when provider is null', async () => {
       mockExecutionContext = createMockExecutionContext(
@@ -152,17 +162,20 @@ describe(AuthRouterGuard.name, () => {
   });
 
   describe('canActivate - Guards Configuration Validation', () => {
-    it('should throw AuthRouterConfigNotAvailableException when guards record is not found', async () => {
-      mockExecutionContext = createMockExecutionContext('google');
+    it(
+      'should throw AuthRouterConfigNotAvailableException when guards record is not found',
+      covers('AUTHN-INV-012', async () => {
+        mockExecutionContext = createMockExecutionContext('google');
 
-      const guardWithoutGuards = new AuthRouterGuard(
-        null as unknown as Record<string, CanActivate>,
-      );
+        const guardWithoutGuards = new AuthRouterGuard(
+          null as unknown as Record<string, CanActivate>,
+        );
 
-      await expect(
-        guardWithoutGuards.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterConfigNotAvailableException);
-    });
+        await expect(
+          guardWithoutGuards.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(AuthRouterConfigNotAvailableException);
+      }),
+    );
 
     it('should throw AuthRouterConfigNotAvailableException when guards record is undefined', async () => {
       mockExecutionContext = createMockExecutionContext('google');
@@ -190,52 +203,97 @@ describe(AuthRouterGuard.name, () => {
   });
 
   describe('canActivate - Provider Support Validation', () => {
-    it('should throw AuthRouterProviderNotSupportedException when provider is not in guards record', async () => {
-      mockExecutionContext = createMockExecutionContext('unsupported');
-      mockAuthRouterGuards = {
-        google: new MockSuccessGuard(),
-      };
+    it(
+      'should throw AuthRouterProviderNotSupportedException when provider is not in guards record',
+      covers('AUTHN-SEC-045', async () => {
+        mockExecutionContext = createMockExecutionContext('unsupported');
+        mockAuthRouterGuards = {
+          google: new MockSuccessGuard(),
+        };
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
 
-      await expect(
-        guardWithGuards.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterProviderNotSupportedException);
-    });
+        await expect(
+          guardWithGuards.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(AuthRouterProviderNotSupportedException);
+      }),
+    );
 
-    it('should throw AuthRouterProviderNotSupportedException with correct provider name', async () => {
-      mockExecutionContext = createMockExecutionContext('facebook');
-      mockAuthRouterGuards = {
-        google: new MockSuccessGuard(),
-      };
+    // Either message may be sent, so neither echoes the caller's provider;
+    // it is kept in the context for logs.
+    it(
+      'should refuse an unregistered provider without echoing its name',
+      covers('AUTHN-SEC-045', async () => {
+        mockExecutionContext = createMockExecutionContext('facebook');
+        mockAuthRouterGuards = {
+          google: new MockSuccessGuard(),
+        };
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
-      const call = guardWithGuards.canActivate(mockExecutionContext);
+        const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const refusal = await guardWithGuards
+          .canActivate(mockExecutionContext)
+          .catch((error: unknown) => error);
 
-      await expect(call).rejects.toBeInstanceOf(
-        AuthRouterProviderNotSupportedException,
-      );
-      await expect(call).rejects.toMatchObject({
-        safeMessage: expect.stringContaining('facebook'),
-      });
-    });
+        expect(refusal).toBeInstanceOf(AuthRouterProviderNotSupportedException);
+        expect({
+          message: Reflect.get(Object(refusal), 'message'),
+          safeMessage: Reflect.get(Object(refusal), 'safeMessage'),
+          provider: Reflect.get(Object(refusal), 'context')?.provider,
+        }).toEqual({
+          message: 'The Auth Router provider is not supported.',
+          safeMessage: 'The Auth Router provider is not supported.',
+          provider: 'facebook',
+        });
+      }),
+    );
+
+    // The guards record is a plain object: a name it inherits is not a
+    // registered provider.
+    it.for(['constructor', 'toString', 'hasOwnProperty', '__proto__'])(
+      'should refuse the inherited name %s as an unregistered provider',
+      (name, ctx) =>
+        covers('AUTHN-SEC-045', async (_ctx: unknown) => {
+          mockExecutionContext = createMockExecutionContext(name);
+          const guardWithGuards = new AuthRouterGuard({
+            google: new MockSuccessGuard(),
+          });
+
+          await expect(
+            guardWithGuards.canActivate(mockExecutionContext),
+          ).rejects.toBeInstanceOf(AuthRouterProviderNotSupportedException);
+        })(ctx),
+    );
   });
 
   describe('canActivate - Guard Instance Validation', () => {
-    it('should throw AuthRouterGuardInvalidException when guard instance canActivate is not a function', async () => {
-      mockExecutionContext = createMockExecutionContext('google');
-      mockAuthRouterGuards = {
-        google: {
-          canActivate: 'not a function',
-        } as unknown as CanActivate,
-      };
+    it(
+      'should throw AuthRouterGuardInvalidException without echoing the provider',
+      covers('AUTHN-SEC-046', async () => {
+        mockExecutionContext = createMockExecutionContext('google');
+        mockAuthRouterGuards = {
+          google: {
+            canActivate: 'not a function',
+          } as unknown as CanActivate,
+        };
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const refusal = await guardWithGuards
+          .canActivate(mockExecutionContext)
+          .catch((error: unknown) => error);
 
-      await expect(
-        guardWithGuards.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterGuardInvalidException);
-    });
+        expect(refusal).toBeInstanceOf(AuthRouterGuardInvalidException);
+        expect({
+          message: Reflect.get(Object(refusal), 'message'),
+          safeMessage: Reflect.get(Object(refusal), 'safeMessage'),
+          provider: Reflect.get(Object(refusal), 'context')?.provider,
+        }).toEqual({
+          message: 'An Auth Router provider guard is not configured correctly.',
+          safeMessage:
+            'An Auth Router provider guard is not configured correctly.',
+          provider: 'google',
+        });
+      }),
+    );
   });
 
   describe('canActivate - Guard Execution Success Cases', () => {
@@ -251,17 +309,20 @@ describe(AuthRouterGuard.name, () => {
       expect(result).toBe(true);
     });
 
-    it('should return false when guard returns boolean false', async () => {
-      mockExecutionContext = createMockExecutionContext('google');
-      mockAuthRouterGuards = {
-        google: new MockFailureGuard(),
-      };
+    it(
+      'should return false when guard returns boolean false',
+      covers('AUTHN-SEC-046', async () => {
+        mockExecutionContext = createMockExecutionContext('google');
+        mockAuthRouterGuards = {
+          google: new MockFailureGuard(),
+        };
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
-      const result = await guardWithGuards.canActivate(mockExecutionContext);
+        const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const result = await guardWithGuards.canActivate(mockExecutionContext);
 
-      expect(result).toBe(false);
-    });
+        expect(result).toBe(false);
+      }),
+    );
 
     it('should return true when guard returns Promise<true>', async () => {
       mockExecutionContext = createMockExecutionContext('google');
@@ -315,43 +376,48 @@ describe(AuthRouterGuard.name, () => {
       ).rejects.toBeInstanceOf(AuthRouterAuthenticationFailedException);
     });
 
-    it('should include provider name in AuthRouterAuthenticationFailedException', async () => {
-      mockExecutionContext = createMockExecutionContext('github');
-      mockAuthRouterGuards = {
-        github: new MockErrorGuard(),
-      };
+    // Either message may be sent, so neither holds the provider or the
+    // provider guard's own error; both are kept in the context for logs.
+    it.for<{ name: string; thrown: unknown; error: string }>([
+      {
+        name: 'an Error',
+        thrown: new Error('Mock guard error'),
+        error: 'Mock guard error',
+      },
+      { name: 'a non-Error', thrown: 'String error', error: 'Unknown error' },
+    ])(
+      'should wrap $name from the provider guard in a generic 500',
+      ({ thrown, error }, ctx) =>
+        covers('AUTHN-SEC-046', async (_ctx: unknown) => {
+          mockExecutionContext = createMockExecutionContext('github');
+          const guardWithGuards = new AuthRouterGuard({
+            github: {
+              canActivate: () => {
+                throw thrown;
+              },
+            },
+          });
+          const refusal = await guardWithGuards
+            .canActivate(mockExecutionContext)
+            .catch((caught: unknown) => caught);
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
-      const call = guardWithGuards.canActivate(mockExecutionContext);
-
-      await expect(call).rejects.toBeInstanceOf(
-        AuthRouterAuthenticationFailedException,
-      );
-      await expect(call).rejects.toMatchObject({
-        safeMessage: expect.stringMatching(/github.*Mock guard error/),
-      });
-    });
-
-    it('should handle unknown error types in AuthRouterAuthenticationFailedException', async () => {
-      mockExecutionContext = createMockExecutionContext('google');
-      mockAuthRouterGuards = {
-        google: {
-          canActivate: () => {
-            throw 'String error';
-          },
-        } as unknown as CanActivate,
-      };
-
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
-      const call = guardWithGuards.canActivate(mockExecutionContext);
-
-      await expect(call).rejects.toBeInstanceOf(
-        AuthRouterAuthenticationFailedException,
-      );
-      await expect(call).rejects.toMatchObject({
-        safeMessage: expect.stringContaining('Unknown error'),
-      });
-    });
+          expect(refusal).toBeInstanceOf(
+            AuthRouterAuthenticationFailedException,
+          );
+          const context = Reflect.get(Object(refusal), 'context');
+          expect({
+            message: Reflect.get(Object(refusal), 'message'),
+            safeMessage: Reflect.get(Object(refusal), 'safeMessage'),
+            provider: context?.provider,
+            error: context?.error,
+          }).toEqual({
+            message: 'Auth Router authentication failed.',
+            safeMessage: 'Auth Router authentication failed.',
+            provider: 'github',
+            error,
+          });
+        })(ctx),
+    );
 
     it('should classify a wrapped unexpected error as internal/500, not client/401', async () => {
       mockExecutionContext = createMockExecutionContext('google');
@@ -375,18 +441,21 @@ describe(AuthRouterGuard.name, () => {
       }
     });
 
-    it('should pass through an HttpException thrown by the delegated guard unwrapped', async () => {
-      mockExecutionContext = createMockExecutionContext('google');
-      mockAuthRouterGuards = {
-        google: new MockHttpExceptionGuard(),
-      };
+    it(
+      'should pass through an HttpException thrown by the delegated guard unwrapped',
+      covers('AUTHN-SEC-046', async () => {
+        mockExecutionContext = createMockExecutionContext('google');
+        mockAuthRouterGuards = {
+          google: new MockHttpExceptionGuard(),
+        };
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
 
-      await expect(
-        guardWithGuards.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(UnauthorizedException);
-    });
+        await expect(
+          guardWithGuards.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(UnauthorizedException);
+      }),
+    );
   });
 
   describe('canActivate - Exception Re-throwing', () => {
@@ -454,18 +523,21 @@ describe(AuthRouterGuard.name, () => {
       expect(result).toBe(false); // github guard returns false
     });
 
-    it('should handle provider name case sensitivity', async () => {
-      mockExecutionContext = createMockExecutionContext('Google');
-      mockAuthRouterGuards = {
-        google: new MockSuccessGuard(),
-      };
+    it(
+      'should handle provider name case sensitivity',
+      covers('AUTHN-SEC-045', async () => {
+        mockExecutionContext = createMockExecutionContext('Google');
+        mockAuthRouterGuards = {
+          google: new MockSuccessGuard(),
+        };
 
-      const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
+        const guardWithGuards = new AuthRouterGuard(mockAuthRouterGuards);
 
-      await expect(
-        guardWithGuards.canActivate(mockExecutionContext),
-      ).rejects.toBeInstanceOf(AuthRouterProviderNotSupportedException);
-    });
+        await expect(
+          guardWithGuards.canActivate(mockExecutionContext),
+        ).rejects.toBeInstanceOf(AuthRouterProviderNotSupportedException);
+      }),
+    );
 
     it('should handle empty provider name', async () => {
       mockExecutionContext = createMockExecutionContext('   ');

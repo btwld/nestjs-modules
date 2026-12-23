@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Strategy } from 'passport-strategy';
 
 import { PassportStrategy } from '@nestjs/passport';
@@ -16,13 +17,16 @@ describe(PassportStrategyFactory.name, () => {
     authenticate() {}
   }
 
-  it('should return a strategy configured for Express', () => {
-    const strategyName = 'mockStrategy';
-    const strategy = PassportStrategyFactory(MockStrategy, strategyName);
-    expect(strategy).toBeDefined();
-    expect(strategy.name).toEqual(strategyName);
-    expect(PassportStrategy).toHaveBeenCalledWith(MockStrategy, strategyName);
-  });
+  it(
+    'should return a strategy configured for Express',
+    covers('AUTHN-FEAT-031', () => {
+      const strategyName = 'mockStrategy';
+      const strategy = PassportStrategyFactory(MockStrategy, strategyName);
+      expect(strategy).toBeDefined();
+      expect(strategy.name).toEqual(strategyName);
+      expect(PassportStrategy).toHaveBeenCalledWith(MockStrategy, strategyName);
+    }),
+  );
 
   it('should handle different strategy types and names correctly', () => {
     const anotherStrategyName = 'anotherMockStrategy';

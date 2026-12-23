@@ -1,0 +1,25 @@
+{
+  "type": "statement",
+  "id": "CRUD-FND-062",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "notes",
+  "content": "CrudCqrsResolver#constructor reaches CrudRequestPolicyInterface, which the ./optional/cqrs entry point does not export (ae-forgotten-export).",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/assurance/findings.json",
+    "key": "CRUD-FND-062",
+    "digest": "sha256:00aadc643edf5f2be28d5ea668dd137bdb457f436dafe7c1be9d55b280816284"
+  },
+  "ext": {
+    "assurance": {
+      "fingerprint": "CRUD|./optional/cqrs:CrudCqrsResolver#constructor|api-change|CrudRequestPolicyInterface"
+    }
+  },
+  "examined": [
+    {
+      "locator": "file:packages/nestjs-crud/api/optional-cqrs.api.md",
+      "digest": "sha256:a2060d480c106599703e42ee640b791e7ffecaced643639b6468dc4e1f2b955f"
+    }
+  ],
+  "at": "2026-11-18T22:04:09-05:00"
+}

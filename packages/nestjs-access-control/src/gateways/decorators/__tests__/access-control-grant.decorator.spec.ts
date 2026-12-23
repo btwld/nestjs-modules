@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants.js';
 
@@ -101,32 +103,41 @@ describe('@AccessControlGrant', () => {
       ]);
     });
 
-    it('applies the access control guard to the route', () => {
-      expect(
-        Reflect.getMetadata(GUARDS_METADATA, controller.createOne),
-      ).toEqual([AccessControlGuard]);
-    });
+    it(
+      'applies the access control guard to the route',
+      covers('ACCESS-SEC-016', () => {
+        expect(
+          Reflect.getMetadata(GUARDS_METADATA, controller.createOne),
+        ).toEqual([AccessControlGuard]);
+      }),
+    );
 
-    it('refuses to declare a route with no grant', () => {
-      expect(() => AccessControlGrant()).toThrow(
-        '@AccessControlGrant needs at least one grant',
-      );
-    });
+    it(
+      'refuses to declare a route with no grant',
+      covers('ACCESS-INV-006', () => {
+        expect(() => AccessControlGrant()).toThrow(
+          '@AccessControlGrant needs at least one grant',
+        );
+      }),
+    );
 
-    it('accepts an action of your own', () => {
-      class ApproveController {
-        @AccessControlGrant({ resource, action: 'approve' })
-        approve() {
-          return null;
+    it(
+      'accepts an action of your own',
+      covers('ACCESS-FEAT-011', () => {
+        class ApproveController {
+          @AccessControlGrant({ resource, action: 'approve' })
+          approve() {
+            return null;
+          }
         }
-      }
 
-      expect(
-        Reflect.getMetadata(
-          ACCESS_CONTROL_MODULE_GRANT_METADATA,
-          new ApproveController().approve,
-        ),
-      ).toEqual([{ resource, action: 'approve' }]);
-    });
+        expect(
+          Reflect.getMetadata(
+            ACCESS_CONTROL_MODULE_GRANT_METADATA,
+            new ApproveController().approve,
+          ),
+        ).toEqual([{ resource, action: 'approve' }]);
+      }),
+    );
   });
 });

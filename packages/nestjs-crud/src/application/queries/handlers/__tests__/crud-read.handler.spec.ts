@@ -57,24 +57,22 @@ describe('CrudReadHandler', () => {
       );
     });
 
-    it('should include entity name in CrudQueryException', async () => {
+    it('should name the context’s entity key in CrudQueryException', async () => {
       const handler = new CrudReadHandler<TestEntity>(adapter);
-      const context = mockCrudContext<TestEntity>();
+      const context = mockCrudContext<TestEntity>({ entity: 'Test' });
 
       vi.spyOn(adapter, 'read').mockRejectedValueOnce(
         new Error('connection lost'),
       );
-      vi.spyOn(adapter, 'entityName').mockReturnValue('TestEntity');
 
-      try {
-        await handler.execute(new CrudReadQuery(context));
+      const error = await handler
+        .execute(new CrudReadQuery(context))
+        .catch((e: unknown) => e);
+
+      if (!(error instanceof CrudQueryException)) {
         throw new Error('Expected CrudQueryException to be thrown');
-      } catch (e) {
-        expect(e).toBeInstanceOf(CrudQueryException);
-        expect((e as CrudQueryException).context.entityName).toEqual(
-          'TestEntity',
-        );
       }
+      expect(error.context.entityKey).toEqual('Test');
     });
   });
 });

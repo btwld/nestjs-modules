@@ -77,9 +77,9 @@ export class TransactionScope implements OnApplicationBootstrap {
   }
 
   /**
-   * By bootstrap, every `forFeature` transaction factory has registered
-   * (registration happens in provider factories, instantiated during DI —
-   * see `RepositoryModule.forFeature`), so the count is final here. An
+   * By bootstrap, every transaction factory an adapter registered through
+   * `RepositoryModule.forRoot()` has registered (registration happens in
+   * provider factories, instantiated during DI), so the count is final here. An
    * empty registry means every `run()` in this app executes without a
    * transaction: writes are not atomic. Callbacks still follow the
    * operation's outcome — `onCommit` after success, `onRollback` after a
@@ -270,6 +270,11 @@ export class TransactionScope implements OnApplicationBootstrap {
   /**
    * Execute an operation in a read-only transaction scope.
    * Shorthand for `run(ctx, operation, { readOnly: true })`.
+   *
+   * A repository write with the scope's `ctx` throws
+   * `ReadOnlyScopeWriteException` before it runs, whether or not a
+   * transaction factory is registered; the transactions the scope holds
+   * always roll back.
    */
   async runReadOnly<T>(
     ctx: PlainLiteralObject,

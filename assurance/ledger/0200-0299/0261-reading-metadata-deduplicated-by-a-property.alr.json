@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-023.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Reading metadata deduplicated by a property (joins by relation, sorts by field) refuses an element that is not an object.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/services/crud-metadata.service.ts#CrudMetadata"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:13:52-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-023",
+    "digest": "sha256:f93fec27fab20bd754a04bfa02bbe5c412432c1209db8f66b7b0a597fab2780f"
+  }
+}

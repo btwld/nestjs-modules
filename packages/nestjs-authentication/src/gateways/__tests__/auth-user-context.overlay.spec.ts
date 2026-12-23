@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
@@ -27,12 +28,15 @@ describe(AuthUserContextOverlay.name, () => {
     overlay = new AuthUserContextOverlay();
   });
 
-  it('should define AuthUserCtx with user from request', () => {
-    const user = { id: 'user-1' };
-    const request = { user };
-    overlay.attach(makeCtx(request));
-    expect(getAppContext(request).with(AuthUserCtx)).toEqual({ user });
-  });
+  it(
+    'should define AuthUserCtx with user from request',
+    covers('AUTHN-FEAT-021', () => {
+      const user = { id: 'user-1' };
+      const request = { user };
+      overlay.attach(makeCtx(request));
+      expect(getAppContext(request).with(AuthUserCtx)).toEqual({ user });
+    }),
+  );
 
   it('should define AuthUserCtx with user undefined when request has no user', () => {
     const request = {};
@@ -42,12 +46,15 @@ describe(AuthUserContextOverlay.name, () => {
     });
   });
 
-  it('should be idempotent when attached twice', () => {
-    const user = { id: 'user-1' };
-    const request = { user };
-    overlay.attach(makeCtx(request));
-    request.user = { id: 'user-2' };
-    overlay.attach(makeCtx(request));
-    expect(getAppContext(request).with(AuthUserCtx).user?.id).toBe('user-1');
-  });
+  it(
+    'should be idempotent when attached twice',
+    covers('AUTHN-INV-009', () => {
+      const user = { id: 'user-1' };
+      const request = { user };
+      overlay.attach(makeCtx(request));
+      request.user = { id: 'user-2' };
+      overlay.attach(makeCtx(request));
+      expect(getAppContext(request).with(AuthUserCtx).user?.id).toBe('user-1');
+    }),
+  );
 });

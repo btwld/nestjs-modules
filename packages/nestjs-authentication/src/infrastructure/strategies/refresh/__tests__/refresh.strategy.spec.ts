@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type AuthorizationPayloadInterface } from '../../../../domain/interfaces/authorization-payload.interface.js';
@@ -54,14 +55,17 @@ describe(RefreshStrategy, () => {
       expect(result.id).toBe(user.id);
     });
 
-    it(`should throw UnauthorizedException`, async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
+    it(
+      `should throw UnauthorizedException`,
+      covers('AUTHN-SEC-023', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
 
-      const t = () =>
-        refreshStrategy.validate(authorizationPayloadInterface, {});
-      await expect(t).rejects.toThrow(RefreshUnauthorizedException);
-    });
+        const t = () =>
+          refreshStrategy.validate(authorizationPayloadInterface, {});
+        await expect(t).rejects.toThrow(RefreshUnauthorizedException);
+      }),
+    );
 
     it.each([false, undefined, null])(
       'refuses a user whose active is %s like a missing one',

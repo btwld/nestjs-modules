@@ -68,6 +68,21 @@ export class ConformanceContext {
     await this.options.reset(this.app);
   }
 
+  /**
+   * What starts an application with the harness's `removableItem` alone,
+   * apart from the shared one. Throws at once when the harness has none.
+   */
+  removableApp(): () => Promise<INestApplicationContext> {
+    const { createRemovableApp } = this.options;
+    if (!createRemovableApp) {
+      throw new Error(
+        `The conformance harness "${this.name}" refuses softDelete, so it ` +
+          `needs removableItem`,
+      );
+    }
+    return createRemovableApp;
+  }
+
   async linkBookTag(bookId: string, tagId: string): Promise<void> {
     if (!this.options.linkBookTag) {
       throw new Error(

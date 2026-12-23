@@ -5,6 +5,7 @@ import { Operation } from '@concepta/nestjs-core';
 import { CrudCreateHandler } from '../../../application/commands/handlers/crud-create.handler.js';
 import { CrudCreateCommand } from '../../../application/commands/impl/crud-create.command.js';
 import { type CrudRouteCommandOptionsInterface } from '../../interfaces/crud-route-ctlr-options.interface.js';
+import { getRouteOptionDecorators } from '../../utils/get-route-option-decorators.js';
 import { getTransactionalDecorators } from '../../utils/get-transactional-decorators.js';
 import { CrudApiBody } from '../openapi/crud-api-body.decorator.js';
 import { CrudApiOperation } from '../openapi/crud-api-operation.decorator.js';
@@ -48,6 +49,7 @@ export const CrudCreate = <T extends PlainLiteralObject = PlainLiteralObject>(
     // controller-level default for validation and docs resolution.
     ...(bodySchema === undefined ? [] : [CrudRequestBody(bodySchema)]),
     CrudValidate(request?.validation),
+    ...getRouteOptionDecorators<T>(request, response),
     CrudSerialize(response?.serialization),
     CrudApiOperation(api?.operation),
     // Stores api.body for crud-init-api-body.decorator.ts to read and merge

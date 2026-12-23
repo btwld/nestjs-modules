@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-022.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Every non-federated RuntimeException subclass the package defines carries a fault and its own errorCode.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/exceptions/repository-query.exception.ts#RepositoryQueryException"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-022",
+    "digest": "sha256:534864024f2a6f1b5b70691ce9ba1c54246bf0621e4d3a9ff8a52e509d52734b"
+  }
+}

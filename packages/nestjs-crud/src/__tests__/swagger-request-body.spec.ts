@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
 import { type INestApplication } from '@nestjs/common';
@@ -240,14 +241,17 @@ describe('CrudApiBody carries ApiBodyOptions through to the resolved body (#api.
       await app.close();
     });
 
-    it('documents both the schema and the api.body overrides', () => {
-      const rbJson = JSON.stringify(
-        doc.paths['/op-schema-probe']?.post?.requestBody,
-      );
-      expect(rbJson).toContain('"fromOperation"');
-      expect(rbJson).toContain('Custom body description');
-      expect(rbJson).toContain('"required":false');
-    });
+    it(
+      'documents both the schema and the api.body overrides',
+      covers('CRUD-FEAT-035', () => {
+        const rbJson = JSON.stringify(
+          doc.paths['/op-schema-probe']?.post?.requestBody,
+        );
+        expect(rbJson).toContain('"fromOperation"');
+        expect(rbJson).toContain('Custom body description');
+        expect(rbJson).toContain('"required":false');
+      }),
+    );
   });
 
   describe('controller-level default schema, no operation-level schema', () => {

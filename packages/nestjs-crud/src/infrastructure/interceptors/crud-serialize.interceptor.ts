@@ -11,7 +11,12 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 
-import { isObject, isStandardSchema } from '@concepta/nestjs-core';
+import {
+  isObject,
+  isStandardSchema,
+  markPage,
+  Operation,
+} from '@concepta/nestjs-core';
 
 import { CrudException } from '../exceptions/crud.exception.js';
 import { CrudResponsePaginatedInterface } from '../interfaces/crud-response-paginated.interface.js';
@@ -35,6 +40,7 @@ export class CrudSerializeInterceptor<
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     // get the options
     const options = this.getOptions(context);
+    const operation = this.reflectionService.getOperation(context.getHandler());
 
     // serialize the response — schema-based serialization
     // (this.toSchema) can be async, so resolve uniformly via mergeMap
@@ -43,17 +49,23 @@ export class CrudSerializeInterceptor<
       .handle()
       .pipe(
         mergeMap((response: ResponseType) =>
-          from(Promise.resolve(this.serialize(response, options))),
+          from(Promise.resolve(this.serialize(response, options, operation))),
         ),
       );
   }
 
   /**
+   * Shapes the response through its schema. On a list route, a page's
+   * output is marked with `markPage`, so code that runs after this
+   * interceptor, such as a response filter, can tell it from a value
+   * merely shaped like one.
+   *
    * @internal
    */
   protected serialize(
     response: ResponseType,
     options: CrudSerializationOptionsInterface,
+    operation?: Operation,
   ): unknown | Promise<unknown> {
     // reasons to bail
     if (!isObject(response) || response instanceof StreamableFile) {
@@ -61,11 +73,11 @@ export class CrudSerializeInterceptor<
       return response;
     }
 
+    const paginated =
+      !Array.isArray(response) && crudIsPaginatedHelper(response) === true;
+
     // determine the schema to use
-    const schema =
-      !Array.isArray(response) && crudIsPaginatedHelper(response) === true
-        ? options?.paginated
-        : options?.resource;
+    const schema = paginated ? options?.paginated : options?.resource;
 
     // this should never happen, but needed just in case somebody
     // removes the response resource/paginated schema configuration
@@ -76,12 +88,19 @@ export class CrudSerializeInterceptor<
       });
     }
 
-    return this.toSchema(schema, response);
+    const shaped = this.toSchema(schema, response);
+
+    return paginated && operation === Operation.List
+      ? shaped.then((value) => (isObject(value) ? markPage(value) : value))
+      : shaped;
   }
 
   /**
-   * Shapes a response through a Zod (Standard Schema) schema — the schema
-   * parse strips unknown/underscore-prefixed keys. Fail-closed: our own
+   * Shapes a response through a Zod (Standard Schema) schema: the schema's
+   * validated output is what is sent. A `z.object` strips the keys it
+   * doesn't declare; a schema that passes keys through (`z.looseObject`,
+   * `.passthrough()`, `z.record`, `z.any`) sends every key the response
+   * holds. No key is treated specially by its name. Fail-closed: our own
    * code returning a shape that doesn't match its DECLARED response schema
    * is a server bug, not a client error, so this throws a `CrudException`
    * (a `RuntimeException`, 500 by default) — never a raw, unnormalized
@@ -94,9 +113,11 @@ export class CrudSerializeInterceptor<
   ): Promise<unknown> {
     const result = await schema['~standard'].validate(response);
     if (result.issues) {
+      // The issues can name a column the caller may not see, so they go only
+      // to the original error, for logs; neither message carries them.
       throw new CrudException({
-        message: 'Response failed schema validation: %s',
-        messageParams: [result.issues.map((issue) => issue.message).join('; ')],
+        message: 'Response failed schema validation',
+        safeMessage: 'The response could not be sent',
         originalError: new Error(JSON.stringify(result.issues)),
         fault: 'internal',
       });

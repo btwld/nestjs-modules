@@ -1,0 +1,74 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-015",
+  "title": "A passcode works only for its own user and feature",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-025",
+      "content": {
+        "text": "A password recovery or verification request creates its passcode for the user the email names, with the feature’s passcode settings, and sends it only to that email.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.recoverPassword",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.send"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-026",
+      "content": {
+        "text": "A password update through recovery sets the password only for the user the passcode was made for, and only when the passcode validates and that user exists; otherwise it answers null.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-027",
+      "content": {
+        "text": "After a password update through recovery, the user is notified and their recovery passcodes are cleared.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-028",
+      "content": {
+        "text": "A recovery or verification passcode is checked only within its feature’s own category and namespace.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.validatePasscode",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.validatePasscode",
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-029",
+      "content": {
+        "text": "Confirming a user with a passcode that does not validate, or whose confirmation finds no user, is refused with VerifyOtpInvalidException, a 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# A passcode works only for its own user and feature\n\n## Context and Problem Statement\n\nPassword recovery and verification each send a passcode to an email and\nlater act on whoever presents it. Whom is a passcode made for, where is it\nsent, and what may it be used for?\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: a passcode is created for the user the email names, with the\nfeature's own passcode settings, and sent only to that email. A password\nupdate sets the password only for the user the passcode was made for, and\nonly when the passcode validates and that user still exists; the user is\nthen notified and their recovery passcodes cleared. A passcode is checked\nonly within its feature's own category and namespace, and a confirmation\nwhose passcode does not validate, or whose user is not found, is refused\nwith a 400.\n\n### Consequences\n\n- A verification passcode cannot reset a password, and a recovery passcode\n  cannot confirm an email.\n- A password update clears only that user's recovery passcodes.\n\n### Confirmation\n\nAUTHN-SEC-025 to SEC-029, with their covering tests: the recovery and verification flows end to\nend, through the real services and controllers.\n\n## More Information\n\nApproved by Marshall Sorenson on 2026-11-25 with the extracted statements;\naccepted on 2026-11-28, when their real covers landed.\n\n",
+  "at": "2026-11-28T11:04:46-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:dd427f2113b6b996d73dd8ede659a70ef80ab34958733730d8396ee71f542136"
+    }
+  ]
+}

@@ -1,0 +1,1070 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-016",
+  "title": "Settle what the ACCESS code already does",
+  "settles": [
+    {
+      "claim": "ACCESS-INV-001",
+      "content": {
+        "text": "Without a grantsProvider, settings.grants is validated when the module is built: each key must be role:<name> or system:<name>, and each rule set must be usable. Any problem fails startup with AccessRulesInvalidException, listing every problem.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-rule-problems.util.ts#accessGrantsProblems",
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-003",
+      "content": {
+        "text": "decision(ctx) returns a copy of the grant the route let the call through on, its actor copied too, or undefined for a call no route checked.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-004",
+      "content": {
+        "text": "Every check asks the grants provider for the actor’s rules, with the ctx and the actor; nothing is cached.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-005",
+      "content": {
+        "text": "AccessControlException has the errorCode ACCESS_CONTROL_ERROR and the internal fault by default; the module’s own throws of it are usage faults.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-control.exception.ts#AccessControlException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-006",
+      "content": {
+        "text": "@AccessControlGrant() with no grants, and @AccessControlQuery() with no services, throw when applied.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-grant.decorator.ts#AccessControlGrant",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-query.decorator.ts#AccessControlQuery"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-007",
+      "content": {
+        "text": "forFeature’s settings, actorResolver, grantsProvider and queryServices replace the root’s for its module. Its own settings.grants replace the root’s grantsProvider too, unless it gives its own, and are validated at startup. It registers no application-wide filter or actor overlay.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule",
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlProviders"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-008",
+      "content": {
+        "text": "forRoot and forRootAsync register a global module; register and registerAsync do not.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-001",
+      "content": {
+        "text": "forRoot, forRootAsync, register and registerAsync each give a module providing the access control service, the guard and the response filter, configured from the options.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-INV-001",
+          "ACCESS-INV-008",
+          "ACCESS-SEC-034"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-002",
+      "content": {
+        "text": "forFeature, beside a forRoot, gives one module its own options in place of the root’s.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-INV-007"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-003",
+      "content": {
+        "text": "settings.grants names, per actor key (role:<name> or system:<name>), the rules the default grants provider gives.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/infrastructure/config/interfaces/access-control-settings.interface.ts#AccessControlSettingsInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-004",
+          "ACCESS-SEC-005",
+          "ACCESS-SEC-022",
+          "ACCESS-SEC-047",
+          "ACCESS-INV-001"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-004",
+      "content": {
+        "text": "A grantsProvider gives the acting actor’s rules on every check, from wherever the implementer keeps them.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-grants-provider.interface.ts#AccessGrantsProviderInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-017",
+          "ACCESS-INV-004"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-005",
+      "content": {
+        "text": "An actorResolver works out who is acting on an HTTP call, and the module defines that actor on the call’s context for the handler.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-actor-resolver.interface.ts#AccessActorResolverInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-002",
+          "ACCESS-SEC-003",
+          "ACCESS-SEC-037"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-006",
+      "content": {
+        "text": "With an authority, a check is decided by the authority the repository decides by, narrowed by the actor’s denies.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-006",
+          "ACCESS-SEC-007",
+          "ACCESS-SEC-008",
+          "ACCESS-INV-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-007",
+      "content": {
+        "text": "authority.except names resources the authority doesn’t govern, which the actor’s grants then decide alone.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-008",
+          "ACCESS-SEC-009",
+          "ACCESS-SEC-010"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-008",
+      "content": {
+        "text": "appFilter chooses the application-wide response filter: the module’s by default, none with false, or the interceptor given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlAppFilterProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-028",
+          "ACCESS-SEC-033",
+          "ACCESS-SEC-034",
+          "ACCESS-SEC-035"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-009",
+      "content": {
+        "text": "queryServices registers the access query services a module’s routes name.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/infrastructure/config/interfaces/access-control-options-extras.interface.ts#AccessControlOptionsExtrasInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-011"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-010",
+      "content": {
+        "text": "imports adds modules to the access control module, for an async options factory to inject from.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/infrastructure/config/interfaces/access-control-options-extras.interface.ts#AccessControlOptionsExtrasInterface"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-011",
+      "content": {
+        "text": "@AccessControlGrant declares the grants a route or controller is checked on, with any action verb.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-grant.decorator.ts#AccessControlGrant"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-001",
+          "ACCESS-SEC-004",
+          "ACCESS-SEC-012",
+          "ACCESS-SEC-016",
+          "ACCESS-INV-006"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-012",
+      "content": {
+        "text": "AccessControlReadOne, ReadMany, CreateOne, CreateMany, UpdateOne, ReplaceOne, DeleteOne, SoftDeleteOne and RestoreOne each grant one fixed action on the resource given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-read-one.decorator.ts#AccessControlReadOne"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-016"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-013",
+      "content": {
+        "text": "@AccessControlQuery names access query services that decide a route’s call once a grant lets it in.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-query.decorator.ts#AccessControlQuery"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-011",
+          "ACCESS-SEC-012",
+          "ACCESS-INV-006"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-014",
+      "content": {
+        "text": "can answers whether the acting actor may take an action on a resource, optionally on given fields.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-002",
+          "ACCESS-SEC-004",
+          "ACCESS-SEC-005",
+          "ACCESS-SEC-006",
+          "ACCESS-SEC-007",
+          "ACCESS-SEC-019"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-015",
+      "content": {
+        "text": "assert lets a call through when the acting actor may take the action, and throws AccessRefusedException when not.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-023",
+          "ACCESS-SEC-024",
+          "ACCESS-SEC-025"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-016",
+      "content": {
+        "text": "assertFields checks the fields a handler names under the grant the route let the call through on.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-020",
+          "ACCESS-SEC-021",
+          "ACCESS-SEC-026"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-017",
+      "content": {
+        "text": "decision names the grant a route let the call through on: who is acting, the action and the resource.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-INV-003"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-018",
+      "content": {
+        "text": "effectiveRules lists the rules the acting actor is decided by, for a UI to show what they may do.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-002",
+          "ACCESS-INV-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-019",
+      "content": {
+        "text": "resolve, authorize and refusal expose the steps of a check: who is acting with which rules, what an authority allows, and why a call is refused.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-006",
+          "ACCESS-SEC-007",
+          "ACCESS-SEC-017",
+          "ACCESS-SEC-025"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-020",
+      "content": {
+        "text": "accessGrantsProblems lists what keeps a set of grants from being used, empty when the module would accept them.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-rule-problems.util.ts#accessGrantsProblems"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-INV-001"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-021",
+      "content": {
+        "text": "accessFieldPaths lists the field paths of a value as it would be sent.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#accessFieldPaths"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-036"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-022",
+      "content": {
+        "text": "StaticAccessGrantsProvider gives each actor the rules its keys name in a fixed set of grants.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/infrastructure/grants/static-access-grants.provider.ts#StaticAccessGrantsProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-022"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-023",
+      "content": {
+        "text": "ActorCtxResolver returns the actor already on the call’s context, else asks the fallback resolver given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/actor-ctx.resolver.ts#ActorCtxResolver"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-003"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-024",
+      "content": {
+        "text": "AccessCtxDecisionSource returns the decision the route guard recorded on a call’s context.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/access-ctx-decision.source.ts#AccessCtxDecisionSource"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-038"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-025",
+      "content": {
+        "text": "AccessControlContext hands an access query service the call’s context, its execution context and request, the permitted grant and the ability.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/access-control.context.ts#AccessControlContext"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-027"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-026",
+      "content": {
+        "text": "ACCESS_REFUSALS lists every refusal a check can report, for logs and handling.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-refusal.type.ts#ACCESS_REFUSALS"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-023"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-027",
+      "content": {
+        "text": "Every exception the module throws extends AccessControlException, so one catch handles them all.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-control.exception.ts#AccessControlException"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-INV-005"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-028",
+      "content": {
+        "text": "ACCESS_CONTROL_MODULE_SETTINGS_TOKEN injects the settings the module resolved from its options.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.constants.ts#ACCESS_CONTROL_MODULE_SETTINGS_TOKEN"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-029",
+      "content": {
+        "text": "A deny marked pending refuses as any deny does, and its refusal names the gate it waits on.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-025"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-030",
+      "content": {
+        "text": "AccessControlCrudPolicy, given to CRUD as its request policy, checks a request’s query fields and body under the grant the route let the call through on.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002",
+          "ACCESS-SEC-039",
+          "ACCESS-SEC-040",
+          "ACCESS-SEC-041",
+          "ACCESS-SEC-042",
+          "ACCESS-SEC-043",
+          "ACCESS-SEC-044",
+          "ACCESS-SEC-045"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-FEAT-031",
+      "content": {
+        "text": "requireAcl and requireWriteGrants add the module’s rules to the route audit, flagging routes no grant checks and write routes granted only read.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/require-acl-route-audit.rule.ts#RequireAclRouteAuditRule",
+          "ts:packages/nestjs-access-control/src/gateways/http/require-write-grants-route-audit.rule.ts#RequireWriteGrantsRouteAuditRule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-046"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-001",
+      "content": {
+        "text": "The app option `forRoot.settings.grants` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-003). When it is absent: {}: the default provider grants nothing, so every checked route is refused unless an authority allows it (ACCESS-SEC-047). Grants are used only when no grantsProvider is set: a grantsProvider gives the rules in their place.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-002",
+      "content": {
+        "text": "The app option `forRoot.grantsProvider` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-004). When it is absent: A StaticAccessGrantsProvider over settings.grants, validated at startup (ACCESS-INV-001).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-003",
+      "content": {
+        "text": "The app option `forRoot.actorResolver` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-005). When it is absent: Only an ActorCtx already on the call names an actor, and no overlay defines one; a checked call without it is refused no-actor (ACCESS-SEC-002, ACCESS-SEC-037).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-004",
+      "content": {
+        "text": "The app option `forRoot.authority` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-006). When it is absent: The actor’s rules decide every check alone.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-005",
+      "content": {
+        "text": "The app option `forRoot.authority.except` of @concepta/nestjs-access-control (the switch of the override ACCESS-OVR-001). When it is absent: The authority decides every route (ACCESS-SEC-006).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-006",
+      "content": {
+        "text": "The app option `forRoot.appFilter` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-008). When it is absent: AccessControlFilter runs as an application-wide interceptor (ACCESS-SEC-034). Rules name fields as the response is when it reaches the filter: an application-wide serializer the filter runs after (one registered in the root’s providers, or imported before the module) is applied to what the filter left; one imported after the module runs first, and the filter sees what it produced. Startup is refused when that one is a ClassSerializerInterceptor (ACCESS-SEC-035).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-007",
+      "content": {
+        "text": "The app option `forRoot.queryServices` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-009). When it is absent: No access query service is registered by the module; one a route names is found in the application’s other modules.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-008",
+      "content": {
+        "text": "The app option `forRoot.imports` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-010). When it is absent: Only the module’s own configuration is imported.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-009",
+      "content": {
+        "text": "The app option `forFeature.settings` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s settings, and the root’s grantsProvider if it sets one. A feature’s own grants are used in place of the root’s grantsProvider unless the feature sets its own (ACCESS-INV-007).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-010",
+      "content": {
+        "text": "The app option `forFeature.actorResolver` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s actorResolver.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-011",
+      "content": {
+        "text": "The app option `forFeature.grantsProvider` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s grantsProvider.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-012",
+      "content": {
+        "text": "The app option `forFeature.authority` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s authority.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-013",
+      "content": {
+        "text": "The app option `check.fields` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-014). When it is absent: can and assert check the resource only: a deny naming fields doesn’t refuse, and an allow naming some fields lets the resource through.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-014",
+      "content": {
+        "text": "The app option `rule.pending` of @concepta/nestjs-access-control (a feature switch for ACCESS-FEAT-029). When it is absent: A deny is final, and its refusal names no gate.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-015",
+      "content": {
+        "text": "The app option `routeAudit.allow.requireAcl` of @concepta/nestjs-access-control (the switch of the override ACCESS-OVR-002). When it is absent: Every non-public route with no grant is a violation (ACCESS-SEC-046).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-016",
+      "content": {
+        "text": "The app option `routeAudit.allow.requireWriteGrants` of @concepta/nestjs-access-control (the switch of the override ACCESS-OVR-003). When it is absent: Every write route granted only read is a violation (ACCESS-SEC-046).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    }
+  ],
+  "answers": [
+    {
+      "statement": "ACCESS-INV-001.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-001: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-001"
+    },
+    {
+      "statement": "ACCESS-INV-003.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-003: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-003"
+    },
+    {
+      "statement": "ACCESS-INV-004.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-004: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-004"
+    },
+    {
+      "statement": "ACCESS-INV-005.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-005: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-005"
+    },
+    {
+      "statement": "ACCESS-INV-006.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-006: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-006"
+    },
+    {
+      "statement": "ACCESS-INV-007.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-007: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-007"
+    },
+    {
+      "statement": "ACCESS-INV-008.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-INV-008: the code does this, as the tests show.",
+      "claim": "ACCESS-INV-008"
+    },
+    {
+      "statement": "ACCESS-FEAT-001.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-001: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-001"
+    },
+    {
+      "statement": "ACCESS-FEAT-002.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-002: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-002"
+    },
+    {
+      "statement": "ACCESS-FEAT-003.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-003: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-003"
+    },
+    {
+      "statement": "ACCESS-FEAT-004.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-004: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-004"
+    },
+    {
+      "statement": "ACCESS-FEAT-005.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-005: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-005"
+    },
+    {
+      "statement": "ACCESS-FEAT-006.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-006: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-006"
+    },
+    {
+      "statement": "ACCESS-FEAT-007.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-007: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-007"
+    },
+    {
+      "statement": "ACCESS-FEAT-008.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-008: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-008"
+    },
+    {
+      "statement": "ACCESS-FEAT-009.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-009: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-009"
+    },
+    {
+      "statement": "ACCESS-FEAT-010.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-010: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-010"
+    },
+    {
+      "statement": "ACCESS-FEAT-011.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-011: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-011"
+    },
+    {
+      "statement": "ACCESS-FEAT-012.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-012: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-012"
+    },
+    {
+      "statement": "ACCESS-FEAT-013.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-013: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-013"
+    },
+    {
+      "statement": "ACCESS-FEAT-014.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-014: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-014"
+    },
+    {
+      "statement": "ACCESS-FEAT-015.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-015: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-015"
+    },
+    {
+      "statement": "ACCESS-FEAT-016.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-016: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-016"
+    },
+    {
+      "statement": "ACCESS-FEAT-017.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-017: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-017"
+    },
+    {
+      "statement": "ACCESS-FEAT-018.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-018: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-018"
+    },
+    {
+      "statement": "ACCESS-FEAT-019.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-019: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-019"
+    },
+    {
+      "statement": "ACCESS-FEAT-020.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-020: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-020"
+    },
+    {
+      "statement": "ACCESS-FEAT-021.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-021: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-021"
+    },
+    {
+      "statement": "ACCESS-FEAT-022.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-022: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-022"
+    },
+    {
+      "statement": "ACCESS-FEAT-023.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-023: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-023"
+    },
+    {
+      "statement": "ACCESS-FEAT-024.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-024: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-024"
+    },
+    {
+      "statement": "ACCESS-FEAT-025.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-025: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-025"
+    },
+    {
+      "statement": "ACCESS-FEAT-026.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-026: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-026"
+    },
+    {
+      "statement": "ACCESS-FEAT-027.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-027: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-027"
+    },
+    {
+      "statement": "ACCESS-FEAT-028.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-028: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-028"
+    },
+    {
+      "statement": "ACCESS-FEAT-029.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-029: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-029"
+    },
+    {
+      "statement": "ACCESS-FEAT-030.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-030: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-030"
+    },
+    {
+      "statement": "ACCESS-FEAT-031.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-FEAT-031: the code does this, as the tests show.",
+      "claim": "ACCESS-FEAT-031"
+    },
+    {
+      "statement": "ACCESS-OPT-001.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-001: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-001"
+    },
+    {
+      "statement": "ACCESS-OPT-002.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-002: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-002"
+    },
+    {
+      "statement": "ACCESS-OPT-003.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-003: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-003"
+    },
+    {
+      "statement": "ACCESS-OPT-004.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-004: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-004"
+    },
+    {
+      "statement": "ACCESS-OPT-005.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-005: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-005"
+    },
+    {
+      "statement": "ACCESS-OPT-006.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-006: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-006"
+    },
+    {
+      "statement": "ACCESS-OPT-007.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-007: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-007"
+    },
+    {
+      "statement": "ACCESS-OPT-008.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-008: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-008"
+    },
+    {
+      "statement": "ACCESS-OPT-009.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-009: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-009"
+    },
+    {
+      "statement": "ACCESS-OPT-010.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-010: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-010"
+    },
+    {
+      "statement": "ACCESS-OPT-011.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-011: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-011"
+    },
+    {
+      "statement": "ACCESS-OPT-012.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-012: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-012"
+    },
+    {
+      "statement": "ACCESS-OPT-013.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-013: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-013"
+    },
+    {
+      "statement": "ACCESS-OPT-014.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-014: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-014"
+    },
+    {
+      "statement": "ACCESS-OPT-015.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-015: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-015"
+    },
+    {
+      "statement": "ACCESS-OPT-016.proposal",
+      "outcome": "accepted",
+      "reason": "Settled as ACCESS-OPT-016: the code does this, as the tests show.",
+      "claim": "ACCESS-OPT-016"
+    }
+  ],
+  "context": "# Settle what the ACCESS code already does\n\nBefore this ledger existed, the ACCESS code was recorded as doing these things without a decision ever committing to them: 38 behaviours of the code, 16 app options. Each claim settled here meets every requirement Marshall Sorenson set on 2026-12-16 for settling such a record: the behaviour existed, and its tests passed, in the run of 2026-12-22 (an app option or adapter slot is settled as not enforced, since no test covers it yet); every subject it names exists in the code; no open finding is about it; and every claim it depends on is settled. Any of them can be reworded or withdrawn by a later decision.\n\nWhat did not meet the requirements stays an open proposal.",
+  "at": "2026-12-16T18:00:00-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:ff8ae57bf21bee7d076a893d82c9a200b4d184fc3564c2422a7b43f4823c0bcb"
+    }
+  ]
+}

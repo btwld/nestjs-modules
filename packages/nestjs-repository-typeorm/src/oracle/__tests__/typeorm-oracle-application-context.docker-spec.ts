@@ -170,7 +170,10 @@ describe('applicationContext on Oracle', () => {
   it('fails a transaction whose value is refused, leaving the connection clean', async () => {
     const before = await sessionId();
 
-    await expect(namesFor(TENANT_REFUSED)).rejects.toThrow('ORA-');
+    await expect(namesFor(TENANT_REFUSED)).rejects.toHaveProperty(
+      'context.databaseMessage',
+      expect.stringContaining('ORA-'),
+    );
 
     expect(await sessionId()).toBe(before);
     expect(await orders.find({ ctx: tenantCtx(TENANT_A) })).toEqual([]);

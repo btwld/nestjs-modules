@@ -31,6 +31,16 @@ export interface CrudContextInterface<
    */
   options: CrudContextOptionsInterface<T>;
   /**
+   * Every field path of one record as the route's response schema sends it,
+   * dot-joined and without array positions (`total`, `lines.sku`); for a
+   * list, its items' paths. `undefined` when the schema's output can't be
+   * described in full, as when it transforms the record or passes unknown
+   * keys through. A request policy can use it to tell an API name from a
+   * column name. Frozen, and each read of `CrudCtx` gets its own copy of
+   * the context, so nothing that runs before the policy can change it.
+   */
+  readonly responsePaths?: readonly string[];
+  /**
    * The CRUD operation being performed (List, Read, Create, etc.).
    */
   operation: Operation;
@@ -47,8 +57,9 @@ export interface CrudContextInterface<
    */
   precondition?: CrudPreconditionInterface;
   /**
-   * The entity's version column name, resolved alongside `precondition`.
-   * Lets `CrudETagInterceptor` emit `ETag` without a second adapter lookup.
+   * The entity's version column name, resolved only when `precondition`
+   * carries a version; `undefined` otherwise. Lets `CrudETagInterceptor`
+   * emit `ETag` without a second adapter lookup.
    */
   versionColumn?: string;
 }

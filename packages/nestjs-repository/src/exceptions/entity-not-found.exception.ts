@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when a write names a row that is no longer stored, such as
@@ -13,24 +12,31 @@ import {
  */
 export class EntityNotFoundException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     operation: string;
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     operation: string,
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message: 'Cannot %s %s: the record no longer exists',
-      messageParams: [operation, entityName],
+      messageParams: [operation, entityKey],
       httpStatus: HttpStatus.NOT_FOUND,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, operation };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      operation,
+    };
     this.errorCode = 'ENTITY_NOT_FOUND';
   }
 }

@@ -1,0 +1,198 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-013",
+  "title": "A sign-in and a token check sign in only a found, active user, and refuse alike",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-001",
+      "content": {
+        "text": "A local sign-in body is checked against loginSchema, keyed by the configured username and password fields, before any user is looked up; a body that fails it is refused with a 400 and AUTH_LOCAL_INVALID_LOGIN_DATA_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-002",
+      "content": {
+        "text": "A local sign-in missing its username or password, or with either empty, is refused with a 401 before the strategy validates it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.guard.ts#LocalGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-006",
+      "content": {
+        "text": "A successful local sign-in signs in exactly the user the user port returned for the submitted username.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-007",
+      "content": {
+        "text": "An error from validating local credentials that is not a credentials refusal fails the sign-in with LocalException, a 500 whose wire message is generic.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-009",
+      "content": {
+        "text": "Without a user port, the token validation queries refuse with AuthenticationUserPortRequiredException before verifying anything.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-token.handler.ts#ValidateTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-010",
+      "content": {
+        "text": "ValidateAndVerifyAccessTokenQuery verifies through the JWT port’s access verification and the refresh query through its refresh verification; a failed verification fails the query.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-011",
+      "content": {
+        "text": "A verified access token whose subject the user port does not find, or whose user’s active is not true, is refused with AuthenticationAccessTokenException, a 401.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-012",
+      "content": {
+        "text": "A verified refresh token whose subject the user port does not find, or whose user’s active is not true, is refused with AuthenticationRefreshTokenException, a 401.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-013",
+      "content": {
+        "text": "ValidateTokenQuery answers false, without throwing, for a payload whose sub is not a string, whose user is not found, or whose user’s active is not true.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-token.handler.ts#ValidateTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-014",
+      "content": {
+        "text": "An issued token holds the subject given, a fresh random id, the issue time and an expiry from the JWT policy, and is signed with the access or the refresh key by its type.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/commands/handlers/issue-authenticated-response.handler.ts#IssueAuthenticatedResponseHandler.execute",
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-015",
+      "content": {
+        "text": "A token’s expiry is its expiresIn after issue: a number is seconds, a string is a duration; without one, an access token lasts an hour and a refresh token a day.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/jwt.policy.ts#JwtPolicy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-018",
+      "content": {
+        "text": "A token past its expiry is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-020",
+      "content": {
+        "text": "On a route the JWT guard protects, a user lookup that fails is refused with a 401, not a 500.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.strategy.ts#JwtStrategy.validate",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.guard.ts#JwtGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-021",
+      "content": {
+        "text": "Every refusal by the JWT guard, whatever its cause, is JwtUnauthorizedException: a 401 with AUTH_JWT_UNAUTHORIZED_ERROR and one message.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.guard.ts#JwtGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.strategy.ts#JwtStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-022",
+      "content": {
+        "text": "Every refusal by the refresh guard, whatever its cause, is RefreshUnauthorizedException: a 401 with AUTH_REFRESH_NOT_AUTHORIZED_ERROR and one message.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-023",
+      "content": {
+        "text": "The refresh strategy refuses a token whose user is not found or whose active is not true.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.strategy.ts#RefreshStrategy.validate"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# A sign-in and a token check sign in only a found, active user, and refuse alike\n\n## Context and Problem Statement\n\nA local sign-in, a bearer token and a refresh token each sign a caller in,\nand the token commands and queries issue and check tokens for an app. What\ndoes each check before it signs anyone in, and what does a refusal tell the\ncaller?\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: a local sign-in checks its body before any user is looked\nup and signs in exactly the user the user port returned, and a failure that\nisn't a credentials refusal is a generic 500. A token is issued with its\nsubject, a fresh id, its issue time and its expiry, signed with its own\ntype's key, and is refused once expired. The token queries need a user port\nbefore they verify anything, verify each type with its own key, and refuse a\nuser that is not found or not active. The JWT and refresh guards look the\nuser up on every call and send one refusal for every cause.\n\n### Consequences\n\n- Turning a user off, or removing them, stops their tokens on the next call.\n- A caller can't tell one refusal's cause from another's.\n\n### Confirmation\n\nThe claims listed, with their covering tests: the sign-ins and guards end to\nend, and the token commands and queries through the real module.\n\n## More Information\n\nApproved by Marshall Sorenson on 2026-11-25 with the extracted statements;\naccepted on 2026-11-28, when their real covers landed. AUTHN-SEC-008 and\nAUTHN-SEC-019 stay open proposals: their real covers did not land here.\n",
+  "at": "2026-11-28T10:51:04-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6537bdb1cc07b5cf68aa9468c68bb4ba099356dbb51abd3c7cffa3e5a3742662"
+    }
+  ]
+}

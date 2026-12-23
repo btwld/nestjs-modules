@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-047",
+  "title": "Only forRoot binds and attaches a repository",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-073",
+      "content": {
+        "text": "When the module initializes, startup fails if the repositories were never bound, or if a scoped entity's resolver or a governed entity's authority was not attached by forRoot from its declaration, as when it depends on something request-scoped. Only forRoot binds a repository or attaches its resolver and authority.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.onModuleInit",
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.getBinding",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachedFromDeclarations",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#bindRepository"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# Only forRoot binds and attaches a repository\n\n## Context and Problem Statement\n\nREPOSITORY-SEC-073, the startup checks on what a repository was bound and\nattached with, stayed an open proposal when REPOSITORY-DEC-037 accepted the rest\nof the boot security claims. Its statement said what the checks refused,\nbut not who may bind a repository or attach its resolver and authority:\nbinding and attaching were public methods of the repository. Should the\nproposal be accepted, and on what statement?\n\n## Decision Drivers\n\n- The repository owns every check; a declaration an entity was registered\n  with holds only if nothing but forRoot can bind and attach it.\n- A startup check cannot compare an attachment with the declared instance\n  when that instance is request-scoped and never built at startup.\n- Each guarantee is stated in one claim (REPOSITORY-DEC-028): the startup\n  refusal for an unregistered transaction factory is REPOSITORY-INV-034's.\n\n## Considered Options\n\n- Make binding and attaching package-private, have forRoot's attachments\n  record the declaration they were made from, and accept SEC-073 stating\n  both.\n- Accept SEC-073 as written, with binding and attaching left public.\n\n## Decision Outcome\n\nChosen option: the first. REPOSITORY-SEC-073 reads: \"When the module\ninitializes, startup fails if the repositories were never bound, or if a\nscoped entity's resolver or a governed entity's authority was not attached\nby forRoot from its declaration, as when it depends on something\nrequest-scoped. Only forRoot binds a repository or attaches its resolver and\nauthority.\" Accepted.\n\n### Consequences\n\n- Good, because the checks hold whether the declared resolver or authority\n  is a singleton or request-scoped.\n- Bad, because an adapter's tests can no longer bind a repository by hand;\n  they boot it through forRoot.\n\n### Confirmation\n\nBuilt in commit `03d6be68`. Covers:\n\n- `src/__tests__/repository-attachment.spec.ts`: the binding and attaching\n  methods are absent from the repository's type and instance, and no entry\n  point exports a way to bind or attach; a resolver or an authority not\n  attached by forRoot fails startup, where the declared one is\n  request-scoped and where it is a singleton; forRoot's own attachments\n  start.\n- `src/row-scope/__tests__/row-scope-binding.spec.ts`: repositories never\n  bound at startup, and a resolver request-scoped through a dependency,\n  fail startup.\n- `src/authority/__tests__/authority-binding.spec.ts`: an authority\n  request-scoped through a dependency fails startup.\n\n## More Information\n\nSupersedes REPOSITORY-DEC-037's consequence that REPOSITORY-SEC-073 stays an\nopen proposal; the rest of that record stands. Decided by Marshall Sorenson on\n2026-12-01.\n",
+  "at": "2026-12-08T08:34:29-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b8193b590e38e6c8e57b6268f0d4ea2f98577e83cc0dc7b5a89b9a17cd4ac8b8"
+    }
+  ]
+}

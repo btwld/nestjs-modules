@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "ACCESS-OPT-015.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "expectations.options[14]",
+    "digest": "sha256:ef8837d93a4497dd164dc0a0de2e0624beba062e8ad33523d6c8fa128391b520"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `routeAudit.allow.requireAcl` of @concepta/nestjs-access-control (the switch of the override ACCESS-OVR-002). When it is absent: Every non-public route with no grant is a violation (ACCESS-SEC-046).",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-access-control"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets routeAudit.allow.requireAcl; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-24T15:29:28-05:00"
+}

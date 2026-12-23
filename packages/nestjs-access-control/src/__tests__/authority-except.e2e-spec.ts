@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
 import { Module } from '@nestjs/common';
@@ -78,19 +79,22 @@ const startWith = async (except: string[]) => {
 };
 
 describe('authority.except at startup', () => {
-  it('fails on an entry naming an entity a repository attached the authority to', async () => {
-    const failure = await startWith(['ledger']).catch(
-      (error: unknown) => error,
-    );
+  it(
+    'fails on an entry naming an entity a repository attached the authority to',
+    covers(['ACCESS-SEC-009', 'ACCESS-OVR-001'], async () => {
+      const failure = await startWith(['ledger']).catch(
+        (error: unknown) => error,
+      );
 
-    expect(failure).toBeInstanceOf(AccessRulesInvalidException);
-    expect(
-      failure instanceof AccessRulesInvalidException &&
-        failure.context.problems,
-    ).toEqual([
-      'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
-    ]);
-  });
+      expect(failure).toBeInstanceOf(AccessRulesInvalidException);
+      expect(
+        failure instanceof AccessRulesInvalidException &&
+          failure.context.problems,
+      ).toEqual([
+        'authority.except names "ledger", which the authority governs; remove it, so the authority decides its routes',
+      ]);
+    }),
+  );
 
   it('starts with an entry naming a resource no entity stands behind', async () => {
     await expect(startWith(['report'])).resolves.toBeUndefined();

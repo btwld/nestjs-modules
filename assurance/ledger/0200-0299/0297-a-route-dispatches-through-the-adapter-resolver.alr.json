@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-029.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A route dispatches through the adapter resolver, or the operation or CQRS resolver it names.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-resolver.decorator.ts#CrudResolver"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-001",
+        "CRUD-INV-012"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-029",
+    "digest": "sha256:b8f20ce7d6b1ee37ec80a1d84da1ce424d30eeca8c54c7bb2349e5409633ae71"
+  }
+}

@@ -219,9 +219,9 @@ export abstract class DrizzleRepository<
   } {
     const key = this.getPrimaryColumn();
     if (key === undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Cannot %s "%s": the entity has no primary key column',
-        messageParams: [operation, this.metadata.name],
+        messageParams: [operation, this.entityKey],
         fault: 'usage',
       });
     }
@@ -241,9 +241,9 @@ export abstract class DrizzleRepository<
    * it gets here.
    */
   private unjoinable(relation: string): RuntimeException {
-    return new RuntimeException({
+    return this.entityError({
       message: 'Relation "%s" of "%s" reached the Drizzle adapter',
-      messageParams: [relation, this.metadata.name],
+      messageParams: [relation, this.entityKey],
       fault: 'internal',
     });
   }
@@ -513,9 +513,9 @@ export abstract class DrizzleRepository<
   ): Promise<Entity> {
     const [created] = await this.doCreateMany([entity], options);
     if (!created) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Create of "%s" returned no row',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'internal',
       });
     }
@@ -574,8 +574,13 @@ export abstract class DrizzleRepository<
     }
     if (row) return this.toEntity(row);
 
-    if (guard) throw new OptimisticLockException(this.metadata.name);
-    throw new EntityNotFoundException(this.metadata.name, operation);
+    if (guard)
+      throw new OptimisticLockException(this.entityKey, this.entityNamed);
+    throw new EntityNotFoundException(
+      this.entityKey,
+      operation,
+      this.entityNamed,
+    );
   }
 
   /**
@@ -646,9 +651,9 @@ export abstract class DrizzleRepository<
       this.upsertRow(client, data, key, changes),
     );
     if (!row) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Upsert of "%s" returned no row',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'internal',
       });
     }
@@ -705,8 +710,13 @@ export abstract class DrizzleRepository<
       this.deleteRows(client, where),
     );
     if (deleted === 0) {
-      if (guard) throw new OptimisticLockException(this.metadata.name);
-      throw new EntityNotFoundException(this.metadata.name, 'delete');
+      if (guard)
+        throw new OptimisticLockException(this.entityKey, this.entityNamed);
+      throw new EntityNotFoundException(
+        this.entityKey,
+        'delete',
+        this.entityNamed,
+      );
     }
     return this.toEntity(entity);
   }
@@ -729,7 +739,11 @@ export abstract class DrizzleRepository<
         (await this.countRows(client, where)) < expected ||
         (await this.deleteRows(client, where)) < expected
       ) {
-        throw new EntityNotFoundException(this.metadata.name, 'deleteMany');
+        throw new EntityNotFoundException(
+          this.entityKey,
+          'deleteMany',
+          this.entityNamed,
+        );
       }
     });
     return entities.map((entity) => this.toEntity(entity));
@@ -763,9 +777,9 @@ export abstract class DrizzleRepository<
   private removeDateColumn(operation: string): string {
     const column = this.getDeleteDateColumn();
     if (column === undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Cannot %s "%s": the entity has no remove date column',
-        messageParams: [operation, this.metadata.name],
+        messageParams: [operation, this.entityKey],
         fault: 'usage',
       });
     }

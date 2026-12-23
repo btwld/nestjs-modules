@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
@@ -13,7 +14,10 @@ import {
 import { HookBootException } from '../../exceptions/hook-boot.exception.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { type RepositoryCreateOptions } from '../../repository/interfaces/repository-options.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { BeforeCreate, RepoHook } from '../repository-hook.decorators.js';
 
 interface Row extends PlainLiteralObject {
@@ -159,7 +163,7 @@ describe('repository hook registration', () => {
 
   const bound = (...hooks: Type[]): StampAdapter => {
     const adapter = new StampAdapter('rows', resolver);
-    adapter.bind({ hooks });
+    bindRepository(adapter, { hooks });
     return adapter;
   };
 
@@ -167,30 +171,39 @@ describe('repository hook registration', () => {
   // entity's repository, and that entity's own hooks never run. The forwarded
   // context carries the *caller's* hook list, so the only way this passes is
   // if resolution stopped depending on the context.
-  it('runs a registered hook on a context that carries none of its own', async () => {
-    const adapter = bound(StampHook);
+  it(
+    'runs a registered hook on a context that carries none of its own',
+    covers(['REPOSITORY-SEC-061', 'REPOSITORY-FEAT-020'], async () => {
+      const adapter = bound(StampHook);
 
-    await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks() });
+      await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks() });
 
-    expect(adapter.created[0]?.owner).toBe('stamped');
-  });
+      expect(adapter.created[0]?.owner).toBe('stamped');
+    }),
+  );
 
-  it('runs a registered hook when the call carries no context at all', async () => {
-    const adapter = bound(StampHook);
+  it(
+    'runs a registered hook when the call carries no context at all',
+    covers('REPOSITORY-SEC-061', async () => {
+      const adapter = bound(StampHook);
 
-    await adapter.create({ id: 'row-1' });
+      await adapter.create({ id: 'row-1' });
 
-    expect(adapter.created[0]?.owner).toBe('stamped');
-  });
+      expect(adapter.created[0]?.owner).toBe('stamped');
+    }),
+  );
 
-  it('still runs a route-declared hook that was never registered', async () => {
-    const adapter = new StampAdapter('rows', resolver);
-    adapter.bind({});
+  it(
+    'still runs a route-declared hook that was never registered',
+    covers('REPOSITORY-FEAT-035', async () => {
+      const adapter = new StampAdapter('rows', resolver);
+      bindRepository(adapter, {});
 
-    await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks(StampHook) });
+      await adapter.create({ id: 'row-1' }, { ctx: ctxWithHooks(StampHook) });
 
-    expect(adapter.created[0]?.owner).toBe('stamped');
-  });
+      expect(adapter.created[0]?.owner).toBe('stamped');
+    }),
+  );
 
   it('runs both a registered and a route-declared hook', async () => {
     const adapter = bound(StampHook);
@@ -204,13 +217,16 @@ describe('repository hook registration', () => {
   // A class listed twice in one registration is a typo with no useful reading,
   // and running it twice is silent — a doubled stamp looks identical, a doubled
   // audit writes two rows.
-  it('refuses the same class registered twice for one entity', () => {
-    const adapter = new StampAdapter('rows', resolver);
+  it(
+    'refuses the same class registered twice for one entity',
+    covers('REPOSITORY-SEC-063', () => {
+      const adapter = new StampAdapter('rows', resolver);
 
-    expect(() => adapter.bind({ hooks: [SecondHook, SecondHook] })).toThrow(
-      HookBootException,
-    );
-  });
+      expect(() =>
+        bindRepository(adapter, { hooks: [SecondHook, SecondHook] }),
+      ).toThrow(HookBootException);
+    }),
+  );
 
   describe('a hook that is both registered and route-declared', () => {
     // Asserting the *count* is the point: a dedupe that failed would still
@@ -289,17 +305,20 @@ describe('repository hook registration', () => {
     // declaration is the only reason we can tell this apart from an entity
     // that wants no hooks, and it is the one omission that would otherwise
     // reproduce exactly the silence this registration removes.
-    it('refuses to bind, so no row can be written unhooked', () => {
-      const noResolver = new StampAdapter('rows');
+    it(
+      'refuses to bind, so no row can be written unhooked',
+      covers(['REPOSITORY-SEC-061', 'REPOSITORY-SEC-063'], () => {
+        const noResolver = new StampAdapter('rows');
 
-      expect(() => noResolver.bind({ hooks: [StampHook] })).toThrow(
-        HookBootException,
-      );
-    });
+        expect(() =>
+          bindRepository(noResolver, { hooks: [StampHook] }),
+        ).toThrow(HookBootException);
+      }),
+    );
 
     it('still serves an entity that declared none', async () => {
       const noResolver = new StampAdapter('rows');
-      noResolver.bind({});
+      bindRepository(noResolver, {});
 
       await expect(noResolver.create({ id: 'row-1' })).resolves.toBeTruthy();
     });

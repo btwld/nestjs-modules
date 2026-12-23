@@ -16,6 +16,7 @@ import { OtpPort } from '../../../domain/ports/otp.port.js';
 import { PasswordPort } from '../../../domain/ports/password.port.js';
 import { RecoveryNotificationPort } from '../../../domain/ports/recovery-notification.port.js';
 import { UserPort } from '../../../domain/ports/user.port.js';
+import { withinRateLimit } from '../../utils/within-rate-limit.util.js';
 
 @Injectable()
 export class RecoveryService {
@@ -74,26 +75,31 @@ export class RecoveryService {
         otpRateThreshold: rateThreshold,
       } = this.policy;
 
-      // create an OTP save it in the database
-      const otp = await this.otpPort.create(
-        ctx,
-        namespace,
-        {
-          category,
-          type,
-          expiresIn,
-          assigneeId: user.id,
-          rateSeconds,
-          rateThreshold,
-        },
-        { duplicateStrategy, rateSeconds, rateThreshold },
+      // create an OTP save it in the database; past its rate limit, send
+      // nothing and answer as for an email no user has
+      const otp = await withinRateLimit(
+        this.otpPort.create(
+          ctx,
+          namespace,
+          {
+            category,
+            type,
+            expiresIn,
+            assigneeId: user.id,
+            rateSeconds,
+            rateThreshold,
+          },
+          { duplicateStrategy, rateSeconds, rateThreshold },
+        ),
       );
 
       // send an email with a recover OTP
-      this.recoveryNotificationPort.sendRecoverPassword(ctx, email, {
-        passcode: otp.passcode,
-        tokenExp: otp.expirationDate,
-      });
+      if (otp) {
+        this.recoveryNotificationPort.sendRecoverPassword(ctx, email, {
+          passcode: otp.passcode,
+          tokenExp: otp.expirationDate,
+        });
+      }
     }
 
     // !!! Falling through to void is intentional              !!!!
@@ -116,7 +122,9 @@ export class RecoveryService {
   }
 
   /**
-   * Change user's password by providing it's OTP passcode and the new password.
+   * Changes a user's password with a recovery passcode. The passcode is used
+   * up through the OTP port's consume, then the recovery passcodes of only
+   * the user it was made for are cleared.
    *
    * @param ctx - context
    * @param passcode - OTP user's passcode
@@ -127,27 +135,31 @@ export class RecoveryService {
     passcode: string,
     newPassword: string,
   ): Promise<ReferenceIdInterface | null> {
-    // get otp by passcode
-    const otp = await this.validatePasscode(ctx, passcode);
+    const { otpCategory: category, otpNamespace: namespace } = this.policy;
 
-    // did we get an otp?
-    if (otp) {
-      // get user by otp assigneeId
-      const user = await this.userPort.getById(ctx, otp.assigneeId);
+    const otp = await this.otpPort.consume(ctx, namespace, {
+      category,
+      passcode,
+    });
 
-      if (user) {
-        await this.passwordPort.setPassword(ctx, newPassword, otp.assigneeId);
-
-        this.recoveryNotificationPort.sendPasswordUpdated(ctx, user.email);
-
-        await this.revokeAllUserPasswordRecoveries(ctx, user.email);
-      }
-
-      return user;
+    if (!otp) {
+      return null;
     }
 
-    // otp was not found
-    return null;
+    const user = await this.userPort.getById(ctx, otp.assigneeId);
+
+    if (user) {
+      await this.passwordPort.setPassword(ctx, newPassword, otp.assigneeId);
+
+      this.recoveryNotificationPort.sendPasswordUpdated(ctx, user.email);
+
+      await this.otpPort.clear(ctx, namespace, {
+        category,
+        assigneeId: otp.assigneeId,
+      });
+    }
+
+    return user;
   }
 
   /**

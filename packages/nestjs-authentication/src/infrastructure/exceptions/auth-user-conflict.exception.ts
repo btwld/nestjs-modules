@@ -6,8 +6,8 @@ import { AuthenticationException } from '../../domain/exceptions/authentication.
 
 /**
  * Thrown when a second guard on one call authenticates a different user
- * than the first: one call acts for one user, so the call is refused
- * rather than left acting for either.
+ * than the first, or when either user has no id to compare: one call acts
+ * for one user, so the call is refused rather than left acting for either.
  */
 export class AuthUserConflictException extends AuthenticationException {
   constructor(options?: Omit<RuntimeExceptionOptions, 'httpStatus'>) {

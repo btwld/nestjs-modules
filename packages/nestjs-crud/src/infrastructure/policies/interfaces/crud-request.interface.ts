@@ -4,7 +4,9 @@ import { type CrudContextInterface } from '../../interceptors/interfaces/crud-co
 
 /**
  * A CRUD request about to run: its context — the operation, the parsed
- * query, the route parameters — and, for a write, the validated body.
+ * query, the route parameters — and, for a create, batch create, update or
+ * replace, the validated body. These are the objects the operation then
+ * runs with; a policy reads them and must not change them.
  */
 export interface CrudRequestInterface<
   Entity extends PlainLiteralObject = PlainLiteralObject,

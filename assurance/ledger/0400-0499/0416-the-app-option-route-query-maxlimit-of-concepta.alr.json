@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-005.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[4]",
+    "digest": "sha256:091fadeeb4e8ba302d90f5642e2c947bb5616a72a977667bc6a316d4d19f6226"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.query.maxLimit` of @concepta/nestjs-crud (the switch of the override CRUD-OVR-001). When it is absent: The settings’ maxLimit applies, else 100 (CRUD-SEC-014, CRUD-SEC-031).",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets route.query.maxLimit; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-18T22:11:00-05:00"
+}

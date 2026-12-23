@@ -9,12 +9,15 @@ import { SeedingSource } from '@concepta/typeorm-seeding';
 import {
   AUTHOR_ENTITY_TOKEN,
   COMMENT_ENTITY_TOKEN,
-  EAGER_COMMENT_ENTITY_TOKEN,
+  EAGER_NOTE_ENTITY_TOKEN,
+  NOTE_ENTITY_TOKEN,
   POST_ENTITY_TOKEN,
   PROFILE_ENTITY_TOKEN,
 } from '../../__fixtures__/repository/config/relation.constants.fixture.js';
 import { AuthorEntityFixture } from '../../__fixtures__/repository/entity/author.entity.fixture.js';
-import { CommentEntityFixture } from '../../__fixtures__/repository/entity/comment.entity.fixture.js';
+import { type CommentEntityFixture } from '../../__fixtures__/repository/entity/comment.entity.fixture.js';
+import { EagerNoteEntityFixture } from '../../__fixtures__/repository/entity/eager-note.entity.fixture.js';
+import { NoteEntityFixture } from '../../__fixtures__/repository/entity/note.entity.fixture.js';
 import { PostEntityFixture } from '../../__fixtures__/repository/entity/post.entity.fixture.js';
 import { type ProfileEntityFixture } from '../../__fixtures__/repository/entity/profile.entity.fixture.js';
 import { AuthorFactoryFixture } from '../../__fixtures__/repository/factory/author.factory.fixture.js';
@@ -30,7 +33,8 @@ describe('TypeOrmRepository (relations)', () => {
   let authorRepo: TypeOrmRepository<AuthorEntityFixture>;
   let postRepo: TypeOrmRepository<PostEntityFixture>;
   let commentRepo: TypeOrmRepository<CommentEntityFixture>;
-  let eagerCommentRepo: TypeOrmRepository<CommentEntityFixture>;
+  let noteRepo: TypeOrmRepository<NoteEntityFixture>;
+  let eagerNoteRepo: TypeOrmRepository<EagerNoteEntityFixture>;
   let profileRepo: TypeOrmRepository<ProfileEntityFixture>;
   let seedingSource: SeedingSource;
   let authorFactory: AuthorFactoryFixture;
@@ -53,12 +57,14 @@ describe('TypeOrmRepository (relations)', () => {
     commentRepo = moduleFixture.get<TypeOrmRepository<CommentEntityFixture>>(
       getDynamicRepositoryToken(COMMENT_ENTITY_TOKEN),
     );
-    commentRepo.bind({});
 
-    eagerCommentRepo = moduleFixture.get<
-      TypeOrmRepository<CommentEntityFixture>
-    >(getDynamicRepositoryToken(EAGER_COMMENT_ENTITY_TOKEN));
-    eagerCommentRepo.bind({ allowEagerRelations: true });
+    noteRepo = moduleFixture.get<TypeOrmRepository<NoteEntityFixture>>(
+      getDynamicRepositoryToken(NOTE_ENTITY_TOKEN),
+    );
+
+    eagerNoteRepo = moduleFixture.get<
+      TypeOrmRepository<EagerNoteEntityFixture>
+    >(getDynamicRepositoryToken(EAGER_NOTE_ENTITY_TOKEN));
 
     profileRepo = moduleFixture.get<TypeOrmRepository<ProfileEntityFixture>>(
       getDynamicRepositoryToken(PROFILE_ENTITY_TOKEN),
@@ -131,7 +137,7 @@ describe('TypeOrmRepository (relations)', () => {
     describe('on a versioned entity', () => {
       let first: PostEntityFixture;
       let second: PostEntityFixture;
-      let comment: CommentEntityFixture;
+      let note: NoteEntityFixture;
 
       beforeEach(async () => {
         const author = await authorFactory.create({ name: 'Author' });
@@ -139,33 +145,33 @@ describe('TypeOrmRepository (relations)', () => {
           authorId: author.id,
         });
         const { id } = await dataSource
-          .getRepository(CommentEntityFixture)
+          .getRepository(NoteEntityFixture)
           .save({ postId: first.id });
-        const loaded = await commentRepo.findOne({ where: Where.eq('id', id) });
+        const loaded = await noteRepo.findOne({ where: Where.eq('id', id) });
         if (!loaded) throw new Error('fixture precondition failed');
-        comment = loaded;
+        note = loaded;
       });
 
       it('applies a new foreign key', async () => {
-        await commentRepo.update(comment, { postId: second.id });
+        await noteRepo.update(note, { postId: second.id });
 
         const stored = await dataSource
-          .getRepository(CommentEntityFixture)
-          .findOneByOrFail({ id: comment.id });
+          .getRepository(NoteEntityFixture)
+          .findOneByOrFail({ id: note.id });
         expect(stored.postId).toBe(second.id);
-        expect(stored.version).toBe(comment.version + 1);
+        expect(stored.version).toBe(note.version + 1);
       });
 
       it('writes nothing the entity class initializes', async () => {
         await dataSource
-          .getRepository(CommentEntityFixture)
-          .update({ id: comment.id }, { status: 'published' });
+          .getRepository(NoteEntityFixture)
+          .update({ id: note.id }, { status: 'published' });
 
-        await commentRepo.upsert({ id: comment.id, body: 'upserted' });
+        await noteRepo.upsert({ id: note.id, body: 'upserted' });
 
         const stored = await dataSource
-          .getRepository(CommentEntityFixture)
-          .findOneByOrFail({ id: comment.id });
+          .getRepository(NoteEntityFixture)
+          .findOneByOrFail({ id: note.id });
         expect(stored).toEqual(
           expect.objectContaining({
             body: 'upserted',
@@ -176,44 +182,48 @@ describe('TypeOrmRepository (relations)', () => {
       });
 
       it('returns no relation the read did not join', async () => {
-        const found = await commentRepo.findOne({
-          where: Where.eq('id', comment.id),
+        const found = await noteRepo.findOne({
+          where: Where.eq('id', note.id),
         });
 
         expect(found && Object.keys(found).sort()).toEqual(
-          commentRepo.metadata.columns.map(({ name }) => name).sort(),
+          noteRepo.metadata.columns.map(({ name }) => name).sort(),
         );
-        expect(found).toBeInstanceOf(CommentEntityFixture);
+        expect(found).toBeInstanceOf(NoteEntityFixture);
       });
 
       it('returns no relation it did not load, even for a repository that allows eager relations', async () => {
-        const upserted = await eagerCommentRepo.upsert({
-          id: comment.id,
+        const { id } = await dataSource
+          .getRepository(EagerNoteEntityFixture)
+          .save({ postId: first.id });
+
+        const upserted = await eagerNoteRepo.upsert({
+          id,
           body: 'upserted',
         });
 
         expect(Object.keys(upserted).sort()).toEqual(
-          eagerCommentRepo.metadata.columns.map(({ name }) => name).sort(),
+          eagerNoteRepo.metadata.columns.map(({ name }) => name).sort(),
         );
       });
 
       it('returns a row an update can take back', async () => {
-        const updated = await commentRepo.update(comment, { body: 'first' });
+        const updated = await noteRepo.update(note, { body: 'first' });
 
-        await commentRepo.update(updated, { body: 'second' });
+        await noteRepo.update(updated, { body: 'second' });
 
         const stored = await dataSource
-          .getRepository(CommentEntityFixture)
-          .findOneByOrFail({ id: comment.id });
+          .getRepository(NoteEntityFixture)
+          .findOneByOrFail({ id: note.id });
         expect(stored.body).toBe('second');
       });
 
       it('keeps the foreign key when another column changes', async () => {
-        await commentRepo.update(comment, { body: 'edited' });
+        await noteRepo.update(note, { body: 'edited' });
 
         const stored = await dataSource
-          .getRepository(CommentEntityFixture)
-          .findOneByOrFail({ id: comment.id });
+          .getRepository(NoteEntityFixture)
+          .findOneByOrFail({ id: note.id });
         expect(stored).toEqual(
           expect.objectContaining({ body: 'edited', postId: first.id }),
         );

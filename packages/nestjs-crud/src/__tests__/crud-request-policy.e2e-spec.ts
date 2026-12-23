@@ -1,10 +1,11 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { ForbiddenException, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
-import { Operation } from '@concepta/nestjs-core';
+import { ActionEnum, Operation } from '@concepta/nestjs-core';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';
@@ -70,6 +71,19 @@ const OPERATIONS: {
   },
 ];
 
+/** The category each operation's CRUD context carries as its action. */
+const CATEGORY: Record<Operation, ActionEnum> = {
+  [Operation.List]: ActionEnum.READ,
+  [Operation.Read]: ActionEnum.READ,
+  [Operation.Create]: ActionEnum.CREATE,
+  [Operation.CreateBatch]: ActionEnum.CREATE,
+  [Operation.Update]: ActionEnum.UPDATE,
+  [Operation.Replace]: ActionEnum.UPDATE,
+  [Operation.Restore]: ActionEnum.UPDATE,
+  [Operation.Delete]: ActionEnum.DELETE,
+  [Operation.SoftDelete]: ActionEnum.DELETE,
+};
+
 describe.each([
   { name: 'forFeature', testModule: AppModuleFixture },
   { name: 'CCB Generated', testModule: AppCcbModuleFixture },
@@ -112,20 +126,30 @@ describe.each([
 
   afterEach(() => app.close());
 
-  it.each(OPERATIONS)(
+  test.for(OPERATIONS)(
     '$operation: asks the policy, with the CRUD context and the body',
-    async ({ operation, send, body }) => {
+    covers('CRUD-SEC-002', async ({ operation, send, body }) => {
       await send(supertest(app.getHttpServer()), photo.id);
 
       expect(requests).toHaveLength(1);
       expect(requests[0]?.ctx.operation).toEqual(operation);
       expect(requests[0]?.body).toEqual(body);
-    },
+    }),
   );
 
-  it.each(OPERATIONS)(
+  test.for(OPERATIONS)(
+    '$operation: the CRUD context’s action is the operation’s category',
+    covers('CRUD-SEC-024', async ({ operation, send }) => {
+      await send(supertest(app.getHttpServer()), photo.id);
+
+      expect(requests).toHaveLength(1);
+      expect(requests[0]?.ctx.action).toEqual(CATEGORY[operation]);
+    }),
+  );
+
+  test.for(OPERATIONS)(
     '$operation: a refusal stops it before anything runs',
-    async ({ send }) => {
+    covers('CRUD-SEC-001', async ({ send }) => {
       const photos = app.get(getDataSourceToken()).getRepository(PhotoFixture);
       const before = await photos.find({ withDeleted: true });
       refuse = true;
@@ -133,6 +157,6 @@ describe.each([
       await send(supertest(app.getHttpServer()), photo.id).expect(403);
 
       expect(await photos.find({ withDeleted: true })).toEqual(before);
-    },
+    }),
   );
 });

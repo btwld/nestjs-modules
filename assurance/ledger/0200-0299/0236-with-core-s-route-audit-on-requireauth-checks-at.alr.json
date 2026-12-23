@@ -1,0 +1,33 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-028.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "With core’s route audit on, requireAuth checks at startup that an authentication guard runs on every route not marked public.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "AUTHN-SEC-056",
+        "AUTHN-SEC-057",
+        "AUTHN-SEC-058",
+        "AUTHN-SEC-059",
+        "AUTHN-SEC-060",
+        "AUTHN-SEC-061",
+        "AUTHN-SEC-062"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-25T11:23:11-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-028",
+    "digest": "sha256:c4d9d75bfb55b4bf66da7c7916e6cb228691e5acf2a7b7d80f7c854f1947597e"
+  }
+}

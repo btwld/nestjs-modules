@@ -142,8 +142,9 @@ describe('transactionSettings on Postgres', () => {
   });
 
   it('rolls back a transaction whose setting fails, leaving the connection clean', async () => {
-    await expect(namesFor(TENANT_REFUSED)).rejects.toThrow(
-      'unrecognized configuration parameter',
+    await expect(namesFor(TENANT_REFUSED)).rejects.toHaveProperty(
+      'context.databaseMessage',
+      expect.stringContaining('unrecognized configuration parameter'),
     );
 
     const [{ open }] = await admin.query<{ open: number }[]>(

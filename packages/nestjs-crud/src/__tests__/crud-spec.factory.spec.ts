@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { ActionEnum, Operation, Spec } from '@concepta/nestjs-core';
 
 import { ActionSpecification } from '../infrastructure/specifications/action.specification.js';
@@ -123,20 +125,23 @@ describe('CrudSpec factory', () => {
       expect(spec).toBeInstanceOf(ActionSpecification);
     });
 
-    it('should not take an authority action no category is', () => {
-      // Soft delete and restore are categorized as DELETE and UPDATE, so
-      // matching them as actions would never match: it fails to compile.
-      // @ts-expect-error soft delete is not a category
-      CrudSpec.action(ActionEnum.SOFT_DELETE);
-      // @ts-expect-error restore is not a category
-      CrudSpec.action(ActionEnum.RESTORE);
+    it(
+      'should not take an authority action no category is',
+      covers('CRUD-SEC-024', () => {
+        // Soft delete and restore are categorized as DELETE and UPDATE, so
+        // matching them as actions would never match: it fails to compile.
+        // @ts-expect-error soft delete is not a category
+        CrudSpec.action(ActionEnum.SOFT_DELETE);
+        // @ts-expect-error restore is not a category
+        CrudSpec.action(ActionEnum.RESTORE);
 
-      expect(
-        CrudSpec.isDelete().isSatisfiedBy(
-          createContext(Operation.SoftDelete, ActionEnum.DELETE),
-        ),
-      ).toBe(true);
-    });
+        expect(
+          CrudSpec.isDelete().isSatisfiedBy(
+            createContext(Operation.SoftDelete, ActionEnum.DELETE),
+          ),
+        ).toBe(true);
+      }),
+    );
   });
 
   describe('action shortcuts', () => {
@@ -373,15 +378,18 @@ describe('CrudSpec factory', () => {
         ).toBe(true);
       });
 
-      it('should match SoftDelete operation', () => {
-        const spec = CrudSpec.isMutation();
+      it(
+        'should match SoftDelete operation',
+        covers('CRUD-FEAT-036', () => {
+          const spec = CrudSpec.isMutation();
 
-        expect(
-          spec.isSatisfiedBy(
-            createContext(Operation.SoftDelete, ActionEnum.DELETE),
-          ),
-        ).toBe(true);
-      });
+          expect(
+            spec.isSatisfiedBy(
+              createContext(Operation.SoftDelete, ActionEnum.DELETE),
+            ),
+          ).toBe(true);
+        }),
+      );
 
       it('should match Restore operation', () => {
         const spec = CrudSpec.isMutation();

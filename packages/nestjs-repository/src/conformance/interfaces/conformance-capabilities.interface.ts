@@ -57,7 +57,8 @@ export interface ConformanceCapabilitiesInterface {
    * declares, sets and clears it, and leaves soft-deleted rows out of reads.
    * An adapter that refuses it must refuse at startup an entity that declares
    * a remove date; its harness binds every fixture to an entity whose
-   * `removedAt` is an ordinary column.
+   * `removedAt` is an ordinary column, and gives `removableItem`, which the
+   * suite asserts is refused.
    */
   softDelete: ConformanceCapability;
 }

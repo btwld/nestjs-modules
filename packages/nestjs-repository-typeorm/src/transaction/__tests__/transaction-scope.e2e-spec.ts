@@ -8,6 +8,7 @@ import { getDataSourceToken } from '@nestjs/typeorm';
 import { AppContextHost } from '@concepta/nestjs-core';
 import {
   getDynamicRepositoryToken,
+  ReadOnlyScopeWriteException,
   type TransactionContextInterface,
   TransactionScope,
 } from '@concepta/nestjs-repository';
@@ -127,12 +128,12 @@ describe('TransactionScope — commits every active transaction (defect #1)', ()
   it('should leave the database untouched for a readOnly run through the repository', async () => {
     const ctx = new AppContextHost();
 
-    await txScope.runReadOnly(
-      ctx,
-      async (txCtx: TransactionContextInterface) => {
+    // The repository refuses the write before it reaches the database.
+    await expect(
+      txScope.runReadOnly(ctx, async (txCtx: TransactionContextInterface) => {
         return testRepository.create({ firstName: 'Alice' }, { ctx: txCtx });
-      },
-    );
+      }),
+    ).rejects.toThrow(ReadOnlyScopeWriteException);
 
     const result = await testRepository.find();
     expect(result).toEqual([]);

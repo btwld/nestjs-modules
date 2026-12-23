@@ -34,6 +34,11 @@ export function applyAssertTarget(
             message: `Decorator can only be applied to classes, but was applied at ${location}`,
           });
         }
+        if (typeof descriptorOrIndex === 'number') {
+          throw new CrudDecoratorException({
+            message: `Decorator can only be applied to classes, but was applied to constructor parameter ${descriptorOrIndex} of ${location}`,
+          });
+        }
         break;
 
       case CrudMetadataLookupTarget.Method:

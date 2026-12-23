@@ -67,6 +67,51 @@ describe('MutableAggregate', () => {
     expect(aggregate.meta.dateDeleted).toBeNull();
   });
 
+  describe('with a clock that moves 1ms on every read', () => {
+    const START = Date.UTC(2026, 0, 1);
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: START, toFake: ['Date'] });
+      const FakeDate = Date;
+      // A date made without a value reads the clock, which then moves on,
+      // so two reads never see the same instant.
+      class MovingDate extends FakeDate {
+        constructor(value?: number | string | Date) {
+          super(value ?? MovingDate.read());
+        }
+
+        private static read(): number {
+          const now = FakeDate.now();
+          vi.setSystemTime(now + 1);
+          return now;
+        }
+      }
+      vi.stubGlobal('Date', MovingDate);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    });
+
+    it('reads the clock once for its creation and update dates', () => {
+      const aggregate = new Mutable('a', { name: 'x' });
+
+      expect(aggregate.meta.dateCreated.getTime()).toEqual(START);
+      expect(aggregate.meta.dateUpdated.getTime()).toEqual(START);
+    });
+
+    it('reads the clock once for its deletion and update dates', () => {
+      const aggregate = new Mutable('a', { name: 'x' });
+      aggregate.stampDeleted();
+
+      const { dateDeleted, dateUpdated } = aggregate.meta;
+      expect(dateDeleted).toBeInstanceOf(Date);
+      expect(dateDeleted?.getTime()).toEqual(START + 1);
+      expect(dateUpdated.getTime()).toEqual(START + 1);
+    });
+  });
+
   it('bumps the version from a mutation method', () => {
     const aggregate = new Mutable('a', { name: 'x' });
     aggregate.rename('y');

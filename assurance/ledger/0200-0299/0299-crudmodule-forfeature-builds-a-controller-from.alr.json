@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-031.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "CrudModule.forFeature builds a controller from its crud options and imports the entity’s repository.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/crud.module.ts#CrudModule"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-025"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-031",
+    "digest": "sha256:037be4941bd82d84e126528207fe75b559585decb6d337934a81f45a66087136"
+  }
+}

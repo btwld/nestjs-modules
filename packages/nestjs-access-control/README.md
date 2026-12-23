@@ -537,10 +537,16 @@ data passes through a governed repository, so data a handler returns from
 elsewhere, such as a cache, isn't filtered by them.
 
 - each item of an array is filtered;
-- a response is a page when its `data` is an array and its `count`,
-  `total`, `page` and `pageCount` are numbers: each item of `data` is
-  filtered, the counters are kept, and the page's other fields filtered.
-  Otherwise `data` is filtered as an ordinary field;
+- a response is a page when `markPage` from `@concepta/nestjs-core` marked
+  it, as CRUD's list route does: each item of `data` is filtered, the
+  counters (`count`, `total`, `page`, `pageCount`, `limit`) are kept, and
+  the page's other fields filtered. A response only shaped like a page, with
+  an array `data` and numeric counters but no mark, is filtered as an
+  ordinary record, its counters included, and a field of one of its items
+  is kept only when the caller may read it both at its own path and under
+  `data`. A caller allowed only some fields then gets nothing of it, so a
+  custom list route that builds its own page should return
+  `markPage(page)`. Any other `data` is filtered as an ordinary field;
 - objects are filtered as they go over the wire, after `toJSON`. An
   instance with `toJSON` becomes the filtered plain result. An instance of
   your class without `toJSON` stays an instance of it, so a class
@@ -548,7 +554,10 @@ elsewhere, such as a cache, isn't filtered by them.
   that instance, getters and methods the caller may not read are blanked: a
   serializer cannot send them, and later code cannot call them;
 - a response with no fields, such as a string, cannot be filtered: it is
-  sent only to a caller who may read the resource.
+  sent only to a caller with a `read` allow naming no fields, one that
+  reads the resource as a whole;
+- a field with an empty key (`""`), at any depth, is never sent: no rule
+  can name it.
 
 Register a class serializer, such as `ClassSerializerInterceptor`,
 globally, in your root module's `providers`. It then runs after the filter,
@@ -558,6 +567,25 @@ returns: a class's property names. With
 route or controller (`@UseInterceptors`) runs before the filter on the way
 out, so there rule fields must name the serialized names: deny
 `socialSecurity`.
+
+Startup is refused when `ClassSerializerInterceptor`, or a class extending
+it, is registered application-wide where it would run before the filter:
+in a module imported after `AccessControlModule`, as a request-scoped
+`APP_INTERCEPTOR`, or with `app.useGlobalInterceptors(...)` in `main.ts`.
+Move it to your root module's providers, as a static (not request-scoped)
+`APP_INTERCEPTOR`:
+
+```ts
+@Module({
+  providers: [{ provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor }],
+})
+export class AppModule {}
+```
+
+The check runs only where the module registers its filter application-wide
+(not with `appFilter: false`). It does not see an interceptor added after
+`init()`, nor a serializer of another class: one of those imported after
+the module runs before the filter, so rules must name what it produces.
 
 A client that needs the id of what it created, but may not read the
 record, can be granted just that field:
@@ -654,12 +682,15 @@ Each one receives:
 
 | Method | Returns |
 | --- | --- |
-| `getQuery()` | the grant the call got through on (`AccessQueryInterface`): actor, action, resource |
+| `getQuery()` | a frozen copy of the grant the call got through on (`AccessQueryInterface`): actor, action, resource |
 | `getActor()` | who is acting |
 | `getContext()` | the call's context, as handlers receive it |
-| `getAbility()` | the caller's CASL ability (`AccessAbility`), for further checks |
+| `getAbility()` | a copy of the caller's CASL ability (`AccessAbility`), built for this service, for further checks |
 | `getRequest(property?)` | the request, or one of its properties; `undefined` outside HTTP |
 | `getExecutionContext()` | the route's execution context |
+
+Each service gets its own copies, so nothing it changes in them reaches
+the next service, the response filter or `assertFields`.
 
 In a handler, `AccessControlService.decision(ctx)` returns the same grant,
 an `AccessQueryInterface`: who is acting and the action and resource the
@@ -703,7 +734,10 @@ it throws `AccessControlException`.
 update touches. A handler that replaces a nested object whole, such as a
 JSON column, also touches the fields the body leaves out: pass the parent
 too, `[...accessFieldPaths(changes), 'profile']`, so a denied
-`profile.ssn` refuses the write.
+`profile.ssn` refuses the write. A body holding an empty key (`""`), at
+any depth, is listed with an empty segment (`''`, `profile.`), which every
+check refuses. That includes empty keys inside JSON-valued data, such as a
+JSON column's contents: field checks can't tell those from fields.
 
 Outside a checked route, in a command handler or in a message consumer
 acting for a system, inject `AccessControlService` and name the action:
@@ -742,7 +776,9 @@ On routes generated by `@concepta/nestjs-crud`, declare each operation's
 grant through `extraDecorators`, and register `AccessControlCrudPolicy` as
 CRUD's request policy, so field denies hold there as on routes you write.
 `@concepta/nestjs-crud` is an optional peer dependency: install it in your
-application.
+application. The types `AccessControlCrudPolicy` uses, such as
+`AccessControlService` and `AccessDecisionSourceInterface`, come from
+`@concepta/nestjs-access-control` itself; import them from there.
 
 ```ts
 import { AccessControlCrudPolicy } from '@concepta/nestjs-access-control/optional/crud';
@@ -777,15 +813,21 @@ Before each request runs, under the grant its route let the caller in on:
   or ordering by `salary` tells its value without showing it. `select` is
   left to the response filter and the repository. CRUD passes query fields
   (`select`, `filter`, `or`, `sort` and `s`) to the repository unrenamed,
-  so they name stored columns: when your response schema sends
-  `total_cents` as `total`, deny both. The deny on `total` hides it from
-  responses; the one on `total_cents` stops filtering and sorting by it.
-  This policy runs before CRUD's own checks: when your own grants allow
-  `read` only on named fields, with no authority deciding the resource, a
-  `filter`, `or`, `sort` or `s` field naming no column is a `403` with
-  refusal `field`. Otherwise CRUD checks the names itself (see CRUD's
-  [Query Fields](../nestjs-crud/README.md#query-fields)). A column refused
-  in the repository's authority is refused in every query, routes or not.
+  so they name stored columns, while rules name fields as the response
+  sends them. A `filter`, `or`, `sort` or `s` field that is not one of the
+  route's response paths is therefore a `403` with refusal `field`, for
+  every caller: a column your response schema renames, or leaves out,
+  can't be queried by its column name, and a field that names no column
+  is refused the same way. When the response schema's output can't be
+  described, as with a schema that transforms the record, every such
+  field is refused to a caller whose `read` of the resource any rule
+  naming fields limits, allow or deny; a caller with no field rule is left
+  to CRUD's own checks (see CRUD's
+  [Query Fields](../nestjs-crud/README.md#query-fields)). A field your
+  response schema renames, `total_cents` sent as `total`, can't yet be
+  filtered or sorted by either name: under `total` CRUD finds no column,
+  and `total_cents` is not a response path. A column refused in the
+  repository's authority is refused in every query, routes or not.
 - **Write bodies.** A create, an update and each item of a batch create may
   touch only fields the caller may write, as `assertFields` checks them. A
   create and a batch create also write the route's params into the row, so
@@ -852,7 +894,7 @@ build from both.
 
 | Option | Default | Purpose |
 | --- | --- | --- |
-| `settings.grants` | `{}` | `AccessGrants`: rules keyed `role:<name>` or `system:<name>`. Used, and checked at startup, only without a `grantsProvider`. |
+| `settings.grants` | `{}` | `AccessGrants`: rules keyed `role:<name>` or `system:<name>`. Used, and checked at startup, only without a `grantsProvider`; a feature's own are used over the root's `grantsProvider`. |
 | `actorResolver` | none | `AccessActorResolverInterface`: works out who is acting when a call carries no `ActorCtx`. |
 | `grantsProvider` | `StaticAccessGrantsProvider`, over `settings.grants` | `AccessGrantsProviderInterface`: supplies an actor's rules on every check. |
 | `authority` | none | `AccessControlAuthorityInterface`, `{ authority, except? }`: decides each route first, except on resources in `except` it doesn't govern; the actor's rules then only narrow. See [Sharing Rules with the Repository](#sharing-rules-with-the-repository). |
@@ -865,7 +907,9 @@ With `register`, register it once and import that module into every module
 whose controllers use the decorators: their guard needs
 `AccessControlService`. `forFeature` overrides options for one module and
 needs `forRoot` or `forRootAsync` beside it; it adds no response filter or
-actor overlay of its own.
+actor overlay of its own. Each option it gives replaces the root's, and its
+own `settings.grants` replace the root's `grantsProvider` too, unless it
+gives a `grantsProvider` of its own.
 
 ### Constructing by hand
 
@@ -898,7 +942,7 @@ on any route whose responses or fields must be checked.
 
 | Exception | Status | Fault | `errorCode` | When |
 | --- | --- | --- | --- | --- |
-| `AccessControlException` | 500 | `usage` | `ACCESS_CONTROL_ERROR` | The base of the others; thrown itself for a route with access query services but no grant, or `assertFields` outside a checked route |
+| `AccessControlException` | 500 | `internal`; `usage` where the module throws it | `ACCESS_CONTROL_ERROR` | The base of the others; thrown itself, as `usage`, for a route with access query services but no grant, `assertFields` outside a checked route, or a class serializer registered where it runs before the filter |
 | `AccessRefusedException` | 403 | `client` | `ACCESS_REFUSED_ERROR` | A call is refused |
 | `AccessRulesInvalidException` | 500 | `usage` | `ACCESS_RULES_INVALID_ERROR` | Access control's own rule set cannot be used. Under a shared `CaslAuthority`, unusable authority rules fail the route with `CaslAuthorityRulesInvalidException` (`CASL_AUTHORITY_RULES_INVALID_ERROR`) instead |
 
@@ -915,8 +959,8 @@ their name), and a `refusal`, one of `ACCESS_REFUSALS` (`AccessRefusal`):
 | --- | --- |
 | `no-actor` | Nobody is acting |
 | `no-grant` | No rule allows it |
-| `denied` | A deny refuses it (also names the first one's gate as `gate` when every deny of the whole resource that refused is `pending`) |
-| `field` | A field it touches is refused (also names the first refused field in `fields`, when one field is to blame, and its `gate` when every deny refusing it is `pending`) |
+| `denied` | A deny refuses it (also names the first one's gate as `gate` when every deny of the whole resource that refused is `pending` and an allow covers the resource) |
+| `field` | A field it touches is refused (also names the first refused field in `fields`, when one field is to blame, and its `gate` when every deny refusing it is `pending` and an allow covers the field) |
 | `access-query` | The route's access query service refused it |
 | `authority` | The module's authority refuses it (also names any pending decision as `gate`) |
 

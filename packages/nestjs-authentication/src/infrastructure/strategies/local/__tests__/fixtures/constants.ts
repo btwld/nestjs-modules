@@ -13,3 +13,13 @@ export const USER_SUCCESS: LocalCredentialsInterface = {
   passwordHash: LOGIN_SUCCESS.password,
   username: LOGIN_SUCCESS.username,
 };
+
+/** A username whose lookup fails, as it would while the user store is down. */
+export const STORE_DOWN_USERNAME = 'store_down_username';
+
+export const USER_INACTIVE: LocalCredentialsInterface = {
+  id: randomUUID(),
+  active: false,
+  passwordHash: LOGIN_SUCCESS.password,
+  username: 'inactive_username',
+};

@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { lastValueFrom, of, throwError } from 'rxjs';
 import { type Mocked } from 'vitest';
 
@@ -119,21 +120,24 @@ describe(TransactionalRunner.name, () => {
       expect(result).toBe('result');
     });
 
-    it('should wrap operation in transaction when @Transactional present', async () => {
-      class TestHandler {
-        @Transactional()
-        handle() {
-          return 'result';
+    it(
+      'should wrap operation in transaction when @Transactional present',
+      covers('REPOSITORY-FEAT-003', async () => {
+        class TestHandler {
+          @Transactional()
+          handle() {
+            return 'result';
+          }
         }
-      }
 
-      const handler = new TestHandler();
-      const context = createMockExecutionContext(handler.handle, TestHandler);
-      const operation = vi.fn().mockReturnValue(of('result'));
+        const handler = new TestHandler();
+        const context = createMockExecutionContext(handler.handle, TestHandler);
+        const operation = vi.fn().mockReturnValue(of('result'));
 
-      const result = await lastValueFrom(runner.run(context, operation));
-      expect(result).toBe('result');
-    });
+        const result = await lastValueFrom(runner.run(context, operation));
+        expect(result).toBe('result');
+      }),
+    );
 
     it('should handle errors from operation', async () => {
       class TestHandler {

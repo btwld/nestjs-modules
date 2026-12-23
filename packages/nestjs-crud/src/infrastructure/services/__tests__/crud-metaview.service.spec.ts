@@ -1,6 +1,14 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
+import { Where } from '@concepta/nestjs-repository';
+
+import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
+import { CrudAllow } from '../../decorators/routes/crud-allow.decorator.js';
+import { CrudExclude } from '../../decorators/routes/crud-exclude.decorator.js';
+import { CrudFilter } from '../../decorators/routes/crud-filter.decorator.js';
 import { CrudJoin } from '../../decorators/routes/crud-join.decorator.js';
+import { CrudParams } from '../../decorators/routes/crud-params.decorator.js';
 import { CrudRequestBodyBatch } from '../../decorators/routes/crud-request-body-batch.decorator.js';
 import { CrudRequestBody } from '../../decorators/routes/crud-request-body.decorator.js';
 import { CrudResponseResource } from '../../decorators/routes/crud-response-resource.decorator.js';
@@ -155,6 +163,166 @@ describe('CrudMetaview', () => {
       const result = metaview.getResponseResource(TestController, handler);
       expect(result).toBeUndefined();
     });
+  });
+
+  describe('getContextOptions (params)', () => {
+    it(
+      'uses a number id param when nothing configures params',
+      covers('CRUD-INV-025.proposal', () => {
+        class TestController {
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toEqual({
+          id: { field: 'id', type: 'number', primary: true },
+        });
+      }),
+    );
+
+    it(
+      'uses a string id param under @CrudController without request.params',
+      covers('CRUD-INV-025.proposal', () => {
+        @CrudController({ path: 'test', entity: 'test' })
+        class TestController {
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toEqual({
+          id: { field: 'id', type: 'string', primary: true },
+        });
+      }),
+    );
+
+    it(
+      'lets a method’s params replace the class’s',
+      covers('CRUD-SEC-036', () => {
+        @CrudParams({ id: { field: 'id', type: 'number', primary: true } })
+        class TestController {
+          @CrudParams({
+            slug: { field: 'slug', type: 'string', primary: true },
+          })
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toEqual({
+          slug: { field: 'slug', type: 'string', primary: true },
+        });
+      }),
+    );
+  });
+
+  describe('getContextOptions (restrictions only combine)', () => {
+    it(
+      'intersects a method allow with the class allow',
+      covers('CRUD-INV-024', () => {
+        @CrudAllow(['id', 'name', 'views'])
+        class TestController {
+          @CrudAllow(['name', 'views', 'secret'])
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.query?.allow).toEqual(['name', 'views']);
+      }),
+    );
+
+    it(
+      'keeps a lone method or class allow as given',
+      covers('CRUD-INV-024', () => {
+        @CrudAllow(['id', 'name'])
+        class ClassOnly {
+          testMethod() {}
+        }
+
+        class MethodOnly {
+          @CrudAllow(['name'])
+          testMethod() {}
+        }
+
+        expect(
+          metaview.getContextOptions(ClassOnly, ClassOnly.prototype.testMethod)
+            .query?.allow,
+        ).toEqual(['id', 'name']);
+        expect(
+          metaview.getContextOptions(
+            MethodOnly,
+            MethodOnly.prototype.testMethod,
+          ).query?.allow,
+        ).toEqual(['name']);
+      }),
+    );
+
+    it(
+      'unions a method exclude with the class exclude',
+      covers('CRUD-INV-024', () => {
+        @CrudExclude(['secret'])
+        class TestController {
+          @CrudExclude(['views'])
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.query?.exclude).toEqual(['views', 'secret']);
+      }),
+    );
+
+    it(
+      'ANDs a method filter list with the class filter list',
+      covers('CRUD-INV-024', () => {
+        @CrudFilter([Where.eq('isPublished', true)])
+        class TestController {
+          @CrudFilter([Where.gt('views', 1)])
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.query?.filter).toEqual([
+          Where.gt('views', 1),
+          Where.eq('isPublished', true),
+        ]);
+      }),
+    );
+
+    it(
+      'ANDs a method filter in search form with a class filter list',
+      covers('CRUD-INV-024', () => {
+        @CrudFilter([Where.eq('isPublished', true)])
+        class TestController {
+          @CrudFilter({ views: { $gt: 1 } })
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.query?.filter).toEqual([
+          Where.gt('views', 1),
+          Where.eq('isPublished', true),
+        ]);
+      }),
+    );
+
+    it(
+      'keeps a lone filter as given',
+      covers('CRUD-INV-024', () => {
+        @CrudFilter({ views: { $gt: 1 } })
+        class TestController {
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
+        expect(result.query?.filter).toEqual({ views: { $gt: 1 } });
+      }),
+    );
   });
 
   describe('getContextOptions (join)', () => {

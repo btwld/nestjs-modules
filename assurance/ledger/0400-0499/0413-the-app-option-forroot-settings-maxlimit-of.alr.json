@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-002.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[1]",
+    "digest": "sha256:f073b25c7a2d7f2e7e307d38990259a0e1ef559afbe08462291a8bec297a9008"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.settings.maxLimit` of @concepta/nestjs-crud (the switch of the override CRUD-OVR-001). When it is absent: A list route with no maxLimit of its own is capped at 100 (CRUD-SEC-031).",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets forRoot.settings.maxLimit; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-19T17:05:31-05:00"
+}

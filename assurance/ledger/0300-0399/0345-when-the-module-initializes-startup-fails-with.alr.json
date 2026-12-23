@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-034.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "When the module initializes, startup fails with REPOSITORY_BOOT_CHECK_FAILED for a transaction factory that was never registered because something it injects is request-scoped.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.checkTransactionFactories"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-034",
+    "digest": "sha256:649010b11e89b7a391d3b1b14ed7da376f78717c7a9237b3e02486675fd524e4"
+  }
+}

@@ -1,13 +1,13 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when `update` or `replace` is given data that would change
- * the primary key of the entity it was called on.
+ * the primary key of the entity it was called on, or when a row scope
+ * resolver changes the primary key an `upsert` or a delete names.
  *
  * Both take the row to write as their first argument; `data` supplies field
  * values, not a target. A primary key in `data` would otherwise decide the row
@@ -17,26 +17,33 @@ import {
  */
 export class PrimaryKeyImmutableException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     columns: string[];
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     columns: string[],
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       message:
         'Cannot change the primary key of %s via update or replace ' +
         '(column(s): %s) — the entity argument names the row to write',
-      messageParams: [entityName, columns.join(', ')],
+      messageParams: [entityKey, columns.join(', ')],
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, columns };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      columns,
+    };
     this.errorCode = 'PRIMARY_KEY_IMMUTABLE';
   }
 }

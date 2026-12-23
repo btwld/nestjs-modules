@@ -9,10 +9,10 @@ import { type PlainLiteralObject } from '@nestjs/common';
  *
  * Module-private and never exported, so only this package can mark a call.
  * A mark covers only the options object it was made with, and only on the
- * repository it names: hooks are handed the options object, so one passing
- * it on to another repository is decided there as its caller. Anything else
- * reaching a governed repository, cascade writes included, is decided as its
- * caller.
+ * repository it names. Hooks are handed a copy of it, never the marked
+ * object, so a hook passing it on to any repository, this one included, is
+ * decided as its caller. Anything else reaching a governed repository,
+ * cascade writes included, is decided as its caller.
  */
 const INTERNAL_CALLS = new WeakMap<object, object>();
 

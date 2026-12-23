@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when an update, replace, or upsert targets a row that is
@@ -11,19 +10,30 @@ import {
  * through `restore()`.
  */
 export class SoftDeletedImmutableException extends RuntimeException {
-  declare context: RuntimeException['context'] & { entityName: string };
+  declare context: RuntimeException['context'] & {
+    entityKey: string;
+    entityName?: string;
+  };
 
-  constructor(entityName: string, options?: RuntimeExceptionOptions) {
+  constructor(
+    entityKey: string,
+    options: EntityExceptionOptionsInterface = {},
+  ) {
+    const { entityName, ...runtime } = options;
     super({
       message:
         'Cannot mutate %s: the record is soft-deleted — restore it first',
-      messageParams: [entityName],
+      messageParams: [entityKey],
       httpStatus: HttpStatus.CONFLICT,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+    };
     this.errorCode = 'SOFT_DELETED_IMMUTABLE';
   }
 }

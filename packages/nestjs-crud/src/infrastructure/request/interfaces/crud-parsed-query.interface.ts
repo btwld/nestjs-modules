@@ -24,6 +24,5 @@ export interface CrudParsedQueryInterface<T extends PlainLiteralObject> {
   limit: number | undefined;
   offset: number | undefined;
   page: number | undefined;
-  cache: number | undefined;
   includeDeleted: number | undefined;
 }

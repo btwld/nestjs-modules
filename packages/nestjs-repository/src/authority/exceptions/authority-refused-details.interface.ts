@@ -7,9 +7,10 @@ import { type Actor } from '@concepta/nestjs-core';
 export interface AuthorityRefusedDetailsInterface {
   /**
    * `no-actor` when the call names no actor; `authority` when the authority
-   * refused the action, or a column it names.
+   * refused the action, or a column it names; `row-scope` when the entity's
+   * row scope refused it.
    */
-  refusal: 'no-actor' | 'authority';
+  refusal: 'no-actor' | 'authority' | 'row-scope';
   /** Who asked, when anyone did. */
   actor?: Actor;
   /** The decision still pending, when the authority reported one. */

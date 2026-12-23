@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type CrudParamsOptionsInterface } from '../../interfaces/crud-params-options.interface.js';
 import { CrudQueryParser } from '../crud-query.parser.js';
 import { CrudQueryParserException } from '../exceptions/crud-query-parser.exception.js';
@@ -21,7 +23,6 @@ const EMPTY_PARSED: CrudParsedQueryInterface<TestEntity> = {
   limit: undefined,
   offset: undefined,
   page: undefined,
-  cache: undefined,
   includeDeleted: undefined,
 };
 
@@ -72,16 +73,30 @@ describe('#request-query', () => {
           const test = qp.parseQuery({ foo: '' });
           expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
         });
-        it('should throw an error, 1', () => {
-          expect(
-            qp.parseQuery.bind(qp, { filter: 'foo||$invalid||bar' }),
-          ).toThrow(CrudQueryValidatorException);
-        });
-        it('should throw an error, 2', () => {
-          expect(qp.parseQuery.bind(qp, { filter: 'foo||$eq' })).toThrow(
-            CrudQueryParserException,
-          );
-        });
+        it(
+          'should throw an error, 1',
+          covers('CRUD-SEC-008', () => {
+            expect(
+              qp.parseQuery.bind(qp, { filter: 'foo||$invalid||bar' }),
+            ).toThrow(CrudQueryValidatorException);
+          }),
+        );
+        it(
+          'should throw an error, 2',
+          covers('CRUD-SEC-009', () => {
+            expect(qp.parseQuery.bind(qp, { filter: 'foo||$eq' })).toThrow(
+              CrudQueryParserException,
+            );
+          }),
+        );
+        test.for(['foo||$between||1', 'foo||$between||1,2,3'])(
+          'refuses %s, which does not give two values',
+          covers('CRUD-SEC-033', (filter) => {
+            expect(qp.parseQuery.bind(qp, { filter })).toThrow(
+              CrudQueryParserException,
+            );
+          }),
+        );
         it('should set array, 1', () => {
           const test = qp.parseQuery({ filter: 'foo||$eq||bar' });
           expect(test.getParsedQuery()).toEqual({
@@ -402,6 +417,26 @@ describe('#request-query', () => {
             ],
           });
         });
+        test.for([
+          { cond: 'filter', field: 'bar.name.foo' },
+          { cond: 'filter', field: '.name' },
+          { cond: 'filter', field: 'bar.' },
+          { cond: 'or', field: 'bar.name.foo' },
+          { cond: 'or', field: '.name' },
+          { cond: 'or', field: 'bar.' },
+        ])(
+          'should refuse $cond field $field: not relation.field',
+          covers('CRUD-SEC-010', ({ cond, field }) => {
+            expect(() =>
+              qp.parseQuery({ [cond]: [`${field}||$eq||test`] }),
+            ).toThrow(
+              expect.objectContaining({
+                errorCode: 'CRUD_QUERY_PARSER_ERROR',
+                httpStatus: 400,
+              }),
+            );
+          }),
+        );
       });
 
       describe('#parse or', () => {
@@ -423,6 +458,14 @@ describe('#request-query', () => {
             CrudQueryParserException,
           );
         });
+        test.for(['foo||$between||1', 'foo||$between||1,2,3'])(
+          'refuses %s, which does not give two values',
+          covers('CRUD-SEC-033', (or) => {
+            expect(qp.parseQuery.bind(qp, { or })).toThrow(
+              CrudQueryParserException,
+            );
+          }),
+        );
         it('should set array, 1', () => {
           const test = qp.parseQuery({ or: 'foo||$eq||bar' });
           expect(test.getParsedQuery()).toEqual({
@@ -569,11 +612,14 @@ describe('#request-query', () => {
           const test = qp.parseQuery({ foo: '' });
           expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
         });
-        it('should throw an error', () => {
-          expect(qp.parseQuery.bind(qp, { limit: 'a' })).toThrow(
-            CrudQueryValidatorException,
-          );
-        });
+        it(
+          'should throw an error',
+          covers('CRUD-SEC-013', () => {
+            expect(qp.parseQuery.bind(qp, { limit: 'a' })).toThrow(
+              CrudQueryValidatorException,
+            );
+          }),
+        );
         it('should set value', () => {
           const test = qp.parseQuery({ limit: '10' });
           expect(test.getParsedQuery()).toEqual({
@@ -629,27 +675,32 @@ describe('#request-query', () => {
         });
       });
 
-      describe('#parse cache', () => {
-        it('should set undefined, 1', () => {
-          const test = qp.parseQuery({ cache: '' });
-          expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
-        });
-        it('should set undefined, 2', () => {
-          const test = qp.parseQuery({ foo: '' });
-          expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
-        });
-        it('should throw an error', () => {
-          expect(qp.parseQuery.bind(qp, { cache: ['a'] })).toThrow(
-            CrudQueryValidatorException,
-          );
-        });
-        it('should set value', () => {
-          const test = qp.parseQuery({ cache: ['10'] });
-          expect(test.getParsedQuery()).toEqual({
-            ...EMPTY_PARSED,
-            cache: 10,
-          });
-        });
+      describe('#parse paging values', () => {
+        test.for([
+          { name: 'limit', value: '-1' },
+          { name: 'limit', value: '0.5' },
+          { name: 'offset', value: '-1' },
+          { name: 'offset', value: '0.5' },
+          { name: 'page', value: '-1' },
+          { name: 'page', value: '0.5' },
+        ])(
+          'refuses a $name of $value',
+          covers('CRUD-SEC-032', ({ name, value }) => {
+            expect(qp.parseQuery.bind(qp, { [name]: value })).toThrow(
+              CrudQueryValidatorException,
+            );
+          }),
+        );
+        test.for(['limit', 'offset', 'page'])(
+          'accepts a %s of 0',
+          covers('CRUD-SEC-032', (name) => {
+            const test = qp.parseQuery({ [name]: '0' });
+            expect(test.getParsedQuery()).toEqual({
+              ...EMPTY_PARSED,
+              [name]: 0,
+            });
+          }),
+        );
       });
 
       describe('#parse includeDeleted', () => {
@@ -681,16 +732,22 @@ describe('#request-query', () => {
         const test = qp.parseQuery({ foo: '' });
         expect(test.getParsedQuery()).toEqual(EMPTY_PARSED);
       });
-      it('should throw an error, 1', () => {
-        expect(qp.parseQuery.bind(qp, { s: 'invalid' })).toThrow(
-          CrudQueryParserException,
-        );
-      });
-      it('should throw an error, 2', () => {
-        expect(qp.parseQuery.bind(qp, { s: 'true' })).toThrow(
-          CrudQueryParserException,
-        );
-      });
+      it(
+        'should throw an error, 1',
+        covers('CRUD-SEC-011', () => {
+          expect(qp.parseQuery.bind(qp, { s: 'invalid' })).toThrow(
+            CrudQueryParserException,
+          );
+        }),
+      );
+      it(
+        'should throw an error, 2',
+        covers('CRUD-SEC-011', () => {
+          expect(qp.parseQuery.bind(qp, { s: 'true' })).toThrow(
+            CrudQueryParserException,
+          );
+        }),
+      );
       it('should parse search', () => {
         const test = qp.parseQuery({ s: '{"$or":[{"id":1},{"name":"foo"}]}' });
         expect(test.getParsedQuery()).toEqual({
@@ -698,30 +755,36 @@ describe('#request-query', () => {
           search: { $or: [{ id: 1 }, { name: 'foo' }] },
         });
       });
-      it('should suppress filter and or when search is present', () => {
-        const test = qp.parseQuery({
-          s: '{"$or":[{"id":1}]}',
-          filter: 'foo||$eq||bar',
-          or: 'foo||$ne||baz',
-        });
-        expect(test.getParsedQuery()).toEqual({
-          ...EMPTY_PARSED,
-          search: { $or: [{ id: 1 }] },
-        });
-      });
+      it(
+        'should suppress filter and or when search is present',
+        covers('CRUD-INV-028', () => {
+          const test = qp.parseQuery({
+            s: '{"$or":[{"id":1}]}',
+            filter: 'foo||$eq||bar',
+            or: 'foo||$ne||baz',
+          });
+          expect(test.getParsedQuery()).toEqual({
+            ...EMPTY_PARSED,
+            search: { $or: [{ id: 1 }] },
+          });
+        }),
+      );
     });
 
     describe('#parseParams', () => {
       it('should return instance of CrudQueryParser', () => {
         expect(qp.parseParams({}, {})).toBeInstanceOf(CrudQueryParser);
       });
-      it('should throw an error, 1', () => {
-        const params = { foo: 'bar' };
-        const options: CrudParamsOptionsInterface<TestEntity> = {};
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
+      it(
+        'should throw an error, 1',
+        covers('CRUD-SEC-015', () => {
+          const params = { foo: 'bar' };
+          const options: CrudParamsOptionsInterface<TestEntity> = {};
+          expect(qp.parseParams.bind(qp, params, options)).toThrow(
+            CrudQueryValidatorException,
+          );
+        }),
+      );
       it('should throw an error, 2', () => {
         const params = { foo: 'bar' };
         const options = {};
@@ -763,39 +826,56 @@ describe('#request-query', () => {
           CrudQueryValidatorException,
         );
       });
-      it('should set routeParams', () => {
-        const params = {
-          foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
-          bar: '1',
-          baz: 'string',
-          bigInt: '9007199254740999',
-        };
-        const options: CrudParamsOptionsInterface<TestEntity> = {
-          foo: { field: 'foo', type: 'uuid' },
-          bar: { field: 'bar', type: 'number' },
-          baz: { field: 'baz', type: 'string' },
-          bigInt: { field: 'bigInt', type: 'string' },
-        };
-        const test = qp.parseParams(params, options);
-        expect(test.getRouteParams()).toEqual({
-          foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
-          bar: 1,
-          baz: 'string',
-          bigInt: '9007199254740999',
-        });
-      });
-      it('should set routeParams with disabled validation', () => {
-        const params = {
-          foo: 'cb1751fd',
-          bar: '123',
-        };
-        const options: CrudParamsOptionsInterface<TestEntity> = {
-          foo: { disabled: true },
-          bar: { field: 'bar', type: 'number' },
-        };
-        const test = qp.parseParams(params, options);
-        expect(test.getRouteParams()).toEqual({ bar: 123 });
-      });
+      it(
+        'should set routeParams',
+        covers('CRUD-FEAT-020', () => {
+          const params = {
+            foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
+            bar: '1',
+            baz: 'string',
+            bigInt: '9007199254740999',
+          };
+          const options: CrudParamsOptionsInterface<TestEntity> = {
+            foo: { field: 'foo', type: 'uuid' },
+            bar: { field: 'bar', type: 'number' },
+            baz: { field: 'baz', type: 'string' },
+            bigInt: { field: 'bigInt', type: 'string' },
+          };
+          const test = qp.parseParams(params, options);
+          expect(test.getRouteParams()).toEqual({
+            foo: 'cb1751fd-7fcf-4eb5-b38e-86428b1fd88d',
+            bar: 1,
+            baz: 'string',
+            bigInt: '9007199254740999',
+          });
+        }),
+      );
+      // Options written for an older version may still say `disabled`.
+      const legacy = { disabled: true };
+
+      it(
+        'pins a path param whose options still say disabled',
+        covers('CRUD-SEC-016', () => {
+          const options: CrudParamsOptionsInterface<TestEntity> = {
+            foo: { ...legacy, field: 'foo', type: 'string' },
+            bar: { field: 'bar', type: 'number' },
+          };
+          const test = qp.parseParams({ foo: 'cb1751fd', bar: '123' }, options);
+          expect(test.getRouteParams()).toEqual({ foo: 'cb1751fd', bar: 123 });
+        }),
+      );
+
+      it(
+        'refuses a path param that says disabled but has no field or type',
+        covers('CRUD-SEC-015', () => {
+          const options: CrudParamsOptionsInterface<TestEntity> = {
+            foo: { ...legacy, primary: true },
+          };
+          expect(() => qp.parseParams({ foo: 'cb1751fd' }, options)).toThrow(
+            CrudQueryValidatorException,
+          );
+        }),
+      );
     });
 
     describe('#getParsedQuery', () => {
@@ -811,7 +891,6 @@ describe('#request-query', () => {
           limit: '10',
           offset: '5',
           page: '2',
-          cache: '60',
           includeDeleted: '1',
         });
         expect(qp.getParsedQuery()).toEqual({
@@ -825,7 +904,6 @@ describe('#request-query', () => {
           limit: 10,
           offset: 5,
           page: 2,
-          cache: 60,
           includeDeleted: 1,
         });
       });

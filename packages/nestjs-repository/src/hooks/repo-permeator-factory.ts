@@ -28,28 +28,31 @@ import {
   RepoHookStrategy,
 } from './repository-hook.decorators.js';
 
-type RunHooksFn = <T>(
+export type RunHooksFn = <T>(
   methodKey: HookMethodKeyType,
   payload: T,
   ctx: PlainLiteralObject | undefined,
   filter?: HookMethodFilter,
 ) => Promise<T>;
 
-type DescribeDatabaseErrorFn = (
+export type DescribeDatabaseErrorFn = (
   error: unknown,
 ) => RepositoryDatabaseErrorInterface | undefined;
 
-type FailedFn = (error: unknown, ctx: PlainLiteralObject | undefined) => void;
+export type FailedFn = (
+  error: unknown,
+  ctx: PlainLiteralObject | undefined,
+) => void;
 
 type Ctx = PlainLiteralObject;
 type HookCb = PassthroughPermeateCallback<Ctx>;
 
-type RepoPermeator<TIn, TOut, TResult = TOut> = IPermeator<
+export type RepoPermeator<TIn, TOut, TResult = TOut> = IPermeator<
   TIn,
   TOut,
   TIn,
   unknown,
-  Ctx,
+  PlainLiteralObject,
   TResult
 >;
 

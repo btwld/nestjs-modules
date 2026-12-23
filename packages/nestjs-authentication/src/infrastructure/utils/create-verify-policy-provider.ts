@@ -14,10 +14,14 @@ export function createVerifyPolicyProvider(rawOptionsToken: symbol): Provider {
     useFactory: (
       options: AuthenticationOptionsInterface,
       defaults: AuthenticationModuleDefaultsInterface,
-    ) =>
-      new VerifyPolicy({
+    ) => {
+      const given = options.settings?.mfa?.verify ?? {};
+      // each passcode field given replaces only that default
+      return new VerifyPolicy({
         ...defaults.mfa.verify,
-        ...(options.settings?.mfa?.verify ?? {}),
-      }),
+        ...given,
+        otp: { ...defaults.mfa.verify.otp, ...given.otp },
+      });
+    },
   };
 }

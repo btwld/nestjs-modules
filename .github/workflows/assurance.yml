@@ -1,0 +1,31 @@
+name: assurance
+
+# The Assurance Ledger history gate, from @tsyche/assurance-ledger's reusable
+# workflow (assurance/README.md, "CI"): only the base's code runs; the change's
+# ledger is taken as data and checked against the base's ledger. Its required
+# check is `ledger-gate / gate`. The change's own checks run in
+# assurance-self.yml, on another event, so no required check name is ever
+# reported by both events (a skipped job counts as passed). `uses:` is pinned
+# to a tsyche commit, so the gate changes only when this file does.
+
+on:
+  pull_request_target:
+    branches: ['feature/version-8', 'main']
+  push:
+    branches: ['feature/version-8', 'main']
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assurance-gate-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ledger-gate:
+    uses: MrMaz/tsyche/.github/workflows/assurance-gate.yml@21cc6bfc78acb3442700656a2bc099d536bf7008 # main, 2026-12-22
+    with:
+      ledger-dir: assurance
+      package-manager: pnpm
+      node-version: 22.x

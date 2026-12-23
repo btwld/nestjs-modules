@@ -76,16 +76,43 @@ describe(Otp.name, () => {
       expect(otp.category).toBe('auth');
     });
 
-    it('should use the same now for dateCreated and expirationDate', () => {
-      const otp = Otp.createWithId(eventContext, 'id-1', {
-        ...validProps,
-        expiresIn: '1h',
+    describe('with a clock that moves 1ms on every read', () => {
+      const START = Date.UTC(2026, 0, 1);
+
+      beforeEach(() => {
+        vi.useFakeTimers({ now: START, toFake: ['Date'] });
+        const FakeDate = Date;
+        // A date made without a value reads the clock, which then moves on,
+        // so two reads never see the same instant.
+        class MovingDate extends FakeDate {
+          constructor(value?: number | string | Date) {
+            super(value ?? MovingDate.read());
+          }
+
+          private static read(): number {
+            const now = FakeDate.now();
+            vi.setSystemTime(now + 1);
+            return now;
+          }
+        }
+        vi.stubGlobal('Date', MovingDate);
       });
 
-      const diff =
-        otp.expirationDate.getTime() - otp.meta.dateCreated.getTime();
-      // 1 hour = 3600000ms
-      expect(diff).toBe(3600000);
+      afterEach(() => {
+        vi.unstubAllGlobals();
+        vi.useRealTimers();
+      });
+
+      it('should use the same now for dateCreated, dateUpdated and expirationDate', () => {
+        const otp = Otp.createWithId(eventContext, 'id-1', {
+          ...validProps,
+          expiresIn: '1h',
+        });
+
+        expect(otp.meta.dateCreated.getTime()).toEqual(START);
+        expect(otp.meta.dateUpdated.getTime()).toEqual(START);
+        expect(otp.expirationDate.getTime()).toEqual(START + 3600000);
+      });
     });
   });
 

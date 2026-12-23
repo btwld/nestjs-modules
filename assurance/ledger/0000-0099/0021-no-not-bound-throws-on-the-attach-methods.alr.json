@@ -1,0 +1,40 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-015",
+  "title": "No \"not bound\" throws on the attach methods",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-013",
+      "content": {
+        "text": "A second attach of an authority to a repository fails with AUTHORITY_BOOT_CHECK_FAILED_ERROR and the first keeps deciding. An authority declared request-scoped, or request-scoped through a dependency, fails startup.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachAuthority",
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertResolversNotRequestScoped",
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.onModuleInit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-070",
+      "content": {
+        "text": "A repository is bound once and a row-scope resolver attached once; a second bind or attach fails with REPOSITORY_BOOT_CHECK_FAILED or ROW_SCOPE_BOOT_CHECK_FAILED.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#bindRepository",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachRowScope"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# No \"not bound\" throws on the attach methods\n\n## Context and Problem Statement\n\n`setAuthority` and `setRowScopeResolver` threw when the entry wasn't bound\nas governed or scoped. Only the package calls them, and only for governed or\nscoped entries.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: drop the \"not bound as governed/scoped\" throw from both\nmethods, and keep the write-once \"already attached\" throw.\n`setRowScopeResolver` used that check to narrow `binding.rowScope` for the\nresolver's name in its column failures, so the narrowing gets a type-safe\nreplacement rather than keeping the throw for it.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-013 and SEC-070, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:4800a46b0b5e1acdf6e0ba2c79ca458dc350167b38f3a5c0dbad019c77d31af0"
+    }
+  ]
+}

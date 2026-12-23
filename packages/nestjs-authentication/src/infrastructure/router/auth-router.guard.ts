@@ -51,13 +51,16 @@ export class AuthRouterGuard implements CanActivate {
 
     // Handle callback case (when code is present)
     if (code) {
-      const callbackProvider = provider ?? this.extractProviderFromState(state);
+      // Trimmed before the check, so a provider of spaces is missing too.
+      const callbackProvider = (
+        provider ?? this.extractProviderFromState(state)
+      )?.trim();
 
       if (!callbackProvider) {
         throw new AuthRouterProviderMissingException();
       }
 
-      return this.executeProviderGuard(callbackProvider.trim(), context);
+      return this.executeProviderGuard(callbackProvider, context);
     }
 
     // Handle initial authorization request
@@ -118,6 +121,7 @@ export class AuthRouterGuard implements CanActivate {
         {
           httpStatus: HttpStatus.INTERNAL_SERVER_ERROR,
           fault: 'internal',
+          originalError: error,
         },
       );
     }
@@ -140,14 +144,20 @@ export class AuthRouterGuard implements CanActivate {
   }
 
   /**
-   * Get the guard instance for the given provider.
-   * Similar to CacheService.getAssignmentRepo()
+   * Gets the guard registered for the provider, among the guards record's
+   * own entries only.
    *
    * @param provider - The Auth Router provider name
    */
   protected getProviderGuard(provider: string): CanActivate {
-    // Get the guard instance from the injected guards record
-    const guardInstance = this.allAuthRouterGuards[provider];
+    // Only the record's own entries are providers: a name it inherits, such
+    // as constructor, is not one.
+    const guardInstance = Object.prototype.hasOwnProperty.call(
+      this.allAuthRouterGuards,
+      provider,
+    )
+      ? this.allAuthRouterGuards[provider]
+      : undefined;
 
     if (!guardInstance) {
       throw new AuthRouterProviderNotSupportedException(provider);

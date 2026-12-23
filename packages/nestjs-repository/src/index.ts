@@ -35,6 +35,8 @@ export {
   RepositoryAdapterRegistration,
   RepositoryRootAsyncOptions,
   RepositoryRootOptions,
+  RepositoryRootRegistrationOptions,
+  RepositoryAdapterRegistrations,
 } from './interfaces/repository-root-options.interface.js';
 export { RepositoryModuleOptionsInterface } from './interfaces/repository-module-options.interface.js';
 export { RepositoryAuthorityOptionsInterface } from './interfaces/repository-authority-options.interface.js';
@@ -92,6 +94,14 @@ export {
   ACTIVITY_COLUMNS,
 } from './activity/interfaces/activity.interface.js';
 export { ActivityRegistration } from './activity/interfaces/activity-registration.interface.js';
+export { ActivityBinding } from './activity/interfaces/activity-binding.interface.js';
+
+// ═══════════════════════════════════════════════════════════════════
+// Cascade and authority
+// ═══════════════════════════════════════════════════════════════════
+export { CascadeRelation } from './cascade/cascade-relation.interface.js';
+export { CascadeRemoval, CascadeSync } from './cascade/cascade-writer.js';
+export { AuthorizedCallInterface } from './authority/interfaces/authorized-call.interface.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // Exceptions
@@ -102,6 +112,8 @@ export { EntityAlreadyExistsException } from './exceptions/entity-already-exists
 export { EntityNotFoundException } from './exceptions/entity-not-found.exception.js';
 export { PrimaryKeyImmutableException } from './exceptions/primary-key-immutable.exception.js';
 export { RelationWriteException } from './exceptions/relation-write.exception.js';
+export { DeleteDateWriteException } from './exceptions/delete-date-write.exception.js';
+export { ReadOnlyScopeWriteException } from './exceptions/read-only-scope-write.exception.js';
 export { CascadeWriteException } from './exceptions/cascade-write.exception.js';
 export { UnknownColumnException } from './exceptions/unknown-column.exception.js';
 export { InvalidColumnValueException } from './exceptions/invalid-column-value.exception.js';
@@ -114,12 +126,18 @@ export { AuthorityBootException } from './authority/exceptions/authority-boot.ex
 export { AppendOnlyViolationException } from './write-policy/exceptions/append-only-violation.exception.js';
 export { WritePolicyBootException } from './write-policy/exceptions/write-policy-boot.exception.js';
 export { CorrectionChainDepthException } from './write-policy/exceptions/correction-chain-depth.exception.js';
+export { CorrectionChainCycleException } from './write-policy/exceptions/correction-chain-cycle.exception.js';
 export { ActivityBootException } from './activity/exceptions/activity-boot.exception.js';
 export { ActivityWriteException } from './activity/exceptions/activity-write.exception.js';
+export { ActivityWriteExceptionOptionsInterface } from './activity/exceptions/activity-write-exception-options.interface.js';
 export { HookBootException } from './exceptions/hook-boot.exception.js';
 export { RepositoryBootException } from './exceptions/repository-boot.exception.js';
 export { RepositoryUnboundException } from './exceptions/repository-unbound.exception.js';
+export { RepositoryInternalException } from './exceptions/repository-internal.exception.js';
 export { RepositoryQueryException } from './exceptions/repository-query.exception.js';
+export { RepositoryWriteRefusedException } from './exceptions/repository-write-refused.exception.js';
+export { RepositoryQueryExceptionOptionsInterface } from './exceptions/repository-query-exception-options.interface.js';
+export { EntityExceptionOptionsInterface } from './exceptions/entity-exception-options.interface.js';
 export { RepositoryDatabaseException } from './exceptions/repository-database.exception.js';
 export { RepositoryDatabaseErrorInterface } from './repository/interfaces/repository-database-error.interface.js';
 export { OptimisticLockException } from './exceptions/optimistic-lock.exception.js';
@@ -138,9 +156,15 @@ export { TransactionScopeFailedException } from './exceptions/transaction-scope-
 // ═══════════════════════════════════════════════════════════════════
 export { TransactionFactoryInterface } from './interfaces/transaction-factory.interface.js';
 export { TransactionManager } from './transaction/transaction-manager.js';
+export { TransactionManagerInterface } from './transaction/interfaces/transaction-manager.interface.js';
+export { TransactionFactoryRegistry } from './transaction/transaction-factory-registry.js';
+export { TransactionQueue } from './transaction/transaction-queue.js';
 export { TransactionScope } from './transaction/transaction-scope.js';
 export { TransactionRunOptions } from './transaction/interfaces/transaction-run-options.interface.js';
-export { RepoCtx } from './context/interfaces/repository-context.interface.js';
+export {
+  RepoCtx,
+  RepositoryContextInterface,
+} from './context/interfaces/repository-context.interface.js';
 export { TrxCtx } from './transaction/interfaces/transaction-context.interface.js';
 export { TransactionalRunner } from './transaction/transactional-runner.js';
 export {
@@ -154,7 +178,13 @@ export { TransactionInterceptor } from './interceptors/transaction.interceptor.j
 // ═══════════════════════════════════════════════════════════════════
 // Permeators
 // ═══════════════════════════════════════════════════════════════════
-export { RepoPermeatorFactory } from './hooks/repo-permeator-factory.js';
+export {
+  RepoPermeatorFactory,
+  RepoPermeator,
+  RunHooksFn,
+  DescribeDatabaseErrorFn,
+  FailedFn,
+} from './hooks/repo-permeator-factory.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // Hooks
@@ -268,6 +298,7 @@ export { RepositoryRelationMetadataInterface } from './repository/interfaces/rep
 
 // Repository option types
 export {
+  RepositoryBaseOptions,
   RepositoryFindOneOptions,
   RepositoryFindOptions,
   RepositoryCountOptions,

@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import request from 'supertest';
 
 import { type INestApplication } from '@nestjs/common';
@@ -90,23 +91,26 @@ describe('CRUD request body — controller-level-only schema (#467)', () => {
     expect(refCount).toBeGreaterThanOrEqual(2);
   });
 
-  it('validates the create body against the controller-level schema, not just documents it', async () => {
-    const server = app.getHttpServer();
+  it(
+    'validates the create body against the controller-level schema, not just documents it',
+    covers('CRUD-SEC-026', async () => {
+      const server = app.getHttpServer();
 
-    await request(server).post('/photo-body-fallback').send({}).expect(400);
+      await request(server).post('/photo-body-fallback').send({}).expect(400);
 
-    const validBody = {
-      id: '11111111-1111-1111-1111-111111111111',
-      name: 'test photo',
-      description: 'a photo',
-      filename: 'test.jpg',
-      views: 0,
-      isPublished: true,
-      deletedAt: null,
-    };
-    await request(server)
-      .post('/photo-body-fallback')
-      .send(validBody)
-      .expect(201);
-  });
+      const validBody = {
+        id: '11111111-1111-1111-1111-111111111111',
+        name: 'test photo',
+        description: 'a photo',
+        filename: 'test.jpg',
+        views: 0,
+        isPublished: true,
+        deletedAt: null,
+      };
+      await request(server)
+        .post('/photo-body-fallback')
+        .send(validBody)
+        .expect(201);
+    }),
+  );
 });

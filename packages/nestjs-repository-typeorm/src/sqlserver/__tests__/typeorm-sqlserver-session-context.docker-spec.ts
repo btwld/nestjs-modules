@@ -165,7 +165,10 @@ describe('sessionContext on SQL Server', () => {
       txScope.run(tenantCtx(TENANT_A), (txCtx) =>
         orders.create({ tenantId: TENANT_B, name: 'b-2' }, { ctx: txCtx }),
       ),
-    ).rejects.toThrow('block predicate');
+    ).rejects.toHaveProperty(
+      'context.databaseMessage',
+      expect.stringContaining('block predicate'),
+    );
 
     expect(await namesFor(TENANT_B)).toEqual(['b-1']);
   });

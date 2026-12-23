@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-033.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options, and passes host, version, scope and durable to Nest’s @Controller().",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-controller.decorator.ts#CrudController"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-INV-025"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-28T16:40:57-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-033",
+    "digest": "sha256:67f04e58ac3795ade177759bebdaa6b28eb34b434c7d26548144720c571a812b"
+  }
+}

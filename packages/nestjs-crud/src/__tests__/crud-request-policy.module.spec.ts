@@ -1,7 +1,18 @@
-import { Inject, Injectable, Module, type DynamicModule } from '@nestjs/common';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
+import {
+  Inject,
+  Injectable,
+  Logger,
+  Module,
+  type DynamicModule,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';
+import {
+  CRUD_NO_REQUEST_POLICY_WARNING,
+  CRUD_REQUEST_POLICY_TOKEN,
+} from '../crud.constants.js';
 import { CrudModule } from '../crud.module.js';
 import { CrudAllowAllPolicy } from '../infrastructure/policies/crud-allow-all.policy.js';
 import { type CrudRequestPolicyInterface } from '../infrastructure/policies/interfaces/crud-request-policy.interface.js';
@@ -28,18 +39,23 @@ async function probedWith(imports: DynamicModule[]) {
 }
 
 describe('CRUD request policy registration', () => {
-  it('uses the root policy in a module registering CRUD without one', async () => {
-    const root = policy();
+  it(
+    'uses the root policy in a module registering CRUD without one',
+    covers(['CRUD-SEC-003', 'CRUD-FEAT-030'], async () => {
+      const root = policy();
 
-    @Module({ imports: [CrudModule.register({})], providers: [PolicyProbe] })
-    class FeatureModule {}
+      @Module({ imports: [CrudModule.register({})], providers: [PolicyProbe] })
+      class FeatureModule {}
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [CrudModule.forRoot({ requestPolicy: root }), FeatureModule],
-    }).compile();
+      const moduleRef = await Test.createTestingModule({
+        imports: [CrudModule.forRoot({ requestPolicy: root }), FeatureModule],
+      }).compile();
 
-    expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(root);
-  });
+      expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(
+        root,
+      );
+    }),
+  );
 
   it('uses the root policy given asynchronously', async () => {
     const root = policy();
@@ -59,25 +75,86 @@ describe('CRUD request policy registration', () => {
     expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(root);
   });
 
-  it('uses a registered module’s own policy when it gives one', async () => {
-    const own = policy();
+  it(
+    'uses a registered module’s own policy when it gives one',
+    covers(['CRUD-SEC-003', 'CRUD-FEAT-028'], async () => {
+      const own = policy();
 
-    @Module({
-      imports: [CrudModule.register({ requestPolicy: own })],
-      providers: [PolicyProbe],
-    })
-    class FeatureModule {}
+      @Module({
+        imports: [CrudModule.register({ requestPolicy: own })],
+        providers: [PolicyProbe],
+      })
+      class FeatureModule {}
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [CrudModule.forRoot({ requestPolicy: policy() }), FeatureModule],
-    }).compile();
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CrudModule.forRoot({ requestPolicy: policy() }),
+          FeatureModule,
+        ],
+      }).compile();
 
-    expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(own);
-  });
+      expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(own);
+    }),
+  );
 
-  it('lets every request run without any policy', async () => {
-    expect(await probedWith([CrudModule.register({})])).toBeInstanceOf(
-      CrudAllowAllPolicy,
+  it(
+    'lets every request run without any policy',
+    covers('CRUD-FEAT-028', async () => {
+      expect(await probedWith([CrudModule.register({})])).toBeInstanceOf(
+        CrudAllowAllPolicy,
+      );
+    }),
+  );
+
+  describe('the warning when no policy is set anywhere', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    test.for([
+      { name: 'forRoot alone', imports: () => [CrudModule.forRoot({})] },
+      { name: 'register alone', imports: () => [CrudModule.register({})] },
+      {
+        name: 'forRoot and register',
+        imports: () => [CrudModule.forRoot({}), CrudModule.register({})],
+      },
+    ])(
+      'warns once at startup: $name',
+      covers('CRUD-FEAT-041', async ({ imports }) => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await probedWith(imports());
+
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn).toHaveBeenCalledWith(CRUD_NO_REQUEST_POLICY_WARNING);
+      }),
+    );
+
+    test.for([
+      {
+        name: 'forRoot gives one',
+        imports: () => [
+          CrudModule.forRoot({ requestPolicy: policy() }),
+          CrudModule.register({}),
+        ],
+      },
+      {
+        name: 'register gives one',
+        imports: () => [CrudModule.register({ requestPolicy: policy() })],
+      },
+      {
+        name: 'allow-all given on purpose',
+        imports: () => [
+          CrudModule.forRoot({ requestPolicy: new CrudAllowAllPolicy() }),
+        ],
+      },
+    ])(
+      'does not warn when a policy is given: $name',
+      covers('CRUD-FEAT-041', async ({ imports }) => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await probedWith(imports());
+
+        expect(warn).not.toHaveBeenCalled();
+      }),
     );
   });
 });

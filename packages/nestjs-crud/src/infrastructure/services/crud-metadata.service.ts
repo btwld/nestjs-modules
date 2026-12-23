@@ -1,8 +1,4 @@
-import {
-  applyDecorators,
-  type CustomDecorator,
-  type Type,
-} from '@nestjs/common';
+import { type CustomDecorator, type Type } from '@nestjs/common';
 import {
   type CreateDecoratorOptions,
   type ReflectableDecorator,
@@ -10,6 +6,7 @@ import {
 } from '@nestjs/core';
 
 import { applyAssertTarget } from '../decorators/util/apply-assert-target.decorator.js';
+import { composeDecorators } from '../decorators/util/compose-decorators.js';
 
 /**
  * Metadata target type for reflection operations.
@@ -17,7 +14,6 @@ import { applyAssertTarget } from '../decorators/util/apply-assert-target.decora
  */
 // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
 type CrudMetadataTarget = Type | Function;
-
 /**
  * Lookup target for metadata retrieval.
  */
@@ -96,7 +92,7 @@ export class CrudMetadata {
           ? [applyAssertTarget(lookupTarget)]
           : [applyAssertTarget(lookupTarget), baseDecoratorFn(opts)];
 
-      return Object.assign(applyDecorators(...decorators), {
+      return Object.assign(composeDecorators(...decorators), {
         KEY: baseDecoratorFn.KEY,
       });
     };

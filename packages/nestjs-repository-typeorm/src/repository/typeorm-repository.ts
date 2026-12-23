@@ -264,10 +264,10 @@ export abstract class TypeOrmRepository<
   protected neverWhere(): FindOptionsWhere<Entity> {
     const anchor = this.getPrimaryColumn() ?? this.metadata.columns[0]?.name;
     if (!anchor) {
-      throw new RuntimeException({
+      throw this.entityError({
         message:
           'Cannot render an always-false where clause for "%s": entity has no columns',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'internal',
       });
     }
@@ -639,9 +639,9 @@ export abstract class TypeOrmRepository<
     const primaryColumn = this.getPrimaryColumn();
     if (primaryColumn !== undefined) {
       if (saved[primaryColumn] === undefined) {
-        throw new RuntimeException({
+        throw this.entityError({
           message: 'Upsert of "%s" left primary key column "%s" unset',
-          messageParams: [this.metadata.name, primaryColumn],
+          messageParams: [this.entityKey, primaryColumn],
           fault: 'internal',
         });
       }
@@ -659,9 +659,9 @@ export abstract class TypeOrmRepository<
     });
 
     if (!result) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Entity "%s" not found after upsert',
-        messageParams: [this.metadata.name],
+        messageParams: [this.entityKey],
         fault: 'internal',
       });
     }
@@ -707,9 +707,9 @@ export abstract class TypeOrmRepository<
   ): Promise<Entity> {
     const primaryColumn = this.getPrimaryColumn();
     if (primaryColumn === undefined) {
-      throw new RuntimeException({
+      throw this.entityError({
         message: 'Cannot %s "%s": the entity has no primary key column',
-        messageParams: [operation, this.metadata.name],
+        messageParams: [operation, this.entityKey],
         fault: 'usage',
       });
     }
@@ -719,7 +719,11 @@ export abstract class TypeOrmRepository<
 
     return this.withRepo(ctx, async (repo, inRun) => {
       if (!(await this.lockRow(repo, primaryWhere, inRun))) {
-        throw new EntityNotFoundException(this.metadata.name, operation);
+        throw new EntityNotFoundException(
+          this.entityKey,
+          operation,
+          this.entityNamed,
+        );
       }
       return this.saveData(repo, primaryWhere, data, operation, inRun);
     });
@@ -761,7 +765,11 @@ export abstract class TypeOrmRepository<
       lock: inRun ? this.rereadLock : undefined,
     });
     if (!row) {
-      throw new EntityNotFoundException(this.metadata.name, operation);
+      throw new EntityNotFoundException(
+        this.entityKey,
+        operation,
+        this.entityNamed,
+      );
     }
     return this.toResult(row, {});
   }
@@ -799,7 +807,7 @@ export abstract class TypeOrmRepository<
       lockWhere[guard.column] = guard.value;
 
       if (!(await this.lockRow(repo, lockWhere, inRun, lock))) {
-        throw new OptimisticLockException(this.metadata.name);
+        throw new OptimisticLockException(this.entityKey, this.entityNamed);
       }
 
       return op(repo, primaryWhere, inRun);
@@ -908,7 +916,11 @@ export abstract class TypeOrmRepository<
       lock: inRun ? this.deleteLock : undefined,
     });
     if (stored.length < keys.length) {
-      throw new EntityNotFoundException(this.metadata.name, operation);
+      throw new EntityNotFoundException(
+        this.entityKey,
+        operation,
+        this.entityNamed,
+      );
     }
   }
 
@@ -961,7 +973,11 @@ export abstract class TypeOrmRepository<
     ): Promise<Entity> => {
       const stored = await this.lockRow(repo, primaryWhere, inRun);
       if (!stored) {
-        throw new EntityNotFoundException(this.metadata.name, operation);
+        throw new EntityNotFoundException(
+          this.entityKey,
+          operation,
+          this.entityNamed,
+        );
       }
       // A row already where the operation would put it is not written, so
       // its version stays: TypeORM 0.3 writes, and bumps the version, on any

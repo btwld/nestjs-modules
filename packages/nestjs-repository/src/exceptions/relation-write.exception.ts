@@ -1,9 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 
-import {
-  RuntimeException,
-  type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+import { RuntimeException } from '@concepta/nestjs-core';
+
+import { type EntityExceptionOptionsInterface } from './entity-exception-options.interface.js';
 
 /**
  * Exception thrown when a write payload carries a relation.
@@ -15,35 +14,43 @@ import {
  */
 export class RelationWriteException extends RuntimeException {
   declare context: RuntimeException['context'] & {
-    entityName: string;
+    entityKey: string;
+    entityName?: string;
     relation: string;
     foreignKey: string[];
   };
 
   constructor(
-    entityName: string,
+    entityKey: string,
     relation: string,
     foreignKey: string[],
-    options?: RuntimeExceptionOptions,
+    options: EntityExceptionOptionsInterface = {},
   ) {
+    const { entityName, ...runtime } = options;
     super({
       ...(foreignKey.length
         ? {
             message: 'Cannot write %s.%s — send its foreign key %s instead',
-            messageParams: [entityName, relation, foreignKey.join(', ')],
+            messageParams: [entityKey, relation, foreignKey.join(', ')],
           }
         : {
             message:
               'Cannot write %s.%s — it would change rows in another table. ' +
               'Write those rows through their own repository',
-            messageParams: [entityName, relation],
+            messageParams: [entityKey, relation],
           }),
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
-      ...options,
+      ...runtime,
     });
 
-    this.context = { ...this.context, entityName, relation, foreignKey };
+    this.context = {
+      ...this.context,
+      entityKey,
+      ...(entityName === undefined ? {} : { entityName }),
+      relation,
+      foreignKey,
+    };
     this.errorCode = 'RELATION_WRITE_REFUSED';
   }
 }

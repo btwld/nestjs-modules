@@ -177,7 +177,8 @@ describe('transactionSettings on the Drizzle Postgres adapter', () => {
   it('rolls back a transaction whose setting fails, with the database error', async () => {
     const before = await notes.count();
 
-    await expect(createIn(TENANT_REFUSED, 'refused')).rejects.toThrow(
+    await expect(createIn(TENANT_REFUSED, 'refused')).rejects.toHaveProperty(
+      'context.databaseMessage',
       'unrecognized configuration parameter "no-dot-is-refused"',
     );
 

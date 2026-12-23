@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller } from '@nestjs/common';
 
 import { ActionEnum } from '@concepta/nestjs-core';
@@ -18,12 +20,15 @@ describe('@AccessControlSoftDeleteOne', () => {
 
   const controller = new TestController();
 
-  it('should grant the soft delete action', () => {
-    const grants = Reflect.getMetadata(
-      ACCESS_CONTROL_MODULE_GRANT_METADATA,
-      controller.softDeleteOne,
-    );
+  it(
+    'should grant the soft delete action',
+    covers(['ACCESS-SEC-016', 'ACCESS-FEAT-012'], () => {
+      const grants = Reflect.getMetadata(
+        ACCESS_CONTROL_MODULE_GRANT_METADATA,
+        controller.softDeleteOne,
+      );
 
-    expect(grants).toEqual([{ resource, action: ActionEnum.SOFT_DELETE }]);
-  });
+      expect(grants).toEqual([{ resource, action: ActionEnum.SOFT_DELETE }]);
+    }),
+  );
 });

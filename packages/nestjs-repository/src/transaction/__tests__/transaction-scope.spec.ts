@@ -1,4 +1,6 @@
-import { Logger } from '@nestjs/common';
+import { covers } from '@tsyche/assurance-ledger/covers';
+
+import { Logger, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import { AppContextHost, OverlayRef } from '@concepta/nestjs-core';
@@ -104,30 +106,33 @@ describe(TransactionScope.name, () => {
       });
     });
 
-    it('should create the adapter transaction once, with the context the scope runs under', async () => {
-      const TenantCtx = new OverlayRef<'withTenant', { tenantId: string }>(
-        'withTenant',
-      );
-      const ctx = new AppContextHost();
-      ctx.defineOverlay(TenantCtx, { tenantId: 't-1' });
-      const seen: string[] = [];
-      const create = vi.fn((host: AppContextHost) => {
-        seen.push(host.with(TenantCtx).tenantId);
-        return createMockTransaction();
-      });
-      mockRegistry.register('typeorm:default', { create });
-
-      await transaction.run(ctx, async (txCtx) => {
-        await txCtx.trx.getOrStart('typeorm:default');
-        await transaction.run(ctx, (inner) =>
-          inner.trx.getOrStart('typeorm:default'),
+    it(
+      'should create the adapter transaction once, with the context the scope runs under',
+      covers(['REPOSITORY-INV-009', 'REPOSITORY-FEAT-026'], async () => {
+        const TenantCtx = new OverlayRef<'withTenant', { tenantId: string }>(
+          'withTenant',
         );
-      });
+        const ctx = new AppContextHost();
+        ctx.defineOverlay(TenantCtx, { tenantId: 't-1' });
+        const seen: string[] = [];
+        const create = vi.fn((host: AppContextHost) => {
+          seen.push(host.with(TenantCtx).tenantId);
+          return createMockTransaction();
+        });
+        mockRegistry.register('typeorm:default', { create });
 
-      expect(create).toHaveBeenCalledTimes(1);
-      expect(create.mock.calls[0][0]).toBe(ctx);
-      expect(seen).toEqual(['t-1']);
-    });
+        await transaction.run(ctx, async (txCtx) => {
+          await txCtx.trx.getOrStart('typeorm:default');
+          await transaction.run(ctx, (inner) =>
+            inner.trx.getOrStart('typeorm:default'),
+          );
+        });
+
+        expect(create).toHaveBeenCalledTimes(1);
+        expect(create.mock.calls[0][0]).toBe(ctx);
+        expect(seen).toEqual(['t-1']);
+      }),
+    );
 
     it('should run lifecycle even without factories registered', async () => {
       const emptyRegistry = new TransactionFactoryRegistry();
@@ -157,34 +162,37 @@ describe(TransactionScope.name, () => {
   });
 
   describe('onApplicationBootstrap', () => {
-    it('should warn when no transaction factory is registered', async () => {
-      const emptyRegistry = new TransactionFactoryRegistry();
-      const moduleRef = await Test.createTestingModule({
-        providers: [
-          TransactionScope,
-          {
-            provide: TRANSACTION_FACTORY_REGISTRY,
-            useValue: emptyRegistry,
-          },
-          {
-            provide: REPOSITORY_MODULE_OPTIONS,
-            useValue: { defaultTimeout: 30000 },
-          },
-        ],
-      }).compile();
+    it(
+      'should warn when no transaction factory is registered',
+      covers('REPOSITORY-FEAT-004', async () => {
+        const emptyRegistry = new TransactionFactoryRegistry();
+        const moduleRef = await Test.createTestingModule({
+          providers: [
+            TransactionScope,
+            {
+              provide: TRANSACTION_FACTORY_REGISTRY,
+              useValue: emptyRegistry,
+            },
+            {
+              provide: REPOSITORY_MODULE_OPTIONS,
+              useValue: { defaultTimeout: 30000 },
+            },
+          ],
+        }).compile();
 
-      const txScope = moduleRef.get<TransactionScope>(TransactionScope);
-      const warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => {});
+        const txScope = moduleRef.get<TransactionScope>(TransactionScope);
+        const warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => {});
 
-      txScope.onApplicationBootstrap();
+        txScope.onApplicationBootstrap();
 
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy.mock.calls[0][0]).toContain(
-        'No transaction factory is registered',
-      );
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain(
+          'No transaction factory is registered',
+        );
 
-      warnSpy.mockRestore();
-    });
+        warnSpy.mockRestore();
+      }),
+    );
 
     it('should not warn when a transaction factory is registered', () => {
       const warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => {});
@@ -196,34 +204,37 @@ describe(TransactionScope.name, () => {
       warnSpy.mockRestore();
     });
 
-    it('should also warn from the first run() call, as a fallback for a boot-time warning that never reached its logger transport', async () => {
-      const emptyRegistry = new TransactionFactoryRegistry();
-      const moduleRef = await Test.createTestingModule({
-        providers: [
-          TransactionScope,
-          {
-            provide: TRANSACTION_FACTORY_REGISTRY,
-            useValue: emptyRegistry,
-          },
-          {
-            provide: REPOSITORY_MODULE_OPTIONS,
-            useValue: { defaultTimeout: 30000 },
-          },
-        ],
-      }).compile();
+    it(
+      'should also warn from the first run() call, as a fallback for a boot-time warning that never reached its logger transport',
+      covers('REPOSITORY-FEAT-004', async () => {
+        const emptyRegistry = new TransactionFactoryRegistry();
+        const moduleRef = await Test.createTestingModule({
+          providers: [
+            TransactionScope,
+            {
+              provide: TRANSACTION_FACTORY_REGISTRY,
+              useValue: emptyRegistry,
+            },
+            {
+              provide: REPOSITORY_MODULE_OPTIONS,
+              useValue: { defaultTimeout: 30000 },
+            },
+          ],
+        }).compile();
 
-      const txScope = moduleRef.get<TransactionScope>(TransactionScope);
-      const warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => {});
+        const txScope = moduleRef.get<TransactionScope>(TransactionScope);
+        const warnSpy = vi.spyOn(Logger, 'warn').mockImplementation(() => {});
 
-      // onApplicationBootstrap() deliberately not called — simulates a
-      // logger transport not yet attached at boot.
-      await txScope.run(new AppContextHost(), async () => 'result');
-      await txScope.run(new AppContextHost(), async () => 'result');
+        // onApplicationBootstrap() deliberately not called — simulates a
+        // logger transport not yet attached at boot.
+        await txScope.run(new AppContextHost(), async () => 'result');
+        await txScope.run(new AppContextHost(), async () => 'result');
 
-      expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
 
-      warnSpy.mockRestore();
-    });
+        warnSpy.mockRestore();
+      }),
+    );
 
     it('should still fire onRollback without a factory when the operation throws, though nothing was rolled back', async () => {
       const emptyRegistry = new TransactionFactoryRegistry();
@@ -261,6 +272,96 @@ describe(TransactionScope.name, () => {
     });
   });
 
+  describe('a scope the repository joins', () => {
+    /** A scope built with `moduleOptions`, or with none registered at all. */
+    async function scopeWith(
+      moduleOptions?: PlainLiteralObject,
+    ): Promise<TransactionScope> {
+      const registry = new TransactionFactoryRegistry();
+      registry.register('typeorm:default', { create: createMockTransaction });
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          TransactionScope,
+          { provide: TRANSACTION_FACTORY_REGISTRY, useValue: registry },
+          ...(moduleOptions
+            ? [{ provide: REPOSITORY_MODULE_OPTIONS, useValue: moduleOptions }]
+            : []),
+        ],
+      }).compile();
+      return moduleRef.get(TransactionScope);
+    }
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it(
+      'runs onCommit callbacks after a run commits, and onRollback ones after a run fails',
+      covers('REPOSITORY-FEAT-026', async () => {
+        const scope = await scopeWith({});
+        const committed = { onCommit: vi.fn(), onRollback: vi.fn() };
+        const failed = { onCommit: vi.fn(), onRollback: vi.fn() };
+
+        await scope.run(new AppContextHost(), async (txCtx) => {
+          await txCtx.trx.getOrStart('typeorm:default');
+          txCtx.trx.onCommit(committed.onCommit);
+          txCtx.trx.onRollback(committed.onRollback);
+        });
+        await expect(
+          scope.run(new AppContextHost(), async (txCtx) => {
+            await txCtx.trx.getOrStart('typeorm:default');
+            txCtx.trx.onCommit(failed.onCommit);
+            txCtx.trx.onRollback(failed.onRollback);
+            throw new Error('operation failed');
+          }),
+        ).rejects.toThrow('operation failed');
+
+        expect([
+          committed.onCommit.mock.calls.length,
+          committed.onRollback.mock.calls.length,
+          failed.onCommit.mock.calls.length,
+          failed.onRollback.mock.calls.length,
+        ]).toEqual([1, 0, 0, 1]);
+      }),
+    );
+
+    it(
+      "times out a run with no timeout of its own after the module's defaultTimeout",
+      covers('REPOSITORY-FEAT-026', async () => {
+        const scope = await scopeWith({ defaultTimeout: 50 });
+
+        await expect(
+          scope.run(
+            new AppContextHost(),
+            () => new Promise((resolve) => setTimeout(resolve, 200)),
+          ),
+        ).rejects.toThrow(new TransactionTimeoutException(50));
+      }),
+    );
+
+    it(
+      'times out a run after 30000 ms when the module sets no defaultTimeout',
+      covers('REPOSITORY-FEAT-026', async () => {
+        const scope = await scopeWith();
+        vi.useFakeTimers();
+
+        const run = scope
+          .run(new AppContextHost(), () => new Promise(() => undefined))
+          .catch((caught: unknown) => caught);
+        const settled = () => Promise.race([run, Promise.resolve('pending')]);
+        await vi.advanceTimersByTimeAsync(29_999);
+        const before = await settled();
+        await vi.advanceTimersByTimeAsync(1);
+        const after = await settled();
+
+        expect([before, after]).toEqual([
+          'pending',
+          new TransactionTimeoutException(30000),
+        ]);
+      }),
+    );
+  });
+
   describe('commit and rollback lifecycle', () => {
     it('should commit active transactions on success', async () => {
       const mockTx = createMockTransaction();
@@ -295,23 +396,26 @@ describe(TransactionScope.name, () => {
       expect(mockTx.rollback).toHaveBeenCalledTimes(1);
     });
 
-    it('should surface the operation error, not a rollback failure that happens while handling it', async () => {
-      const mockTx = createMockTransaction();
-      mockRegistry.register('typeorm:default', { create: () => mockTx });
-      mockTx.rollback = vi
-        .fn()
-        .mockRejectedValue(new Error('connection dropped during rollback'));
+    it(
+      'should surface the operation error, not a rollback failure that happens while handling it',
+      covers('REPOSITORY-INV-019', async () => {
+        const mockTx = createMockTransaction();
+        mockRegistry.register('typeorm:default', { create: () => mockTx });
+        mockTx.rollback = vi
+          .fn()
+          .mockRejectedValue(new Error('connection dropped during rollback'));
 
-      const ctx = new AppContextHost();
-      const operationError = new Error('Operation failed');
+        const ctx = new AppContextHost();
+        const operationError = new Error('Operation failed');
 
-      await expect(
-        transaction.run(ctx, async (txCtx: TransactionContextInterface) => {
-          await txCtx.trx.getOrStart('typeorm:default');
-          throw operationError;
-        }),
-      ).rejects.toBe(operationError);
-    });
+        await expect(
+          transaction.run(ctx, async (txCtx: TransactionContextInterface) => {
+            await txCtx.trx.getOrStart('typeorm:default');
+            throw operationError;
+          }),
+        ).rejects.toBe(operationError);
+      }),
+    );
 
     it('should surface the commit failure, not a rollback failure that happens while falling back from it', async () => {
       const mockTx = createMockTransaction();
@@ -376,24 +480,27 @@ describe(TransactionScope.name, () => {
   });
 
   describe('readOnly transactions', () => {
-    it('should rollback on success when readOnly=true', async () => {
-      const mockTx = createMockTransaction();
-      mockRegistry.register('typeorm:default', { create: () => mockTx });
+    it(
+      'should rollback on success when readOnly=true',
+      covers('REPOSITORY-INV-017', async () => {
+        const mockTx = createMockTransaction();
+        mockRegistry.register('typeorm:default', { create: () => mockTx });
 
-      const ctx = new AppContextHost();
+        const ctx = new AppContextHost();
 
-      await transaction.run(
-        ctx,
-        async (txCtx: TransactionContextInterface) => {
-          await txCtx.trx.getOrStart('typeorm:default');
-          return 'result';
-        },
-        { readOnly: true },
-      );
+        await transaction.run(
+          ctx,
+          async (txCtx: TransactionContextInterface) => {
+            await txCtx.trx.getOrStart('typeorm:default');
+            return 'result';
+          },
+          { readOnly: true },
+        );
 
-      expect(mockTx.rollback).toHaveBeenCalledTimes(1);
-      expect(mockTx.commit).not.toHaveBeenCalled();
-    });
+        expect(mockTx.rollback).toHaveBeenCalledTimes(1);
+        expect(mockTx.commit).not.toHaveBeenCalled();
+      }),
+    );
 
     it('runReadOnly should set readOnly=true', async () => {
       const mockTx = createMockTransaction();
@@ -460,20 +567,23 @@ describe(TransactionScope.name, () => {
       expect(rollbackCb).toHaveBeenCalledTimes(1);
     });
 
-    it('should throw TransactionReadOnlyConflictException when a read-write run joins a readOnly scope', async () => {
-      const ctx = new AppContextHost();
+    it(
+      'should throw TransactionReadOnlyConflictException when a read-write run joins a readOnly scope',
+      covers('REPOSITORY-INV-015', async () => {
+        const ctx = new AppContextHost();
 
-      await expect(
-        transaction.runReadOnly(
-          ctx,
-          async (txCtx: TransactionContextInterface) => {
-            return transaction.run(txCtx, async () => 'inner', {
-              readOnly: false,
-            });
-          },
-        ),
-      ).rejects.toThrow(TransactionReadOnlyConflictException);
-    });
+        await expect(
+          transaction.runReadOnly(
+            ctx,
+            async (txCtx: TransactionContextInterface) => {
+              return transaction.run(txCtx, async () => 'inner', {
+                readOnly: false,
+              });
+            },
+          ),
+        ).rejects.toThrow(TransactionReadOnlyConflictException);
+      }),
+    );
 
     it('should throw TransactionReadOnlyConflictException when a runReadOnly joins a read-write scope', async () => {
       const ctx = new AppContextHost();
@@ -485,31 +595,37 @@ describe(TransactionScope.name, () => {
       ).rejects.toThrow(TransactionReadOnlyConflictException);
     });
 
-    it('should join a readOnly scope silently when the joining run does not specify readOnly', async () => {
-      const ctx = new AppContextHost();
+    it(
+      'should join a readOnly scope silently when the joining run does not specify readOnly',
+      covers('REPOSITORY-INV-015', async () => {
+        const ctx = new AppContextHost();
 
-      const result = await transaction.runReadOnly(
-        ctx,
-        async (txCtx: TransactionContextInterface) => {
-          return transaction.run(txCtx, async () => 'inner');
-        },
-      );
+        const result = await transaction.runReadOnly(
+          ctx,
+          async (txCtx: TransactionContextInterface) => {
+            return transaction.run(txCtx, async () => 'inner');
+          },
+        );
 
-      expect(result).toBe('inner');
-    });
+        expect(result).toBe('inner');
+      }),
+    );
 
-    it('should join a read-write scope silently when the joining run does not specify readOnly', async () => {
-      const ctx = new AppContextHost();
+    it(
+      'should join a read-write scope silently when the joining run does not specify readOnly',
+      covers('REPOSITORY-INV-015', async () => {
+        const ctx = new AppContextHost();
 
-      const result = await transaction.run(
-        ctx,
-        async (txCtx: TransactionContextInterface) => {
-          return transaction.run(txCtx, async () => 'inner');
-        },
-      );
+        const result = await transaction.run(
+          ctx,
+          async (txCtx: TransactionContextInterface) => {
+            return transaction.run(txCtx, async () => 'inner');
+          },
+        );
 
-      expect(result).toBe('inner');
-    });
+        expect(result).toBe('inner');
+      }),
+    );
 
     it('should not corrupt the refcount when a conflicting join is rejected — the outer scope still settles once', async () => {
       const mockTx = createMockTransaction();
@@ -532,37 +648,43 @@ describe(TransactionScope.name, () => {
   });
 
   describe('timeout handling', () => {
-    it('should throw TransactionTimeoutException on timeout', async () => {
-      const ctx = new AppContextHost();
-      const operation = vi
-        .fn()
-        .mockImplementation(
-          async () => new Promise((resolve) => setTimeout(resolve, 200)),
-        );
+    it(
+      'should throw TransactionTimeoutException on timeout',
+      covers('REPOSITORY-INV-016', async () => {
+        const ctx = new AppContextHost();
+        const operation = vi
+          .fn()
+          .mockImplementation(
+            async () => new Promise((resolve) => setTimeout(resolve, 200)),
+          );
 
-      await expect(
-        transaction.run(ctx, operation, { timeout: 50 }),
-      ).rejects.toThrow(TransactionTimeoutException);
-    });
+        await expect(
+          transaction.run(ctx, operation, { timeout: 50 }),
+        ).rejects.toThrow(TransactionTimeoutException);
+      }),
+    );
 
-    it('should abort the signal with a TransactionTimeoutException on timeout', async () => {
-      const ctx = new AppContextHost();
-      let signal: AbortSignal | undefined;
+    it(
+      'should abort the signal with a TransactionTimeoutException on timeout',
+      covers('REPOSITORY-INV-016', async () => {
+        const ctx = new AppContextHost();
+        let signal: AbortSignal | undefined;
 
-      const operation = vi
-        .fn()
-        .mockImplementation(async (txCtx: TransactionContextInterface) => {
-          signal = txCtx.trx.signal;
-          return new Promise((resolve) => setTimeout(resolve, 200));
-        });
+        const operation = vi
+          .fn()
+          .mockImplementation(async (txCtx: TransactionContextInterface) => {
+            signal = txCtx.trx.signal;
+            return new Promise((resolve) => setTimeout(resolve, 200));
+          });
 
-      await expect(
-        transaction.run(ctx, operation, { timeout: 50 }),
-      ).rejects.toThrow(TransactionTimeoutException);
+        await expect(
+          transaction.run(ctx, operation, { timeout: 50 }),
+        ).rejects.toThrow(TransactionTimeoutException);
 
-      expect(signal?.aborted).toBe(true);
-      expect(signal?.reason).toBeInstanceOf(TransactionTimeoutException);
-    });
+        expect(signal?.aborted).toBe(true);
+        expect(signal?.reason).toBeInstanceOf(TransactionTimeoutException);
+      }),
+    );
 
     it('should log rather than swallow an operation that rejects after its transaction timed out', async () => {
       const errorSpy = vi.spyOn(Logger, 'error').mockImplementation(() => {});
@@ -774,58 +896,64 @@ describe(TransactionScope.name, () => {
   });
 
   describe('rejecting a participant whose shared scope already failed', () => {
-    it('should carry the failure that doomed the scope as originalError', async () => {
-      const ctx = new AppContextHost();
-      const innerError = new Error('inner failed');
-      let caught: unknown;
+    it(
+      'should carry the failure that doomed the scope as originalError',
+      covers('REPOSITORY-INV-010', async () => {
+        const ctx = new AppContextHost();
+        const innerError = new Error('inner failed');
+        let caught: unknown;
 
-      try {
-        await transaction.run(
-          ctx,
-          async (txCtx: TransactionContextInterface) => {
-            await expect(
-              transaction.run(txCtx, async () => {
-                throw innerError;
-              }),
-            ).rejects.toBe(innerError);
+        try {
+          await transaction.run(
+            ctx,
+            async (txCtx: TransactionContextInterface) => {
+              await expect(
+                transaction.run(txCtx, async () => {
+                  throw innerError;
+                }),
+              ).rejects.toBe(innerError);
 
-            return 'outer';
-          },
-        );
-      } catch (error) {
-        caught = error;
-      }
+              return 'outer';
+            },
+          );
+        } catch (error) {
+          caught = error;
+        }
 
-      expect(caught).toBeInstanceOf(TransactionScopeFailedException);
-      const exception = caught as TransactionScopeFailedException;
-      expect(exception.context.originalError).toBe(innerError);
-    });
+        expect(caught).toBeInstanceOf(TransactionScopeFailedException);
+        const exception = caught as TransactionScopeFailedException;
+        expect(exception.context.originalError).toBe(innerError);
+      }),
+    );
 
-    it('should reject the other side of a concurrent pair when its sibling fails', async () => {
-      const ctx = new AppContextHost();
-      const siblingError = new Error('sibling failed');
+    it(
+      'should reject the other side of a concurrent pair when its sibling fails',
+      covers('REPOSITORY-INV-010', async () => {
+        const ctx = new AppContextHost();
+        const siblingError = new Error('sibling failed');
 
-      const failing = transaction.run(ctx, async () => {
-        throw siblingError;
-      });
-      const succeeding = transaction.run(ctx, async () => 'ok');
+        const failing = transaction.run(ctx, async () => {
+          throw siblingError;
+        });
+        const succeeding = transaction.run(ctx, async () => 'ok');
 
-      const [failingResult, succeedingResult] = await Promise.allSettled([
-        failing,
-        succeeding,
-      ]);
+        const [failingResult, succeedingResult] = await Promise.allSettled([
+          failing,
+          succeeding,
+        ]);
 
-      expect(failingResult).toEqual({
-        status: 'rejected',
-        reason: siblingError,
-      });
-      expect(succeedingResult.status).toBe('rejected');
-      expect(
-        succeedingResult.status === 'rejected'
-          ? succeedingResult.reason
-          : undefined,
-      ).toBeInstanceOf(TransactionScopeFailedException);
-    });
+        expect(failingResult).toEqual({
+          status: 'rejected',
+          reason: siblingError,
+        });
+        expect(succeedingResult.status).toBe('rejected');
+        expect(
+          succeedingResult.status === 'rejected'
+            ? succeedingResult.reason
+            : undefined,
+        ).toBeInstanceOf(TransactionScopeFailedException);
+      }),
+    );
 
     it('should not flush onCommit callbacks registered by a participant whose scope already failed', async () => {
       const ctx = new AppContextHost();
@@ -862,31 +990,40 @@ describe(TransactionScope.name, () => {
   });
 
   describe('onCommit / onRollback callbacks', () => {
-    it('should flush onCommit callbacks after successful commit', async () => {
-      const ctx = new AppContextHost();
-      const callback = vi.fn();
+    it(
+      'should flush onCommit callbacks after successful commit',
+      covers('REPOSITORY-INV-018', async () => {
+        const ctx = new AppContextHost();
+        const callback = vi.fn();
 
-      await transaction.run(ctx, async (txCtx: TransactionContextInterface) => {
-        txCtx.trx.onCommit(callback);
-        return 'result';
-      });
+        await transaction.run(
+          ctx,
+          async (txCtx: TransactionContextInterface) => {
+            txCtx.trx.onCommit(callback);
+            return 'result';
+          },
+        );
 
-      expect(callback).toHaveBeenCalledTimes(1);
-    });
+        expect(callback).toHaveBeenCalledTimes(1);
+      }),
+    );
 
-    it('should flush onRollback callbacks after error rollback', async () => {
-      const ctx = new AppContextHost();
-      const callback = vi.fn();
+    it(
+      'should flush onRollback callbacks after error rollback',
+      covers('REPOSITORY-INV-018', async () => {
+        const ctx = new AppContextHost();
+        const callback = vi.fn();
 
-      await expect(
-        transaction.run(ctx, async (txCtx: TransactionContextInterface) => {
-          txCtx.trx.onRollback(callback);
-          throw new Error('fail');
-        }),
-      ).rejects.toThrow('fail');
+        await expect(
+          transaction.run(ctx, async (txCtx: TransactionContextInterface) => {
+            txCtx.trx.onRollback(callback);
+            throw new Error('fail');
+          }),
+        ).rejects.toThrow('fail');
 
-      expect(callback).toHaveBeenCalledTimes(1);
-    });
+        expect(callback).toHaveBeenCalledTimes(1);
+      }),
+    );
 
     it('should not flush onCommit callbacks on rollback', async () => {
       const ctx = new AppContextHost();

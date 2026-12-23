@@ -24,6 +24,7 @@ import {
   validateComparisonOperator,
   validateCondition,
   validateNumeric,
+  validatePaging,
   validateParamOption,
   validateSort,
   validateUUID,
@@ -55,8 +56,6 @@ export class CrudQueryParser<
   public offset: number | undefined;
 
   public page: number | undefined;
-
-  public cache: number | undefined;
 
   public includeDeleted: number | undefined;
 
@@ -91,7 +90,6 @@ export class CrudQueryParser<
       limit: this.limit,
       offset: this.offset,
       page: this.page,
-      cache: this.cache,
       includeDeleted: this.includeDeleted,
     };
   }
@@ -130,19 +128,15 @@ export class CrudQueryParser<
         );
         this.limit = this.parseQueryParam(
           'limit',
-          this.numericParser.bind(this, 'limit'),
+          this.pagingParser.bind(this, 'limit'),
         )[0];
         this.offset = this.parseQueryParam(
           'offset',
-          this.numericParser.bind(this, 'offset'),
+          this.pagingParser.bind(this, 'offset'),
         )[0];
         this.page = this.parseQueryParam(
           'page',
-          this.numericParser.bind(this, 'page'),
-        )[0];
-        this.cache = this.parseQueryParam(
-          'cache',
-          this.numericParser.bind(this, 'cache'),
+          this.pagingParser.bind(this, 'page'),
         )[0];
         this.includeDeleted = this.parseQueryParam(
           'includeDeleted',
@@ -327,6 +321,15 @@ export class CrudQueryParser<
       value = value.split(this._options.delimStr);
     }
 
+    if (
+      operator === '$between' &&
+      (!Array.isArray(value) || value.length !== 2)
+    ) {
+      throw new CrudQueryParserException({
+        message: `Invalid ${sanitizeForMessage(cond)} value. $between expects two values`,
+      });
+    }
+
     value = this.parseValues(value);
 
     if (!isEmptyValue.some((name) => name === operator) && !hasValue(value)) {
@@ -353,12 +356,17 @@ export class CrudQueryParser<
     return sort;
   }
 
-  private numericParser(
-    num: 'limit' | 'offset' | 'page' | 'cache' | 'includeDeleted',
-    data: string,
-  ): number {
+  private numericParser(num: 'includeDeleted', data: string): number {
     const val = this.parseValue(data);
     validateNumeric(val, num);
+
+    return val;
+  }
+
+  private pagingParser(num: 'limit' | 'offset' | 'page', data: string): number {
+    const val = this.parseValue(data);
+    validateNumeric(val, num);
+    validatePaging(val, num);
 
     return val;
   }
@@ -372,11 +380,7 @@ export class CrudQueryParser<
     validateParamOption(paramsOptions, name);
     const option = paramsOptions[name];
 
-    if (
-      'field' in option &&
-      typeof option.field === 'string' &&
-      option.disabled !== true
-    ) {
+    if ('field' in option && typeof option.field === 'string') {
       let value = this._params[name];
 
       switch (option.type) {

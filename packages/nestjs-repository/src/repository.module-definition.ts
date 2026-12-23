@@ -20,7 +20,12 @@ import {
 } from './federation/federation-reader.service.js';
 import { TransactionInterceptor } from './interceptors/transaction.interceptor.js';
 import { type RepositoryModuleOptionsInterface } from './interfaces/repository-module-options.interface.js';
+import { type RelationConfig } from './interfaces/repository-provider-options.interface.js';
 import { type RepositoryAdapterRegistration } from './interfaces/repository-root-options.interface.js';
+import {
+  attachAuthority,
+  attachRowScope,
+} from './repository/repository-adapter.js';
 import { RepositoryBindingCheck } from './repository-binding.check.js';
 import {
   bindRepositories,
@@ -60,14 +65,16 @@ export function createRepositoryRootModule(params: {
 }): DynamicModule {
   const { module, adapters, imports, optionsProvider } = params;
 
-  // Copied before any adapter sees the entries, so nothing an adapter does to
-  // them can change what is checked and bound.
+  // Copied, down to each relation's settings and the list of hooks, before
+  // any adapter sees the entries, so nothing an adapter does to them can
+  // change what is checked and bound.
   const entries: RepositoryBindingEntry[] = adapters.flatMap(
     ({ adapter, entities }) =>
       entities.map((options) => ({
         adapterName: adapter.name,
         options: {
           ...options,
+          relations: options.relations && copyRelations(options.relations),
           rowScope: options.rowScope && { ...options.rowScope },
           authority: options.authority && { ...options.authority },
           hooks: options.hooks && [...options.hooks],
@@ -136,7 +143,7 @@ export function createRepositoryRootModule(params: {
     },
     // Row scope resolver — one provider per scoped entity, depending on the
     // repository, its resolver and the binding, so the resolver is attached
-    // after bind() declared the entity scoped, and before any onModuleInit
+    // after the binding declared the entity scoped, and before any onModuleInit
     // can run a seeder. Kept apart from the binding above: a resolver
     // depending on a request-scoped provider would keep the provider
     // injecting it from running at all, and the entity then refuses every
@@ -153,7 +160,8 @@ export function createRepositoryRootModule(params: {
             binding: RepositoryBinding,
             resolver: RowScopeInterface,
           ) => {
-            binding.get(options.key)?.setRowScopeResolver(resolver);
+            const adapter = binding.get(options.key);
+            if (adapter) attachRowScope(adapter, resolver, registration);
             return true;
           },
         },
@@ -175,7 +183,7 @@ export function createRepositoryRootModule(params: {
           ) => {
             const adapter = binding.get(options.key);
             if (!adapter) return true;
-            adapter.setAuthority(authority);
+            attachAuthority(adapter, authority, registration);
             authority.govern?.(
               options.key,
               adapter.metadata.columns.map(({ name }) => name),
@@ -208,6 +216,25 @@ export function createRepositoryRootModule(params: {
     providers,
     exports: [...createRepositoryExports(), REPOSITORY_BINDING],
   };
+}
+
+/**
+ * `relations` with each relation's settings copied, its `distinctFilter`
+ * included, so changing the original reaches none of them.
+ */
+function copyRelations(
+  relations: Record<string, RelationConfig>,
+): Record<string, RelationConfig> {
+  return Object.fromEntries(
+    Object.entries(relations).map(([name, config]) => [
+      name,
+      {
+        ...config,
+        distinctFilter:
+          config.distinctFilter && structuredClone(config.distinctFilter),
+      },
+    ]),
+  );
 }
 
 function assertDistinctAdapters(
@@ -266,7 +293,8 @@ function assertResolversNotRequestScoped(
     return [
       `"${options.key}" declares the request-scoped resolver ` +
         `${registration.resolver.name}. Resolvers are bound once, at ` +
-        'startup; make it singleton-scoped and read the caller from ctx.',
+        'startup; make it singleton-scoped and read the caller from the ' +
+        'scope each call hands it.',
     ];
   });
 

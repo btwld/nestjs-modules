@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import {
@@ -26,13 +27,16 @@ describe(ValidateTokenHandler.name, () => {
       handler = new ValidateTokenHandler(userPort);
     });
 
-    it('should return true when user is found', async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(user);
-      const query = new ValidateTokenQuery({}, payload);
-      const result = await handler.execute(query);
-      expect(result).toBe(true);
-    });
+    it(
+      'should return true when user is found',
+      covers('AUTHN-FEAT-026', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(user);
+        const query = new ValidateTokenQuery({}, payload);
+        const result = await handler.execute(query);
+        expect(result).toBe(true);
+      }),
+    );
 
     it.each([false, undefined, null])(
       'returns false for a user whose active is %s, as for a missing one',
@@ -47,29 +51,38 @@ describe(ValidateTokenHandler.name, () => {
       },
     );
 
-    it('should return false when user is not found', async () => {
-      void userPort.getBySubject;
-      vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
-      const query = new ValidateTokenQuery({}, payload);
-      const result = await handler.execute(query);
-      expect(result).toBe(false);
-    });
+    it(
+      'should return false when user is not found',
+      covers('AUTHN-SEC-013', async () => {
+        void userPort.getBySubject;
+        vi.spyOn(userPort, 'getBySubject').mockResolvedValue(null);
+        const query = new ValidateTokenQuery({}, payload);
+        const result = await handler.execute(query);
+        expect(result).toBe(false);
+      }),
+    );
 
-    it('should return false when sub is not a string', async () => {
-      const query = new ValidateTokenQuery({}, { sub: 123 });
-      const result = await handler.execute(query);
-      expect(result).toBe(false);
-      expect(userPort.getBySubject).not.toHaveBeenCalled();
-    });
+    it(
+      'should return false when sub is not a string',
+      covers('AUTHN-SEC-013', async () => {
+        const query = new ValidateTokenQuery({}, { sub: 123 });
+        const result = await handler.execute(query);
+        expect(result).toBe(false);
+        expect(userPort.getBySubject).not.toHaveBeenCalled();
+      }),
+    );
   });
 
   describe('without UserPort', () => {
-    it('refuses to validate, rather than accepting every signed token', async () => {
-      const handler = new ValidateTokenHandler(null);
-      const query = new ValidateTokenQuery({}, payload);
-      await expect(handler.execute(query)).rejects.toThrow(
-        AuthenticationUserPortRequiredException,
-      );
-    });
+    it(
+      'refuses to validate, rather than accepting every signed token',
+      covers('AUTHN-SEC-009', async () => {
+        const handler = new ValidateTokenHandler(null);
+        const query = new ValidateTokenQuery({}, payload);
+        await expect(handler.execute(query)).rejects.toThrow(
+          AuthenticationUserPortRequiredException,
+        );
+      }),
+    );
   });
 });

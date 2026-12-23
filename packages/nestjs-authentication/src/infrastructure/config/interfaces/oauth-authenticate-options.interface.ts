@@ -7,9 +7,9 @@ export type OAuthAuthenticateOptionsInterface = Pick<
   OAuthParamsInterface,
   'state'
 > & {
+  scope?: string[];
   /**
    * Callback URL for OAuth redirect
    */
-  scope?: string[];
   callbackURL?: string;
 };

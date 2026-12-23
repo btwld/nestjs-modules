@@ -1,7 +1,5 @@
 import { type Type, type PlainLiteralObject } from '@nestjs/common';
 
-import { type HookOption } from '@concepta/nestjs-core';
-
 import { type ActivityRegistration } from '../activity/interfaces/activity-registration.interface.js';
 import { type AuthorityRegistration } from '../authority/interfaces/authority-registration.interface.js';
 import { type WhereCondition } from '../repository/interfaces/where-clause.interface.js';
@@ -116,7 +114,8 @@ export interface RepositoryProviderOptions<
    *
    * Hook classes must be resolvable from the application container (listed in
    * some module's `providers`) and carry a class-level `@RepoHook()`. Both are
-   * checked at startup.
+   * checked at startup. The decorator says what kind of hook a class is, so
+   * only the class is given here.
    */
-  hooks?: HookOption[];
+  hooks?: Type[];
 }

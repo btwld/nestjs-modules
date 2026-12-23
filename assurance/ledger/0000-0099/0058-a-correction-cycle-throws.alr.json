@@ -1,0 +1,30 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-041",
+  "title": "A correction cycle throws",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-066",
+      "content": {
+        "text": "resolveCorrectionChain follows a record’s corrections, with the caller’s ctx, and throws rather than return a superseded record: CORRECTION_CHAIN_DEPTH when the chain is longer than maxDepth (100 when not given), and CORRECTION_CHAIN_CYCLE_ERROR when a correction it has already followed comes round again.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/resolve-correction-chain.ts#resolveCorrectionChain",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-depth.exception.ts#CorrectionChainDepthException",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-cycle.exception.ts#CorrectionChainCycleException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-036",
+      "because": "A correction cycle throws."
+    }
+  ],
+  "context": "\n# A correction cycle throws\n\n## Context and Problem Statement\n\n`resolveCorrectionChain` ended a cycle of corrections at the last record\nbefore it repeated. Every record on a cycle is corrected by another, so the\nrecord returned was one something else supersedes, presented as the one in\neffect. A chain past `maxDepth` already throws for the same reason.\n\n## Decision Drivers\n\n- A superseded record is never returned as the one in effect\n  (REPOSITORY-SEC-066).\n- Cycles are reachable whenever ids are caller-supplied.\n\n## Considered Options\n\n- Throw on a cycle, with its own exception.\n- Throw on a cycle with `CorrectionChainDepthException`.\n- Keep returning the last record, and state that in REPOSITORY-SEC-066.\n\n## Decision Outcome\n\nChosen option: \"Throw on a cycle, with its own exception\":\n`CorrectionChainCycleException` (`CORRECTION_CHAIN_CYCLE_ERROR`, 500). The\ndepth exception's advice, raising `maxDepth`, doesn't fit a cycle.\n\n### Consequences\n\n- A caller that got a record back from a cycle now gets an error.\n- The package exports one more exception.\n\n### Confirmation\n\nREPOSITORY-SEC-066, accepted in this decision. Its covering tests are in\n`resolve-correction-chain.spec.ts`.\n\n## More Information\n\nSupersedes REPOSITORY-DEC-036 for REPOSITORY-SEC-066 only. Raised as a\nreopen request in a review of the module; decided by Marshall Sorenson on\n2026-11-18.\n\n",
+  "at": "2026-11-18T17:54:13-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b9eefaac6743590efa6318803fc600a82871254030ec1ad1cd26a99b7296d1e0"
+    }
+  ]
+}

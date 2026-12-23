@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller, Get, Post } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -54,49 +56,97 @@ function routesOf(
 const MESSAGE =
   'No access-control grant on this route, so every signed-in caller may call it. Add a grant decorator, such as @AccessControlReadMany(), or allow the route under requireAcl if every caller may.';
 
+/** Starts an application auditing InvoiceController, returning what failed. */
+async function startWith(allow: string[]): Promise<unknown> {
+  const moduleRef = await Test.createTestingModule({
+    imports: [
+      CoreModule.forRoot({ routeAudit: { allow: { requireAcl: allow } } }),
+      AccessControlModule.forRoot({
+        settings: { grants: {} },
+        actorResolver: headerActorResolverFixture,
+      }),
+    ],
+    controllers: [InvoiceController],
+  }).compile();
+
+  // `close` waits on the start, so it rejects with the same error.
+  return moduleRef
+    .init()
+    .then(() => undefined)
+    .finally(() => moduleRef.close())
+    .catch((error: unknown) => error);
+}
+
 describe(RequireAclRouteAuditRule.name, () => {
   const rule = new RequireAclRouteAuditRule(new Reflector());
 
-  it('flags a route that is not public and has no grant', () => {
-    expect(
-      rule.audit({
-        routes: [
-          ...routesOf(
-            InvoiceController,
-            ['GET /invoices', 'list'],
-            ['POST /invoices', 'create'],
-            ['GET /invoices/health', 'health', true],
-          ),
-          ...routesOf(ReportController, ['POST /reports', 'create']),
-        ],
-        globalGuards: [],
-      }),
-    ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
-  });
-
-  it('fails startup in an application', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        CoreModule.forRoot({ routeAudit: {} }),
-        AccessControlModule.forRoot({
-          settings: { grants: {} },
-          actorResolver: headerActorResolverFixture,
+  it(
+    'flags a route that is not public and has no grant',
+    covers(['ACCESS-SEC-046', 'ACCESS-FEAT-031'], () => {
+      expect(
+        rule.audit({
+          routes: [
+            ...routesOf(
+              InvoiceController,
+              ['GET /invoices', 'list'],
+              ['POST /invoices', 'create'],
+              ['GET /invoices/health', 'health', true],
+            ),
+            ...routesOf(ReportController, ['POST /reports', 'create']),
+          ],
+          globalGuards: [],
         }),
-      ],
-      controllers: [InvoiceController, ReportController],
-    }).compile();
+      ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
+    }),
+  );
 
-    // `close` waits on the start, so it rejects with the same error.
-    const failure = await moduleRef
-      .init()
-      .finally(() => moduleRef.close())
-      .catch((error: unknown) => error);
+  it(
+    'fails startup in an application',
+    covers('ACCESS-SEC-046', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CoreModule.forRoot({ routeAudit: {} }),
+          AccessControlModule.forRoot({
+            settings: { grants: {} },
+            actorResolver: headerActorResolverFixture,
+          }),
+        ],
+        controllers: [InvoiceController, ReportController],
+      }).compile();
 
-    expect(failure).toBeInstanceOf(RouteAuditFailedException);
-    expect(failure).toHaveProperty(
-      'message',
-      'The route audit found 1 violation(s):\n' +
-        `  - [requireAcl] POST /invoices: ${MESSAGE}`,
-    );
-  });
+      // `close` waits on the start, so it rejects with the same error.
+      const failure = await moduleRef
+        .init()
+        .finally(() => moduleRef.close())
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(RouteAuditFailedException);
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          `  - [requireAcl] POST /invoices: ${MESSAGE}`,
+      );
+    }),
+  );
+
+  it(
+    'starts with the flagged route listed in allow',
+    covers('ACCESS-OVR-002', async () => {
+      expect(await startWith(['POST /invoices'])).toBeUndefined();
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that exempts nothing the rule flags',
+    covers('ACCESS-OVR-002', async () => {
+      const failure = await startWith(['POST /invoices', 'GET /invoices']);
+
+      expect(failure).toBeInstanceOf(RouteAuditFailedException);
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          "  - [allow] GET /invoices: exempts nothing under requireAcl: no route has this id, or requireAcl doesn't flag it. Remove the entry.",
+      );
+    }),
+  );
 });

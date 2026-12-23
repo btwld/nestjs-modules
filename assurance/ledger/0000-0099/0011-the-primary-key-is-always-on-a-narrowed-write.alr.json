@@ -1,0 +1,26 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-008",
+  "title": "The primary key is always on a narrowed write result",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-026",
+      "content": {
+        "text": "On a governed entity, each row the adapter returns for a write is handed back holding its primary key and only the columns the actor may read, the rest removed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableRow"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# The primary key is always on a narrowed write result\n\n## Context and Problem Statement\n\nWrite results narrow to readable columns (REPOSITORY-DEC-007). The question\nwas whether the primary key may be narrowed away.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\nNot recorded.\n\n## Decision Outcome\n\nChosen option: the primary key is always returned on a narrowed write\nresult. Reads follow the authority, because a primary key can be a natural\nkey.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-026, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:9bafa65908518a65a011fe08e3c700985229076b27de76130e0940dd28a35d3a"
+    }
+  ]
+}

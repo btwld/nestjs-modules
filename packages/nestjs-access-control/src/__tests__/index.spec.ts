@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   ACCESS_CONTROL_MODULE_SETTINGS_TOKEN,
   ACCESS_REFUSALS,
@@ -49,19 +51,22 @@ describe('Index', () => {
     expect(index).not.toHaveProperty('createAccessAbility');
   });
 
-  it('exports the exceptions and refusals', () => {
-    expect(AccessControlException).toEqual(expect.any(Function));
-    expect(AccessRefusedException).toEqual(expect.any(Function));
-    expect(AccessRulesInvalidException).toEqual(expect.any(Function));
-    expect(ACCESS_REFUSALS).toEqual([
-      'no-actor',
-      'no-grant',
-      'denied',
-      'field',
-      'access-query',
-      'authority',
-    ]);
-  });
+  it(
+    'exports the exceptions and refusals',
+    covers('ACCESS-FEAT-026', () => {
+      expect(AccessControlException).toEqual(expect.any(Function));
+      expect(AccessRefusedException).toEqual(expect.any(Function));
+      expect(AccessRulesInvalidException).toEqual(expect.any(Function));
+      expect(ACCESS_REFUSALS).toEqual([
+        'no-actor',
+        'no-grant',
+        'denied',
+        'field',
+        'access-query',
+        'authority',
+      ]);
+    }),
+  );
 
   it('exports the actor overlay interceptor', () => {
     expect(AccessContextOverlay).toEqual(expect.any(Function));

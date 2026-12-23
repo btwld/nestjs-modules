@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-OPT-012.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "expectations.options[11]",
+    "digest": "sha256:ad67de4c8d99a6124fb6e685d2e9d984e7b120eda2450ba95b05b3cb2483b361"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `forRoot.requireWritePolicyDeclaration` of @concepta/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no writePolicy is mutable.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets forRoot.requireWritePolicyDeclaration; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-16T09:08:39-05:00"
+}

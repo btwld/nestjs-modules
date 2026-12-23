@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-017.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "A repository write inside a scope started readOnly is refused (REPOSITORY-SEC-081), and the scope rolls its transactions back when its operation succeeds, never committing them.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-017",
+    "digest": "sha256:942b40f9f4147c8a4eee44eb09d12662f12168c94ed5cfd9bee2a4a4749f5465"
+  }
+}

@@ -5,8 +5,8 @@ import { Command, type CommandBus, Query, type QueryBus } from '@nestjs/cqrs';
 
 import { type ReferenceId } from '@concepta/nestjs-core';
 
+import { type ConfirmUserEmailCommandInterface } from '../interfaces/confirm-user-email-command.interface.js';
 import {
-  type AuthenticationUserInterface,
   UserPort,
   type UserPortSettings,
   type AuthenticationUserResult,
@@ -14,7 +14,6 @@ import {
   type GetUserBySubjectQueryInterface,
   type GetUserByUsernameQueryInterface,
   type GetUserByEmailQueryInterface,
-  type UpdateUserCommandInterface,
 } from '../user.port.js';
 
 class MockGetByIdQuery
@@ -65,14 +64,13 @@ class MockGetByEmailQuery
   }
 }
 
-class MockUpdateCommand
+class MockConfirmEmailCommand
   extends Command<AuthenticationUserResult>
-  implements UpdateUserCommandInterface
+  implements ConfirmUserEmailCommandInterface
 {
   constructor(
     public readonly ctx: PlainLiteralObject,
     public readonly id: ReferenceId,
-    public readonly dto: Partial<AuthenticationUserInterface>,
   ) {
     super();
   }
@@ -88,7 +86,7 @@ describe(UserPort.name, () => {
     getBySubjectQuery: MockGetBySubjectQuery,
     getByUsernameQuery: MockGetByUsernameQuery,
     getByEmailQuery: MockGetByEmailQuery,
-    updateCommand: MockUpdateCommand,
+    confirmEmailCommand: MockConfirmEmailCommand,
   };
 
   const mockUser: AuthenticationUserResult = {
@@ -102,6 +100,23 @@ describe(UserPort.name, () => {
     queryBus = mock<QueryBus>();
     commandBus = mock<CommandBus>();
     port = new UserPort(portSettings, queryBus, commandBus);
+  });
+
+  describe('confirmEmail', () => {
+    it('should dispatch the confirm command with the id via commandBus', async () => {
+      void commandBus.execute;
+      vi.spyOn(commandBus, 'execute').mockResolvedValue(mockUser);
+
+      const result = await port.confirmEmail({}, 'user-1');
+
+      expect(result).toEqual(mockUser);
+      expect(commandBus.execute).toHaveBeenCalledWith(
+        expect.any(MockConfirmEmailCommand),
+      );
+      expect(commandBus.execute).toHaveBeenCalledWith(
+        expect.objectContaining({ ctx: {}, id: 'user-1' }),
+      );
+    });
   });
 
   describe('getById', () => {

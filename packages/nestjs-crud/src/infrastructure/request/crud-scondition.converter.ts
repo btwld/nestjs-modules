@@ -1,4 +1,4 @@
-import { BadRequestException, type PlainLiteralObject } from '@nestjs/common';
+import { type PlainLiteralObject } from '@nestjs/common';
 
 import { isObject } from '@concepta/nestjs-core';
 import { Where, type WhereClause } from '@concepta/nestjs-repository';
@@ -12,13 +12,20 @@ import {
   type SFieldOperator,
 } from './crud-query.types.js';
 import { COMPARISON_OPERATORS } from './crud-query.validator.js';
+import { CrudQueryParserException } from './exceptions/crud-query-parser.exception.js';
+
+/** A malformed search, refused as every malformed query parameter is. */
+const malformed = (message: string): CrudQueryParserException =>
+  new CrudQueryParserException({ message });
 
 /**
  * Converts SCondition search trees (from ?s= JSON query param)
  * into canonical WhereClause AST nodes.
  *
- * This is a pure mapping — no entity column validation.
- * Field validation should be performed separately by the consumer.
+ * It checks no entity column: field names are checked by the consumer.
+ * A malformed search (a non-array `$and` or `$or`, an empty or unknown
+ * operator, or a value of the wrong shape for its operator) is refused
+ * with a 400.
  */
 export class SConditionConverter {
   private constructor() {}
@@ -45,54 +52,63 @@ export class SConditionConverter {
       return [];
     }
 
-    // Handle $and conditions
-    if (search.$and && Array.isArray(search.$and) && search.$and.length) {
-      const andBranches = search.$and.map((s) => this.toWhereClauses(s));
-      const nonEmptyBranches = andBranches.filter((b) => b.length > 0);
+    const { $and, $or } = search;
 
-      if (nonEmptyBranches.length === 0) {
-        return [];
-      }
-
-      if (nonEmptyBranches.length === 1) {
-        return nonEmptyBranches[0];
-      }
-
-      return [
-        Where.and(
-          ...nonEmptyBranches.map((branch) =>
-            branch.length === 1 ? branch[0] : Where.or(...branch),
-          ),
-        ),
-      ];
+    if ($and !== undefined && !Array.isArray($and)) {
+      throw malformed('Invalid search: $and must be an array');
     }
 
-    // Handle $or conditions
-    if (search.$or && Array.isArray(search.$or) && search.$or.length) {
-      const orConditions = search.$or.flatMap((s) => this.toWhereClauses(s));
+    if ($or !== undefined && !Array.isArray($or)) {
+      throw malformed('Invalid search: $or must be an array');
+    }
 
-      const keys = Object.keys(search);
-      const otherKeys = keys.filter((k) => k !== '$or');
-      if (otherKeys.length > 0) {
-        const fieldClauses = this.fieldConditions(search);
-        if (fieldClauses.length > 0 && orConditions.length > 0) {
-          return [Where.and(...fieldClauses, Where.or(...orConditions))];
-        }
-        if (orConditions.length > 0) {
-          return [Where.or(...orConditions)];
-        }
+    // $and stands alone: each branch is ANDed, and so are the branches
+    if ($and !== undefined) {
+      if (Object.keys(search).length > 1) {
+        throw malformed(
+          'Invalid search: $and cannot have other keys beside it',
+        );
+      }
+      return this.branches($and);
+    }
+
+    // $or: each branch is ANDed, the branches ORed, and keys beside it ANDed
+    if ($or !== undefined) {
+      const fieldClauses = this.fieldConditions(search);
+      const orBranches = this.branches($or);
+
+      if (orBranches.length === 0) {
         return fieldClauses;
       }
 
-      if (orConditions.length === 0) {
-        return [];
-      }
-
-      return [Where.or(...orConditions)];
+      return [
+        ...fieldClauses,
+        orBranches.length === 1 ? orBranches[0] : Where.or(...orBranches),
+      ];
     }
 
     // Simple field conditions
     return this.fieldConditions(search);
+  }
+
+  /**
+   * One clause per non-empty branch, holding every key of that branch.
+   */
+  private static branches<T extends PlainLiteralObject>(
+    branches: SCondition<T>[],
+  ): WhereClause[] {
+    const clauses: WhereClause[] = [];
+
+    for (const branch of branches) {
+      const branchClauses = this.toWhereClauses(branch);
+      if (branchClauses.length === 1) {
+        clauses.push(branchClauses[0]);
+      } else if (branchClauses.length > 1) {
+        clauses.push(Where.and(...branchClauses));
+      }
+    }
+
+    return clauses;
   }
 
   /**
@@ -130,6 +146,8 @@ export class SConditionConverter {
   ): WhereClause[] {
     const conditions: WhereClause[] = [];
 
+    this.refuseUnknownOperators(operators, true);
+
     for (const key of COMPARISON_OPERATORS) {
       if (key in operators) {
         conditions.push(this.mapCondOperator(field, key, operators[key]));
@@ -139,6 +157,7 @@ export class SConditionConverter {
     // Handle nested $or — e.g. { $or: { $null: true, $eq: 1 } }
     if (operators.$or) {
       const orOperators = operators.$or;
+      this.refuseUnknownOperators(orOperators, false);
       const orConditions: WhereClause[] = [];
       for (const key of COMPARISON_OPERATORS) {
         if (key in orOperators) {
@@ -156,7 +175,7 @@ export class SConditionConverter {
     }
 
     if (conditions.length === 0) {
-      throw new BadRequestException('Empty filter operator object');
+      throw malformed('Empty filter operator object');
     }
 
     if (conditions.length === 1) {
@@ -179,27 +198,37 @@ export class SConditionConverter {
       (operator === CondOperator.IN || operator === CondOperator.NOT_IN) &&
       !Array.isArray(value)
     ) {
-      throw new BadRequestException(
-        `${sanitizeForMessage(operator)} requires array`,
-      );
+      throw malformed(`${sanitizeForMessage(operator)} requires array`);
     }
 
     if (operator === CondOperator.BETWEEN) {
       if (!Array.isArray(value) || value.length !== 2) {
-        throw new BadRequestException(
-          'BETWEEN operator requires an array with two elements',
-        );
+        throw malformed('BETWEEN operator requires an array with two elements');
       }
     }
 
-    const factory = COND_OPERATOR_FACTORY[operator];
+    return COND_OPERATOR_FACTORY[operator](field, value);
+  }
 
-    if (!factory) {
-      throw new BadRequestException(
-        `Unknown filter operator '${sanitizeForMessage(operator)}'`,
+  /**
+   * Refuse a key of an operator object that is no operator: read as
+   * nothing, it would drop the condition it meant to add. `$or` is a key
+   * only of a field's own operators.
+   */
+  private static refuseUnknownOperators(
+    operators: PlainLiteralObject,
+    allowOr: boolean,
+  ): void {
+    const unknown = Object.keys(operators).find(
+      (key) =>
+        !(allowOr && key === '$or') &&
+        !COMPARISON_OPERATORS.some((operator) => operator === key),
+    );
+
+    if (unknown !== undefined) {
+      throw malformed(
+        `Unknown filter operator '${sanitizeForMessage(unknown)}'`,
       );
     }
-
-    return factory(field, value);
   }
 }

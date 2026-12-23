@@ -1,3 +1,7 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
+import { markPage } from '@concepta/nestjs-core';
+
 import { canReadAccessField } from '../can-read-access-field.util.js';
 import { createAccessAbility } from '../create-access-ability.util.js';
 import { projectAccessFields } from '../project-access-fields.util.js';
@@ -8,30 +12,186 @@ describe(projectAccessFields.name, () => {
     (path: string) =>
       paths.includes(path);
 
-  it('keeps only allowed leaf paths', () => {
-    expect(
-      projectAccessFields(
-        { id: 1, password: 'p', profile: { ssn: 's', city: 'c' } },
-        only('id', 'profile.city'),
-      ),
-    ).toEqual({ id: 1, profile: { city: 'c' } });
+  /** Reads a `user` as the response filter does, by real rules. */
+  const realReader =
+    (rules: Parameters<typeof createAccessAbility>[0]) => (path: string) =>
+      canReadAccessField(
+        createAccessAbility(rules),
+        { resource: 'user' },
+        path,
+      );
+
+  /** May read a user, except `profile.ssn`, every item's `secret`, and `ssn`. */
+  const READER = realReader([
+    { action: 'read', subject: 'user' },
+    {
+      action: 'read',
+      subject: 'user',
+      fields: ['profile.ssn', 'items.secret', 'ssn'],
+      inverted: true,
+    },
+  ]);
+
+  it(
+    'removes what the real rules deny, at any depth, dropping what is left empty',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        projectAccessFields(
+          {
+            name: 'n',
+            profile: { ssn: '1', city: 'c' },
+            items: [{ secret: 's', ok: 1 }, { secret: 't' }],
+          },
+          READER,
+        ),
+      ).toEqual({ name: 'n', profile: { city: 'c' }, items: [{ ok: 1 }] });
+      expect(
+        projectAccessFields(
+          { name: 'n', ssn: '1' },
+          realReader([{ action: 'read', subject: 'user', fields: ['name'] }]),
+        ),
+      ).toEqual({ name: 'n' });
+    }),
+  );
+
+  const aPage = () => ({
+    data: [
+      { firstName: 'J', phone: '1' },
+      { firstName: 'K', phone: '2' },
+    ],
+    limit: 10,
+    count: 2,
+    total: 2,
+    page: 1,
+    pageCount: 1,
   });
 
-  it('drops an object none of whose fields are allowed', () => {
-    expect(
-      projectAccessFields({ id: 1, profile: { ssn: 's' } }, only('id')),
-    ).toEqual({ id: 1 });
-  });
+  it.for([
+    { name: 'marked', denied: 'phone', value: () => markPage(aPage()) },
+    { name: 'unmarked', denied: 'phone', value: aPage },
+    { name: 'unmarked', denied: 'data.phone', value: aPage },
+  ])(
+    'hides a field denied as $denied inside the items of a $name page',
+    ({ denied, value }, ctx) =>
+      covers('ACCESS-SEC-032', (_ctx: unknown) => {
+        const projected = projectAccessFields(
+          value(),
+          realReader([
+            { action: 'read', subject: 'user' },
+            {
+              action: 'read',
+              subject: 'user',
+              fields: [denied],
+              inverted: true,
+            },
+          ]),
+        );
+
+        expect(projected).toEqual({
+          ...aPage(),
+          data: [{ firstName: 'J' }, { firstName: 'K' }],
+        });
+      })(ctx),
+  );
+
+  it(
+    'holds a deny on data.<field> of a record whose data is an array',
+    covers('ACCESS-SEC-032', () => {
+      expect(
+        projectAccessFields(
+          { data: [{ id: 1, secret: 's' }], label: 'l' },
+          realReader([
+            { action: 'read', subject: 'user' },
+            {
+              action: 'read',
+              subject: 'user',
+              fields: ['data.secret'],
+              inverted: true,
+            },
+          ]),
+        ),
+      ).toEqual({ data: [{ id: 1 }], label: 'l' });
+    }),
+  );
+
+  it(
+    'shows a field-limited reader no items of an unmarked page until it is marked',
+    covers('ACCESS-SEC-032', () => {
+      const firstNames = realReader([
+        { action: 'read', subject: 'user', fields: ['firstName'] },
+      ]);
+
+      expect(projectAccessFields(aPage(), firstNames)).toEqual({});
+      expect(projectAccessFields(markPage(aPage()), firstNames)).toEqual({
+        ...aPage(),
+        data: [{ firstName: 'J' }, { firstName: 'K' }],
+      });
+    }),
+  );
+
+  it(
+    'checks numeric keys without them by the real rules, as write checks do',
+    covers('ACCESS-SEC-021', () => {
+      expect(
+        projectAccessFields(
+          { items: { 0: { secret: 's', ok: 1 }, 7: { secret: 't', ok: 2 } } },
+          READER,
+        ),
+      ).toEqual({ items: { 0: { ok: 1 }, 7: { ok: 2 } } });
+    }),
+  );
+
+  it(
+    'shadows a getter the real rules deny on a kept instance',
+    covers('ACCESS-SEC-031', () => {
+      class Person {
+        name = 'n';
+        get ssn() {
+          return '1';
+        }
+      }
+
+      const projected = projectAccessFields(new Person(), READER);
+
+      expect(projected).toBeInstanceOf(Person);
+      expect(projected).toHaveProperty('name', 'n');
+      expect(projected).toHaveProperty('ssn', undefined);
+    }),
+  );
+
+  it(
+    'keeps only allowed leaf paths',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        projectAccessFields(
+          { id: 1, password: 'p', profile: { ssn: 's', city: 'c' } },
+          only('id', 'profile.city'),
+        ),
+      ).toEqual({ id: 1, profile: { city: 'c' } });
+    }),
+  );
+
+  it(
+    'drops an object none of whose fields are allowed',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        projectAccessFields({ id: 1, profile: { ssn: 's' } }, only('id')),
+      ).toEqual({ id: 1 });
+    }),
+  );
 
   // toEqual ignores keys holding undefined; a dropped field must be gone.
-  it('drops an array none of whose items keep a field', () => {
-    expect(
-      projectAccessFields(
-        { id: 1, items: [{ cost: 2 }] },
-        only('id', 'items.amount'),
-      ),
-    ).toStrictEqual({ id: 1 });
-  });
+  it(
+    'drops an array none of whose items keep a field',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        projectAccessFields(
+          { id: 1, items: [{ cost: 2 }] },
+          only('id', 'items.amount'),
+        ),
+      ).toStrictEqual({ id: 1 });
+    }),
+  );
 
   it('drops an empty array that is not allowed', () => {
     expect(projectAccessFields({ id: 1, tags: [] }, only('id'))).toStrictEqual({
@@ -45,50 +205,59 @@ describe(projectAccessFields.name, () => {
     });
   });
 
-  it('defines kept fields as ordinary writable properties', () => {
-    expect(
-      Object.getOwnPropertyDescriptors(
-        projectAccessFields({ id: 1 }, only('id')),
-      ),
-    ).toEqual({
-      id: { value: 1, writable: true, enumerable: true, configurable: true },
-    });
-  });
+  it(
+    'defines kept fields as ordinary writable properties',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        Object.getOwnPropertyDescriptors(
+          projectAccessFields({ id: 1 }, only('id')),
+        ),
+      ).toEqual({
+        id: { value: 1, writable: true, enumerable: true, configurable: true },
+      });
+    }),
+  );
 
-  it('filters every item of an array', () => {
-    expect(
-      projectAccessFields(
-        [
-          { id: 1, secret: 'a' },
-          { id: 2, secret: 'b' },
-        ],
-        only('id'),
-      ),
-    ).toEqual([{ id: 1 }, { id: 2 }]);
-  });
+  it(
+    'filters every item of an array',
+    covers('ACCESS-SEC-029', () => {
+      expect(
+        projectAccessFields(
+          [
+            { id: 1, secret: 'a' },
+            { id: 2, secret: 'b' },
+          ],
+          only('id'),
+        ),
+      ).toEqual([{ id: 1 }, { id: 2 }]);
+    }),
+  );
 
-  it('filters the items of a page, keeping the page itself', () => {
-    expect(
-      projectAccessFields(
-        {
-          data: [{ id: 1, password: 'p' }],
-          limit: 10,
-          count: 1,
-          total: 1,
-          page: 1,
-          pageCount: 1,
-        },
-        only('id'),
-      ),
-    ).toEqual({
-      data: [{ id: 1 }],
-      limit: 10,
-      count: 1,
-      total: 1,
-      page: 1,
-      pageCount: 1,
-    });
-  });
+  it(
+    'filters the items of a page, keeping the page itself',
+    covers('ACCESS-SEC-032', () => {
+      expect(
+        projectAccessFields(
+          markPage({
+            data: [{ id: 1, password: 'p' }],
+            limit: 10,
+            count: 1,
+            total: 1,
+            page: 1,
+            pageCount: 1,
+          }),
+          only('id'),
+        ),
+      ).toEqual({
+        data: [{ id: 1 }],
+        limit: 10,
+        count: 1,
+        total: 1,
+        page: 1,
+        pageCount: 1,
+      });
+    }),
+  );
 
   it('filters a data field that is not a page like any other field', () => {
     expect(
@@ -130,36 +299,42 @@ describe(projectAccessFields.name, () => {
     });
   });
 
-  it('filters what toJSON sends, not the instance own properties', () => {
-    class Person {
-      constructor(
-        private readonly first = 'Ada',
-        private readonly last = 'Lovelace',
-      ) {}
-      toJSON() {
-        return { name: `${this.first} ${this.last}`, initials: 'AL' };
+  it(
+    'filters what toJSON sends, not the instance own properties',
+    covers('ACCESS-SEC-029', () => {
+      class Person {
+        constructor(
+          private readonly first = 'Ada',
+          private readonly last = 'Lovelace',
+        ) {}
+        toJSON() {
+          return { name: `${this.first} ${this.last}`, initials: 'AL' };
+        }
       }
-    }
 
-    expect(projectAccessFields(new Person(), only('name'))).toEqual({
-      name: 'Ada Lovelace',
-    });
-  });
+      expect(projectAccessFields(new Person(), only('name'))).toEqual({
+        name: 'Ada Lovelace',
+      });
+    }),
+  );
 
-  it('projects an instance with toJSON into a plain object, so its toJSON cannot send the fields again', () => {
-    class Payslip {
-      readonly #salary = 1234500;
-      constructor(public name = 'Ada') {}
-      toJSON() {
-        return { name: this.name, salary: this.#salary };
+  it(
+    'projects an instance with toJSON into a plain object, so its toJSON cannot send the fields again',
+    covers('ACCESS-SEC-031', () => {
+      class Payslip {
+        readonly #salary = 1234500;
+        constructor(public name = 'Ada') {}
+        toJSON() {
+          return { name: this.name, salary: this.#salary };
+        }
       }
-    }
 
-    const projected = projectAccessFields(new Payslip(), only('name'));
+      const projected = projectAccessFields(new Payslip(), only('name'));
 
-    expect(Object.getPrototypeOf(projected)).toBe(Object.prototype);
-    expect(JSON.stringify(projected)).toEqual('{"name":"Ada"}');
-  });
+      expect(Object.getPrototypeOf(projected)).toBe(Object.prototype);
+      expect(JSON.stringify(projected)).toEqual('{"name":"Ada"}');
+    }),
+  );
 
   it('filters arrays nested in arrays', () => {
     expect(
@@ -170,14 +345,17 @@ describe(projectAccessFields.name, () => {
     ).toEqual({ matrix: [[{ ok: 2 }], [{ ok: 3 }]] });
   });
 
-  it('checks numeric keys without them, as write checks do', () => {
-    expect(
-      projectAccessFields(
-        { scores: { '0': { secret: 1, ok: 2 } } },
-        only('scores.ok'),
-      ),
-    ).toEqual({ scores: { '0': { ok: 2 } } });
-  });
+  it(
+    'checks numeric keys without them, as write checks do',
+    covers('ACCESS-SEC-021', () => {
+      expect(
+        projectAccessFields(
+          { scores: { '0': { secret: 1, ok: 2 } } },
+          only('scores.ok'),
+        ),
+      ).toEqual({ scores: { '0': { ok: 2 } } });
+    }),
+  );
 
   // With the filter's own check, where CASL reads an empty path as none.
   it('hides a numeric top-level key from a caller limited to named fields', () => {
@@ -192,71 +370,80 @@ describe(projectAccessFields.name, () => {
     ).toStrictEqual({ id: 1 });
   });
 
-  it('keeps a __proto__ key as plain data', () => {
-    const projected = projectAccessFields(
-      JSON.parse('{"__proto__":{"polluted":true},"id":1}'),
-      only('id', '__proto__.polluted'),
-    );
+  it(
+    'keeps a __proto__ key as plain data',
+    covers('ACCESS-SEC-029', () => {
+      const projected = projectAccessFields(
+        JSON.parse('{"__proto__":{"polluted":true},"id":1}'),
+        only('id', '__proto__.polluted'),
+      );
 
-    expect(Object.getPrototypeOf(projected)).toBe(Object.prototype);
-    expect(Object.keys(projected ?? {})).toEqual(['__proto__', 'id']);
-  });
+      expect(Object.getPrototypeOf(projected)).toBe(Object.prototype);
+      expect(Object.keys(projected ?? {})).toEqual(['__proto__', 'id']);
+    }),
+  );
 
-  it('keeps a class instance prototype, so a later serializer recognises it', () => {
-    class UserDto {
-      constructor(
-        public id = 1,
-        public password = 'p',
-      ) {}
-    }
-
-    const projected = projectAccessFields(
-      new UserDto(),
-      only('id', 'password'),
-    );
-
-    expect(projected).toBeInstanceOf(UserDto);
-    expect(projected).toEqual(new UserDto());
-  });
-
-  it('hides a denied getter the kept prototype carries', () => {
-    class Employee {
-      constructor(
-        public firstName = 'John',
-        public salaryCents = 1234500,
-      ) {}
-      get salary() {
-        return `$${this.salaryCents / 100}`;
+  it(
+    'keeps a class instance prototype, so a later serializer recognises it',
+    covers('ACCESS-SEC-031', () => {
+      class UserDto {
+        constructor(
+          public id = 1,
+          public password = 'p',
+        ) {}
       }
-      get greeting() {
-        return `Hi ${this.firstName}`;
+
+      const projected = projectAccessFields(
+        new UserDto(),
+        only('id', 'password'),
+      );
+
+      expect(projected).toBeInstanceOf(UserDto);
+      expect(projected).toEqual(new UserDto());
+    }),
+  );
+
+  it(
+    'hides a denied getter the kept prototype carries',
+    covers('ACCESS-SEC-031', () => {
+      class Employee {
+        constructor(
+          public firstName = 'John',
+          public salaryCents = 1234500,
+        ) {}
+        get salary() {
+          return `$${this.salaryCents / 100}`;
+        }
+        get greeting() {
+          return `Hi ${this.firstName}`;
+        }
       }
-    }
 
-    const projected = projectAccessFields(
-      new Employee(),
-      only('firstName', 'greeting'),
-    );
+      const projected = projectAccessFields(
+        new Employee(),
+        only('firstName', 'greeting'),
+      );
 
-    expect(projected).toBeInstanceOf(Employee);
-    expect(Reflect.get(Object(projected), 'salary')).toBeUndefined();
-    expect(Reflect.get(Object(projected), 'greeting')).toEqual('Hi John');
-    expect(projected).toEqual({ firstName: 'John' });
-    expect(Object.getOwnPropertyDescriptors(projected)).toEqual({
-      firstName: {
-        value: 'John',
-        writable: true,
-        enumerable: true,
-        configurable: true,
-      },
-      salary: {
-        value: undefined,
-        writable: true,
-        enumerable: false,
-        configurable: true,
-      },
-    });
-  });
+      expect(projected).toBeInstanceOf(Employee);
+      expect(Reflect.get(Object(projected), 'salary')).toBeUndefined();
+      expect(Reflect.get(Object(projected), 'greeting')).toEqual('Hi John');
+      expect(projected).toEqual({ firstName: 'John' });
+      expect(Object.getOwnPropertyDescriptors(projected)).toEqual({
+        firstName: {
+          value: 'John',
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        },
+        salary: {
+          value: undefined,
+          writable: true,
+          enumerable: false,
+          configurable: true,
+        },
+      });
+    }),
+  );
 
   it('hides a denied getter a parent class declares', () => {
     class Person {
@@ -276,18 +463,21 @@ describe(projectAccessFields.name, () => {
     expect(Reflect.get(Object(projected), 'salary')).toBeUndefined();
   });
 
-  it('hides a denied method the kept prototype carries', () => {
-    class Employee {
-      constructor(public salaryCents = 1234500) {}
-      salaryText() {
-        return `salary ${this.salaryCents / 100}`;
+  it(
+    'hides a denied method the kept prototype carries',
+    covers('ACCESS-SEC-031', () => {
+      class Employee {
+        constructor(public salaryCents = 1234500) {}
+        salaryText() {
+          return `salary ${this.salaryCents / 100}`;
+        }
       }
-    }
 
-    const projected = projectAccessFields(new Employee(), only());
+      const projected = projectAccessFields(new Employee(), only());
 
-    expect(Reflect.get(Object(projected), 'salaryText')).toBeUndefined();
-  });
+      expect(Reflect.get(Object(projected), 'salaryText')).toBeUndefined();
+    }),
+  );
 
   it('hides denied getters of a nested instance with no own fields', () => {
     class Profile {
@@ -334,7 +524,13 @@ describe(projectAccessFields.name, () => {
     }
 
     const page = projectAccessFields(
-      { data: [new Row()], count: 1, total: 1, page: 1, pageCount: 1 },
+      markPage({
+        data: [new Row()],
+        count: 1,
+        total: 1,
+        page: 1,
+        pageCount: 1,
+      }),
       only('id'),
     );
 
@@ -354,15 +550,61 @@ describe(projectAccessFields.name, () => {
   });
 
   // A value with no fields can't be filtered: it shows whole or not at all.
-  it('shows a value with no fields to a caller who may read the resource', () => {
-    expect(projectAccessFields('text', () => true)).toEqual('text');
-    expect(projectAccessFields(null, () => true)).toBeNull();
-  });
+  it(
+    'shows a value with no fields to a caller who may read the resource',
+    covers('ACCESS-SEC-030', () => {
+      expect(projectAccessFields('text', () => true)).toEqual('text');
+      expect(projectAccessFields(null, () => true)).toBeNull();
+    }),
+  );
 
-  it('hides a value with no fields from a caller who may not', () => {
-    expect(projectAccessFields('text', only())).toBeUndefined();
-    expect(projectAccessFields(['a', 'b'], only())).toEqual([]);
-  });
+  it(
+    'hides a value with no fields from a caller who may not',
+    covers('ACCESS-SEC-030', () => {
+      expect(projectAccessFields('text', only())).toBeUndefined();
+      expect(projectAccessFields(['a', 'b'], only())).toEqual([]);
+    }),
+  );
+
+  it(
+    'shows a value with no fields only to a reader of the whole resource, by the real rules',
+    covers('ACCESS-SEC-030', () => {
+      const readerOf =
+        (rules: Parameters<typeof createAccessAbility>[0]) => (path: string) =>
+          canReadAccessField(
+            createAccessAbility(rules),
+            { resource: 'user' },
+            path,
+          );
+      const someFields = readerOf([
+        { action: 'read', subject: 'user', fields: ['name'] },
+      ]);
+      const whole = readerOf([{ action: 'read', subject: 'user' }]);
+
+      expect(projectAccessFields('text', someFields)).toBeUndefined();
+      expect(projectAccessFields(['a', 'b'], someFields)).toEqual([]);
+      expect(projectAccessFields('text', whole)).toEqual('text');
+    }),
+  );
+
+  it(
+    'drops an empty key at any depth, whatever the rules',
+    covers('ACCESS-SEC-048', () => {
+      const whole = (path: string) =>
+        canReadAccessField(
+          createAccessAbility([{ action: 'read', subject: 'user' }]),
+          { resource: 'user' },
+          path,
+        );
+
+      expect(
+        projectAccessFields(
+          { '': 's', name: 'n', nested: { '': 1, x: 2 } },
+          whole,
+        ),
+      ).toEqual({ name: 'n', nested: { x: 2 } });
+    }),
+  );
 
   it('hides what toJSON turns into a value with no fields', () => {
     expect(
@@ -370,53 +612,59 @@ describe(projectAccessFields.name, () => {
     ).toBeUndefined();
   });
 
-  it('filters the fields of a page wrapper other than its counters', () => {
-    expect(
-      projectAccessFields(
-        {
-          data: [{ id: 1, secret: 's' }],
-          count: 1,
-          total: 1,
-          page: 1,
-          pageCount: 1,
-          limit: 10,
-          secret: 'wrapper',
-        },
-        only('id'),
-      ),
-    ).toStrictEqual({
-      data: [{ id: 1 }],
-      count: 1,
-      total: 1,
-      page: 1,
-      pageCount: 1,
-      limit: 10,
-    });
-  });
+  it(
+    'filters the fields of a page wrapper other than its counters',
+    covers('ACCESS-SEC-032', () => {
+      expect(
+        projectAccessFields(
+          markPage({
+            data: [{ id: 1, secret: 's' }],
+            count: 1,
+            total: 1,
+            page: 1,
+            pageCount: 1,
+            limit: 10,
+            secret: 'wrapper',
+          }),
+          only('id'),
+        ),
+      ).toStrictEqual({
+        data: [{ id: 1 }],
+        count: 1,
+        total: 1,
+        page: 1,
+        pageCount: 1,
+        limit: 10,
+      });
+    }),
+  );
 
-  it('keeps only the named counters of a page wrapper, whatever else is a number', () => {
-    expect(
-      projectAccessFields(
-        {
-          data: [],
-          count: 0,
-          total: 0,
-          page: 1,
-          pageCount: 0,
-          secret: 42,
-          meta: 'shown',
-        },
-        only('meta'),
-      ),
-    ).toStrictEqual({
-      meta: 'shown',
-      count: 0,
-      total: 0,
-      page: 1,
-      pageCount: 0,
-      data: [],
-    });
-  });
+  it(
+    'keeps only the named counters of a page wrapper, whatever else is a number',
+    covers('ACCESS-SEC-032', () => {
+      expect(
+        projectAccessFields(
+          markPage({
+            data: [],
+            count: 0,
+            total: 0,
+            page: 1,
+            pageCount: 0,
+            secret: 42,
+            meta: 'shown',
+          }),
+          only('meta'),
+        ),
+      ).toStrictEqual({
+        meta: 'shown',
+        count: 0,
+        total: 0,
+        page: 1,
+        pageCount: 0,
+        data: [],
+      });
+    }),
+  );
 
   it('filters an object with page-like keys that are not counters as a record', () => {
     expect(

@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
 import { Param, ParseIntPipe, Query } from '@nestjs/common';
@@ -248,11 +249,14 @@ describe('#crud', () => {
       expect(res.body.p).toBe(123);
     });
 
-    it('should parse crud param and custom param', async () => {
-      const res = await $.get('/test2/other2/1/twoParams/123').expect(200);
-      expect(res.body.params).toHaveProperty('id', 1);
-      expect(res.body.params).toHaveProperty('age', 123);
-    });
+    it(
+      'should parse crud param and custom param',
+      covers('CRUD-FEAT-027', async () => {
+        const res = await $.get('/test2/other2/1/twoParams/123').expect(200);
+        expect(res.body.params).toHaveProperty('id', 1);
+        expect(res.body.params).toHaveProperty('age', 123);
+      }),
+    );
 
     it('should work like before', async () => {
       const res = await $.get('/test2/normal/0').expect(200);
@@ -265,12 +269,15 @@ describe('#crud', () => {
     // read route never computes `precondition` at all, regardless of what
     // header is sent, so a stale or malformed `If-Match` on a GET is
     // simply not evaluated rather than rejected.
-    it('should never compute precondition on a read route, even with a header sent', async () => {
-      const res = await $.get('/test/precondition/1')
-        .set('If-Match', '"3"')
-        .expect(200);
-      expect(res.body.precondition).toBeUndefined();
-    });
+    it(
+      'should never compute precondition on a read route, even with a header sent',
+      covers('CRUD-INV-005', async () => {
+        const res = await $.get('/test/precondition/1')
+          .set('If-Match', '"3"')
+          .expect(200);
+        expect(res.body.precondition).toBeUndefined();
+      }),
+    );
 
     // This fixture's mock metadata marks every column `isVersion: false`
     // (see the module setup above) — so a *well-formed* entity-tag on the
@@ -293,15 +300,18 @@ describe('#crud', () => {
       expect(res.body.precondition).toEqual({});
     });
 
-    it.each(['W/"3"', '"3", "4"', '"abc"', '3'])(
+    test.for(['W/"3"', '"3", "4"', '"abc"', '3'])(
       'should reject %s with 400 (fails parsing)',
-      async (value) => {
+      covers('CRUD-INV-005', async (value) => {
         await $.patch('/test/update/1').set('If-Match', value).expect(400);
-      },
+      }),
     );
 
-    it('should reject a well-formed "3" with 400 (parses fine, but no version column)', async () => {
-      await $.patch('/test/update/1').set('If-Match', '"3"').expect(400);
-    });
+    it(
+      'should reject a well-formed "3" with 400 (parses fine, but no version column)',
+      covers('CRUD-INV-007', async () => {
+        await $.patch('/test/update/1').set('If-Match', '"3"').expect(400);
+      }),
+    );
   });
 });

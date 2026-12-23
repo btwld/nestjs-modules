@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "ACCESS-FEAT-022.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "StaticAccessGrantsProvider gives each actor the rules its keys name in a fixed set of grants.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-access-control/src/infrastructure/grants/static-access-grants.provider.ts#StaticAccessGrantsProvider"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "ACCESS-SEC-022"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-23T16:33:02-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-access-control/src/manifest.ts",
+    "key": "ACCESS-FEAT-022",
+    "digest": "sha256:3166f9aad461a3d9a14dd066754fce83a6f5b766426acf8a96a06afc9d272c7c"
+  }
+}

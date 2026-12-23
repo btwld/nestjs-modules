@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-INV-018.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "ConfigurableCrudBuilder refuses options that give neither a controller class nor an operations array.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.build"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-28T16:40:57-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-INV-018",
+    "digest": "sha256:8d0aba436f43dc7eae0752b67e79a276cca13a48484d57e30a76eb43e27d6e2d"
+  }
+}

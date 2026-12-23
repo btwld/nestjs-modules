@@ -30,6 +30,5 @@ export interface CrudCreateQueryParamsInterface<
   limit?: number;
   offset?: number;
   page?: number;
-  resetCache?: boolean;
   includeDeleted?: number;
 }

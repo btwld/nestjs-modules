@@ -1,0 +1,83 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-004",
+  "title": "Accept the query value and parsing security claims",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-008",
+      "content": {
+        "text": "A filter or or condition whose operator is not one of the supported comparison operators is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateComparisonOperator",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-009",
+      "content": {
+        "text": "A filter or or condition must carry a value, except with $null and $nnull, and each value must be a non-empty string, a number, a boolean or an ISO date, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-011",
+      "content": {
+        "text": "An s parameter that is not valid JSON, or not a JSON object, is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseSearchQueryParam"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-012",
+      "content": {
+        "text": "In an s parameter, and in a default filter given in search form, $in and $nin need an array, $between a two-element array, and a field’s operator object a known operator, or the request is refused with 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-013",
+      "content": {
+        "text": "limit, offset, page, cache and includeDeleted must parse as numbers that read back exactly as given, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.numericParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateNumeric"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-017",
+      "content": {
+        "text": "Caller text echoed in a CRUD 400 message is passed through sanitizeForMessage, which removes markup and quote characters, every control character and the line and paragraph separators, and keeps at most 100 characters.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/validation.ts#sanitizeForMessage"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Accept the query value and parsing security claims\n\n## Context and Problem Statement\n\nCRUD's security claims were written as open proposals, each stating only what\nthe code enforces. They are accepted by area. This decision covers what a\nquery string's values and operators must be before a query is built.\n\n## Decision Drivers\n\n- A claim is accepted only with a passing test that asserts its\n  statement.\n- A proposal whose statement a planned change will alter stays open,\n  and is accepted with that change.\n\n## Considered Options\n\n- Accept the area's claims in one record.\n- Accept each claim in its own record.\n\n## Decision Outcome\n\nChosen option: \"Accept the area's claims in one record\":\nCRUD-SEC-008, SEC-009, SEC-011, SEC-012, SEC-013 and SEC-017.\n\n### Consequences\n\n- Filter operators, filter values, search objects and search operator\n  arguments are checked before a query is built (CRUD-SEC-008,\n  CRUD-SEC-009, CRUD-SEC-011, CRUD-SEC-012).\n- Numeric query parameters must be numbers (CRUD-SEC-013).\n- Caller text a refusal message repeats is sanitized, including every\n  control character (CRUD-SEC-017; added 2026-11-19, with the change that\n  made it remove them all).\n\n### Confirmation\n\nCRUD-SEC-008, SEC-009, SEC-011, SEC-012, SEC-013 and SEC-017, accepted in\nthis decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nDecided by Marshall Sorenson on 2026-11-19. CRUD-SEC-013's wording is\nsuperseded by CRUD-DEC-022 (2026-11-28).\n\n",
+  "at": "2026-11-19T07:49:58-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:294f74fdec664e1a6d8dbe5a4f633b762f3296b75e0ecdb3011e233cce924e71"
+    }
+  ]
+}

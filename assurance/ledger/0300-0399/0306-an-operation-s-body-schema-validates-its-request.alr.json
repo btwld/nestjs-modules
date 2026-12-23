@@ -1,0 +1,27 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-038.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An operation’s body schema validates its request body.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-validation.decorator.ts#CrudInitValidation"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-026"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-038",
+    "digest": "sha256:71604016b6916b1a7eb637e944fec41eafe24943728ab85390fe45c9630a95d3"
+  }
+}

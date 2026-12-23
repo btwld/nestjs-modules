@@ -61,33 +61,41 @@ export function normalizeAccessFieldPath(path: string): string {
 /**
  * Every leaf field path in a value, without array positions, such as the
  * fields a write body touches. An empty object or array counts as a leaf.
+ * An empty key is an empty segment of its path (`''` at the top, `a.`
+ * beneath `a`), which the checks refuse.
  */
 export function accessFieldPaths(value: unknown): string[] {
   const paths = new Set<string>();
 
-  const walk = (node: unknown, prefix: string): void => {
+  // `undefined` is the value itself, so a top-level empty key has a path.
+  const walk = (node: unknown, path: string | undefined): void => {
     const items = toWireArray(node);
     const record = items ? undefined : toWireRecord(node);
-    const children: [string, unknown][] = items
-      ? items.map((item): [string, unknown] => [prefix, item])
+    const children: [string | undefined, unknown][] = items
+      ? items.map((item): [string | undefined, unknown] => [path, item])
       : Object.entries(record ?? {}).map(([key, child]): [string, unknown] => [
-          prefix ? `${prefix}.${key}` : key,
+          path === undefined ? key : `${path}.${key}`,
           child,
         ]);
 
     if (!children.length) {
-      if (prefix) {
-        paths.add(prefix);
+      if (path !== undefined) {
+        paths.add(path);
       }
       return;
     }
 
-    for (const [path, child] of children) {
-      walk(child, path);
+    for (const [childPath, child] of children) {
+      walk(child, childPath);
     }
   };
 
-  walk(value, '');
+  walk(value, undefined);
 
   return [...paths];
+}
+
+/** Whether a field path has an empty segment: it names an empty key. */
+export function hasEmptyAccessKey(path: string): boolean {
+  return path.split('.').includes('');
 }

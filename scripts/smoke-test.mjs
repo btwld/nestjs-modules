@@ -32,6 +32,12 @@ const PACKAGES = [
   { dir: 'nestjs-core', export: 'CoreModule' },
   { dir: 'nestjs-repository', export: 'RepositoryModule' },
   { dir: 'nestjs-repository-typeorm', export: 'TypeOrmRepository' },
+  // The adapters are on the per-database subpaths (check 6 loads each); the
+  // main entry exports the package's exceptions.
+  {
+    dir: 'nestjs-repository-drizzle',
+    export: 'DrizzleUnsupportedDatabaseException',
+  },
   { dir: 'nestjs-crud', export: 'CrudModule' },
   { dir: 'nestjs-cache', export: 'CacheModule' },
   { dir: 'nestjs-otp', export: 'OtpModule' },
@@ -42,6 +48,7 @@ const PACKAGES = [
   { dir: 'nestjs-federated', export: 'FederatedModule' },
   { dir: 'nestjs-authentication', export: 'AuthenticationModule' },
   { dir: 'nestjs-access-control', export: 'AccessControlModule' },
+  { dir: 'nestjs-file', export: 'FileModule' },
 ];
 
 let passed = 0;
@@ -108,7 +115,7 @@ for (const { dir, export: exportName } of PACKAGES) {
     ['homepage', pkg.homepage],
   ].flatMap(([field, value]) => (value ? [] : [field]));
 
-  // The one value that differs per package, so the one a 13-file hand-edit can
+  // The one value that differs per package, so the one a 15-file hand-edit can
   // mis-paste — and a wrong directory is invisible until someone follows the npm
   // link and lands on a sibling package.
   const expectedDir = `packages/${dir}`;

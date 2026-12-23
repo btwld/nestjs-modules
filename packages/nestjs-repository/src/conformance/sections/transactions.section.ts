@@ -6,7 +6,12 @@ import { TransactionCommitException } from '../../exceptions/transaction-commit.
 import { OrderBy } from '../../repository/order-by.helpers.js';
 import { Where } from '../../repository/where.helpers.js';
 import { type TransactionContextInterface } from '../../transaction/interfaces/transaction-context.interface.js';
-import { assert, assertRows, settle } from '../conformance-assert.js';
+import {
+  assert,
+  assertRefusedNamingKey,
+  assertRows,
+  settle,
+} from '../conformance-assert.js';
 import { type ConformanceContext } from '../conformance-context.js';
 import { type ConformanceItemInterface } from '../interfaces/conformance-item.interface.js';
 
@@ -307,9 +312,10 @@ function supported(ctx: ConformanceContext): void {
     await ctx.repo('item').delete(gone);
 
     await run(ctx, async (txCtx) => {
-      await assert.rejects(
+      await assertRefusedNamingKey(
         ctx.repo('item').update(gone, { rank: 2 }, { ctx: txCtx }),
         OptimisticLockException,
+        ctx.fixtures.item,
       );
       await ctx.repo('plainItem').create({ name: 'kept' }, { ctx: txCtx });
     });

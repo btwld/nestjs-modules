@@ -1,5 +1,5 @@
 import { Injectable, PlainLiteralObject, Type } from '@nestjs/common';
-import { Command, CommandBus, Query, QueryBus } from '@nestjs/cqrs';
+import { CommandBus, Query, QueryBus } from '@nestjs/cqrs';
 
 import {
   ReferenceEmail,
@@ -7,6 +7,8 @@ import {
   ReferenceIdInterface,
   ReferenceSubject,
 } from '@concepta/nestjs-core';
+
+import { ConfirmUserEmailCommandInterface } from './interfaces/confirm-user-email-command.interface.js';
 
 export interface AuthenticationUserInterface {
   email: ReferenceEmail;
@@ -37,18 +39,16 @@ export interface GetUserByEmailQueryInterface extends Query<AuthenticationUserRe
   email: ReferenceEmail;
 }
 
-export interface UpdateUserCommandInterface extends Command<AuthenticationUserResult> {
-  ctx: PlainLiteralObject;
-  id: ReferenceId;
-  dto: Partial<AuthenticationUserInterface>;
-}
-
 export interface UserPortSettings {
   getByIdQuery: Type<GetUserByIdQueryInterface>;
   getBySubjectQuery: Type<GetUserBySubjectQueryInterface>;
   getByUsernameQuery: Type<GetUserByUsernameQueryInterface>;
   getByEmailQuery: Type<GetUserByEmailQueryInterface>;
-  updateCommand: Type<UpdateUserCommandInterface>;
+  /**
+   * Sent when a user confirms their email. The app's handler decides what
+   * that does; authentication sets nothing, `active` included.
+   */
+  confirmEmailCommand: Type<ConfirmUserEmailCommandInterface>;
 }
 
 @Injectable()
@@ -93,13 +93,16 @@ export class UserPort {
     );
   }
 
-  async update(
+  /**
+   * Confirms the email of the user a verification passcode was made for.
+   * Returns the user, or `null` if the app finds none.
+   */
+  async confirmEmail(
     ctx: PlainLiteralObject,
     id: ReferenceId,
-    dto: Partial<AuthenticationUserInterface>,
   ): Promise<AuthenticationUserResult> {
     return this.commandBus.execute(
-      new this.portSettings.updateCommand(ctx, id, dto),
+      new this.portSettings.confirmEmailCommand(ctx, id),
     );
   }
 }

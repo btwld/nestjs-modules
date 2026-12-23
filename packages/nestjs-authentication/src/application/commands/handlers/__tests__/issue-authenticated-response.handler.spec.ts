@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type EventPublisher } from '@nestjs/cqrs';
@@ -50,59 +51,73 @@ describe(IssueAuthenticatedResponseHandler.name, () => {
     );
   });
 
-  it('should return response with accessToken and refreshToken', async () => {
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    const result: AuthenticatedResponseInterface =
+  it(
+    'should return response with accessToken and refreshToken',
+    covers('AUTHN-FEAT-025', async () => {
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      const result: AuthenticatedResponseInterface =
+        await handler.execute(command);
+
+      expect(result).toEqual({
+        accessToken: accessTokenStr,
+        refreshToken: refreshTokenStr,
+      });
+    }),
+  );
+
+  it(
+    'should sign access token with an access-type Token aggregate',
+    covers('AUTHN-SEC-014', async () => {
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
       await handler.execute(command);
 
-    expect(result).toEqual({
-      accessToken: accessTokenStr,
-      refreshToken: refreshTokenStr,
-    });
-  });
+      expect(jwtPort.signAccessToken).toHaveBeenCalledWith(
+        {},
+        expect.objectContaining({ sub: userId, type: 'access' }),
+      );
+    }),
+  );
 
-  it('should sign access token with an access-type Token aggregate', async () => {
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    await handler.execute(command);
+  it(
+    'should sign refresh token with a refresh-type Token aggregate',
+    covers('AUTHN-SEC-014', async () => {
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      await handler.execute(command);
 
-    expect(jwtPort.signAccessToken).toHaveBeenCalledWith(
-      {},
-      expect.objectContaining({ sub: userId, type: 'access' }),
-    );
-  });
+      expect(jwtPort.signRefreshToken).toHaveBeenCalledWith(
+        {},
+        expect.objectContaining({ sub: userId, type: 'refresh' }),
+      );
+    }),
+  );
 
-  it('should sign refresh token with a refresh-type Token aggregate', async () => {
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    await handler.execute(command);
+  it(
+    'should share one correlationId/causationId across access and refresh token events',
+    covers('AUTHN-INV-006', async () => {
+      // `mergeObjectContext` runs right after each `Token.create()`, before
+      // the handler's own `commit()` clears the aggregate's uncommitted
+      // events — capture the events here rather than after `execute` returns.
+      const capturedEvents: TokenIssuedEvent[] = [];
+      vi.spyOn(eventPublisher, 'mergeObjectContext').mockImplementation(
+        (agg) => {
+          for (const event of agg.getUncommittedEvents()) {
+            if (event instanceof TokenIssuedEvent) capturedEvents.push(event);
+          }
+          return agg as Token;
+        },
+      );
 
-    expect(jwtPort.signRefreshToken).toHaveBeenCalledWith(
-      {},
-      expect.objectContaining({ sub: userId, type: 'refresh' }),
-    );
-  });
+      const command = new IssueAuthenticatedResponseCommand({}, userId);
+      await handler.execute(command);
 
-  it('should share one correlationId/causationId across access and refresh token events', async () => {
-    // `mergeObjectContext` runs right after each `Token.create()`, before
-    // the handler's own `commit()` clears the aggregate's uncommitted
-    // events — capture the events here rather than after `execute` returns.
-    const capturedEvents: TokenIssuedEvent[] = [];
-    vi.spyOn(eventPublisher, 'mergeObjectContext').mockImplementation((agg) => {
-      for (const event of agg.getUncommittedEvents()) {
-        if (event instanceof TokenIssuedEvent) capturedEvents.push(event);
-      }
-      return agg as Token;
-    });
+      const [accessEvent, refreshEvent] = capturedEvents;
 
-    const command = new IssueAuthenticatedResponseCommand({}, userId);
-    await handler.execute(command);
-
-    const [accessEvent, refreshEvent] = capturedEvents;
-
-    expect(refreshEvent.eventContext.getHeader('correlationId')).toBe(
-      accessEvent.eventContext.getHeader('correlationId'),
-    );
-    expect(refreshEvent.eventContext.getHeader('causationId')).toBe(
-      accessEvent.eventContext.getHeader('causationId'),
-    );
-  });
+      expect(refreshEvent.eventContext.getHeader('correlationId')).toBe(
+        accessEvent.eventContext.getHeader('correlationId'),
+      );
+      expect(refreshEvent.eventContext.getHeader('causationId')).toBe(
+        accessEvent.eventContext.getHeader('causationId'),
+      );
+    }),
+  );
 });

@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "CRUD-OPT-014.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "expectations.options[13]",
+    "digest": "sha256:ec669c7169345a49226d7738098d91be7c8ac10b5835dfd21c264df064cd7257"
+  },
+  "proposal": {
+    "content": {
+      "text": "The app option `route.request.requireVersion` of @concepta/nestjs-crud (a feature switch for CRUD-FEAT-022). When it is absent: If-Match is optional.",
+      "consequence": 1,
+      "subjects": [
+        "ts:packages/nestjs-crud"
+      ],
+      "enforced": false
+    },
+    "reason": "An application sets route.request.requireVersion; what its absence means is part of the module's contract."
+  },
+  "at": "2026-11-18T22:11:00-05:00"
+}

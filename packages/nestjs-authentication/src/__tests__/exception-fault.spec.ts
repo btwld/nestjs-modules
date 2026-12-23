@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'url';
 
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   RuntimeException,
   type RuntimeExceptionFault,
@@ -15,11 +17,13 @@ import { LocalUsernameNotFoundException } from '../application/exceptions/local-
 import { VerifyOtpInvalidException } from '../application/exceptions/verify-otp-invalid.exception.js';
 import { AuthenticationEmailException } from '../domain/exceptions/authentication-email.exception.js';
 import { AuthenticationException } from '../domain/exceptions/authentication.exception.js';
+import { JwtSharedKeyException } from '../domain/exceptions/jwt-shared-key.exception.js';
 import { TokenAlreadyRevokedException } from '../domain/exceptions/token-already-revoked.exception.js';
 import { TokenException } from '../domain/exceptions/token.exception.js';
 import { AuthTransportUnsupportedException } from '../infrastructure/exceptions/auth-transport-unsupported.exception.js';
 import { AuthUserConflictException } from '../infrastructure/exceptions/auth-user-conflict.exception.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
+import { AuthenticationStrategyRegistrationException } from '../infrastructure/exceptions/authentication-strategy-registration.exception.js';
 import { JwtVerifyException } from '../infrastructure/jwt/exceptions/jwt-verify.exception.js';
 import { JwtException } from '../infrastructure/jwt/exceptions/jwt.exception.js';
 import { RecoveryOtpInvalidException } from '../infrastructure/mfa/recovery/exceptions/recovery-otp-invalid.exception.js';
@@ -73,19 +77,19 @@ const CASES: {
   },
   {
     name: 'LocalInvalidPasswordException',
-    errorCode: 'AUTH_LOCAL_INVALID_PASSWORD_ERROR',
+    errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
     build: () => new LocalInvalidPasswordException('someUser'),
     fault: 'client',
   },
   {
     name: 'LocalUserInactiveException',
-    errorCode: 'AUTH_LOCAL_USER_INACTIVE_ERROR',
+    errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
     build: () => new LocalUserInactiveException('someUser'),
     fault: 'client',
   },
   {
     name: 'LocalUsernameNotFoundException',
-    errorCode: 'AUTH_LOCAL_USERNAME_NOT_FOUND_ERROR',
+    errorCode: 'AUTH_LOCAL_INVALID_CREDENTIALS_ERROR',
     build: () => new LocalUsernameNotFoundException('someUser'),
     fault: 'client',
   },
@@ -124,6 +128,18 @@ const CASES: {
     errorCode: 'AUTHENTICATION_FEATURE_CONFIG_ERROR',
     build: () =>
       new AuthenticationFeatureConfigException('someFeature', ['somePort']),
+    fault: 'usage',
+  },
+  {
+    name: 'AuthenticationStrategyRegistrationException',
+    errorCode: 'AUTHENTICATION_STRATEGY_REGISTRATION_ERROR',
+    build: () => new AuthenticationStrategyRegistrationException(),
+    fault: 'usage',
+  },
+  {
+    name: 'JwtSharedKeyException',
+    errorCode: 'AUTHENTICATION_JWT_SHARED_KEY_ERROR',
+    build: () => new JwtSharedKeyException('secret'),
     fault: 'usage',
   },
   {
@@ -262,9 +278,13 @@ describe('exception fault classification', () => {
     expect(build().fault).toEqual(fault);
   });
 
-  it.each(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }) => {
-    expect(build().errorCode).toEqual(errorCode);
-  });
+  // Pins each class to its code, so a changed code fails here.
+  it.for(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }, ctx) =>
+    covers('AUTHN-FEAT-030.proposal', (_ctx: unknown) => {
+      expect(build().errorCode).toEqual(errorCode);
+      expect(errorCode).toMatch(/_ERROR$/);
+    })(ctx),
+  );
 
   it('every RuntimeException subclass in this package is listed above', async () => {
     const discovered = await collectRuntimeExceptionClassNames(

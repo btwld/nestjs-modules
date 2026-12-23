@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject } from '@nestjs/common';
 
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
@@ -10,6 +12,7 @@ import {
   type RowScopeWriteParams,
 } from '../../row-scope/interfaces/row-scope.interface.js';
 import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import { attachRowScope, bindRepository } from '../repository-adapter.js';
 
 import {
   type TestEntity,
@@ -56,43 +59,53 @@ const operations: [
 ];
 
 describe('repository binding', () => {
-  it.each(operations)(
+  it.for(operations)(
     'refuses %s on a repository that was never bound',
-    async (_name, call) => {
+    covers('REPOSITORY-SEC-069', async ([_name, call]) => {
       await expect(call(new TestRepositoryAdapter('rows'))).rejects.toThrow(
         RepositoryUnboundException,
       );
-    },
+    }),
   );
 
-  it('binds once', () => {
-    const repo = new TestRepositoryAdapter('rows');
-    repo.bind({});
+  it(
+    'binds once',
+    covers('REPOSITORY-SEC-070', () => {
+      const repo = new TestRepositoryAdapter('rows');
+      bindRepository(repo, {});
 
-    expect(() => repo.bind({})).toThrow(RepositoryBootException);
-  });
+      expect(() => bindRepository(repo, {})).toThrow(RepositoryBootException);
+    }),
+  );
 
   it('scopes a scoped entity once its resolver is attached', async () => {
     const repo = new TestRepositoryAdapter('rows');
-    repo.bind({ rowScope: { access: 'scoped', resolver: Resolver } });
+    bindRepository(repo, {
+      rowScope: { access: 'scoped', resolver: Resolver },
+    });
 
     await expect(repo.count()).rejects.toThrow(RowScopeUnboundException);
 
     const resolver = new Resolver();
     const scopeQuery = vi.spyOn(resolver, 'scopeQuery');
-    repo.setRowScopeResolver(resolver);
+    attachRowScope(repo, resolver);
     await repo.count().catch(() => undefined);
 
     expect(scopeQuery).toHaveBeenCalledTimes(1);
   });
 
-  it('attaches a resolver once', () => {
-    const repo = new TestRepositoryAdapter('rows');
-    repo.bind({ rowScope: { access: 'scoped', resolver: Resolver } });
-    repo.setRowScopeResolver(new Resolver());
+  it(
+    'attaches a resolver once',
+    covers('REPOSITORY-SEC-070', () => {
+      const repo = new TestRepositoryAdapter('rows');
+      bindRepository(repo, {
+        rowScope: { access: 'scoped', resolver: Resolver },
+      });
+      attachRowScope(repo, new Resolver());
 
-    expect(() => repo.setRowScopeResolver(new Resolver())).toThrow(
-      RowScopeBootException,
-    );
-  });
+      expect(() => attachRowScope(repo, new Resolver())).toThrow(
+        RowScopeBootException,
+      );
+    }),
+  );
 });

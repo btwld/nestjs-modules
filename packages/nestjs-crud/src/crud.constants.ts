@@ -11,6 +11,20 @@ export const CRUD_REQUEST_POLICY_TOKEN = 'CRUD_REQUEST_POLICY_TOKEN';
  */
 export const CRUD_ROOT_REQUEST_POLICY_TOKEN = 'CRUD_ROOT_REQUEST_POLICY_TOKEN';
 
+/**
+ * The settings `CrudModule.forRoot()` was given, read by every other module
+ * registering CRUD.
+ */
+export const CRUD_ROOT_SETTINGS_TOKEN = 'CRUD_ROOT_SETTINGS_TOKEN';
+
+/** Logged at startup when no request policy is given anywhere. */
+export const CRUD_NO_REQUEST_POLICY_WARNING =
+  'No CRUD request policy is set, so every CRUD request runs. Give forRoot ' +
+  'a requestPolicy, or CrudAllowAllPolicy to allow every request on purpose.';
+
+/** The most rows a list returns when neither its route nor the settings say. */
+export const CRUD_DEFAULT_MAX_LIMIT = 100;
+
 export const CRUD_MODULE_DEFAULT_SETTINGS_TOKEN =
   'CRUD_MODULE_DEFAULT_SETTINGS_TOKEN';
 
@@ -48,9 +62,6 @@ export const CRUD_MODULE_ROUTE_QUERY_LIMIT_METADATA =
 
 export const CRUD_MODULE_ROUTE_QUERY_MAX_LIMIT_METADATA =
   'CRUD_MODULE_ROUTE_QUERY_MAX_LIMIT_METADATA';
-
-export const CRUD_MODULE_ROUTE_QUERY_CACHE_METADATA =
-  'CRUD_MODULE_ROUTE_QUERY_CACHE_METADATA';
 
 export const CRUD_MODULE_ROUTE_QUERY_SOFT_DELETE_METADATA =
   'CRUD_MODULE_ROUTE_QUERY_SOFT_DELETE_METADATA';

@@ -40,7 +40,8 @@ export function createJwtStrategyProvider(rawOptionsToken: symbol): Provider {
           'UserPort',
         ]);
       }
-      // jwtPolicy validates the jwt token config is properly wired
+      // Injected so JwtPolicy is built, and its startup checks and warnings
+      // run, before the strategy is.
       void jwtPolicy;
       return new JwtStrategy(jwtStrategyPolicy, jwtPort, userPort);
     },

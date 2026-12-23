@@ -1,0 +1,27 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-023",
+  "title": "`CaslAuthority` refuses rules it can't interpret",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-036",
+      "content": {
+        "text": "When the rules cannot be read, every call on that ctx for that actor fails; rules naming a subject, action or column it does not know fail with CASL_AUTHORITY_RULES_INVALID_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.ruleProblems",
+          "ts:packages/nestjs-repository/src/casl/exceptions/casl-authority-rules-invalid.exception.ts#CaslAuthorityRulesInvalidException"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "\n# `CaslAuthority` refuses rules it can't interpret\n\n## Context and Problem Statement\n\nWhat `CaslAuthority` does with a rule naming something it doesn't know.\n\n## Decision Drivers\n\nNot recorded.\n\n## Considered Options\n\n- Ignore a column the subject lacks (the previous behaviour).\n- Refuse at call time.\n\n## Decision Outcome\n\nChosen option: \"Refuse at call time\". `CaslAuthority` refuses\n(`CaslAuthorityRulesInvalidException`, 500, usage, on every call on the ctx)\na rule naming:\n\n- a subject it neither governs nor declares;\n- a verb outside the six and its declared `actions`;\n- a field that isn't a column of every governed entity the rule names, so a\n  rule over entities with different columns must be split.\n\nCustom verbs and non-entity subjects are declared:\n`new CaslAuthority(rules, { subjects, actions })`. `AuthorityInterface` gains\nan optional `govern(subject, columns)`, and `authorityRuleProblems` an\noptional `names` argument. One `CaslAuthority` is provided per app, as a\nsingleton.\n\n### Consequences\n\nNot recorded.\n\n### Confirmation\n\nREPOSITORY-SEC-036, accepted in this decision.\n\n## Pros and Cons of the Options\n\nNot recorded.\n\n## More Information\n\nSource: notes kept outside the repository.\n",
+  "at": "2026-11-18T10:49:30-05:00",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:84445f09d7cae3214373c6ebb8dcdf51815221fec601ebca91951ba64e658551"
+    }
+  ]
+}

@@ -1,30 +1,11 @@
-import { fileURLToPath } from 'url';
-
 import { defineConfig } from 'vitest/config';
 
+import { workspaceAliases } from './vitest.workspace-aliases';
+
 export default defineConfig({
-  resolve: {
-    alias: [
-      // Package examples import their package by name, as an application
-      // would. Point the name at its source, so they run against the code
-      // under test rather than the last build.
-      {
-        find: /^@concepta\/nestjs-access-control$/,
-        replacement: fileURLToPath(
-          new URL('./packages/nestjs-access-control/src/index.ts', import.meta.url),
-        ),
-      },
-      {
-        find: /^@concepta\/nestjs-access-control\/optional\/crud$/,
-        replacement: fileURLToPath(
-          new URL(
-            './packages/nestjs-access-control/src/optional-crud.ts',
-            import.meta.url,
-          ),
-        ),
-      },
-    ],
-  },
+  // Every workspace package, examples' imports by name included, resolves to
+  // its source, so tests run against the code under test, not the last build.
+  resolve: { alias: workspaceAliases() },
   test: {
     globals: true,
     environment: 'node',

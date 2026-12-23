@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { AuthenticationAccessTokenException } from '../application/exceptions/authentication-access-token.exception.js';
 import { AuthenticationRefreshTokenException } from '../application/exceptions/authentication-refresh-token.exception.js';
 import { AuthenticationUserPortRequiredException } from '../application/exceptions/authentication-user-port-required.exception.js';
@@ -31,13 +33,16 @@ describe('fault is overridable via options, not silently discarded', () => {
     ).toBe('client');
   });
 
-  it('AuthenticationFeatureConfigException accepts fault: client', () => {
-    expect(
-      new AuthenticationFeatureConfigException('feature', ['port'], {
-        fault: 'client',
-      }).fault,
-    ).toBe('client');
-  });
+  it(
+    'AuthenticationFeatureConfigException accepts fault: client',
+    covers('AUTHN-INV-021', () => {
+      expect(
+        new AuthenticationFeatureConfigException('feature', ['port'], {
+          fault: 'client',
+        }).fault,
+      ).toBe('client');
+    }),
+  );
 
   it('JwtUnauthorizedException accepts fault: internal', () => {
     expect(new JwtUnauthorizedException({ fault: 'internal' }).fault).toBe(

@@ -28,7 +28,10 @@ import {
 import { checkHooksUsable } from './hooks/hook-boot-checks.js';
 import { type RepositoryModuleOptionsInterface } from './interfaces/repository-module-options.interface.js';
 import { type RepositoryProviderOptions } from './interfaces/repository-provider-options.interface.js';
-import { RepositoryAdapter } from './repository/repository-adapter.js';
+import {
+  bindRepository,
+  RepositoryAdapter,
+} from './repository/repository-adapter.js';
 import {
   checkColumnsAreNotRelations,
   checkForeignKeyColumns,
@@ -193,7 +196,7 @@ export function bindRepositories(params: {
     );
     relationFailures.push(...federated.failures, ...cascade.failures);
 
-    adapter.bind({
+    bindRepository(adapter, {
       rowScope: options.rowScope,
       authority: options.authority,
       hooks: options.hooks,

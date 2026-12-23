@@ -1,12 +1,14 @@
-import { BadRequestException } from '@nestjs/common';
+import { covers } from '@tsyche/assurance-ledger/covers';
 
 import {
+  Where,
   WhereCompoundOperator,
   WhereOperator,
 } from '@concepta/nestjs-repository';
 
 import { type SCondition } from '../crud-query.types.js';
 import { SConditionConverter } from '../crud-scondition.converter.js';
+import { CrudQueryParserException } from '../exceptions/crud-query-parser.exception.js';
 
 interface TestEntity {
   id: string;
@@ -378,25 +380,28 @@ describe('SConditionConverter', () => {
   });
 
   describe('fields combined with $or', () => {
-    it('should combine field conditions with $or using and', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        status: 'active',
-        $or: [{ name: 'Alice' }, { name: 'Bob' }],
-      });
-      expect(result).toEqual({
-        operator: WhereCompoundOperator.AND,
-        conditions: [
-          { field: 'status', operator: WhereOperator.EQ, value: 'active' },
-          {
-            operator: WhereCompoundOperator.OR,
-            conditions: [
-              { field: 'name', operator: WhereOperator.EQ, value: 'Alice' },
-              { field: 'name', operator: WhereOperator.EQ, value: 'Bob' },
-            ],
-          },
-        ],
-      });
-    });
+    it(
+      'should combine field conditions with $or using and',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          status: 'active',
+          $or: [{ name: 'Alice' }, { name: 'Bob' }],
+        });
+        expect(result).toEqual({
+          operator: WhereCompoundOperator.AND,
+          conditions: [
+            { field: 'status', operator: WhereOperator.EQ, value: 'active' },
+            {
+              operator: WhereCompoundOperator.OR,
+              conditions: [
+                { field: 'name', operator: WhereOperator.EQ, value: 'Alice' },
+                { field: 'name', operator: WhereOperator.EQ, value: 'Bob' },
+              ],
+            },
+          ],
+        });
+      }),
+    );
 
     it('should return field clauses when $or conditions are all empty', () => {
       const result = SConditionConverter.convert<TestEntity>({
@@ -409,6 +414,76 @@ describe('SConditionConverter', () => {
         value: 'active',
       });
     });
+  });
+
+  describe('branches keep every key they hold', () => {
+    it(
+      'should AND the keys of each $and branch',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $and: [{ name: 'Alice', status: 'active' }, { age: 3 }],
+        });
+        expect(result).toEqual(
+          Where.and(
+            Where.and(Where.eq('name', 'Alice'), Where.eq('status', 'active')),
+            Where.eq('age', 3),
+          ),
+        );
+      }),
+    );
+
+    it(
+      'should AND the keys of each $or branch, and OR the branches',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $or: [{ name: 'Alice', status: 'active' }, { name: 'Bob' }],
+        });
+        expect(result).toEqual(
+          Where.or(
+            Where.and(Where.eq('name', 'Alice'), Where.eq('status', 'active')),
+            Where.eq('name', 'Bob'),
+          ),
+        );
+      }),
+    );
+
+    it(
+      'should keep a nested branch’s keys together',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $or: [
+            { $and: [{ name: 'Alice' }, { status: 'active' }] },
+            { name: 'Bob', age: 3 },
+          ],
+        });
+        expect(result).toEqual(
+          Where.or(
+            Where.and(Where.eq('name', 'Alice'), Where.eq('status', 'active')),
+            Where.and(Where.eq('name', 'Bob'), Where.eq('age', 3)),
+          ),
+        );
+      }),
+    );
+
+    test.for([
+      {
+        name: 'a field beside $and',
+        json: '{"$and":[{"name":"Alice"}],"status":"active"}',
+      },
+      {
+        name: '$or beside $and',
+        json: '{"$and":[{"name":"Alice"}],"$or":[{"status":"active"}]}',
+      },
+      { name: '$and that is not an array', json: '{"$and":{"name":"A"}}' },
+      { name: '$or that is not an array', json: '{"$or":{"name":"A"}}' },
+    ])(
+      'should refuse $name with 400',
+      covers('CRUD-SEC-028', ({ json }) => {
+        expect(() =>
+          SConditionConverter.convert<TestEntity>(JSON.parse(json)),
+        ).toThrow(CrudQueryParserException);
+      }),
+    );
   });
 
   describe('nested $or within field operators', () => {
@@ -457,20 +532,23 @@ describe('SConditionConverter', () => {
   });
 
   describe('validation errors', () => {
-    it('should throw BadRequestException for $in with non-array value', () => {
-      expect(() =>
-        SConditionConverter.convert<TestEntity>({
-          status: { $in: 'not-array' },
-        }),
-      ).toThrow(BadRequestException);
-    });
+    it(
+      'should throw CrudQueryParserException for $in with non-array value',
+      covers('CRUD-SEC-012', () => {
+        expect(() =>
+          SConditionConverter.convert<TestEntity>({
+            status: { $in: 'not-array' },
+          }),
+        ).toThrow(CrudQueryParserException);
+      }),
+    );
 
-    it('should throw BadRequestException for $nin with non-array value', () => {
+    it('should throw CrudQueryParserException for $nin with non-array value', () => {
       expect(() =>
         SConditionConverter.convert<TestEntity>({
           status: { $nin: 'not-array' },
         }),
-      ).toThrow(BadRequestException);
+      ).toThrow(CrudQueryParserException);
     });
 
     it('should throw with message containing "requires array" for $in', () => {
@@ -481,20 +559,23 @@ describe('SConditionConverter', () => {
       ).toThrow(/requires array/);
     });
 
-    it('should throw BadRequestException for $between with single element', () => {
-      expect(() =>
-        SConditionConverter.convert<TestEntity>({
-          age: { $between: [1] as unknown as number },
-        }),
-      ).toThrow(BadRequestException);
-    });
+    it(
+      'should throw CrudQueryParserException for $between with single element',
+      covers('CRUD-SEC-012', () => {
+        expect(() =>
+          SConditionConverter.convert<TestEntity>({
+            age: { $between: [1] as unknown as number },
+          }),
+        ).toThrow(CrudQueryParserException);
+      }),
+    );
 
-    it('should throw BadRequestException for $between with non-array', () => {
+    it('should throw CrudQueryParserException for $between with non-array', () => {
       expect(() =>
         SConditionConverter.convert<TestEntity>({
           age: { $between: 42 as unknown as number },
         }),
-      ).toThrow(BadRequestException);
+      ).toThrow(CrudQueryParserException);
     });
 
     it('should throw with BETWEEN message for invalid $between', () => {
@@ -505,12 +586,12 @@ describe('SConditionConverter', () => {
       ).toThrow(/BETWEEN operator requires an array with two elements/);
     });
 
-    it('should throw BadRequestException for empty operator object', () => {
+    it('should throw CrudQueryParserException for empty operator object', () => {
       expect(() =>
         SConditionConverter.convert<TestEntity>({
           age: {} as unknown as number,
         }),
-      ).toThrow(BadRequestException);
+      ).toThrow(CrudQueryParserException);
     });
 
     it('should throw with "Empty filter operator object" message', () => {

@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   type DynamicModule,
   HttpStatus,
@@ -9,7 +11,11 @@ import {
 } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import {
+  AppContextHost,
+  CoreModule,
+  RuntimeException,
+} from '@concepta/nestjs-core';
 
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
@@ -47,6 +53,10 @@ import {
   StrictProjectRowScopeFixture,
   type UserScopeFixture,
 } from '../../__fixtures__/memory/project-draft.fixture.js';
+import {
+  expectNamedByKey,
+  sentBody,
+} from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
 import { RepositoryBootException } from '../../exceptions/repository-boot.exception.js';
 import { RepositoryUnboundException } from '../../exceptions/repository-unbound.exception.js';
@@ -79,8 +89,9 @@ const JOIN_REFUSAL = {
   httpStatus: HttpStatus.BAD_REQUEST,
   fault: 'client',
   message:
-    'Cannot join "order" of OrderLine: the rows it reads have a row scope, ' +
-    'which a join would bypass. Read them through their own repository.',
+    'Cannot join "order" of order-lines: the rows it reads have a row ' +
+    'scope, which a join would bypass. Read them through their own ' +
+    'repository.',
 };
 
 const ACME = ctxFor({ tenantId: 'acme' });
@@ -199,17 +210,20 @@ describe('row scope bound through RepositoryModule.forRoot', () => {
       ]);
     });
 
-    it('upserts onto it', async () => {
-      await orders.upsert(
-        { id: acmeOrder.id, description: 'revised' },
-        { ctx: ACME },
-      );
+    it(
+      'upserts onto it',
+      covers('REPOSITORY-FEAT-013', async () => {
+        await orders.upsert(
+          { id: acmeOrder.id, description: 'revised' },
+          { ctx: ACME },
+        );
 
-      expect(storedOrders()).toEqual([
-        { description: 'revised', tenantId: 'acme' },
-        { description: 'globex', tenantId: 'globex' },
-      ]);
-    });
+        expect(storedOrders()).toEqual([
+          { description: 'revised', tenantId: 'acme' },
+          { description: 'globex', tenantId: 'globex' },
+        ]);
+      }),
+    );
 
     it('upserts a key that names no row as a stamped insert', async () => {
       await orders.upsert(
@@ -280,6 +294,53 @@ describe('row scope bound through RepositoryModule.forRoot', () => {
 
     expect(orderLines.stored).toEqual([line]);
   });
+
+  /** What a caller can tell a refusal by. */
+  const refusalOf = async (write: Promise<unknown>) => {
+    const error = await write.then(
+      () => undefined,
+      (caught: unknown) => caught,
+    );
+    if (!(error instanceof RuntimeException)) {
+      throw new Error(`expected a refusal, got ${String(error)}`);
+    }
+    return {
+      httpStatus: error.httpStatus,
+      errorCode: error.errorCode,
+      message: error.message,
+      contextKeys: Object.keys(error.context ?? {}).sort(),
+    };
+  };
+
+  it(
+    "refuses a restore of another tenant's row the same whether it is deleted or not",
+    covers('REPOSITORY-SEC-039', async () => {
+      const live = await refusalOf(orders.restore(globexOrder, { ctx: ACME }));
+      const deleted = await orders.softDelete(globexOrder, { ctx: GLOBEX });
+      const softDeleted = await refusalOf(
+        orders.restore(deleted, { ctx: ACME }),
+      );
+
+      expect(live.httpStatus).toEqual(HttpStatus.NOT_FOUND);
+      expect(softDeleted).toEqual(live);
+    }),
+  );
+
+  it(
+    "refuses a soft delete of another tenant's row the same whether it is deleted or not",
+    covers('REPOSITORY-SEC-039', async () => {
+      const live = await refusalOf(
+        orders.softDelete(globexOrder, { ctx: ACME }),
+      );
+      const deleted = await orders.softDelete(globexOrder, { ctx: GLOBEX });
+      const softDeleted = await refusalOf(
+        orders.softDelete(deleted, { ctx: ACME }),
+      );
+
+      expect(live.httpStatus).toEqual(HttpStatus.NOT_FOUND);
+      expect(softDeleted).toEqual(live);
+    }),
+  );
 
   it("answers 404 to an upsert onto another tenant's soft-deleted row", async () => {
     await orders.softDelete(globexOrder, { ctx: GLOBEX });
@@ -461,10 +522,8 @@ describe('a join between entities scoped on the same terms', () => {
   const join = [{ relation: 'order' }];
   // The memory adapter refuses every join, so reaching it is the pass.
   const REACHED = 'Error while trying to query the order-lines repository';
-  const REFUSED = {
-    ...JOIN_REFUSAL,
-    message: JOIN_REFUSAL.message.replace('OrderLine', 'TenantOrderLine'),
-  };
+  // Registered under the same key, whatever its class.
+  const REFUSED = JOIN_REFUSAL;
 
   @Module({
     imports: [RepositoryModule.forFeature([ORDER_TOKEN])],
@@ -517,37 +576,89 @@ describe('a join between entities scoped on the same terms', () => {
     }
   }
 
-  it('reaches the adapter when both share a joinable resolver and the join matches its column', async () => {
-    await expect(
-      findLines(JoinableTenantRowScopeFixture, JoinableTenantRowScopeFixture),
-    ).rejects.toThrow(REACHED);
-  });
+  it(
+    'reaches the adapter when both share a joinable resolver and the join matches its column',
+    covers('REPOSITORY-OVR-002', async () => {
+      await expect(
+        findLines(JoinableTenantRowScopeFixture, JoinableTenantRowScopeFixture),
+      ).rejects.toThrow(REACHED);
+    }),
+  );
 
-  it('reaches the adapter between two joinable classes on the same column and key', async () => {
-    await expect(
-      findLines(
-        OtherJoinableTenantRowScopeFixture,
-        JoinableTenantRowScopeFixture,
-      ),
-    ).rejects.toThrow(REACHED);
-  });
+  it(
+    'reaches the adapter between two joinable classes on the same column and key',
+    covers('REPOSITORY-OVR-002', async () => {
+      await expect(
+        findLines(
+          OtherJoinableTenantRowScopeFixture,
+          JoinableTenantRowScopeFixture,
+        ),
+      ).rejects.toThrow(REACHED);
+    }),
+  );
 
-  it('is refused, with the fix, when the join leaves out the scope column', async () => {
-    await expect(
-      findLines(
+  it(
+    'is refused, with the fix, when the join leaves out the scope column',
+    covers('REPOSITORY-SEC-048', async () => {
+      const error = await findLines(
         JoinableTenantRowScopeFixture,
         JoinableTenantRowScopeFixture,
         OrderLineEntityFixture,
-      ),
-    ).rejects.toMatchObject({
-      httpStatus: HttpStatus.BAD_REQUEST,
-      fault: 'client',
-      message:
-        'Cannot join "order" of OrderLine: the rows it reads are scoped on ' +
-        'the same terms, but the join leaves out tenantId, so it could reach ' +
-        'rows outside that scope. Make the relation join on (tenantId, orderId).',
-    });
-  });
+      ).catch((caught: unknown) => caught);
+
+      expect(error).toMatchObject({
+        httpStatus: HttpStatus.BAD_REQUEST,
+        fault: 'client',
+        context: expect.objectContaining({
+          missing: ['tenantId'],
+          joinOn: ['tenantId', 'orderId'],
+        }),
+      });
+      expectNamedByKey(error, ORDER_LINE_TOKEN, 'OrderLine');
+      // The scope columns, and the fix, are in the context only.
+      if (error instanceof RuntimeException) {
+        expect(sentBody(error)).toEqual({
+          statusCode: HttpStatus.BAD_REQUEST,
+          message:
+            'Cannot join "order" of order-lines: the join could reach rows ' +
+            'outside the scope of the rows it reads',
+        });
+      }
+    }),
+  );
+
+  it(
+    'answers the client without naming a scope column',
+    covers('REPOSITORY-SEC-048', async () => {
+      const error = await findLines(
+        JoinableTenantRowScopeFixture,
+        JoinableTenantRowScopeFixture,
+        OrderLineEntityFixture,
+      ).then(
+        () => undefined,
+        (caught: unknown) => caught,
+      );
+
+      expect(error).toBeInstanceOf(RuntimeException);
+      if (error instanceof RuntimeException) {
+        expect(error.getResponse()).toEqual({
+          statusCode: HttpStatus.BAD_REQUEST,
+          message:
+            'Cannot join "order" of order-lines: the join could reach rows ' +
+            'outside the scope of the rows it reads',
+          errorCode: error.errorCode,
+          error: 'Bad Request',
+        });
+        expect(error.context).toEqual(
+          expect.objectContaining({
+            relation: 'order',
+            missing: ['tenantId'],
+            joinOn: ['tenantId', 'orderId'],
+          }),
+        );
+      }
+    }),
+  );
 
   // The line is the root, the order the target. Each pair is (root, target).
   it.each([
@@ -587,26 +698,30 @@ describe('a join between entities scoped on the same terms', () => {
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
       message:
-        'Cannot join "order" of HalfTenantOrderLine: the rows it reads are ' +
-        'scoped on the same terms, but the join leaves out tenantId, so it ' +
-        'could reach rows outside that scope. Make the relation join on ' +
-        '(tenantId, orderId, sku).',
+        'Cannot join "order" of order-lines: the join could reach rows ' +
+        'outside the scope of the rows it reads',
+      context: expect.objectContaining({
+        missing: ['tenantId'],
+        joinOn: ['tenantId', 'orderId', 'sku'],
+      }),
     });
   });
 
   // Its junction's rows would be read unscoped, whatever the join matches.
-  it('is refused through a junction, though it joins on the scope column', async () => {
-    await expect(
-      findLines(
-        JoinableTenantRowScopeFixture,
-        JoinableTenantRowScopeFixture,
-        LinkedOrderLineEntityFixture,
-      ),
-    ).rejects.toMatchObject({
-      ...JOIN_REFUSAL,
-      message: JOIN_REFUSAL.message.replace('OrderLine', 'LinkedOrderLine'),
-    });
-  });
+  it(
+    'is refused through a junction, though it joins on the scope column',
+    covers(['REPOSITORY-SEC-047', 'REPOSITORY-SEC-048'], async () => {
+      await expect(
+        findLines(
+          JoinableTenantRowScopeFixture,
+          JoinableTenantRowScopeFixture,
+          LinkedOrderLineEntityFixture,
+        ),
+      ).rejects.toMatchObject({
+        ...JOIN_REFUSAL,
+      });
+    }),
+  );
 });
 
 describe('a caller relaxed on reads', () => {
@@ -825,18 +940,21 @@ describe('a caller relaxed on reads', () => {
     it("refuses a user joining a project to every user's drafts", async () => {
       await start();
       await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
-        refused('drafts', 'Project'),
+        refused('drafts', PROJECT_TOKEN),
       );
     });
 
     // A hook may change the ctx the read runs with, never the caller its
     // join is judged for.
-    it("refuses a user's join though a hook hands the read a tenant admin's ctx", async () => {
-      await start(ProjectRowScopeFixture, false, [ActsAsTenantAdminHook]);
-      await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
-        refused('drafts', 'Project'),
-      );
-    });
+    it(
+      "refuses a user's join though a hook hands the read a tenant admin's ctx",
+      covers('REPOSITORY-SEC-062', async () => {
+        await start(ProjectRowScopeFixture, false, [ActsAsTenantAdminHook]);
+        await expect(projectsWithDrafts(ALICE)).rejects.toMatchObject(
+          refused('drafts', PROJECT_TOKEN),
+        );
+      }),
+    );
 
     it("lets a tenant admin join a project to its tenant's drafts", async () => {
       await start();
@@ -858,7 +976,7 @@ describe('a caller relaxed on reads', () => {
     it('refuses a global admin joining into rows still scoped for it', async () => {
       await start(StrictProjectRowScopeFixture);
       await expect(draftsWithProject(GLOBAL_ADMIN)).rejects.toMatchObject(
-        refused('project', 'Draft'),
+        refused('project', DRAFT_TOKEN),
       );
     });
   });
@@ -882,31 +1000,34 @@ describe('row scope declared through an adapter that rewrites its entries', () =
   })
   class OrderResolverModule {}
 
-  it('binds the declaration forRoot was given, not the rewritten one', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        RepositoryModule.forRoot({
-          imports: [OrderResolverModule],
-          adapters: [
-            { adapter: RewritingAdapter, entities: [{ ...SCOPED[0] }] },
-          ],
-        }),
-      ],
-    }).compile();
-    const orders: MemoryRepositoryFixture<OrderFixture> = moduleRef.get(
-      getDynamicRepositoryToken(ORDER_TOKEN),
-    );
+  it(
+    'binds the declaration forRoot was given, not the rewritten one',
+    covers('REPOSITORY-SEC-074', async () => {
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          RepositoryModule.forRoot({
+            imports: [OrderResolverModule],
+            adapters: [
+              { adapter: RewritingAdapter, entities: [{ ...SCOPED[0] }] },
+            ],
+          }),
+        ],
+      }).compile();
+      const orders: MemoryRepositoryFixture<OrderFixture> = moduleRef.get(
+        getDynamicRepositoryToken(ORDER_TOKEN),
+      );
 
-    await orders.create({ description: 'acme' }, { ctx: ACME });
-    await orders.create({ description: 'globex' }, { ctx: GLOBEX });
+      await orders.create({ description: 'acme' }, { ctx: ACME });
+      await orders.create({ description: 'globex' }, { ctx: GLOBEX });
 
-    expect(orders.rowScopeDeclaration).toEqual(SCOPED[0].rowScope);
-    expect(
-      (await orders.find({ ctx: ACME })).map((order) => order.description),
-    ).toEqual(['acme']);
+      expect(orders.rowScopeDeclaration).toEqual(SCOPED[0].rowScope);
+      expect(
+        (await orders.find({ ctx: ACME })).map((order) => order.description),
+      ).toEqual(['acme']);
 
-    await moduleRef.close();
-  });
+      await moduleRef.close();
+    }),
+  );
 });
 
 describe('row scope startup checks', () => {
@@ -954,72 +1075,88 @@ describe('row scope startup checks', () => {
     ).rejects.toThrow(RowScopeBootException);
   });
 
-  it('refuses to start when the resolver depends on something request-scoped', async () => {
-    // Declared singleton, but a request-scoped dependency two levels down
-    // makes it one too, so it is never built at startup either.
-    @Injectable({ scope: Scope.REQUEST })
-    class PerRequestTenant {}
+  it(
+    'refuses to start when the resolver depends on something request-scoped',
+    covers('REPOSITORY-SEC-073', async () => {
+      // Declared singleton, but a request-scoped dependency two levels down
+      // makes it one too, so it is never built at startup either.
+      @Injectable({ scope: Scope.REQUEST })
+      class PerRequestTenant {}
 
-    @Injectable()
-    class TenantContext {
-      constructor(readonly tenant: PerRequestTenant) {}
-    }
-
-    @Injectable()
-    class TenantAwareRowScope extends OrderRowScopeFixture {
-      constructor(readonly tenant: TenantContext) {
-        super();
+      @Injectable()
+      class TenantContext {
+        constructor(readonly tenant: PerRequestTenant) {}
       }
-    }
 
-    @Module({
-      imports: [RepositoryModule.forFeature([ORDER_TOKEN])],
-      providers: [PerRequestTenant, TenantContext, TenantAwareRowScope],
-      exports: [TenantAwareRowScope],
-    })
-    class TenantAwareResolverModule {}
+      @Injectable()
+      class TenantAwareRowScope extends OrderRowScopeFixture {
+        constructor(readonly tenant: TenantContext) {
+          super();
+        }
+      }
 
-    const moduleRef = await compile(
-      [
-        {
-          key: ORDER_TOKEN,
-          entity: OrderEntityFixture,
-          rowScope: { access: 'scoped', resolver: TenantAwareRowScope },
-        },
-      ],
-      {},
-      [TenantAwareResolverModule],
-    );
+      @Module({
+        imports: [RepositoryModule.forFeature([ORDER_TOKEN])],
+        providers: [PerRequestTenant, TenantContext, TenantAwareRowScope],
+        exports: [TenantAwareRowScope],
+      })
+      class TenantAwareResolverModule {}
 
-    await expect(moduleRef.init()).rejects.toThrow(
-      'declares the resolver TenantAwareRowScope, which was never built',
-    );
-  });
+      const moduleRef = await compile(
+        [
+          {
+            key: ORDER_TOKEN,
+            entity: OrderEntityFixture,
+            rowScope: { access: 'scoped', resolver: TenantAwareRowScope },
+          },
+        ],
+        {},
+        [TenantAwareResolverModule],
+      );
 
-  it('refuses to start when forRootAsync settings depend on something request-scoped', async () => {
-    // The settings would drag the binding, and every check behind it, into
-    // request scope, so none of them would run at startup.
-    @Injectable({ scope: Scope.REQUEST })
-    class PerRequestSettings {}
+      await expect(moduleRef.init()).rejects.toThrow(
+        'declares the resolver TenantAwareRowScope, which was never built',
+      );
+    }),
+  );
 
-    @Module({ providers: [PerRequestSettings], exports: [PerRequestSettings] })
-    class SettingsModule {}
+  it(
+    'refuses to start when forRootAsync settings depend on something request-scoped',
+    covers('REPOSITORY-SEC-073', async () => {
+      // The settings would drag the binding, and every check behind it, into
+      // request scope, so none of them would run at startup.
+      @Injectable({ scope: Scope.REQUEST })
+      class PerRequestSettings {}
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        RepositoryModule.forRootAsync({
-          imports: [SettingsModule, ResolverModule],
-          inject: [PerRequestSettings],
-          useFactory: () => ({}),
-          adapters: [
-            { adapter: MemoryRepositoryModuleFixture, entities: [SCOPED[0]] },
-          ],
-        }),
-      ],
-    }).compile();
+      @Module({
+        providers: [PerRequestSettings],
+        exports: [PerRequestSettings],
+      })
+      class SettingsModule {}
 
-    await expect(moduleRef.init()).rejects.toThrow(RepositoryBootException);
-  });
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          RepositoryModule.forRootAsync({
+            imports: [SettingsModule, ResolverModule],
+            inject: [PerRequestSettings],
+            useFactory: () => ({}),
+            adapters: [
+              {
+                adapter: MemoryRepositoryModuleFixture,
+                entities: [SCOPED[0]],
+              },
+            ],
+          }),
+        ],
+      }).compile();
+
+      const init = moduleRef.init();
+      await expect(init).rejects.toThrow(RepositoryBootException);
+      await expect(init).rejects.toThrow(
+        'The repositories were never bound at startup',
+      );
+    }),
+  );
 
   it('refuses to start when no forRoot import provides the resolver', async () => {
     await expect(compile([SCOPED[0]], {}, [])).rejects.toThrow(
@@ -1063,16 +1200,19 @@ describe('row scope startup checks', () => {
     );
   });
 
-  it('refuses to start when an entity allowing eager relations relates to a scoped one', async () => {
-    await expect(
-      compile([SCOPED[0], { ...SCOPED[1], allowEagerRelations: true }]),
-    ).rejects.toThrow(
-      '"order-lines" allows eager relations, but "order" (Order rows) reach ' +
-        'rows with a row scope, which an eager relation would bypass on ' +
-        'every read. Remove allowEagerRelations from "order-lines" in ' +
-        'forRoot().',
-    );
-  });
+  it(
+    'refuses to start when an entity allowing eager relations relates to a scoped one',
+    covers('REPOSITORY-SEC-010', async () => {
+      await expect(
+        compile([SCOPED[0], { ...SCOPED[1], allowEagerRelations: true }]),
+      ).rejects.toThrow(
+        '"order-lines" allows eager relations, but "order" (Order rows) reach ' +
+          'rows with a row scope, which an eager relation would bypass on ' +
+          'every read. Remove allowEagerRelations from "order-lines" in ' +
+          'forRoot().',
+      );
+    }),
+  );
 
   it('starts on an undeclared entity by default', async () => {
     const moduleRef = await compile(

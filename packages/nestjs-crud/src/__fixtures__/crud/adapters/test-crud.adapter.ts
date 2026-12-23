@@ -31,8 +31,11 @@ export class TestCrudAdapter<
     return this.buildWhere(context);
   }
 
-  exposedValidateWhereFields(clause: WhereClause | undefined): void {
-    return this.validateWhereFields(clause);
+  exposedValidateWhereFields(
+    entity: string,
+    clause: WhereClause | undefined,
+  ): void {
+    return this.validateWhereFields(entity, clause);
   }
 
   exposedBuildFindOptions(
@@ -42,9 +45,10 @@ export class TestCrudAdapter<
   }
 
   exposedGetSelectFields(
+    entity: string,
     query: CrudParsedQueryInterface<T>,
     options: CrudQueryOptionsInterface<T>,
   ): (keyof T)[] {
-    return this.getSelectFields(query, options);
+    return this.getSelectFields(entity, query, options);
   }
 }

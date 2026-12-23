@@ -17,14 +17,13 @@ import {
 } from '@concepta/nestjs-core';
 
 import { AUTHENTICATION_USER_PORT_TOKEN } from '../../../authentication.constants.js';
+import { ConfirmUserEmailCommandInterface } from '../../../domain/ports/interfaces/confirm-user-email-command.interface.js';
 import {
-  AuthenticationUserInterface,
   AuthenticationUserResult,
   GetUserByEmailQueryInterface,
   GetUserByIdQueryInterface,
   GetUserBySubjectQueryInterface,
   GetUserByUsernameQueryInterface,
-  UpdateUserCommandInterface,
   UserPort,
   UserPortSettings,
 } from '../../../domain/ports/user.port.js';
@@ -79,14 +78,13 @@ export class MockGetUserByEmailQuery
   }
 }
 
-export class MockUpdateUserCommand
+export class MockConfirmUserEmailCommand
   extends Command<AuthenticationUserResult>
-  implements UpdateUserCommandInterface
+  implements ConfirmUserEmailCommandInterface
 {
   constructor(
     public ctx: PlainLiteralObject,
     public id: ReferenceId,
-    public dto: Partial<AuthenticationUserInterface>,
   ) {
     super();
   }
@@ -130,10 +128,10 @@ export class MockGetUserByEmailHandler implements IQueryHandler<MockGetUserByEma
   }
 }
 
-@CommandHandler(MockUpdateUserCommand)
-export class MockUpdateUserHandler implements ICommandHandler<MockUpdateUserCommand> {
+@CommandHandler(MockConfirmUserEmailCommand)
+export class MockConfirmUserEmailHandler implements ICommandHandler<MockConfirmUserEmailCommand> {
   async execute(
-    _command: MockUpdateUserCommand,
+    _command: MockConfirmUserEmailCommand,
   ): Promise<AuthenticationUserResult> {
     return null;
   }
@@ -146,7 +144,7 @@ export const mockUserPortSettings: UserPortSettings = {
   getBySubjectQuery: MockGetUserBySubjectQuery,
   getByUsernameQuery: MockGetUserByUsernameQuery,
   getByEmailQuery: MockGetUserByEmailQuery,
-  updateCommand: MockUpdateUserCommand,
+  confirmEmailCommand: MockConfirmUserEmailCommand,
 };
 
 // ── Reusable mock handlers array ──
@@ -156,7 +154,7 @@ export const mockUserPortHandlers = [
   MockGetUserBySubjectHandler,
   MockGetUserByUsernameHandler,
   MockGetUserByEmailHandler,
-  MockUpdateUserHandler,
+  MockConfirmUserEmailHandler,
 ];
 
 // ── Provider factory ──

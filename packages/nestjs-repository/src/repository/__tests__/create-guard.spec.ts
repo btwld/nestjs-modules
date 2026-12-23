@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { describe, expect, it } from 'vitest';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
@@ -11,7 +12,7 @@ import {
   type RepositoryCreateOptions,
   type RepositoryFindOneOptions,
 } from '../interfaces/repository-options.interface.js';
-import { RepositoryAdapter } from '../repository-adapter.js';
+import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -51,7 +52,7 @@ class TestAdapter extends RepositoryAdapter<Row> {
     primary: 'id' | 'accountId' = 'id',
   ) {
     super('row');
-    this.bind({});
+    bindRepository(this, {});
     this.metadata = {
       name: 'Row',
       type: RowClass as Type<Row>,
@@ -148,35 +149,77 @@ const EXISTING: Row = { id: 'row-1', accountId: 'acct-1', name: 'Existing' };
 // ─── Specs ───────────────────────────────────────────────────────────────────
 
 describe('create guard', () => {
-  it('refuses a create whose primary key already names a row', async () => {
-    const adapter = new TestAdapter([EXISTING]);
+  it(
+    'refuses a create whose primary key already names a row',
+    covers('REPOSITORY-SEC-004', async () => {
+      const adapter = new TestAdapter([EXISTING]);
 
-    await expect(
-      adapter.create({ id: EXISTING.id, name: 'Hijacked' }),
-    ).rejects.toThrow(EntityAlreadyExistsException);
-    expect(adapter.written).toEqual([]);
+      await expect(
+        adapter.create({ id: EXISTING.id, name: 'Hijacked' }),
+      ).rejects.toThrow(EntityAlreadyExistsException);
+      expect(adapter.written).toEqual([]);
+    }),
+  );
+
+  it(
+    'refuses through createMany, before anything is written',
+    covers('REPOSITORY-SEC-004', async () => {
+      const adapter = new TestAdapter([EXISTING]);
+
+      await expect(
+        adapter.createMany([
+          { name: 'Innocent' },
+          { id: EXISTING.id, name: 'Hijacked' },
+        ]),
+      ).rejects.toThrow(EntityAlreadyExistsException);
+      expect(adapter.written).toEqual([]);
+    }),
+  );
+
+  it(
+    'refuses a createMany naming one new key twice, before anything is written',
+    covers('REPOSITORY-SEC-004', async () => {
+      const adapter = new TestAdapter([]);
+
+      await expect(
+        adapter.createMany([
+          { id: 'row-2', name: 'First' },
+          { id: 'row-2', name: 'Second' },
+        ]),
+      ).rejects.toThrow(EntityAlreadyExistsException);
+      expect(adapter.written).toEqual([]);
+    }),
+  );
+
+  it('allows a createMany naming distinct new keys and values with none', async () => {
+    const adapter = new TestAdapter([]);
+
+    await adapter.createMany([
+      { id: 'row-2', name: 'First' },
+      { id: 'row-3', name: 'Second' },
+      { name: 'Third' },
+      { name: 'Fourth' },
+    ]);
+
+    expect(adapter.written.map(({ name }) => name)).toEqual([
+      'First',
+      'Second',
+      'Third',
+      'Fourth',
+    ]);
   });
 
-  it('refuses through createMany, before anything is written', async () => {
-    const adapter = new TestAdapter([EXISTING]);
+  it(
+    'allows a create with no primary key, without reading',
+    covers(['REPOSITORY-SEC-004', 'REPOSITORY-FEAT-011'], async () => {
+      const adapter = new TestAdapter([EXISTING]);
 
-    await expect(
-      adapter.createMany([
-        { name: 'Innocent' },
-        { id: EXISTING.id, name: 'Hijacked' },
-      ]),
-    ).rejects.toThrow(EntityAlreadyExistsException);
-    expect(adapter.written).toEqual([]);
-  });
-
-  it('allows a create with no primary key, without reading', async () => {
-    const adapter = new TestAdapter([EXISTING]);
-
-    await expect(adapter.create({ name: 'New' })).resolves.toMatchObject({
-      name: 'New',
-    });
-    expect(adapter.reads).toEqual([]);
-  });
+      await expect(adapter.create({ name: 'New' })).resolves.toMatchObject({
+        name: 'New',
+      });
+      expect(adapter.reads).toEqual([]);
+    }),
+  );
 
   it('allows a create whose primary key names no row', async () => {
     const adapter = new TestAdapter([EXISTING]);
@@ -186,33 +229,45 @@ describe('create guard', () => {
     ).resolves.toMatchObject({ id: 'row-2' });
   });
 
-  it('reads with withDeleted — a soft-deleted row still holds its key', async () => {
-    const adapter = new TestAdapter([EXISTING]);
+  it(
+    'reads with withDeleted — a soft-deleted row still holds its key',
+    covers('REPOSITORY-SEC-004', async () => {
+      const adapter = new TestAdapter([EXISTING]);
 
-    await adapter.create({ id: 'row-2', name: 'New' });
+      await adapter.create({ id: 'row-2', name: 'New' });
 
-    expect(adapter.reads[0]).toEqual(
-      expect.objectContaining({ withDeleted: true }),
-    );
-  });
+      expect(adapter.reads[0]).toEqual(
+        expect.objectContaining({ withDeleted: true }),
+      );
+    }),
+  );
 
   describe('a primary key that is also a join column', () => {
-    it('refuses a key supplied through the relation object', async () => {
-      const adapter = new TestAdapter([EXISTING], 'accountId');
+    it(
+      'refuses a key supplied through the relation object',
+      covers('REPOSITORY-SEC-001', async () => {
+        const adapter = new TestAdapter([EXISTING], 'accountId');
 
-      await expect(
-        adapter.create({ account: { id: EXISTING.accountId }, name: 'Hijack' }),
-      ).rejects.toThrow(RelationWriteException);
-      expect(adapter.reads).toEqual([]);
-      expect(adapter.written).toEqual([]);
-    });
+        await expect(
+          adapter.create({
+            account: { id: EXISTING.accountId },
+            name: 'Hijack',
+          }),
+        ).rejects.toThrow(RelationWriteException);
+        expect(adapter.reads).toEqual([]);
+        expect(adapter.written).toEqual([]);
+      }),
+    );
 
-    it('reads the key column', async () => {
-      const adapter = new TestAdapter([EXISTING], 'accountId');
+    it(
+      'reads the key column',
+      covers('REPOSITORY-SEC-004', async () => {
+        const adapter = new TestAdapter([EXISTING], 'accountId');
 
-      await expect(
-        adapter.create({ accountId: EXISTING.accountId, name: 'Hijack' }),
-      ).rejects.toThrow(EntityAlreadyExistsException);
-    });
+        await expect(
+          adapter.create({ accountId: EXISTING.accountId, name: 'Hijack' }),
+        ).rejects.toThrow(EntityAlreadyExistsException);
+      }),
+    );
   });
 });

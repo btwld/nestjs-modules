@@ -6,17 +6,12 @@ import { type UserUpdatableInterface } from '../../domain/interfaces/user-updata
 
 /**
  * Used only as a request body — not a named OpenAPI component (no
- * `withNamedComponent`). No `id` field — the legacy `UserUpdateDto` required
- * `id` in the body (via `PickType(UserDto, ['id'])`), but
- * `update-user-request.handler.ts` reads `id` from the ROUTE PARAM
- * (`context.params.id`), never from `dto.id`; `UserUpdatableInterface`
- * doesn't declare `id` either. Dropping it matches actual behavior — the
- * route param stays authoritative — and isn't a behavior change since
- * nothing sends or needs `id` in the body today (no e2e ever exercised it).
+ * `withNamedComponent`). No `id` field: `update-user-request.handler.ts`
+ * reads `id` from the route param (`context.params.id`), never from the
+ * body, and `UserUpdatableInterface` doesn't declare it.
  *
- * `email` carries `.email()` (matching legacy `@IsEmail()`, inherited via
- * `UserUpdateDto`'s `PickType(UserDto, ['email', ...])`) — see
- * `user.schema.ts` for why the response schema doesn't share this check.
+ * `email` carries `.email()` — see `user.schema.ts` for why the response
+ * schema doesn't share this check.
  */
 export const userUpdateSchema = withOpenApi(
   conformsTo<UserUpdatableInterface>()(

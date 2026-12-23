@@ -14,7 +14,8 @@ import { type AccessActorResolverInterface } from '../domain/interfaces/access-a
  * check too, and every repository call the handler makes is decided for
  * the same actor. A checked route's guard has already defined it.
  *
- * Registered by the module when it has an actor resolver. Authentication's
+ * Always registered by the module; without an actor resolver it passes
+ * every call through and defines nothing. Authentication's
  * guards run before any interceptor, so `request.user` is set. Its
  * `AuthUserCtx` is defined already when a guard built with `AuthGuard()`
  * authenticated the call; otherwise its own overlay defines it, in no set
@@ -24,11 +25,15 @@ import { type AccessActorResolverInterface } from '../domain/interfaces/access-a
 export class AccessContextOverlay extends ContextOverlayInterceptor {
   readonly ref = ActorCtx;
 
-  constructor(private readonly actorResolver: AccessActorResolverInterface) {
+  constructor(private readonly actorResolver?: AccessActorResolverInterface) {
     super();
   }
 
   async attach(context: ExecutionContext): Promise<void> {
+    if (!this.actorResolver) {
+      return;
+    }
+
     const ctx = this.appContext(context);
 
     if (ctx.supports(ActorCtx)) {

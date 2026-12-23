@@ -100,14 +100,8 @@ export class LocalStrategy extends PassportStrategyFactory<Strategy>(
       }
     }
 
-    // did we get a valid user?
-    if (!validatedUser) {
-      throw new LocalInvalidCredentialsException({
-        message: `Unable to validate user with username: %s`,
-        messageParams: [username],
-      });
-    }
-
+    // LocalService returns the user or throws; were it ever to return none,
+    // Passport fails the authentication and the guard refuses with a 401.
     return validatedUser;
   }
 }

@@ -11,10 +11,9 @@ import { cacheSchema } from './cache.schema.js';
  * `withNamedComponent`), so `crud-init-api-body.decorator.ts` documents it
  * inline.
  *
- * `data` and `expiresIn` are optional here — matching the legacy
- * `CacheCreateDto` class's `IsOptional` decorator on both (picking `data`
- * from `cacheSchema`, where it's required, would lose that). `expiresIn` is
- * also request-only — see `cache.schema.ts` for why it isn't part of the
+ * `data` and `expiresIn` are optional on create (`data` is declared here
+ * rather than picked from `cacheSchema`, where it's required). `expiresIn`
+ * is also request-only — see `cache.schema.ts` for why it isn't part of the
  * response schema.
  */
 export const cacheCreateSchema = withOpenApi(

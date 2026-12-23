@@ -1,9 +1,12 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import {
   AppContextHost,
   HooksCtx,
   RuntimeException,
 } from '@concepta/nestjs-core';
 
+import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RepositoryDatabaseException } from '../../exceptions/repository-database.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { TrxCtx } from '../../transaction/interfaces/transaction-context.interface.js';
@@ -13,7 +16,7 @@ import {
   isWhereNever,
   type WhereClause,
 } from '../interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../repository-adapter.js';
+import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';
 import { WhereCompoundOperator } from '../repository.types.js';
 import { Where } from '../where.helpers.js';
 
@@ -26,7 +29,7 @@ describe(RepositoryAdapter.name, () => {
 
   beforeEach(() => {
     adapter = new TestRepositoryAdapter('test-entity');
-    adapter.bind({});
+    bindRepository(adapter, {});
   });
 
   describe('toDnf', () => {
@@ -164,19 +167,19 @@ describe(RepositoryAdapter.name, () => {
         ['findOne', (repo) => repo.findOne({})],
       ];
 
-    it.each([
+    it.for<[string, boolean]>([
       ['fails', true],
       ['leaves', false],
     ])(
       '%s the caller’s transaction scope when the adapter reports it ended the transaction: %s',
-      async (_, ends) => {
+      covers('REPOSITORY-FEAT-035', async ([_, ends]) => {
         class EndingAdapter extends TestRepositoryAdapter {
           protected override endsTransaction(): boolean {
             return ends;
           }
         }
         const ending = new EndingAdapter('test-entity');
-        ending.bind({});
+        bindRepository(ending, {});
         const trx = new TransactionManager(new TransactionFactoryRegistry());
         const ctx = new AppContextHost();
         ctx.defineOverlay(TrxCtx, { trx });
@@ -186,12 +189,12 @@ describe(RepositoryAdapter.name, () => {
         );
 
         expect(trx.hasFailed).toBe(ends);
-      },
+      }),
     );
 
-    it.each(reads)(
+    it.for(reads)(
       'is wrapped by %s in a RepositoryQueryException that keeps it as the cause',
-      async (_, run) => {
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
         const failure = run(adapter);
 
         await expect(failure).rejects.toBeInstanceOf(RepositoryQueryException);
@@ -199,12 +202,98 @@ describe(RepositoryAdapter.name, () => {
           'cause.message',
           'not implemented',
         );
-      },
+
+        const error = await failure.catch((caught: unknown) => caught);
+        if (error instanceof RepositoryQueryException) {
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message: 'Error while trying to query the test-entity repository',
+          });
+          expect(error.context).toEqual({
+            entityKey: 'test-entity',
+            originalError: error.cause,
+          });
+        }
+      }),
     );
 
-    it.each(reads)(
+    it.for(reads)(
       'is wrapped by %s in a RepositoryDatabaseException when the adapter reports it',
-      async (_, run) => {
+      covers(
+        ['REPOSITORY-SEC-076', 'REPOSITORY-FEAT-027'],
+        async ([_, run]) => {
+          class ReportingAdapter extends TestRepositoryAdapter {
+            protected override describeDatabaseError(error: unknown) {
+              return error instanceof Error
+                ? { database: 'testdb', code: 'E42', message: error.message }
+                : undefined;
+            }
+          }
+
+          const reporting = new ReportingAdapter('test-entity');
+          bindRepository(reporting, {});
+          const failure = run(reporting);
+
+          await expect(failure).rejects.toBeInstanceOf(
+            RepositoryQueryException,
+          );
+          await expect(failure).rejects.toThrow(
+            expect.objectContaining({
+              name: RepositoryDatabaseException.name,
+              errorCode: 'REPOSITORY_DATABASE_ERROR',
+              fault: 'internal',
+              message: 'Error while trying to query the test-entity repository',
+              context: expect.objectContaining({
+                entityKey: 'test-entity',
+                database: 'testdb',
+                code: 'E42',
+                databaseMessage: 'not implemented',
+              }),
+            }),
+          );
+        },
+      ),
+    );
+
+    it.for(reads)(
+      'sends, through %s, no database name or text in a database error’s message',
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
+        class ReportingAdapter extends TestRepositoryAdapter {
+          protected override describeDatabaseError(error: unknown) {
+            return error instanceof Error
+              ? {
+                  database: 'testdb',
+                  code: '42P01',
+                  message: 'relation "employee_secret" does not exist',
+                }
+              : undefined;
+          }
+        }
+        const reporting = new ReportingAdapter('test-entity');
+        bindRepository(reporting, {});
+
+        const error = await run(reporting).catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(RepositoryDatabaseException);
+        if (error instanceof RepositoryDatabaseException) {
+          expect(sentBody(error)).toEqual({
+            statusCode: 500,
+            message: 'Error while trying to query the test-entity repository',
+          });
+          expect(error.context).toEqual({
+            entityKey: 'test-entity',
+            database: 'testdb',
+            code: '42P01',
+            databaseMessage: 'relation "employee_secret" does not exist',
+            originalError: error.cause,
+          });
+        }
+      }),
+    );
+
+    it.for(reads)(
+      'answers %s with a generic message, never the database’s own',
+      covers('REPOSITORY-SEC-076', async ([_, run]) => {
         class ReportingAdapter extends TestRepositoryAdapter {
           protected override describeDatabaseError(error: unknown) {
             return error instanceof Error
@@ -212,28 +301,25 @@ describe(RepositoryAdapter.name, () => {
               : undefined;
           }
         }
-
         const reporting = new ReportingAdapter('test-entity');
-        reporting.bind({});
-        const failure = run(reporting);
+        bindRepository(reporting, {});
 
-        await expect(failure).rejects.toBeInstanceOf(RepositoryQueryException);
-        await expect(failure).rejects.toThrow(
-          expect.objectContaining({
-            name: RepositoryDatabaseException.name,
-            errorCode: 'REPOSITORY_DATABASE_ERROR',
-            fault: 'internal',
-            message:
-              'The testdb database failed a query on the test-entity ' +
-              'repository: not implemented',
-            context: expect.objectContaining({
-              entityName: 'test-entity',
-              database: 'testdb',
-              code: 'E42',
-            }),
-          }),
-        );
-      },
+        for (const repository of [adapter, reporting]) {
+          const error = await run(repository).catch(
+            (caught: unknown) => caught,
+          );
+
+          expect(error).toBeInstanceOf(RepositoryQueryException);
+          if (error instanceof RepositoryQueryException) {
+            expect(error.getResponse()).toEqual({
+              statusCode: 500,
+              message: 'The repository could not complete the request',
+              errorCode: error.errorCode,
+              error: 'Internal Server Error',
+            });
+          }
+        }
+      }),
     );
   });
 

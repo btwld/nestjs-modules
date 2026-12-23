@@ -12,8 +12,9 @@ import {
   type OutboxInboxResult,
 } from '@nestjs/outbox';
 
-import { AppContextHost, RuntimeException } from '@concepta/nestjs-core';
+import { AppContextHost } from '@concepta/nestjs-core';
 
+import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
 import {
   type TransactionContextInterface,
   TrxCtx,
@@ -50,13 +51,15 @@ export class DurableMessaging implements OnModuleInit {
     });
 
     if (bindings.length > 1) {
-      throw new RuntimeException({
-        message:
-          'DurableMessagingModule.forRoot() is imported %s times; import it ' +
-          'once per application',
-        messageParams: [bindings.length],
-        fault: 'usage',
-      });
+      const message =
+        'DurableMessagingModule.forRoot() is imported %s times; import it ' +
+        'once per application';
+      throw new RepositoryBootException(
+        [
+          `DurableMessagingModule.forRoot() is imported ${bindings.length} times`,
+        ],
+        { message, messageParams: [bindings.length] },
+      );
     }
   }
 

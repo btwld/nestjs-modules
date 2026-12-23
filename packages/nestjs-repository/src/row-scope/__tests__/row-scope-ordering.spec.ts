@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import {
@@ -22,7 +24,11 @@ import {
   type RepositoryUpsertOptions,
 } from '../../repository/interfaces/repository-options.interface.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';
-import { RepositoryAdapter } from '../../repository/repository-adapter.js';
+import {
+  attachRowScope,
+  bindRepository,
+  RepositoryAdapter,
+} from '../../repository/repository-adapter.js';
 import { RowScopeUnboundException } from '../exceptions/row-scope-unbound.exception.js';
 import { RowScopeCtx } from '../interfaces/row-scope-context.interface.js';
 import {
@@ -189,6 +195,10 @@ class TestAdapter extends RepositoryAdapter<Row> {
     entity: Row,
     _options?: RepositoryRestoreOptions,
   ): Promise<Row> {
+    this.adapterCalls.push({
+      operation: RowScopeOperation.RESTORE,
+      payload: entity,
+    });
     return entity;
   }
 
@@ -221,21 +231,28 @@ describe('row scope ordering guarantees', () => {
   beforeEach(() => {
     repo = new TestAdapter('rows');
     rowScope = new RecordingRowScope();
-    repo.bind({ rowScope: scopedTo(RecordingRowScope) });
-    repo.setRowScopeResolver(rowScope);
+    bindRepository(repo, { rowScope: scopedTo(RecordingRowScope) });
+    attachRowScope(repo, rowScope);
   });
 
   describe('softDelete of an already soft-deleted row', () => {
-    it('still consults the resolver, even though the write is a no-op', async () => {
-      await repo.softDelete(row({ dateDeleted: new Date() }));
-
-      expect(rowScope.writes.map((w) => w.operation)).toEqual([
-        RowScopeOperation.SOFT_DELETE,
-      ]);
-      // The idempotent early return means the adapter is never reached —
-      // which is exactly why the resolver has to be consulted before it.
-      expect(repo.adapterCalls).toEqual([]);
+    beforeEach(() => {
+      repo.existing = row({ dateDeleted: new Date() });
     });
+
+    it(
+      'still consults the resolver, even though the write is a no-op',
+      covers('REPOSITORY-SEC-039', async () => {
+        await repo.softDelete(row({ dateDeleted: new Date() }));
+
+        expect(rowScope.writes.map((w) => w.operation)).toEqual([
+          RowScopeOperation.SOFT_DELETE,
+        ]);
+        // The idempotent early return means the adapter is never reached —
+        // which is exactly why the resolver has to be consulted before it.
+        expect(repo.adapterCalls).toEqual([]);
+      }),
+    );
 
     it('leaves relations out before the resolver sees the row', async () => {
       // This branch returns before the permeator, so it is the one write path
@@ -260,12 +277,58 @@ describe('row scope ordering guarantees', () => {
         }
       }
       const refusingRepo = new TestAdapter('rows');
-      refusingRepo.bind({ rowScope: scopedTo(Refusing) });
-      refusingRepo.setRowScopeResolver(new Refusing());
+      bindRepository(refusingRepo, { rowScope: scopedTo(Refusing) });
+      attachRowScope(refusingRepo, new Refusing());
+      refusingRepo.existing = row({ dateDeleted: new Date() });
 
       await expect(
         refusingRepo.softDelete(row({ dateDeleted: new Date() })),
       ).rejects.toThrow(SoftDeletedImmutableException);
+    });
+  });
+
+  describe('restore of a row that is not deleted', () => {
+    it(
+      'still consults the resolver, even though the write is a no-op',
+      covers('REPOSITORY-SEC-039', async () => {
+        repo.existing = row();
+
+        await repo.restore(row());
+
+        expect(rowScope.writes.map((w) => w.operation)).toEqual([
+          RowScopeOperation.RESTORE,
+        ]);
+        expect(repo.adapterCalls).toEqual([]);
+      }),
+    );
+
+    it('lets the resolver refuse a row the caller cannot touch', async () => {
+      class Refusing extends PassthroughRowScope {
+        scopeWrite<Value extends PlainLiteralObject>(
+          _params: RowScopeWriteParams<Value>,
+        ): Value {
+          throw new SoftDeletedImmutableException('Row');
+        }
+      }
+      const refusingRepo = new TestAdapter('rows');
+      bindRepository(refusingRepo, { rowScope: scopedTo(Refusing) });
+      attachRowScope(refusingRepo, new Refusing());
+      refusingRepo.existing = row();
+
+      await expect(refusingRepo.restore(row())).rejects.toThrow(
+        SoftDeletedImmutableException,
+      );
+    });
+
+    it('is decided from the stored row, not the caller’s copy', async () => {
+      // The caller's copy says live; the stored row was deleted since.
+      repo.existing = row({ dateDeleted: new Date() });
+
+      await repo.restore(row());
+
+      expect(repo.adapterCalls.map(({ operation }) => operation)).toEqual([
+        RowScopeOperation.RESTORE,
+      ]);
     });
   });
 
@@ -289,8 +352,8 @@ describe('row scope ordering guarantees', () => {
         }
       }
       const scopedRepo = new TestAdapter('rows');
-      scopedRepo.bind({ rowScope: scopedTo(NotFound) });
-      scopedRepo.setRowScopeResolver(new NotFound());
+      bindRepository(scopedRepo, { rowScope: scopedTo(NotFound) });
+      attachRowScope(scopedRepo, new NotFound());
       scopedRepo.existing = row({ dateDeleted: new Date() });
 
       await expect(
@@ -338,8 +401,8 @@ describe('row scope ordering guarantees', () => {
         }
       }
       const substitutingRepo = new TestAdapter('rows');
-      substitutingRepo.bind({ rowScope: scopedTo(Substituting) });
-      substitutingRepo.setRowScopeResolver(new Substituting());
+      bindRepository(substitutingRepo, { rowScope: scopedTo(Substituting) });
+      attachRowScope(substitutingRepo, new Substituting());
 
       await substitutingRepo.find({ ctx: callerCtx() });
 
@@ -360,17 +423,26 @@ describe('row scope ordering guarantees', () => {
   });
 
   describe('scope comes from the RowScopeCtx overlay', () => {
-    it('resolves the overlay for reads', async () => {
-      await repo.find({ ctx: callerCtx('acme') });
+    it(
+      'resolves the overlay for reads',
+      covers(
+        ['REPOSITORY-SEC-041', 'REPOSITORY-FEAT-021', 'REPOSITORY-FEAT-035'],
+        async () => {
+          await repo.find({ ctx: callerCtx('acme') });
 
-      expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
-    });
+          expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
+        },
+      ),
+    );
 
-    it('resolves the overlay for writes', async () => {
-      await repo.softDelete(row(), { ctx: callerCtx('acme') });
+    it(
+      'resolves the overlay for writes',
+      covers('REPOSITORY-SEC-041', async () => {
+        await repo.softDelete(row(), { ctx: callerCtx('acme') });
 
-      expect(rowScope.writes[0]?.scope).toEqual({ tenantId: 'acme' });
-    });
+        expect(rowScope.writes[0]?.scope).toEqual({ tenantId: 'acme' });
+      }),
+    );
 
     it("holds only the overlay's own values, nothing else on the context", async () => {
       await repo.find({ ctx: callerCtx('acme') });
@@ -433,39 +505,50 @@ describe('row scope ordering guarantees', () => {
   });
 
   describe('declared but unbound', () => {
-    it('refuses reads rather than running them unscoped', async () => {
-      const declared = new TestAdapter('rows');
-      declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
+    it(
+      'refuses reads rather than running them unscoped',
+      covers('REPOSITORY-SEC-040', async () => {
+        const declared = new TestAdapter('rows');
+        bindRepository(declared, { rowScope: scopedTo(PassthroughRowScope) });
 
-      await expect(declared.find({})).rejects.toThrow(RowScopeUnboundException);
-      expect(declared.adapterCalls).toEqual([]);
-    });
+        await expect(declared.find({})).rejects.toThrow(
+          RowScopeUnboundException,
+        );
+        expect(declared.adapterCalls).toEqual([]);
+      }),
+    );
 
-    it('refuses writes rather than running them unscoped', async () => {
-      const declared = new TestAdapter('rows');
-      declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
+    it(
+      'refuses writes rather than running them unscoped',
+      covers('REPOSITORY-SEC-040', async () => {
+        const declared = new TestAdapter('rows');
+        bindRepository(declared, { rowScope: scopedTo(PassthroughRowScope) });
 
-      await expect(declared.softDelete(row())).rejects.toThrow(
-        RowScopeUnboundException,
-      );
-    });
+        await expect(declared.softDelete(row())).rejects.toThrow(
+          RowScopeUnboundException,
+        );
+      }),
+    );
 
     it('serves normally once a resolver is bound', async () => {
       const declared = new TestAdapter('rows');
-      declared.bind({ rowScope: scopedTo(PassthroughRowScope) });
-      declared.setRowScopeResolver(new PassthroughRowScope());
+      bindRepository(declared, { rowScope: scopedTo(PassthroughRowScope) });
+      attachRowScope(declared, new PassthroughRowScope());
 
       await expect(declared.find({})).resolves.toEqual([]);
     });
 
-    it('does not refuse an entity declared open', async () => {
-      const openRepo = new TestAdapter('rows');
-      openRepo.bind({
-        rowScope: { access: 'open', reason: 'shared reference data' },
-      });
+    it(
+      'does not refuse an entity declared open',
+      covers('REPOSITORY-FEAT-021', async () => {
+        const openRepo = new TestAdapter('rows');
+        bindRepository(openRepo, {
+          rowScope: { access: 'open', reason: 'shared reference data' },
+        });
 
-      await expect(openRepo.find({})).resolves.toEqual([]);
-    });
+        await expect(openRepo.find({})).resolves.toEqual([]);
+      }),
+    );
   });
 
   describe('a hook that reassigns options.ctx', () => {
@@ -493,17 +576,20 @@ describe('row scope ordering guarantees', () => {
 
     beforeEach(() => {
       rewriting = new CtxRewritingAdapter('rows');
-      rewriting.bind({ rowScope: scopedTo(RecordingRowScope) });
-      rewriting.setRowScopeResolver(rowScope);
+      bindRepository(rewriting, { rowScope: scopedTo(RecordingRowScope) });
+      attachRowScope(rewriting, rowScope);
     });
 
-    it('cannot change which principal the resolver enforces against', async () => {
-      await rewriting.find({ ctx: callerCtx('acme') });
+    it(
+      'cannot change which principal the resolver enforces against',
+      covers('REPOSITORY-SEC-041', async () => {
+        await rewriting.find({ ctx: callerCtx('acme') });
 
-      // The hook swapped in a context scoped to someone else; scope was
-      // already resolved from the caller's, before hooks ran.
-      expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
-    });
+        // The hook swapped in a context scoped to someone else; scope was
+        // already resolved from the caller's, before hooks ran.
+        expect(rowScope.queries[0]?.scope).toEqual({ tenantId: 'acme' });
+      }),
+    );
 
     it('does change the ctx the operation runs under, which is its business', async () => {
       await rewriting.find({ ctx: callerCtx('acme') });
@@ -531,8 +617,8 @@ describe('row scope ordering guarantees', () => {
         }
       }
       const writeRepo = new WriteHookAdapter('rows');
-      writeRepo.bind({ rowScope: scopedTo(RecordingRowScope) });
-      writeRepo.setRowScopeResolver(rowScope);
+      bindRepository(writeRepo, { rowScope: scopedTo(RecordingRowScope) });
+      attachRowScope(writeRepo, rowScope);
       const ctx = callerCtx('acme');
 
       await writeRepo.softDelete(row(), { ctx });
@@ -554,8 +640,8 @@ describe('row scope ordering guarantees', () => {
         }
       }
       const late = new LateScopeAdapter('rows');
-      late.bind({ rowScope: scopedTo(RecordingRowScope) });
-      late.setRowScopeResolver(rowScope);
+      bindRepository(late, { rowScope: scopedTo(RecordingRowScope) });
+      attachRowScope(late, rowScope);
 
       // Caller had no scope attached, so there is none — a hook cannot supply
       // one after the fact.
@@ -585,8 +671,8 @@ describe('row scope ordering guarantees', () => {
         }
       }
       const late = new LateScopeNoCtxAdapter('rows');
-      late.bind({ rowScope: scopedTo(RecordingRowScope) });
-      late.setRowScopeResolver(rowScope);
+      bindRepository(late, { rowScope: scopedTo(RecordingRowScope) });
+      attachRowScope(late, rowScope);
 
       await late.find();
 

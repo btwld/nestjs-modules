@@ -5,10 +5,11 @@ import {
   CrudMetadataLookupTarget,
   CrudMetadata,
 } from '../../services/crud-metadata.service.js';
+import { applyAssertTarget } from '../util/apply-assert-target.decorator.js';
 
 export type ApiQueryMetadata = (ApiQueryOptions[] | undefined)[];
 
-type ApiQueryDecoratorFn = (
+export type ApiQueryDecoratorFn = (
   options?: ApiQueryOptions[],
 ) => <T>(
   target: object,
@@ -35,6 +36,12 @@ export const CrudApiQuery = CrudMetadata.createWrappedDecorator<
       propertyKey: string | symbol,
       descriptor: TypedPropertyDescriptor<T>,
     ) => {
+      // Refuse a wrong target before the descriptor is read.
+      applyAssertTarget(CrudMetadataLookupTarget.Method)(
+        target,
+        propertyKey,
+        descriptor,
+      );
       const handler = descriptor.value;
 
       const existing =

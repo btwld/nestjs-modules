@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-INV-026.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "The relay is woken only after the scope commits, never when it rolls back.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish"
+      ],
+      "enforced": true
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-16T08:52:15-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-repository/src/manifest.ts",
+    "key": "REPOSITORY-INV-026",
+    "digest": "sha256:456b62ee6b03a7b696efa35784732a526249c324242c0aa562a41e42abb45e09"
+  }
+}

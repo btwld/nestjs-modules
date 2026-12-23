@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { Controller } from '@nestjs/common';
 
 import { ActionEnum } from '@concepta/nestjs-core';
@@ -19,18 +21,21 @@ describe('@AccessControlUpdateOne', () => {
   const controller = new TestController();
 
   describe('enhance controller method with access control', () => {
-    it('should have grants metadata', () => {
-      const grants = Reflect.getMetadata(
-        ACCESS_CONTROL_MODULE_GRANT_METADATA,
-        controller.updateOne,
-      );
+    it(
+      'should have grants metadata',
+      covers(['ACCESS-SEC-016', 'ACCESS-FEAT-012'], () => {
+        const grants = Reflect.getMetadata(
+          ACCESS_CONTROL_MODULE_GRANT_METADATA,
+          controller.updateOne,
+        );
 
-      expect(grants).toEqual([
-        {
-          resource: resource,
-          action: ActionEnum.UPDATE,
-        },
-      ]);
-    });
+        expect(grants).toEqual([
+          {
+            resource: resource,
+            action: ActionEnum.UPDATE,
+          },
+        ]);
+      }),
+    );
   });
 });

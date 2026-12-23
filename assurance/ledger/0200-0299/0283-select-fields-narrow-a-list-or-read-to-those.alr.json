@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "CRUD-FEAT-014.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "select fields narrow a list or read to those columns, with the primary and persist columns.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getSelectFields"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "CRUD-SEC-006",
+        "CRUD-SEC-007"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-18T21:40:21-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-crud/src/manifest.ts",
+    "key": "CRUD-FEAT-014",
+    "digest": "sha256:7901fd44c33a64cd239f6a81a6516083bb3ee41c68db2f44c221395191983810"
+  }
+}

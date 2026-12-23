@@ -105,9 +105,12 @@ export class AppModule {}
 Each entry is checked against its adapter's options, so a misspelled option,
 or one only another adapter understands, does not compile.
 
-Every repository is checked while the application is created: a
-misconfigured entity stops `NestFactory.create()` (or `Test.compile()`) with an
-exception naming it. A second registration that reads the same rows, under
+Every repository is checked at startup, with an exception naming the
+misconfigured entity. Most checks stop `NestFactory.create()` (or
+`Test.compile()`). The ones that need every provider resolved (repositories
+never bound, a scoped entity with no resolver attached, a governed entity
+with no authority attached) fail when the application initializes, at
+`app.init()` or `app.listen()`. A second registration that reads the same rows, under
 any key or entity class, fails with `RepositoryDuplicateUrnException`, because
 its row scope, authority, write policy and hooks could otherwise disagree
 with the first.
@@ -223,6 +226,10 @@ among many does not — see [Row Scope](#row-scope).
 [Write Policy](#write-policy) — and `authority: { required: true }` for
 `authority` — see [Object Authority](#object-authority).
 
+In production, turn on each one that applies to your application. With it
+on, every entity says what it is (scoped or open, append-only or mutable,
+governed or open) and nothing is left that way by default.
+
 ## Architecture Overview
 
 ```text
@@ -287,13 +294,14 @@ the `metadata` property:
 
 Override `describeDatabaseError(error)` to report an error your database raised
 as `{ database, code?, message }`; the caller then receives a
-`RepositoryDatabaseException` carrying them. Every adapter overrides it, so
-that an error its store raised, such as a duplicate key, says which store
-and what failed. Return `undefined` for any error that isn't the store's; it
-then arrives as a plain `RepositoryQueryException`, as it does from the
-default.
+`RepositoryDatabaseException` carrying them in its context. Every adapter
+overrides it, so that an error its store raised, such as a duplicate key,
+says which store and what failed. The store's message goes to the context
+only: never into the exception's message, nor into the response. Return
+`undefined` for any error that isn't the store's; it then arrives as a plain
+`RepositoryQueryException`, as it does from the default.
 
-### Create Inserts, It Never Updates
+### At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused
 
 `create` and `createMany` are inserts. A primary key that already names a row
 is an error (`EntityAlreadyExistsException`), not an instruction to overwrite
@@ -317,13 +325,16 @@ Caller-supplied primary keys are otherwise fine. A key is only checked when it
 is present; leaving it out is the ordinary generated-key create and is
 untouched.
 
-**This is a check-then-write with a real race.** A row inserted between the
-check and the write is *overwritten* rather than rejected, because an adapter
-implementing create as a write-by-key re-reads and updates — so no uniqueness
-constraint catches it. A transaction narrows the window but does not close it
-at READ COMMITTED, where the adapter's own re-read sees the committed row.
-Losing the race requires a concurrent insert of the *same* primary key:
-unreachable for generated keys, narrow for caller-supplied ones.
+**The check and the write are atomic only as your transaction makes them.**
+The repository opens no transaction of its own, so atomicity is yours. Run
+the create in a transaction at REPEATABLE READ or stronger, and a row
+inserted after the check stays invisible to the adapter's write too: the
+write inserts, and the database's uniqueness constraint refuses it. Outside
+a transaction, or at READ COMMITTED, a row inserted between the check and
+the write is *overwritten* rather than rejected, because an adapter
+implementing create as a write-by-key re-reads and updates. Losing the race
+needs a concurrent insert of the *same* primary key: unreachable for
+generated keys, narrow for caller-supplied ones.
 
 ### Concrete Members
 
@@ -416,8 +427,10 @@ same way.
 `@concepta/nestjs-repository/conformance/adapter` is the adapter contract as a test
 suite: what your adapter reports, how it translates every read, what each
 write persists, and which database errors it reports. Run it once per
-database your adapter supports. You give it a harness, and it registers its
-own cases with your test runner:
+database your adapter supports. An adapter your application writes for
+itself runs it exactly as a published one does: the repository's guarantees
+hold over an adapter only as far as it passes. You give it a harness, and it
+registers its own cases with your test runner:
 
 ```ts
 import { runRepositoryConformance } from '@concepta/nestjs-repository/conformance/adapter';
@@ -472,7 +485,9 @@ runRepositoryConformance(
   `relations` reports none, so the repository refuses every read that joins,
   filters on or sorts by one. An adapter that refuses `softDelete` must refuse
   at startup an entity that declares a remove date; its harness binds the
-  fixtures to entities whose `removedAt` is an ordinary column.
+  fixtures to entities whose `removedAt` is an ordinary column, and gives
+  `removableItem`, an item entity declaring `removedAt` as its remove date,
+  which the suite starts an application with and expects refused.
   Every other case is required, including that your adapter describes the
   errors its store raises.
 - **Versions.** Every adapter is checked for changing the version on each
@@ -510,10 +525,26 @@ the guard lives in `RepositoryAdapter` itself, above the `do*` methods, so no
 adapter implementation can forget it or diverge from it. `restore()` is the
 sanctioned way back, and `delete` and `deleteMany` still remove it for good.
 
-The guard reads the delete date from the row you pass, so `update`,
-`replace` and `softDelete` refuse a row without it, such as `{ id }` or one
-read with a `select` that left the column out, with a `RuntimeException` of
-`fault: 'usage'`. Pass the row as read.
+`softDelete()` is the only way in. `create`, `createMany`, `update`,
+`replace` and `upsert` refuse data that sets the delete date to a value,
+after hooks and after the row-scope resolver, with `DeleteDateWriteException`
+(`400`), and a cascade refuses a related row that sets it before the parent
+is written: such a write would soft delete the row without the cascade,
+row-scope operation and activity record of `softDelete`. `null` is still
+written. To create a row that starts soft-deleted, such as in a seed or an
+import, create it, then soft delete it.
+
+The guard reads the delete date from the row you pass, and `update`,
+`replace` and `upsert` read it from the stored row too, so a row you read
+before someone else soft deleted it is refused as well: setting the delete
+date back to `null` is not a way around `restore()`. That stored read is
+atomic with the write only as your transaction makes it. `update`, `replace`
+and `softDelete` refuse a row passed without the delete date, such as
+`{ id }` or one read with a `select` that left the column out, with a
+`RuntimeException` of `fault: 'usage'`. Pass the row as read. Every write
+that names a stored row (`update`, `replace`, `delete`, `deleteMany`,
+`softDelete`, `restore`) names it by its primary key, so a row without one is
+refused the same way.
 
 ```ts
 import { SoftDeletedImmutableException } from '@concepta/nestjs-repository';
@@ -732,6 +763,7 @@ adapter:
 | any other relation, e.g. `{ company: { id: 7 } }` or `{ users: [...] }` | refused with `RelationWriteException` (`400`), naming the foreign key column to send instead where there is one |
 | any other property that is not a column | refused with `UnknownColumnException` (`400`) |
 | a function in place of a column value, or an object in a key column | refused with `InvalidColumnValueException` (`400`) |
+| the delete date set to a value, e.g. `{ dateDeleted: new Date() }` | refused with `DeleteDateWriteException` (`400`); soft delete with `softDelete()`. `null` is written |
 | a property whose value is `undefined` | left out; it carries no value |
 
 The entity that names the stored row in `update`, `replace`, `delete`,
@@ -810,7 +842,8 @@ row (replaces it, on a `replace` or `upsert`), or creates it if there is
 none, and `null` deletes it. A payload with a
 different key is refused by the related repository
 (`PrimaryKeyImmutableException`). A to-one with more than one stored row is
-refused with `CascadeWriteException` (`409`). A soft-deleted row is not the one
+refused with `CascadeWriteException` (`409`), whose message says how many
+rows it found. A soft-deleted row is not the one
 the entity has, so a new one is created beside it.
 
 A `create`, `update`, `replace` or `upsert` returns the entity with the related
@@ -851,6 +884,7 @@ one-to-one. Startup refuses `cascade: true`, with `RepositoryBootException`, on:
 - a relation whose entity is not registered in `forRoot()`;
 - a relation into rows without a primary key — they cannot be told apart to
   keep, update or delete;
+- a relation whose `on.to` is not a column of the related repository;
 - a relation from a soft-deleted entity to one without a delete date column.
 
 A cascade into append-only rows is refused with `WritePolicyBootException`,
@@ -921,8 +955,10 @@ related row its `where` keeps.
 
 A row comes back holding its own columns and the relations its read joined,
 each of those holding the related entity's own columns. That holds for the
-rows a write returns too. If the adapter hands back anything else, the call
-throws `RepositoryQueryException` instead of returning it.
+rows a write returns too. A read that selects columns gets only those. If
+the adapter hands back anything else, the call throws
+`RepositoryQueryException` instead of returning it. So does a row scope
+resolver that hands back a read selecting more columns than it was handed.
 
 Every own column is there, `null` where the row holds no value. A write that
 leaves the row stored returns it as it is now stored; `delete` and
@@ -1396,8 +1432,10 @@ would be resolved through a resolver you write and would call a
 scope and the commit/rollback callbacks, not the repository shape.
 
 ```ts
-// Read-only transaction (always rolls back). onRollback callbacks run
-// (the scope did roll back); onCommit callbacks never run.
+// Read-only scope: a repository write in it throws
+// ReadOnlyScopeWriteException, whether or not a transaction factory is
+// registered, and its transactions always roll back. onRollback callbacks
+// run (the scope did roll back); onCommit callbacks never run.
 await this.txScope.runReadOnly(ctx, async (txCtx) => {
   return orderRepo.find({ ctx: txCtx });
 });
@@ -1460,6 +1498,11 @@ work that otherwise succeeded:
   the scope it's joining throws `TransactionReadOnlyConflictException`
   instead of silently discarding one side's intent. `timeout`, by contrast,
   is honored per participant, not scope-wide.
+- A repository write (`create`, `createMany`, `update`, `replace`, `upsert`,
+  `delete`, `deleteMany`, `softDelete`, `restore`) whose `ctx` is in a
+  read-only scope throws `ReadOnlyScopeWriteException` before it runs. That
+  holds with no transaction factory registered, where there is nothing to
+  roll back, and for a write a hook or cascade makes with the same `ctx`.
 
 ### TransactionManager
 
@@ -1504,9 +1547,10 @@ running, and its transaction stays open, as a database transaction
 does, until that work returns; then it rolls back and `onRollback`
 callbacks run. Until then every repository call in the scope throws
 `TransactionDoomedException`, a sibling's `run()` — nested or concurrent —
-rejects with `TransactionScopeFailedException`, and so does a new `run()`
-on the same `ctx`: retry on a fresh `ctx`. A failure of the abandoned work
-is logged, not surfaced.
+rejects with `TransactionScopeFailedException`, and a new `run()` on the
+same `ctx` joins the doomed scope, so a repository call in it throws
+`TransactionDoomedException`: retry on a fresh `ctx`. A failure of the
+abandoned work is logged, not surfaced.
 
 The timeout covers the operation, not its transaction: work that never
 returns keeps its transaction and connection, and a `commit()` that hangs
@@ -1946,11 +1990,13 @@ repository calls, not only to calls that pass through a controller.
 
 **The division of labour is the thing to understand first.** The implementer
 owns all enforcement: the read predicate, stamping a write, refusing one, any
-visibility read. The framework owns exactly one guarantee — that your callback
-is invoked at every repository entry point, with that operation's real input,
-before the adapter sees it. It never inspects or second-guesses what you
-return. There is deliberately no read-side guard: if your resolver returns an
-unscoped query, it runs.
+visibility read. The framework guarantees that your callback is invoked at
+every repository entry point, with that operation's real input, before the
+adapter sees it. What you return still passes the repository's own checks: a
+read is checked like the caller's (own columns, declared and joined relations,
+the filter limit), and the data of a write is reduced to own columns.
+Whether it is *scoped* is yours: there is deliberately no read-side guard, so
+if your resolver returns an unscoped query, it runs.
 
 For scope expressible as column equality — one column or several — extend
 [`RowScopeBase`](#rowscopebase) rather than writing that enforcement
@@ -2079,7 +2125,8 @@ It implements four rules and nothing else:
    write.
 3. **`create` is new data** — the scope columns are stamped onto it. There is no
    pre-check: a create names no existing row, and the adapter
-   [already refuses](#create-inserts-it-never-updates) one whose key is taken,
+   [already refuses](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused)
+   one whose key is taken,
    whatever scope owns it. An `upsert` whose key names no stored row is new data
    on the same reasoning, and is stamped rather than pre-checked; one whose key
    names a row falls under rule 2.
@@ -2354,7 +2401,7 @@ reproduced overwriting and re-scoping the new owner's row. Use generated keys
 for scoped entities, or run scoped writes in a serializable transaction.
 
 The create guard has the same race on the same terms; see
-[Create Inserts, It Never Updates](#create-inserts-it-never-updates).
+[At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused).
 
 #### When not to use it
 
@@ -2675,7 +2722,8 @@ export class AuthorityModule {}
   [Actor and Authority](../nestjs-core/README.md#actor-and-authority)), plus
   any name the authority doesn't know: the call fails with
   `CaslAuthorityRulesInvalidException`, a `500` (fault `usage`) listing
-  every problem, and every later call on that `ctx` fails the same way.
+  every problem, and every later call on that `ctx` for that actor fails the
+  same way.
   Check stored rules before saving them with the authority's own
   `ruleProblems(rules)`, which runs the same check, names included.
   `ruleGaps(rules)` lists, for the same names, every action on every
@@ -2813,14 +2861,16 @@ core's [`assertAuthority`](../nestjs-core/README.md#actor-and-authority).
   `within`; narrow it there. Only a `RepositoryInterface` implementation
   outside `forRoot()`, such as a test double, has to honour `within` itself.
 - **Writes.** Every column a write sets must be writable; the primary key is
-  not checked, since it names the row. A `replace` erases what it leaves out,
+  not checked, since it names the row. That holds for a key a caller supplies
+  on a `create` or `upsert` too: where an actor must not choose a row's key,
+  let the database generate it. A `replace` erases what it leaves out,
   so it needs every column writable, scope columns and the delete date
   included. A column a hook stamps is decided as the caller's, such as
   `createdBy` in [Defining a Hook](#defining-a-hook); on any other write,
   only the columns row scope stamps (a tenant id) are not counted against
   the actor.
-  A write that sets the delete date soft deletes the row, so it also needs
-  `softDelete`.
+  A write never sets the delete date to a value: only `softDelete` does
+  (see [Soft-Deleted Immutability](#soft-deleted-immutability)).
 - **Columns a write reads from the row you pass.** `update` and `replace`
   check the row's version, and so do `delete`, `softDelete` and `restore`
   given an `expectedVersion`; `update`, `replace` and `softDelete` read its
@@ -2879,8 +2929,14 @@ Only the repository's own calls skip authority: the activity record of a
 write already decided, the read `RowScopeBase` makes to check a row is the
 caller's before writing it, and a cascade's reads finding the related rows
 to write. You cannot make a call skip authority. Everything else is decided
-as its caller, including cascade writes and hooks calling other
-repositories, even with the options object they were handed.
+as its caller, including cascade writes and hooks calling any repository,
+the same one included: a hook is handed a copy of a read's options, so
+passing them on carries nothing of the call it came from.
+
+A cascade write is decided as its caller, with one column left out of its
+column check: the foreign key linking each related row to its parent. The
+repository sets that value to the parent's key, so the actor never chooses
+it and needs no write right on it.
 
 As with row scope, the adapter's own client used directly, or SQL that
 bypasses the repository, is outside it.
@@ -2945,7 +3001,8 @@ RepositoryModule.forRoot({
 — `update`, `replace`, `upsert`, `delete`, `deleteMany`, `softDelete`,
 `restore` — is refused with `AppendOnlyViolationException` (`409`), even
 when the version is stale, so you never see a misleading optimistic-lock
-conflict.
+conflict. It is refused before any authority decision too, so every caller
+gets the same answer, whatever they may do: that the entity is append-only.
 
 `reason` is required so the decision is written down; nothing reads it.
 Declare other entities `{ access: 'mutable' }`, which behaves like no
@@ -2971,7 +3028,9 @@ await items.create({
 
 `resolveCorrectionChain` follows the corrections to the record currently in
 effect. It joins the caller's transaction, and under row scope it stops at
-the last record the caller can see:
+the last record the caller can see. When records correct each other in a
+cycle, none of them is in effect, so it throws
+`CorrectionChainCycleException`:
 
 ```ts
 const effective = await resolveCorrectionChain(items, original, { ctx });
@@ -2999,8 +3058,8 @@ the key exists.
 such as `randomUUID()` in an aggregate's factory, is fine. An id from the
 request body lets two concurrent creates with the same `id` both pass
 `create`'s existence check
-([Create Inserts, It Never Updates](#create-inserts-it-never-updates)), and
-the second can overwrite the first.
+([At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused)),
+and the second can overwrite the first.
 
 ### What the guarantee covers
 
@@ -3020,6 +3079,7 @@ routes bypass it:
 | --- | --- | --- |
 | No soft-delete column on an append-only entity | yes | The entity has a soft-delete column, e.g. it extends an audited base entity. Use your adapter's append-only base instead |
 | Every entity declares a policy | `requireWritePolicyDeclaration` | An entity nobody decided about |
+| No cascade from a mutable entity into append-only rows | yes | An update or delete of the parent would change or remove append-only rows. Make the parent append-only too, so only its creates cascade — see [Cascading writes](#cascading-writes) |
 
 ## Activity Log
 
@@ -3093,6 +3153,11 @@ them. An
 `upsert` doesn't say whether it inserted or updated. A column's old value is in
 the row's previous record.
 
+With `values: true`, a record copies each changed value into the store,
+whatever the writer may read of the recorded entity. Who may read the
+records is the store's own authority to decide; leave out any column no
+reader of the store should see with `omit`.
+
 ### Adding the actor
 
 Set the actor, and any column you add to the store, in a hook on the store:
@@ -3159,8 +3224,11 @@ store's row scope and hooks apply as for any entity.
 ### What is not recorded
 
 - Refused or failed writes, and reads.
-- A `softDelete` of a row that is already soft-deleted. A `restore` is always
-  recorded, even of a row that wasn't deleted.
+- A `softDelete` of a row that is already soft-deleted, or a `restore` of a
+  row that isn't. Whether the stored row is deleted is read from the
+  database, not from the copy you pass: a copy read before the row was
+  deleted still restores it, and one read while it was deleted soft deletes
+  it again after a restore.
 - Writes outside the repository: migrations, raw SQL, your data-access
   library used directly. They leave gaps in a row's history.
 
@@ -3492,17 +3560,20 @@ also exported for manual provider wiring.
 
 | Exception | Description |
 | --- | --- |
-| `RepositoryQueryException` | Wraps any opaque error thrown by a repository operation or its hook pipeline, and is thrown when an adapter returns a property the call did not ask for — see [What a result holds](#what-a-result-holds) — or a `createMany`/`deleteMany` result without one row per input. `RuntimeException` subclasses (e.g. `OptimisticLockException`) pass through unwrapped |
-| `RepositoryDatabaseException` | A `RepositoryQueryException` for an error the database raised, such as a foreign key or unique constraint it refused. `context.database` and `context.code` name the database and its own error code, for logs and diagnosis |
+| `RepositoryQueryException` | Wraps any opaque error thrown by a repository operation or its hook pipeline, and is thrown when an adapter returns a property the call did not ask for — see [What a result holds](#what-a-result-holds) — or a `createMany`/`deleteMany` result without one row per input. `RuntimeException` subclasses (e.g. `OptimisticLockException`) pass through unwrapped. Its response (500) carries a generic `safeMessage`; the message, for logs, says what failed. Also the refusal (400) of a query the caller gave: an unknown relation, a join into rows with a row scope, a filter or sort on a relation the read does not join, a sort through a to-many relation or in a direction other than ASC or DESC, a filter with more than 50 branches; its message, sent as is, says which. And of a query built wrongly before it names a repository (`Where.and()` with no condition, a `relDot` path that is not `relation.field`) |
+| `RepositoryWriteRefusedException` | A write the repository cannot carry out as given: the row passed holds no primary key, delete date or version the write needs, the entity has no soft-delete or version column the call needs, hooks changed how many rows the write names (500, fault `usage`), or a row scope's write names an incomplete or unusable key (400) |
+| `RepositoryInternalException` | The repository reached a state it should not: a filter holding a clause it does not recognize, or a transaction asked of a key no factory is registered for (500) |
+| `RepositoryDatabaseException` | A `RepositoryQueryException` for an error the database raised, such as a foreign key or unique constraint it refused. `context.database`, `context.code` and `context.databaseMessage` hold the database, its own error code and its own message, for logs and diagnosis. The exception's message names only the database and repository, and none of it is in the response |
 | `OptimisticLockException` | An `update`, `replace`, `delete`, `softDelete` or `restore` targeted a stale version — the row was modified, or deleted, by another request since it was read |
 | `RepositoryDuplicateKeyException` | Two `forRoot()` entries share a key |
 | `RepositoryDuplicateUrnException` | Two registrations read the same rows (the same URN), detected at startup |
-| `EntityAlreadyExistsException` | A `create`/`createMany` supplied a primary key that already names a row — create inserts, it never updates. Use `upsert` for insert-or-update |
+| `EntityAlreadyExistsException` | A `create`/`createMany` supplied a primary key that already names a row when checked; the check and the write are atomic only at repeatable read or stronger. Use `upsert` for insert-or-update |
 | `EntityNotFoundException` | An `update` or `replace` on an entity without a version column, or a `delete` or `deleteMany` without `expectedVersion`, named a row that is no longer stored, such as one another request deleted after it was read (HTTP 404). A `deleteMany` naming one deletes none of the others, nor their cascaded rows |
 | `SoftDeletedImmutableException` | An `update`, `replace` or `upsert` targeted a soft-deleted row (409 Conflict). `restore` it first — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
-| `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names (400). Delete and create to move a record to a new key |
+| `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, a row scope resolver changed the key an `upsert` names, or a hook or row scope resolver changed the key of the row a `delete`, `deleteMany`, `softDelete` or `restore` names (400). Delete and create to move a record to a new key |
+| `DeleteDateWriteException` | A `create`, `createMany`, `update`, `replace` or `upsert` set the delete date to a value (400 Bad Request). Only `softDelete()` sets it — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
 | `RelationWriteException` | A write payload carried a relation not marked `cascade: true`. An owning relation is written through its foreign key column; any other through the related entity's own repository — see [Writing relations](#writing-relations) |
-| `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one — see [Cascading writes](#cascading-writes) |
+| `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one (400); or a to-one relation found more than one stored row (409) — see [Cascading writes](#cascading-writes) |
 | `UnknownColumnException` | A write payload, or a read's `select`, `within`, `where` or `order`, named a property that is not a column of the entity; the message lists them (for an actor an authority limits to some columns, a `select`, `where` or `order` gets `AuthorityRefusedException` instead) — see [Writing relations](#writing-relations) and [What a read may name](#what-a-read-may-name) |
 | `InvalidColumnValueException` | A write payload carried a function in place of a column value, or an object in a primary or foreign key column; the message lists the columns |
 | `TransactionTimeoutException` | Transaction exceeded timeout duration |
@@ -3511,22 +3582,25 @@ also exported for manual provider wiring.
 | `TransactionCommitException` | A `RepositoryDatabaseException` for a commit the database refused, such as over a reference it checks at commit. None of the run's writes were kept |
 | `TransactionHeuristicCommitException` | A multi-datasource commit failed after at least one datasource had already committed |
 | `TransactionReadOnlyConflictException` | A joining `run()`/`runReadOnly()` call's `readOnly` option conflicts with the scope it's joining |
+| `ReadOnlyScopeWriteException` | A repository write was called with a `ctx` in a read-only scope; refused before it runs, whether or not a transaction exists |
 | `TransactionScopeFailedException` | A participant's own operation succeeded, but its shared scope had already failed via a sibling |
 | `FederationException` | A federated read that cannot be answered exactly ([What is refused](#what-is-refused), [`maxKeys`](#maxkeys)), or a to-one that more than one related row points at. An error from the related repository reaches you as it threw it |
-| `RepositoryBootException` | One or more structural repository checks failed at startup, such as a composite primary key or a foreign key with no column of its own; the message lists every failure. Also thrown for a `forFeature()` key `forRoot()` did not register |
-| `HookBootException` | A declared repository hook could never run, or would run twice; the message lists every failure — see [Wiring Hooks](#wiring-hooks) |
+| `RepositoryBootException` | One or more structural repository checks failed at startup, such as a composite primary key or a foreign key with no column of its own; the message lists every failure. Also thrown for a `forFeature()` key `forRoot()` did not register, and for a second `DurableMessagingModule.forRoot()` |
+| `UnsupportedDurableDriverException` | From `optional/outbox`, at startup: the registration `DurableMessagingModule` is configured with cannot carry durable messaging — nothing is registered under its key, or its driver has no transactions or no store for its database |
+| `HookBootException` | A declared repository hook could never run, or would run twice. The startup checks list every failure; when a repository is bound, the same hook class declared twice, or hooks with no hook resolver, refuse on the first one found — see [Wiring Hooks](#wiring-hooks) |
 | `RepositoryUnboundException` | A repository built outside `RepositoryModule.forRoot()` was asked to serve an operation. Its declarations were never bound, so it refuses rather than run without them |
 | `RowScopeUnboundException` | A repository whose entity is declared scoped was asked to serve an operation before its resolver was attached — used from another provider's constructor during startup. It refuses rather than running unscoped |
 | `RowScopeBootException` | One or more structural row scope checks failed at startup; the message lists every failure |
 | `AuthorityRefusedException` | The authority governing an entity refused the caller's action or a column it names, or the call carried no actor (403). The message names the action and entity key only; `context.refusal`, `context.actor`, `context.columns`, `context.gate` and `context.gates` are for logs — see [Refusals](#refusals) |
 | `AuthorityUnboundException` | A governed entity was asked to serve an operation before its authority was attached — used from another provider's constructor during startup. It refuses rather than running undecided |
 | `AuthorityBootException` | One or more authority checks failed at startup; the message lists every failure — see [Authority startup checks](#authority-startup-checks) |
-| `CaslAuthorityRulesInvalidException` | From `optional/casl`: the rules `rulesFor` returned for an actor cannot be used (500, fault `usage`); the message lists every problem, and every later call on the same `ctx` fails too — see [Rules with CASL](#rules-with-casl) |
+| `CaslAuthorityRulesInvalidException` | From `optional/casl`: the rules `rulesFor` returned for an actor cannot be used (500, fault `usage`); the message lists every problem, and every later call on the same `ctx` for that actor fails too — see [Rules with CASL](#rules-with-casl) |
 | `AppendOnlyViolationException` | An operation would have changed a stored row on an entity declared append-only. Append a correcting record instead |
 | `WritePolicyBootException` | One or more structural write-policy checks failed at startup; the message lists every failure |
 | `ActivityWriteException` | A write's activity record couldn't be stored. A refusal by the store, such as its row scope, keeps its status (a `403` stays a `403`); anything else is a `500`. Without a transaction, the write itself is already stored — see [Transactions](#transactions) |
 | `ActivityBootException` | One or more activity checks failed at startup; the message lists every failure — see [Activity startup checks](#activity-startup-checks) |
 | `CorrectionChainDepthException` | `resolveCorrectionChain` found more corrections than `maxDepth` (default 100); raise `maxDepth` if the chain is genuinely that long |
+| `CorrectionChainCycleException` | `resolveCorrectionChain` found records correcting each other in a cycle, so none of them is in effect |
 
 ## Entry Points
 
@@ -3537,3 +3611,7 @@ also exported for manual provider wiring.
 | `@concepta/nestjs-repository/optional/casl` | `CaslAuthority`, `CaslAuthorityOptionsInterface`, `CaslAuthorityRulesInterface`, `CaslAuthorityRulesInvalidException`. Requires `@casl/ability` — see [Rules with CASL](#rules-with-casl) |
 | `@concepta/nestjs-repository/optional/outbox` | `DurableMessaging`, `DurableMessagingModule`, `DurableMessagingOptionsInterface`, `DurableDriverInterface`, `DurableBindingInterface`, `UnsupportedDurableDriverException`. Requires `@nestjs/outbox` |
 | `@concepta/nestjs-repository/testing` | `createMockTransaction`, `createMockRepository`, `MockTransactionHandle`. Requires `vitest` and `vitest-mock-extended` |
+
+The types a subpath's exports use, such as `RepositoryAdapter` and the
+repository and transaction interfaces, come from `@concepta/nestjs-repository`
+itself; import them from there.

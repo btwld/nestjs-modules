@@ -16,7 +16,7 @@ import { type CrudResponseConfig } from '../request/interfaces/crud-response-con
 
 import { type CrudTransactionalInterface } from './crud-transactional.interface.js';
 
-interface CrudRouteCtlrOptionsInterface<T extends PlainLiteralObject> {
+export interface CrudRouteCtlrOptionsInterface<T extends PlainLiteralObject> {
   path?: string | string[];
   /**
    * Request configuration overrides for this route.

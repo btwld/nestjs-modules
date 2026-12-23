@@ -1,0 +1,28 @@
+{
+  "type": "statement",
+  "id": "AUTHN-FEAT-023.proposal",
+  "by": "marshall",
+  "via": "importer",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "JwtPassportStrategy, PassportStrategyFactory and createVerifyTokenCallback build a JWT strategy of the app’s own.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-authentication/src/infrastructure/passport/passport-strategy.factory.ts#PassportStrategyFactory"
+      ],
+      "enforced": true,
+      "dependsOn": [
+        "AUTHN-INV-010",
+        "AUTHN-INV-011"
+      ]
+    },
+    "reason": "The code does this today; no decision has settled it yet."
+  },
+  "at": "2026-11-28T14:47:18-05:00",
+  "origin": {
+    "source": "git:264c72712519ca3ee4027c9478e3ff269de05526:packages/nestjs-authentication/src/manifest.ts",
+    "key": "AUTHN-FEAT-023",
+    "digest": "sha256:d0e9cc04d6dac31a8117a72ed2a2d5075bd232f381141a09764e8b3de6ccee03"
+  }
+}

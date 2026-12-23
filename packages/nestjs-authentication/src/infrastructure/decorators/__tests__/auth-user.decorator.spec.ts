@@ -1,3 +1,4 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import { mock } from 'vitest-mock-extended';
 
 import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
@@ -44,16 +45,19 @@ const attachOverlay = (request: object): void => {
 };
 
 describe('AuthUser', () => {
-  it('should return the user from the AuthUserCtx overlay', () => {
-    const factory = getDecoratorFactory();
-    const user = { id: 'user-1', username: 'alice' };
-    const request = { user };
-    attachOverlay(request);
+  it(
+    'should return the user from the AuthUserCtx overlay',
+    covers('AUTHN-FEAT-020', () => {
+      const factory = getDecoratorFactory();
+      const user = { id: 'user-1', username: 'alice' };
+      const request = { user };
+      attachOverlay(request);
 
-    const result = factory(undefined, buildExecutionContext(request));
+      const result = factory(undefined, buildExecutionContext(request));
 
-    expect(result).toEqual(user);
-  });
+      expect(result).toEqual(user);
+    }),
+  );
 
   it('should return undefined when the overlay has no user', () => {
     const factory = getDecoratorFactory();
@@ -65,26 +69,32 @@ describe('AuthUser', () => {
     expect(result).toBeUndefined();
   });
 
-  it('should read the user via the overlay, not directly from the request', () => {
-    const factory = getDecoratorFactory();
-    const request: Record<string, unknown> = { user: { id: 'user-1' } };
-    attachOverlay(request);
-    request.user = { id: 'attacker' };
+  it(
+    'should read the user via the overlay, not directly from the request',
+    covers('AUTHN-SEC-043', () => {
+      const factory = getDecoratorFactory();
+      const request: Record<string, unknown> = { user: { id: 'user-1' } };
+      attachOverlay(request);
+      request.user = { id: 'attacker' };
 
-    const result = factory(undefined, buildExecutionContext(request));
+      const result = factory(undefined, buildExecutionContext(request));
 
-    expect(result).toEqual({ id: 'user-1' });
-  });
+      expect(result).toEqual({ id: 'user-1' });
+    }),
+  );
 
-  it('should refuse on WebSocket and leave the client untouched', () => {
-    const factory = getDecoratorFactory();
-    const client = {};
-    const context = new ExecutionContextHost([client, {}]);
-    context.setType('ws');
+  it(
+    'should refuse on WebSocket and leave the client untouched',
+    covers('AUTHN-SEC-043', () => {
+      const factory = getDecoratorFactory();
+      const client = {};
+      const context = new ExecutionContextHost([client, {}]);
+      context.setType('ws');
 
-    expect(() => factory(undefined, context)).toThrow(
-      AppContextUnavailableException,
-    );
-    expect(Reflect.ownKeys(client)).toEqual([]);
-  });
+      expect(() => factory(undefined, context)).toThrow(
+        AppContextUnavailableException,
+      );
+      expect(Reflect.ownKeys(client)).toEqual([]);
+    }),
+  );
 });
