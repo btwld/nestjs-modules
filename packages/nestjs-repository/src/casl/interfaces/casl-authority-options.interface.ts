@@ -1,6 +1,6 @@
 /**
  * What `CaslAuthority`'s rules may name besides the entities it governs and
- * the six actions a repository asks.
+ * the seven actions a repository asks.
  */
 export interface CaslAuthorityOptionsInterface {
   /**

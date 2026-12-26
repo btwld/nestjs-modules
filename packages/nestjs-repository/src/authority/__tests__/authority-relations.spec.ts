@@ -4,6 +4,7 @@ import { Module, type PlainLiteralObject, type Type } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
 import {
+  ActionEnum,
   type Actor,
   type AuthorityDecision,
   CoreModule,
@@ -310,6 +311,56 @@ describe('authority over related rows', () => {
             ctx: actorCtx(CLERK),
           }),
         ).resolves.toEqual([{ ...OWN, department: { id: 'dep-1' } }]);
+      }),
+    );
+
+    it(
+      'should hold only the columns read and readSoftDeleted both allow of rows joined with withDeleted',
+      covers('REPOSITORY-SEC-082', async () => {
+        const { employees } = start({
+          [`role:clerk departments read`]: { effect: 'allow' },
+          [`role:clerk departments ${ActionEnum.READ_SOFT_DELETED}`]: {
+            effect: 'allow',
+            columns: ['id'],
+          },
+        });
+
+        await expect(
+          employees.find({
+            join: [{ relation: 'department' }],
+            withDeleted: true,
+            ctx: actorCtx(CLERK),
+          }),
+        ).resolves.toEqual([{ ...OWN, department: { id: 'dep-1' } }]);
+      }),
+    );
+
+    it(
+      'should decide the junction of a many-to-many joined with withDeleted for readSoftDeleted',
+      covers('REPOSITORY-SEC-082', async () => {
+        const { authority, employees } = start({
+          ...allow('role:clerk', 'projects', [
+            'read',
+            ActionEnum.READ_SOFT_DELETED,
+          ]),
+          ...readsAll('assignments'),
+        });
+
+        const error = await employees
+          .find({
+            join: [{ relation: 'projects' }],
+            withDeleted: true,
+            ctx: actorCtx(CLERK),
+          })
+          .catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(AuthorityRefusedException);
+        expect(authority.requests).toContainEqual(
+          expect.objectContaining({
+            subject: 'assignments',
+            action: ActionEnum.READ_SOFT_DELETED,
+          }),
+        );
       }),
     );
 

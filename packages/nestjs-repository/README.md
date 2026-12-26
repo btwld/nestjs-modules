@@ -2531,7 +2531,8 @@ See its [adapter sections](../nestjs-repository-typeorm/README.md#choose-your-ad
 ## Object Authority
 
 Object authority decides what a caller may *do* with an entity: which of
-create, read, update, delete, soft delete and restore, and on which columns.
+create, read, update, delete, soft delete and restore, whether it may read
+soft-deleted rows, and on which columns.
 Row scope decides which rows; authority decides which actions and which
 columns, so the two combine. Like row scope, it holds for every repository
 call, not only for calls that come through a controller: a queue consumer, a
@@ -2682,14 +2683,15 @@ export class AuthorityModule {}
 ```
 
 - **`subject`** is the entity's `forRoot()` key; **`action`** is what the
-  repository asks: only `create`, `read`, `update`, `delete`, `softDelete`
-  and `restore`. An authority shared with access control is also asked each
-  route's own verbs (such as `approve`) on every resource not in its
+  repository asks: only `create`, `read`, `readSoftDeleted`, `update`,
+  `delete`, `softDelete` and `restore`. An authority shared with access
+  control is also asked each route's own verbs (such as `approve`) on every
+  resource not in its
   `except`, so write those in its rules too, and declare them (below); see
   [Sharing Rules with the Repository](../nestjs-access-control/README.md#sharing-rules-with-the-repository).
 - **A rule names only what the authority knows.** Its `subject` is an
   entity the authority governs, which each repository it is attached to
-  tells it at startup with its columns, its `action` one of the six, and
+  tells it at startup with its columns, its `action` one of the seven, and
   each of its `fields` a column of every entity it names, so a rule
   covering entities with different columns is written once per entity.
   Declare any other subject or verb when you construct it; fields aren't
@@ -2739,7 +2741,7 @@ export class AuthorityModule {}
   rules are only fixed ones; and when an entity key or column is renamed or
   removed, migrate the stored rules that name it in the same release.
 - **Type your rules to catch typos sooner.** Type the rules you write as
-  `AuthorityRuleInterface`, which defaults to the six actions, and a
+  `AuthorityRuleInterface`, which defaults to the seven actions, and a
   mistyped verb fails to compile. Widen it to add verbs of your own,
   ``AuthorityRuleInterface<`${ActionEnum}` | 'approve'>``, or narrow it to
   list only the verbs you allow, such as
@@ -2794,13 +2796,37 @@ row, is a `403`, never a `409` or `404` that would tell them the row exists.
 
 | Operation | Action |
 | --- | --- |
-| `find`, `findOne`, `count`, `findAndCount` | read |
+| `find`, `findOne`, `count`, `findAndCount` | read; with `withDeleted`, also readSoftDeleted |
 | `create`, `createMany` | create |
 | `update`, `replace` | update |
 | `delete`, `deleteMany` | delete |
 | `softDelete` | softDelete |
 | `restore` | restore |
 | `upsert` | create **and** update — it does either, depending on what is stored, and deciding both never reveals which |
+
+**Soft-deleted rows.** A read that sets `withDeleted` is decided for
+`readSoftDeleted` as well as `read`, on the entity and on each relation it
+joins, and returns only the columns both allow. A caller allowed `read`
+alone reads live rows only:
+
+```ts
+const rules = [
+  { action: 'read', subject: 'invoice' },
+  {
+    action: 'readSoftDeleted',
+    subject: 'invoice',
+    fields: ['id', 'number', 'dateDeleted'],
+  },
+];
+
+await invoices.find({ withDeleted: true, ctx }); // id, number, dateDeleted
+```
+
+A hook that turns a read on to soft-deleted rows is decided the same way, as
+the caller; on a governed entity, a row scope resolver that does is refused.
+`readSoftDeleted` governs what a read returns, not what a write's answer
+says about the row it names: a write needs only its own action, so an
+`update` of a soft-deleted row is still refused as soft-deleted.
 
 **Domain operations.** A write that carries out an operation of your
 domain names it in its options, and is decided as that action too: both

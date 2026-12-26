@@ -662,7 +662,7 @@ describe(CaslAuthority.name, () => {
       }),
     );
 
-    it('should refuse rules naming an action neither of the six nor declared', async () => {
+    it('should refuse rules naming an action neither of the seven nor declared', async () => {
       const error = await decide(
         {
           'role:clerk': [{ action: ['read', 'aprove'], subject: ORDER_TOKEN }],
@@ -739,7 +739,14 @@ describe(CaslAuthority.name, () => {
             { action: 'approve', subject: ORDER_TOKEN, inverted: true },
             { action: 'read', subject: 'report', fields: ['id'] },
             {
-              action: ['create', 'update', 'delete', 'softDelete', 'restore'],
+              action: [
+                'create',
+                'update',
+                'delete',
+                'softDelete',
+                'restore',
+                'readSoftDeleted',
+              ],
               subject: 'report',
               inverted: true,
             },

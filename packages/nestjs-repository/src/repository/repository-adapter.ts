@@ -137,6 +137,44 @@ function attachmentsOf(repository: object): RepositoryAttachmentsInterface {
   return ATTACHMENTS.get(repository) ?? UNATTACHED;
 }
 
+/** The actions a read is decided for: reading soft-deleted rows too when it includes them. */
+function readActions(withDeleted: boolean | undefined): ActionEnum[] {
+  return withDeleted
+    ? [ActionEnum.READ, ActionEnum.READ_SOFT_DELETED]
+    : [ActionEnum.READ];
+}
+
+/**
+ * The columns a call allowed `read` may return: those `read` allows, and of
+ * them only those reading soft-deleted rows allows too, when it was decided.
+ * A column set that is absent means every column.
+ */
+function readableColumns(
+  allowed: ReadonlyMap<string, ReadonlySet<string> | undefined>,
+): ReadonlySet<string> | undefined {
+  const read = allowed.get(ActionEnum.READ);
+  const softDeleted = allowed.get(ActionEnum.READ_SOFT_DELETED);
+  if (!softDeleted) return read;
+  if (!read) return softDeleted;
+  return new Set([...read].filter((column) => softDeleted.has(column)));
+}
+
+/**
+ * The read action that refused `columns`: `readSoftDeleted` when `read`
+ * allows every one of them, so only reading soft-deleted rows left them out;
+ * otherwise `read`.
+ */
+function readRefusal(
+  actions: ReadonlyMap<string, ReadonlySet<string> | undefined>,
+  columns: readonly string[],
+): ActionEnum {
+  const read = actions.get(ActionEnum.READ);
+  return actions.has(ActionEnum.READ_SOFT_DELETED) &&
+    (!read || columns.every((column) => read.has(column)))
+    ? ActionEnum.READ_SOFT_DELETED
+    : ActionEnum.READ;
+}
+
 /**
  * Bind an entity's declarations: its row scope, hooks, write policy and eager
  * opt-in, as its `RepositoryModule.forRoot()` entry declares them. Until it
@@ -767,7 +805,7 @@ export abstract class RepositoryAdapter<
       return {
         actor,
         actions: allowed,
-        readable: allowed.get(ActionEnum.READ),
+        readable: readableColumns(allowed),
         gates,
         linked,
       };
@@ -865,11 +903,12 @@ export abstract class RepositoryAdapter<
           (column) =>
             (!ceiling || ceiling.includes(column)) && !readable.has(column),
         );
-        throw new AuthorityRefusedException(this.entityKey, ActionEnum.READ, {
+        const action = readRefusal(call.actions, refused);
+        throw new AuthorityRefusedException(this.entityKey, action, {
           refusal: 'authority',
           actor: call.actor,
           ...(refused.length ? { columns: refused } : {}),
-          ...this.columnGates(call, ActionEnum.READ, refused),
+          ...this.columnGates(call, action, refused),
         });
       }
       // An empty select would read every column, past the ceiling.
@@ -910,11 +949,12 @@ export abstract class RepositoryAdapter<
       (column) => !readable.has(column),
     );
     if (refused.length > 0) {
-      throw new AuthorityRefusedException(this.entityKey, ActionEnum.READ, {
+      const action = readRefusal(call.actions, refused);
+      throw new AuthorityRefusedException(this.entityKey, action, {
         refusal: 'authority',
         actor: call.actor,
         columns: refused,
-        ...this.columnGates(call, ActionEnum.READ, refused),
+        ...this.columnGates(call, action, refused),
       });
     }
   }
@@ -952,7 +992,10 @@ export abstract class RepositoryAdapter<
 
       let target: AuthorizedCallInterface | undefined;
       for (const reached of this.relationsIntoGoverned.get(relation) ?? []) {
-        const decided = await reached.authorizeReach([ActionEnum.READ], ctx);
+        const decided = await reached.authorizeReach(
+          readActions(query.withDeleted),
+          ctx,
+        );
         if (
           reached.metadata.urn ===
           this.metadata.relations?.find(({ name }) => name === relation)
@@ -974,11 +1017,12 @@ export abstract class RepositoryAdapter<
         ),
       ];
       if (refused.length > 0) {
-        throw new AuthorityRefusedException(this.entityKey, ActionEnum.READ, {
+        const action = readRefusal(target.actions, refused);
+        throw new AuthorityRefusedException(this.entityKey, action, {
           refusal: 'authority',
           actor: target.actor,
           columns: refused.map((field) => `${relation}.${field}`),
-          ...this.columnGates(target, ActionEnum.READ, refused, `${relation}.`),
+          ...this.columnGates(target, action, refused, `${relation}.`),
         });
       }
     }
@@ -1321,6 +1365,9 @@ export abstract class RepositoryAdapter<
    *
    * What it returns is then checked by `assertReadable`, so a resolver cannot
    * name anything a caller could not.
+   *
+   * A read a hook turned on to soft-deleted rows is decided for them here, as
+   * the caller of `caller`, the options the call arrived with.
    */
   private async applyQueryScope<
     Options extends RepositoryFindOneOptions<Entity>,
@@ -1329,8 +1376,15 @@ export abstract class RepositoryAdapter<
     options: Options,
     scope: PlainLiteralObject | undefined,
     call: AuthorizedCallInterface | undefined,
+    caller: PlainLiteralObject,
   ): Promise<Options> {
-    const readable = this.toReadableQuery(call, options);
+    const decided =
+      call &&
+      options.withDeleted &&
+      !call.actions.has(ActionEnum.READ_SOFT_DELETED)
+        ? await this.authorize(readActions(true), caller)
+        : call;
+    const readable = this.toReadableQuery(decided, options);
     const rowScope = this.requireRowScope();
     const scoped = rowScope
       ? await rowScope.scopeQuery({
@@ -1344,8 +1398,29 @@ export abstract class RepositoryAdapter<
 
     this.assertReadable(scoped, operation, scope);
     this.assertSelectKept(readable, scoped);
+    if (decided) this.assertWithDeletedKept(readable, scoped);
 
     return scoped;
+  }
+
+  /**
+   * Refuse a resolver's read that includes soft-deleted rows when the read it
+   * was handed did not, on an entity an authority governs: the authority
+   * never decided them for the caller.
+   */
+  private assertWithDeletedKept(
+    handed: RepositoryFindOneOptions<Entity>,
+    returned: RepositoryFindOneOptions<Entity>,
+  ): void {
+    if (!returned.withDeleted || handed.withDeleted) return;
+
+    throw new RepositoryQueryException(this.entityKey, {
+      message:
+        'The row scope resolver of %s turned a read on to soft-deleted rows',
+      entityName: this.metadata.name,
+      messageParams: [this.entityKey],
+      fault: 'usage',
+    });
   }
 
   /**
@@ -1969,7 +2044,10 @@ export abstract class RepositoryAdapter<
 
   async find(options: RepositoryFindOptions<Entity> = {}): Promise<Entity[]> {
     this.requireBinding();
-    const call = await this.authorize([ActionEnum.READ], options);
+    const call = await this.authorize(
+      readActions(options.withDeleted),
+      options,
+    );
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.find.permeate(
@@ -1980,6 +2058,7 @@ export abstract class RepositoryAdapter<
           scoped,
           scope,
           call,
+          options,
         );
         const joins = await this.authorizeJoins(query, options.ctx);
         const rows = await this.doFind(
@@ -2002,7 +2081,10 @@ export abstract class RepositoryAdapter<
     options: RepositoryFindOneOptions<Entity>,
   ): Promise<Entity | null> {
     this.requireBinding();
-    const call = await this.authorize([ActionEnum.READ], options);
+    const call = await this.authorize(
+      readActions(options.withDeleted),
+      options,
+    );
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.findOne.permeate(
@@ -2013,6 +2095,7 @@ export abstract class RepositoryAdapter<
           scoped,
           scope,
           call,
+          options,
         );
         const joins = await this.authorizeJoins(query, options.ctx);
         const row = await this.doFindOne(
@@ -2033,7 +2116,10 @@ export abstract class RepositoryAdapter<
 
   async count(options: RepositoryFindOptions<Entity> = {}): Promise<number> {
     this.requireBinding();
-    const call = await this.authorize([ActionEnum.READ], options);
+    const call = await this.authorize(
+      readActions(options.withDeleted),
+      options,
+    );
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.count.permeate(
@@ -2044,6 +2130,7 @@ export abstract class RepositoryAdapter<
           scoped,
           scope,
           call,
+          options,
         );
         await this.authorizeJoins(query, options.ctx);
         const { where, join, withDeleted, ctx } = await this.toDriverQuery(
@@ -2067,7 +2154,10 @@ export abstract class RepositoryAdapter<
     options: RepositoryFindOptions<Entity> = {},
   ): Promise<[Entity[], number]> {
     this.requireBinding();
-    const call = await this.authorize([ActionEnum.READ], options);
+    const call = await this.authorize(
+      readActions(options.withDeleted),
+      options,
+    );
     const scope = this.resolveRowScopeContext(options.ctx);
 
     return this.permeator.findAndCount.permeate(
@@ -2078,6 +2168,7 @@ export abstract class RepositoryAdapter<
           scoped,
           scope,
           call,
+          options,
         );
         const joins = await this.authorizeJoins(query, options.ctx);
         const [rows, total] = await this.doFindAndCount(

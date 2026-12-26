@@ -685,6 +685,28 @@ describe('CrudAdapter', () => {
       }),
     );
 
+    test.for([
+      { returnDeleted: true, withDeleted: true },
+      { returnDeleted: false, withDeleted: undefined },
+    ])(
+      'softDelete with returnDeleted $returnDeleted: finds the row with withDeleted $withDeleted before the write',
+      covers('CRUD-INV-029', async ({ returnDeleted, withDeleted }) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        repository.findOne.mockResolvedValue({ ...stored });
+        repository.softDelete.mockImplementation(async (row) => row);
+
+        await untyped.softDelete(
+          mockCrudContext({ options: { route: { returnDeleted } } }),
+        );
+
+        const [first] = repository.findOne.mock.calls[0];
+        expect(first.withDeleted).toEqual(withDeleted);
+        expect(repository.findOne.mock.invocationCallOrder[0]).toBeLessThan(
+          repository.softDelete.mock.invocationCallOrder[0],
+        );
+      }),
+    );
+
     test.for(['softDelete', 'restore'])(
       '%s: reads nothing more when the route returns nothing',
       covers('CRUD-SEC-030', async (operation) => {

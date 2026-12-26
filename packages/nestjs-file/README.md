@@ -624,6 +624,10 @@ it again rather than restore it: its object may already be gone. A
 `rejecting` or `rejected` file can't be removed: `RemoveFileCommand` throws
 `FileStatusException`, and the record stays.
 
+Restore and remove each find the file among soft-deleted files too, so on a
+file entity an authority governs, the caller needs `readSoftDeleted` as well
+as `read` for either.
+
 If two commands change the same file at once, the later one fails with
 `OptimisticLockException` (from `@concepta/nestjs-repository`) instead of
 overwriting the first; retry it.

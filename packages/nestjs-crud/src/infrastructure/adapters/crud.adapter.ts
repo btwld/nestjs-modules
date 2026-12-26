@@ -420,7 +420,10 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
    *
    * A soft delete of a row already deleted writes nothing and would answer
    * with the row read first, which the route doesn't narrow; so the answer
-   * is the row read again after the write, narrowed by the route.
+   * is the row read again after the write, narrowed by the route. That answer
+   * is a read of a soft-deleted row, so with `returnDeleted` the row is found
+   * among soft-deleted rows too: a caller who may not read them is refused
+   * before anything is written.
    *
    * @param context - The CRUD context interface.
    * @returns A promise resolving to the soft-deleted entity, or null if returnDeleted is false.
@@ -429,7 +432,9 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     context: CrudContextInterface<Entity>,
   ): Promise<Entity | null> {
     const { returnDeleted = false } = context.options?.route ?? {};
-    const found = await this.getOneOrFail(context);
+    const found = await this.getOneOrFail(context, {
+      withDeleted: returnDeleted,
+    });
     await this.repository.softDelete(found, {
       ctx: context,
       expectedVersion: context.precondition?.version,

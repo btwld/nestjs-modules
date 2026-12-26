@@ -9,4 +9,6 @@ export enum ActionEnum {
   DELETE = 'delete',
   SOFT_DELETE = 'softDelete',
   RESTORE = 'restore',
+  /** Reading soft-deleted rows, asked as well as `read` by a read that includes them. */
+  READ_SOFT_DELETED = 'readSoftDeleted',
 }

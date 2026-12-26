@@ -585,7 +585,7 @@ authorityRuleGaps(rules, {
 Every action is crossed with every subject, so a verb that doesn't apply
 to a subject is listed until a deny says so.
 
-`AuthorityRuleInterface` defaults to the six `ActionEnum` verbs, so a
+`AuthorityRuleInterface` defaults to the seven `ActionEnum` verbs, so a
 mistyped verb fails to compile. To add verbs of your own, widen it; to
 narrow, list only the verbs you allow. Rules read at runtime aren't typed:
 pass `authorityRuleProblems` the names a rule may use, as its third
@@ -612,7 +612,7 @@ const clerk: AuthorityRuleInterface[] = [
   { action: 'update', subject: 'order', fields: ['total'], inverted: true },
 ];
 
-// Widened: the six verbs plus your own
+// Widened: the seven verbs plus your own
 const approver: AuthorityRuleInterface<`${ActionEnum}` | 'approve'>[] = [
   { action: ['read', 'approve'], subject: 'order' },
 ];
@@ -1539,7 +1539,7 @@ exercise correlation behavior directly.
 
 | Export | Description |
 | --- | --- |
-| `ActionEnum` | Enum of the actions a repository asks its authority (`CREATE`, `READ`, `UPDATE`, `DELETE`, `SOFT_DELETE`, `RESTORE`). A route may ask its own, such as `approve`. |
+| `ActionEnum` | Enum of the actions a repository asks its authority (`CREATE`, `READ`, `READ_SOFT_DELETED`, `UPDATE`, `DELETE`, `SOFT_DELETE`, `RESTORE`). A route may ask its own, such as `approve`. |
 | `Operation` | String enum of the nine operations: `List`, `Read`, `Create`, `CreateBatch`, `Update`, `Replace`, `Delete`, `SoftDelete`, `Restore`. |
 | `ReadOperations` | Read-only tuple `[List, Read]`. |
 | `WriteOperations` | Read-only tuple `[Create, CreateBatch, Update, Replace]`. |

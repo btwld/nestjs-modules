@@ -4,8 +4,9 @@ import { type ActionEnum } from '../../enums/action.enum.js';
  * One rule, in plain JSON so it can be stored. The same shape everywhere
  * rules are written: a repository's authority and access control's grants.
  *
- * - `action`: a verb, `create`, `read`, `update`, `delete`, `softDelete` or
- *   `restore`, or one of your own, such as `approve`.
+ * - `action`: a verb, `create`, `read`, `readSoftDeleted`, `update`,
+ *   `delete`, `softDelete` or `restore`, or one of your own, such as
+ *   `approve`.
  * - `subject`: what the action applies to.
  * - `fields`: when given, limits the rule to those fields. What a field is
  *   depends on where the rule is used: a repository matches a column by its
@@ -20,7 +21,7 @@ import { type ActionEnum } from '../../enums/action.enum.js';
  *   reported.
  *
  * The type parameters narrow what a rule may name, so a typo fails to
- * compile: `Action` defaults to `ActionEnum`'s six verbs. Widen it for verbs
+ * compile: `Action` defaults to `ActionEnum`'s seven verbs. Widen it for verbs
  * of your own, or narrow it to the verbs you allow:
  *
  * ```ts

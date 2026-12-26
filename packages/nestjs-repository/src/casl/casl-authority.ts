@@ -50,7 +50,7 @@ function gateOf(
  *   actor. A rule may
  *   name only an entity this authority governs, which each repository it
  *   is attached to tells it at startup with its columns, or a subject in
- *   `options.subjects`; only one of the six actions a repository asks, or a
+ *   `options.subjects`; only one of the seven actions a repository asks, or a
  *   verb in `options.actions`; and only fields that are a column of every
  *   governed entity the rule names. A misspelled deny would otherwise deny
  *   nothing.
@@ -92,7 +92,7 @@ export class CaslAuthority implements AuthorityInterface {
   /**
    * Every problem with `rules` as this authority would find it: those
    * `authorityRuleProblems` lists, and any subject that is neither an entity
-   * it governs nor one of `subjects`, action that is neither one of the six
+   * it governs nor one of `subjects`, action that is neither one of the seven
    * nor one of `actions`, or field that isn't a column of each governed
    * entity a rule names. Check stored rules with it before saving them.
    */

@@ -4,11 +4,18 @@ import { type AuthorityRuleInterface } from '../interfaces/authority-rule.interf
 // These cases are checked by the compiler: the package's build type-checks
 // its specs, so a `@ts-expect-error` that no longer errors fails the build.
 describe('AuthorityRuleInterface', () => {
-  it('should accept the six actions by default', () => {
+  it('should accept the seven actions by default', () => {
     const rules: AuthorityRuleInterface[] = [
       { action: 'read', subject: 'invoice' },
       {
-        action: ['create', 'update', 'delete', 'softDelete', 'restore'],
+        action: [
+          'create',
+          'readSoftDeleted',
+          'update',
+          'delete',
+          'softDelete',
+          'restore',
+        ],
         subject: 'invoice',
       },
     ];
@@ -18,7 +25,7 @@ describe('AuthorityRuleInterface', () => {
 
   it('should fail to compile a mistyped verb by default', () => {
     const rule: AuthorityRuleInterface = {
-      // @ts-expect-error a mistyped verb is none of the six actions
+      // @ts-expect-error a mistyped verb is none of the seven actions
       action: 'raed',
       subject: 'invoice',
     };

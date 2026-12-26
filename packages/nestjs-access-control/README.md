@@ -125,7 +125,10 @@ A rule names an action, a resource, and optionally the fields it covers:
 ```
 
 - **`action`** is a verb: `create`, `read`, `update`, `delete`,
-  `softDelete`, `restore`, or one of your own, such as `approve`.
+  `softDelete`, `restore`, `readSoftDeleted`, or one of your own, such as
+  `approve`. A repository's authority decides a read that includes
+  soft-deleted rows for `readSoftDeleted` as well as `read`; see
+  [Sharing Rules with the Repository](#sharing-rules-with-the-repository).
 - **`subject`** is the resource, matching what your routes declare.
 - **`fields`** limits the rule to those field paths. A path covers
   everything beneath it (`address` covers `address.city`), and positions in
@@ -140,8 +143,8 @@ Rules are `AuthorityRuleInterface` from `@concepta/nestjs-core`, the shape
 `@concepta/nestjs-repository`'s authority reads too. Actions and subjects
 can be lists.
 
-Type your rules as `AuthorityRuleInterface`: it defaults to the six
-actions (`create` to `restore` above), so a mistyped verb fails to compile.
+Type your rules as `AuthorityRuleInterface`: it defaults to the seven
+actions above, so a mistyped verb fails to compile.
 To add verbs of your own, widen it:
 ``AuthorityRuleInterface<`${ActionEnum}` | 'approve'>``. To narrow, list
 only the verbs you allow: `AuthorityRuleInterface<'read' | 'update'>`.
@@ -224,9 +227,10 @@ AccessControlModule.forRootAsync({
   scope's job; the repository then decides each read and write by the same
   rules, columns included.
 - **Write your routes' own verbs in the authority's rules too.** A
-  repository asks only `create`, `read`, `update`, `delete`, `softDelete`
-  and `restore`, but the shared authority is also asked each route's own
-  verbs (such as `approve`) on every resource not in `except`. A
+  repository asks only `create`, `read`, `readSoftDeleted`, `update`,
+  `delete`, `softDelete` and `restore`, but the shared authority is also
+  asked each route's own verbs (such as `approve`) on every resource not in
+  `except`. A
   `CaslAuthority` refuses rules naming a verb, or a resource that isn't an
   entity it governs, until you declare it
   ([Rules with CASL](../nestjs-repository/README.md#rules-with-casl)).

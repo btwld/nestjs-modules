@@ -53,7 +53,15 @@ export const AUTHORITY_RULES: Record<string, AuthorityRuleInterface[]> = {
   // Managers do everything to invoices and their lines.
   'role:manager': [
     {
-      action: ['create', 'read', 'update', 'delete', 'softDelete', 'restore'],
+      action: [
+        'create',
+        'read',
+        'readSoftDeleted',
+        'update',
+        'delete',
+        'softDelete',
+        'restore',
+      ],
       subject: [INVOICE, INVOICE_LINE],
     },
     { action: 'read', subject: CUSTOMER },

@@ -384,8 +384,9 @@ entity keys.
 | Restore | `restore()` | `restore()` |
 
 Update, Replace, Delete, SoftDelete and Restore each call `findOne()` first to
-resolve the row (Restore with `withDeleted`), then pass it to the
-repository operation. That is why they return `404` for a row the caller
+resolve the row (Restore, and SoftDelete with `returnDeleted`, with
+`withDeleted`), then pass it to the repository operation. That is why they
+return `404` for a row the caller
 cannot see, and why `@BeforeFindOne`/`@BeforeRead` hooks fire on a `PATCH`.
 On an entity an authority governs, that read is the caller's, and it holds
 only the columns the caller may read. So the caller also needs `read` on
@@ -934,7 +935,11 @@ Every CRUD write that names a row (Update, Replace, Delete, SoftDelete,
 Restore) reads it first, as the caller, so on a governed entity it needs
 read permission as well as its own action. Without it, the request is
 refused and nothing is written, with or without `returnDeleted` or
-`returnRestored`.
+`returnRestored`. Restore finds a soft-deleted row, so it needs
+`readSoftDeleted` too. So does SoftDelete with `returnDeleted`: it answers
+with the deleted row, so it looks for the row among soft-deleted rows too,
+and a caller without `readSoftDeleted` is refused before anything is
+written.
 
 ## Route Option Decorators
 
@@ -1037,12 +1042,15 @@ A `limit`, `offset` or `page` that is negative or not whole is refused with
 
 `includeDeleted=1` lets any single-row operation *locate* a soft-deleted row,
 writes included — every one of them re-reads through `getOneOrFail` first.
-Without it, an update, replace, delete or soft-delete aimed at a soft-deleted
-row returns **404**, because the row is never found. With it, update and
-replace return **409**, because the repository refuses to mutate a
-soft-deleted row. See
+Without `includeDeleted=1`, an update, replace, delete or soft-delete aimed at
+a soft-deleted row returns **404**, because the row is never found; a
+SoftDelete with `returnDeleted` is the exception, since it always looks among
+soft-deleted rows too. With it, update and replace return **409**, because
+the repository refuses to mutate a soft-deleted row. See
 [nestjs-repository's Soft-Deleted Immutability
-section](../nestjs-repository/README.md#soft-deleted-immutability).
+section](../nestjs-repository/README.md#soft-deleted-immutability). On a
+governed entity, `includeDeleted=1` needs `readSoftDeleted` as well as
+`read`; without it, the request is refused with **403**.
 
 ### Comparison Operators
 
