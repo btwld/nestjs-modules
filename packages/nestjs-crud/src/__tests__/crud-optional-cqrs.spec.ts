@@ -29,7 +29,7 @@ const sourcesUnder = (dir: string): string[] =>
 describe('@nestjs/cqrs in the CRUD package', () => {
   it(
     'is imported only by the CQRS resolver',
-    covers('CRUD-FEAT-040.proposal', async () => {
+    covers('CRUD-FEAT-040', async () => {
       const importers = sourcesUnder(SRC)
         .filter((path) => !isTestCode(path))
         .filter((path) =>
@@ -44,7 +44,7 @@ describe('@nestjs/cqrs in the CRUD package', () => {
 
   it(
     'is reached through the ./optional/cqrs entry point, which exports CrudCqrsResolver',
-    covers('CRUD-FEAT-040.proposal', async () => {
+    covers('CRUD-FEAT-040', async () => {
       const manifest: unknown = JSON.parse(
         readFileSync(resolve(PACKAGE, 'package.json'), 'utf8'),
       );
