@@ -32,7 +32,7 @@ const CASES: {
   },
   {
     name: 'OtpInvalidExpirationDateException',
-    errorCode: 'OTP_INVALID_EXPIRES_IN',
+    errorCode: 'OTP_INVALID_EXPIRES_IN_ERROR',
     build: () => new OtpInvalidExpirationDateException(),
     fault: 'client',
   },

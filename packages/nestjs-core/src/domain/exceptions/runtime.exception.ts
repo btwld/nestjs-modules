@@ -46,7 +46,7 @@ export class RuntimeException
    * pair — because Nest's `HttpException` declares `errorCode` as a native
    * class field, which would otherwise shadow a subclass-defined accessor.
    */
-  public errorCode = 'RUNTIME_EXCEPTION';
+  public errorCode = 'RUNTIME_ERROR';
 
   /**
    * The HTTP status this exception renders with (same value passed to the

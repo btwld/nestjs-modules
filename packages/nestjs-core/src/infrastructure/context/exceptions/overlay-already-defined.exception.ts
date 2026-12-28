@@ -17,6 +17,6 @@ export class OverlayAlreadyDefinedException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'OVERLAY_ALREADY_DEFINED';
+    this.errorCode = 'OVERLAY_ALREADY_DEFINED_ERROR';
   }
 }

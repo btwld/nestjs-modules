@@ -33,43 +33,43 @@ const CASES: {
 }[] = [
   {
     name: 'RuntimeException (default)',
-    errorCode: 'RUNTIME_EXCEPTION',
+    errorCode: 'RUNTIME_ERROR',
     build: () => new RuntimeException(),
     fault: 'internal',
   },
   {
     name: 'OverlayNotDefinedException',
-    errorCode: 'OVERLAY_NOT_DEFINED',
+    errorCode: 'OVERLAY_NOT_DEFINED_ERROR',
     build: () => new OverlayNotDefinedException('SomeOverlay'),
     fault: 'usage',
   },
   {
     name: 'OverlayImmutableException',
-    errorCode: 'OVERLAY_IMMUTABLE',
+    errorCode: 'OVERLAY_IMMUTABLE_ERROR',
     build: () => new OverlayImmutableException('SomeOverlay'),
     fault: 'usage',
   },
   {
     name: 'OverlayAlreadyDefinedException',
-    errorCode: 'OVERLAY_ALREADY_DEFINED',
+    errorCode: 'OVERLAY_ALREADY_DEFINED_ERROR',
     build: () => new OverlayAlreadyDefinedException('SomeOverlay'),
     fault: 'usage',
   },
   {
     name: 'AppContextUnavailableException',
-    errorCode: 'APP_CONTEXT_UNAVAILABLE',
+    errorCode: 'APP_CONTEXT_UNAVAILABLE_ERROR',
     build: () => new AppContextUnavailableException('ws'),
     fault: 'usage',
   },
   {
     name: 'HookNotDecoratedException',
-    errorCode: 'HOOK_NOT_DECORATED',
+    errorCode: 'HOOK_NOT_DECORATED_ERROR',
     build: () => new HookNotDecoratedException('SomeHook'),
     fault: 'usage',
   },
   {
     name: 'HookProviderNotFoundException',
-    errorCode: 'HOOK_PROVIDER_NOT_FOUND',
+    errorCode: 'HOOK_PROVIDER_NOT_FOUND_ERROR',
     build: () => new HookProviderNotFoundException('SomeHook'),
     fault: 'usage',
   },
@@ -92,7 +92,7 @@ const CASES: {
     // A bad currency code is data-shaped — it most plausibly arrives in a
     // request body, so it is the caller's to fix.
     name: 'CurrencyUnknownException',
-    errorCode: 'CURRENCY_UNKNOWN',
+    errorCode: 'CURRENCY_UNKNOWN_ERROR',
     build: () => new CurrencyUnknownException('ZZZ'),
     fault: 'client',
   },
@@ -100,7 +100,7 @@ const CASES: {
     // Configuring currencies twice, late, or with a bad table is a startup
     // mistake in the application, not something a request caused.
     name: 'CurrencyConfigurationException',
-    errorCode: 'CURRENCY_CONFIGURATION',
+    errorCode: 'CURRENCY_CONFIGURATION_ERROR',
     build: () => new CurrencyConfigurationException('test'),
     fault: 'usage',
   },
@@ -108,13 +108,13 @@ const CASES: {
     // Adding USD to EUR is never valid input; it is a logic error in the
     // code doing the adding.
     name: 'CurrencyMismatchException',
-    errorCode: 'CURRENCY_MISMATCH',
+    errorCode: 'CURRENCY_MISMATCH_ERROR',
     build: () => new CurrencyMismatchException('add', 'USD', 'EUR'),
     fault: 'usage',
   },
   {
     name: 'MoneyInvalidAmountException',
-    errorCode: 'MONEY_INVALID_AMOUNT',
+    errorCode: 'MONEY_INVALID_AMOUNT_ERROR',
     build: () => new MoneyInvalidAmountException(1.5, 'test'),
     fault: 'usage',
   },
@@ -122,7 +122,7 @@ const CASES: {
     // No request caused this and no retry fixes it: the column is declared
     // with a type that has already discarded precision.
     name: 'MoneyColumnTypeException',
-    errorCode: 'MONEY_COLUMN_TYPE',
+    errorCode: 'MONEY_COLUMN_TYPE_ERROR',
     build: () => new MoneyColumnTypeException(1.5),
     fault: 'internal',
   },

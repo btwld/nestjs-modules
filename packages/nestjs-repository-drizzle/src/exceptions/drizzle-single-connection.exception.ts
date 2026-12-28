@@ -28,6 +28,6 @@ export class DrizzleSingleConnectionException extends RuntimeException {
     });
 
     this.context = { ...this.context, connection };
-    this.errorCode = 'DRIZZLE_SINGLE_CONNECTION';
+    this.errorCode = 'DRIZZLE_SINGLE_CONNECTION_ERROR';
   }
 }

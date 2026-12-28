@@ -21,7 +21,7 @@ import { TYPEORM_MYSQL_TRANSACTION_KEY_PREFIX } from './typeorm-mysql.constants.
  *   adapters: [
  *     {
  *       adapter: TypeOrmMysqlRepositoryModule,
- *       entities: [{ key: 'orders', entity: Order }],
+ *       entities: [{ key: 'order', entity: Order }],
  *     },
  *   ],
  * });

@@ -12,6 +12,6 @@ export class CacheInvalidExpiredDateException extends CacheException {
       fault: 'client',
       ...options,
     });
-    this.errorCode = 'CACHE_INVALID_EXPIRES_IN';
+    this.errorCode = 'CACHE_INVALID_EXPIRES_IN_ERROR';
   }
 }

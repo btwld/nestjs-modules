@@ -98,7 +98,7 @@ export class UserCredentialEntity extends UserCredentialPostgresEntity {}
           adapter: TypeOrmPostgresRepositoryModule,
           entities: [
             { key: 'user', entity: UserEntity },
-            { key: 'user-credentials', entity: UserCredentialEntity },
+            { key: 'user-credential', entity: UserCredentialEntity },
           ],
         },
       ],
@@ -108,7 +108,7 @@ export class UserCredentialEntity extends UserCredentialPostgresEntity {}
     UserModule.forRoot({
       entities: {
         user: 'user',
-        credentials: 'user-credentials',
+        credentials: 'user-credential',
       },
       ports: {
         password: {
@@ -565,9 +565,9 @@ Notes:
 | --- | --- | --- |
 | `UserException` | -- | `USER_ERROR` |
 | `UserNotFoundException` | 404 | `USER_NOT_FOUND_ERROR` |
-| `UserCredentialsAlreadyExistException` | 409 | `USER_CREDENTIALS_ALREADY_EXIST` |
-| `UserPasswordCurrentInvalidException` | 400 | `USER_PASSWORD_CURRENT_INVALID` |
-| `UserPasswordHistoryViolationException` | 400 | `USER_PASSWORD_HISTORY_VIOLATION` |
+| `UserCredentialsAlreadyExistException` | 409 | `USER_CREDENTIALS_ALREADY_EXIST_ERROR` |
+| `UserPasswordCurrentInvalidException` | 400 | `USER_PASSWORD_CURRENT_INVALID_ERROR` |
+| `UserPasswordHistoryViolationException` | 400 | `USER_PASSWORD_HISTORY_VIOLATION_ERROR` |
 
 All exceptions extend `UserException`, which extends `RuntimeException` from
 `@concepta/nestjs-core`. `RuntimeException` extends NestJS's `HttpException`,

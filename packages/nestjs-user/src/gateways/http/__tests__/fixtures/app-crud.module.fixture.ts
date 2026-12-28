@@ -44,7 +44,7 @@ import { FakeAuthInterceptorFixture } from './fake-auth.interceptor.fixture.js';
 import { UserScopeHookFixture } from './user-scope.hook.fixture.js';
 
 const USER_ENTITY_KEY_FIXTURE = 'user';
-const USER_CREDENTIALS_ENTITY_KEY_FIXTURE = 'user-credentials';
+const USER_CREDENTIALS_ENTITY_KEY_FIXTURE = 'user-credential';
 
 @Module({
   imports: [

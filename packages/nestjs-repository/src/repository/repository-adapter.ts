@@ -380,7 +380,7 @@ export abstract class RepositoryAdapter<
           'route hooks (@UseHooks) will not run for this repository, or any ' +
           'other, until CoreModule is imported, and hooks registered on an ' +
           'entity fail startup. Import CoreModule (e.g. CoreModule.forRoot()).',
-        { code: 'ROCKETS_HOOKS_NOT_WIRED' },
+        { code: 'REPOSITORY_HOOKS_NOT_WIRED' },
       );
     }
   }
@@ -3579,7 +3579,7 @@ export abstract class RepositoryAdapter<
             'entry is redundant — but it may be covering other entities too.'
         : `Hook "${hookName}" reached "${this.entityKey}" twice on the same ` +
             'context. It runs once. Remove the duplicate @UseHooks() entry.',
-      { code: 'ROCKETS_HOOKS_DUPLICATE' },
+      { code: 'REPOSITORY_HOOKS_DUPLICATE' },
     );
   }
 }

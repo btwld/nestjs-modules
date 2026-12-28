@@ -9,6 +9,6 @@ export class AppContextUnavailableException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'APP_CONTEXT_UNAVAILABLE';
+    this.errorCode = 'APP_CONTEXT_UNAVAILABLE_ERROR';
   }
 }

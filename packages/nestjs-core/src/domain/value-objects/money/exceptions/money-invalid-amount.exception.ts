@@ -37,6 +37,6 @@ export class MoneyInvalidAmountException extends RuntimeException {
       received: String(received),
       receivedType: typeof received,
     };
-    this.errorCode = 'MONEY_INVALID_AMOUNT';
+    this.errorCode = 'MONEY_INVALID_AMOUNT_ERROR';
   }
 }

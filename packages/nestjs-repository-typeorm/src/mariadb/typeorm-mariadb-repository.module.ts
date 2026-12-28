@@ -21,7 +21,7 @@ import { TYPEORM_MARIADB_TRANSACTION_KEY_PREFIX } from './typeorm-mariadb.consta
  *   adapters: [
  *     {
  *       adapter: TypeOrmMariadbRepositoryModule,
- *       entities: [{ key: 'orders', entity: Order }],
+ *       entities: [{ key: 'order', entity: Order }],
  *     },
  *   ],
  * });

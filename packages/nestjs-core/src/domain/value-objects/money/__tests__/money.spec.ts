@@ -201,7 +201,7 @@ describe('Money', () => {
         if (error instanceof CurrencyUnknownException) {
           expect(error.httpStatus).toBe(400);
           expect(error.fault).toBe('client');
-          expect(error.errorCode).toBe('CURRENCY_UNKNOWN');
+          expect(error.errorCode).toBe('CURRENCY_UNKNOWN_ERROR');
           expect(error.context.code).toBe('ZZZ');
         }
       }
@@ -275,7 +275,7 @@ describe('Money', () => {
         if (error instanceof CurrencyMismatchException) {
           expect(error.httpStatus).toBe(400);
           expect(error.fault).toBe('usage');
-          expect(error.errorCode).toBe('CURRENCY_MISMATCH');
+          expect(error.errorCode).toBe('CURRENCY_MISMATCH_ERROR');
           expect(error.context).toMatchObject({
             operation: 'add',
             left: 'USD',

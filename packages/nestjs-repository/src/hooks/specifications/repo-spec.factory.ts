@@ -9,7 +9,7 @@ import { EntitySpecification } from './entity.specification.js';
  * ```typescript
  * @RepoHook()
  * export class UserScopeHook {
- *   @BeforeFindOne(RepoSpec.isEntity('user-credentials'))
+ *   @BeforeFindOne(RepoSpec.isEntity('user-credential'))
  *   scopeToUser(options, ctx) { ... }
  * }
  * ```

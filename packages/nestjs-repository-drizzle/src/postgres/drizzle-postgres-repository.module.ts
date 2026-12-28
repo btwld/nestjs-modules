@@ -35,7 +35,7 @@ import { type DrizzlePostgresClient } from './drizzle-postgres.types.js';
  *         {
  *           adapter: DrizzlePostgresRepositoryModule,
  *           entities: [
- *             { key: 'books', entity: Book, table: books, removeDate: 'removedAt' },
+ *             { key: 'book', entity: Book, table: books, removeDate: 'removedAt' },
  *           ],
  *         },
  *       ],

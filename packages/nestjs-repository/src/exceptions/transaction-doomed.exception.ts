@@ -21,6 +21,6 @@ export class TransactionDoomedException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_DOOMED';
+    this.errorCode = 'TRANSACTION_DOOMED_ERROR';
   }
 }

@@ -23,6 +23,6 @@ export class HookBootException extends RuntimeException {
     });
 
     this.context = { ...this.context, failures };
-    this.errorCode = 'HOOK_BOOT_CHECK_FAILED';
+    this.errorCode = 'HOOK_BOOT_CHECK_FAILED_ERROR';
   }
 }

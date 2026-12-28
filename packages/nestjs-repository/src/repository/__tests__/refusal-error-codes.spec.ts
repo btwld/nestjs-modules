@@ -422,7 +422,7 @@ const ROWS: Row[] = [
   },
   {
     name: 'a write naming no row by its key',
-    code: 'ENTITY_NOT_FOUND',
+    code: 'ENTITY_NOT_FOUND_ERROR',
     call: () =>
       write(new TenantRowScope({ scope: ['tenantId'] }), {
         operation: RowScopeOperation.DELETE,
@@ -431,7 +431,7 @@ const ROWS: Row[] = [
   },
   {
     name: 'a write naming a row its scope does not hold',
-    code: 'ENTITY_NOT_FOUND',
+    code: 'ENTITY_NOT_FOUND_ERROR',
     call: () =>
       write(new TenantRowScope({ scope: ['tenantId'] }), {
         operation: RowScopeOperation.UPDATE,
@@ -466,7 +466,7 @@ const ROWS: Row[] = [
   // Startup refusals.
   {
     name: 'a second DurableMessagingModule.forRoot()',
-    code: 'REPOSITORY_BOOT_CHECK_FAILED',
+    code: 'REPOSITORY_BOOT_CHECK_FAILED_ERROR',
     call: async () => {
       const outbox = { relay: { enabled: false } };
       const durable = () =>
@@ -536,7 +536,7 @@ describe('a refusal an implementer throws through refuse()', () => {
             }
           : refusal,
       ).toEqual({
-        errorCode: 'RUNTIME_EXCEPTION',
+        errorCode: 'RUNTIME_ERROR',
         status: HttpStatus.FORBIDDEN,
         message: 'Order line must point at your order',
       });

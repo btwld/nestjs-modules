@@ -27,6 +27,6 @@ export class RepositoryUnboundException extends RuntimeException {
     });
 
     this.context = { ...this.context, entityKey };
-    this.errorCode = 'REPOSITORY_UNBOUND';
+    this.errorCode = 'REPOSITORY_UNBOUND_ERROR';
   }
 }

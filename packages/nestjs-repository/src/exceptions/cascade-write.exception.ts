@@ -37,6 +37,6 @@ export class CascadeWriteException extends RuntimeException {
       ...(entityName === undefined ? {} : { entityName }),
       relation,
     };
-    this.errorCode = 'CASCADE_WRITE_REFUSED';
+    this.errorCode = 'CASCADE_WRITE_REFUSED_ERROR';
   }
 }

@@ -19,8 +19,8 @@ describe(CacheInvalidExpiredDateException.name, () => {
     expect(exception.message).toBe('Invalid expiresIn');
   });
 
-  it('should have errorCode CACHE_INVALID_EXPIRES_IN', () => {
+  it('should have errorCode CACHE_INVALID_EXPIRES_IN_ERROR', () => {
     const exception = new CacheInvalidExpiredDateException();
-    expect(exception.errorCode).toBe('CACHE_INVALID_EXPIRES_IN');
+    expect(exception.errorCode).toBe('CACHE_INVALID_EXPIRES_IN_ERROR');
   });
 });

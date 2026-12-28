@@ -51,6 +51,6 @@ export class RelationWriteException extends RuntimeException {
       relation,
       foreignKey,
     };
-    this.errorCode = 'RELATION_WRITE_REFUSED';
+    this.errorCode = 'RELATION_WRITE_REFUSED_ERROR';
   }
 }

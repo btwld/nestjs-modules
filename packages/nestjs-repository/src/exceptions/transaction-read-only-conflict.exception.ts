@@ -23,6 +23,6 @@ export class TransactionReadOnlyConflictException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_READ_ONLY_CONFLICT';
+    this.errorCode = 'TRANSACTION_READ_ONLY_CONFLICT_ERROR';
   }
 }

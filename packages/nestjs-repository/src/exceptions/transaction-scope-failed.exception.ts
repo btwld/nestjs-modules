@@ -26,6 +26,6 @@ export class TransactionScopeFailedException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_SCOPE_FAILED';
+    this.errorCode = 'TRANSACTION_SCOPE_FAILED_ERROR';
   }
 }

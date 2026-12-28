@@ -15,6 +15,6 @@ export class TransactionTimeoutException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_TIMEOUT';
+    this.errorCode = 'TRANSACTION_TIMEOUT_ERROR';
   }
 }

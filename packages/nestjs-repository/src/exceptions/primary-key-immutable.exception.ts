@@ -44,6 +44,6 @@ export class PrimaryKeyImmutableException extends RuntimeException {
       ...(entityName === undefined ? {} : { entityName }),
       columns,
     };
-    this.errorCode = 'PRIMARY_KEY_IMMUTABLE';
+    this.errorCode = 'PRIMARY_KEY_IMMUTABLE_ERROR';
   }
 }

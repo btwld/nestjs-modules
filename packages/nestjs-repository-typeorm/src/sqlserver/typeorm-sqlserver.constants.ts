@@ -10,4 +10,5 @@ export const TYPEORM_SQLSERVER_TRANSACTION_KEY_PREFIX = 'typeorm-sqlserver';
  * `CURRENT_TRANSACTION_ID()`, so values left on a pooled connection match
  * nothing once their transaction has ended.
  */
-export const TYPEORM_SQLSERVER_TRANSACTION_ID_KEY = 'rockets.transaction_id';
+export const TYPEORM_SQLSERVER_TRANSACTION_ID_KEY =
+  'nestjs_repository.transaction_id';

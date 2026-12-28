@@ -85,14 +85,14 @@ export class JwtPolicy {
     if (typeof accessSecret === 'string' && accessSecret.length < minLength) {
       process.emitWarning(
         `JWT access token secret is shorter than ${minLength} characters. Use at least ${minLength} characters for HS256.`,
-        { code: 'ROCKETS_JWT_WEAK_SECRET' },
+        { code: 'AUTHENTICATION_JWT_WEAK_SECRET' },
       );
     }
 
     if (typeof refreshSecret === 'string' && refreshSecret.length < minLength) {
       process.emitWarning(
         `JWT refresh token secret is shorter than ${minLength} characters. Use at least ${minLength} characters for HS256.`,
-        { code: 'ROCKETS_JWT_WEAK_SECRET' },
+        { code: 'AUTHENTICATION_JWT_WEAK_SECRET' },
       );
     }
 
@@ -113,14 +113,14 @@ export class JwtPolicy {
     if (!access.signOptions?.expiresIn) {
       process.emitWarning(
         'JWT access token expiresIn is not set. Defaulting to 1h. Set signOptions.expiresIn explicitly (e.g. "15m").',
-        { code: 'ROCKETS_JWT_NO_EXPIRY' },
+        { code: 'AUTHENTICATION_JWT_NO_EXPIRY' },
       );
     }
 
     if (!refresh.signOptions?.expiresIn) {
       process.emitWarning(
         'JWT refresh token expiresIn is not set. Defaulting to 24h. Set signOptions.expiresIn explicitly (e.g. "7d").',
-        { code: 'ROCKETS_JWT_NO_EXPIRY' },
+        { code: 'AUTHENTICATION_JWT_NO_EXPIRY' },
       );
     }
   }

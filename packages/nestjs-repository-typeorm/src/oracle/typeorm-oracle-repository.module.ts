@@ -21,7 +21,7 @@ import { TYPEORM_ORACLE_TRANSACTION_KEY_PREFIX } from './typeorm-oracle.constant
  *   adapters: [
  *     {
  *       adapter: TypeOrmOracleRepositoryModule,
- *       entities: [{ key: 'orders', entity: Order }],
+ *       entities: [{ key: 'order', entity: Order }],
  *     },
  *   ],
  * });

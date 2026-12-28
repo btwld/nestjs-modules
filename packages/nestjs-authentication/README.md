@@ -1314,8 +1314,9 @@ external token verification, override at the `JwtPort` tier instead — see
 
 Defaults when `signOptions.expiresIn` is omitted: access = **1h**, refresh =
 **24h** — and the module emits a `process.emitWarning`
-(`ROCKETS_JWT_NO_EXPIRY`) urging you to set it explicitly. Warnings are also
-emitted for secrets shorter than 32 characters (`ROCKETS_JWT_WEAK_SECRET`).
+(`AUTHENTICATION_JWT_NO_EXPIRY`) urging you to set it explicitly. Warnings
+are also emitted for secrets shorter than 32 characters
+(`AUTHENTICATION_JWT_WEAK_SECRET`).
 
 Access and refresh tokens need their own keys: startup fails with
 `JwtSharedKeyException` if `access` and `refresh` share a `secret`, a

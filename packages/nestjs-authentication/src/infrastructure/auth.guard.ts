@@ -94,7 +94,7 @@ export const AuthGuard = (
           process.emitWarning(
             '@AuthPublic() applied at class level disables authentication for ALL methods. ' +
               'Use @AuthPublic({ classLevel: true }) to suppress this warning.',
-            { code: 'ROCKETS_AUTH_PUBLIC_CLASS_LEVEL' },
+            { code: 'AUTHENTICATION_PUBLIC_CLASS_LEVEL' },
           );
         }
 

@@ -35,6 +35,6 @@ export class TypeOrmUnsupportedDatabaseException extends RuntimeException {
     });
 
     this.context = { ...this.context, entityName, database, accepted };
-    this.errorCode = 'TYPEORM_UNSUPPORTED_DATABASE';
+    this.errorCode = 'TYPEORM_UNSUPPORTED_DATABASE_ERROR';
   }
 }

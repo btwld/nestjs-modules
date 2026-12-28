@@ -28,6 +28,6 @@ export class CrudPreconditionRequiredException extends CrudException {
     });
 
     this.context = { ...this.context, entityName };
-    this.errorCode = 'CRUD_PRECONDITION_REQUIRED';
+    this.errorCode = 'CRUD_PRECONDITION_REQUIRED_ERROR';
   }
 }

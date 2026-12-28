@@ -32,7 +32,7 @@ export class UserScopeHookFixture {
     };
   }
 
-  @BeforeFindOne(RepoSpec.isEntity('user-credentials'))
+  @BeforeFindOne(RepoSpec.isEntity('user-credential'))
   async scopeCredentialsLookup(
     options: RepositoryFindOneOptions<UserCredentialEntityInterface>,
     ctx: AppContextInterface,

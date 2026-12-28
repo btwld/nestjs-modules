@@ -41,6 +41,6 @@ export class UnknownColumnException extends RuntimeException {
       ...(entityName === undefined ? {} : { entityName }),
       properties,
     };
-    this.errorCode = 'UNKNOWN_COLUMN';
+    this.errorCode = 'UNKNOWN_COLUMN_ERROR';
   }
 }

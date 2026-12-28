@@ -34,7 +34,7 @@ import { type DrizzleMysqlClient } from './drizzle-mysql.types.js';
  *         {
  *           adapter: DrizzleMysqlRepositoryModule,
  *           entities: [
- *             { key: 'books', entity: Book, table: books, removeDate: 'removedAt' },
+ *             { key: 'book', entity: Book, table: books, removeDate: 'removedAt' },
  *           ],
  *         },
  *       ],

@@ -21,7 +21,7 @@ import { TYPEORM_SQLITE_TRANSACTION_KEY_PREFIX } from './typeorm-sqlite.constant
  *   adapters: [
  *     {
  *       adapter: TypeOrmSqliteRepositoryModule,
- *       entities: [{ key: 'orders', entity: Order }],
+ *       entities: [{ key: 'order', entity: Order }],
  *     },
  *   ],
  * });

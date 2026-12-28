@@ -34,6 +34,6 @@ export class CurrencyMismatchException extends RuntimeException {
     });
 
     this.context = { ...this.context, operation, left, right };
-    this.errorCode = 'CURRENCY_MISMATCH';
+    this.errorCode = 'CURRENCY_MISMATCH_ERROR';
   }
 }

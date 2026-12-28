@@ -21,6 +21,6 @@ export class RepositoryBootException extends RuntimeException {
     });
 
     this.context = { ...this.context, failures };
-    this.errorCode = 'REPOSITORY_BOOT_CHECK_FAILED';
+    this.errorCode = 'REPOSITORY_BOOT_CHECK_FAILED_ERROR';
   }
 }

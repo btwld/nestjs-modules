@@ -21,7 +21,7 @@ describe('RepositoryAdapter hook resolver warning', () => {
         typeof call[1] === 'object' &&
         call[1] !== null &&
         'code' in call[1] &&
-        call[1].code === 'ROCKETS_HOOKS_NOT_WIRED',
+        call[1].code === 'REPOSITORY_HOOKS_NOT_WIRED',
     );
 
     expect(hooksNotWiredCalls).toHaveLength(1);

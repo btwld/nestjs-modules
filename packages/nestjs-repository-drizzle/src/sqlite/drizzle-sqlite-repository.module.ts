@@ -45,7 +45,7 @@ import { type DrizzleSqliteClient } from './drizzle-sqlite.types.js';
  *         {
  *           adapter: DrizzleSqliteRepositoryModule,
  *           entities: [
- *             { key: 'books', entity: Book, table: books, removeDate: 'removedAt' },
+ *             { key: 'book', entity: Book, table: books, removeDate: 'removedAt' },
  *           ],
  *         },
  *       ],

@@ -34,6 +34,6 @@ export class SoftDeletedImmutableException extends RuntimeException {
       entityKey,
       ...(entityName === undefined ? {} : { entityName }),
     };
-    this.errorCode = 'SOFT_DELETED_IMMUTABLE';
+    this.errorCode = 'SOFT_DELETED_IMMUTABLE_ERROR';
   }
 }

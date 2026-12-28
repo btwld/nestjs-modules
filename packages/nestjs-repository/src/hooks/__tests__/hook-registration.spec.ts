@@ -255,7 +255,7 @@ describe('repository hook registration', () => {
         'is registered for "rows" and also',
       );
       expect(emitWarning.mock.calls[0]?.[1]).toEqual({
-        code: 'ROCKETS_HOOKS_DUPLICATE',
+        code: 'REPOSITORY_HOOKS_DUPLICATE',
       });
 
       emitWarning.mockRestore();

@@ -36,19 +36,19 @@ const CASES: {
   },
   {
     name: 'UserCredentialsAlreadyExistException',
-    errorCode: 'USER_CREDENTIALS_ALREADY_EXIST',
+    errorCode: 'USER_CREDENTIALS_ALREADY_EXIST_ERROR',
     build: () => new UserCredentialsAlreadyExistException(),
     fault: 'client',
   },
   {
     name: 'UserPasswordCurrentInvalidException',
-    errorCode: 'USER_PASSWORD_CURRENT_INVALID',
+    errorCode: 'USER_PASSWORD_CURRENT_INVALID_ERROR',
     build: () => new UserPasswordCurrentInvalidException(),
     fault: 'client',
   },
   {
     name: 'UserPasswordHistoryViolationException',
-    errorCode: 'USER_PASSWORD_HISTORY_VIOLATION',
+    errorCode: 'USER_PASSWORD_HISTORY_VIOLATION_ERROR',
     build: () => new UserPasswordHistoryViolationException(),
     fault: 'client',
   },

@@ -172,7 +172,7 @@ Two more things have to be true:
    the request context. A subsystem that registers hooks against a declared
    target fails outright without it — `@concepta/nestjs-repository` refuses an
    entity registered with hooks at startup. The first repository built without
-   it emits a `ROCKETS_HOOKS_NOT_WIRED` warning, once per process, because a
+   it emits a `REPOSITORY_HOOKS_NOT_WIRED` warning, once per process, because a
    route-declared `@UseHooks` hook does not run without it.
 2. **The hook class must be listed in `providers`** for DI to resolve it.
 
@@ -1401,8 +1401,8 @@ exercise correlation behavior directly.
 | --- | --- |
 | `HookResolverService` | Resolves and executes hook methods for a given hook type and method key. |
 | `HooksCtx` | `OverlayRef` token for the hook context. Use with `ctx.with(HooksCtx)` or `@Ctx(HooksCtx)`. |
-| `HookNotDecoratedException` | Thrown by `@UseHooks()` when a class passed to it is missing the class-level `@Hook()` decorator (error code `HOOK_NOT_DECORATED`). |
-| `HookProviderNotFoundException` | Thrown when a hook registered via `@UseHooks()` cannot be resolved from the module's providers (error code `HOOK_PROVIDER_NOT_FOUND`). |
+| `HookNotDecoratedException` | Thrown by `@UseHooks()` when a class passed to it is missing the class-level `@Hook()` decorator (error code `HOOK_NOT_DECORATED_ERROR`). |
+| `HookProviderNotFoundException` | Thrown when a hook registered via `@UseHooks()` cannot be resolved from the module's providers (error code `HOOK_PROVIDER_NOT_FOUND_ERROR`). |
 
 ### Hook Types and Interfaces
 

@@ -64,13 +64,13 @@ type ExceptionCase = {
 const CASES: ExceptionCase[] = [
   {
     name: 'OptimisticLockException',
-    errorCode: 'OPTIMISTIC_LOCK_CONFLICT',
+    errorCode: 'OPTIMISTIC_LOCK_CONFLICT_ERROR',
     build: () => new OptimisticLockException('SomeEntity'),
     fault: 'client',
   },
   {
     name: 'RepositoryDuplicateKeyException',
-    errorCode: 'DUPLICATE_REPOSITORY_KEY',
+    errorCode: 'DUPLICATE_REPOSITORY_KEY_ERROR',
     build: () =>
       new RepositoryDuplicateKeyException([
         { key: 'k', existing: 'a', attempted: 'b' },
@@ -79,7 +79,7 @@ const CASES: ExceptionCase[] = [
   },
   {
     name: 'RepositoryDuplicateUrnException',
-    errorCode: 'DUPLICATE_REPOSITORY_URN',
+    errorCode: 'DUPLICATE_REPOSITORY_URN_ERROR',
     build: () =>
       new RepositoryDuplicateUrnException([
         { urn: 'urn:memory:a', existing: 'a', attempted: 'b' },
@@ -116,25 +116,25 @@ const CASES: ExceptionCase[] = [
   },
   {
     name: 'EntityAlreadyExistsException',
-    errorCode: 'ENTITY_ALREADY_EXISTS',
+    errorCode: 'ENTITY_ALREADY_EXISTS_ERROR',
     build: () => new EntityAlreadyExistsException('SomeEntity'),
     fault: 'client',
   },
   {
     name: 'EntityNotFoundException',
-    errorCode: 'ENTITY_NOT_FOUND',
+    errorCode: 'ENTITY_NOT_FOUND_ERROR',
     build: () => new EntityNotFoundException('SomeEntity', 'update'),
     fault: 'client',
   },
   {
     name: 'PrimaryKeyImmutableException',
-    errorCode: 'PRIMARY_KEY_IMMUTABLE',
+    errorCode: 'PRIMARY_KEY_IMMUTABLE_ERROR',
     build: () => new PrimaryKeyImmutableException('SomeEntity', ['id']),
     fault: 'client',
   },
   {
     name: 'RelationWriteException',
-    errorCode: 'RELATION_WRITE_REFUSED',
+    errorCode: 'RELATION_WRITE_REFUSED_ERROR',
     build: () => new RelationWriteException('SomeEntity', 'children', []),
     fault: 'client',
   },
@@ -153,81 +153,81 @@ const CASES: ExceptionCase[] = [
   },
   {
     name: 'CascadeWriteException',
-    errorCode: 'CASCADE_WRITE_REFUSED',
+    errorCode: 'CASCADE_WRITE_REFUSED_ERROR',
     build: () =>
       new CascadeWriteException('SomeEntity', 'children', 'a list of objects'),
     fault: 'client',
   },
   {
     name: 'InvalidColumnValueException',
-    errorCode: 'INVALID_COLUMN_VALUE',
+    errorCode: 'INVALID_COLUMN_VALUE_ERROR',
     build: () => new InvalidColumnValueException('SomeEntity', ['name']),
     fault: 'client',
   },
   {
     name: 'UnknownColumnException',
-    errorCode: 'UNKNOWN_COLUMN',
+    errorCode: 'UNKNOWN_COLUMN_ERROR',
     build: () => new UnknownColumnException('SomeEntity', ['__children__']),
     fault: 'client',
   },
   {
     name: 'SoftDeletedImmutableException',
-    errorCode: 'SOFT_DELETED_IMMUTABLE',
+    errorCode: 'SOFT_DELETED_IMMUTABLE_ERROR',
     build: () => new SoftDeletedImmutableException('SomeEntity'),
     fault: 'client',
   },
   {
     name: 'TransactionClosedException',
-    errorCode: 'TRANSACTION_CLOSED',
+    errorCode: 'TRANSACTION_CLOSED_ERROR',
     build: () => new TransactionClosedException(),
     fault: 'usage',
   },
   {
     name: 'TransactionDoomedException',
-    errorCode: 'TRANSACTION_DOOMED',
+    errorCode: 'TRANSACTION_DOOMED_ERROR',
     build: () => new TransactionDoomedException(),
     fault: 'internal',
   },
   {
     name: 'TransactionCommitException',
-    errorCode: 'TRANSACTION_COMMIT_REFUSED',
+    errorCode: 'TRANSACTION_COMMIT_REFUSED_ERROR',
     build: () =>
       new TransactionCommitException({ database: 'testdb', message: 'failed' }),
     fault: 'internal',
   },
   {
     name: 'TransactionHeuristicCommitException',
-    errorCode: 'TRANSACTION_HEURISTIC_COMMIT',
+    errorCode: 'TRANSACTION_HEURISTIC_COMMIT_ERROR',
     build: () => new TransactionHeuristicCommitException(1, 1),
     fault: 'internal',
   },
   {
     name: 'TransactionReadOnlyConflictException',
-    errorCode: 'TRANSACTION_READ_ONLY_CONFLICT',
+    errorCode: 'TRANSACTION_READ_ONLY_CONFLICT_ERROR',
     build: () => new TransactionReadOnlyConflictException(),
     fault: 'usage',
   },
   {
     name: 'TransactionScopeFailedException',
-    errorCode: 'TRANSACTION_SCOPE_FAILED',
+    errorCode: 'TRANSACTION_SCOPE_FAILED_ERROR',
     build: () => new TransactionScopeFailedException(),
     fault: 'internal',
   },
   {
     name: 'TransactionTimeoutException',
-    errorCode: 'TRANSACTION_TIMEOUT',
+    errorCode: 'TRANSACTION_TIMEOUT_ERROR',
     build: () => new TransactionTimeoutException(1000),
     fault: 'internal',
   },
   {
     name: 'HookBootException',
-    errorCode: 'HOOK_BOOT_CHECK_FAILED',
+    errorCode: 'HOOK_BOOT_CHECK_FAILED_ERROR',
     build: () => new HookBootException(['some failure']),
     fault: 'usage',
   },
   {
     name: 'RowScopeBootException',
-    errorCode: 'ROW_SCOPE_BOOT_CHECK_FAILED',
+    errorCode: 'ROW_SCOPE_BOOT_CHECK_FAILED_ERROR',
     build: () => new RowScopeBootException(['some failure']),
     fault: 'usage',
   },
@@ -260,7 +260,7 @@ const CASES: ExceptionCase[] = [
   },
   {
     name: 'RowScopeUnboundException',
-    errorCode: 'ROW_SCOPE_UNBOUND',
+    errorCode: 'ROW_SCOPE_UNBOUND_ERROR',
     build: () => new RowScopeUnboundException('orders'),
     fault: 'usage',
   },
@@ -268,19 +268,19 @@ const CASES: ExceptionCase[] = [
     // The caller asked for an operation the entity's declaration forbids —
     // a code error, not bad input.
     name: 'AppendOnlyViolationException',
-    errorCode: 'APPEND_ONLY_VIOLATION',
+    errorCode: 'APPEND_ONLY_VIOLATION_ERROR',
     build: () => new AppendOnlyViolationException('SomeEntity', 'update'),
     fault: 'usage',
   },
   {
     name: 'WritePolicyBootException',
-    errorCode: 'WRITE_POLICY_BOOT_CHECK_FAILED',
+    errorCode: 'WRITE_POLICY_BOOT_CHECK_FAILED_ERROR',
     build: () => new WritePolicyBootException(['failure']),
     fault: 'usage',
   },
   {
     name: 'ActivityBootException',
-    errorCode: 'ACTIVITY_BOOT_CHECK_FAILED',
+    errorCode: 'ACTIVITY_BOOT_CHECK_FAILED_ERROR',
     build: () => new ActivityBootException(['failure']),
     fault: 'usage',
   },
@@ -288,19 +288,19 @@ const CASES: ExceptionCase[] = [
     // Without a store refusal to carry over, the record write failed on the
     // server's side.
     name: 'ActivityWriteException',
-    errorCode: 'ACTIVITY_WRITE_FAILED',
+    errorCode: 'ACTIVITY_WRITE_FAILED_ERROR',
     build: () => new ActivityWriteException('SomeEntity', 'Activity'),
     fault: 'internal',
   },
   {
     name: 'RepositoryBootException',
-    errorCode: 'REPOSITORY_BOOT_CHECK_FAILED',
+    errorCode: 'REPOSITORY_BOOT_CHECK_FAILED_ERROR',
     build: () => new RepositoryBootException(['failure']),
     fault: 'usage',
   },
   {
     name: 'RepositoryUnboundException',
-    errorCode: 'REPOSITORY_UNBOUND',
+    errorCode: 'REPOSITORY_UNBOUND_ERROR',
     build: () => new RepositoryUnboundException('orders'),
     fault: 'usage',
   },
@@ -308,7 +308,7 @@ const CASES: ExceptionCase[] = [
     // Stored data is longer than the walk allows; no request caused it and
     // no retry fixes it.
     name: 'CorrectionChainDepthException',
-    errorCode: 'CORRECTION_CHAIN_DEPTH',
+    errorCode: 'CORRECTION_CHAIN_DEPTH_ERROR',
     build: () => new CorrectionChainDepthException('some-id', 100),
     fault: 'internal',
   },
@@ -322,7 +322,7 @@ const CASES: ExceptionCase[] = [
   },
   {
     name: 'UnsupportedDurableDriverException',
-    errorCode: 'DURABLE_DRIVER_UNSUPPORTED',
+    errorCode: 'DURABLE_DRIVER_UNSUPPORTED_ERROR',
     build: () =>
       new UnsupportedDurableDriverException('orders', 'no transactions'),
     fault: 'usage',

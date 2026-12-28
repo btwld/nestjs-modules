@@ -29,7 +29,7 @@ const CASES: {
   },
   {
     name: 'CacheInvalidExpiredDateException',
-    errorCode: 'CACHE_INVALID_EXPIRES_IN',
+    errorCode: 'CACHE_INVALID_EXPIRES_IN_ERROR',
     build: () => new CacheInvalidExpiredDateException(),
     fault: 'client',
   },

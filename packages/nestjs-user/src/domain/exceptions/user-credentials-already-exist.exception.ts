@@ -10,6 +10,6 @@ export class UserCredentialsAlreadyExistException extends UserException {
       originalError: options?.originalError,
       fault: 'client',
     });
-    this.errorCode = 'USER_CREDENTIALS_ALREADY_EXIST';
+    this.errorCode = 'USER_CREDENTIALS_ALREADY_EXIST_ERROR';
   }
 }

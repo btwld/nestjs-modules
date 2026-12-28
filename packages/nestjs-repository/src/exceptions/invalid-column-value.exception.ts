@@ -38,6 +38,6 @@ export class InvalidColumnValueException extends RuntimeException {
       ...(entityName === undefined ? {} : { entityName }),
       properties,
     };
-    this.errorCode = 'INVALID_COLUMN_VALUE';
+    this.errorCode = 'INVALID_COLUMN_VALUE_ERROR';
   }
 }

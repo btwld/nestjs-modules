@@ -1,0 +1,541 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-050",
+  "at": "2026-12-28T10:12:55-05:00",
+  "title": "Repository error codes end in _ERROR",
+  "context": "\n# Repository error codes end in _ERROR\n\n## Context and Problem Statement\n\nSHARED-STD-003 says every errorCode ends in `_ERROR`, but 29 of the\nrepository's codes did not (`ENTITY_NOT_FOUND`, `UNKNOWN_COLUMN`,\n`TRANSACTION_TIMEOUT` and others). They are renamed, and 37 settled claims\nquote one of them in their text.\n\n## Decision Drivers\n\n- A settled claim states what holds; a claim quoting a code the repository no\n  longer sends would not.\n- Error codes are visible to callers, so the rename belongs in an alpha.\n\n## Considered Options\n\n- Append `_ERROR` to each code and keep the rest of its name.\n- Shorten names while renaming.\n\n## Decision Outcome\n\nChosen option: \"Append `_ERROR` to each code\", because it matches the codes\nthat already had the suffix (`AUTHORITY_BOOT_CHECK_FAILED_ERROR`,\n`REPOSITORY_WRITE_REFUSED_ERROR`) and keeps each name recognisable.\n\nEach claim is settled again with the new code names and nothing else\nchanged: its text otherwise, consequence, subjects, dependsOn and enforcement\nare as the decision it supersedes left them.\n\n### Consequences\n\n- Good, because the claims and the codes agree again.\n- Bad, because a caller matching an old code must change it.\n\n### Confirmation\n\nThe claims keep their covers, which name them by id. The exception spec's\nerror-code table (`packages/nestjs-repository/src/__tests__/exception-fault.spec.ts`)\npins each exception class to its new code.\n\n## More Information\n\nSHARED-DEC-017 settles SHARED-STD-003 as enforced in the same change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-INV-002",
+      "content": {
+        "text": "On a versioned entity, update and replace always hand the adapter a version guard taken from the row passed, overwriting one the caller supplied; delete, softDelete and restore hand one only when the caller states expectedVersion. A stated expectedVersion other than the row’s version is refused with OPTIMISTIC_LOCK_CONFLICT_ERROR (409) before the adapter, also on a row already soft-deleted. A row passed without its version where a guard is needed, or expectedVersion on an entity with no version column, is refused as a usage error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveVersionGuard",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertExpectedVersion",
+          "ts:packages/nestjs-repository/src/exceptions/optimistic-lock.exception.ts#OptimisticLockException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-003",
+      "content": {
+        "text": "A deleteMany on an entity with cascade relations refuses with ENTITY_NOT_FOUND_ERROR (404) when a row it names is no longer stored, before any related row is removed.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertAllStored",
+          "ts:packages/nestjs-repository/src/exceptions/entity-not-found.exception.ts#EntityNotFoundException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-010",
+      "content": {
+        "text": "A run whose own operation succeeded, but whose shared scope already failed, nested or concurrent, rejects with TRANSACTION_SCOPE_FAILED_ERROR, carrying the failure as its original error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-scope-failed.exception.ts#TransactionScopeFailedException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-011",
+      "content": {
+        "text": "Once a scope has failed, getOrStart refuses with TRANSACTION_DOOMED_ERROR, carrying the failure as its cause.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.getOrStart",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-doomed.exception.ts#TransactionDoomedException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-012",
+      "content": {
+        "text": "Once a scope has committed or rolled back, getOrStart and enter refuse with TRANSACTION_CLOSED_ERROR.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.getOrStart",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-closed.exception.ts#TransactionClosedException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-013",
+      "content": {
+        "text": "When the database refuses a commit and the factory describes the error, commitAll rejects with TRANSACTION_COMMIT_REFUSED_ERROR, carrying the database, its code and the original error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.commitAll",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-commit.exception.ts#TransactionCommitException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-014",
+      "content": {
+        "text": "When a later datasource fails to commit after an earlier one committed, commitAll rejects with TRANSACTION_HEURISTIC_COMMIT_ERROR, and the committed one is not rolled back.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.commitAll",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-heuristic-commit.exception.ts#TransactionHeuristicCommitException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-015",
+      "content": {
+        "text": "A run joining a scope with a readOnly option that conflicts with the scope’s rejects with TRANSACTION_READ_ONLY_CONFLICT_ERROR; a run that states none joins either.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-read-only-conflict.exception.ts#TransactionReadOnlyConflictException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-016",
+      "content": {
+        "text": "A run that outlasts its timeout rejects with TRANSACTION_TIMEOUT_ERROR, and its signal aborts with that exception.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-timeout.exception.ts#TransactionTimeoutException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-021",
+      "content": {
+        "text": "Two adapters registering one transaction key fail with REPOSITORY_BOOT_CHECK_FAILED_ERROR when forRoot is built.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctTransactionKeys"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-029",
+      "content": {
+        "text": "Startup fails with DURABLE_DRIVER_UNSUPPORTED_ERROR when the driver cannot bind the registration.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.onModuleInit"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-030",
+      "content": {
+        "text": "Startup fails with DURABLE_DRIVER_UNSUPPORTED_ERROR when no repository is registered under the key.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.onModuleInit"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-034",
+      "content": {
+        "text": "When the module initializes, startup fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR for a transaction factory that was never registered because something it injects is request-scoped.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.checkTransactionFactories"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-048",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-001",
+      "content": {
+        "text": "The data of create, createMany, update, replace and upsert, after its cascade relations are taken out and after hooks, reaches the adapter only as the entity’s own columns, and the row-scope resolver’s output is checked the same way. A declared relation with a defined value is refused with RELATION_WRITE_REFUSED_ERROR (400), naming the foreign key column to send instead when it has one; a function as any value, or anything but a scalar, date, binary or null in a key column, with INVALID_COLUMN_VALUE_ERROR (400); any other property that is not a column with UNKNOWN_COLUMN_ERROR (400). Nothing is written when a check fails. A property whose value is undefined, or one inherited from the payload’s prototype, is left off.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toOwnColumns",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.isKeyValue",
+          "ts:packages/nestjs-repository/src/exceptions/relation-write.exception.ts#RelationWriteException",
+          "ts:packages/nestjs-repository/src/exceptions/invalid-column-value.exception.ts#InvalidColumnValueException",
+          "ts:packages/nestjs-repository/src/exceptions/unknown-column.exception.ts#UnknownColumnException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-032",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-002",
+      "content": {
+        "text": "The row update and replace target, and the row delete, deleteMany, softDelete and restore act on, reaches the adapter as its own columns only, after hooks and after the row-scope resolver: its relations and other properties are left out rather than refused, nothing the entity class initializes is added, and the caller’s object is not changed. Its values are still checked: a function, or an object in a key column, is refused with INVALID_COLUMN_VALUE_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toStoredRow"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-032",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-003",
+      "content": {
+        "text": "The data of update and replace, after hooks and again after the row-scope resolver, may not hold a primary key other than the named row’s; the resolver may not change the key an upsert names; and the row delete, deleteMany, softDelete or restore acts on, after hooks and the resolver, may not hold a key other than the one the caller named, taken before hooks run (for deleteMany, row by row), whether a hook changes it in place or in its output. Otherwise the write is refused with PRIMARY_KEY_IMMUTABLE_ERROR (400) and nothing is written. Keys compare by value (a date by its time, binary by its bytes), so data repeating the same key is allowed, and the key checked is the key written. The row update, replace and the delete family hand the adapter must hold its primary key, or the write is refused as a usage error before the adapter. A deleteMany whose hooks change how many rows it names is refused as a usage error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertKeyUnchanged",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNamesRow",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertSameRowCount",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.sameKey",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.namedKey",
+          "ts:packages/nestjs-repository/src/exceptions/primary-key-immutable.exception.ts#PrimaryKeyImmutableException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-038",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-004",
+      "content": {
+        "text": "A create or createMany whose primary key names a row stored when it is checked, soft-deleted rows included, is refused with ENTITY_ALREADY_EXISTS_ERROR (409) before anything is written, as is a createMany whose values name one primary key more than once. The check reads by key after the row-scope resolver, on the key that will be written; a create with no primary key reads nothing. The check and the write are atomic only as the caller’s transaction makes them, as the repository opens none.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNotExisting",
+          "ts:packages/nestjs-repository/src/exceptions/entity-already-exists.exception.ts#EntityAlreadyExistsException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-040",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-005",
+      "content": {
+        "text": "On an entity with a delete date column, update, replace and upsert read the stored row their primary key names, by key alone and soft-deleted rows included: an upsert after hooks and with the key they leave, update and replace after the row-scope resolver, whatever delete date the row passed holds. When that row is soft-deleted, the write is refused with SOFT_DELETED_IMMUTABLE_ERROR (409), a write setting the delete date to null included, and the adapter’s write is not called. The read and the write are atomic only as the caller’s transaction makes them.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertMutable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findByKey",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertStoredMutable",
+          "ts:packages/nestjs-repository/src/exceptions/soft-deleted-immutable.exception.ts#SoftDeletedImmutableException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-039",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-006",
+      "content": {
+        "text": "find, findOne, findAndCount and count check the read after hooks and after the row-scope resolver, before the adapter: every field it selects, filters or sorts on is an own column, and every field it filters or sorts on through a relation is one of that relation’s own columns, or the read is refused with UNKNOWN_COLUMN_ERROR (400); a sort direction other than ascending or descending is refused (400). Nothing is read when a check fails.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.applyQueryScope",
+          "ts:packages/nestjs-repository/src/exceptions/unknown-column.exception.ts#UnknownColumnException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-033",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-010",
+      "content": {
+        "text": "An entity registered with allowEagerRelations that has a relation into rows an authority governs fails startup with AUTHORITY_BOOT_CHECK_FAILED_ERROR, and one with a relation into rows with a row scope fails startup with ROW_SCOPE_BOOT_CHECK_FAILED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkEagerRelationsIntoGoverned",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkEagerRelationsIntoScoped"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-011",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-022",
+      "content": {
+        "text": "A read with within and no select is given a select of the columns within names that the actor may read, before the row-scope resolver, unless that is every column, and within itself is not passed on; a name that is no column refuses with UNKNOWN_COLUMN_ERROR, and a read left with no column is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-018",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-040",
+      "content": {
+        "text": "Every call to an entity declared scoped whose resolver is not attached is refused with ROW_SCOPE_UNBOUND_ERROR before the adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireRowScope",
+          "ts:packages/nestjs-repository/src/row-scope/exceptions/row-scope-unbound.exception.ts#RowScopeUnboundException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-035",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-049",
+      "content": {
+        "text": "Startup fails with ROW_SCOPE_BOOT_CHECK_FAILED_ERROR for an entity with no row scope that relates to scoped rows or reads through scoped junction rows; a scoped entity with no primary key, or whose resolver scopes by a column it lacks; and, with requireRowScopeDeclaration, an entity with no row scope declaration.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkRelationsIntoScoped",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkDeclarationCompleteness",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachRowScope"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-035",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-051",
+      "content": {
+        "text": "A cascade value that is not a list for a to-many relation, or not one row for a to-one relation, is refused with CASCADE_WRITE_REFUSED_ERROR before anything is written. A to-one relation found with more than one stored row is refused with CASCADE_WRITE_REFUSED_ERROR (409) before its related rows are written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.listOf",
+          "ts:packages/nestjs-repository/src/exceptions/cascade-write.exception.ts#CascadeWriteException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-036",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-059",
+      "content": {
+        "text": "When the store refuses or fails to store a record, the write fails with ACTIVITY_WRITE_FAILED_ERROR, keeping the store’s refusal status and fault, or as an internal error when the store breaks.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record",
+          "ts:packages/nestjs-repository/src/activity/exceptions/activity-write.exception.ts#ActivityWriteException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-036",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-060",
+      "content": {
+        "text": "Startup fails with ACTIVITY_BOOT_CHECK_FAILED_ERROR for an activity registration on an entity with no primary key; with omit but no values, or omitting a column the entity lacks; whose store is not registered, is the entity itself, is itself recorded, is not append-only or lacks a column of the record; or whose store declares no row scope while the entity is scoped.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-boot-checks.ts#activityBindingOf",
+          "ts:packages/nestjs-repository/src/activity/exceptions/activity-boot.exception.ts#ActivityBootException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-036",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-063",
+      "content": {
+        "text": "Startup fails with HOOK_BOOT_CHECK_FAILED_ERROR for a hook with no repository-hook decorator, one decorated for another subsystem, one the container cannot resolve, and the same hook class registered twice for one entity.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/hook-boot-checks.ts#checkHooksUsable",
+          "ts:packages/nestjs-repository/src/exceptions/hook-boot.exception.ts#HookBootException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-036",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-064",
+      "content": {
+        "text": "On an entity with writePolicy append-only, update, replace, upsert, delete, deleteMany, softDelete and restore are refused with APPEND_ONLY_VIOLATION_ERROR before the adapter; create, createMany and reads are allowed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertAppendable",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/append-only-violation.exception.ts#AppendOnlyViolationException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-029",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-065",
+      "content": {
+        "text": "Startup fails with WRITE_POLICY_BOOT_CHECK_FAILED_ERROR for an append-only entity with a delete date column and, with requireWritePolicyDeclaration, for an entity with no write policy.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkNoSoftDeleteOnAppendOnly",
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkWritePolicyCompleteness"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-036",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-066",
+      "content": {
+        "text": "resolveCorrectionChain follows a record’s corrections, with the caller’s ctx, and throws rather than return a superseded record: CORRECTION_CHAIN_DEPTH_ERROR when the chain is longer than maxDepth (100 when not given), and CORRECTION_CHAIN_CYCLE_ERROR when a correction it has already followed comes round again.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/resolve-correction-chain.ts#resolveCorrectionChain",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-depth.exception.ts#CorrectionChainDepthException",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-cycle.exception.ts#CorrectionChainCycleException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-041",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-067",
+      "content": {
+        "text": "Two registrations under one key fail with DUPLICATE_REPOSITORY_KEY_ERROR when forRoot is built.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctKeys",
+          "ts:packages/nestjs-repository/src/exceptions/repository-duplicate-key.exception.ts#RepositoryDuplicateKeyException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-037",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-068",
+      "content": {
+        "text": "Two registrations that read the same rows (the same URN), under one entity class or two, fail startup with DUPLICATE_REPOSITORY_URN_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/services/repository-registry.service.ts#RepositoryRegistryService.register",
+          "ts:packages/nestjs-repository/src/exceptions/repository-duplicate-urn.exception.ts#RepositoryDuplicateUrnException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-037",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-069",
+      "content": {
+        "text": "Every operation on a repository that was never bound is refused with REPOSITORY_UNBOUND_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireBinding",
+          "ts:packages/nestjs-repository/src/exceptions/repository-unbound.exception.ts#RepositoryUnboundException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-037",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-070",
+      "content": {
+        "text": "A repository is bound once and a row-scope resolver attached once; a second bind or attach fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR or ROW_SCOPE_BOOT_CHECK_FAILED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#bindRepository",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachRowScope"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-015",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-071",
+      "content": {
+        "text": "Startup fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR for an adapter listed twice, an adapter registering something that is not a RepositoryAdapter, and forRoot imported more than once.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctAdapters",
+          "ts:packages/nestjs-repository/src/repository-binding.ts#bindRepositories"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-037",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-072",
+      "content": {
+        "text": "Startup fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR for a composite primary key, a column backed by a getter or setter, a foreign key with no column of its own, and a relation also reported as a column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkSinglePrimaryKey",
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkNoAccessorColumns",
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkForeignKeyColumns",
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkColumnsAreNotRelations"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-037",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-075",
+      "content": {
+        "text": "forFeature hands out a repository only from the binding, so only once bound, and only to a module that imports it; a key forRoot does not register fails startup with REPOSITORY_BOOT_CHECK_FAILED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module.ts#RepositoryModule.forFeature"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-037",
+      "because": "The error codes it names now end in _ERROR, by SHARED-STD-003; the claim is otherwise unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f196d1446d60294c2f1390c82fafddf06453113ca91f7f7deae63549952ce83c"
+    }
+  ]
+}

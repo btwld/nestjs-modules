@@ -905,13 +905,13 @@ leaves out, is set to `NULL`, so a caller without a tenant sees nothing.
 
 What you get: each transaction a run opens on the data source calls
 `sp_set_session_context` for each value before any of your queries run,
-from the same places as on Postgres, and sets `rockets.transaction_id`
-(`TYPEORM_SQLSERVER_TRANSACTION_ID_KEY`) to the transaction's id. The
-session context outlives the transaction on a pooled connection, so your
-predicate compares that id with `CURRENT_TRANSACTION_ID()`: whatever a
-transaction leaves on a connection matches nothing once it ends, even when
-the server aborts it. If setting a value fails, the transaction is rolled
-back and you get the error.
+from the same places as on Postgres, and sets
+`nestjs_repository.transaction_id` (`TYPEORM_SQLSERVER_TRANSACTION_ID_KEY`)
+to the transaction's id. The session context outlives the transaction on a
+pooled connection, so your predicate compares that id with
+`CURRENT_TRANSACTION_ID()`: whatever a transaction leaves on a connection
+matches nothing once it ends, even when the server aborts it. If setting a
+value fails, the transaction is rolled back and you get the error.
 
 ### Security policies
 
@@ -928,7 +928,7 @@ create function rls.tenant_predicate(@tenant_id nvarchar(36))
 returns table with schemabinding as return
   select 1 as allowed
   where @tenant_id = cast(session_context(N'tenant_id') as nvarchar(36))
-    and cast(session_context(N'rockets.transaction_id') as bigint)
+    and cast(session_context(N'nestjs_repository.transaction_id') as bigint)
       = current_transaction_id();
 go
 
@@ -1247,7 +1247,7 @@ Requirements and limits:
 | `PrimaryKeyImmutableException` | `@concepta/nestjs-repository` | An `update`/`replace` carried data that would change the primary key |
 | `TypeOrmUnsupportedDatabaseException` | `@concepta/nestjs-repository-typeorm` | At startup: an entity is registered on a data source of a database its adapter isn't for |
 | `TypeOrmQueryCacheException` | `@concepta/nestjs-repository-typeorm` | At startup: an entity is registered on a data source that caches every query (`cache.alwaysEnabled`) |
-| `TypeOrmRelationMetadataException` | Not exported; its `errorCode` is `TYPEORM_RELATION_METADATA` | At startup: a relation lacks its `@JoinColumn` or its inverse side |
+| `TypeOrmRelationMetadataException` | Not exported; its `errorCode` is `TYPEORM_RELATION_METADATA_ERROR` | At startup: a relation lacks its `@JoinColumn` or its inverse side |
 
 ## Entry Points
 

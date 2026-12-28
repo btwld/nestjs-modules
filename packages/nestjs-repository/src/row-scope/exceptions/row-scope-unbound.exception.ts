@@ -29,6 +29,6 @@ export class RowScopeUnboundException extends RuntimeException {
     });
 
     this.context = { ...this.context, entityKey };
-    this.errorCode = 'ROW_SCOPE_UNBOUND';
+    this.errorCode = 'ROW_SCOPE_UNBOUND_ERROR';
   }
 }

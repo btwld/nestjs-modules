@@ -1842,7 +1842,7 @@ export class OrderController {}
 
 Both paths work and are unioned per call, deduplicated by class — a hook
 reaching the same entity twice runs once, and warns
-(`ROCKETS_HOOKS_DUPLICATE`). Registered hooks run before route-declared ones.
+(`REPOSITORY_HOOKS_DUPLICATE`). Registered hooks run before route-declared ones.
 
 The hook list lives on the request's `ctx`, which cuts both ways: it is absent
 outside HTTP routes and RPC message handlers, so the hook does not run for a

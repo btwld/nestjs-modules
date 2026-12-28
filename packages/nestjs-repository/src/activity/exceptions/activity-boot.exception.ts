@@ -22,6 +22,6 @@ export class ActivityBootException extends RuntimeException {
     });
 
     this.context = { ...this.context, failures };
-    this.errorCode = 'ACTIVITY_BOOT_CHECK_FAILED';
+    this.errorCode = 'ACTIVITY_BOOT_CHECK_FAILED_ERROR';
   }
 }

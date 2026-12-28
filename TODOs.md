@@ -38,17 +38,6 @@ done — see git history for what shipped. Reference notes that are not work liv
       correctly, or confirm 4.5.x's behavior is actually fine and the tests need
       updating, then widen the range back.
 
-  4. **errorCodes without the `_ERROR` suffix** (S, wire-visible) — the convention is
-      that every `errorCode` ends in `_ERROR` (user, 2026-11-14). About 55 v8 codes
-      don't: core 13 (`HOOK_NOT_DECORATED`, `OVERLAY_*`, `CURRENCY_*`, `MONEY_*`,
-      `APP_CONTEXT_UNAVAILABLE`, `RUNTIME_EXCEPTION`), repository 29 (`ENTITY_NOT_FOUND`,
-      `ROW_SCOPE_*`, `TRANSACTION_*`, `*_BOOT_CHECK_FAILED`, ...), TypeORM driver 4,
-      Drizzle driver 2, user 3, otp 1, cache 1, crud 1. Rename in one sweep, with the
-      tests and READMEs that name them; list them with
-      `grep -rhoE "errorCode = '[A-Z_]+'" packages/*/src | grep -v "_ERROR'"`. Each
-      settled claim naming an old code is re-settled by a ledger decision
-      (SHARED-DEC-012).
-
   5. **One meaning for "public route"** (M, DX) — "public" means different things
       depending on who reads it (user, 2026-11-15). Review them and settle on one
       notion every module reads the same way. Today:
@@ -102,15 +91,6 @@ done — see git history for what shipped. Reference notes that are not work liv
       `.d.ts`, against CLAUDE.md rule 2 (role checks live only in README examples), and
       `Spec.hasRole` names a helper that doesn't exist. Replace them with examples over
       the implementer's own data.
-
- 10. **Singular entity keys in docs, and `'user-credential'`** (S, wire-visible for the
-      key; 2026-11-23, SHARED-DEC-013) — the module TSDoc examples use plural keys:
-      `key: 'orders'` in the six TypeORM database modules
-      (`nestjs-repository-typeorm/src/<database>/typeorm-<database>-repository.module.ts`)
-      and `key: 'books'` with `table: books` in the four Drizzle ones (11 occurrences).
-      Make them singular. Rename the nestjs-user entity key `'user-credentials'` to
-      `'user-credential'` (README, the invitation fixture, the module specs);
-      `'user-rules'` stays plural, as an access-control resource, not an entity key.
 
  11. **Adapter-level tests for the untested refusal sites** (S, tests; 2026-11-23) — ten
       adapter refusals name the entity key but no test reaches them: TypeORM's

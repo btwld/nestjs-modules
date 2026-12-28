@@ -10,6 +10,6 @@ export class HookProviderNotFoundException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'HOOK_PROVIDER_NOT_FOUND';
+    this.errorCode = 'HOOK_PROVIDER_NOT_FOUND_ERROR';
   }
 }

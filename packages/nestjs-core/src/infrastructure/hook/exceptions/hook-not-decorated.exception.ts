@@ -10,6 +10,6 @@ export class HookNotDecoratedException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'HOOK_NOT_DECORATED';
+    this.errorCode = 'HOOK_NOT_DECORATED_ERROR';
   }
 }

@@ -9,6 +9,6 @@ export class OverlayNotDefinedException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'OVERLAY_NOT_DEFINED';
+    this.errorCode = 'OVERLAY_NOT_DEFINED_ERROR';
   }
 }

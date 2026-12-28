@@ -41,6 +41,6 @@ export class EntityAlreadyExistsException extends RuntimeException {
       entityKey,
       ...(entityName === undefined ? {} : { entityName }),
     };
-    this.errorCode = 'ENTITY_ALREADY_EXISTS';
+    this.errorCode = 'ENTITY_ALREADY_EXISTS_ERROR';
   }
 }

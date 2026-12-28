@@ -28,6 +28,6 @@ export class CurrencyUnknownException extends RuntimeException {
     });
 
     this.context = { ...this.context, code };
-    this.errorCode = 'CURRENCY_UNKNOWN';
+    this.errorCode = 'CURRENCY_UNKNOWN_ERROR';
   }
 }

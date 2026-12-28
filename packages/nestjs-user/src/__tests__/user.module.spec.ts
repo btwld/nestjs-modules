@@ -58,7 +58,7 @@ describe('UserModule repositories', () => {
               entities: [
                 { key: 'user', entity: UserEntityFixture },
                 {
-                  key: 'user-credentials',
+                  key: 'user-credential',
                   entity: UserCredentialEntityFixture,
                 },
               ],
@@ -66,7 +66,7 @@ describe('UserModule repositories', () => {
           ],
         }),
         UserModule.forRoot({
-          entities: { user: 'user', credentials: 'user-credentials' },
+          entities: { user: 'user', credentials: 'user-credential' },
           repositories: {
             user: OwnUserRepository,
             userCredentials: OwnUserCredentialsRepository,
@@ -92,7 +92,7 @@ describe('UserModule repositories', () => {
     const credentials = moduleRef.get(USER_CREDENTIALS_REPOSITORY_TOKEN);
     expect(credentials).toBeInstanceOf(OwnUserCredentialsRepository);
     expect(credentials.repositoryUsed).toBe(
-      moduleRef.get(getDynamicRepositoryToken('user-credentials')),
+      moduleRef.get(getDynamicRepositoryToken('user-credential')),
     );
     expect(credentials.mapperUsed).toBe(moduleRef.get(UserCredentialsMapper));
 

@@ -56,7 +56,7 @@ import {
 } from './notification/noop-notification.handler.js';
 
 const USER_ENTITY_KEY = 'user';
-const USER_CREDENTIALS_ENTITY_KEY = 'user-credentials';
+const USER_CREDENTIALS_ENTITY_KEY = 'user-credential';
 const USER_OTP_ENTITY_KEY = 'user-otp';
 
 @Module({

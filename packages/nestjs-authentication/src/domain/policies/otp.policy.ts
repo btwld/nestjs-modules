@@ -35,7 +35,7 @@ export class OtpPolicy {
       process.emitWarning(
         `OTP rate limiting is disabled for category "${this.otpCategory}". ` +
           'Set rateSeconds and rateThreshold to prevent brute-force attacks.',
-        { code: 'ROCKETS_OTP_NO_RATE_LIMIT' },
+        { code: 'AUTHENTICATION_OTP_NO_RATE_LIMIT' },
       );
     }
   }

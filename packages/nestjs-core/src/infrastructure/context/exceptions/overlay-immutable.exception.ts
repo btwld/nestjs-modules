@@ -17,6 +17,6 @@ export class OverlayImmutableException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'OVERLAY_IMMUTABLE';
+    this.errorCode = 'OVERLAY_IMMUTABLE_ERROR';
   }
 }

@@ -69,7 +69,7 @@ describe('TypeOrmSqliteRepository on one connection', () => {
       }),
     ).rejects.toThrow(
       expect.objectContaining({
-        errorCode: 'TRANSACTION_COMMIT_REFUSED',
+        errorCode: 'TRANSACTION_COMMIT_REFUSED_ERROR',
         context: expect.objectContaining({
           databaseMessage: expect.stringContaining(
             'FOREIGN KEY constraint failed',

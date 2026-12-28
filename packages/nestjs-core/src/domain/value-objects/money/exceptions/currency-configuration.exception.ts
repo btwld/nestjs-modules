@@ -26,6 +26,6 @@ export class CurrencyConfigurationException extends RuntimeException {
     });
 
     this.context = { ...this.context, reason };
-    this.errorCode = 'CURRENCY_CONFIGURATION';
+    this.errorCode = 'CURRENCY_CONFIGURATION_ERROR';
   }
 }

@@ -29,6 +29,6 @@ export class RepositoryDuplicateUrnException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'DUPLICATE_REPOSITORY_URN';
+    this.errorCode = 'DUPLICATE_REPOSITORY_URN_ERROR';
   }
 }

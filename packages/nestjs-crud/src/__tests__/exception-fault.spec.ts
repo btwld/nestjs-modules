@@ -71,7 +71,7 @@ const CASES: {
   },
   {
     name: 'CrudPreconditionRequiredException',
-    errorCode: 'CRUD_PRECONDITION_REQUIRED',
+    errorCode: 'CRUD_PRECONDITION_REQUIRED_ERROR',
     build: () => new CrudPreconditionRequiredException('SomeEntity'),
     fault: 'client',
   },

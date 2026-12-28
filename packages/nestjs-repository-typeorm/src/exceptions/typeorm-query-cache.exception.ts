@@ -27,6 +27,6 @@ export class TypeOrmQueryCacheException extends RuntimeException {
     });
 
     this.context = { ...this.context, entityName };
-    this.errorCode = 'TYPEORM_QUERY_CACHE';
+    this.errorCode = 'TYPEORM_QUERY_CACHE_ERROR';
   }
 }

@@ -50,7 +50,7 @@ describe(TypeOrmSqlServerTransaction.name, () => {
         'EXEC sp_set_session_context @0, @1;',
         'EXEC sp_set_session_context @2, @3;',
         'DECLARE @transaction_id bigint = CURRENT_TRANSACTION_ID();',
-        "EXEC sp_set_session_context N'rockets.transaction_id', @transaction_id;",
+        "EXEC sp_set_session_context N'nestjs_repository.transaction_id', @transaction_id;",
       ].join('\n'),
       ['tenant_id', 't-1', 'user_id', null],
     );
@@ -62,7 +62,7 @@ describe(TypeOrmSqlServerTransaction.name, () => {
     expect(queryRunner.query).toHaveBeenCalledWith(
       [
         'DECLARE @transaction_id bigint = CURRENT_TRANSACTION_ID();',
-        "EXEC sp_set_session_context N'rockets.transaction_id', @transaction_id;",
+        "EXEC sp_set_session_context N'nestjs_repository.transaction_id', @transaction_id;",
       ].join('\n'),
       [],
     );

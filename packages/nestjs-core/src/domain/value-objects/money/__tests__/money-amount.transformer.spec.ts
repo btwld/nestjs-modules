@@ -42,7 +42,7 @@ describe('moneyAmountTransformer', () => {
         if (error instanceof MoneyColumnTypeException) {
           expect(error.httpStatus).toBe(500);
           expect(error.fault).toBe('internal');
-          expect(error.errorCode).toBe('MONEY_COLUMN_TYPE');
+          expect(error.errorCode).toBe('MONEY_COLUMN_TYPE_ERROR');
           expect(error.context.receivedType).toBe('number');
         }
       }

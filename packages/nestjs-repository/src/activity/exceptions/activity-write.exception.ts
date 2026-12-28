@@ -37,6 +37,6 @@ export class ActivityWriteException extends RuntimeException {
       storeKey,
       ...(storeName === undefined ? {} : { storeName }),
     };
-    this.errorCode = 'ACTIVITY_WRITE_FAILED';
+    this.errorCode = 'ACTIVITY_WRITE_FAILED_ERROR';
   }
 }

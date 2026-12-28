@@ -23,6 +23,6 @@ export class RepositoryDuplicateKeyException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'DUPLICATE_REPOSITORY_KEY';
+    this.errorCode = 'DUPLICATE_REPOSITORY_KEY_ERROR';
   }
 }

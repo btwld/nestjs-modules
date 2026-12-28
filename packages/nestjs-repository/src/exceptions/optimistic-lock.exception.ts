@@ -33,6 +33,6 @@ export class OptimisticLockException extends RuntimeException {
       entityKey,
       ...(entityName === undefined ? {} : { entityName }),
     };
-    this.errorCode = 'OPTIMISTIC_LOCK_CONFLICT';
+    this.errorCode = 'OPTIMISTIC_LOCK_CONFLICT_ERROR';
   }
 }

@@ -479,7 +479,7 @@ PATCH /users/1  If-Match: "3"   -> 409                (stale, rejected)
   `getOneOrFail`'s 404 already covers with no header at all — it carries
   no version, so it does **not** satisfy `@CrudRequireVersion()` below.
 - **A mismatch returns `409 Conflict`** (`OptimisticLockException`,
-  `OPTIMISTIC_LOCK_CONFLICT`) — the same exception and error code the
+  `OPTIMISTIC_LOCK_CONFLICT_ERROR`) — the same exception and error code the
   in-request guard already used, not RFC 9110's `412 Precondition
   Failed`, so clients handle every version conflict on this API the same
   way regardless of which guard caught it.

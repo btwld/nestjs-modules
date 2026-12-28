@@ -22,7 +22,7 @@ import { TYPEORM_POSTGRES_TRANSACTION_KEY_PREFIX } from './typeorm-postgres.cons
  *   adapters: [
  *     {
  *       adapter: TypeOrmPostgresRepositoryModule,
- *       entities: [{ key: 'orders', entity: Order }],
+ *       entities: [{ key: 'order', entity: Order }],
  *     },
  *   ],
  * });

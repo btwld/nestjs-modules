@@ -9,6 +9,6 @@ export class OtpInvalidExpirationDateException extends OtpException {
       httpStatus: HttpStatus.BAD_REQUEST,
       fault: 'client',
     });
-    this.errorCode = 'OTP_INVALID_EXPIRES_IN';
+    this.errorCode = 'OTP_INVALID_EXPIRES_IN_ERROR';
   }
 }

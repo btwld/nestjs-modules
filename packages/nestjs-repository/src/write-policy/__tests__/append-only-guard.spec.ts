@@ -194,7 +194,7 @@ describe('append-only guard', () => {
             expect(error.context.entityName).toBe('Item');
             expect(error.httpStatus).toBe(409);
             expect(error.fault).toBe('usage');
-            expect(error.errorCode).toBe('APPEND_ONLY_VIOLATION');
+            expect(error.errorCode).toBe('APPEND_ONLY_VIOLATION_ERROR');
           }
         }
       },

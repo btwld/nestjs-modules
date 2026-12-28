@@ -278,7 +278,7 @@ describe('CrudModule.forFeature', () => {
 
         await expect(start()).rejects.toThrow(
           expect.objectContaining({
-            errorCode: 'REPOSITORY_BOOT_CHECK_FAILED',
+            errorCode: 'REPOSITORY_BOOT_CHECK_FAILED_ERROR',
           }),
         );
       }),

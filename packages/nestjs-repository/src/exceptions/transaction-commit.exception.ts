@@ -24,6 +24,6 @@ export class TransactionCommitException extends RepositoryDatabaseException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_COMMIT_REFUSED';
+    this.errorCode = 'TRANSACTION_COMMIT_REFUSED_ERROR';
   }
 }

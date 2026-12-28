@@ -9,7 +9,7 @@ import { type SpecificationInterface } from '@concepta/nestjs-core';
  *
  * @example
  * ```typescript
- * @BeforeFindOne(RepoSpec.isEntity('user-credentials'))
+ * @BeforeFindOne(RepoSpec.isEntity('user-credential'))
  * scopeToUser(options, ctx) { ... }
  * ```
  */

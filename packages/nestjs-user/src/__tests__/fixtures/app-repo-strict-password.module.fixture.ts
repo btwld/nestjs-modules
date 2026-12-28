@@ -18,7 +18,7 @@ import { UserEntityFixture } from './entities/user.entity.fixture.js';
 import { ormConfig } from './ormconfig.fixture.js';
 
 const USER_ENTITY_KEY = 'user';
-const USER_CREDENTIALS_ENTITY_KEY = 'user-credentials';
+const USER_CREDENTIALS_ENTITY_KEY = 'user-credential';
 
 /**
  * Same shape as `AppRepoModuleFixture`, but with `minPasswordStrength`

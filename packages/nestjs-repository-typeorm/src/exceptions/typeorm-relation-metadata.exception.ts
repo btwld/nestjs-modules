@@ -28,6 +28,6 @@ export class TypeOrmRelationMetadataException extends RuntimeException {
     });
 
     this.context = { ...this.context, relation, targetEntity };
-    this.errorCode = 'TYPEORM_RELATION_METADATA';
+    this.errorCode = 'TYPEORM_RELATION_METADATA_ERROR';
   }
 }

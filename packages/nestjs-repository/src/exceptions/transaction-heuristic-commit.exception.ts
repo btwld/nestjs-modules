@@ -31,6 +31,6 @@ export class TransactionHeuristicCommitException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_HEURISTIC_COMMIT';
+    this.errorCode = 'TRANSACTION_HEURISTIC_COMMIT_ERROR';
   }
 }

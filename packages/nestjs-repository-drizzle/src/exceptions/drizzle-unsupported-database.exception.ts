@@ -32,6 +32,6 @@ export class DrizzleUnsupportedDatabaseException extends RuntimeException {
     });
 
     this.context = { ...this.context, connection, accepted };
-    this.errorCode = 'DRIZZLE_UNSUPPORTED_DATABASE';
+    this.errorCode = 'DRIZZLE_UNSUPPORTED_DATABASE_ERROR';
   }
 }

@@ -23,25 +23,25 @@ const CASES: {
 }[] = [
   {
     name: 'TypeOrmEntityNameException',
-    errorCode: 'TYPEORM_ENTITY_NAME_RESOLUTION',
+    errorCode: 'TYPEORM_ENTITY_NAME_RESOLUTION_ERROR',
     build: () => new TypeOrmEntityNameException(),
     fault: 'usage',
   },
   {
     name: 'TypeOrmQueryCacheException',
-    errorCode: 'TYPEORM_QUERY_CACHE',
+    errorCode: 'TYPEORM_QUERY_CACHE_ERROR',
     build: () => new TypeOrmQueryCacheException('Post'),
     fault: 'usage',
   },
   {
     name: 'TypeOrmRelationMetadataException',
-    errorCode: 'TYPEORM_RELATION_METADATA',
+    errorCode: 'TYPEORM_RELATION_METADATA_ERROR',
     build: () => new TypeOrmRelationMetadataException('posts', 'PostEntity'),
     fault: 'usage',
   },
   {
     name: 'TypeOrmUnsupportedDatabaseException',
-    errorCode: 'TYPEORM_UNSUPPORTED_DATABASE',
+    errorCode: 'TYPEORM_UNSUPPORTED_DATABASE_ERROR',
     build: () =>
       new TypeOrmUnsupportedDatabaseException('Post', 'mongodb', 'postgres'),
     fault: 'usage',

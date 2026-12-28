@@ -45,6 +45,6 @@ export class AppendOnlyViolationException extends RuntimeException {
       ...(entityName === undefined ? {} : { entityName }),
       operation,
     };
-    this.errorCode = 'APPEND_ONLY_VIOLATION';
+    this.errorCode = 'APPEND_ONLY_VIOLATION_ERROR';
   }
 }

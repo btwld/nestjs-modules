@@ -15,6 +15,6 @@ export class TransactionClosedException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TRANSACTION_CLOSED';
+    this.errorCode = 'TRANSACTION_CLOSED_ERROR';
   }
 }

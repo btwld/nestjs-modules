@@ -37,6 +37,6 @@ export class EntityNotFoundException extends RuntimeException {
       ...(entityName === undefined ? {} : { entityName }),
       operation,
     };
-    this.errorCode = 'ENTITY_NOT_FOUND';
+    this.errorCode = 'ENTITY_NOT_FOUND_ERROR';
   }
 }

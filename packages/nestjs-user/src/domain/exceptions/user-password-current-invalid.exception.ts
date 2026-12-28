@@ -10,6 +10,6 @@ export class UserPasswordCurrentInvalidException extends UserException {
       originalError: options?.originalError,
       fault: 'client',
     });
-    this.errorCode = 'USER_PASSWORD_CURRENT_INVALID';
+    this.errorCode = 'USER_PASSWORD_CURRENT_INVALID_ERROR';
   }
 }

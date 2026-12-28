@@ -79,7 +79,7 @@ describe(JwtPolicy.name, () => {
 
         expect(emitWarningSpy).toHaveBeenCalledWith(
           expect.stringContaining('JWT access token secret is shorter than 32'),
-          { code: 'ROCKETS_JWT_WEAK_SECRET' },
+          { code: 'AUTHENTICATION_JWT_WEAK_SECRET' },
         );
       }),
     );
@@ -92,7 +92,7 @@ describe(JwtPolicy.name, () => {
 
       expect(emitWarningSpy).toHaveBeenCalledWith(
         expect.stringContaining('JWT refresh token secret is shorter than 32'),
-        { code: 'ROCKETS_JWT_WEAK_SECRET' },
+        { code: 'AUTHENTICATION_JWT_WEAK_SECRET' },
       );
     });
 
@@ -224,7 +224,7 @@ describe(JwtPolicy.name, () => {
           expect.stringContaining(
             'JWT access token expiresIn is not set. Defaulting to 1h',
           ),
-          { code: 'ROCKETS_JWT_NO_EXPIRY' },
+          { code: 'AUTHENTICATION_JWT_NO_EXPIRY' },
         );
       }),
     );
@@ -239,7 +239,7 @@ describe(JwtPolicy.name, () => {
         expect.stringContaining(
           'JWT refresh token expiresIn is not set. Defaulting to 24h',
         ),
-        { code: 'ROCKETS_JWT_NO_EXPIRY' },
+        { code: 'AUTHENTICATION_JWT_NO_EXPIRY' },
       );
     });
 

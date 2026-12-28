@@ -14,6 +14,6 @@ export class TypeOrmEntityNameException extends RuntimeException {
       ...options,
     });
 
-    this.errorCode = 'TYPEORM_ENTITY_NAME_RESOLUTION';
+    this.errorCode = 'TYPEORM_ENTITY_NAME_RESOLUTION_ERROR';
   }
 }

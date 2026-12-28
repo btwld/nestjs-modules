@@ -21,6 +21,6 @@ export class UnsupportedDurableDriverException extends RuntimeException {
     });
 
     this.context = { ...this.context, key };
-    this.errorCode = 'DURABLE_DRIVER_UNSUPPORTED';
+    this.errorCode = 'DURABLE_DRIVER_UNSUPPORTED_ERROR';
   }
 }

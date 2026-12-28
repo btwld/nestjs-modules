@@ -37,6 +37,6 @@ export class MoneyColumnTypeException extends RuntimeException {
       received: String(received),
       receivedType: typeof received,
     };
-    this.errorCode = 'MONEY_COLUMN_TYPE';
+    this.errorCode = 'MONEY_COLUMN_TYPE_ERROR';
   }
 }

@@ -28,6 +28,6 @@ export class WritePolicyBootException extends RuntimeException {
     });
 
     this.context = { ...this.context, failures };
-    this.errorCode = 'WRITE_POLICY_BOOT_CHECK_FAILED';
+    this.errorCode = 'WRITE_POLICY_BOOT_CHECK_FAILED_ERROR';
   }
 }

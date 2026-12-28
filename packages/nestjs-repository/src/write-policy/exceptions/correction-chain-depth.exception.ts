@@ -35,6 +35,6 @@ export class CorrectionChainDepthException extends RuntimeException {
     });
 
     this.context = { ...this.context, recordId, maxDepth };
-    this.errorCode = 'CORRECTION_CHAIN_DEPTH';
+    this.errorCode = 'CORRECTION_CHAIN_DEPTH_ERROR';
   }
 }

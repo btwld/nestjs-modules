@@ -10,6 +10,6 @@ export class UserPasswordHistoryViolationException extends UserException {
       originalError: options?.originalError,
       fault: 'client',
     });
-    this.errorCode = 'USER_PASSWORD_HISTORY_VIOLATION';
+    this.errorCode = 'USER_PASSWORD_HISTORY_VIOLATION_ERROR';
   }
 }

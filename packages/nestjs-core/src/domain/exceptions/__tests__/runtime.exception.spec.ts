@@ -11,7 +11,7 @@ describe(RuntimeException.name, () => {
     expect(exception).toBeInstanceOf(HttpException);
     expect(exception).toBeInstanceOf(RuntimeException);
     expect(exception.message).toEqual('Runtime Exception');
-    expect(exception.errorCode).toEqual('RUNTIME_EXCEPTION');
+    expect(exception.errorCode).toEqual('RUNTIME_ERROR');
     expect(exception.httpStatus).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
     expect(exception.getStatus()).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
     expect(exception.name).toEqual('RuntimeException');
@@ -130,7 +130,7 @@ describe(RuntimeException.name, () => {
         statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         message: 'Internal Server Error',
         error: 'Internal Server Error',
-        errorCode: 'RUNTIME_EXCEPTION',
+        errorCode: 'RUNTIME_ERROR',
       });
     });
 
@@ -170,7 +170,7 @@ describe(RuntimeException.name, () => {
         statusCode: HttpStatus.NOT_FOUND,
         message: 'the real message',
         error: 'Not Found',
-        errorCode: 'RUNTIME_EXCEPTION',
+        errorCode: 'RUNTIME_ERROR',
       });
     });
 
