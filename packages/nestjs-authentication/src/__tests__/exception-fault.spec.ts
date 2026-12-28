@@ -280,7 +280,7 @@ describe('exception fault classification', () => {
 
   // Pins each class to its code, so a changed code fails here.
   it.for(CASES)('$name has errorCode=$errorCode', ({ build, errorCode }, ctx) =>
-    covers('AUTHN-FEAT-030.proposal', (_ctx: unknown) => {
+    covers('AUTHN-FEAT-030', (_ctx: unknown) => {
       expect(build().errorCode).toEqual(errorCode);
       expect(errorCode).toMatch(/_ERROR$/);
     })(ctx),

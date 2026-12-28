@@ -205,36 +205,29 @@ describe('AuthLocalController (e2e)', () => {
       });
   });
 
-  it(
-    'POST auth/login empty password',
-    covers('AUTHN-SEC-002', async () => {
-      await supertest(app.getHttpServer())
+  // Refused before the strategy runs, with the module's own code, as every
+  // other sign-in refusal is.
+  it.for([
+    { name: 'an empty password', body: { ...LOGIN_SUCCESS, password: '' } },
+    { name: 'an empty username', body: { ...LOGIN_SUCCESS, username: '' } },
+    { name: 'no password', body: { username: LOGIN_SUCCESS.username } },
+    { name: 'no username', body: { password: LOGIN_SUCCESS.password } },
+  ])('POST auth/login with $name', ({ body: sent }, ctx) =>
+    covers('AUTHN-SEC-002', async (_ctx: unknown) => {
+      const { status, body } = await supertest(app.getHttpServer())
         .post('/auth/login')
-        .send({
-          ...LOGIN_SUCCESS,
-          password: '',
-        })
-        .then((response) => {
-          expect(response.body.message).toBe('Unauthorized');
-          expect(response.status).toBe(401);
-        });
-    }),
-  );
+        .send(sent);
 
-  it(
-    'POST auth/login empty username',
-    covers('AUTHN-SEC-002', async () => {
-      await supertest(app.getHttpServer())
-        .post('/auth/login')
-        .send({
-          ...LOGIN_SUCCESS,
-          username: '',
-        })
-        .then((response) => {
-          expect(response.body.message).toBe('Unauthorized');
-          expect(response.status).toBe(401);
-        });
-    }),
+      expect({ status, body }).toEqual({
+        status: 401,
+        body: {
+          statusCode: 401,
+          message: 'Unauthorized',
+          errorCode: 'AUTH_LOCAL_UNAUTHORIZED_ERROR',
+          error: 'Unauthorized',
+        },
+      });
+    })(ctx),
   );
 
   it(
