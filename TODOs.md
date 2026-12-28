@@ -65,33 +65,6 @@ done — see git history for what shipped. Reference notes that are not work liv
       - Should a guard that authenticates on its own (sign-in, refresh) be a distinct,
         named kind of route rather than public plus an `allow` entry?
       - Should the `disable` callback have to mark what it opens?
-  6. **Field-scoped allows on calls that name no fields** (S, security) — an allow
-      naming `fields` allows the whole call when that call names no columns (user,
-      2026-11-15). CASL counts a field-scoped allow on a check without a field, so
-      `{ action: 'delete', subject: 'order', fields: ['status'] }` allows the whole
-      delete, and the same goes for `softDelete`, `restore` and a domain operation
-      asserted with `assertAuthority`. Decide whether `authorityRuleProblems` should
-      refuse `fields` on actions that ask no columns, whether such an allow should count
-      only when the call names one of its fields, or whether today's behaviour stays and
-      is documented as the rule.
-  8. **Suspected bug: invitation Create/Delete always report `active: true`** (S,
-      unranked: found in the comment scrub 2026-11-15) — `invitationSchema` in
-      `packages/nestjs-invitation/src/infrastructure/schemas/invitation.schema.ts` gives
-      `active` a `.default(true)`. `active` is a derived getter on the `Invitation`
-      aggregate and isn't in `toPlain()`, so Create/Delete responses (built from
-      `toPlain()`) always say `true`, while List/Read report the stored value. A revoked
-      or accepted invitation deleted through CRUD is reported as active. No test
-      exercises that path.
-
-  9. **Role examples in core's TSDoc** (S, docs; 2026-11-23) — four TSDoc examples in
-      `nestjs-core` show role checks: `Spec.hasRole('admin')` in
-      `infrastructure/hook/decorators/specification.decorator.ts`, `hook.decorator.ts`
-      and `hook-method.decorator.ts`, and `user.role === 'admin'` in
-      `infrastructure/hook/specification/composite-specification.ts`. They ship in the
-      `.d.ts`, against CLAUDE.md rule 2 (role checks live only in README examples), and
-      `Spec.hasRole` names a helper that doesn't exist. Replace them with examples over
-      the implementer's own data.
-
  11. **Adapter-level tests for the untested refusal sites** (S, tests; 2026-11-23) — ten
       adapter refusals name the entity key but no test reaches them: TypeORM's
       always-false where with no columns, upsert leaving the key unset, no row after
@@ -100,12 +73,6 @@ done — see git history for what shipped. Reference notes that are not work liv
       date column, the guarded delete's conflict; Drizzle MySQL's create without its key.
       Test each through a subclass that forces the fault, asserting the message names the
       entity key, never the class, and the context holds both.
-
- 12. **Refuse at startup a verify feature whose confirm command has no handler** (S,
-      2026-11-27) — with `settings.mfa.verify` on and no handler registered for
-      `ports.user.confirmEmailCommand`, authentication starts, and every confirmation
-      fails with a 500 (`VerifyService` wraps the bus's error, so nothing leaks). Check
-      at startup that the bus has a handler for it and refuse to start otherwise.
 
 # Parked
 

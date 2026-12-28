@@ -33,9 +33,9 @@ export type HookMethodKeyType = string;
  * @BeforeFind()
  * addFilter(options) { ... }
  *
- * // Use with hook-specific spec override
- * @BeforeRemove(Spec.hasRole('admin'))
- * restrictDelete(entity) { ... }
+ * // Use with hook-specific spec override (a specification you write)
+ * @BeforeRemove(new HasTenantSpec())
+ * recordTenantRemoval(entity) { ... }
  *
  * // Multiple hooks on same method
  * @BeforeFind()

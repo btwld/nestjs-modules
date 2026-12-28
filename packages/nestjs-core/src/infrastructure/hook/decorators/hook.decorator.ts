@@ -51,11 +51,11 @@ function resolveHookType(type: string | { KEY: string }): string {
  *   addTenantFilter(options, ctx) { ... }
  * }
  *
- * // Hook with class-level spec
- * @Hook({ type: RepoHook, spec: Spec.hasRole('admin') })
- * export class AdminHook {
+ * // Hook with class-level spec (a specification you write)
+ * @Hook({ type: RepoHook, spec: new HasTenantSpec() })
+ * export class TenantAuditHook {
  *   @AfterCreate()
- *   logAdminAction(result, ctx) { ... }
+ *   logTenantAction(result, ctx) { ... }
  * }
  *
  * // Using subsystem-specific decorator (recommended)

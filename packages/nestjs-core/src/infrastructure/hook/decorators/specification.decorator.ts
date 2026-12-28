@@ -22,12 +22,13 @@ import { type SpecificationInterface } from '../interfaces/specification.interfa
  *
  * @example
  * ```typescript
- * // Class-level spec (applies to all methods)
+ * // Class-level spec (applies to all methods); HasTenantSpec is a
+ * // specification you write over your own context
  * @Hook()
- * @Specification(Spec.hasRole('admin'))
- * class AdminHook {
+ * @Specification(new HasTenantSpec())
+ * class TenantAuditHook {
  *   @AfterCreate()
- *   logAction() { ... }  // Uses Spec.hasRole('admin')
+ *   logAction() { ... }  // Uses HasTenantSpec
  * }
  *
  * // Method-level override
@@ -38,8 +39,8 @@ import { type SpecificationInterface } from '../interfaces/specification.interfa
  *   findHook() { ... }  // Uses Spec.always()
  *
  *   @BeforeRemove()
- *   @Specification(Spec.hasRole('admin'))  // Override for this method
- *   removeHook() { ... }  // Uses Spec.hasRole('admin')
+ *   @Specification(new HasTenantSpec())  // Override for this method
+ *   removeHook() { ... }  // Uses HasTenantSpec
  * }
  * ```
  */

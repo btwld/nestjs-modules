@@ -21,15 +21,15 @@ import { type SpecificationInterface } from '../interfaces/specification.interfa
  *   }
  * }
  *
- * class IsAdminSpec extends CompositeSpecification<User> {
+ * class IsVerifiedSpec extends CompositeSpecification<User> {
  *   isSatisfiedBy(user: User): boolean {
- *     return user.role === 'admin';
+ *     return user.emailVerified === true;
  *   }
  * }
  *
  * // Compose specifications using the Spec factory
- * const activeAdmin = Spec.and(new IsActiveSpec(), new IsAdminSpec());
- * const activeOrAdmin = Spec.or(new IsActiveSpec(), new IsAdminSpec());
+ * const activeVerified = Spec.and(new IsActiveSpec(), new IsVerifiedSpec());
+ * const activeOrVerified = Spec.or(new IsActiveSpec(), new IsVerifiedSpec());
  * const notActive = Spec.not(new IsActiveSpec());
  * ```
  */
