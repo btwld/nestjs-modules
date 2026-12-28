@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-024",
+  "at": "2026-12-28T14:37:18-05:00",
+  "title": "Sign-in and refresh routes pass requirePrivateWrites by their own guard",
+  "context": "# Sign-in and refresh routes pass requirePrivateWrites by their own guard\n\n## Context and Problem Statement\n\nCore's requirePrivateWrites flags every route marked public that may write, since anyone may call it. A sign-in or token refresh route is marked public, so the JWT guard lets callers without a token in, yet its own guard (LocalGuard, RefreshGuard) signs every caller in: no one writes through it anonymously. Each such route needed an allow entry, which named it open on purpose when it is not.\n\n## Decision Drivers\n\n- A route is open to anyone only when nothing on it authenticates; the audit should derive that from the route's guards, not from an allow list.\n- Core can't depend on the authentication module, so the fact has to be recorded in core.\n- A guard the public mark opens, such as the JWT guard applied to the route, signs nobody in there and must not count.\n\n## Considered Options\n\n- Keep allow entries for sign-in and refresh.\n- A named kind of route for guards that authenticate on their own.\n- Derive it from the guard: core records guard classes that always authenticate, and requirePrivateWrites lets a public write through when one is applied to the route or its controller.\n\n## Decision Outcome\n\nChosen option: \"Derive it from the guard\", as Marshall chose. Core exports markAlwaysAuthenticates and alwaysAuthenticates. AuthGuard() records every guard it builds without canDisable, since no mark opens one (AUTHN-SEC-031). Guards built with canDisable, AuthRouterGuard (it delegates to whatever guards the app configures) and guards marked @AuthenticationGuard() are not recorded.\n\n### Consequences\n\n- Good, because sign-in and refresh routes pass with no allow entry, and allow lists name only routes anyone may write through, such as sign-up.\n- Bad, because a guard of the app's own that always authenticates has to be recorded with markAlwaysAuthenticates, or its routes still need an allow entry.\n\n### Confirmation\n\nAUTHN-SEC-069, covered in require-private-writes.app.spec.ts: sign-in and refresh routes marked public pass with LocalGuard and RefreshGuard, and a public write guarded only by the JWT guard is flagged.\n",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-069",
+      "content": {
+        "text": "A guard built with AuthGuard() without canDisable counts for core's requirePrivateWrites as one that always authenticates, so a public write it guards passes; a guard built with canDisable does not count.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-031"
+        ]
+      }
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:785dfd06c32176c8aaee821eb2fe462130a748405ec6dc3dc11394388ba52c93"
+    }
+  ]
+}

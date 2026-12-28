@@ -736,7 +736,7 @@ route:
 
 | Rule | Added by | Passes when |
 | --- | --- | --- |
-| `requirePrivateWrites` | core | the route is not public, or only reads: `GET`, `HEAD`, `OPTIONS`, `SEARCH`, `PROPFIND` or `QUERY` |
+| `requirePrivateWrites` | core | the route is not public, only reads (`GET`, `HEAD`, `OPTIONS`, `SEARCH`, `PROPFIND` or `QUERY`), or has a guard that always authenticates |
 | `requireAuth` | `@concepta/nestjs-authentication` | an authentication guard runs on the route, or it is public |
 | `requireAcl` | `@concepta/nestjs-access-control` | the route has a grant decorator, or it is public |
 | `requireWriteGrants` | `@concepta/nestjs-access-control` | the route only reads, as for `requirePrivateWrites`, or none of its grants is `read` |
@@ -744,18 +744,20 @@ route:
 A route is public when it carries core's `@PublicRoute()`, which every
 `@AuthPublic()` form sets, `{ optional: true }` included. So a public route
 is also exempt from `requireAcl`: a missing grant there is not caught at
-startup. A public route that writes is caught, by `requirePrivateWrites`:
-list the ones open on purpose, such as sign-in and sign-up, in its `allow`.
-Public means marked, so a marked route that a guard of its own still
-authenticates, such as token refresh, is listed too. A write is open
-without being listed when it isn't marked and nothing authenticates it:
-exempted from `requireAuth`, or in an application without an
-authentication module:
+startup. A public route that writes is caught, by `requirePrivateWrites`,
+unless a guard applied to the route or its controller always authenticates:
+one that no mark opens, so it signs the caller in on public routes too. The
+authentication module's sign-in and refresh guards are such guards, so
+those routes need no entry; record a guard of your own with
+`markAlwaysAuthenticates(GuardClass)`. List the routes anyone may write
+through, such as sign-up, in its `allow`. A write is open without being
+listed when it isn't marked and nothing authenticates it: exempted from
+`requireAuth`, or in an application without an authentication module:
 
 ```ts
 CoreModule.forRoot({
   routeAudit: {
-    allow: { requirePrivateWrites: ['POST /auth/login', 'POST /signup'] },
+    allow: { requirePrivateWrites: ['POST /signup'] },
   },
 });
 ```
@@ -1474,6 +1476,8 @@ exercise correlation behavior directly.
 | `RouteAuditViolationInterface` | One finding: `route` (left out for the whole application) and `message`. |
 | `@PublicRoute()` | Marks a route or controller as open on purpose. Opens nothing by itself. |
 | `isPublicRoute(...targets)` | Whether a handler or controller carries `@PublicRoute()`. |
+| `markAlwaysAuthenticates(guard)` | Records a guard class that signs the caller in on every route it runs on, public or not. |
+| `alwaysAuthenticates(guard)` | Whether a guard class, or a class it extends, was recorded with `markAlwaysAuthenticates`. |
 | `RouteAuditFailedException` | Thrown at startup with every violation (`fault: 'usage'`). |
 
 ### Exceptions Exports

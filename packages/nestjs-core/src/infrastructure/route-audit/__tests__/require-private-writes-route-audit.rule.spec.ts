@@ -1,5 +1,6 @@
 import {
   All,
+  type CanActivate,
   Controller,
   Delete,
   Get,
@@ -10,12 +11,14 @@ import {
   RequestMapping,
   RequestMethod,
   type Type,
+  UseGuards,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { CoreModule } from '../../../core.module.js';
 import { PublicRoute } from '../decorators/public-route.decorator.js';
 import { type RouteAuditSettingsInterface } from '../interfaces/route-audit-settings.interface.js';
+import { markAlwaysAuthenticates } from '../utils/always-authenticates.util.js';
 
 @Controller('open')
 @PublicRoute()
@@ -66,7 +69,7 @@ async function boot(
 }
 
 const message =
-  'This public route takes writes, so anyone may call it. Sign its callers in, or allow the route under requirePrivateWrites if anyone may write through it, such as to sign in.';
+  'This public route takes writes, so anyone may call it. Sign its callers in, or allow the route under requirePrivateWrites if anyone may write through it, such as to sign up.';
 
 describe('requirePrivateWrites', () => {
   it('refuses every public route that may write, ALL included', async () => {
@@ -115,6 +118,79 @@ describe('requirePrivateWrites', () => {
     await expect(
       boot({}, [ReadsController, ClosedController]),
     ).resolves.toBeUndefined();
+  });
+
+  describe('a guard that always authenticates', () => {
+    class PasswordGuard implements CanActivate {
+      canActivate(): boolean {
+        return true;
+      }
+    }
+    markAlwaysAuthenticates(PasswordGuard);
+
+    class StrictPasswordGuard extends PasswordGuard {}
+
+    class OpenableGuard implements CanActivate {
+      canActivate(): boolean {
+        return true;
+      }
+    }
+
+    it('lets a public write through when applied to the route', async () => {
+      @Controller('auth')
+      class SignInController {
+        @Post('login')
+        @PublicRoute()
+        @UseGuards(PasswordGuard)
+        login(): void {}
+      }
+
+      await expect(boot({}, [SignInController])).resolves.toBeUndefined();
+    });
+
+    it('lets a public write through when applied to the controller', async () => {
+      @Controller('auth')
+      @PublicRoute()
+      @UseGuards(PasswordGuard)
+      class SignInController {
+        @Post('login')
+        login(): void {}
+      }
+
+      await expect(boot({}, [SignInController])).resolves.toBeUndefined();
+    });
+
+    it('counts for a guard that extends it', async () => {
+      @Controller('auth')
+      class SignInController {
+        @Post('login')
+        @PublicRoute()
+        @UseGuards(StrictPasswordGuard)
+        login(): void {}
+      }
+
+      await expect(boot({}, [SignInController])).resolves.toBeUndefined();
+    });
+
+    it('is the only guard that lets a public write through', async () => {
+      @Controller('auth')
+      class SignInController {
+        @Post('login')
+        @PublicRoute()
+        @UseGuards(OpenableGuard)
+        login(): void {}
+      }
+
+      const failure = await boot({}, [SignInController]).catch(
+        (error: unknown) => error,
+      );
+
+      expect(failure).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          `  - [requirePrivateWrites] POST /auth/login: ${message}`,
+      );
+    });
   });
 
   it('lets a public write listed in allow through', async () => {

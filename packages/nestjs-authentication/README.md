@@ -702,9 +702,13 @@ counts, so mark its routes `@AuthPublic({ optional: true })`: each route
 then declares that it is open. Marking a route public, `{ optional: true }`
 included, also exempts it from access control's `requireAcl` audit rule,
 so a missing grant there is not caught at startup. A public route that
-writes, such as a sign-in route marked `@AuthPublic()`, is caught by core's
-`requirePrivateWrites` until
-you allow it (see core's [Route Audit](../nestjs-core/README.md#route-audit)).
+writes is caught by core's `requirePrivateWrites` unless a guard on it
+always authenticates (see core's
+[Route Audit](../nestjs-core/README.md#route-audit)). Every guard built
+with `AuthGuard()` without `canDisable`, such as `LocalGuard` and
+`RefreshGuard`, does, so a sign-in or refresh route marked `@AuthPublic()`
+passes with no `allow` entry. The JWT guard doesn't: `@AuthPublic()` opens
+it.
 
 When more than one route is non-public and no authentication guard runs on
 any of them, globally or on the route, the rule reports one violation for
@@ -1687,7 +1691,9 @@ today:
 | Core's `@PublicRoute()` alone | The route audit counts the route as public, but it opens no guard. |
 
 The route audit reads only core's public-route mark, so it treats an optional
-route as public too.
+route as public too. A public write passes `requirePrivateWrites` when a
+guard on it is built without `canDisable`, since that guard still signs the
+caller in.
 
 ### Context Overlay
 

@@ -209,5 +209,9 @@ export { RouteAuditViolationInterface } from './infrastructure/route-audit/inter
 export { RouteAuditRuleProvider } from './infrastructure/route-audit/decorators/route-audit-rule-provider.decorator.js';
 export { PublicRoute } from './infrastructure/route-audit/decorators/public-route.decorator.js';
 export { isPublicRoute } from './infrastructure/route-audit/utils/is-public-route.util.js';
+export {
+  alwaysAuthenticates,
+  markAlwaysAuthenticates,
+} from './infrastructure/route-audit/utils/always-authenticates.util.js';
 export { isReadMethod } from './infrastructure/route-audit/utils/is-read-method.util.js';
 export { RouteAuditFailedException } from './infrastructure/route-audit/exceptions/route-audit-failed.exception.js';

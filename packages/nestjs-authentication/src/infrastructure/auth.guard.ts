@@ -9,7 +9,10 @@ import {
 import { Reflector } from '@nestjs/core';
 import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 
-import { requireAppContext } from '@concepta/nestjs-core';
+import {
+  markAlwaysAuthenticates,
+  requireAppContext,
+} from '@concepta/nestjs-core';
 
 import {
   AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,
@@ -130,6 +133,12 @@ export const AuthGuard = (
   }
 
   markAuthenticationGuard(AuthGuard);
+
+  // No mark opens a guard built without canDisable, so it signs the caller
+  // in on public routes too.
+  if (options.canDisable !== true) {
+    markAlwaysAuthenticates(AuthGuard);
+  }
 
   return AuthGuard;
 };
