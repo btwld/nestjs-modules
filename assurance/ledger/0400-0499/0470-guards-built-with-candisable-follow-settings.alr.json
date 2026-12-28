@@ -1,0 +1,30 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-021",
+  "at": "2026-12-28T12:51:33-05:00",
+  "title": "Guards built with canDisable follow settings.guards",
+  "context": "\n# Guards built with canDisable follow settings.guards\n\n## Context and Problem Statement\n\nAUTHN-FEAT-010 was imported as a proposal: the code does it, but no decision had settled it. A guard built with `canDisable` (the JWT guard) lets every call through when `settings.guards.enable` is false, and lets a call through when the `settings.guards.disable` callback returns true for it. A guard built without it (`LocalGuard`, `RefreshGuard`) authenticates whatever the settings say.\n\n## Decision Drivers\n\n- A claim is settled only when it holds: the guard does this today, and the claims it rests on are settled. Without settings.guards nothing is opened (AUTHN-SEC-055), and the route audit reports guards turned off application-wide (AUTHN-SEC-056).\n\n## Considered Options\n\n- Settle the claim as proposed.\n- Leave it open.\n\n## Decision Outcome\n\nChosen option: \"Settle the claim as proposed\", because the code meets it and what it depends on is settled. The meaning of a public route as a whole stays open as its own backlog item.\n\n### Consequences\n\n- Good, because the switch every application-wide opening goes through is now a settled behaviour.\n- Bad, because both settings still open routes with no mark on them; that is the open \"public route\" question, not this decision's.\n\n### Confirmation\n\nAUTHN-FEAT-010, covered in guards.policy.spec.ts (the enable flag applied, and the disable callback applied).\n",
+  "settles": [
+    {
+      "claim": "AUTHN-FEAT-010",
+      "content": {
+        "text": "settings.guards.enable turns guards built with canDisable off for every call, and settings.guards.disable for the calls it chooses.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/guards.policy.ts#GuardsPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-055",
+          "AUTHN-SEC-056"
+        ]
+      }
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a2f45eb48e6db53bd8a1e14ee719abe6fe2df693cb0dc1c4a981882b551106ff"
+    }
+  ]
+}
