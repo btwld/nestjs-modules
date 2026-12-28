@@ -1,6 +1,6 @@
 # Ranked backlog
 
-Single priority order (re-ranked 2026-10-16), ranked by (impact of leaving it undone)
+Single priority order, ranked by (impact of leaving it undone)
 vs (effort × blast radius): repository work first, then test flakes, then the rest.
 Effort tags: S/M/L. Completed items are removed from this list rather than marked
 done — see git history for what shipped. Reference notes that are not work live under
@@ -38,7 +38,7 @@ done — see git history for what shipped. Reference notes that are not work liv
       correctly, or confirm 4.5.x's behavior is actually fine and the tests need
       updating, then widen the range back.
 
-  5. **One meaning for "public route"** (M, DX) — "public" means different things
+  4. **One meaning for "public route"** (M, DX) — "public" means different things
       depending on who reads it (user, 2026-11-15). Review them and settle on one
       notion every module reads the same way. Today:
       - core's `@PublicRoute()` is an audit mark only and opens nothing; core reads it with
@@ -65,7 +65,7 @@ done — see git history for what shipped. Reference notes that are not work liv
       - Should a guard that authenticates on its own (sign-in, refresh) be a distinct,
         named kind of route rather than public plus an `allow` entry?
       - Should the `disable` callback have to mark what it opens?
- 11. **Adapter-level tests for the untested refusal sites** (S, tests; 2026-11-23) — ten
+  5. **Adapter-level tests for the untested refusal sites** (S, tests; 2026-11-23) — ten
       adapter refusals name the entity key but no test reaches them: TypeORM's
       always-false where with no columns, upsert leaving the key unset, no row after
       upsert, no row on the re-read, no primary key column; Drizzle's relation reaching
