@@ -136,7 +136,7 @@ describe(CacheRepository.name, () => {
 
   describe('remove', () => {
     it('should delete the plain entity', async () => {
-      mockRepoInterface.delete.mockResolvedValue(undefined as never);
+      mockRepoInterface.delete.mockResolvedValue(mockEntity);
 
       const cache = toCacheDomain(mockEntity);
       await repo.remove(ctx, cache);
@@ -180,7 +180,7 @@ describe(CacheRepository.name, () => {
 
   describe('softDelete', () => {
     it('should soft delete the entity as read, then stamp the aggregate', async () => {
-      mockRepoInterface.softDelete.mockResolvedValue(undefined as never);
+      mockRepoInterface.softDelete.mockResolvedValue(mockEntity);
 
       const cache = toCacheDomain(mockEntity);
       const asRead = mapper.toPersistence(cache);

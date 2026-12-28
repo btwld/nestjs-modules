@@ -29,7 +29,7 @@ describe('createOtpRepositoryProvider', () => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
     const factory = (provider as { useFactory: Function }).useFactory;
 
-    const mockRepository = {} as never;
+    const mockRepository = {};
     const mockMapper = new OtpMapper();
 
     const result = factory(mockRepository, mockMapper);

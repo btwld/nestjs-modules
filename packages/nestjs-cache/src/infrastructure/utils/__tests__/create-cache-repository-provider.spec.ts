@@ -50,7 +50,7 @@ describe('createCacheRepositoryProvider', () => {
       useFactory: (...args: unknown[]) => unknown;
     };
 
-    const mockRepo = {} as never;
+    const mockRepo = {};
     const mockMapper = new CacheMapper();
     const result = provider.useFactory(mockRepo, mockMapper, null);
 

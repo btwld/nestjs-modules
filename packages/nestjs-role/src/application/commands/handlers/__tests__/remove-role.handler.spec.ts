@@ -23,7 +23,7 @@ describe(RemoveRoleHandler.name, () => {
 
     handler = new RemoveRoleHandler(
       createMockRoleRepositoryResolver(mockRepo),
-      transaction as never,
+      transaction,
     );
   });
 

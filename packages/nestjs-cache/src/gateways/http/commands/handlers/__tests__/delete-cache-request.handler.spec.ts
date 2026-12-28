@@ -16,7 +16,7 @@ describe(DeleteCacheRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new DeleteCacheRequestHandler(commandBus as never);
+    handler = new DeleteCacheRequestHandler(commandBus);
   });
 
   it('should return null when returnDeleted is false', async () => {
@@ -29,7 +29,7 @@ describe(DeleteCacheRequestHandler.name, () => {
       params: { id: 'test-id' },
       operation: Operation.Delete,
       options: { route: { returnDeleted: false } },
-    }) as never;
+    });
 
     const result = await handler.execute(
       new CrudDeleteCommand<CacheInterface>(context),
@@ -48,7 +48,7 @@ describe(DeleteCacheRequestHandler.name, () => {
       params: { id: 'test-id' },
       operation: Operation.Delete,
       options: { route: { returnDeleted: true } },
-    }) as never;
+    });
 
     const result = await handler.execute(
       new CrudDeleteCommand<CacheInterface>(context),
@@ -68,7 +68,7 @@ describe(DeleteCacheRequestHandler.name, () => {
       params: { id: 'test-id' },
       operation: Operation.SoftDelete,
       options: { route: { returnDeleted: false } },
-    }) as never;
+    });
 
     await handler.execute(new CrudDeleteCommand<CacheInterface>(context));
 
@@ -81,7 +81,7 @@ describe(DeleteCacheRequestHandler.name, () => {
       params: { id: 42 },
       operation: Operation.Delete,
       options: { route: { returnDeleted: false } },
-    }) as never;
+    });
 
     await expect(
       handler.execute(new CrudDeleteCommand<CacheInterface>(context)),

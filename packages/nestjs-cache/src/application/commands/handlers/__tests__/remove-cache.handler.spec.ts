@@ -21,7 +21,7 @@ describe(RemoveCacheHandler.name, () => {
 
     handler = new RemoveCacheHandler(
       createMockRepositoryResolver(mockRepo),
-      transaction as never,
+      transaction,
     );
   });
 

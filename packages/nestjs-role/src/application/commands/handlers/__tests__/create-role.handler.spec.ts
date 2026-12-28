@@ -22,8 +22,8 @@ describe(CreateRoleHandler.name, () => {
 
     handler = new CreateRoleHandler(
       createMockRoleRepositoryResolver(mockRepo),
-      transaction as never,
-      createMockEventPublisher() as never,
+      transaction,
+      createMockEventPublisher(),
     );
   });
 

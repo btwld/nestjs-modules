@@ -24,8 +24,8 @@ describe(UpsertCacheHandler.name, () => {
 
     handler = new UpsertCacheHandler(
       createMockRepositoryResolver(mockRepo),
-      transaction as never,
-      createMockEventPublisher() as never,
+      transaction,
+      createMockEventPublisher(),
       policy,
     );
   });

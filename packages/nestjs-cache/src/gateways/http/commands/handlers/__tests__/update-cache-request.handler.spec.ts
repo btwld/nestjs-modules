@@ -17,7 +17,7 @@ describe(UpdateCacheRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new UpdateCacheRequestHandler(commandBus as never);
+    handler = new UpdateCacheRequestHandler(commandBus);
   });
 
   it('should return a plain object from toPlain()', async () => {
@@ -28,7 +28,7 @@ describe(UpdateCacheRequestHandler.name, () => {
     const context = createMockCacheContext({
       entity: 'UserCache',
       params: { id: 'test-id' },
-    }) as never;
+    });
     const dto: CacheUpdatableInterface = {
       data: 'updated-data',
       expiresIn: null,
@@ -52,7 +52,7 @@ describe(UpdateCacheRequestHandler.name, () => {
     const context = createMockCacheContext({
       entity: 'UserCache',
       params: { id: 123 },
-    }) as never;
+    });
     const dto: CacheUpdatableInterface = {
       data: 'd',
       expiresIn: null,

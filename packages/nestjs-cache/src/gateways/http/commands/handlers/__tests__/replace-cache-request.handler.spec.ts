@@ -17,7 +17,7 @@ describe(ReplaceCacheRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new ReplaceCacheRequestHandler(commandBus as never);
+    handler = new ReplaceCacheRequestHandler(commandBus);
   });
 
   it('should return a plain object from toPlain()', async () => {
@@ -28,7 +28,7 @@ describe(ReplaceCacheRequestHandler.name, () => {
     const context = createMockCacheContext({
       entity: 'UserCache',
       params: { id: 'test-id' },
-    }) as never;
+    });
     const dto: CacheCreatableInterface = {
       key: 'test-key',
       type: 'test-type',
@@ -55,7 +55,7 @@ describe(ReplaceCacheRequestHandler.name, () => {
     const context = createMockCacheContext({
       entity: 'UserCache',
       params: { id: undefined },
-    }) as never;
+    });
     const dto: CacheCreatableInterface = {
       key: 'k',
       type: 't',

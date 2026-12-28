@@ -23,8 +23,8 @@ describe(AssignRolesHandler.name, () => {
 
     handler = new AssignRolesHandler(
       createMockAssignmentRepositoryResolver(mockRepo),
-      transaction as never,
-      createMockEventPublisher() as never,
+      transaction,
+      createMockEventPublisher(),
     );
   });
 

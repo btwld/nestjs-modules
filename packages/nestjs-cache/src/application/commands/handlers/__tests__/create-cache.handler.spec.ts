@@ -24,8 +24,8 @@ describe(CreateCacheHandler.name, () => {
 
     handler = new CreateCacheHandler(
       createMockRepositoryResolver(mockRepo),
-      transaction as never,
-      createMockEventPublisher() as never,
+      transaction,
+      createMockEventPublisher(),
       policy,
     );
   });

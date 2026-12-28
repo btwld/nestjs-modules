@@ -1,15 +1,21 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
+import { mockDeep } from 'vitest-mock-extended';
+
+import { type CanActivate, type ExecutionContext } from '@nestjs/common';
 
 import { GuardsPolicy } from '../guards.policy.js';
 
 describe(GuardsPolicy.name, () => {
+  const context = mockDeep<ExecutionContext>();
+  const guard: CanActivate = { canActivate: () => true };
+
   it(
     'should default enable to true and disable to always-false fn',
     covers('AUTHN-SEC-055', () => {
       const policy = new GuardsPolicy();
 
       expect(policy.enable).toBe(true);
-      expect(policy.disable({} as never, {} as never)).toBe(false);
+      expect(policy.disable(context, guard)).toBe(false);
     }),
   );
 
@@ -26,7 +32,7 @@ describe(GuardsPolicy.name, () => {
     const disableFn = vi.fn().mockReturnValue(true);
     const policy = new GuardsPolicy({ disable: disableFn });
 
-    const result = policy.disable({} as never, {} as never);
+    const result = policy.disable(context, guard);
 
     expect(result).toBe(true);
     expect(disableFn).toHaveBeenCalledTimes(1);
@@ -36,6 +42,6 @@ describe(GuardsPolicy.name, () => {
     const policy = new GuardsPolicy({});
 
     expect(policy.enable).toBe(true);
-    expect(policy.disable({} as never, {} as never)).toBe(false);
+    expect(policy.disable(context, guard)).toBe(false);
   });
 });

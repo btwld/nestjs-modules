@@ -21,7 +21,7 @@ describe(SoftDeleteCacheHandler.name, () => {
 
     handler = new SoftDeleteCacheHandler(
       createMockRepositoryResolver(mockRepo),
-      transaction as never,
+      transaction,
     );
   });
 

@@ -48,7 +48,7 @@ describe('CrudAdapter', () => {
   beforeAll(() => {
     const repo = createMockRepository<TestEntity>({
       name: 'TestEntity',
-      type: TestEntityClass as never,
+      type: TestEntityClass,
       columns: [
         { name: 'id', isPrimary: true, isRemoveDate: false, isVersion: false },
         {
@@ -880,13 +880,14 @@ describe('CrudAdapter', () => {
     it('should return undefined for non-object input', () => {
       const ctx = mockCrudContext();
       expect(
-        adapter.prepareEntityBeforeSave(null as never, ctx),
+        // @ts-expect-error a body that is not an object, as a client may send
+        adapter.prepareEntityBeforeSave(null, ctx),
       ).toBeUndefined();
     });
 
     it('should return an empty payload for an empty object (#466)', () => {
       const ctx = mockCrudContext();
-      expect(adapter.prepareEntityBeforeSave({} as never, ctx)).toEqual({});
+      expect(adapter.prepareEntityBeforeSave({}, ctx)).toEqual({});
     });
 
     it('should return the dto field values', () => {

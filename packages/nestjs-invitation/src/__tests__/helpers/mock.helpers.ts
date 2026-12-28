@@ -1,9 +1,11 @@
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
+import { ActionEnum, AppContextHost, Operation } from '@concepta/nestjs-core';
 import {
   createMockCommandBus,
   createMockEventPublisher,
 } from '@concepta/nestjs-core/testing';
+import { type CrudContextInterface, CrudCtx } from '@concepta/nestjs-crud';
 import { createMockTransaction } from '@concepta/nestjs-repository/testing';
 
 import { type Invitation } from '../../domain/aggregates/invitation.js';
@@ -45,6 +47,34 @@ export function createMockInvitationEntity(
     version: 1,
     ...overrides,
   };
+}
+
+/** A CRUD request context for the invitation entity, as a route hands it in. */
+export function createMockCrudContext(
+  crudOverrides: Partial<CrudContextInterface> = {},
+) {
+  const ctx = new AppContextHost();
+
+  ctx.defineOverlay(CrudCtx, {
+    entity: crudOverrides.entity ?? 'invitation',
+    params: crudOverrides.params ?? {},
+    query: crudOverrides.query ?? {
+      fields: [],
+      search: undefined,
+      filter: [],
+      or: [],
+      sort: [],
+      limit: undefined,
+      offset: undefined,
+      page: undefined,
+      includeDeleted: undefined,
+    },
+    options: crudOverrides.options ?? {},
+    operation: crudOverrides.operation ?? Operation.Read,
+    action: crudOverrides.action ?? ActionEnum.READ,
+  });
+
+  return ctx.require(CrudCtx).withCrud();
 }
 
 const invitationMapper = new InvitationMapper();

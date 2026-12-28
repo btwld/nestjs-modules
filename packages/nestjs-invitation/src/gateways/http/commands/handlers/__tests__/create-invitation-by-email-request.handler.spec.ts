@@ -1,5 +1,6 @@
 import {
   createMockCommandBus,
+  createMockCrudContext,
   createMockInvitationEntity,
   toInvitationDomain,
 } from '../../../../../__tests__/helpers/mock.helpers.js';
@@ -13,14 +14,14 @@ describe(CreateInvitationByEmailRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new CreateInvitationByEmailRequestHandler(commandBus as never);
+    handler = new CreateInvitationByEmailRequestHandler(commandBus);
   });
 
   it('should return a plain object from toPlain()', async () => {
     const entity = createMockInvitationEntity();
     commandBus.execute.mockResolvedValue(toInvitationDomain(entity));
 
-    const context = { entity: 'invitation' } as never;
+    const context = createMockCrudContext();
     const dto = {
       email: 'test@example.com',
       category: 'user',

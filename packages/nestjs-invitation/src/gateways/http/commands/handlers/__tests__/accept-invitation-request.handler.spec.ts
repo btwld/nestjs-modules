@@ -3,6 +3,7 @@ import { HttpStatus } from '@nestjs/common';
 import { createMockCommandBus } from '@concepta/nestjs-core/testing';
 
 import {
+  createMockCrudContext,
   createMockInvitationEntity,
   toInvitationDomain,
 } from '../../../../../__tests__/helpers/mock.helpers.js';
@@ -18,17 +19,14 @@ describe(AcceptInvitationRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new AcceptInvitationRequestHandler(commandBus as never);
+    handler = new AcceptInvitationRequestHandler(commandBus);
   });
 
   it('should not throw when acceptance succeeds', async () => {
     const invitation = toInvitationDomain(createMockInvitationEntity());
     commandBus.execute.mockResolvedValue(invitation);
 
-    const context = {
-      entity: 'invitation',
-      params: { code: 'test-code' },
-    } as never;
+    const context = createMockCrudContext({ params: { code: 'test-code' } });
     const dto: InvitationAcceptableInterface = {
       passcode: 'test-passcode',
       payload: { newPassword: 'secret123' },
@@ -44,10 +42,7 @@ describe(AcceptInvitationRequestHandler.name, () => {
   it('should throw InvitationNotAcceptedException when acceptance returns null', async () => {
     commandBus.execute.mockResolvedValue(null);
 
-    const context = {
-      entity: 'invitation',
-      params: { code: 'test-code' },
-    } as never;
+    const context = createMockCrudContext({ params: { code: 'test-code' } });
     const dto: InvitationAcceptableInterface = {
       passcode: 'wrong-passcode',
     };
@@ -60,10 +55,7 @@ describe(AcceptInvitationRequestHandler.name, () => {
   it('should throw a client-fault BAD_REQUEST when acceptance returns null', async () => {
     commandBus.execute.mockResolvedValue(null);
 
-    const context = {
-      entity: 'invitation',
-      params: { code: 'test-code' },
-    } as never;
+    const context = createMockCrudContext({ params: { code: 'test-code' } });
     const dto: InvitationAcceptableInterface = {
       passcode: 'wrong-passcode',
     };
@@ -84,10 +76,7 @@ describe(AcceptInvitationRequestHandler.name, () => {
     const originalError = new Error('domain error');
     commandBus.execute.mockRejectedValue(originalError);
 
-    const context = {
-      entity: 'invitation',
-      params: { code: 'test-code' },
-    } as never;
+    const context = createMockCrudContext({ params: { code: 'test-code' } });
     const dto: InvitationAcceptableInterface = {
       passcode: 'test-passcode',
     };
@@ -100,10 +89,7 @@ describe(AcceptInvitationRequestHandler.name, () => {
   it('should throw an internal-fault 500 when the command throws an unexpected error', async () => {
     commandBus.execute.mockRejectedValue(new Error('domain error'));
 
-    const context = {
-      entity: 'invitation',
-      params: { code: 'test-code' },
-    } as never;
+    const context = createMockCrudContext({ params: { code: 'test-code' } });
     const dto: InvitationAcceptableInterface = {
       passcode: 'test-passcode',
     };
@@ -125,10 +111,7 @@ describe(AcceptInvitationRequestHandler.name, () => {
       new InvitationNotFoundException('test-code'),
     );
 
-    const context = {
-      entity: 'invitation',
-      params: { code: 'test-code' },
-    } as never;
+    const context = createMockCrudContext({ params: { code: 'test-code' } });
     const dto: InvitationAcceptableInterface = {
       passcode: 'test-passcode',
     };

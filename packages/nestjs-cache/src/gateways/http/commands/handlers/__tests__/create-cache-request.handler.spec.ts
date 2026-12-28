@@ -17,14 +17,14 @@ describe(CreateCacheRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new CreateCacheRequestHandler(commandBus as never);
+    handler = new CreateCacheRequestHandler(commandBus);
   });
 
   it('should return a plain object from toPlain()', async () => {
     const entity = createMockCacheEntity();
     commandBus.execute.mockResolvedValue(toCacheDomain(entity));
 
-    const context = createMockCacheContext({ entity: 'UserCache' }) as never;
+    const context = createMockCacheContext({ entity: 'UserCache' });
     const dto: CacheCreatableInterface = {
       key: 'test-key',
       type: 'test-type',

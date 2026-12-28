@@ -14,7 +14,10 @@ import {
 import { InvitationNotFoundException } from '../../../application/exceptions/invitation-not-found.exception.js';
 import { InvitationUserUndefinedException } from '../../../application/exceptions/invitation-user-undefined.exception.js';
 import { Invitation } from '../../aggregates/invitation.js';
-import { type InvitationOtpPort } from '../../ports/invitation-otp.port.js';
+import {
+  type InvitationOtpInterface,
+  type InvitationOtpPort,
+} from '../../ports/invitation-otp.port.js';
 import { type InvitationUserPort } from '../../ports/invitation-user.port.js';
 import { InvitationService } from '../invitation.service.js';
 
@@ -27,6 +30,14 @@ describe(InvitationService.name, () => {
   let trxHandle: ReturnType<typeof createMockTransaction>['trxHandle'];
 
   const mockUser = { id: 'test-user-id', email: 'test@example.com' };
+  const mockOtp: InvitationOtpInterface = {
+    category: 'user',
+    type: 'uuid',
+    passcode: 'abc',
+    expirationDate: new Date(),
+    active: true,
+    assigneeId: 'test-user-id',
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -42,8 +53,8 @@ describe(InvitationService.name, () => {
 
     service = new InvitationService(
       mockRepo,
-      transaction as never,
-      eventPublisher as never,
+      transaction,
+      eventPublisher,
       mockOtpPort,
       mockUserPort,
     );
@@ -58,11 +69,8 @@ describe(InvitationService.name, () => {
     };
 
     beforeEach(() => {
-      mockUserPort.getById.mockResolvedValue(mockUser as never);
-      mockOtpPort.create.mockResolvedValue({
-        passcode: 'abc',
-        expirationDate: new Date(),
-      } as never);
+      mockUserPort.getById.mockResolvedValue(mockUser);
+      mockOtpPort.create.mockResolvedValue(mockOtp);
     });
 
     it('should create, save, and send an invitation', async () => {
@@ -88,12 +96,12 @@ describe(InvitationService.name, () => {
     it('should create OTP, find user, and register commit/rollback', async () => {
       const invitation = toInvitationDomain(createMockInvitationEntity());
 
-      const otp = {
+      mockOtpPort.create.mockResolvedValue({
+        ...mockOtp,
         passcode: 'abc123',
         expirationDate: new Date('2026-02-01'),
-      };
-      mockOtpPort.create.mockResolvedValue(otp as never);
-      mockUserPort.getById.mockResolvedValue(mockUser as never);
+      });
+      mockUserPort.getById.mockResolvedValue(mockUser);
 
       await service.send(ctx, invitation);
 
@@ -143,11 +151,8 @@ describe(InvitationService.name, () => {
     it('should fetch invitation and delegate to send', async () => {
       const invitation = toInvitationDomain(createMockInvitationEntity());
       mockRepo.get.mockResolvedValue(invitation);
-      mockUserPort.getById.mockResolvedValue(mockUser as never);
-      mockOtpPort.create.mockResolvedValue({
-        passcode: 'abc',
-        expirationDate: new Date(),
-      } as never);
+      mockUserPort.getById.mockResolvedValue(mockUser);
+      mockOtpPort.create.mockResolvedValue(mockOtp);
 
       await service.sendById(ctx, 'test-id');
 
@@ -171,10 +176,10 @@ describe(InvitationService.name, () => {
     it('should return the accepted invitation when OTP is valid', async () => {
       const invitation = toInvitationDomain(createMockInvitationEntity());
       mockRepo.findOneByCode.mockResolvedValue(invitation);
-      mockUserPort.getById.mockResolvedValue(mockUser as never);
+      mockUserPort.getById.mockResolvedValue(mockUser);
       mockOtpPort.consume.mockResolvedValue({
         assigneeId: 'test-user-id',
-      } as never);
+      });
 
       // revokeByUserId will find invitations directly (no user lookup)
       mockRepo.findAllByUserAndCategory.mockResolvedValue([]);
@@ -194,7 +199,7 @@ describe(InvitationService.name, () => {
     it('should return null when OTP returns null', async () => {
       const invitation = toInvitationDomain(createMockInvitationEntity());
       mockRepo.findOneByCode.mockResolvedValue(invitation);
-      mockUserPort.getById.mockResolvedValue(mockUser as never);
+      mockUserPort.getById.mockResolvedValue(mockUser);
       mockOtpPort.consume.mockResolvedValue(null);
 
       const result = await service.accept(ctx, 'test-code', 'bad');
@@ -218,10 +223,10 @@ describe(InvitationService.name, () => {
       );
 
       mockRepo.findOneByCode.mockResolvedValue(invitation);
-      mockUserPort.getById.mockResolvedValue(mockUser as never);
+      mockUserPort.getById.mockResolvedValue(mockUser);
       mockOtpPort.consume.mockResolvedValue({
         assigneeId: 'test-user-id',
-      } as never);
+      });
       mockRepo.findAllByUserAndCategory.mockResolvedValue([sibling]);
 
       await service.accept(ctx, 'test-code', 'abc123');
@@ -233,7 +238,7 @@ describe(InvitationService.name, () => {
 
   describe('revokeByEmail', () => {
     it('should revoke active invitations for user+category', async () => {
-      mockUserPort.getByEmail.mockResolvedValue(mockUser as never);
+      mockUserPort.getByEmail.mockResolvedValue(mockUser);
 
       const inv1 = toInvitationDomain(
         createMockInvitationEntity({ id: 'inv-1' }),
@@ -260,7 +265,7 @@ describe(InvitationService.name, () => {
     });
 
     it('should return early when no invitations found', async () => {
-      mockUserPort.getByEmail.mockResolvedValue(mockUser as never);
+      mockUserPort.getByEmail.mockResolvedValue(mockUser);
       mockRepo.findAllByUserAndCategory.mockResolvedValue([]);
 
       await service.revokeByEmail(ctx, 'test@example.com', 'user');

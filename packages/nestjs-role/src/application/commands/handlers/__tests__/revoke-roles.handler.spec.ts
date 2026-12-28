@@ -27,8 +27,8 @@ describe(RevokeRolesHandler.name, () => {
 
     handler = new RevokeRolesHandler(
       createMockAssignmentRepositoryResolver(mockRepo),
-      transaction as never,
-      createMockEventPublisher() as never,
+      transaction,
+      createMockEventPublisher(),
     );
   });
 

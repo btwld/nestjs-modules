@@ -2,6 +2,7 @@ import { Operation } from '@concepta/nestjs-core';
 
 import {
   createMockCommandBus,
+  createMockCrudContext,
   createMockInvitationEntity,
   toInvitationDomain,
 } from '../../../../../__tests__/helpers/mock.helpers.js';
@@ -15,7 +16,7 @@ describe(DeleteInvitationRequestHandler.name, () => {
 
   beforeEach(() => {
     commandBus = createMockCommandBus();
-    handler = new DeleteInvitationRequestHandler(commandBus as never);
+    handler = new DeleteInvitationRequestHandler(commandBus);
   });
 
   it('should return null when returnDeleted is false', async () => {
@@ -23,12 +24,11 @@ describe(DeleteInvitationRequestHandler.name, () => {
       toInvitationDomain(createMockInvitationEntity()),
     );
 
-    const context = {
-      entity: 'Invitation',
+    const context = createMockCrudContext({
       params: { id: 'test-id' },
       operation: Operation.Delete,
       options: { route: { returnDeleted: false } },
-    } as never;
+    });
 
     const result = await handler.execute(new DeleteInvitationRequest(context));
 
@@ -62,12 +62,11 @@ describe(DeleteInvitationRequestHandler.name, () => {
         ),
       );
 
-      const context = {
-        entity: 'Invitation',
+      const context = createMockCrudContext({
         params: { id: 'test-id' },
         operation: Operation.Delete,
         options: { route: { returnDeleted: true } },
-      } as never;
+      });
 
       const result = await handler.execute(
         new DeleteInvitationRequest(context),
@@ -85,12 +84,11 @@ describe(DeleteInvitationRequestHandler.name, () => {
   );
 
   it('should throw when id is not a string', async () => {
-    const context = {
-      entity: 'Invitation',
+    const context = createMockCrudContext({
       params: { id: 42 },
       operation: Operation.Delete,
       options: { route: { returnDeleted: false } },
-    } as never;
+    });
 
     await expect(
       handler.execute(new DeleteInvitationRequest(context)),

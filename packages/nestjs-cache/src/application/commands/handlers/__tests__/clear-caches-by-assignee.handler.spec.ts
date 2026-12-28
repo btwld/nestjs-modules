@@ -18,7 +18,7 @@ describe(ClearCachesByAssigneeHandler.name, () => {
 
     handler = new ClearCachesByAssigneeHandler(
       createMockRepositoryResolver(mockRepo),
-      transaction as never,
+      transaction,
     );
   });
 
