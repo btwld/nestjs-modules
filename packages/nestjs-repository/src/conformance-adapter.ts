@@ -9,6 +9,7 @@
  */
 
 export { runRepositoryConformance } from './conformance/run-repository-conformance.js';
+export { tagConformanceSections } from './conformance/tag-conformance-sections.js';
 export {
   ConformanceHarnessInterface,
   ConformanceFixtureBinding,

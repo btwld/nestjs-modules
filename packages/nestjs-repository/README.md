@@ -517,6 +517,28 @@ The suite builds one application per harness and imports nothing from a
 test runner. Test your adapter's own options and behaviour in your own specs,
 on top of it.
 
+To record which of your own requirements a run checks, wrap the runner's
+functions with `tagConformanceSections`, from the same entry point. It
+hands each case to your function
+with the name of its section (`metadata`, `read translation`, `counts`,
+`writes`, `transactions`, `eager results`, `errors`), and registers what
+you return:
+
+```ts
+import {
+  runRepositoryConformance,
+  tagConformanceSections,
+} from '@concepta/nestjs-repository/conformance/adapter';
+
+runRepositoryConformance(
+  harness,
+  tagConformanceSections(
+    { describe, it, beforeAll, afterAll, beforeEach },
+    (section, fn) => (section === 'writes' ? withRequirement('WRITES', fn) : fn),
+  ),
+);
+```
+
 ### Soft-Deleted Immutability
 
 A soft-deleted row is immutable: `update`, `replace`, and `upsert` all reject
@@ -3638,7 +3660,7 @@ also exported for manual provider wiring.
 | Import Path | Contents |
 | --- | --- |
 | `@concepta/nestjs-repository` | Module, adapter, repository interfaces, Where/OrderBy builders, transaction management, hooks, federation, decorators, exceptions |
-| `@concepta/nestjs-repository/conformance/adapter` | `runRepositoryConformance`, the harness, capability and fixture interfaces. See [Testing Your Adapter](#testing-your-adapter) |
+| `@concepta/nestjs-repository/conformance/adapter` | `runRepositoryConformance`, `tagConformanceSections`, the harness, capability and fixture interfaces. See [Testing Your Adapter](#testing-your-adapter) |
 | `@concepta/nestjs-repository/optional/casl` | `CaslAuthority`, `CaslAuthorityOptionsInterface`, `CaslAuthorityRulesInterface`, `CaslAuthorityRulesInvalidException`. Requires `@casl/ability` — see [Rules with CASL](#rules-with-casl) |
 | `@concepta/nestjs-repository/optional/outbox` | `DurableMessaging`, `DurableMessagingModule`, `DurableMessagingOptionsInterface`, `DurableDriverInterface`, `DurableBindingInterface`, `UnsupportedDurableDriverException`. Requires `@nestjs/outbox` |
 | `@concepta/nestjs-repository/testing` | `createMockTransaction`, `createMockRepository`, `MockTransactionHandle`. Requires `vitest` and `vitest-mock-extended` |

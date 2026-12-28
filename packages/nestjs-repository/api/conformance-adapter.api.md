@@ -225,6 +225,9 @@ export interface ConformanceUniqueItemInterface {
 // @public
 export function runRepositoryConformance<Adapter extends RepositoryAdapterInterface>(harness: ConformanceHarnessInterface<Adapter>, test: ConformanceTestApiInterface): void;
 
+// @public
+export function tagConformanceSections(test: ConformanceTestApiInterface, tag: (section: string, fn: () => Promise<void> | void) => () => Promise<void> | void): ConformanceTestApiInterface;
+
 // (No @packageDocumentation comment for this package)
 
 ```
