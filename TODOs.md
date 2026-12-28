@@ -65,14 +65,6 @@ done — see git history for what shipped. Reference notes that are not work liv
       - Should a guard that authenticates on its own (sign-in, refresh) be a distinct,
         named kind of route rather than public plus an `allow` entry?
       - Should the `disable` callback have to mark what it opens?
-  5. **Adapter-level tests for the untested refusal sites** (S, tests; 2026-11-23) — ten
-      adapter refusals name the entity key but no test reaches them: TypeORM's
-      always-false where with no columns, upsert leaving the key unset, no row after
-      upsert, no row on the re-read, no primary key column; Drizzle's relation reaching
-      the adapter, create or upsert returning no row, no primary key column, no remove
-      date column, the guarded delete's conflict; Drizzle MySQL's create without its key.
-      Test each through a subclass that forces the fault, asserting the message names the
-      entity key, never the class, and the context holds both.
 
 # Parked
 

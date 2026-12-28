@@ -1,4 +1,9 @@
-import { DataSource, QueryFailedError, type Repository } from 'typeorm';
+import {
+  DataSource,
+  type DeepPartial,
+  QueryFailedError,
+  type Repository,
+} from 'typeorm';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -228,6 +233,124 @@ describe(TypeOrmRepository, () => {
           entityKey: 'test',
         });
         expect(repository.report(new Error('bug'))).toBeUndefined();
+      });
+    });
+
+    // Faults the database never produces for a well-formed entity, forced
+    // through a stubbed repository or a subclass. Each refusal's message
+    // names the entity key, never the class; its context holds both.
+    describe('refusals naming the entity', () => {
+      class ProbeRepository extends TypeOrmSqliteRepository<TestEntityFixture> {
+        alwaysFalse() {
+          return this.neverWhere();
+        }
+        upsertRow(row: DeepPartial<TestEntityFixture>) {
+          return this.doUpsert(row);
+        }
+        updateRow(
+          row: TestEntityFixture,
+          data: DeepPartial<TestEntityFixture>,
+        ) {
+          return this.doUpdate(row, data);
+        }
+      }
+
+      class KeylessRepository extends ProbeRepository {
+        protected getPrimaryColumn() {
+          return undefined;
+        }
+      }
+
+      const refusal = (message: string) =>
+        expect.objectContaining({
+          message,
+          context: expect.objectContaining({
+            entityKey: 'test',
+            entityName: 'TestEntityFixture',
+          }),
+        });
+
+      const row = (): TestEntityFixture =>
+        Object.assign(new TestEntityFixture(), {
+          id: 'row-1',
+          firstName: 'Ada',
+          lastName: null,
+        });
+
+      it('refuses an always-false where for an entity with no columns', () => {
+        const repo = sqliteRepoWith({
+          metadata: Object.create(sqliteRepo.metadata, {
+            columns: { value: [] },
+          }),
+        });
+        const probe = new KeylessRepository(repo, { entityKey: 'test' });
+
+        expect(() => probe.alwaysFalse()).toThrow(
+          refusal(
+            'Cannot render an always-false where clause for "test": entity has no columns',
+          ),
+        );
+      });
+
+      it('refuses an upsert that leaves the primary key unset', async () => {
+        const probe = new ProbeRepository(
+          sqliteRepoWith({ save: vi.fn().mockResolvedValue({}) }),
+          { entityKey: 'test' },
+        );
+
+        await expect(probe.upsertRow(row())).rejects.toEqual(
+          refusal('Upsert of "test" left primary key column "id" unset'),
+        );
+      });
+
+      it('refuses an upsert whose row is gone on the re-read', async () => {
+        const probe = new ProbeRepository(
+          sqliteRepoWith({
+            save: vi.fn().mockResolvedValue(row()),
+            findOne: vi.fn().mockResolvedValue(null),
+          }),
+          { entityKey: 'test' },
+        );
+
+        await expect(probe.upsertRow(row())).rejects.toEqual(
+          refusal('Entity "test" not found after upsert'),
+        );
+      });
+
+      it('refuses an update whose row is gone on the re-read', async () => {
+        const probe = new ProbeRepository(
+          sqliteRepoWith({
+            save: vi.fn().mockResolvedValue(row()),
+            findOne: vi
+              .fn()
+              .mockResolvedValueOnce(row())
+              .mockResolvedValueOnce(null),
+          }),
+          { entityKey: 'test' },
+        );
+
+        await expect(
+          probe.updateRow(row(), { firstName: 'Grace' }),
+        ).rejects.toEqual(
+          expect.objectContaining({
+            message: 'Cannot update test: the record no longer exists',
+            context: expect.objectContaining({
+              entityKey: 'test',
+              entityName: 'TestEntityFixture',
+              operation: 'update',
+            }),
+          }),
+        );
+      });
+
+      it('refuses an update of an entity with no primary key column', async () => {
+        const probe = new KeylessRepository(sqliteRepo, { entityKey: 'test' });
+
+        await expect(
+          probe.updateRow(row(), { firstName: 'Grace' }),
+        ).rejects.toEqual(
+          refusal('Cannot update "test": the entity has no primary key column'),
+        );
       });
     });
 
