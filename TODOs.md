@@ -18,18 +18,7 @@ done — see git history for what shipped. Reference notes that are not work liv
       would need the driver to know which tables a view expression reads, and
       to resolve SQLite paths.
 
-  2. **`@Transactional` e2e specs may still fail under full-suite parallel load** (M) —
-      the 401/404 sightings were requests reaching another process on a shared port, fixed
-      by supertest 7.3.1. Not yet explained: a `SQLITE_CONSTRAINT: UNIQUE` on a fixture row
-      and `TransactionScopeFailedException` after a timeout, seen in `nestjs-cache`,
-      `nestjs-crud`, `nestjs-role` and `nestjs-user`. Every spec opens its own `:memory:`
-      SQLite database, so suspect timeouts under CPU contention; confirm by pinning a
-      failing spec to a single worker. Drop this item if neither recurs. Leaving it trains
-      everyone to re-run a red suite rather than look.
-      Unidentified, 2026-11-22: a full unit-then-e2e run reported "e2e tests failed"
-      once; its output wasn't kept, so the failing test is unknown. The rerun passed.
-
-  3. **Investigate zod 4.5.x's OpenAPI `$ref`/`$defs` hoisting change** — all packages
+  2. **Investigate zod 4.5.x's OpenAPI `$ref`/`$defs` hoisting change** — all packages
       that depend on zod are pinned to `~4.4.3` (both the published range and a
       `pnpm-workspace.yaml` override) because 4.5.0 changes `z.toJSONSchema()`'s `$ref`
       hoisting in a way that breaks nestjs-crud's OpenAPI tests
@@ -38,7 +27,7 @@ done — see git history for what shipped. Reference notes that are not work liv
       correctly, or confirm 4.5.x's behavior is actually fine and the tests need
       updating, then widen the range back.
 
-  4. **One meaning for "public route"** (M, DX) — "public" means different things
+  3. **One meaning for "public route"** (M, DX) — "public" means different things
       depending on who reads it (user, 2026-11-15). Review them and settle on one
       notion every module reads the same way. Today:
       - core's `@PublicRoute()` is an audit mark only and opens nothing; core reads it with
