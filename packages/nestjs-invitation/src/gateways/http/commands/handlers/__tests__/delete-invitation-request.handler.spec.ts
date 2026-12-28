@@ -39,27 +39,50 @@ describe(DeleteInvitationRequestHandler.name, () => {
     );
   });
 
-  it('should return plain object when returnDeleted is true', async () => {
-    commandBus.execute.mockResolvedValue(
-      toInvitationDomain(createMockInvitationEntity()),
-    );
+  it.for([
+    { state: 'open', dates: {}, active: true },
+    {
+      state: 'revoked',
+      dates: { dateRevoked: new Date('2026-01-02') },
+      active: false,
+    },
+    {
+      state: 'accepted',
+      dates: { dateAccepted: new Date('2026-01-02') },
+      active: false,
+    },
+  ])(
+    'should return the $state invitation, active $active, when returnDeleted is true',
+    async ({ dates, active }) => {
+      // The stored active column is stale on purpose: the response reports
+      // the invitation's own state.
+      commandBus.execute.mockResolvedValue(
+        toInvitationDomain(
+          createMockInvitationEntity({ ...dates, active: !active }),
+        ),
+      );
 
-    const context = {
-      entity: 'Invitation',
-      params: { id: 'test-id' },
-      operation: Operation.Delete,
-      options: { route: { returnDeleted: true } },
-    } as never;
+      const context = {
+        entity: 'Invitation',
+        params: { id: 'test-id' },
+        operation: Operation.Delete,
+        options: { route: { returnDeleted: true } },
+      } as never;
 
-    const result = await handler.execute(new DeleteInvitationRequest(context));
+      const result = await handler.execute(
+        new DeleteInvitationRequest(context),
+      );
 
-    expect(result).not.toBeNull();
-    expect(result!.id).toBe('test-id');
-    expect(commandBus.execute).toHaveBeenCalledTimes(1);
-    expect(commandBus.execute).toHaveBeenCalledWith(
-      expect.any(RemoveInvitationCommand),
-    );
-  });
+      expect({ id: result?.id, active: result?.active }).toEqual({
+        id: 'test-id',
+        active,
+      });
+      expect(commandBus.execute).toHaveBeenCalledTimes(1);
+      expect(commandBus.execute).toHaveBeenCalledWith(
+        expect.any(RemoveInvitationCommand),
+      );
+    },
+  );
 
   it('should throw when id is not a string', async () => {
     const context = {

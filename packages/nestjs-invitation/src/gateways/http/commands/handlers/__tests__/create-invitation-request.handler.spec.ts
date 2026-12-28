@@ -34,6 +34,7 @@ describe(CreateInvitationRequestHandler.name, () => {
 
     expect(result.id).toBe('test-id');
     expect(result.code).toBe('test-code');
+    expect(result.active).toBe(true);
     expect(commandBus.execute).toHaveBeenCalledTimes(1);
     expect(commandBus.execute).toHaveBeenCalledWith(
       expect.any(CreateInvitationCommand),

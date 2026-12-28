@@ -24,9 +24,9 @@ describe('invitationSchema', () => {
     expect(invitationSchema.parse(validInvitation)).toEqual(validInvitation);
   });
 
-  it('defaults active to true when omitted (matching legacy class-property default)', () => {
+  it('requires active, so a response never reports a default', () => {
     const { active: _active, ...rest } = validInvitation;
-    expect(invitationSchema.parse(rest)).toEqual(validInvitation);
+    expect(invitationSchema.safeParse(rest).success).toBe(false);
   });
 
   it('accepts an omitted constraints field', () => {

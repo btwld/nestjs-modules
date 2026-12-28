@@ -17,6 +17,6 @@ export class CreateInvitationByEmailRequestHandler {
       Invitation
     >(new CreateInvitationByEmailCommand(context, dto));
 
-    return invitation.toPlain();
+    return { ...invitation.toPlain(), active: invitation.active };
   }
 }

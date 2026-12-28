@@ -6,19 +6,16 @@ import { mutableAggregateSchema } from '@concepta/nestjs-core/aggregate';
 import { type InvitationInterface } from '../../domain/interfaces/invitation.interface.js';
 
 /**
- * `active` is not part of `InvitationInterface` — it's a derived getter on
- * the `Invitation` aggregate (true when both `dateAccepted` and
- * `dateRevoked` are null), never included in `aggregate.toPlain()`. With
- * `.default(true)`, Create/Delete responses (built from `toPlain()`) always
- * report `true`, while List/Read responses (built from the persisted
- * entity) report the stored value.
+ * `active` is not part of `InvitationInterface`: it is derived on the
+ * `Invitation` aggregate (true when both `dateAccepted` and `dateRevoked`
+ * are null) and stored with the row. Create and Delete responses add it to
+ * the aggregate's plain form; List and Read responses carry the stored value.
  */
 export const invitationSchema = withNamedComponent(
   conformsTo<InvitationInterface>()(
     mutableAggregateSchema.extend({
       active: z
         .boolean()
-        .default(true)
         .meta({ description: 'Whether the invitation is still active' }),
       code: z.string().meta({ description: 'Invitation code' }),
       category: z.string().meta({ description: 'Category of the invitation' }),

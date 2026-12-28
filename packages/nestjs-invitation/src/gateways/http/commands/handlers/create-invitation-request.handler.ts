@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 
 import { CreateInvitationCommand } from '../../../../application/commands/impl/create-invitation.command.js';
+import { Invitation } from '../../../../domain/aggregates/invitation.js';
 import { CreateInvitationRequest } from '../impl/create-invitation.request.js';
 
 @Injectable()
@@ -11,10 +12,11 @@ export class CreateInvitationRequestHandler {
   async execute(command: CreateInvitationRequest) {
     const { context, dto } = command;
 
-    const invitation = await this.commandBus.execute(
-      new CreateInvitationCommand(context, dto),
-    );
+    const invitation = await this.commandBus.execute<
+      CreateInvitationCommand,
+      Invitation
+    >(new CreateInvitationCommand(context, dto));
 
-    return invitation.toPlain();
+    return { ...invitation.toPlain(), active: invitation.active };
   }
 }
