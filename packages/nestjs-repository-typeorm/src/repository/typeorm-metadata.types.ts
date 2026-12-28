@@ -26,6 +26,12 @@ export interface TypeOrmColumnMetadata {
   readonly isPrimary: boolean;
   readonly isDeleteDate: boolean;
   readonly isVersion: boolean;
+  /**
+   * The type as declared on the entity: a constructor such as `Number`, or a
+   * database type name such as `'varchar'`.
+   */
+  readonly type: unknown;
+  readonly generationStrategy?: string;
   readonly relationMetadata?: { readonly propertyName: string };
 }
 

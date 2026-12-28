@@ -330,6 +330,19 @@ bug): `find` and `findAndCount` return fewer rows and a smaller total, and
 `findOne` can return `null`. Include a column that is never `NULL`, such as
 the primary key.
 
+### Column Kinds
+
+Each column reports the kind of value it holds, from its declared type:
+
+| Declared as | Kind |
+| --- | --- |
+| `Number`, an integer or a float type, `@PrimaryGeneratedColumn()` | `'number'` |
+| `uuid`, `uniqueidentifier`, or a `'uuid'` generation strategy | `'uuid'` |
+| `String`, a text type such as `varchar` or `text` | `'string'` |
+| anything else | none |
+
+`bigint` and `decimal` columns have no kind: TypeORM holds them as strings.
+
 ### Optimistic Locking
 
 `update` and `replace` on an entity with a `@VersionColumn` (every `Audit*`

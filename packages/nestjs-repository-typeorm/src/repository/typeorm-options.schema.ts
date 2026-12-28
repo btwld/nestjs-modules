@@ -91,8 +91,77 @@ export function buildColumns<Entity extends PlainLiteralObject>(
         isPrimary: col.isPrimary,
         isRemoveDate: col.isDeleteDate,
         isVersion: col.isVersion,
+        kind: kindOf(col),
       };
     });
+}
+
+/**
+ * Declared types an entity holds as a JavaScript number, of every database
+ * the adapters cover. A 64-bit integer or a decimal is held as a string, so
+ * neither is one.
+ */
+const NUMBER_TYPES: readonly string[] = [
+  'int',
+  'integer',
+  'int2',
+  'int4',
+  'smallint',
+  'tinyint',
+  'mediumint',
+  'float',
+  'float4',
+  'float8',
+  'double',
+  'double precision',
+  'real',
+  'number',
+];
+
+/** Declared types holding a UUID. */
+const UUID_TYPES: readonly string[] = ['uuid', 'uniqueidentifier'];
+
+/** Declared types holding text. */
+const TEXT_TYPES: readonly string[] = [
+  'varchar',
+  'character varying',
+  'char',
+  'character',
+  'nvarchar',
+  'nchar',
+  'national varchar',
+  'national char',
+  'varchar2',
+  'nvarchar2',
+  'text',
+  'tinytext',
+  'mediumtext',
+  'longtext',
+  'ntext',
+  'citext',
+];
+
+/**
+ * The kind of value a column holds, from its declared type, or a UUID
+ * generation strategy whatever the type the UUID is stored in.
+ */
+function kindOf(
+  col: TypeOrmColumnMetadata,
+): RepositoryColumnMetadataInterface['kind'] {
+  const declared = typeof col.type === 'string' ? col.type : undefined;
+
+  if (col.generationStrategy === 'uuid') return 'uuid';
+  if (col.type === Number || isOneOf(declared, NUMBER_TYPES)) return 'number';
+  if (isOneOf(declared, UUID_TYPES)) return 'uuid';
+  if (col.type === String || isOneOf(declared, TEXT_TYPES)) return 'string';
+  return undefined;
+}
+
+function isOneOf(
+  declared: string | undefined,
+  types: readonly string[],
+): boolean {
+  return declared !== undefined && types.includes(declared);
 }
 
 /**

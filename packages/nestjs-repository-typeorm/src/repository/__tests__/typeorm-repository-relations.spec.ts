@@ -367,14 +367,20 @@ describe('buildRelations', () => {
       isPrimary: false,
       isDeleteDate: false,
       isVersion: false,
+      type: 'varchar',
     };
     const rel = mockRelationMetadata({
       propertyName: 'author',
       inverseEntityMetadata: {
         name: 'AuthorEntity',
         columns: [
-          { ...column, propertyName: 'id', isPrimary: true },
-          { ...column, propertyName: 'dateDeleted', isDeleteDate: true },
+          { ...column, propertyName: 'id', isPrimary: true, type: Number },
+          {
+            ...column,
+            propertyName: 'dateDeleted',
+            isDeleteDate: true,
+            type: 'datetime',
+          },
           {
             ...column,
             propertyName: 'teamId',
@@ -394,7 +400,13 @@ describe('buildRelations', () => {
     });
 
     expect(buildRelations([rel], SOURCE)[0]?.targetColumns).toEqual([
-      { name: 'id', isPrimary: true, isRemoveDate: false, isVersion: false },
+      {
+        name: 'id',
+        isPrimary: true,
+        isRemoveDate: false,
+        isVersion: false,
+        kind: 'number',
+      },
       {
         name: 'dateDeleted',
         isPrimary: false,
@@ -406,6 +418,7 @@ describe('buildRelations', () => {
         isPrimary: false,
         isRemoveDate: false,
         isVersion: false,
+        kind: 'string',
       },
     ]);
   });

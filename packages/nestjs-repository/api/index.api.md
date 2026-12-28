@@ -944,6 +944,7 @@ export interface RepositoryColumnMetadataInterface<Entity extends PlainLiteralOb
     isPrimary: boolean;
     isRemoveDate: boolean;
     isVersion: boolean;
+    kind?: 'number' | 'uuid' | 'string';
     name: keyof Entity & string;
 }
 

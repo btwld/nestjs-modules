@@ -387,6 +387,13 @@ optimistic-locking version column, if the adapter has one — `getVersionColumn(
 reads it. Adapters that leave it `false` everywhere simply get no
 optimistic-locking support.
 
+A column may also report its `kind`: `'number'` when the entity holds it as a
+JavaScript number, `'uuid'` for a UUID, `'string'` for other text. Report a
+kind only when the column's declaration settles it, and leave it out for
+anything else, such as a date, JSON, or a decimal held as a string. Code
+reading the metadata may check values by it. The adapter conformance suite
+checks the kinds an adapter reports.
+
 Setting `isRemoveDate: true` on a column declares that your adapter supports soft
 delete for that entity. The column holds a `Date` once set and `null` until
 then. `softDelete` and `restore` set and clear it, and a read without

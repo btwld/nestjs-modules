@@ -1,3 +1,4 @@
+import { type RepositoryColumnMetadataInterface } from '../../repository/interfaces/repository-column-metadata.interface.js';
 import { type RepositoryRelationMetadataInterface } from '../../repository/interfaces/repository-relation-metadata.interface.js';
 import { assert } from '../conformance-assert.js';
 import { type ConformanceContext } from '../conformance-context.js';
@@ -12,10 +13,12 @@ type ColumnFlags = {
 
 type ColumnPair = { from: string; to: string };
 
+type ColumnKind = RepositoryColumnMetadataInterface['kind'];
+
 /** What these cases read of any entity's metadata. */
 type ReportedMetadata = {
   name: string;
-  columns: ColumnFlags[];
+  columns: (ColumnFlags & { kind?: ColumnKind })[];
   relations?: RepositoryRelationMetadataInterface[];
 };
 
@@ -82,6 +85,43 @@ function columnsFor(
     ],
   };
 }
+
+/**
+ * The kind of each fixture column that has one: generated keys and integers
+ * are numbers, text keys and text are strings. The remove date, the only
+ * other column, has none.
+ */
+const KINDS: Record<
+  keyof ConformanceFixturesInterface,
+  Record<string, ColumnKind>
+> = {
+  item: {
+    id: 'number',
+    name: 'string',
+    note: 'string',
+    rank: 'number',
+    version: 'number',
+  },
+  plainItem: { id: 'number', name: 'string' },
+  uniqueItem: {
+    code: 'string',
+    id: 'string',
+    name: 'string',
+    version: 'number',
+  },
+  author: { id: 'string', name: 'string' },
+  award: { authorId: 'string', id: 'string', name: 'string' },
+  book: { authorId: 'string', id: 'string', title: 'string' },
+  bookWithEagerAuthor: { authorId: 'string', id: 'string', title: 'string' },
+  tag: { id: 'string', label: 'string' },
+  tenantOrder: { id: 'string', tenantId: 'string', total: 'number' },
+  tenantOrderLine: {
+    id: 'string',
+    orderId: 'string',
+    qty: 'number',
+    tenantId: 'string',
+  },
+};
 
 /** Every fixture's declared relations, sorted. */
 const RELATIONS: Record<keyof ConformanceFixturesInterface, string[]> = {
@@ -195,6 +235,18 @@ export function metadataSection(ctx: ConformanceContext): void {
         columns[key],
         `${key} columns`,
       );
+    }
+  });
+
+  it('metadata: reports the kind of each column that has one', () => {
+    for (const key of KEYS) {
+      const reported = Object.fromEntries(
+        ctx
+          .repo(key)
+          .metadata.columns.filter(({ kind }) => kind !== undefined)
+          .map(({ name, kind }) => [name, kind]),
+      );
+      assert.deepStrictEqual(reported, KINDS[key], `${key} column kinds`);
     }
   });
 

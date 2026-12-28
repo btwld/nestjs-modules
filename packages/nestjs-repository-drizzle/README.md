@@ -343,6 +343,21 @@ your transaction the row is locked from the read on, so the check is
 certain; outside one the read, the write and the version's move are
 separate statements, so a concurrent writer can still win.
 
+### Column Kinds
+
+Each column reports the kind of value it holds, from its column type:
+
+| Column | Kind |
+| --- | --- |
+| any column holding a JavaScript number | `'number'` |
+| Postgres `uuid()` | `'uuid'` |
+| `text()`, `varchar()`, `char()` | `'string'` |
+| anything else | none |
+
+A `decimal()` or `numeric()` held as a string, a
+`bigint({ mode: 'bigint' })`, and a SQLite `text({ mode: 'json' })` have no
+kind.
+
 ### Drizzle Features at Your Own Risk
 
 Drizzle behaviour you declare on a table runs outside the repository's

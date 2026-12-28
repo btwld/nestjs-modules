@@ -70,12 +70,38 @@ export function buildColumns<Entity extends PlainLiteralObject>(
   flags: Pick<DrizzleProviderOptionsInterface, 'removeDate' | 'version'>,
 ): RepositoryColumnMetadataInterface<Entity>[] {
   const primary = primaryKeysOf(table);
-  return Object.keys(getTableColumns(table)).map((key) => ({
+  return Object.entries(getTableColumns(table)).map(([key, column]) => ({
     name: key,
     isPrimary: primary.includes(key),
     isRemoveDate: key === flags.removeDate,
     isVersion: key === flags.version,
+    kind: kindOf(column),
   }));
+}
+
+/** Column types holding text, of every dialect the adapters cover. */
+const TEXT_COLUMN_TYPES: readonly string[] = [
+  'PgText',
+  'PgVarchar',
+  'PgChar',
+  'MySqlText',
+  'MySqlVarChar',
+  'MySqlChar',
+  'SQLiteText',
+];
+
+/**
+ * The kind of value a column holds. A decimal is held as a string but is no
+ * text, so text is known by its column type; a SQLite text column in JSON
+ * mode reports JSON as its data type, and has no kind.
+ */
+function kindOf(column: Column): RepositoryColumnMetadataInterface['kind'] {
+  if (column.dataType === 'number') return 'number';
+  if (column.columnType === 'PgUUID') return 'uuid';
+  return column.dataType === 'string' &&
+    TEXT_COLUMN_TYPES.includes(column.columnType)
+    ? 'string'
+    : undefined;
 }
 
 /**

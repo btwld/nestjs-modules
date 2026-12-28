@@ -1,11 +1,41 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
 import {
+  bigint as mysqlBigint,
+  char as mysqlChar,
+  datetime as mysqlDatetime,
+  decimal as mysqlDecimal,
+  int as mysqlInt,
+  json as mysqlJson,
   mysqlTable,
   primaryKey as mysqlPrimaryKey,
+  text as mysqlText,
   varchar,
   mysqlSchema,
 } from 'drizzle-orm/mysql-core';
-import { pgSchema, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
-import { sqliteTable, text as sqliteText } from 'drizzle-orm/sqlite-core';
+import {
+  bigint,
+  boolean,
+  char,
+  integer,
+  jsonb,
+  numeric,
+  pgSchema,
+  pgTable,
+  primaryKey,
+  real,
+  serial,
+  text,
+  timestamp,
+  uuid,
+  varchar as pgVarchar,
+} from 'drizzle-orm/pg-core';
+import {
+  integer as sqliteInteger,
+  numeric as sqliteNumeric,
+  real as sqliteReal,
+  sqliteTable,
+  text as sqliteText,
+} from 'drizzle-orm/sqlite-core';
 
 import { buildColumns, buildUrn } from '../drizzle-metadata.js';
 
@@ -68,15 +98,92 @@ describe('drizzle metadata', () => {
       );
 
       expect(buildColumns(table, {})).toEqual([
-        { name: 'id', isPrimary: true, isRemoveDate: false, isVersion: false },
+        {
+          name: 'id',
+          isPrimary: true,
+          isRemoveDate: false,
+          isVersion: false,
+          kind: 'string',
+        },
         {
           name: 'name',
           isPrimary: false,
           isRemoveDate: false,
           isVersion: false,
+          kind: 'string',
         },
       ]);
     });
+
+    it.for([
+      [
+        'Postgres',
+        pgTable('kinds', {
+          serial: serial(),
+          integer: integer(),
+          big53: bigint({ mode: 'number' }),
+          big64: bigint({ mode: 'bigint' }),
+          real: real(),
+          numeric: numeric(),
+          uuid: uuid(),
+          text: text(),
+          varchar: pgVarchar({ length: 9 }),
+          char: char(),
+          boolean: boolean(),
+          timestamp: timestamp(),
+          json: jsonb(),
+        }),
+        {
+          serial: 'number',
+          integer: 'number',
+          big53: 'number',
+          real: 'number',
+          uuid: 'uuid',
+          text: 'string',
+          varchar: 'string',
+          char: 'string',
+        },
+      ],
+      [
+        'MySQL',
+        mysqlTable('kinds', {
+          int: mysqlInt(),
+          big64: mysqlBigint({ mode: 'bigint' }),
+          decimal: mysqlDecimal(),
+          text: mysqlText(),
+          varchar: varchar({ length: 9 }),
+          char: mysqlChar(),
+          datetime: mysqlDatetime(),
+          json: mysqlJson(),
+        }),
+        { int: 'number', text: 'string', varchar: 'string', char: 'string' },
+      ],
+      [
+        'SQLite',
+        sqliteTable('kinds', {
+          integer: sqliteInteger(),
+          real: sqliteReal(),
+          numeric: sqliteNumeric(),
+          text: sqliteText(),
+          json: sqliteText({ mode: 'json' }),
+          timestamp: sqliteInteger({ mode: 'timestamp_ms' }),
+          boolean: sqliteInteger({ mode: 'boolean' }),
+        }),
+        { integer: 'number', real: 'number', text: 'string' },
+      ],
+    ] as const)(
+      'reports the kind of each %s column that has one',
+      ([, table, kinds], ctx) =>
+        covers('REPOSITORY-FEAT-039', async (_ctx: unknown) => {
+          const reported = Object.fromEntries(
+            buildColumns(table, {})
+              .filter(({ kind }) => kind !== undefined)
+              .map(({ name, kind }) => [name, kind]),
+          );
+
+          expect(reported).toEqual(kinds);
+        })(ctx),
+    );
 
     it('reports every column of a composite primary key declared in the table config', () => {
       const table = pgTable(
