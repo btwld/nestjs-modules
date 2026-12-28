@@ -699,9 +699,9 @@ These count as authentication guards: the global JWT guard, a guard given
 as `appGuard` (a class instance), and any guard built with `AuthGuard()`,
 subclasses included. A subclass that lets anonymous callers through still
 counts, so mark its routes `@AuthPublic({ optional: true })`: each route
-then declares that it is open. Marking a route public, `{ optional: true }`
-included, also exempts it from access control's `requireAcl` audit rule,
-so a missing grant there is not caught at startup. A public route that
+then declares that it is open. Marking a route public decides only that a
+caller needn't sign in: access control's `requireAcl` rule still wants a
+grant on it, or `@AccessControlNoGrant()`. A public route that
 writes is caught by core's `requirePrivateWrites` unless a guard on it
 always authenticates (see core's
 [Route Audit](../nestjs-core/README.md#route-audit)). Every guard built

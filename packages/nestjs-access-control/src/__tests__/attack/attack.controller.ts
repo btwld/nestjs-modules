@@ -13,6 +13,7 @@ import { AccessControlService } from '../../domain/services/access-control.servi
 import { accessFieldPaths } from '../../domain/utils/access-field-paths.util.js';
 import { AccessControlCreateOne } from '../../gateways/decorators/access-control-create-one.decorator.js';
 import { AccessControlGrant } from '../../gateways/decorators/access-control-grant.decorator.js';
+import { AccessControlNoGrant } from '../../gateways/decorators/access-control-no-grant.decorator.js';
 import { AccessControlReadMany } from '../../gateways/decorators/access-control-read-many.decorator.js';
 
 import {
@@ -26,6 +27,7 @@ import { INVOICE, LEDGER, REPORT } from './attack.rules.js';
 export class AttackHealthController {
   @Get()
   @AuthPublic()
+  @AccessControlNoGrant()
   check() {
     return { status: 'ok' };
   }
@@ -79,6 +81,7 @@ export class AttackDeskController {
    */
   @Get('invoices/open')
   @AuthPublic({ optional: true })
+  @AccessControlNoGrant()
   open(@Ctx() ctx: AppContextHost) {
     return this.invoices.find({ ctx });
   }

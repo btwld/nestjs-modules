@@ -21,6 +21,7 @@ export { AccessContextOverlay } from './gateways/access-context.overlay.js';
 
 // Decorators
 export { AccessControlGrant } from './gateways/decorators/access-control-grant.decorator.js';
+export { AccessControlNoGrant } from './gateways/decorators/access-control-no-grant.decorator.js';
 export { AccessControlQuery } from './gateways/decorators/access-control-query.decorator.js';
 export { AccessControlCreateMany } from './gateways/decorators/access-control-create-many.decorator.js';
 export { AccessControlCreateOne } from './gateways/decorators/access-control-create-one.decorator.js';

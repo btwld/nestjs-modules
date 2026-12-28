@@ -507,11 +507,22 @@ declares its own.
 A route with neither is not checked. To catch one at startup, turn on core's
 [route audit](../nestjs-core/README.md#route-audit): this module adds the
 `requireAcl` rule, which fails startup for a route that has no grant and
-isn't marked public with core's `@PublicRoute()`, which every
-`@AuthPublic()` form sets, `{ optional: true }` included. A public route is
-exempt, so a missing grant there is not caught at startup. Exempt a
-signed-in route every caller may call with the audit's
-`allow: { requireAcl: ['GET /me'] }`.
+isn't marked `@AccessControlNoGrant()`. Public routes are checked too:
+`@AuthPublic()` decides whether a caller must sign in, and a grant, or the
+mark, whether access control decides the call. Mark a route, or a
+controller, that every caller may call:
+
+```ts
+@Post('login')
+@AuthPublic()
+@UseGuards(LocalGuard)
+@AccessControlNoGrant()
+login() {}
+```
+
+The mark checks nothing and opens nothing; a grant on the route or its
+controller is still checked. The audit's `allow`, such as
+`allow: { requireAcl: ['GET /me'] }`, exempts a route too, by its id.
 
 The module also adds `requireWriteGrants`, which fails startup for a route
 that may write, on any method but `GET`, `HEAD`, `OPTIONS`, `SEARCH`,

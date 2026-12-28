@@ -25,6 +25,7 @@ import { Provider } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { RuntimeException } from '@concepta/nestjs-core';
 import { RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { SetMetadata } from '@nestjs/common';
 import { Type } from '@nestjs/common';
 
 // @public (undocumented)
@@ -175,6 +176,9 @@ export class AccessControlModule extends AccessControlModuleClass {
 
 // @public (undocumented)
 export const AccessControlModuleClass: ConfigurableModuleCls<AccessControlOptionsInterface, "register", "create", AccessControlOptionsExtrasInterface>;
+
+// @public
+export const AccessControlNoGrant: () => ReturnType<typeof SetMetadata>;
 
 // @public (undocumented)
 export type AccessControlOptions = Omit<typeof ACCESS_CONTROL_OPTIONS_TYPE, 'global'>;

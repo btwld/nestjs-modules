@@ -720,9 +720,7 @@ start instead, naming each route:
 
 ```ts
 CoreModule.forRoot({
-  routeAudit: {
-    allow: { requireAcl: ['GET /me'] },
-  },
+  routeAudit: {},
 });
 ```
 
@@ -738,13 +736,14 @@ route:
 | --- | --- | --- |
 | `requirePrivateWrites` | core | the route is not public, only reads (`GET`, `HEAD`, `OPTIONS`, `SEARCH`, `PROPFIND` or `QUERY`), or has a guard that always authenticates |
 | `requireAuth` | `@concepta/nestjs-authentication` | an authentication guard runs on the route, or it is public |
-| `requireAcl` | `@concepta/nestjs-access-control` | the route has a grant decorator, or it is public |
+| `requireAcl` | `@concepta/nestjs-access-control` | the route has a grant decorator, or is marked `@AccessControlNoGrant()`, public or not |
 | `requireWriteGrants` | `@concepta/nestjs-access-control` | the route only reads, as for `requirePrivateWrites`, or none of its grants is `read` |
 
 A route is public when it carries core's `@PublicRoute()`, which every
-`@AuthPublic()` form sets, `{ optional: true }` included. So a public route
-is also exempt from `requireAcl`: a missing grant there is not caught at
-startup. A public route that writes is caught, by `requirePrivateWrites`,
+`@AuthPublic()` form sets, `{ optional: true }` included. Public answers one
+question, whether a caller must sign in; whether a grant must pass is
+another, which `requireAcl` checks on public routes too. A public route that
+writes is caught, by `requirePrivateWrites`,
 unless a guard applied to the route or its controller always authenticates:
 one that no mark opens, so it signs the caller in on public routes too. The
 authentication module's sign-in and refresh guards are such guards, so

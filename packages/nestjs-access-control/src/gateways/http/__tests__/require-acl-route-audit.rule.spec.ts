@@ -1,6 +1,7 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { Controller, Get, Post } from '@nestjs/common';
+import { GUARDS_METADATA } from '@nestjs/common/constants.js';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
@@ -11,8 +12,10 @@ import {
   RouteAuditFailedException,
 } from '@concepta/nestjs-core';
 
+import { ACCESS_CONTROL_MODULE_GRANT_METADATA } from '../../../access-control.constants.js';
 import { AccessControlModule } from '../../../access-control.module.js';
 import { AccessControlCreateOne } from '../../decorators/access-control-create-one.decorator.js';
+import { AccessControlNoGrant } from '../../decorators/access-control-no-grant.decorator.js';
 import { AccessControlReadMany } from '../../decorators/access-control-read-many.decorator.js';
 import { RequireAclRouteAuditRule } from '../require-acl-route-audit.rule.js';
 
@@ -29,7 +32,12 @@ class InvoiceController {
 
   @Get('health')
   @PublicRoute()
+  @AccessControlNoGrant()
   health(): void {}
+
+  @Get('summary')
+  @PublicRoute()
+  summary(): void {}
 }
 
 @Controller('reports')
@@ -37,6 +45,13 @@ class InvoiceController {
 class ReportController {
   @Post()
   create(): void {}
+}
+
+@Controller('me')
+@AccessControlNoGrant()
+class ProfileController {
+  @Get()
+  show(): void {}
 }
 
 function routesOf(
@@ -54,7 +69,7 @@ function routesOf(
 }
 
 const MESSAGE =
-  'No access-control grant on this route, so every signed-in caller may call it. Add a grant decorator, such as @AccessControlReadMany(), or allow the route under requireAcl if every caller may.';
+  'No access-control grant on this route, so every caller who gets past authentication may call it. Add a grant decorator, such as @AccessControlReadMany(), or mark the route @AccessControlNoGrant() if every caller may.';
 
 /** Starts an application auditing InvoiceController, returning what failed. */
 async function startWith(allow: string[]): Promise<unknown> {
@@ -81,7 +96,7 @@ describe(RequireAclRouteAuditRule.name, () => {
   const rule = new RequireAclRouteAuditRule(new Reflector());
 
   it(
-    'flags a route that is not public and has no grant',
+    'flags every route with no grant and no mark, public or not',
     covers(['ACCESS-SEC-046', 'ACCESS-FEAT-031'], () => {
       expect(
         rule.audit({
@@ -91,12 +106,45 @@ describe(RequireAclRouteAuditRule.name, () => {
               ['GET /invoices', 'list'],
               ['POST /invoices', 'create'],
               ['GET /invoices/health', 'health', true],
+              ['GET /invoices/summary', 'summary', true],
             ),
             ...routesOf(ReportController, ['POST /reports', 'create']),
           ],
           globalGuards: [],
         }),
-      ).toEqual([{ route: 'POST /invoices', message: MESSAGE }]);
+      ).toEqual([
+        { route: 'POST /invoices', message: MESSAGE },
+        { route: 'GET /invoices/summary', message: MESSAGE },
+      ]);
+    }),
+  );
+
+  it(
+    'passes a route whose controller is marked @AccessControlNoGrant()',
+    covers('ACCESS-FEAT-032', () => {
+      expect(
+        rule.audit({
+          routes: routesOf(ProfileController, ['GET /me', 'show']),
+          globalGuards: [],
+        }),
+      ).toEqual([]);
+    }),
+  );
+
+  it(
+    'adds no guard and no grant to the route it marks',
+    covers('ACCESS-FEAT-032', () => {
+      const reflector = new Reflector();
+
+      expect(
+        reflector.get(GUARDS_METADATA, InvoiceController.prototype.health),
+      ).toBeUndefined();
+      expect(
+        reflector.get(
+          ACCESS_CONTROL_MODULE_GRANT_METADATA,
+          InvoiceController.prototype.health,
+        ),
+      ).toBeUndefined();
     }),
   );
 
@@ -111,7 +159,7 @@ describe(RequireAclRouteAuditRule.name, () => {
             actorResolver: headerActorResolverFixture,
           }),
         ],
-        controllers: [InvoiceController, ReportController],
+        controllers: [InvoiceController, ReportController, ProfileController],
       }).compile();
 
       // `close` waits on the start, so it rejects with the same error.
@@ -123,23 +171,30 @@ describe(RequireAclRouteAuditRule.name, () => {
       expect(failure).toBeInstanceOf(RouteAuditFailedException);
       expect(failure).toHaveProperty(
         'message',
-        'The route audit found 1 violation(s):\n' +
-          `  - [requireAcl] POST /invoices: ${MESSAGE}`,
+        'The route audit found 2 violation(s):\n' +
+          `  - [requireAcl] POST /invoices: ${MESSAGE}\n` +
+          `  - [requireAcl] GET /invoices/summary: ${MESSAGE}`,
       );
     }),
   );
 
   it(
-    'starts with the flagged route listed in allow',
+    'starts with the flagged routes listed in allow, public ones included',
     covers('ACCESS-OVR-002', async () => {
-      expect(await startWith(['POST /invoices'])).toBeUndefined();
+      expect(
+        await startWith(['POST /invoices', 'GET /invoices/summary']),
+      ).toBeUndefined();
     }),
   );
 
   it(
     'fails startup on an allow entry that exempts nothing the rule flags',
     covers('ACCESS-OVR-002', async () => {
-      const failure = await startWith(['POST /invoices', 'GET /invoices']);
+      const failure = await startWith([
+        'POST /invoices',
+        'GET /invoices/summary',
+        'GET /invoices',
+      ]);
 
       expect(failure).toBeInstanceOf(RouteAuditFailedException);
       expect(failure).toHaveProperty(
