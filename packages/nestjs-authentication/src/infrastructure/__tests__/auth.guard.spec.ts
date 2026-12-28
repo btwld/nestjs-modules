@@ -15,7 +15,6 @@ import {
   OverlayImmutableException,
 } from '@concepta/nestjs-core';
 
-import { GuardsPolicy } from '../../domain/policies/guards.policy.js';
 import { AuthUserCtx } from '../../gateways/auth-user-context.overlay.js';
 import { AuthGuard } from '../auth.guard.js';
 import { AuthPublic } from '../decorators/auth-public.decorator.js';
@@ -43,25 +42,12 @@ describe(AuthGuard.name, () => {
     }),
   );
 
+  // Only `canDisable: true` lets the public mark open a guard; options
+  // without it build one that always authenticates.
   it(
-    'should always activate if guards are disabled globally',
-    covers(['AUTHN-OVR-001'], async () => {
-      vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(true);
-
-      const Guard = AuthGuard('local', { canDisable: true });
-      const guardInstance = new Guard(
-        new GuardsPolicy({ enable: false }),
-        reflector,
-      );
-      expect(await guardInstance.canActivate(mockContext)).toBe(true);
-    }),
-  );
-
-  // Only `canDisable: true` lets a guard be turned off; options without it
-  // build one that always authenticates.
-  it(
-    'should authenticate even with guards disabled when built without canDisable',
+    'should authenticate on a route marked public when built without canDisable',
     covers('AUTHN-SEC-031', async () => {
+      vi.spyOn(reflector, 'get').mockReturnValue(true);
       const Guard = AuthGuard('local', {});
       const authenticate = vi.fn(async () => false);
       Reflect.set(
@@ -69,50 +55,22 @@ describe(AuthGuard.name, () => {
         'canActivate',
         authenticate,
       );
-      const guardInstance = new Guard(
-        new GuardsPolicy({ enable: false }),
-        reflector,
-      );
+      const guardInstance = new Guard(reflector);
 
       expect(await guardInstance.canActivate(mockContext)).toBe(false);
       expect(authenticate).toHaveBeenCalled();
     }),
   );
 
-  it('should activate when guards are turned off', async () => {
-    const Guard = AuthGuard('local', { canDisable: true });
-    const guardInstance = new Guard(
-      new GuardsPolicy({ enable: false }),
-      reflector,
-    );
-    expect(await guardInstance.canActivate(mockContext)).toBe(true);
-  });
-
-  it('should respect enable guard and disabled from reflector callback', async () => {
+  it('should activate on a route marked public', async () => {
     vi.spyOn(reflector, 'get')
       .mockReturnValueOnce(true)
       .mockReturnValueOnce(undefined);
     vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(undefined);
     const Guard = AuthGuard('local', { canDisable: true });
-    const guardInstance = new Guard(
-      new GuardsPolicy({ enable: true }),
-      reflector,
-    );
+    const guardInstance = new Guard(reflector);
     expect(await guardInstance.canActivate(mockContext)).toBe(true);
   });
-
-  it(
-    'should respect guards.disable callback',
-    covers(['AUTHN-OVR-002'], async () => {
-      vi.spyOn(reflector, 'get').mockReturnValue(undefined);
-      const Guard = AuthGuard('local', { canDisable: true });
-      const guardInstance = new Guard(
-        new GuardsPolicy({ enable: true, disable: () => true }),
-        reflector,
-      );
-      expect(await guardInstance.canActivate(mockContext)).toBe(true);
-    }),
-  );
 
   describe('the authenticated user', () => {
     class Routes {
@@ -148,7 +106,7 @@ describe(AuthGuard.name, () => {
      */
     const guardAuthenticating = (
       outcome: (request: object) => boolean,
-      { canDisable = true, policy = new GuardsPolicy({ enable: true }) } = {},
+      { canDisable = true } = {},
     ) => {
       const Guard = AuthGuard('jwt', { canDisable });
       Reflect.set(
@@ -165,7 +123,7 @@ describe(AuthGuard.name, () => {
           return outcome(request);
         },
       );
-      return new Guard(policy, new Reflector());
+      return new Guard(new Reflector());
     };
 
     const httpContext = (
@@ -261,10 +219,7 @@ describe(AuthGuard.name, () => {
       Reflect.set(Object.getPrototypeOf(Guard.prototype), 'canActivate', () =>
         of(true),
       );
-      const guard = new Guard(
-        new GuardsPolicy({ enable: true }),
-        new Reflector(),
-      );
+      const guard = new Guard(new Reflector());
 
       expect(await guard.canActivate(httpContext(routes.guarded, {}))).toBe(
         true,
@@ -324,28 +279,6 @@ describe(AuthGuard.name, () => {
         },
       );
 
-      it.each([
-        ['guards are off', new GuardsPolicy({ enable: false })],
-        [
-          'the disable callback turns the guard off',
-          new GuardsPolicy({ enable: true, disable: () => true }),
-        ],
-      ])(
-        'lets the call through when %s, reading nothing',
-        async (_name, policy) => {
-          const authenticate = vi.fn(() => true);
-          const context = messageTo(routes.guarded);
-
-          expect(
-            await guardAuthenticating(authenticate, { policy }).canActivate(
-              context,
-            ),
-          ).toBe(true);
-          expect(authenticate).not.toHaveBeenCalled();
-          expect(context.switchToHttp).not.toHaveBeenCalled();
-        },
-      );
-
       // Passport reads the request through `getRequest`, so a guard that
       // returns its own transport's request authenticates those calls.
       it(
@@ -368,10 +301,7 @@ describe(AuthGuard.name, () => {
           const context = messageTo(routes.guarded);
 
           expect(
-            await new MessageGuard(
-              new GuardsPolicy({ enable: true }),
-              new Reflector(),
-            ).canActivate(context),
+            await new MessageGuard(new Reflector()).canActivate(context),
           ).toBe(true);
           expect(context.switchToHttp).not.toHaveBeenCalled();
         }),

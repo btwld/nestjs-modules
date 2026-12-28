@@ -4,7 +4,6 @@ import { type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 
-import { GuardsPolicy } from '../../../../domain/policies/guards.policy.js';
 import { RefreshUnauthorizedException } from '../exceptions/refresh-unauthorized.exception.js';
 import { REFRESH_STRATEGY_NAME } from '../refresh.constants.js';
 import { RefreshGuard } from '../refresh.guard.js';
@@ -19,10 +18,7 @@ describe(RefreshGuard.name, () => {
 
   beforeEach(() => {
     context = mock<ExecutionContext>();
-    guard = new RefreshGuard(
-      new GuardsPolicy({ enable: true }),
-      new Reflector(),
-    );
+    guard = new RefreshGuard(new Reflector());
   });
 
   it('should be configured with the refresh passport strategy', () => {

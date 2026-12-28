@@ -8,6 +8,7 @@ import { Test } from '@nestjs/testing';
 
 import { AuthenticationModule } from '../authentication.module.js';
 import { AuthPublic } from '../infrastructure/decorators/auth-public.decorator.js';
+import { JwtGuard } from '../infrastructure/strategies/jwt/jwt.guard.js';
 
 import { mockPasswordPortSettings } from './fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from './fixtures/ports/mock-user-port.provider.js';
@@ -37,42 +38,44 @@ class RoutesFixture {
   }
 }
 
-// With the JWT strategy, no appGuard and no settings.guards, the module's
+const testingModule = () =>
+  Test.createTestingModule({
+    imports: [
+      CqrsModule,
+      UserModuleFixture,
+      AuthenticationModule.forRoot({
+        settings: {
+          jwt: {
+            access: {
+              secret: ACCESS_SECRET,
+              signOptions: { expiresIn: '1h' },
+            },
+            refresh: {
+              secret: 'b'.repeat(32),
+              signOptions: { expiresIn: '7d' },
+            },
+          },
+          strategies: { jwt: {} },
+        },
+        ports: {
+          user: mockUserPortSettings,
+          password: mockPasswordPortSettings,
+          otp: stubOtpPortSettings,
+          recoveryNotification: stubRecoveryNotificationPortSettings,
+          verifyNotification: stubVerifyNotificationPortSettings,
+        },
+      }),
+    ],
+    controllers: [RoutesFixture],
+  });
+
+// With the JWT strategy and no appGuard, the module's
 // own boot makes JwtGuard guard every route that isn't opened.
 describe('the application-wide JWT guard (e2e)', () => {
   let app: INestApplication;
 
   beforeEach(async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        CqrsModule,
-        UserModuleFixture,
-        AuthenticationModule.forRoot({
-          settings: {
-            jwt: {
-              access: {
-                secret: ACCESS_SECRET,
-                signOptions: { expiresIn: '1h' },
-              },
-              refresh: {
-                secret: 'b'.repeat(32),
-                signOptions: { expiresIn: '7d' },
-              },
-            },
-            strategies: { jwt: {} },
-          },
-          ports: {
-            user: mockUserPortSettings,
-            password: mockPasswordPortSettings,
-            otp: stubOtpPortSettings,
-            recoveryNotification: stubRecoveryNotificationPortSettings,
-            verifyNotification: stubVerifyNotificationPortSettings,
-          },
-        }),
-      ],
-      controllers: [RoutesFixture],
-    }).compile();
-    app = moduleRef.createNestApplication();
+    app = (await testingModule().compile()).createNestApplication();
     await app.init();
   });
 
@@ -82,7 +85,7 @@ describe('the application-wide JWT guard (e2e)', () => {
 
   it(
     'guards a route nobody marked',
-    covers(['AUTHN-SEC-054', 'AUTHN-SEC-055'], async () => {
+    covers('AUTHN-SEC-054', async () => {
       await supertest(app.getHttpServer()).get('/routes/unmarked').expect(401);
       await supertest(app.getHttpServer())
         .get('/routes/unmarked')
@@ -100,4 +103,24 @@ describe('the application-wide JWT guard (e2e)', () => {
       await supertest(app.getHttpServer()).get('/routes/public').expect(200);
     }),
   );
+});
+
+// The README's way to skip authentication in a test: replace the guard the
+// application-wide registration receives.
+describe('replacing the application-wide JWT guard in a test (e2e)', () => {
+  it('lets an unmarked route through the replacement', async () => {
+    const app = (
+      await testingModule()
+        .overrideProvider(JwtGuard)
+        .useValue({ canActivate: () => true })
+        .compile()
+    ).createNestApplication();
+    await app.init();
+
+    try {
+      await supertest(app.getHttpServer()).get('/routes/unmarked').expect(200);
+    } finally {
+      await app.close();
+    }
+  });
 });

@@ -13,7 +13,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
-import { CoreModule, RouteAuditFailedException } from '@concepta/nestjs-core';
+import { CoreModule } from '@concepta/nestjs-core';
 
 import { mockPasswordPortSettings } from '../../../__tests__/fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from '../../../__tests__/fixtures/ports/mock-user-port.provider.js';
@@ -23,7 +23,6 @@ import {
   stubVerifyNotificationPortSettings,
 } from '../../../__tests__/fixtures/ports/stub-unused-ports.fixture.js';
 import { AuthenticationModule } from '../../../authentication.module.js';
-import { type GuardsPolicySettingsInterface } from '../../../domain/policies/guards.policy.js';
 import { AuthPublic } from '../../decorators/auth-public.decorator.js';
 import { JwtGuard } from '../../strategies/jwt/jwt.guard.js';
 
@@ -31,8 +30,6 @@ const ROUTE =
   'No authentication guard runs on this route. Apply one, or mark the route @AuthPublic() if it is open on purpose.';
 const NONE =
   'No authentication guard runs on any route. Configure settings.strategies.jwt to register the JWT guard globally, or mark the routes that are open on purpose with @AuthPublic().';
-const OFF =
-  'Authentication guards are turned off (settings.guards.enable is false), so the JWT guard lets every call through. Turn them back on.';
 
 const audit = (lines: string[]) =>
   `The route audit found ${lines.length} violation(s):\n` +
@@ -93,7 +90,6 @@ class PlainGuard implements CanActivate {
 const boot = async (options: {
   controllers: Type[];
   appGuard?: false | CanActivate;
-  guards?: GuardsPolicySettingsInterface;
   providers?: Provider[];
 }): Promise<void> => {
   const moduleRef = await Test.createTestingModule({
@@ -116,7 +112,6 @@ const boot = async (options: {
             },
           },
           strategies: { jwt: {} },
-          guards: options.guards,
         },
         ports: {
           user: mockUserPortSettings,
@@ -147,19 +142,6 @@ const failureOf = (options: Parameters<typeof boot>[0]) =>
 
 // requireAuth through real applications, the routes as Nest scans them.
 describe('requireAuth in an application', () => {
-  it(
-    'reports once that guards are turned off',
-    covers('AUTHN-SEC-056', async () => {
-      const failure = await failureOf({
-        controllers: [MixedRoutes],
-        guards: { enable: false },
-      });
-
-      expect(failure).toBeInstanceOf(RouteAuditFailedException);
-      expect(failure).toHaveProperty('message', audit([`application: ${OFF}`]));
-    }),
-  );
-
   it(
     'starts behind a guard given as appGuard',
     covers('AUTHN-SEC-057', async () => {

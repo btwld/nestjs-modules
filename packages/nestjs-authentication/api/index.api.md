@@ -213,7 +213,6 @@ export const authenticationResponseSchema: z.ZodObject<{
 
 // @public (undocumented)
 export interface AuthenticationSettingsInterface {
-    guards?: GuardsPolicySettingsInterface;
     jwt?: JwtPolicySettingsInterface;
     mfa?: AuthenticationMfaSettingsInterface;
     strategies?: AuthenticationStrategiesSettingsInterface;
@@ -254,9 +253,8 @@ export type AuthenticationUserResult = (ReferenceIdInterface & AuthenticationUse
 
 // @public
 export const AuthGuard: (strategyName: string, options?: AuthGuardOptions) => {
-    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+    new (reflector: Reflector): {
         readonly options: AuthGuardOptions;
-        readonly guardsPolicy: GuardsPolicy;
         readonly reflector: Reflector;
         canActivate(context: ExecutionContext): Promise<boolean>;
         getRequest(context: ExecutionContext): unknown;
@@ -428,23 +426,6 @@ export interface GetUserByUsernameQueryInterface extends Query<AuthenticationUse
     username: string;
 }
 
-// @public (undocumented)
-export class GuardsPolicy {
-    constructor(settings?: GuardsPolicySettingsInterface);
-    // (undocumented)
-    readonly disable: <T extends CanActivate>(context: ExecutionContext, guard: T) => boolean;
-    // (undocumented)
-    readonly enable: boolean;
-}
-
-// @public (undocumented)
-export interface GuardsPolicySettingsInterface {
-    // (undocumented)
-    disable?: <T extends CanActivate>(context: ExecutionContext, guard: T) => boolean;
-    // (undocumented)
-    enable?: boolean;
-}
-
 // @public
 export function isAuthPublic(...targets: object[]): boolean;
 
@@ -489,16 +470,15 @@ export { JwtFromRequestFunction }
 
 // @public (undocumented)
 export class JwtGuard extends JwtGuardBase {
-    constructor(guardsPolicy: GuardsPolicy, reflector: Reflector);
+    constructor(reflector: Reflector);
     // (undocumented)
     handleRequest<T = ReferenceIdInterface>(err: Error | undefined, user: T, info?: Error): NonNullable<T>;
 }
 
 // @public
 export const JwtGuardBase: {
-    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+    new (reflector: Reflector): {
         readonly options: AuthGuardOptions;
-        readonly guardsPolicy: GuardsPolicy;
         readonly reflector: Reflector;
         canActivate(context: ExecutionContext): Promise<boolean>;
         getRequest(context: ExecutionContext): unknown;
@@ -660,13 +640,14 @@ export class LocalException extends AuthenticationException {
 
 // @public (undocumented)
 export class LocalGuard extends LocalGuardBase {
+    constructor(reflector: Reflector);
+    handleRequest<T>(err: Error | undefined, user: T, info?: unknown): NonNullable<T>;
 }
 
 // @public
 export const LocalGuardBase: {
-    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+    new (reflector: Reflector): {
         readonly options: AuthGuardOptions;
-        readonly guardsPolicy: GuardsPolicy;
         readonly reflector: Reflector;
         canActivate(context: ExecutionContext): Promise<boolean>;
         getRequest(context: ExecutionContext): unknown;
@@ -990,16 +971,15 @@ export class RefreshException extends AuthenticationException {
 
 // @public (undocumented)
 export class RefreshGuard extends RefreshGuardBase {
-    constructor(guardsPolicy: GuardsPolicy, reflector: Reflector);
+    constructor(reflector: Reflector);
     // (undocumented)
     handleRequest<T>(err: Error | undefined, user: T, info?: Error): NonNullable<T>;
 }
 
 // @public
 export const RefreshGuardBase: {
-    new (guardsPolicy: GuardsPolicy, reflector: Reflector): {
+    new (reflector: Reflector): {
         readonly options: AuthGuardOptions;
-        readonly guardsPolicy: GuardsPolicy;
         readonly reflector: Reflector;
         canActivate(context: ExecutionContext): Promise<boolean>;
         getRequest(context: ExecutionContext): unknown;

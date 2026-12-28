@@ -3,7 +3,6 @@ import { Reflector } from '@nestjs/core';
 
 import { ReferenceIdInterface } from '@concepta/nestjs-core';
 
-import { GuardsPolicy } from '../../../domain/policies/guards.policy.js';
 import { AuthGuard } from '../../auth.guard.js';
 
 import { JwtUnauthorizedException } from './exceptions/jwt-unauthorized.exception.js';
@@ -14,8 +13,8 @@ export const JwtGuardBase = AuthGuard(JWT_STRATEGY_NAME, { canDisable: true });
 
 @Injectable()
 export class JwtGuard extends JwtGuardBase {
-  constructor(guardsPolicy: GuardsPolicy, reflector: Reflector) {
-    super(guardsPolicy, reflector);
+  constructor(reflector: Reflector) {
+    super(reflector);
   }
 
   handleRequest<T = ReferenceIdInterface>(

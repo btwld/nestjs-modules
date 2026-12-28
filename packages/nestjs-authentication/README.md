@@ -708,10 +708,8 @@ you allow it (see core's [Route Audit](../nestjs-core/README.md#route-audit)).
 
 When more than one route is non-public and no authentication guard runs on
 any of them, globally or on the route, the rule reports one violation for
-the whole application, naming no route, rather than one per route. Turning
-guards off with `settings.guards.enable: false` does the same. `allow`
-can't exempt either, since it names routes. A `settings.guards.disable`
-callback decides per call, so the audit can't see what it lets through.
+the whole application, naming no route, rather than one per route. `allow`
+can't exempt it, since it names routes.
 
 A guard of your own that authenticates without `AuthGuard()` counts once
 you mark it `@AuthenticationGuard()`. It must define `AuthUserCtx` itself,
@@ -1618,30 +1616,31 @@ To protect only specific routes, leave the global guard enabled and use
 `@AuthPublic()` on handlers (or `@AuthPublic({ classLevel: true })` on
 controllers) that should be publicly accessible.
 
-`settings.guards.disable` is a callback that skips authentication for any
-call it returns `true` for. It runs on every request, so base it on the
-route, never on what the client sends: a callback that skips JWT when an
-`x-api-key` header is present lets any client turn authentication off by
-sending that header. For callers authenticated another way, such as API
-keys, authenticate them in a guard of their own instead (see the
-`ApiKeyGuard` example under
-[JWT Bearer Authentication](#jwt-bearer-authentication)). With the global
-JWT guard, a caller without a token is refused (401) by that guard,
-whichever of the two runs first (a route or controller guard of yours
-always runs after it): mark its routes `@AuthPublic({ optional: true })`,
-or set `appGuard: false`.
+`@AuthPublic()` is the only way past the JWT guard, so the route audit sees
+every route it opens. For callers authenticated another way, such as API
+keys, authenticate them in a guard of their own (see the `ApiKeyGuard`
+example under [JWT Bearer Authentication](#jwt-bearer-authentication)).
+With the global JWT guard, a caller without a token is refused (401) by
+that guard, whichever of the two runs first (a route or controller guard
+of yours always runs after it): mark its routes
+`@AuthPublic({ optional: true })`, or set `appGuard: false`.
 
-`settings.guards.disable` and `settings.guards.enable: false` apply only to
-the JWT guard and guards built with `canDisable: true`. `LocalGuard`,
-`RefreshGuard` and `AuthRouterGuard` still run.
+To skip authentication in a test, replace the guard in the testing module:
+`overrideProvider(JwtGuard)` replaces the application-wide one, and
+`overrideGuard(JwtGuard)` one applied with `@UseGuards()`.
+
+```typescript
+const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  .overrideProvider(JwtGuard)
+  .useValue({ canActivate: () => true })
+  .compile();
+```
 
 To replace the default `JwtGuard` with a subclass of your own as the global
 guard, set `appGuard: false` and register the subclass as `APP_GUARD`
-yourself, so Nest injects its dependencies. `forRoot` registers the module
-globally, so the `GuardsPolicy` the guard needs resolves in any module.
-`appGuard` itself takes a guard instance and uses it as is, injecting
-nothing into it, so a `JwtGuard` subclass created with `new` fails on every
-call.
+yourself, so Nest injects its dependencies. `appGuard` itself takes a guard
+instance and uses it as is, injecting nothing into it, so a `JwtGuard`
+subclass created with `new` fails on every call.
 
 ```typescript
 import { Injectable, Module } from '@nestjs/common';
@@ -1676,8 +1675,8 @@ without it fails startup.
 
 ### What "public route" means
 
-Several marks and settings open a route, and each means something slightly
-different today:
+Several marks open a route, and each means something slightly different
+today:
 
 | What you write | What it does |
 | --- | --- |
@@ -1685,8 +1684,6 @@ different today:
 | `@AuthPublic()` on a controller | Opens every route of the controller the same way; a route's own mark wins. Warns on every request unless you pass `{ classLevel: true }`, which changes nothing else. |
 | `@AuthPublic({ optional: true })` | Opens the route, but signs in a caller whose credentials check out; a 401 lets the call through as nobody, any other error fails it. A route's own plain `@AuthPublic()` turns its controller's optional off. |
 | `isAuthPublic(...targets)` | Is `true` when any target carries the mark, with no precedence between them. |
-| `settings.guards.enable: false` | Opens every `canDisable` guard for every call. The route audit then reports one violation. |
-| `settings.guards.disable` | Opens a `canDisable` guard for the calls it returns `true` for, after the marks are read, signing nobody in. The route audit can't see it. |
 | Core's `@PublicRoute()` alone | The route audit counts the route as public, but it opens no guard. |
 
 The route audit reads only core's public-route mark, so it treats an optional
@@ -1802,9 +1799,9 @@ the message and refuses the call with `AuthTransportUnsupportedException`
 (the transport's exception filter decides what the caller gets; over HTTP
 it would be a 401), unless the guard is off for that handler: on a guard
 that can be turned off, such as the JWT guard, `@AuthPublic()` (`{ optional:
-true }` included) lets it through with no user, as do `settings.guards` and
-its `disable` callback. To authenticate another transport's calls in such a
-guard, override `getRequest` to return that transport's request; it defines
+true }` included) lets it through with no user. To authenticate another
+transport's calls in such a guard, override `getRequest` to return that
+transport's request; it defines
 no `AuthUserCtx`. So on other transports nothing in this module defines
 `AuthUserCtx`: core's [RPC (preview)](../nestjs-core/README.md#rpc-preview)
 shows how a message handler signs its caller in and what protects it. In a
@@ -1911,7 +1908,6 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 | `JwtStrategyPolicy` / `JwtStrategyPolicySettingsInterface` | JWT Passport strategy settings |
 | `LocalStrategyPolicy` / `LocalStrategyPolicySettingsInterface` | Local strategy settings (fields, `loginSchema`) |
 | `RefreshStrategyPolicy` / `RefreshStrategyPolicySettingsInterface` | Refresh strategy settings |
-| `GuardsPolicy` / `GuardsPolicySettingsInterface` | Guard enable/disable settings |
 | `RecoveryPolicy` / `RecoveryPolicySettingsInterface` | Recovery OTP settings |
 | `VerifyPolicy` / `VerifyPolicySettingsInterface` | Verify OTP settings |
 | `OtpPolicy` / `OtpPolicySettingsInterface` | Base OTP policy |

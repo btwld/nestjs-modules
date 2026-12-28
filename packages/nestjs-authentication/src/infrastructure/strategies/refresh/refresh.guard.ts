@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { GuardsPolicy } from '../../../domain/policies/guards.policy.js';
 import { AuthGuard } from '../../auth.guard.js';
 
 import { RefreshUnauthorizedException } from './exceptions/refresh-unauthorized.exception.js';
@@ -14,8 +13,8 @@ export const RefreshGuardBase = AuthGuard(REFRESH_STRATEGY_NAME, {
 
 @Injectable()
 export class RefreshGuard extends RefreshGuardBase {
-  constructor(guardsPolicy: GuardsPolicy, reflector: Reflector) {
-    super(guardsPolicy, reflector);
+  constructor(reflector: Reflector) {
+    super(reflector);
   }
 
   handleRequest<T>(err: Error | undefined, user: T, info?: Error) {

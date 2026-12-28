@@ -1,0 +1,127 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-023",
+  "at": "2026-12-28T14:26:55-05:00",
+  "title": "Only public marks open the JWT guard",
+  "context": "# Only public marks open the JWT guard\n\n## Context and Problem Statement\n\nTwo settings opened guards built with canDisable, the JWT guard among them, with no mark on the route: settings.guards.enable false opened them for every call (AUTHN-OVR-001), and a settings.guards.disable callback for the calls it chose (AUTHN-OVR-002). The route audit reads marks at startup, so it could report the first only for the whole application and could not see the second at all. Both were added to make testing easier; no module, example or test of something else used them.\n\n## Decision Drivers\n\n- Every way past the JWT guard should be visible to the route audit.\n- A production setting that turns authentication off should not exist only for tests.\n- A test can already replace the guard: Nest's overrideProvider(JwtGuard) or overrideGuard(JwtGuard), or the module's appGuard option (AUTHN-OVR-003).\n\n## Considered Options\n\n- Keep both, and fail startup under the route audit when a disable callback is set.\n- Keep both, and let allow name the callback.\n- Remove disable only.\n- Remove both.\n\n## Decision Outcome\n\nChosen option: \"Remove both\". settings.guards, GuardsPolicy and its provider are gone, and the guards built with AuthGuard() take only a Reflector. @AuthPublic() is the only thing that opens a guard built with canDisable, so the audit sees every route opened. The README shows how a test replaces the JWT guard.\n\n### Consequences\n\n- Good, because nothing in configuration can turn authentication off where the audit can't see it.\n- Bad, because a running application can no longer turn every guard off with one setting; a test replaces the guard, and an application authenticates the callers it means to let in with a guard of its own.\n- Bad, because it breaks an app that sets settings.guards or a guard subclass that passes a GuardsPolicy to super().\n\n### Confirmation\n\nAUTHN-SEC-031, covered in auth.guard.spec.ts and guards.e2e-spec.ts (a guard built without canDisable authenticates a public route). app-guard.e2e-spec.ts shows overrideProvider(JwtGuard) replacing the application-wide guard.\n",
+  "settles": [
+    {
+      "claim": "AUTHN-FEAT-016",
+      "content": {
+        "text": "AuthGuard() builds a Passport guard for a strategy, one that @AuthPublic() can open when it is built with canDisable.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-031",
+          "AUTHN-SEC-032",
+          "AUTHN-SEC-038",
+          "AUTHN-SEC-041",
+          "AUTHN-SEC-042"
+        ]
+      },
+      "supersedes": "AUTHN-DEC-019",
+      "because": "The settings the text named are removed: the public marks are now the only thing that opens a guard."
+    },
+    {
+      "claim": "AUTHN-FEAT-028",
+      "content": {
+        "text": "With core’s route audit on, requireAuth checks at startup that an authentication guard runs on every route not marked public.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-057",
+          "AUTHN-SEC-058",
+          "AUTHN-SEC-059",
+          "AUTHN-SEC-060",
+          "AUTHN-SEC-061",
+          "AUTHN-SEC-062"
+        ]
+      },
+      "supersedes": "AUTHN-DEC-019",
+      "because": "It no longer depends on AUTHN-SEC-056, withdrawn with settings.guards.enable; the text is unchanged."
+    },
+    {
+      "claim": "AUTHN-SEC-031",
+      "content": {
+        "text": "A guard built without canDisable always authenticates: no public mark opens it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.guard.ts#LocalGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+        ],
+        "enforced": true
+      },
+      "supersedes": "AUTHN-DEC-016",
+      "because": "The settings the text named are removed: the public marks are now the only thing that opens a guard."
+    },
+    {
+      "claim": "AUTHN-SEC-038",
+      "content": {
+        "text": "Off HTTP, a guard built with AuthGuard() refuses the call with AuthTransportUnsupportedException, a 401, before reading anything; a guard built with canDisable that the call’s marks open lets it through as nobody.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/auth-transport-unsupported.exception.ts#AuthTransportUnsupportedException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "AUTHN-DEC-016",
+      "because": "The settings the text named are removed: the public marks are now the only thing that opens a guard."
+    },
+    {
+      "claim": "AUTHN-OVR-001",
+      "withdraw": true,
+      "supersedes": "ROCKETS-DEC-001",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    },
+    {
+      "claim": "AUTHN-OVR-002",
+      "withdraw": true,
+      "supersedes": "ROCKETS-DEC-001",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    },
+    {
+      "claim": "AUTHN-OPT-014",
+      "withdraw": true,
+      "supersedes": "AUTHN-DEC-019",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    },
+    {
+      "claim": "AUTHN-OPT-015",
+      "withdraw": true,
+      "supersedes": "AUTHN-DEC-019",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    },
+    {
+      "claim": "AUTHN-SEC-055",
+      "withdraw": true,
+      "supersedes": "AUTHN-DEC-012",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    },
+    {
+      "claim": "AUTHN-SEC-056",
+      "withdraw": true,
+      "supersedes": "AUTHN-DEC-018",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    },
+    {
+      "claim": "AUTHN-FEAT-010",
+      "withdraw": true,
+      "supersedes": "AUTHN-DEC-021",
+      "because": "settings.guards is removed: it served only testing, and a test now replaces the JWT guard instead, so only @AuthPublic() opens it, where the route audit sees it."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:8d4d555560319526e8f3d7e83b99833947c130d418faf8018a0dd6b0165c9cb1"
+    }
+  ]
+}

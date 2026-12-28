@@ -4,7 +4,6 @@ import {
   CanActivate,
   ExecutionContext,
   HttpException,
-  Inject,
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -17,7 +16,6 @@ import {
   AUTHENTICATION_MODULE_OPTIONAL_AUTH_TOKEN,
 } from '../authentication.constants.js';
 import { type AuthenticatedUserInterface } from '../domain/interfaces/authenticated-user.interface.js';
-import { GuardsPolicy } from '../domain/policies/guards.policy.js';
 import { AuthUserCtx } from '../gateways/auth-user-context.overlay.js';
 
 import { AuthGuardCtr, AuthGuardOptions } from './auth.guard.types.js';
@@ -54,27 +52,14 @@ export const AuthGuard = (
   class AuthGuard extends AuthGuardBaseClass implements CanActivate {
     readonly options: AuthGuardOptions = {};
 
-    constructor(
-      @Inject(GuardsPolicy)
-      public readonly guardsPolicy: GuardsPolicy,
-      public readonly reflector: Reflector,
-    ) {
+    constructor(public readonly reflector: Reflector) {
       super(strategyName, options);
       this.options = options;
     }
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
-      // does this guard allow disabling?
+      // can @AuthPublic() open this guard?
       if (this.options.canDisable === true) {
-        // check if guards are enabled globally, default to true
-        const enableGuards = this.guardsPolicy.enable;
-
-        // guards are disabled globally?
-        if (!enableGuards) {
-          // yes, immediate activation
-          return true;
-        }
-
         // get the context handler and class
         const contextHandler = context.getHandler();
         const contextClass = context.getClass();
@@ -115,15 +100,6 @@ export const AuthGuard = (
             );
           }
 
-          // yes, immediate activation
-          return true;
-        }
-
-        // execute callback to determine if guard should be disabled
-        const cbDisabled = this.guardsPolicy.disable(context, this);
-
-        // disabled via callback?
-        if (cbDisabled === true) {
           // yes, immediate activation
           return true;
         }

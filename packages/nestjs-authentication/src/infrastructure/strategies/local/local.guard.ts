@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { GuardsPolicy } from '../../../domain/policies/guards.policy.js';
 import { AuthGuard } from '../../auth.guard.js';
 
 import { LocalUnauthorizedException } from './exceptions/local-unauthorized.exception.js';
@@ -14,8 +13,8 @@ export const LocalGuardBase = AuthGuard(LOCAL_STRATEGY_NAME, {
 
 @Injectable()
 export class LocalGuard extends LocalGuardBase {
-  constructor(guardsPolicy: GuardsPolicy, reflector: Reflector) {
-    super(guardsPolicy, reflector);
+  constructor(reflector: Reflector) {
+    super(reflector);
   }
 
   /**

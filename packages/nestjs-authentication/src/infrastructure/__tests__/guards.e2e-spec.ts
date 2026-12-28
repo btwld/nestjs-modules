@@ -34,7 +34,6 @@ import {
 } from '../../__tests__/fixtures/user.module.fixture.js';
 import { AuthenticationModule } from '../../authentication.module.js';
 import { type AuthenticatedUserInterface } from '../../domain/interfaces/authenticated-user.interface.js';
-import { type GuardsPolicySettingsInterface } from '../../domain/policies/guards.policy.js';
 import { AuthGuard } from '../auth.guard.js';
 import { AuthPublic } from '../decorators/auth-public.decorator.js';
 import { AuthUser } from '../decorators/auth-user.decorator.js';
@@ -183,7 +182,7 @@ class GuardedRoutes {
   }
 }
 
-const start = async (guards?: GuardsPolicySettingsInterface) => {
+const start = async () => {
   const moduleRef = await Test.createTestingModule({
     imports: [
       CqrsModule,
@@ -199,7 +198,6 @@ const start = async (guards?: GuardsPolicySettingsInterface) => {
             },
           },
           strategies: { jwt: {} },
-          guards,
         },
         ports: {
           user: mockUserPortSettings,
@@ -243,20 +241,17 @@ describe('guards (e2e)', () => {
   });
 
   describe('a guard built without canDisable', () => {
-    it.for<{ name: string; guards?: GuardsPolicySettingsInterface }>([
-      { name: 'by default' },
-      { name: 'with guards turned off', guards: { enable: false } },
-      { name: 'with a disable callback', guards: { disable: () => true } },
-    ])('authenticates a public route $name', ({ guards }, ctx) =>
-      covers('AUTHN-SEC-031', async (_ctx: unknown) => {
-        app = await start(guards);
+    it(
+      'authenticates a public route',
+      covers('AUTHN-SEC-031', async () => {
+        app = await start();
 
         await http().get('/shut/public').expect(401);
         await http()
           .get('/shut/public')
           .set('Authorization', bearer())
           .expect(200, { id: FIXTURE_USER.id });
-      })(ctx),
+      }),
     );
   });
 

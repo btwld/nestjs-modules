@@ -8,7 +8,6 @@ import {
 } from '@concepta/nestjs-core';
 
 import { AUTHENTICATION_APP_GUARD_TOKEN } from '../../authentication.constants.js';
-import { GuardsPolicy } from '../../domain/policies/guards.policy.js';
 import { isAuthenticationGuard } from '../utils/authentication-guard.util.js';
 
 /**
@@ -27,8 +26,6 @@ export class RequireAuthRouteAuditRule implements RouteAuditRuleInterface {
   private readonly appGuardClass: unknown;
 
   constructor(
-    @Inject(GuardsPolicy)
-    private readonly guardsPolicy: GuardsPolicy,
     @Inject(AUTHENTICATION_APP_GUARD_TOKEN)
     appGuard: false | CanActivate,
   ) {
@@ -39,15 +36,6 @@ export class RequireAuthRouteAuditRule implements RouteAuditRuleInterface {
   }
 
   audit(subject: RouteAuditSubjectInterface): RouteAuditViolationInterface[] {
-    if (!this.guardsPolicy.enable) {
-      return [
-        {
-          message:
-            'Authentication guards are turned off (settings.guards.enable is false), so the JWT guard lets every call through. Turn them back on.',
-        },
-      ];
-    }
-
     if (
       subject.globalGuards.some(
         (guard) => guard === this.appGuardClass || isAuthenticationGuard(guard),

@@ -192,10 +192,6 @@ export {
   RefreshStrategyPolicySettingsInterface,
 } from './domain/policies/refresh-strategy.policy.js';
 export {
-  GuardsPolicy,
-  GuardsPolicySettingsInterface,
-} from './domain/policies/guards.policy.js';
-export {
   RecoveryPolicy,
   RecoveryPolicySettingsInterface,
 } from './domain/policies/recovery.policy.js';

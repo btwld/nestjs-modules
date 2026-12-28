@@ -19,7 +19,6 @@ import {
   stubVerifyNotificationPortSettings,
 } from '../../../__tests__/fixtures/ports/stub-unused-ports.fixture.js';
 import { AuthenticationModule } from '../../../authentication.module.js';
-import { GuardsPolicy } from '../../../domain/policies/guards.policy.js';
 import { AuthGuard } from '../../auth.guard.js';
 import { AuthPublic } from '../../decorators/auth-public.decorator.js';
 import { AuthenticationGuard } from '../../decorators/authentication-guard.decorator.js';
@@ -62,7 +61,7 @@ function route(
   };
 }
 
-const rule = new RequireAuthRouteAuditRule(new GuardsPolicy(), false);
+const rule = new RequireAuthRouteAuditRule(false);
 
 describe(RequireAuthRouteAuditRule.name, () => {
   it(
@@ -124,28 +123,9 @@ describe(RequireAuthRouteAuditRule.name, () => {
   );
 
   it(
-    'reports once when authentication guards are turned off',
-    covers('AUTHN-SEC-056', () => {
-      const off = new RequireAuthRouteAuditRule(
-        new GuardsPolicy({ enable: false }),
-        false,
-      );
-
-      expect(
-        off.audit({ routes: [route('GET /a')], globalGuards: [JwtGuard] }),
-      ).toEqual([
-        {
-          message:
-            'Authentication guards are turned off (settings.guards.enable is false), so the JWT guard lets every call through. Turn them back on.',
-        },
-      ]);
-    }),
-  );
-
-  it(
     'does not take a plain-object appGuard for every plain-object guard',
     covers('AUTHN-SEC-060', () => {
-      const plain = new RequireAuthRouteAuditRule(new GuardsPolicy(), {
+      const plain = new RequireAuthRouteAuditRule({
         canActivate: () => true,
       });
       const flag = { canActivate: () => true };

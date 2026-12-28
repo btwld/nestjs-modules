@@ -749,8 +749,8 @@ list the ones open on purpose, such as sign-in and sign-up, in its `allow`.
 Public means marked, so a marked route that a guard of its own still
 authenticates, such as token refresh, is listed too. A write is open
 without being listed when it isn't marked and nothing authenticates it:
-exempted from `requireAuth`, let through by a guard's `disable` callback,
-or in an application without an authentication module:
+exempted from `requireAuth`, or in an application without an
+authentication module:
 
 ```ts
 CoreModule.forRoot({
@@ -762,8 +762,7 @@ CoreModule.forRoot({
 
 `requireAuth` reports one violation for the whole application instead, with
 no route and not exemptable by `allow`, when more than one route is
-non-public and none has an authentication guard, and when
-`settings.guards.enable` is false. See
+non-public and none has an authentication guard. See
 [JWT Bearer Authentication](../nestjs-authentication/README.md#jwt-bearer-authentication).
 
 The audit only looks for routes left open. A mistake that refuses calls, such

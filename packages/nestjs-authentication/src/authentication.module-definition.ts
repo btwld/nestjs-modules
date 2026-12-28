@@ -26,7 +26,6 @@ import {
   AUTHENTICATION_APP_GUARD_TOKEN,
   AUTHENTICATION_JWT_PORT_TOKEN,
 } from './authentication.constants.js';
-import { GuardsPolicy } from './domain/policies/guards.policy.js';
 import { JwtPolicy } from './domain/policies/jwt.policy.js';
 import { AuthUserContextOverlay } from './gateways/auth-user-context.overlay.js';
 import { StrategyRegistrationCheck } from './infrastructure/checks/strategy-registration.check.js';
@@ -40,7 +39,6 @@ import { AuthRouterGuards } from './infrastructure/router/auth-router.constants.
 import { JwtGuard } from './infrastructure/strategies/jwt/jwt.guard.js';
 import { JwtStrategy } from './infrastructure/strategies/jwt/jwt.strategy.js';
 import { createAuthRouterGuardsProviders } from './infrastructure/utils/create-auth-router-guards-providers.js';
-import { createGuardsPolicyProvider } from './infrastructure/utils/create-guards-policy-provider.js';
 import { createJwtAppGuardProvider } from './infrastructure/utils/create-jwt-app-guard-provider.js';
 import { createJwtPolicyProvider } from './infrastructure/utils/create-jwt-policy-provider.js';
 import { createJwtPortProvider } from './infrastructure/utils/create-jwt-port-provider.js';
@@ -127,7 +125,6 @@ export function createAuthenticationExports(
     JwtPolicy,
     JwtStrategy,
     JwtGuard,
-    GuardsPolicy,
     LocalService,
     RecoveryService,
     VerifyService,
@@ -160,7 +157,6 @@ export function createAuthenticationProviders(options: {
     createRefreshStrategyPolicyProvider(RAW_OPTIONS_TOKEN),
     createRecoveryPolicyProvider(RAW_OPTIONS_TOKEN),
     createVerifyPolicyProvider(RAW_OPTIONS_TOKEN),
-    createGuardsPolicyProvider(RAW_OPTIONS_TOKEN),
     // CQRS handlers — JwtPort default handlers (infrastructure)
     SignAccessTokenHandler,
     SignRefreshTokenHandler,

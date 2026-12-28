@@ -4,7 +4,6 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
 import { AuthenticationModule } from '../authentication.module.js';
-import { GuardsPolicy } from '../domain/policies/guards.policy.js';
 import { type AuthenticationPortsInterface } from '../infrastructure/config/interfaces/authentication-options.interface.js';
 import { type AuthenticationSettingsInterface } from '../infrastructure/config/interfaces/authentication-settings.interface.js';
 import { AuthenticationFeatureConfigException } from '../infrastructure/exceptions/authentication-feature-config.exception.js';
@@ -144,19 +143,5 @@ describe('startup refusals', () => {
     covers(id, async (_ctx: unknown) => {
       await expect(start(settings, ports)).rejects.toThrow(refusal);
     })(ctx),
-  );
-
-  it(
-    'turns guards on, with no disable callback, without settings.guards',
-    covers('AUTHN-SEC-055', async () => {
-      const moduleRef = await start({ jwt: JWT }, portsWithout());
-      const policy = moduleRef.get(GuardsPolicy);
-
-      expect(policy.enable).toBe(true);
-      expect(
-        policy.disable(Object.create(null), { canActivate: () => true }),
-      ).toBe(false);
-      await moduleRef.close();
-    }),
   );
 });

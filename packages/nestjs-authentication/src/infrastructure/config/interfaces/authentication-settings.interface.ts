@@ -1,4 +1,3 @@
-import { type GuardsPolicySettingsInterface } from '../../../domain/policies/guards.policy.js';
 import { type JwtStrategyPolicySettingsInterface } from '../../../domain/policies/jwt-strategy.policy.js';
 import { type JwtPolicySettingsInterface } from '../../../domain/policies/jwt.policy.js';
 import { type LocalStrategyPolicySettingsInterface } from '../../../domain/policies/local-strategy.policy.js';
@@ -45,9 +44,4 @@ export interface AuthenticationSettingsInterface {
    * Presence of a key activates that MFA feature.
    */
   mfa?: AuthenticationMfaSettingsInterface;
-
-  /**
-   * Guard enablement and disable callback settings.
-   */
-  guards?: GuardsPolicySettingsInterface;
 }
