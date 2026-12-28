@@ -23,6 +23,44 @@ import { type RulesSnapshot } from './interfaces/rules-snapshot.interface.js';
 
 type CaslAuthorityAbility = RulesSnapshot['ability'];
 
+/** The actions a repository asks without columns. */
+const COLUMNLESS_ACTIONS: ReadonlySet<string> = new Set([
+  ActionEnum.DELETE,
+  ActionEnum.SOFT_DELETE,
+  ActionEnum.RESTORE,
+]);
+
+/**
+ * A problem for each rule in `rules` naming `fields` on an action asked
+ * without columns: CASL counts a field-scoped allow on a check with no field
+ * and skips a field-scoped deny, so the rule would allow the whole action, or
+ * deny none of it.
+ */
+function columnlessFieldProblems(rules: unknown, source: string): string[] {
+  if (!Array.isArray(rules)) {
+    return [];
+  }
+  return rules.flatMap((rule: unknown, index) => {
+    if (typeof rule !== 'object' || rule === null) {
+      return [];
+    }
+    if (Reflect.get(rule, 'fields') === undefined) {
+      return [];
+    }
+    const action: unknown = Reflect.get(rule, 'action');
+    const actions: unknown[] = Array.isArray(action) ? action : [action];
+    return actions
+      .filter(
+        (name): name is string =>
+          typeof name === 'string' && COLUMNLESS_ACTIONS.has(name),
+      )
+      .map(
+        (name) =>
+          `${source} rule ${index}: action "${name}" asks no columns, so fields would allow all of it or deny none of it; leave fields out`,
+      );
+  });
+}
+
 /**
  * The gate of a refusal of `action` on `subject`, or of one of its columns,
  * read from the rules as written: CASL keeps each as its `origin`.
@@ -44,7 +82,8 @@ function gateOf(
  *
  * - A deny always wins, whatever order the rules come in.
  * - A rule naming `fields` covers those columns only, by exact name; one
- *   naming none covers every column.
+ *   naming none covers every column. `delete`, `softDelete` and `restore`
+ *   ask no columns, so a rule naming `fields` on one of them is a problem.
  * - Rules are checked before use (`ruleProblems`): rules with a problem
  *   refuse the call, as does every other call on the same ctx for that
  *   actor. A rule may
@@ -93,14 +132,18 @@ export class CaslAuthority implements AuthorityInterface {
    * Every problem with `rules` as this authority would find it: those
    * `authorityRuleProblems` lists, and any subject that is neither an entity
    * it governs nor one of `subjects`, action that is neither one of the seven
-   * nor one of `actions`, or field that isn't a column of each governed
-   * entity a rule names. Check stored rules with it before saving them.
+   * nor one of `actions`, field that isn't a column of each governed
+   * entity a rule names, or `fields` on `delete`, `softDelete` or `restore`,
+   * which ask no columns. Check stored rules with it before saving them.
    */
   ruleProblems(rules: unknown, source = 'rules'): string[] {
-    return authorityRuleProblems(rules, source, {
-      ...this.names(),
-      fields: this.governed,
-    });
+    return [
+      ...authorityRuleProblems(rules, source, {
+        ...this.names(),
+        fields: this.governed,
+      }),
+      ...columnlessFieldProblems(rules, source),
+    ];
   }
 
   /**

@@ -706,6 +706,86 @@ describe(CaslAuthority.name, () => {
     );
   });
 
+  // CASL counts a field-scoped allow on a check with no field and skips a
+  // field-scoped deny, so fields on an action asked without columns would
+  // allow all of it, or deny none of it.
+  describe('fields on an action asked without columns', () => {
+    const COLUMNLESS = [
+      ActionEnum.DELETE,
+      ActionEnum.SOFT_DELETE,
+      ActionEnum.RESTORE,
+    ];
+
+    it.for(COLUMNLESS)(
+      'should refuse an allow naming fields on %s',
+      covers('REPOSITORY-SEC-083', async (action) => {
+        const error = await decide(
+          {
+            'role:clerk': [
+              { action, subject: ORDER_TOKEN, fields: ['description'] },
+            ],
+          },
+          action,
+        ).catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(CaslAuthorityRulesInvalidException);
+        expect(error).toHaveProperty('context.problems', [
+          `rules source rule 0: action "${action}" asks no columns, so fields would allow all of it or deny none of it; leave fields out`,
+        ]);
+      }),
+    );
+
+    it.for(COLUMNLESS)(
+      'should refuse a deny naming fields on %s',
+      covers('REPOSITORY-SEC-083', async (action) => {
+        const error = await decide(
+          {
+            'role:clerk': [
+              { action, subject: ORDER_TOKEN },
+              {
+                action,
+                subject: ORDER_TOKEN,
+                fields: ['description'],
+                inverted: true,
+              },
+            ],
+          },
+          action,
+        ).catch((e: unknown) => e);
+
+        expect(error).toHaveProperty('context.problems', [
+          `rules source rule 1: action "${action}" asks no columns, so fields would allow all of it or deny none of it; leave fields out`,
+        ]);
+      }),
+    );
+
+    it(
+      'should name only the actions asked without columns in a list',
+      covers('REPOSITORY-SEC-083', () => {
+        expect(
+          governing(new RulesFixture({})).ruleProblems([
+            {
+              action: ['update', 'delete'],
+              subject: ORDER_TOKEN,
+              fields: ['description'],
+            },
+          ]),
+        ).toEqual([
+          'rules rule 0: action "delete" asks no columns, so fields would allow all of it or deny none of it; leave fields out',
+        ]);
+      }),
+    );
+
+    it.for(COLUMNLESS)(
+      'should allow %s by a rule naming no fields',
+      covers('REPOSITORY-SEC-083', async (action) => {
+        await expect(
+          decide({ 'role:clerk': [{ action, subject: ORDER_TOKEN }] }, action),
+        ).resolves.toEqual({ effect: 'allow' });
+      }),
+    );
+  });
+
   describe('governs', () => {
     it('should answer true for an entity it was told of and a subject it was given, false otherwise', () => {
       const authority = governing(new RulesFixture({}));

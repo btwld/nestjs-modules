@@ -2711,7 +2711,12 @@ export class AuthorityModule {}
   the wrong names. `governs(subject)` answers whether a subject is one of
   them, declared or told; access control asks it about each `except` entry.
 - **`fields`** limits a rule to those columns, by exact name. A rule naming no
-  fields covers every column.
+  fields covers every column. `delete`, `softDelete` and `restore` are
+  decided for the whole row, so a rule naming `fields` on one of them is a
+  problem with the rules (below). A declared verb is decided by the columns
+  the call names: a field-scoped allow counts on a call naming none, and a
+  field-scoped deny doesn't, so scope a verb a call asserts without columns
+  by subject alone.
 - **A deny (`inverted`) always wins**, whatever order the rules come in, and
   whichever of an actor's roles it belongs to.
 - **A deny's `pending`** marks a decision still to be made, such as a
