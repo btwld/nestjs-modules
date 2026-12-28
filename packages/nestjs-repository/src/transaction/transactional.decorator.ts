@@ -11,7 +11,10 @@ export const TRANSACTIONAL_KEY = Symbol('Transactional');
  * Decorator to wrap operations in a transaction.
  *
  * Can be applied at the class level (all methods) or method level.
- * Method-level settings override class-level settings.
+ * Method-level settings override class-level settings. On both, Nest runs
+ * the interceptor once for each; the second run joins the transaction the
+ * first opened, so the call still runs in one transaction, with the
+ * method's settings.
  * Pass `false` to disable transactions for a specific method.
  *
  * @example

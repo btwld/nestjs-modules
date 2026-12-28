@@ -1,0 +1,20 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-051",
+  "at": "2026-12-28T11:35:32-05:00",
+  "title": "A class and its method both @Transactional() run in one transaction",
+  "context": "\n# A class and its method both @Transactional() run in one transaction\n\n## Context and Problem Statement\n\nREPOSITORY-FND-047 notes that a controller class and one of its methods both\ndecorated `@Transactional()` register the transaction interceptor twice, so a\ncall runs two nested scopes, both with the method's options.\n\n## Decision Drivers\n\n- The method's settings should win over the class's.\n- Nest builds a route's interceptors from the global, class and method\n  registrations, and keeps each one.\n\n## Considered Options\n\n- Answer the finding: the double registration is Nest's, and the call runs in\n  one transaction.\n- Make the interceptor run once per call.\n\n## Decision Outcome\n\nChosen option: \"Answer the finding\", because the second run joins the\ntransaction the first opened, and both read the method's options, so the call\nalready runs in one transaction with the method's settings. Running once\ninstead would change nothing a caller sees.\n\n### Consequences\n\n- Good, because no code changes.\n- Bad, because the interceptor still runs twice on such a call.\n\n## More Information\n\nThe `@Transactional()` TSDoc says what happens when both are decorated.\n",
+  "answers": [
+    {
+      "statement": "REPOSITORY-FND-047",
+      "outcome": "declined",
+      "reason": "Not a defect. Nest runs each @UseInterceptors() registration, so a class and its method both decorated run the transaction interceptor twice; the second run joins the transaction the first opened, and both read the method's options, so the call runs in one transaction with the method's settings. The @Transactional() TSDoc says so."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:0acdc4f63b869419e14e491cbe04dea62a76f0dd608a591e82babfca62e3f6f3"
+    }
+  ]
+}
