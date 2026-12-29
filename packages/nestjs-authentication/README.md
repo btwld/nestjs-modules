@@ -2028,11 +2028,16 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 - [`@concepta/nestjs-user`](../nestjs-user) — ready-made user module with
   CQRS queries/commands that satisfy `UserPortSettings`.
 
-**OAuth provider packages** (strategies, guards, and controllers live here):
+**OAuth provider packages** (strategies, guards, and controllers live here).
+The three provider packages are not ported yet; their source is on the `v7`
+branch:
 
-- [`@concepta/nestjs-auth-apple`](../nestjs-auth-apple) — Apple OAuth2 strategy.
-- [`@concepta/nestjs-auth-github`](../nestjs-auth-github) — GitHub OAuth2 strategy.
-- [`@concepta/nestjs-auth-google`](../nestjs-auth-google) — Google OAuth2 strategy.
+- [`@concepta/nestjs-auth-apple`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-apple)
+  — Apple OAuth2 strategy.
+- [`@concepta/nestjs-auth-github`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-github)
+  — GitHub OAuth2 strategy.
+- [`@concepta/nestjs-auth-google`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-google)
+  — Google OAuth2 strategy.
 - [`@concepta/nestjs-federated`](../nestjs-federated) — Federated identity storage
   (required by all OAuth provider packages).
 

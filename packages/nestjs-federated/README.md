@@ -41,11 +41,12 @@ external provider (GitHub, Google, Apple), this module:
 3. If not found, creates the user and identity record in a single transaction
 
 Before you begin, set up OAuth Apps for your social providers to obtain Client
-IDs and Client Secrets. Refer to the provider-specific auth modules:
+IDs and Client Secrets. Refer to the provider-specific auth modules, which are
+not ported yet and are on the `v7` branch:
 
-- [`@concepta/nestjs-auth-github`](https://www.rockets.tools/reference/rockets/nestjs-auth-github/README)
-- [`@concepta/nestjs-auth-apple`](https://www.rockets.tools/reference/rockets/nestjs-auth-apple/README)
-- [`@concepta/nestjs-auth-google`](https://www.rockets.tools/reference/rockets/nestjs-auth-google/README)
+- [`@concepta/nestjs-auth-github`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-github)
+- [`@concepta/nestjs-auth-apple`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-apple)
+- [`@concepta/nestjs-auth-google`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-google)
 
 ### Getting Started
 
@@ -156,11 +157,11 @@ export class AppModule {}
 
 ### Step 4: Integrate with an OAuth Module
 
-To complete the authentication flow, use one of the Rockets auth modules:
+To complete the authentication flow, use one of the provider auth modules:
 
-- [GitHub Authentication](https://www.rockets.tools/reference/rockets/nestjs-auth-github/README)
-- [Apple Authentication](https://www.rockets.tools/reference/rockets/nestjs-auth-apple/README)
-- [Google Authentication](https://www.rockets.tools/reference/rockets/nestjs-auth-google/README)
+- [GitHub Authentication](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-github)
+- [Apple Authentication](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-apple)
+- [Google Authentication](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-google)
 
 These modules call `FederatedOAuthService.sign()` internally to handle the
 identity lookup and user creation.

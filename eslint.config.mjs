@@ -6,11 +6,9 @@ import tsdocPlugin from 'eslint-plugin-tsdoc';
 import jsdocPlugin from 'eslint-plugin-jsdoc';
 import nPlugin from 'eslint-plugin-n';
 
-// The 14 packages migrated to v8 (nodenext, DDD) — same set as root
-// tsconfig.json's `references` and tsconfig.eslint.json's `include`. Only
-// these get type-aware linting; older packages predate the migration and
-// aren't part of the tsconfig project-reference graph the parser resolves
-// against, so linting them with a `project` would fail to find the file.
+// The 15 packages: the same set as root tsconfig.json's `references` and
+// tsconfig.eslint.json's `include`. Type-aware linting needs a package to be
+// in all three, or the parser fails to find its files.
 const v8Packages = [
   'nestjs-core',
   'nestjs-repository',

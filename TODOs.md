@@ -7,12 +7,9 @@ open findings.
 
 ## Release
 
-- **Merge v8 to `main` (#463).** On hold. Decide first: during alpha or at beta;
-  turning on merge commits and branch protection (a squash orphans `264c7271`,
-  which ledger records cite); where v7 lives. Keep
-  `origin/feature/v8-repository-manifest` until then. Run `pnpm review:check` and
-  the three docker stacks first, and check which base `pnpm assurance:check`
-  uses on a PR into `main`.
+- **Merge `feature/bitwild-modules` to `main`,** once the packages are renamed.
+  Use a merge commit. Run `pnpm review:check` and the three docker stacks first;
+  afterwards require the checks on `main`.
 - **Put `nestjs-otp` in the ledger.** It has no claims yet. Decide with it
   whether beta needs every package in the ledger.
 - **Lift the zod pin.** Packages are held at `~4.4.3`, because 4.5.0 changes how
@@ -22,9 +19,9 @@ open findings.
 - **Deprecate the retired packages on npm:**
   - `nestjs-common@8.0.0-alpha.6`: its v8 parts are in nestjs-core;
   - `nestjs-logger`, `nestjs-logger-sentry`, `nestjs-logger-coralogix`: point to
-    `nestjs-pino`, and replace the `02-logger` sample in `nestjs-samples`;
+    `nestjs-pino`;
   - `nestjs-email`: point to the notification ports and
-    `@nestjs-modules/mailer`, and replace the `04-email` sample.
+    `@nestjs-modules/mailer`.
 
 ## Needs a decision or design
 
@@ -67,9 +64,9 @@ open findings.
 - **Federated refusals name the entity class.** Three in `repository-adapter.ts`
   should name the entity key. SHARED-DEC-015 leaves the federated read path out,
   so this needs a decision.
-- **Port the remaining v7 packages:** `nestjs-auth-apple`, `nestjs-auth-github`,
-  `nestjs-auth-google`, `nestjs-event`, `nestjs-org`, `nestjs-report` and
-  `nestjs-swagger-ui`. None is queued.
+- **Port the remaining v7 packages** from the `v7` branch: `nestjs-auth-apple`,
+  `nestjs-auth-github`, `nestjs-auth-google`, `nestjs-event`, `nestjs-org`,
+  `nestjs-report` and `nestjs-swagger-ui`. None is queued.
 
 ## Small
 
