@@ -924,6 +924,7 @@ export interface RepositoryBindingInterface {
     readonly cascade?: ReadonlyMap<string, CascadeRelation>;
     readonly federation?: RepositoryFederationBinding;
     readonly hooks?: HookOption[];
+    readonly relatedKeys?: ReadonlyMap<string, string>;
     readonly relationsIntoGoverned?: ReadonlyMap<string, readonly RepositoryAdapter<PlainLiteralObject>[]>;
     readonly relationsIntoScoped?: ReadonlyMap<string, RepositoryAdapter<PlainLiteralObject> | undefined>;
     readonly rowScope?: RowScopeRegistration;

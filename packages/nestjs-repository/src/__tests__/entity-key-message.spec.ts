@@ -1,23 +1,33 @@
 import { type PlainLiteralObject } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 
+import { CoreModule } from '@concepta/nestjs-core';
+
+import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
 import { type RepositoryBindingInterface } from '../repository/interfaces/repository-binding.interface.js';
 import { type RepositoryMetadataInterface } from '../repository/interfaces/repository-metadata.interface.js';
 import { bindRepository } from '../repository/repository-adapter.js';
 import { SortOrder } from '../repository/repository.types.js';
 import { Where } from '../repository/where.helpers.js';
+import { RepositoryModule } from '../repository.module.js';
 import { TransactionFactoryRegistry } from '../transaction/transaction-factory-registry.js';
 import { TransactionScope } from '../transaction/transaction-scope.js';
+import { getDynamicRepositoryToken } from '../utils/get-dynamic-repository-token.js';
 
 import {
   INVOICE_METADATA,
   INVOICE_TOKEN,
 } from '../__fixtures__/memory/cascade.fixture.js';
 import { MemoryRepositoryFixture } from '../__fixtures__/memory/memory-repository.fixture.js';
+import { MemoryRepositoryModuleFixture } from '../__fixtures__/memory/memory-repository.module.fixture.js';
 import {
   ORDER_LINE_METADATA,
   ORDER_LINE_TOKEN,
   ORDER_METADATA,
   ORDER_TOKEN,
+  OrderEntityFixture,
+  OrderLineEntityFixture,
+  type OrderLineFixture,
   VERSIONED_ORDER_METADATA,
   VERSIONED_ORDER_TOKEN,
 } from '../__fixtures__/memory/order.fixture.js';
@@ -300,5 +310,45 @@ describe('a refusal names the entity key, never its class', () => {
     );
 
     expectNamedByKey(error, entityKey, entityName);
+  });
+});
+
+describe('a refusal of an unknown column of a joined relation', () => {
+  const LINES = { key: ORDER_LINE_TOKEN, entity: OrderLineEntityFixture };
+  const ORDERS = { key: ORDER_TOKEN, entity: OrderEntityFixture };
+
+  it.for<[string, RepositoryProviderOptions[], string]>([
+    [
+      'names the related entity by its key',
+      [LINES, ORDERS],
+      'Cannot read order-lines.order — not a column of orders: nope. ' +
+        'Filter and sort on its own columns',
+    ],
+    [
+      'names no key when the related entity is not registered',
+      [LINES],
+      'Cannot read order-lines.order — not a column of the related entity: ' +
+        'nope. Filter and sort on its own columns',
+    ],
+  ])('%s', async ([_label, entities, message]) => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        CoreModule.forRoot(),
+        RepositoryModule.forRoot({
+          adapters: [{ adapter: MemoryRepositoryModuleFixture, entities }],
+        }),
+      ],
+    }).compile();
+    const repo = moduleRef.get<MemoryRepositoryFixture<OrderLineFixture>>(
+      getDynamicRepositoryToken(ORDER_LINE_TOKEN),
+    );
+
+    await expect(
+      repo.find({
+        join: [{ relation: 'order' }],
+        where: Where.rel('order', Where.eq('nope', 'x')),
+      }),
+    ).rejects.toThrow(message);
+    await moduleRef.close();
   });
 });

@@ -1595,11 +1595,13 @@ export abstract class RepositoryAdapter<
       if (unknownRelated.length > 0) {
         throw new UnknownColumnException(this.entityKey, unknownRelated, {
           message:
-            'Cannot read %s.%s — not a column of the related entity: %s. ' +
+            'Cannot read %s.%s — not a column of %s: %s. ' +
             'Filter and sort on its own columns',
           messageParams: [
             this.entityKey,
             relation.name,
+            this._binding?.relatedKeys?.get(relation.name) ??
+              'the related entity',
             unknownRelated.join(', '),
           ],
           ...this.entityNamed,

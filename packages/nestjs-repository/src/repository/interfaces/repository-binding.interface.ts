@@ -55,6 +55,12 @@ export interface RepositoryBindingInterface {
     readonly RepositoryAdapter<PlainLiteralObject>[]
   >;
 
+  /**
+   * The key each relation's entity is registered under, by relation name. A
+   * relation whose entity is not registered is left out.
+   */
+  readonly relatedKeys?: ReadonlyMap<string, string>;
+
   /** The entity's federated relations, and how they are read. */
   readonly federation?: RepositoryFederationBinding;
 

@@ -212,6 +212,12 @@ export function bindRepositories(params: {
         governedUrns,
         adaptersByUrn,
       ),
+      relatedKeys: new Map(
+        (adapter.metadata.relations ?? []).flatMap(({ name, targetUrn }) => {
+          const related = registry.getByUrn(targetUrn);
+          return related ? [[name, related.key] as const] : [];
+        }),
+      ),
       federation: federated.relations.size
         ? { reader, relations: federated.relations, maxKeys }
         : undefined,
