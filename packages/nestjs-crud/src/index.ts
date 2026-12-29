@@ -86,6 +86,7 @@ export { CrudApiResponse } from './infrastructure/decorators/openapi/crud-api-re
 // schemas (Zod / Standard Schema)
 export { paginatedSchema } from './infrastructure/schemas/crud-response-paginated.schema.js';
 export { createBatchSchema } from './infrastructure/schemas/crud-create-batch.schema.js';
+export { CreateBatchSchemaOptionsInterface } from './infrastructure/interfaces/create-batch-schema-options.interface.js';
 
 // exceptions
 export { CrudException } from './infrastructure/exceptions/crud.exception.js';

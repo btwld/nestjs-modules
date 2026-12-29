@@ -202,6 +202,20 @@ describe.each([
         );
       }),
     );
+
+    it(
+      'refuses a bulk over the maximum with one error',
+      covers('CRUD-SEC-037', async () => {
+        const response = await supertest(app.getHttpServer())
+          .post('/photo/bulk')
+          .send({ bulk: Array(1001).fill({}) })
+          .expect(400);
+
+        expect(response.body.message).toEqual([
+          expect.stringContaining('1000'),
+        ]);
+      }),
+    );
   });
 
   describe('Update', () => {

@@ -107,6 +107,9 @@ export const CRUD_MODULE_ROUTE_ID_DEFAULT_PATH = ':id';
 
 export const CRUD_MODULE_ROUTE_CREATE_MANY_DEFAULT_PATH = '/bulk';
 
+/** The most items one batch create holds, unless the app sets its own. */
+export const CRUD_CREATE_BATCH_DEFAULT_MAX = 1000;
+
 export const CRUD_MODULE_ROUTE_RESTORE_DEFAULT_PATH =
   '/restore/' + CRUD_MODULE_ROUTE_ID_DEFAULT_PATH;
 

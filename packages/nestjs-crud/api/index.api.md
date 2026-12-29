@@ -163,9 +163,14 @@ export type ConfigurableCrudOptionsTransformer<Entity extends PlainLiteralObject
 export type ControllerTarget = Function;
 
 // @public
-export function createBatchSchema<T extends z.ZodType>(itemSchema: T): z.ZodObject<{
+export function createBatchSchema<T extends z.ZodType>(itemSchema: T, input?: CreateBatchSchemaOptionsInterface): z.ZodObject<{
     bulk: z.ZodArray<T>;
 }, z.core.$strip>;
+
+// @public
+export interface CreateBatchSchemaOptionsInterface {
+    max?: number;
+}
 
 // @public
 export function createCommandHandler<Entity extends PlainLiteralObject>(options: CreateCommandHandlerOptions<Entity>): Type<CrudCommandHandlerInterface<Entity>>;

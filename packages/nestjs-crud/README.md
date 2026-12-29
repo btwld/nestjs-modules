@@ -1189,8 +1189,8 @@ page, pageCount }` envelope with `data: z.array(itemSchema)`.
 ### Batch Create Schema
 
 `createBatchSchema(itemSchema)` builds the request body schema for
-`Operation.CreateBatch` — an object with a `bulk` array requiring at least
-one item (`.min(1)`):
+`Operation.CreateBatch` — an object with a `bulk` array of 1 to 1,000 items.
+A longer `bulk` is refused with `400`, without checking its items:
 
 ```ts
 import { withOpenApi } from '@bitwild/nestjs-core';
@@ -1216,9 +1216,16 @@ Pass them on the CreateBatch operation:
 }
 ```
 
+To allow more or fewer items, pass `max`:
+
+```ts
+createBatchSchema(photoCreateSchema, { max: 5000 });
+```
+
 Without a batch schema, the adapter still refuses with `400` a `bulk` that
 is empty or holds any element that is not an object, so a batch writes
-every element the request holds or none.
+every element the request holds or none. It sets no maximum: a batch schema
+you write yourself needs its own `.max()`.
 
 ## Serialization and Validation
 
