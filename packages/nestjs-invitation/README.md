@@ -120,7 +120,7 @@ consumer-supplied ports, and event-driven lifecycle management.
 ## Installation
 
 ```sh
-yarn add @bitwild/nestjs-invitation @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-invitation @nestjs/common @nestjs/config @nestjs/core rxjs
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.

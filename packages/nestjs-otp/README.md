@@ -35,7 +35,7 @@ duplicate strategies, and automatic history cleanup.
 ## Installation
 
 ```sh
-yarn add @bitwild/nestjs-otp @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-otp @nestjs/common @nestjs/config @nestjs/core rxjs
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.

@@ -111,9 +111,20 @@ Ids are conventions, not checked vocabulary: a claim is `<MODULE>-<KIND>-NNN` (`
 `SEC`, `INV`, `FEAT`, `OVR`, `OPT` for an app option or `SLOT` for an adapter slot; `STD` for
 a standard), a decision `<MODULE>-DEC-NNN` (`MODULES-DEC-NNN` for the whole repository), a
 finding `<MODULE>-FND-NNN`, a proposal for a new claim `<CLAIM>.proposal`. Ids are never reused,
-the earlier ledger's included: a module's ids number on from its last one there (its last
-repository decision is `REPOSITORY-DEC-055`). A claim that relies on another names it in
-`dependsOn` (settled before it); an override names the security claim it relaxes there too.
+the earlier ledger's included. A claim that relies on another names it in `dependsOn` (settled
+before it); an override names the security claim it relaxes there too.
+
+A new claim takes the number after the highest of its module and kind in this ledger; a gap is
+a retired id. Decisions and findings were not all carried over, so theirs number on from the
+earlier ledger's last, unless this ledger has a higher one:
+
+| Module | Last decision | Last finding |
+| --- | --- | --- |
+| `ACCESS` | `ACCESS-DEC-017` | `ACCESS-FND-018` |
+| `AUTHN` | `AUTHN-DEC-025` | `AUTHN-FND-028` |
+| `CRUD` | `CRUD-DEC-029` | `CRUD-FND-067` |
+| `REPOSITORY` | `REPOSITORY-DEC-055` | `REPOSITORY-FND-049` |
+| `SHARED` | `SHARED-DEC-017` | none |
 
 ### Getting a brief
 

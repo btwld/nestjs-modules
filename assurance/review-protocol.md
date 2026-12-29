@@ -19,7 +19,10 @@ For the module in scope (`packages/<pkg>`):
   It lists every settled claim that applies, with its binding text and the decision that
   settled it, the declined proposals, and the open ones;
 - the ledger decisions the brief names, in `assurance/ledger/`: their `context` holds the
-  reasoning and the options that were rejected;
+  reasoning and the options that were rejected. `MODULES-DEC-001` to `-022` carried claims
+  over from an earlier ledger and hold no reasoning: read it there, with the findings answered
+  before the move, under the tag `archive/concepta-v8`
+  (`git grep <CLAIM-ID> archive/concepta-v8 -- assurance/ledger`);
 - the module's section of `assurance/REPORT.md`, generated from the ledger: its claims and open
   proposals with the tests that cover them, and the findings already recorded, open or
   answered;

@@ -7,8 +7,7 @@ open findings.
 
 ## Release
 
-- **Merge `feature/bitwild-modules` to `main`,** once the packages are renamed.
-  Use a merge commit. Run `pnpm review:check` and the three docker stacks first;
+- **Merge `feature/bitwild-modules` to `main`,** with a merge commit. Run `pnpm review:check` and the three docker stacks first;
   afterwards require the checks on `main`.
 - **Put `nestjs-otp` in the ledger.** It has no claims yet. Decide with it
   whether beta needs every package in the ledger.
@@ -17,7 +16,7 @@ open findings.
   (`swagger-request-body.spec.ts`, `petstore.spec.ts`). Fix the hoisting, or
   update the tests if the new output is fine.
 - **Deprecate the retired packages on npm:**
-  - `nestjs-common@8.0.0-alpha.6`: its v8 parts are in nestjs-core;
+  - `nestjs-common@8.0.0-alpha.6`: what is still used is in nestjs-core;
   - `nestjs-logger`, `nestjs-logger-sentry`, `nestjs-logger-coralogix`: point to
     `nestjs-pino`;
   - `nestjs-email`: point to the notification ports and

@@ -110,7 +110,4 @@ dist
 .idea
 .DS_Store
 
-# generated docs
-/docs
-
 .claude/settings.local.json

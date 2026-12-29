@@ -38,6 +38,14 @@ the ledger is its only copy (`assurance/REPORT.md` renders it).
   `assurance/ledger/`: the ledger only grows at its end, and
   `pnpm assurance:check` fails on anything else.
 
+## No role logic in shipped code
+
+Packages ship the mechanism, and the app supplies the rules. Never hard-code
+a role name, decide by role, or ship authority rows or role presets. A
+generic lookup of the actor's identifiers in the app's own data is fine, as
+long as the code never interprets them. Role checks belong only in README
+examples and `examples/`.
+
 ## Tests
 
 - A test that shows a claim holds declares it:

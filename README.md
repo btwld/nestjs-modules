@@ -60,6 +60,8 @@ to install the dependency.
 | `optional/crud` | `@bitwild/nestjs-crud` |
 | `optional/money` | `decimal.js` |
 | `optional/outbox` | `@nestjs/outbox` |
+| `optional/casl` | `@casl/ability` |
+| `optional/cqrs` | `@nestjs/cqrs` |
 
 Rules for maintaining this boundary:
 

@@ -13,7 +13,7 @@ import { type ProjectInterface } from './project.interface.js';
 @Injectable()
 export class ProjectStore {
   private projects: ProjectInterface[] = [
-    { id: 'p-1', tenantId: 'acme', ownerId: 'alice', name: 'Rocket' },
+    { id: 'p-1', tenantId: 'acme', ownerId: 'alice', name: 'Telescope' },
     { id: 'p-2', tenantId: 'acme', ownerId: 'bob', name: 'Launchpad' },
     { id: 'p-3', tenantId: 'globex', ownerId: 'gina', name: 'Orbit' },
     { id: 'p-4', tenantId: 'acme', ownerId: 'cara', name: 'Fuel study' },

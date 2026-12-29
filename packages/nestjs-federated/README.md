@@ -53,7 +53,7 @@ not ported yet and are on the `v7` branch:
 #### Installation
 
 ```sh
-yarn add @bitwild/nestjs-federated @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-federated @nestjs/common @nestjs/config @nestjs/core rxjs
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.

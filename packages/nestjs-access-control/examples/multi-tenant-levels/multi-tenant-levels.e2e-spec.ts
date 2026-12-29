@@ -13,11 +13,11 @@ import { levelGrants, levelRules, ownRecordsOnly } from './level-rules.util.js';
 import { MultiTenantLevelsModule } from './multi-tenant-levels.module.js';
 import { ROLE_LEVELS } from './tenant-directory.js';
 
-const ROCKET = {
+const TELESCOPE = {
   id: 'p-1',
   tenantId: 'acme',
   ownerId: 'alice',
-  name: 'Rocket',
+  name: 'Telescope',
 };
 const LAUNCHPAD = {
   id: 'p-2',
@@ -94,7 +94,7 @@ describe('Example: multi-tenant access levels', () => {
         .get('/tenants/acme/projects')
         .set(bearer('alice'))
         .expect(200)
-        .expect([ROCKET, FUEL_STUDY]);
+        .expect([TELESCOPE, FUEL_STUDY]);
     });
 
     it('gives the same person only a guest’s access in another tenant', async () => {
