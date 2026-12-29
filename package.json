@@ -78,7 +78,7 @@
     "typecheck:examples": "tsc -p packages/nestjs-repository/examples/tsconfig.json && tsc -p packages/nestjs-access-control/examples/tsconfig.json",
     "test:e2e": "vitest run --config ./vitest.config-e2e.ts",
     "test:all": "pnpm test && pnpm test:e2e",
-    "assurance:check": "assurance-ledger check --ledger assurance --target origin/feature/version-8,feature/version-8",
+    "assurance:check": "assurance-ledger check --ledger assurance --target origin/main,main",
     "assurance:evidence": "assurance-ledger evidence --ledger assurance --exec 'vitest run --reporter=default --reporter=@tsyche/assurance-ledger/vitest-reporter --coverage.enabled=false' --exec 'vitest run --config ./vitest.config-e2e.ts --reporter=default --reporter=@tsyche/assurance-ledger/vitest-reporter --coverage.enabled=false' --report assurance/REPORT.md --group-by 'id:^([^-]+)'",
     "review:check": "node ./scripts/review-check.mjs",
     "pretest:docker": "tsc -b",

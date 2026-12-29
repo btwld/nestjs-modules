@@ -10,9 +10,9 @@ name: assurance
 
 on:
   pull_request_target:
-    branches: ['feature/version-8', 'main']
+    branches: ['main']
   push:
-    branches: ['feature/version-8', 'main']
+    branches: ['main']
   merge_group:
 
 permissions:

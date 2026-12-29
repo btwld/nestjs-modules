@@ -30,8 +30,8 @@ Searching the added lines for text that must not be committed stays a manual ste
 **`pnpm assurance:check`** checks the ledger itself; it runs no tests and needs no build. The
 ledger is append-only: a record already on the target branch is never edited, removed or
 reordered, and nothing is inserted before it. It checks the change against the ledger at the
-merge base with `origin/feature/version-8` (else `feature/version-8`); `pnpm assurance:check
---target <branch>` checks against another. It lists the decisions the change adds, with who
+merge base with `origin/main` (else `main`); `pnpm assurance:check --target <branch>` checks
+against another. It lists the decisions the change adds, with who
 accepted each.
 
 **`pnpm assurance:evidence`** runs the unit and then the e2e tests, coverage off, each with the
@@ -68,7 +68,7 @@ Two workflows call `@tsyche/assurance-ledger`'s reusable workflow:
 Each runs on its own events, so neither check name is also reported as skipped by the other
 event's run: GitHub counts a skipped job as a passed check.
 
-The gate holds only with these settings on `feature/version-8` and `main`:
+The gate holds only with these settings on `main`:
 
 - `ledger-gate / gate` and `ledger-self / self` are required status checks, and branches must
   be up to date before merging; with a merge queue instead, require only `ledger-gate / gate`

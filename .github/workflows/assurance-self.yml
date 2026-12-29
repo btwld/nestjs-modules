@@ -9,7 +9,7 @@ name: assurance-self
 
 on:
   pull_request:
-    branches: ['feature/version-8', 'main']
+    branches: ['main']
 
 permissions:
   contents: read
