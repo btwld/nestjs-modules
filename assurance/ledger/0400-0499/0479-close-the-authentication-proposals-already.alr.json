@@ -1,0 +1,24 @@
+{
+  "type": "decision",
+  "id": "AUTHN-DEC-025",
+  "at": "2026-12-29T07:46:24-05:00",
+  "title": "Close the authentication proposals already settled",
+  "answers": [
+    {
+      "statement": "AUTHN-FEAT-010.proposal",
+      "outcome": "declined",
+      "reason": "Not rejected: settled as proposed in AUTHN-DEC-021, then withdrawn by AUTHN-DEC-023 when settings.guards was removed."
+    },
+    {
+      "statement": "AUTHN-FEAT-030.proposal",
+      "outcome": "declined",
+      "reason": "Not rejected: already settled as proposed, in AUTHN-DEC-022. That decision left this proposal open, and a proposal can be accepted only by the decision that first settles its claim."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:eb41151d82feab9536eb8656c35d48491a5bd083539fd7f099347ce02f6da589"
+    }
+  ]
+}

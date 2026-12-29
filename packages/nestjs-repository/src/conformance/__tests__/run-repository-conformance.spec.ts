@@ -266,7 +266,7 @@ const caseNames = (cases: string[][], section: string): string[] =>
 describe(runRepositoryConformance.name, () => {
   it(
     'registers every section under the harness name',
-    covers('REPOSITORY-FEAT-029.proposal', () => {
+    covers('REPOSITORY-FEAT-029', () => {
       const { describes } = register(ALL_SUPPORTED);
 
       expect(
