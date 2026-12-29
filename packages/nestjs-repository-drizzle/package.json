@@ -32,16 +32,16 @@
     "@bitwild/nestjs-repository": "workspace:*"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.13",
-    "@neondatabase/serverless": "^1.2.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "@neondatabase/serverless": "^1.2.2",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
     "@nestjs/drizzle": "0.0.2",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/pg": "8.6.1",
+    "@types/pg": "8.23.1",
     "better-sqlite3": "^12.0.0",
     "drizzle-orm": "^0.45.4",
-    "mysql2": "3.24.6",
+    "mysql2": "3.27.0",
     "pg": "8.23.1"
   },
   "peerDependencies": {

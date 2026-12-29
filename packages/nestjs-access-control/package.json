@@ -29,7 +29,7 @@
   ],
   "dependencies": {
     "@bitwild/nestjs-core": "workspace:*",
-    "@casl/ability": "^7.1.1",
+    "@casl/ability": "^7.1.4",
     "rxjs": "^7.8.1"
   },
   "devDependencies": {
@@ -45,8 +45,8 @@
     "@nestjs/typeorm": "^12.0.4",
     "@types/supertest": "^7.2.1",
     "fast-check": "^4.10.2",
-    "supertest": "^7.3.1",
-    "typeorm": "^1.1.0",
+    "supertest": "^7.3.2",
+    "typeorm": "^1.1.4",
     "vitest-mock-extended": "^4.0.0",
     "zod": "~4.4.3"
   },

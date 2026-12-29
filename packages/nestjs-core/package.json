@@ -60,7 +60,7 @@
     "@nestjs/testing": "^12.7.6",
     "@types/supertest": "^7.2.1",
     "decimal.js": "^10.6.0",
-    "supertest": "^7.3.1",
+    "supertest": "^7.3.2",
     "vitest-mock-extended": "^4.0.0"
   },
   "peerDependencies": {
