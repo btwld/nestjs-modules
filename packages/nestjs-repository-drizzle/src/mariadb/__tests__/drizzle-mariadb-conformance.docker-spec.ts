@@ -8,7 +8,7 @@ runRepositoryConformance(
     'drizzle-mariadb/mariadb',
     DrizzleMariadbRepositoryModule,
     process.env.MARIADB_URL ??
-      'mysql://root:mariadb@localhost:53307/rockets_test',
+      'mysql://root:mariadb@localhost:53307/modules_test',
   ),
   { describe, it, beforeAll, afterAll, beforeEach },
 );

@@ -6,7 +6,7 @@ import { DataSource, type DataSourceOptions } from 'typeorm';
  */
 export const RLS_ADMIN_URL =
   process.env.POSTGRES_URL ??
-  'postgres://postgres:postgres@localhost:55432/rockets_test';
+  'postgres://postgres:postgres@localhost:55432/modules_test';
 
 /** The role the application connects as: owns nothing, can't bypass RLS. */
 export const RLS_APP_ROLE = 'rls_app';

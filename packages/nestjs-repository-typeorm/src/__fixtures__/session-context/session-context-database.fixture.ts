@@ -14,8 +14,8 @@ export const SESSION_CONTEXT_DATABASE: Extract<
   host: process.env.SQLSERVER_HOST ?? 'localhost',
   port: Number(process.env.SQLSERVER_PORT ?? 51433),
   username: 'sa',
-  password: 'Rockets-Test-1',
-  database: 'rockets_test',
+  password: 'Modules-Test-1',
+  database: 'modules_test',
   options: { trustServerCertificate: true, useUTC: true },
 };
 

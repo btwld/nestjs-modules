@@ -5,5 +5,5 @@ describeDrizzleMysqlRepository(
   'DrizzleMariadbRepository',
   DrizzleMariadbRepositoryModule,
   process.env.MARIADB_URL ??
-    'mysql://root:mariadb@localhost:53307/rockets_test',
+    'mysql://root:mariadb@localhost:53307/modules_test',
 );

@@ -5,7 +5,7 @@ export const VPD_CONNECT_STRING =
   process.env.ORACLE_CONNECT_STRING ?? 'localhost:51521/FREEPDB1';
 
 /** The schema that owns the tables, the context package and the policies. */
-const OWNER = 'rockets';
+const OWNER = 'modules';
 
 /** The user the application connects as: owns nothing, isn't exempt from VPD. */
 export const VPD_APP_USER = 'vpd_app';

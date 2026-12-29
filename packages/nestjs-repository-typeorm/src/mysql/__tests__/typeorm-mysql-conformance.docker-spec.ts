@@ -8,7 +8,7 @@ runRepositoryConformance(
     type: 'mysql',
     url:
       process.env.MYSQL_URL ??
-      'mysql://root:mysql@localhost:53306/rockets_test',
+      'mysql://root:mysql@localhost:53306/modules_test',
     dropSchema: true,
   }),
   { describe, it, beforeAll, afterAll, beforeEach },

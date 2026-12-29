@@ -8,7 +8,7 @@ runRepositoryConformance(
     type: 'mariadb',
     url:
       process.env.MARIADB_URL ??
-      'mariadb://root:mariadb@localhost:53307/rockets_test',
+      'mariadb://root:mariadb@localhost:53307/modules_test',
     dropSchema: true,
   }),
   { describe, it, beforeAll, afterAll, beforeEach },

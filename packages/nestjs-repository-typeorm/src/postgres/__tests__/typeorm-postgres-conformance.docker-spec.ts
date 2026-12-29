@@ -11,7 +11,7 @@ runRepositoryConformance(
       type: 'postgres',
       url:
         process.env.POSTGRES_URL ??
-        'postgres://postgres:postgres@localhost:55432/rockets_test',
+        'postgres://postgres:postgres@localhost:55432/modules_test',
       dropSchema: true,
     },
     { deferredReferences: 'supported' },

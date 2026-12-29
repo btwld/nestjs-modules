@@ -1,5 +1,5 @@
 # Oracle for `pnpm test:docker:oracle`. Local only; not used by CI.
-name: rockets-test-oracle
+name: modules-test-oracle
 
 services:
   oracle:
@@ -7,8 +7,8 @@ services:
     image: gvenzl/oracle-free:23-slim-faststart
     environment:
       ORACLE_PASSWORD: oracle
-      APP_USER: rockets
-      APP_USER_PASSWORD: rockets
+      APP_USER: modules
+      APP_USER_PASSWORD: modules
     ports:
       - '51521:1521'
     healthcheck:

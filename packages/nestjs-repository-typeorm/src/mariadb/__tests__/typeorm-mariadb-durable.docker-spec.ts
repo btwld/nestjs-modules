@@ -42,7 +42,7 @@ describe('durable messaging on MariaDB', () => {
           type: 'mariadb',
           url:
             process.env.MARIADB_URL ??
-            'mariadb://root:mariadb@localhost:53307/rockets_test',
+            'mariadb://root:mariadb@localhost:53307/modules_test',
           timezone: 'Z',
           entities: [DurableNoteEntityFixture],
           synchronize: true,

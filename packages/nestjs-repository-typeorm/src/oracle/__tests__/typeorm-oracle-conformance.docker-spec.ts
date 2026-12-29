@@ -8,8 +8,8 @@ runRepositoryConformance(
     type: 'oracle',
     connectString:
       process.env.ORACLE_CONNECT_STRING ?? 'localhost:51521/FREEPDB1',
-    username: 'rockets',
-    password: 'rockets',
+    username: 'modules',
+    password: 'modules',
     dropSchema: true,
   }),
   { describe, it, beforeAll, afterAll, beforeEach },

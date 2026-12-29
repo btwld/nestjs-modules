@@ -1,5 +1,5 @@
 # Databases for `pnpm test:docker`. Local only; not used by CI.
-name: rockets-test
+name: modules-test
 
 services:
   postgres:
@@ -7,13 +7,13 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: rockets_test
+      POSTGRES_DB: modules_test
     ports:
       - '55432:5432'
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d rockets_test']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d modules_test']
       interval: 1s
       timeout: 3s
       retries: 30
@@ -22,7 +22,7 @@ services:
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: mysql
-      MYSQL_DATABASE: rockets_test
+      MYSQL_DATABASE: modules_test
     ports:
       - '53306:3306'
     tmpfs:
@@ -39,7 +39,7 @@ services:
     image: mariadb:11.4
     environment:
       MARIADB_ROOT_PASSWORD: mariadb
-      MARIADB_DATABASE: rockets_test
+      MARIADB_DATABASE: modules_test
     ports:
       - '53307:3306'
     tmpfs:

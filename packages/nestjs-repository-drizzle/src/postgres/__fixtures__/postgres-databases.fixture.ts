@@ -17,6 +17,6 @@ export const nodePostgresDatabase: DrizzlePostgresConnect = ({ logger }) =>
   drizzleNodePostgres({
     connection:
       process.env.POSTGRES_URL ??
-      'postgres://postgres:postgres@localhost:55432/rockets_test',
+      'postgres://postgres:postgres@localhost:55432/modules_test',
     logger,
   });

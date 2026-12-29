@@ -8,7 +8,7 @@ runRepositoryConformance(
   drizzleMysqlConformanceHarness(
     'drizzle-mysql/mysql',
     DrizzleMysqlRepositoryModule,
-    process.env.MYSQL_URL ?? 'mysql://root:mysql@localhost:53306/rockets_test',
+    process.env.MYSQL_URL ?? 'mysql://root:mysql@localhost:53306/modules_test',
   ),
   { describe, it, beforeAll, afterAll, beforeEach },
 );

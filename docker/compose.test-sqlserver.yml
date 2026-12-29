@@ -1,5 +1,5 @@
 # SQL Server for `pnpm test:docker:sqlserver`. Local only; not used by CI.
-name: rockets-test-sqlserver
+name: modules-test-sqlserver
 
 services:
   sqlserver:
@@ -9,7 +9,7 @@ services:
     environment:
       ACCEPT_EULA: 'Y'
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: Rockets-Test-1
+      MSSQL_SA_PASSWORD: Modules-Test-1
     ports:
       - '51433:1433'
     healthcheck:
@@ -19,7 +19,7 @@ services:
         - >-
           /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa
           -P "$$MSSQL_SA_PASSWORD"
-          -Q "IF DB_ID('rockets_test') IS NULL CREATE DATABASE rockets_test"
+          -Q "IF DB_ID('modules_test') IS NULL CREATE DATABASE modules_test"
       interval: 2s
       timeout: 10s
       retries: 90

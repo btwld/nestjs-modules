@@ -25,7 +25,7 @@ import { DrizzlePostgresRepositoryModule } from '../drizzle-postgres-repository.
  */
 const ADMIN_URL =
   process.env.POSTGRES_URL ??
-  'postgres://postgres:postgres@localhost:55432/rockets_test';
+  'postgres://postgres:postgres@localhost:55432/modules_test';
 const APP_ROLE = 'rls_app';
 const TENANT_A = '00000000-0000-4000-8000-00000000000a';
 const TENANT_B = '00000000-0000-4000-8000-00000000000b';
