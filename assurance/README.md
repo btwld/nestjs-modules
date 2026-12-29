@@ -88,7 +88,7 @@ test.for(rows)('row %s', covers(['CRUD-INV-009', 'CRUD-FEAT-026'], async (row) =
 ```
 
 - A cover names a settled claim, or an open proposal by its own id
-  (`covers('CRUD-INV-025.proposal', …)`); once a decision settles the claim, change the cover to
+  (`covers('<CLAIM-ID>.proposal', …)`); once a decision settles the claim, change the cover to
   the claim id.
 - The ids are recorded before the test body runs, so a failing test still reports them and a
   skipped one reports none. With `it.each` the wrapper gets no test context and throws: use
@@ -128,9 +128,10 @@ locator. `--changed [--base <rev>]` takes the locators from the changed files in
 
 ### Making a decision
 
-Only Marshall accepts a decision. Drafts go into `assurance/drafts/`, which git ignores: an
-agent hands its draft to Marshall, who reviews and accepts it, and the pull request carries the
-accepted record, added as the next numbered file:
+Only Marshall accepts a decision. Drafts go into `assurance/drafts/` and are committed, so each
+change to one shows in review. A draft isn't part of the ledger: edit it freely, or delete it to
+drop it. An agent hands its draft to Marshall, who reviews and accepts it; accepting moves it
+into the ledger as the next numbered file:
 
 1. Write each new claim's content as a JSON file (`text`, `consequence`, `subjects`,
    `enforced`, `dependsOn`), or take an open proposal's content.
@@ -149,7 +150,8 @@ accepted record, added as the next numbered file:
    replace). Write the narrative as `context`, from [template.md](template.md).
 3. Proposals and findings are drafted the same way and appended without an acceptance
    (`new proposal`, `new finding`, then `append`). `by` names who made the statement: an agent
-   files as `agent`, never as `marshall`.
+   files as `agent`, never as `marshall`. An agent's proposal needs a human sponsor, so
+   Marshall appends it with `--principal marshall`. A finding needs none.
 4. Marshall accepts the decision:
 
    ```sh
@@ -162,8 +164,15 @@ accepted record, added as the next numbered file:
 5. Run `pnpm assurance:check` and `pnpm assurance:evidence --update`, and commit the record with
    the report diff.
 
-An agent may draft a decision, but never runs `accept`. A decision that turns out wrong is
-corrected by a later decision that settles the claims concerned again.
+To turn down open proposals for one reason, Marshall needs no draft:
+
+```sh
+pnpm exec assurance-ledger reject --ledger assurance --id <MODULE>-DEC-<NNN> \
+  --statement <CLAIM>.proposal --principal marshall --reason "<why>"
+```
+
+An agent may draft a decision, but never runs `accept` or `reject`. A decision that turns out
+wrong is corrected by a later decision that settles the claims concerned again.
 
 ### Decisions and claims
 

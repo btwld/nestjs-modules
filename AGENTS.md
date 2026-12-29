@@ -25,13 +25,15 @@ the ledger is its only copy (`assurance/REPORT.md` renders it).
 - Never contradict, narrow or widen a settled claim. Propose a change
   instead: a finding that cites it, or a draft decision
   (`pnpm exec assurance-ledger new decision ...`, written to
-  `assurance/drafts/`, which git ignores) handed to Marshall, who
-  reviews and accepts it.
-- Never run `assurance-ledger accept` and never write `acceptedBy`. Only
-  Marshall accepts a decision.
-- File proposals and findings as `agent` (`--by agent`), never as
-  `marshall`: `by` names who made the statement. A human accepts what an
-  agent drafts.
+  `assurance/drafts/`) handed to Marshall, who reviews and accepts it.
+- Drafts are committed, so write them as public text. Don't edit, delete
+  or `append` a draft someone else made unless asked to.
+- Never run `assurance-ledger accept` or `reject`, never pass
+  `--principal`, and never write `acceptedBy` or `approvedBy`. Only
+  Marshall accepts a decision, sponsors a proposal or rejects one.
+- Draft proposals and findings as `agent` (`--by agent`), never as
+  `marshall`: `by` names who made the statement. An agent may `append` a
+  finding; it hands a proposal's draft to Marshall, who appends it.
 - Never edit, remove, reorder or insert before an existing file in
   `assurance/ledger/`: the ledger only grows at its end, and
   `pnpm assurance:check` fails on anything else.
