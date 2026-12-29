@@ -1,6 +1,6 @@
 # The 15 v8 packages. The 13 legacy v7 dirs under packages/ are added below in a
 # separate block — they are install-only members and are never built, tested,
-# linted, or published. See TODOs.md for the port checklist.
+# linted, or published.
 packages:
   - 'packages/nestjs-core'
   - 'packages/nestjs-repository'
@@ -23,7 +23,7 @@ packages:
   # They pull a NestJS 11 tree that cannot coexist with the v8 packages' NestJS
   # 12 tree in a single hoisted node_modules, which is why they were excluded
   # under yarn; pnpm's isolated per-package node_modules removes that
-  # constraint. See TODOs.md for the full port-to-v8 checklist.
+  # constraint.
   - 'packages/nestjs-auth-apple'
   - 'packages/nestjs-auth-github'
   - 'packages/nestjs-auth-google'
