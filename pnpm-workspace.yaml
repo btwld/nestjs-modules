@@ -54,5 +54,5 @@ overrides:
   reflect-metadata: ^0.2.2
 
 minimumReleaseAgeExclude:
-  - '@tsyche/assurance-ledger@0.1.0-alpha.5'
+  - '@tsyche/assurance-ledger@0.1.0-alpha.6'
   - '@tsyche/membrane@0.9.0'

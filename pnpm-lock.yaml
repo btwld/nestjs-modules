@@ -229,8 +229,8 @@ importers:
         specifier: ^12.0.4
         version: 12.0.4(@nestjs/common@12.7.6(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.6)(reflect-metadata@0.2.2)(rxjs@7.8.2)(typeorm@1.1.4(better-sqlite3@13.2.0)(mssql@12.8.9(supports-color@8.1.1))(mysql2@3.27.0(@types/node@22.20.8))(oracledb@26.2.0)(pg@8.23.1)(supports-color@8.1.1))
       '@tsyche/assurance-ledger':
-        specifier: 0.1.0-alpha.5
-        version: 0.1.0-alpha.5(typescript@6.0.3)(vitest@5.1.2)
+        specifier: 0.1.0-alpha.6
+        version: 0.1.0-alpha.6(typescript@6.0.3)(vitest@5.1.2)
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
@@ -2120,8 +2120,8 @@ packages:
   '@tokenizer/token@1.0.0':
     resolution: {integrity: sha512-Tjk9lFJpKHumVDx+AnOG4JZcdIiD2gbuJxDxaaS+5RJc3uM7vlxrH8UxTMehO1wg6JARkcohRqaECQ3vyw39gw==}
 
-  '@tsyche/assurance-ledger@0.1.0-alpha.5':
-    resolution: {integrity: sha512-f0cvDa6A7GMZNewOWdGuuxNWka8R+XegFUyw1c2LPZUeQeirmFbJ5FDJf+zdbDOh7SOPmSHFXzkm1uyK2ad+zg==}
+  '@tsyche/assurance-ledger@0.1.0-alpha.6':
+    resolution: {integrity: sha512-PEG61LgyO93Bf3FKc9RoRBQardP/U1bBn+epvELZA/UoAiOibxu+PxeQK3QJebQF/el9bIjXBWucdHB7aNC8Tw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -6207,7 +6207,7 @@ snapshots:
 
   '@tokenizer/token@1.0.0': {}
 
-  '@tsyche/assurance-ledger@0.1.0-alpha.5(typescript@6.0.3)(vitest@5.1.2)':
+  '@tsyche/assurance-ledger@0.1.0-alpha.6(typescript@6.0.3)(vitest@5.1.2)':
     optionalDependencies:
       typescript: 6.0.3
       vitest: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.6(@types/node@22.20.8)(jiti@2.7.0))
