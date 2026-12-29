@@ -1,0 +1,479 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-017",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the CRUD security claims",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-001",
+      "content": {
+        "text": "Each built-in resolver (adapter, operation and CQRS) awaits the request policy before dispatching list, read, create, createBatch, update, replace, delete, softDelete or restore. A policy that throws stops the operation with its own status, and nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-adapter.resolver.ts#CrudAdapterResolver",
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-operation.resolver.ts#CrudOperationResolver",
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-cqrs.resolver.ts#CrudCqrsResolver"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-002",
+      "content": {
+        "text": "The policy is handed the CRUD context, whose operation is the route’s, and the request body on create, update and replace, or { bulk } on createBatch; no body on list, read, delete, softDelete or restore.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/policies/interfaces/crud-request.interface.ts#CrudRequestInterface",
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-adapter.resolver.ts#CrudAdapterResolver"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-003",
+      "content": {
+        "text": "A forRoot, forRootAsync, register, registerAsync or forFeature module provides the request policy that the resolvers it provides require, the default resolver included for forFeature: its own requestPolicy, else the root’s. Its own is used instead of the root’s, never combined with it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudProviders",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudRootRequestPolicyProvider",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudFeatureRequestPolicyProvider",
+          "ts:packages/nestjs-crud/src/crud.module.ts#CrudModule.forFeature"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-004",
+      "content": {
+        "text": "In the CRUD adapter, a root field of filter, or, s, a path param or the route’s default filter that is not a reported column of the entity is refused with 400 before the repository is called, on list, read and every write’s pre-read, inside compound conditions too. A relation-tagged field, and a column the caller may not read, are left to the repository to refuse.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.validateWhereFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-006",
+          "REPOSITORY-SEC-007",
+          "REPOSITORY-SEC-020"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-005",
+      "content": {
+        "text": "In the CRUD adapter, on list, a sort field, or the route’s default sort field, that is not a reported column of the entity is refused with 400 before the repository is called. A relation-tagged sort key is left to the repository to refuse.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.validateSortFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-006",
+          "REPOSITORY-SEC-007"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-006",
+      "content": {
+        "text": "In the CRUD adapter, on list and read, a select field that is not a column of the entity is refused with 400 before the repository is called. A selected column the route’s allow or exclude leaves out is not passed on, except the primary and persist columns, which are always added.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getSelectFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-022"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-007",
+      "content": {
+        "text": "In the CRUD adapter, list and read pass a request’s select fields, with the persist and primary columns, to the repository as select. Without select fields they pass the route’s columns, with the persist and primary columns, as within, when that list is not empty.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getReadColumns"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-FEAT-031",
+          "REPOSITORY-SEC-022",
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-009"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-008",
+      "content": {
+        "text": "A filter or or condition whose operator is not one of the supported comparison operators is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateComparisonOperator",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-009",
+      "content": {
+        "text": "A filter or or condition must carry a value, except with $null and $nnull, and each value must be a non-empty string, a number, a boolean or an ISO date, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-010",
+      "content": {
+        "text": "A dotted filter field must be exactly relation.field, both parts non-empty, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-011",
+      "content": {
+        "text": "An s parameter that is not valid JSON, or not a JSON object, is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseSearchQueryParam"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-012",
+      "content": {
+        "text": "In an s parameter, and in a default filter given in search form, $in and $nin need an array, $between a two-element array, and a field’s operator object a known operator, or the request is refused with 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-013",
+      "content": {
+        "text": "limit, offset, page and includeDeleted must parse as numbers that read back exactly as given, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.numericParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateNumeric"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-014",
+      "content": {
+        "text": "In the CRUD adapter, on a route with maxLimit, a limit (from the request, else the route) above maxLimit is taken as maxLimit, and list takes maxLimit when neither gives one.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-015",
+      "content": {
+        "text": "A path param must be configured with a field and a type through @CrudParams or the controller’s request.params, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR; a number or uuid param that does not parse as one is refused the same way.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.paramParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateParamOption"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-016",
+      "content": {
+        "text": "In the CRUD adapter, each path param configured through @CrudParams or the controller’s request.params is ANDed as an equality into the where of list, read and every write’s pre-read, and its value replaces the body’s value for the same key on create, createBatch, update and replace.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.buildWhere",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.prepareEntityBeforeSave"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-001",
+          "REPOSITORY-SEC-024"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-017",
+      "content": {
+        "text": "Caller text echoed in a CRUD 400 message is passed through sanitizeForMessage, which removes markup and quote characters, every control character and the line and paragraph separators, and keeps at most 100 characters.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/validation.ts#sanitizeForMessage"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-018",
+      "content": {
+        "text": "The built-in list and read handlers rethrow an HTTP exception unchanged and wrap any other error as CRUD_QUERY_ERROR, a 500 with fault internal.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/application/queries/handlers/crud-list.handler.ts#CrudListHandler",
+          "ts:packages/nestjs-crud/src/application/queries/handlers/crud-read.handler.ts#CrudReadHandler",
+          "ts:packages/nestjs-crud/src/infrastructure/exceptions/crud-query.exception.ts#CrudQueryException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-019",
+      "content": {
+        "text": "Every object response a CRUD route returns, other than a file stream, is validated against the route’s response schema (the paginated one for a page, else the resource one), and the schema’s validated output is what is sent.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.serialize",
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.toSchema"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-020",
+      "content": {
+        "text": "A response that fails its schema is refused with a 500 CRUD_ERROR of fault internal and is not sent. The schema’s issues are in neither its message nor its safe message, only in its original error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.toSchema"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-021",
+      "content": {
+        "text": "An object response for which no response schema resolves is refused with a 500 CRUD_ERROR instead of being sent.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.serialize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-022",
+      "content": {
+        "text": "A handler’s serialization schemas resolve per call, an operation’s own over the controller’s, without changing the stored decorator metadata, so one handler’s resolution never reaches another.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.getOptions"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-023",
+      "content": {
+        "text": "Every repository call the CRUD adapter makes carries the request’s CRUD context as ctx.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-015",
+          "REPOSITORY-SEC-016",
+          "REPOSITORY-SEC-041"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-024",
+      "content": {
+        "text": "operationToAction maps create and createBatch to CREATE, list and read to READ, update, replace and restore to UPDATE, and delete and softDelete to DELETE; the CRUD context’s action is set from it, and CrudActionCategory admits only those four.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-infra.utils.ts#operationToAction",
+          "ts:packages/nestjs-crud/src/infrastructure/specifications/interfaces/crud-action-category.type.ts#CrudActionCategory"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-025",
+      "content": {
+        "text": "The adapter provider forFeature creates is constructed with the repository registered under the controller’s entity key, and that key is imported from the repository module; a key the root does not register fails startup.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/crud.module.ts#CrudModule",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/create-crud-adapter-provider.ts#createCrudAdapterProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-075",
+          "REPOSITORY-SEC-069"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-026",
+      "content": {
+        "text": "Each CrudBody parameter is validated against the schema its decorator metadata resolves (the parameter’s own, else the method’s, else the class’s; the batch schema on createBatch), with the validation options resolved the same way; allowEmpty: false refuses an empty object.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-validation.decorator.ts#CrudInitValidation",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-empty-body-guard.util.ts#withEmptyBodyGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-001",
+          "REPOSITORY-SEC-024"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-027",
+      "content": {
+        "text": "The row update, replace, delete, softDelete and restore read before writing is read with no select, within or join.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getOneOrFail"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-028",
+      "content": {
+        "text": "In an s parameter, and in a default filter given in search form, the keys of an object, of each $and branch and of each $or branch are ANDed; $and branches are ANDed together and $or branches ORed, and keys beside $or are ANDed with it. $and and $or that are not arrays, and any key beside $and, are refused with 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-029",
+      "content": {
+        "text": "ConfigurableCrudBuilder applies the controller’s extraDecorators on every path, after setExtras transforms the options. A hybrid entry for a method the class already has applies each route option it gives (extraDecorators, path, request body, validation, requireVersion, serialization, transactional, API docs, query or command class and handler) and keeps the method’s own setting for each option it doesn’t give. Options for a method the class inherits are refused at startup with CRUD_DECORATOR_ERROR. The builder binds only the parameters a method doesn’t bind itself, and refuses at startup an inherited method that would need any binding or a given handler.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-030",
+      "content": {
+        "text": "With returnDeleted or returnRestored, softDelete and restore answer with the row read again after the write, narrowed by the route as a read is, never with the row read before it. Without them, nothing more is read.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.softDelete",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.restore"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-031",
+      "content": {
+        "text": "A list route with no maxLimit of its own takes the maxLimit in forRoot’s settings, else 100, whatever order CRUD modules are imported in: only forRoot takes settings. A maxLimit of false, on the route or in forRoot’s settings, is the only way a list is left uncapped.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudSettingsProvider",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudRootSettingsReader",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-max-limit.decorator.ts#CrudMaxLimit",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-032",
+      "content": {
+        "text": "limit, offset and page must be whole numbers of zero or more, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.pagingParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validatePaging"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-033",
+      "content": {
+        "text": "A filter or or condition, or an s search, with $between must give exactly two values, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-034",
+      "content": {
+        "text": "A CRUD route whose allow and exclude leave none of its entity’s columns is refused at startup with CRUD_DECORATOR_ERROR. On list, read and a write’s narrowed read, a read with no select is still limited to the route’s columns, even when none is left, and a select the route’s allow and exclude leave with no column is refused with 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-route-columns.check.ts#CrudRouteColumnsCheck",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getReadColumns"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-022"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-SEC-035",
+      "content": {
+        "text": "Each entity key, case kept, has its own CRUD adapter token. Two or more adapters registered for one key are refused at startup with CRUD_DECORATOR_ERROR unless CRUD built every one from the same class over the same repository, so every route of the key is served alike.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-adapter-registration.check.ts#CrudAdapterRegistrationCheck",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-infra.utils.ts#getDynamicAdapterToken"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-SEC-036",
+      "content": {
+        "text": "An operation’s own request.params, given on its decorator or its operations entry, replace the controller’s for that route and pin its row the same way.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/get-route-option-decorators.ts#getRouteOptionDecorators",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.applyGivenOptions"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the CRUD security claims\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 36 claims settled there as CRUD-SEC are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:384bd9a16e48585ebc5c00732703a8a263f8527e7f0e6b6255d9f890cc950d84"
+    }
+  ]
+}

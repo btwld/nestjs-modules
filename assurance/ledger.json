@@ -1,4 +1,4 @@
 {
   "assuranceLedger": "0.1",
-  "namespace": "rockets"
+  "namespace": "nestjs-modules"
 }

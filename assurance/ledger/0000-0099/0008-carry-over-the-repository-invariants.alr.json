@@ -1,0 +1,393 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-007",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the repository invariants",
+  "settles": [
+    {
+      "claim": "REPOSITORY-INV-001",
+      "content": {
+        "text": "softDelete and restore on an entity with no delete date column are refused as a usage error, before the adapter is called.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireDeleteDateColumn"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-002",
+      "content": {
+        "text": "On a versioned entity, update and replace always hand the adapter a version guard taken from the row passed, overwriting one the caller supplied; delete, softDelete and restore hand one only when the caller states expectedVersion. A stated expectedVersion other than the row’s version is refused with OPTIMISTIC_LOCK_CONFLICT_ERROR (409) before the adapter, also on a row already soft-deleted. A row passed without its version where a guard is needed, or expectedVersion on an entity with no version column, is refused as a usage error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveVersionGuard",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertExpectedVersion",
+          "ts:packages/nestjs-repository/src/exceptions/optimistic-lock.exception.ts#OptimisticLockException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-003",
+      "content": {
+        "text": "A deleteMany on an entity with cascade relations refuses with ENTITY_NOT_FOUND_ERROR (404) when a row it names is no longer stored, before any related row is removed.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertAllStored",
+          "ts:packages/nestjs-repository/src/exceptions/entity-not-found.exception.ts#EntityNotFoundException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-004",
+      "content": {
+        "text": "count hands the adapter only where, join, withDeleted and ctx, after hooks and after the row-scope resolver: select, order, skip and take are never passed, also when a resolver adds them.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.count"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-006",
+      "content": {
+        "text": "A repository governed by CaslAuthority tells it at startup which entity it governs and that entity’s columns, so rules naming them are accepted.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.govern"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-007",
+      "content": {
+        "text": "Each activity record holds the entity key, URN, operation, the row’s primary key, the columns changed, their values when values is set, the time and the caller’s correlation id. A create or replace changes every own column, an update or upsert the columns its payload named less the key, a soft delete or restore the delete date column, and a delete none.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.changedColumns"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-008",
+      "content": {
+        "text": "Hooks run in a fixed order around each operation, transition hooks outside the operation’s own, and several hooks on one method run in the order they are declared.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/repo-permeator-factory.ts#RepoPermeatorFactory"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-009",
+      "content": {
+        "text": "A run nested in another on the same ctx joins its scope, and each transaction key starts one transaction per scope, created with the context the scope runs under.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.getOrStart"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-010",
+      "content": {
+        "text": "A run whose own operation succeeded, but whose shared scope already failed, nested or concurrent, rejects with TRANSACTION_SCOPE_FAILED_ERROR, carrying the failure as its original error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-scope-failed.exception.ts#TransactionScopeFailedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-011",
+      "content": {
+        "text": "Once a scope has failed, getOrStart refuses with TRANSACTION_DOOMED_ERROR, carrying the failure as its cause.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.getOrStart",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-doomed.exception.ts#TransactionDoomedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-012",
+      "content": {
+        "text": "Once a scope has committed or rolled back, getOrStart and enter refuse with TRANSACTION_CLOSED_ERROR.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.getOrStart",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-closed.exception.ts#TransactionClosedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-013",
+      "content": {
+        "text": "When the database refuses a commit and the factory describes the error, commitAll rejects with TRANSACTION_COMMIT_REFUSED_ERROR, carrying the database, its code and the original error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.commitAll",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-commit.exception.ts#TransactionCommitException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-014",
+      "content": {
+        "text": "When a later datasource fails to commit after an earlier one committed, commitAll rejects with TRANSACTION_HEURISTIC_COMMIT_ERROR, and the committed one is not rolled back.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.commitAll",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-heuristic-commit.exception.ts#TransactionHeuristicCommitException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-015",
+      "content": {
+        "text": "A run joining a scope with a readOnly option that conflicts with the scope’s rejects with TRANSACTION_READ_ONLY_CONFLICT_ERROR; a run that states none joins either.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-read-only-conflict.exception.ts#TransactionReadOnlyConflictException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-016",
+      "content": {
+        "text": "A run that outlasts its timeout rejects with TRANSACTION_TIMEOUT_ERROR, and its signal aborts with that exception.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run",
+          "ts:packages/nestjs-repository/src/exceptions/transaction-timeout.exception.ts#TransactionTimeoutException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-017",
+      "content": {
+        "text": "A repository write inside a scope started readOnly is refused (REPOSITORY-SEC-081), and the scope rolls its transactions back when its operation succeeds, never committing them.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-scope.ts#TransactionScope.run"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-018",
+      "content": {
+        "text": "onCommit callbacks run once after the scope commits; onRollback callbacks run once after it rolls back.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.onCommit",
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.flushOnCommitCallbacks"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-019",
+      "content": {
+        "text": "rollbackAll rolls back every transaction even when one rollback fails, and never rejects; a run surfaces its operation’s error, not a rollback failure that follows it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-manager.ts#TransactionManager.rollbackAll"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-020",
+      "content": {
+        "text": "For a factory that declares supportsConcurrentTransactions false, a second scope waits to start on the same key until the first has committed or rolled back.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transaction-queue.ts#TransactionQueue",
+          "ts:packages/nestjs-repository/src/transaction/transaction-factory-registry.ts#TransactionFactoryRegistry.queueFor"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-021",
+      "content": {
+        "text": "Two adapters registering one transaction key fail with REPOSITORY_BOOT_CHECK_FAILED_ERROR when forRoot is built.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctTransactionKeys"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-022",
+      "content": {
+        "text": "Every non-federated RuntimeException subclass the package defines carries a fault and its own errorCode.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/exceptions/repository-query.exception.ts#RepositoryQueryException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-023",
+      "content": {
+        "text": "DurableMessaging.publish writes its messages in the caller’s scope, so they commit with it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-024",
+      "content": {
+        "text": "publish and once called outside a transaction scope are refused, writing nothing and running no work.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish",
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.once"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-025",
+      "content": {
+        "text": "Messages published in a scope that rolls back are not kept, and the inbox record of work that throws is dropped.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-026",
+      "content": {
+        "text": "The relay is woken only after the scope commits, never when it rolls back.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-027",
+      "content": {
+        "text": "When publish’s write or its transaction fails, or once’s work throws, the scope fails even if the caller catches the error.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.publish",
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.once"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-028",
+      "content": {
+        "text": "once records the message in the inbox and runs the work in the scope; a second delivery of the same message reports a duplicate and runs nothing.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.once"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-029",
+      "content": {
+        "text": "Startup fails with DURABLE_DRIVER_UNSUPPORTED_ERROR when the driver cannot bind the registration.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.onModuleInit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-030",
+      "content": {
+        "text": "Startup fails with DURABLE_DRIVER_UNSUPPORTED_ERROR when no repository is registered under the key.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.service.ts#DurableMessaging.onModuleInit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-031",
+      "content": {
+        "text": "A second DurableMessagingModule.forRoot in one application fails startup, with the same or other outbox options.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/durable/durable-messaging.module.ts#DurableMessagingModule"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-032",
+      "content": {
+        "text": "RepositoryModule.forRoot() binds, under each entity’s repository token, the repository its adapter’s register provides, and registers the transaction factories the adapter returns.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-033",
+      "content": {
+        "text": "An adapter persists each write it is handed as its verb says, and returns the stored row (adapter contract).",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doCreate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-INV-034",
+      "content": {
+        "text": "When the module initializes, startup fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR for a transaction factory that was never registered because something it injects is request-scoped.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.checkTransactionFactories"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the repository invariants\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 33 claims settled there as REPOSITORY-INV are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c6497c5d5f1c1f3669dd34bea7443e2e49adecf1a364cfdc47508e31486818b6"
+    }
+  ]
+}

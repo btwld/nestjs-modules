@@ -27,7 +27,7 @@ For the module in scope (`packages/<pkg>`):
   module.
 
 How the ledger works is in [the README](README.md#the-ledger). Which `ae-forgotten-export`
-warnings are findings is SHARED-DEC-016's; read it in the ledger.
+warnings are findings is SHARED-STD-002's; read it in the ledger.
 
 ## 2. Every finding cites an id or is labelled new
 

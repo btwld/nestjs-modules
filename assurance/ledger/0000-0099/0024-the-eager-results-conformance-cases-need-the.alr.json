@@ -1,0 +1,13 @@
+{
+  "type": "statement",
+  "id": "REPOSITORY-FND-018",
+  "by": "agent",
+  "at": "2026-12-29T13:00:16-05:00",
+  "stance": "notes",
+  "content": "The eager-results conformance cases need the book fixture's author relation declared eager; the fixture interface's TSDoc documents it, but nothing checks it.",
+  "ext": {
+    "assurance": {
+      "fingerprint": "REPOSITORY|./conformance/adapter:ConformanceFixtureBindings|doc-claim|README.md"
+    }
+  }
+}

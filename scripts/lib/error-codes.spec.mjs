@@ -1,5 +1,5 @@
 /**
- * Checks SHARED-STD-003 (SHARED-DEC-012): every errorCode a package defines
+ * Checks SHARED-STD-003: every errorCode a package defines
  * ends in `_ERROR`. The packages are the ones the root tsconfig.json
  * references; a package's codes are the string literals its shipped source
  * assigns to `errorCode`.

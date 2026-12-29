@@ -1,0 +1,312 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-008",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the repository app options",
+  "settles": [
+    {
+      "claim": "REPOSITORY-OPT-001",
+      "content": {
+        "text": "The app option `RowScopeBase.joinable` of @bitwild/nestjs-repository (the switch of the override REPOSITORY-OVR-002). When it is absent: No join into or out of the scoped entity (REPOSITORY-SEC-047).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-002",
+      "content": {
+        "text": "The app option `RowScopeBase.relax` of @bitwild/nestjs-repository (the switch of the override REPOSITORY-OVR-003). When it is absent: Every scope column is enforced on reads (REPOSITORY-SEC-043).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-003",
+      "content": {
+        "text": "The app option `forRoot.entity.allowEagerRelations` of @bitwild/nestjs-repository (the switch of the override REPOSITORY-OVR-001). When it is absent: A result holding a relation the read did not join throws (REPOSITORY-SEC-009).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-004",
+      "content": {
+        "text": "The app option `call.select` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-031). When it is absent: The repository asks the adapter for every own column, less those the actor may not read.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-005",
+      "content": {
+        "text": "The app option `call.within` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-031). When it is absent: No ceiling: the repository asks the adapter for what select names, or for every own column.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-006",
+      "content": {
+        "text": "The app option `call.withDeleted` of @bitwild/nestjs-repository (unclassified). When it is absent: Soft-deleted rows are left out, on the entity and on every relation the read joins.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-007",
+      "content": {
+        "text": "The app option `call.expectedVersion` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-033). When it is absent: update and replace still guard on the version of the row passed; delete, softDelete and restore are not version-guarded.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-008",
+      "content": {
+        "text": "The app option `call.action` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-034). When it is absent: The write is decided only as its own action (create, update, …).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-009",
+      "content": {
+        "text": "The app option `call.ctx` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-035). When it is absent: No actor and no scope: a governed entity refuses the call, and the row-scope resolver is handed no scope.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-010",
+      "content": {
+        "text": "The app option `forRoot.defaultTimeout` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-026). When it is absent: Transactions time out after 30000 ms.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-011",
+      "content": {
+        "text": "The app option `forRoot.requireRowScopeDeclaration` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no rowScope starts unscoped.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-012",
+      "content": {
+        "text": "The app option `forRoot.requireWritePolicyDeclaration` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no writePolicy is mutable.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-013",
+      "content": {
+        "text": "The app option `forRoot.authority.required` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no authority declaration is open, with nobody having decided so.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-014",
+      "content": {
+        "text": "The app option `forRoot.entity.rowScope` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-021). When it is absent: The entity is unscoped, unless requireRowScopeDeclaration is set.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-015",
+      "content": {
+        "text": "The app option `forRoot.entity.authority` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-022). When it is absent: The entity is open, unless authority.required is set.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-016",
+      "content": {
+        "text": "The app option `forRoot.entity.writePolicy` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-023). When it is absent: The entity is mutable, unless requireWritePolicyDeclaration is set.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-017",
+      "content": {
+        "text": "The app option `forRoot.entity.activity` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-024). When it is absent: No activity records are written.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-018",
+      "content": {
+        "text": "The app option `forRoot.entity.activity.values` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-024). When it is absent: Records name the changed columns, not their values.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-019",
+      "content": {
+        "text": "The app option `forRoot.entity.activity.omit` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-024). When it is absent: With values, every changed column’s value is recorded.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-020",
+      "content": {
+        "text": "The app option `forRoot.entity.hooks` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-020). When it is absent: Only the hooks a call’s ctx carries run.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-021",
+      "content": {
+        "text": "The app option `hook.replace` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-020). When it is absent: A write hook’s output is merged onto the payload, and the caller wins on conflict.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-022",
+      "content": {
+        "text": "The app option `forRoot.entity.relations.cascade` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-025). When it is absent: The relation is not written with the entity; a payload holding it is refused (REPOSITORY-SEC-001).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-023",
+      "content": {
+        "text": "The app option `Transactional.readOnly` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-003). When it is absent: The transaction commits when the operation succeeds.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-024",
+      "content": {
+        "text": "The app option `Transactional.timeout` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-003). When it is absent: The module’s defaultTimeout applies.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-025",
+      "content": {
+        "text": "The app option `CaslAuthority.subjects` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-028). When it is absent: Rules may name only the entities it governs.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-026",
+      "content": {
+        "text": "The app option `CaslAuthority.actions` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-028). When it is absent: Rules may name only the seven repository actions.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "REPOSITORY-OPT-027",
+      "content": {
+        "text": "The app option `DurableMessaging.outbox` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-006). When it is absent: OutboxModule.forRoot() runs with its own defaults.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": false
+      }
+    }
+  ],
+  "context": "# Carry over the repository app options\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 27 claims settled there as REPOSITORY-OPT are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. None is enforced, as before.\n\nWhat changed in the text:\n\n- 27 texts name a package, now `@bitwild/nestjs-*` instead of `@concepta/nestjs-*`.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2420a2301447f740e3d79204cf360f78380d22962d8448c86767c103025e5af0"
+    }
+  ]
+}

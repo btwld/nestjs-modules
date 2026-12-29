@@ -1,7 +1,7 @@
 /**
  * Classifies the `ae-forgotten-export` warnings in a package's API reports
  * (packages/<pkg>/api/*.api.md, written by scripts/api-report.mjs) per
- * SHARED-STD-002 (SHARED-DEC-016), and checks that each warning the standard
+ * SHARED-STD-002, and checks that each warning the standard
  * counts as a finding has an open finding in the ledger.
  */
 import { covers } from '@tsyche/assurance-ledger/covers';

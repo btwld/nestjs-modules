@@ -76,8 +76,8 @@ describe('numeric query parameters (e2e)', () => {
     })(ctx),
   );
 
-  // The cache parameter is removed (CRUD-FND-015): it is ignored like any
-  // parameter the module does not know.
+  // The cache parameter is removed: it is ignored like any parameter the
+  // module does not know.
   it('ignores a cache parameter', async () => {
     const { status } = await supertest(app.getHttpServer())
       .get('/photo')

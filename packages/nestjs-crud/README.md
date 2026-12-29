@@ -577,9 +577,9 @@ them; see the operation mapping above).
 `allow` and `exclude` narrow List and Read, and the answers of SoftDelete
 and Restore. Create, CreateBatch, Update, Replace and Delete answer with the
 written row: not narrowed by the route's `allow`/`exclude`, though the
-repository still limits them to the columns the caller may read
-(REPOSITORY-DEC-007). Past that, the response schema shapes those answers,
-so leave out of it any column the route must not return.
+repository still limits them to the columns the caller may read. Past that,
+the response schema shapes those answers, so leave out of it any column the
+route must not return.
 
 ## Controller Build Modes
 

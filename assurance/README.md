@@ -74,9 +74,7 @@ The gate holds only with these settings on `main`:
   be up to date before merging; with a merge queue instead, require only `ledger-gate / gate`
   (`self` doesn't run on the queue);
 - code-owner review is required (`.github/CODEOWNERS`);
-- force pushes and deletions are blocked, administrators included;
-- **merge with a merge commit, never squash or rebase**: the ledger's imported statements name
-  their source commit in `origin`, which must stay reachable.
+- force pushes and deletions are blocked, administrators included.
 
 ## Covers
 
@@ -102,14 +100,19 @@ exercises it through the real component (the module's own ability, a real reposi
 
 ## The ledger
 
-`assurance/` holds one ledger for the repository, namespace `rockets`. Every change is a new
-record appended to `assurance/ledger/`; no record is ever edited.
+`assurance/` holds one ledger for the repository, namespace `nestjs-modules`. Every change is
+a new record appended to `assurance/ledger/`; no record is ever edited.
+
+It replaced an earlier ledger, whose claims it carries over with their ids (`MODULES-GENESIS`).
+The reasoning behind those claims is in the earlier one, under the tag `archive/concepta-v8`. To
+read it with the tools, check out the tag and install its own version of them.
 
 Ids are conventions, not checked vocabulary: a claim is `<MODULE>-<KIND>-NNN` (`KIND` is
 `SEC`, `INV`, `FEAT`, `OVR`, `OPT` for an app option or `SLOT` for an adapter slot; `STD` for
-a standard), a decision `<MODULE>-DEC-NNN`
-(`ROCKETS-DEC-NNN` for the whole repository), a finding `<MODULE>-FND-NNN`, a proposal for a new
-claim `<CLAIM>.proposal`. Ids are never reused. A claim that relies on another names it in
+a standard), a decision `<MODULE>-DEC-NNN` (`MODULES-DEC-NNN` for the whole repository), a
+finding `<MODULE>-FND-NNN`, a proposal for a new claim `<CLAIM>.proposal`. Ids are never reused,
+the earlier ledger's included: a module's ids number on from its last one there (its last
+repository decision is `REPOSITORY-DEC-055`). A claim that relies on another names it in
 `dependsOn` (settled before it); an override names the security claim it relaxes there too.
 
 ### Getting a brief

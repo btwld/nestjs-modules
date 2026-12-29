@@ -1,0 +1,592 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-018",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the access control security claims",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-001",
+      "content": {
+        "text": "A route whose handler and controller declare no grant passes the guard without resolving an actor.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-002",
+      "content": {
+        "text": "With nobody acting, a checked route is refused with AccessRefusedException, refusal no-actor, naming the requested action; assert refuses the same way, can answers false and effectiveRules is empty.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-003",
+      "content": {
+        "text": "An ActorCtx already on the call is the actor, ahead of the actor resolver; without either, nobody is acting. On a checked route the resolver is handed the execution context on HTTP only, so a message payload is never read as a request.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/actor-ctx.resolver.ts#ActorCtxResolver",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-004",
+      "content": {
+        "text": "Nothing is allowed without an allow rule for the action and resource. A checked route lets a call in only on a grant the actor holds; otherwise it is refused, as no-grant, or as denied when a deny refused it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/create-access-ability.util.ts#createAccessAbility",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-005",
+      "content": {
+        "text": "Every deny is placed after every allow before the ability is built, so a deny wins whatever role, source or position it comes from.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/create-access-ability.util.ts#createAccessAbility"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-006",
+      "content": {
+        "text": "With an authority, each route grant is first decided by it, the resource as subject and the grant’s action as verb, with no columns. Any answer but allow refuses, with refusal authority and the gate when the refusal is pending, and the actor’s own rules cannot allow it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-007",
+      "content": {
+        "text": "Under an authority’s allow, the actor’s own allows are dropped and every one of their denies kept. The ability allows the action on the resource, and read only when the authority allows read too.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-008",
+      "content": {
+        "text": "A resource is decided by the actor’s rules alone, never asking the authority, only when it is in except and the authority does not govern it, asked on every call.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-009",
+      "content": {
+        "text": "Startup fails with AccessRulesInvalidException when except names a subject the authority governs.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-010",
+      "content": {
+        "text": "The except list is copied when the service is constructed, so a later change to the option’s array changes no check.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-011",
+      "content": {
+        "text": "A route with access query services but no grant fails with AccessControlException. Query services run only after a grant lets the call in; each is handed a frozen copy of the permitted grant’s query and an ability built for it, and gets the request on HTTP only; a call no service allows is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-012",
+      "content": {
+        "text": "A route’s own grants, and its own access query services, replace its controller’s; they are never merged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-013",
+      "content": {
+        "text": "After a call passes, the guard defines ActorCtx immutably, as a frozen copy of the actor, unless one is already defined.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-014",
+      "content": {
+        "text": "After a call passes, the guard defines AccessDecisionCtx as an immutable overlay holding the permitted grant and the ability; nothing an access query service changes in what it is handed reaches them. It decides a call at most once, and a decision defined by other code does not count as checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-015",
+      "content": {
+        "text": "As a route guard, the check runs before every interceptor, so a route interceptor cannot answer a checked route first.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-016",
+      "content": {
+        "text": "AccessControlGrant and AccessControlQuery apply the guard. Each shortcut grants one fixed action: ReadOne and ReadMany read, CreateOne and CreateMany create, UpdateOne and ReplaceOne update, DeleteOne delete, SoftDeleteOne softDelete, RestoreOne restore.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-grant.decorator.ts#AccessControlGrant",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-query.decorator.ts#AccessControlQuery",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-soft-delete-one.decorator.ts#AccessControlSoftDeleteOne",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-restore-one.decorator.ts#AccessControlRestoreOne"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-017",
+      "content": {
+        "text": "The rules a grants provider returns are validated on every resolution, before any decision; rules that cannot be used fail the call with AccessRulesInvalidException.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-018",
+      "content": {
+        "text": "An AccessRulesInvalidException refusing a call has the generic message and safe message \"Access rules are invalid\"; the problems are only in its context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-rules-invalid.exception.ts#AccessRulesInvalidException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-019",
+      "content": {
+        "text": "A rule’s field covers itself and every path beneath it, and nothing else: never a pattern, nor a field that only starts the same way.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-matcher.util.ts#accessFieldMatcher"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-020",
+      "content": {
+        "text": "A call naming a field above a denied field is refused, with refusal field.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-021",
+      "content": {
+        "text": "Field paths are checked without array positions or numeric segments, the same for field checks and for response projection.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#normalizeAccessFieldPath",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-022",
+      "content": {
+        "text": "A role actor is given the rules of each of its role: keys; a system is given those of its system: key only, never a same-named role’s, and a role never a system’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/infrastructure/grants/static-access-grants.provider.ts#StaticAccessGrantsProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-023",
+      "content": {
+        "text": "AccessRefusedException is a 403 with the errorCode ACCESS_REFUSED_ERROR, the client fault and the message \"Not allowed to <action> <resource>\"; the refusal and the refused fields are in its context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-refused.exception.ts#AccessRefusedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-024",
+      "content": {
+        "text": "A refusal’s context names the actor by who they are only, whatever else the actor resolver added.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-025",
+      "content": {
+        "text": "A denied or field refusal reports a gate only when every deny that refused it is pending and an allow covers what was refused; it reports the first gate given.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-026",
+      "content": {
+        "text": "assertFields checks fields under the action and resource the route let the call in on, reusing that decision without resolving rules again, and refuses a call no route checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-027",
+      "content": {
+        "text": "AccessControlContext getActor returns a new copy of the actor on each call, a role actor’s roles frozen, so changing it changes neither the query nor a later copy.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/access-control.context.ts#AccessControlContext"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-028",
+      "content": {
+        "text": "On a checked call, every field of the response as it reaches the filter that the actor may not read on the decided resource is removed, whatever the route’s action, in every item of an array and of a page, apart from a page’s counters (ACCESS-SEC-032); a caller who may write but not read is sent no field.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.filter.ts#AccessControlFilter",
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields",
+          "ts:packages/nestjs-access-control/src/domain/utils/can-read-access-field.util.ts#canReadAccessField"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-029",
+      "content": {
+        "text": "A value that is not a page is projected by copying only the own enumerable fields allowed, after toJSON, filtering every array item and dropping an object or array left with none; kept keys are defined as ordinary data, a __proto__ key included.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-030",
+      "content": {
+        "text": "A response value with no fields, such as a string, is sent only to a caller who may read the resource as a whole.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-031",
+      "content": {
+        "text": "An instance with toJSON is projected into a plain object. An instance without one keeps its prototype, and each getter or method on it the caller may not read is shadowed by an undefined own property.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-032",
+      "content": {
+        "text": "A value markPage marked is treated as a page: each data item is projected as its own record, the wrapper’s other fields are filtered, and its numeric count, total, page, pageCount and limit are kept whatever the read rules say. A value only shaped like a page is projected as a record, its counters included, and a field of one of its data items is sent only when the read rules allow it both at its own path and under data.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-INV-030"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-033",
+      "content": {
+        "text": "A call with no recorded decision, or no app context, passes through the filter unchanged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.filter.ts#AccessControlFilter"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-034",
+      "content": {
+        "text": "The module registers AccessControlFilter as its app filter unless appFilter is false, which registers none, or an interceptor, which replaces it, a feature’s overrides read before the options; forFeature registers no app-wide filter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlAppFilterProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-035",
+      "content": {
+        "text": "The filter runs after the route’s and controller’s own interceptors on the way out, a route-level serializer included, so it projects the response that serializer produced. Where the module registers the filter application-wide, startup is refused when Nest’s ClassSerializerInterceptor, or a class extending it, registered application-wide by init(), request-scoped ones included, would run before the filter on the way out.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.filter.ts#AccessControlFilter",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-serializer-order.check.ts#AccessControlSerializerOrderCheck"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-036",
+      "content": {
+        "text": "accessFieldPaths lists the path of every leaf, an empty key included as an empty segment, as the value goes over the wire: after toJSON, without array positions, an empty object or array counted as a leaf, and the items of a batch merged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#accessFieldPaths"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-037",
+      "content": {
+        "text": "On an HTTP call with no ActorCtx, the overlay defines one from the actor resolver, immutably and as a frozen copy; it never replaces an actor already defined, defines nothing when nobody is acting, and never asks the resolver on another transport.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/access-context.overlay.ts#AccessContextOverlay"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-038",
+      "content": {
+        "text": "AccessCtxDecisionSource returns the decision the route guard defined, and nothing for a call no route checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/access-ctx-decision.source.ts#AccessCtxDecisionSource"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-039",
+      "content": {
+        "text": "AccessControlCrudPolicy lets a call no route grant checked through unchanged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-040",
+      "content": {
+        "text": "On every operation, each filter, or and sort field, a relation’s field as relation.field, and each search key at any depth of $and and $or, is checked by the name the request gives it, without array positions, as a field of the decided resource under the recorded read rules; one the actor may not read is refused with refusal field. So is one that is not among the route’s response paths, for every actor. When those paths are unknown, every query field is refused to an actor whose read of the resource a rule naming fields limits, allow or deny.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002",
+          "CRUD-INV-031"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-041",
+      "content": {
+        "text": "A query field above a field the actor may not read is refused, since matching it tests the denied value.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-042",
+      "content": {
+        "text": "When the actor may read only named fields, a query field those allows don’t cover is refused with refusal field.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-043",
+      "content": {
+        "text": "Under the decided action, the policy checks through assertFields the paths accessFieldPaths lists of a create’s body and route parameters, an update’s body, and each item of a batch create with its route parameters; a field the actor may not write is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-044",
+      "content": {
+        "text": "A replace is refused when a deny for the decided action names any field, or no allow for it names no fields, since a replace erases what it leaves out.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-045",
+      "content": {
+        "text": "A CRUD policy refusal is an AccessRefusedException whose context holds refusal field and the refused fields.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-046",
+      "content": {
+        "text": "requireAcl flags every route, public or not, that has no grant and isn’t marked @AccessControlNoGrant(), on itself or its controller. requireWriteGrants flags every route that may write (any method but GET, HEAD, OPTIONS, SEARCH, PROPFIND and QUERY; ALL counts) whose grants, its own else its controller’s, include read. Either fails startup when the route audit is on.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/require-acl-route-audit.rule.ts#RequireAclRouteAuditRule",
+          "ts:packages/nestjs-access-control/src/gateways/http/require-write-grants-route-audit.rule.ts#RequireWriteGrantsRouteAuditRule"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-047",
+      "content": {
+        "text": "With neither settings.grants nor a grantsProvider, every checked route is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-SEC-048",
+      "content": {
+        "text": "A call naming a field with an empty key, at any depth, is refused with refusal field whatever the rules, so a write body holding one is refused; a response drops every empty key.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields",
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#accessFieldPaths"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the access control security claims\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 48 claims settled there as ACCESS-SEC are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:34b3b114907cdfa782a2feed84026bd347acd1c77bc04601f346f98c64093bf4"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "type": "decision",
+  "id": "MODULES-GENESIS",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Start the ledger of Bitwild's NestJS modules",
+  "context": "# Start the ledger of Bitwild's NestJS modules\n\n## Context and Problem Statement\n\nThese packages were published as `@concepta/nestjs-*` and are now `@bitwild/nestjs-*`. Their earlier ledger names the old packages, and gives a principal the kind `service`, which the current format doesn't accept. Its accepted records can't be edited, so this ledger starts again.\n\n## Decision Outcome\n\n- Marshall Sorenson accepts the decisions. Agents assist, and file what they draft as `agent`.\n- Claims name TypeScript code (`ts:`) and files (`file:`) as their subjects.\n- The decisions that follow, MODULES-DEC-001 to MODULES-DEC-022, carry over every claim settled in the earlier ledger, 561 in all, one decision for each module and kind. Claims keep their ids.\n- An id used in the earlier ledger, for a claim, decision or finding, is never given to anything else here.\n\n### Consequences\n\n- Good, because one ledger states what holds, under the packages' current names.\n- Bad, because the reasoning behind the carried claims is in the earlier ledger only.\n- Some earlier decisions settled no claim, so nothing here carries them.\n\n## More Information\n\nThe earlier ledger is in this repository under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "sets": {
+    "roster": {
+      "add": [
+        {
+          "id": "marshall",
+          "kind": "human"
+        },
+        {
+          "id": "agent",
+          "kind": "agent"
+        }
+      ]
+    },
+    "modules": {
+      "require": [
+        "ts-provisional@0.1",
+        "files-provisional@0.1"
+      ]
+    }
+  },
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:e06abebd717a8d9d07b8a8a3e91ef5f04fa70597a0d132bdfd2095c130009125"
+    }
+  ]
+}

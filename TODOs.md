@@ -62,8 +62,8 @@ open findings.
   today. Likely a connection context plus a fresh child per message, passed
   explicitly, never through AsyncLocalStorage.
 - **Federated refusals name the entity class.** Three in `repository-adapter.ts`
-  should name the entity key. SHARED-DEC-015 leaves the federated read path out,
-  so this needs a decision.
+  should name the entity key. The rule that messages are wire-safe leaves the
+  federated read path out, so this needs a decision.
 - **Port the remaining v7 packages** from the `v7` branch: `nestjs-auth-apple`,
   `nestjs-auth-github`, `nestjs-auth-google`, `nestjs-event`, `nestjs-org`,
   `nestjs-report` and `nestjs-swagger-ui`. None is queued.
