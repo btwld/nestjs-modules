@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 
-import { ActorCtx, requireAppContext } from '@concepta/nestjs-core';
+import { ActorCtx, requireAppContext } from '@bitwild/nestjs-core';
 
 import { type DemoRequestInterface } from '../shared/demo-request.interface.js';
 

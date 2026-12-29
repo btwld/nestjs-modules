@@ -1,6 +1,6 @@
 import { mock, type MockProxy } from 'vitest-mock-extended';
 
-import { type RepositoryInterface } from '@concepta/nestjs-repository';
+import { type RepositoryInterface } from '@bitwild/nestjs-repository';
 
 import { createMockUserEntity } from '../../../__tests__/helpers/mock.helpers.js';
 import { User } from '../../../domain/aggregates/user.js';

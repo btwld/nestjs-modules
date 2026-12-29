@@ -3,8 +3,8 @@ import { fileURLToPath } from 'url';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { CrudContextException } from '../infrastructure/exceptions/crud-context.exception.js';
 import { CrudDecoratorException } from '../infrastructure/exceptions/crud-decorator.exception.js';

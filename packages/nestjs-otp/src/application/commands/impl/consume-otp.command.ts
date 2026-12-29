@@ -1,7 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command } from '@nestjs/cqrs';
 
-import { type AssigneeRelationInterface } from '@concepta/nestjs-core';
+import { type AssigneeRelationInterface } from '@bitwild/nestjs-core';
 
 import { type OtpInterface } from '../../../domain/interfaces/otp.interface.js';
 

@@ -1,4 +1,4 @@
-import { CrudCreateCommand } from '@concepta/nestjs-crud';
+import { CrudCreateCommand } from '@bitwild/nestjs-crud';
 
 import { type RoleAssignmentCreatableInterface } from '../../../../domain/interfaces/role-assignment-creatable.interface.js';
 import { type RoleAssignmentEntityInterface } from '../../../../domain/interfaces/role-assignment-entity.interface.js';

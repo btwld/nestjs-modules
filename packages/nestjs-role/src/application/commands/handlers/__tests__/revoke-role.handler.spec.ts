@@ -1,4 +1,4 @@
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import {
   createMockRoleAssignmentRepository,

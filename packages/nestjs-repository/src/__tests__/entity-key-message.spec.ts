@@ -1,7 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
 import { type RepositoryBindingInterface } from '../repository/interfaces/repository-binding.interface.js';

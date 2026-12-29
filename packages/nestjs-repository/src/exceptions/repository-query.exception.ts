@@ -1,4 +1,4 @@
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 
 import { type RepositoryQueryExceptionOptionsInterface } from './repository-query-exception-options.interface.js';
 

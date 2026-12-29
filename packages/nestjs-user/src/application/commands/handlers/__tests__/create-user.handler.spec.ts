@@ -1,4 +1,4 @@
-import { createMockCommandBus } from '@concepta/nestjs-core/testing';
+import { createMockCommandBus } from '@bitwild/nestjs-core/testing';
 
 import {
   createMockEventPublisher,

@@ -5,7 +5,7 @@ import {
   getDynamicRepositoryToken,
   RepositoryModule,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { BadgeHolderEntityFixture } from '../../__fixtures__/repository/entity/badge-holder.entity.fixture.js';
 import { BadgeEntityFixture } from '../../__fixtures__/repository/entity/badge.entity.fixture.js';

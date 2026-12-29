@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 
-import { requireAppContext } from '@concepta/nestjs-core';
+import { requireAppContext } from '@bitwild/nestjs-core';
 
 import { AuthUserCtx } from '../../../../../gateways/auth-user-context.overlay.js';
 

@@ -9,7 +9,7 @@ import {
   AppContextHost,
   type AuthorityRuleInterface,
   CoreModule,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { actorCtx } from '../../__fixtures__/memory/authority.fixture.js';
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';

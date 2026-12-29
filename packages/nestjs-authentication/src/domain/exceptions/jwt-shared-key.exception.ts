@@ -1,4 +1,4 @@
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 import { AuthenticationException } from './authentication.exception.js';
 

@@ -16,13 +16,13 @@ import {
   AccessControlService,
   AccessControlUpdateOne,
   accessFieldPaths,
-} from '@concepta/nestjs-access-control';
-import { type AppContextHost, Ctx } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-access-control';
+import { type AppContextHost, Ctx } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type InvoiceEntity } from './invoice.entity.js';
 import { INVOICE } from './invoice.rules.js';

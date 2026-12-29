@@ -3,7 +3,7 @@ import { Strategy as PassportStrategy } from 'passport-strategy';
 
 import { HttpStatus } from '@nestjs/common';
 
-import { NotAnErrorException } from '@concepta/nestjs-core';
+import { NotAnErrorException } from '@bitwild/nestjs-core';
 
 import { JwtVerifyException } from '../jwt/exceptions/jwt-verify.exception.js';
 

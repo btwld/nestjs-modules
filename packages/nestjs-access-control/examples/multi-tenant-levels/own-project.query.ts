@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import {
   type AccessControlContextInterface,
   type CanAccess,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 
 import { routeParam } from '../shared/route-param.util.js';
 

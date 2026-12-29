@@ -1,7 +1,7 @@
 import { Injectable, PlainLiteralObject, Type } from '@nestjs/common';
 import { Command, CommandBus, EventBus } from '@nestjs/cqrs';
 
-import { ReferenceEmail } from '@concepta/nestjs-core';
+import { ReferenceEmail } from '@bitwild/nestjs-core';
 
 import { NotificationSendFailedEvent } from '../events/notification-send-failed.event.js';
 import { AuthenticationEmailException } from '../exceptions/authentication-email.exception.js';

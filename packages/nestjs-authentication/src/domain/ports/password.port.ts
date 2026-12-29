@@ -1,7 +1,7 @@
 import { Injectable, PlainLiteralObject, Type } from '@nestjs/common';
 import { Command, CommandBus } from '@nestjs/cqrs';
 
-import { ReferenceId, ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceId, ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { ValidateUnknownPasswordCommandInterface } from './interfaces/validate-unknown-password-command.interface.js';
 

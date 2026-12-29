@@ -4,12 +4,12 @@ import {
   ActionEnum,
   Operation,
   type ReadOperation,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   isArrayCondition,
   type WhereCondition,
   type WhereConditionArray,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type CrudAdapter } from '../adapters/crud.adapter.js';
 import { type CrudAdapterProvider } from '../adapters/interfaces/crud-adapter.types.js';

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/outbox';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost, RuntimeException } from '@concepta/nestjs-core';
+import { AppContextHost, RuntimeException } from '@bitwild/nestjs-core';
 
 import {
   WIDGET_TOKEN,

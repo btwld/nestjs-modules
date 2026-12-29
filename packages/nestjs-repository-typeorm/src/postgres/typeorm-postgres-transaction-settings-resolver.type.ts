@@ -1,4 +1,4 @@
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 
 /**
  * Returns the settings to apply at the start of each transaction on a data

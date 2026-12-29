@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type Operation } from '@concepta/nestjs-core';
+import { type Operation } from '@bitwild/nestjs-core';
 
 import { type CrudParsedQueryInterface } from '../../request/interfaces/crud-parsed-query.interface.js';
 import { type CrudActionCategory } from '../../specifications/interfaces/crud-action-category.type.js';

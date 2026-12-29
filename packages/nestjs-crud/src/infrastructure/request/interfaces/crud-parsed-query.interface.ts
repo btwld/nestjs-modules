@@ -4,7 +4,7 @@ import {
   type EntityColumn,
   type OrderSortKey,
   type WhereCondition,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type SCondition } from '../crud-query.types.js';
 

@@ -4,7 +4,7 @@ import {
   ActorCtx,
   ContextOverlayInterceptor,
   frozenActor,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type AccessActorResolverInterface } from '../domain/interfaces/access-actor-resolver.interface.js';
 

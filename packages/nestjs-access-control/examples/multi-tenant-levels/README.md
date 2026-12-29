@@ -43,7 +43,7 @@ contractor in Acme only.
 - **Keeping tenants apart is not access control's job.** Grants say what a
   caller may do to projects, not which tenant's projects they reach. The
   store takes the tenant on every call here; in an application on
-  `@concepta/nestjs-repository`, row scope enforces it on every read and
+  `@bitwild/nestjs-repository`, row scope enforces it on every read and
   write.
 
 ## Run it

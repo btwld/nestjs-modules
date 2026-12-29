@@ -12,18 +12,18 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ActionEnum, AppContextHost, Operation } from '@concepta/nestjs-core';
+import { ActionEnum, AppContextHost, Operation } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepoCtx,
   RepositoryModule,
   Where,
-} from '@concepta/nestjs-repository';
-import { TypeOrmRepository } from '@concepta/nestjs-repository-typeorm';
+} from '@bitwild/nestjs-repository';
+import { TypeOrmRepository } from '@bitwild/nestjs-repository-typeorm';
 import {
   CommonSqliteEntity,
   TypeOrmSqliteRepositoryModule,
-} from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { mockCrudParsedQuery } from '../../../__fixtures__/crud/mocks/crud-parsed-query.mock.js';
 import { CompanyEntity } from '../../../__fixtures__/typeorm/company/company.entity.js';

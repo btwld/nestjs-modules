@@ -3,7 +3,7 @@ import { HttpStatus } from '@nestjs/common';
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 export class CrudQueryParserException extends RuntimeException {
   constructor(options?: RuntimeExceptionOptions) {

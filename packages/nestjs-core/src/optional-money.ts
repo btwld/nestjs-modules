@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-core/optional/money`
+ * `@bitwild/nestjs-core/optional/money`
  *
  * Exact monetary arithmetic. Requires the optional peer dependency
  * `decimal.js`; nothing on the package's other entry points imports it, so a

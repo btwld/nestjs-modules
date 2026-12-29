@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { OtpPolicy } from '../../../domain/policies/otp.policy.js';
 import { OtpHistoryCleanupService } from '../../../domain/services/otp-history-cleanup.service.js';

@@ -2,13 +2,13 @@ import { type Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   type RepositoryAdapterInterface,
   RepositoryModule,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TypeOrmPostgresRepositoryModule } from '../postgres/typeorm-postgres-repository.module.js';
 import { TypeOrmSqliteRepository } from '../sqlite/typeorm-sqlite-repository.js';

@@ -1,4 +1,4 @@
-# @concepta/nestjs-file
+# @bitwild/nestjs-file
 
 File records for NestJS using DDD/CQRS. You plug in one storage service per
 backend (S3, a filesystem, ...); the module keeps a row per file, hands out
@@ -6,11 +6,11 @@ upload and download URLs, and tracks each file from upload to removal.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-file)](https://www.npmjs.com/package/@concepta/nestjs-file)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-file)](https://www.npmjs.com/package/@concepta/nestjs-file)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-file)](https://www.npmjs.com/package/@bitwild/nestjs-file)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-file)](https://www.npmjs.com/package/@bitwild/nestjs-file)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-file%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-file%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -36,14 +36,14 @@ upload and download URLs, and tracks each file from upload to removal.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-file @concepta/nestjs-core @concepta/nestjs-repository \
+yarn add @bitwild/nestjs-file @bitwild/nestjs-core @bitwild/nestjs-repository \
   @nestjs/common @nestjs/config @nestjs/core @nestjs/cqrs rxjs
 ```
 
 With TypeORM, as in [Module Registration](#module-registration), also add:
 
 ```sh
-yarn add @concepta/nestjs-repository-typeorm @nestjs/typeorm typeorm pg
+yarn add @bitwild/nestjs-repository-typeorm @nestjs/typeorm typeorm pg
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
@@ -71,7 +71,7 @@ yours to write: `S3StorageService`, the storage service from
 
 ```ts
 import { Entity } from 'typeorm';
-import { FilePostgresEntity } from '@concepta/nestjs-file/optional/typeorm';
+import { FilePostgresEntity } from '@bitwild/nestjs-file/optional/typeorm';
 
 @Entity()
 export class FileEntity extends FilePostgresEntity {}
@@ -80,10 +80,10 @@ export class FileEntity extends FilePostgresEntity {}
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CoreModule } from '@concepta/nestjs-core';
-import { FileModule } from '@concepta/nestjs-file';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { FileModule } from '@bitwild/nestjs-file';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Module({
   imports: [
@@ -228,7 +228,7 @@ import {
   type FileObjectInterface,
   type FileStorageServiceInterface,
   type FileUploadTargetInterface,
-} from '@concepta/nestjs-file';
+} from '@bitwild/nestjs-file';
 
 @Injectable()
 export class S3StorageService implements FileStorageServiceInterface {
@@ -347,7 +347,7 @@ import { Injectable, type PlainLiteralObject } from '@nestjs/common';
 import {
   type FileScanServiceInterface,
   type FileScanRequestInterface,
-} from '@concepta/nestjs-file';
+} from '@bitwild/nestjs-file';
 
 @Injectable()
 export class QueueFileScanner implements FileScanServiceInterface {
@@ -477,7 +477,7 @@ and the compiler tells you if one doesn't. For the first approach on S3:
 
 ```ts
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
-import { type FileScannedStorageServiceInterface } from '@concepta/nestjs-file';
+import { type FileScannedStorageServiceInterface } from '@bitwild/nestjs-file';
 
 /**
  * Uploads land in the upload bucket. Your scanner copies each one into the
@@ -534,7 +534,7 @@ in your own record of the upload, by file id:
 
 ```ts
 import { EventsHandler, type IEventHandler } from '@nestjs/cqrs';
-import { FileRejectedEvent } from '@concepta/nestjs-file';
+import { FileRejectedEvent } from '@bitwild/nestjs-file';
 
 @EventsHandler(FileRejectedEvent)
 export class FileRejectedHandler implements IEventHandler<FileRejectedEvent> {
@@ -629,7 +629,7 @@ file entity an authority governs, the caller needs `readSoftDeleted` as well
 as `read` for either.
 
 If two commands change the same file at once, the later one fails with
-`OptimisticLockException` (from `@concepta/nestjs-repository`) instead of
+`OptimisticLockException` (from `@bitwild/nestjs-repository`) instead of
 overwriting the first; retry it.
 
 ## The File Aggregate
@@ -835,7 +835,7 @@ import {
   type PlainLiteralObject,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { Ctx, withOpenApi } from '@concepta/nestjs-core';
+import { Ctx, withOpenApi } from '@bitwild/nestjs-core';
 import {
   ConfirmFileUploadCommand,
   CreateFileCommand,
@@ -846,7 +846,7 @@ import {
   RemoveFileCommand,
   RestoreFileCommand,
   SoftDeleteFileCommand,
-} from '@concepta/nestjs-file';
+} from '@bitwild/nestjs-file';
 
 // The server picks the storage service; the client sends the rest.
 const fileUploadRequestSchema = withOpenApi(
@@ -957,7 +957,7 @@ the same repository and `FileMapper`, so `this.repository` and `this.mapper`
 are there for you:
 
 ```ts
-import { FileRepository } from '@concepta/nestjs-file';
+import { FileRepository } from '@bitwild/nestjs-file';
 
 export class MyFileRepository extends FileRepository {
   // override any method, following the contract on FileRepositoryInterface
@@ -1009,9 +1009,9 @@ exception's `cause`; for `FileRemoveException` it is one level down, on the
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-file` | Module, aggregate, commands, queries, handlers, events, `FileStorageService`, `FileLifecycleService`, `FileUploadPolicy`, `FileScanService`, repository, schemas, exceptions, domain and config interfaces |
-| `@concepta/nestjs-file/optional/typeorm` | `FileSqliteEntity`, `FilePostgresEntity` |
-| `@concepta/nestjs-file/optional/seeding` | `FileFactory` |
+| `@bitwild/nestjs-file` | Module, aggregate, commands, queries, handlers, events, `FileStorageService`, `FileLifecycleService`, `FileUploadPolicy`, `FileScanService`, repository, schemas, exceptions, domain and config interfaces |
+| `@bitwild/nestjs-file/optional/typeorm` | `FileSqliteEntity`, `FilePostgresEntity` |
+| `@bitwild/nestjs-file/optional/seeding` | `FileFactory` |
 
 ## Seeding
 
@@ -1019,7 +1019,7 @@ exception's `cause`; for `FileRemoveException` it is one level down, on the
 `serviceKey` to one of your storage services:
 
 ```ts
-import { FileFactory } from '@concepta/nestjs-file/optional/seeding';
+import { FileFactory } from '@bitwild/nestjs-file/optional/seeding';
 ```
 
 ## Environment Variables

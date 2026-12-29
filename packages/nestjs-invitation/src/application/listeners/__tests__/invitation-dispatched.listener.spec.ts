@@ -1,6 +1,6 @@
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { type InvitationEventPayloadInterface } from '../../../domain/events/interfaces/invitation-event-payload.interface.js';
 import { InvitationDispatchedEvent } from '../../../domain/events/invitation-dispatched.event.js';

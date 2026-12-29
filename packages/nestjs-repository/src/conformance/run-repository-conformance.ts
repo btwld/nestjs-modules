@@ -1,7 +1,7 @@
 import { type INestApplicationContext } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 import { type RepositoryAdapterInterface } from '../interfaces/repository-module.interface.js';
 import { type RepositoryAdapterEntityOptions } from '../interfaces/repository-root-options.interface.js';

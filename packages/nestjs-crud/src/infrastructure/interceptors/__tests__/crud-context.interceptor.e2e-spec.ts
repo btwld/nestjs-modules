@@ -5,12 +5,12 @@ import { Param, ParseIntPipe, Query } from '@nestjs/common';
 import { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 import {
   OrderSortKeyArr,
   RepositoryInterface,
   WhereConditionArr,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TestCrudAdapter } from '../../../__fixtures__/crud/adapters/test-crud.adapter.js';
 import { TestModel } from '../../../__fixtures__/crud/models/test.model.js';

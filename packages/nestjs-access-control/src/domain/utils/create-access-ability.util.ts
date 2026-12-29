@@ -1,6 +1,6 @@
 import { Ability } from '@casl/ability';
 
-import { type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 import { type AccessAbility } from '../interfaces/access-ability.type.js';
 

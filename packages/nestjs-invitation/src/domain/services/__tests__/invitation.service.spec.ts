@@ -2,7 +2,7 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { HttpStatus } from '@nestjs/common';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import {
   createMockInvitationRepository,

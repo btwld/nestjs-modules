@@ -1,5 +1,5 @@
-import { RuntimeException } from '@concepta/nestjs-core';
-import { type OrderClause } from '@concepta/nestjs-repository';
+import { RuntimeException } from '@bitwild/nestjs-core';
+import { type OrderClause } from '@bitwild/nestjs-repository';
 
 import { mockRelationMetadata } from '../../__fixtures__/repository/mock/relation-metadata.mock.js';
 import { TypeOrmRelationMetadataException } from '../../exceptions/typeorm-relation-metadata.exception.js';

@@ -6,7 +6,7 @@ import {
   AppContextHost,
   type DeepPartial,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   columnFixture,

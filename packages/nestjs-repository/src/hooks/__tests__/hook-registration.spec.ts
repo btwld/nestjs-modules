@@ -9,7 +9,7 @@ import {
   type DeepPartial,
   HookResolverService,
   HooksCtx,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { HookBootException } from '../../exceptions/hook-boot.exception.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';

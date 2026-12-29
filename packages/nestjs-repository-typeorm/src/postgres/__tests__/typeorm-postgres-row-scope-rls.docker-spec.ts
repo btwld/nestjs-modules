@@ -6,8 +6,8 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { CoreModule } from '@concepta/nestjs-core';
-import { RepositoryModule, RowScopeCtx } from '@concepta/nestjs-repository';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { RepositoryModule, RowScopeCtx } from '@bitwild/nestjs-repository';
 
 import {
   applyTenantPolicy,

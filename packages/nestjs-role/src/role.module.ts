@@ -1,6 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import { createRoleAssignmentRepositoryProvider } from './infrastructure/utils/create-role-assignment-repository-provider.js';
 import { createRoleRepositoryProvider } from './infrastructure/utils/create-role-repository-provider.js';

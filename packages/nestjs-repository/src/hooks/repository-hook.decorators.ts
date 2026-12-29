@@ -5,7 +5,7 @@ import {
   createHookMethodDecorator,
   Hook,
   type HookTypeInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Repository hook method keys.

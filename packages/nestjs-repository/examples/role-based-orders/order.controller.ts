@@ -10,13 +10,13 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { AppContextHost, Ctx } from '@concepta/nestjs-core';
+import { AppContextHost, Ctx } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
   SortOrder,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type OrderEntity } from './order.entity.js';
 import { ORDER } from './order.rules.js';

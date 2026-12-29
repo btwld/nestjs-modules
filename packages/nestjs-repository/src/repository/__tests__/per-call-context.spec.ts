@@ -10,7 +10,7 @@ import {
   type AuthorityDecision,
   CoreModule,
   HooksCtx,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   allow,

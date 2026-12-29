@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 
 /**
- * The v8 packages, as the vitest configs include them. Each one's imports by
+ * The packages, as the vitest configs include them. Each one's imports by
  * name resolve to its source.
  */
 const PACKAGES = [
@@ -31,7 +31,7 @@ interface PackageJson {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 /**
- * One alias per export of every v8 package, its subpaths included, from the
+ * One alias per export of every package, its subpaths included, from the
  * built file the export names (`./dist/<name>.js`) to the source it is built
  * from (`./src/<name>.ts`). Tests then always run against the code as it is,
  * so a change in one package reaches another's tests without a rebuild.

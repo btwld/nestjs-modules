@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { AccessControlModule } from '@concepta/nestjs-access-control';
-import { CoreModule } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { CaslAuthority } from '@concepta/nestjs-repository/optional/casl';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { AccessControlModule } from '@bitwild/nestjs-access-control';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { CaslAuthority } from '@bitwild/nestjs-repository/optional/casl';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { DemoAuthGuard } from '../shared/demo-auth.guard.js';
 import { demoRequestOf } from '../shared/demo-request.util.js';

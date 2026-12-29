@@ -1,6 +1,6 @@
 import { type ExecutionContext, type PlainLiteralObject } from '@nestjs/common';
 
-import { type Actor, frozenActor } from '@concepta/nestjs-core';
+import { type Actor, frozenActor } from '@bitwild/nestjs-core';
 
 import { type AccessAbility } from './interfaces/access-ability.type.js';
 import { type AccessControlContextArgsInterface } from './interfaces/access-control-context-args.interface.js';

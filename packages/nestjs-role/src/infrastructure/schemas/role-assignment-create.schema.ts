@@ -1,4 +1,4 @@
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
 
 import { type RoleAssignmentCreatableInterface } from '../../domain/interfaces/role-assignment-creatable.interface.js';
 

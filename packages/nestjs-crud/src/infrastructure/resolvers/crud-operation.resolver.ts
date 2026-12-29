@@ -1,7 +1,7 @@
 import { Inject, Injectable, PlainLiteralObject, Type } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
-import { DeepPartial } from '@concepta/nestjs-core';
+import { DeepPartial } from '@bitwild/nestjs-core';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../../crud.constants.js';
 import { CrudContextInterface } from '../interceptors/interfaces/crud-context.interface.js';

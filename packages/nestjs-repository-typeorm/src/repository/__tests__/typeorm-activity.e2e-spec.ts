@@ -6,7 +6,7 @@ import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { ActivityEntityFixture } from '../../__fixtures__/repository/entity/activity.entity.fixture.js';
 import { AuditedStatementItemEntityFixture } from '../../__fixtures__/repository/entity/audited-statement-item.entity.fixture.js';

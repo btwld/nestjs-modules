@@ -16,7 +16,7 @@ import {
   CoreModule,
   type RoleActorInterface,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   actorCtx,

@@ -7,7 +7,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { CqrsModule } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
 
 import { ClearCachesByAssigneeHandler } from './application/commands/handlers/clear-caches-by-assignee.handler.js';
 import { CreateCacheHandler } from './application/commands/handlers/create-cache.handler.js';

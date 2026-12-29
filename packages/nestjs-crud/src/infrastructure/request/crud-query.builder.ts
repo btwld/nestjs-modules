@@ -2,14 +2,14 @@ import { stringify } from 'qs';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { isNil, isObject, isString, isUndefined } from '@concepta/nestjs-core';
+import { isNil, isObject, isString, isUndefined } from '@bitwild/nestjs-core';
 import {
   type EntityColumn,
   type OrderSortKey,
   type OrderSortKeyArr,
   type WhereCondition,
   type WhereConditionArr,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { hasValue } from '../utils/validation.js';
 

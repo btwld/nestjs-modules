@@ -1,4 +1,4 @@
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
 
 import { type VersionedUpdatableInterfaceFixture } from '../interfaces/versioned-updatable.interface.fixture.js';
 

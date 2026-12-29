@@ -1,4 +1,4 @@
-import { OptimisticLockException } from '@concepta/nestjs-repository';
+import { OptimisticLockException } from '@bitwild/nestjs-repository';
 
 import {
   createMockEventPublisher,

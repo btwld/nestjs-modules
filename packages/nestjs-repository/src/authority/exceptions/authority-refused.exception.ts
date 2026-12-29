@@ -4,7 +4,7 @@ import {
   normalizeActor,
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type AuthorityRefusedDetailsInterface } from './authority-refused-details.interface.js';
 

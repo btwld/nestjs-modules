@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ApiHeader } from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudUpdateHandler } from '../../../application/commands/handlers/crud-update.handler.js';
 import { CrudUpdateCommand } from '../../../application/commands/impl/crud-update.command.js';

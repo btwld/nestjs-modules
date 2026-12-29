@@ -1,4 +1,4 @@
-import { CrudCreateCommand } from '@concepta/nestjs-crud';
+import { CrudCreateCommand } from '@bitwild/nestjs-crud';
 
 import {
   createMockCommandBus,

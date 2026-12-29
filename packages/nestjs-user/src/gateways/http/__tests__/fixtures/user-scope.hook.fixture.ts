@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { AppContextInterface } from '@concepta/nestjs-core';
+import { AppContextInterface } from '@bitwild/nestjs-core';
 import {
   BeforeFindOne,
   RepoHook,
   RepositoryFindOneOptions,
   RepoSpec,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { UserCredentialEntityInterface } from '../../../../domain/interfaces/user-credential-entity.interface.js';
 import { UserEntityInterface } from '../../../../domain/interfaces/user-entity.interface.js';

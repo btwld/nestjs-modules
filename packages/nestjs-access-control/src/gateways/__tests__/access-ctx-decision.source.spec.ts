@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { type AccessDecisionInterface } from '../../domain/interfaces/access-decision.interface.js';
 import { createAccessAbility } from '../../domain/utils/create-access-ability.util.js';

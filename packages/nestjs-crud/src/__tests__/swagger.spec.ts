@@ -11,7 +11,7 @@ import {
 } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 
-import { standardSchemaConverter } from '@concepta/nestjs-core';
+import { standardSchemaConverter } from '@bitwild/nestjs-core';
 
 import { CrudModule } from '../crud.module.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';

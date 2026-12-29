@@ -1,6 +1,6 @@
 import { type ExecutionContext, type PlainLiteralObject } from '@nestjs/common';
 
-import { type Actor } from '@concepta/nestjs-core';
+import { type Actor } from '@bitwild/nestjs-core';
 
 import { type AccessAbility } from './access-ability.type.js';
 import { type AccessQueryInterface } from './access-query.interface.js';

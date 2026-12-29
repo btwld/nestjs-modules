@@ -1,4 +1,4 @@
-import { runRepositoryConformance } from '@concepta/nestjs-repository/conformance/adapter';
+import { runRepositoryConformance } from '@bitwild/nestjs-repository/conformance/adapter';
 
 import { DrizzleMysqlRepositoryModule } from '../drizzle-mysql-repository.module.js';
 

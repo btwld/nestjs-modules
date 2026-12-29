@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { actorKeys } from '@concepta/nestjs-core';
+import { actorKeys } from '@bitwild/nestjs-core';
 
 import { accessGrantsProblems } from '../access-rule-problems.util.js';
 

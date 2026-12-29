@@ -1,6 +1,6 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { AppRepoModuleFixture } from '../../../__tests__/fixtures/app-repo.module.fixture.js';
 import { User } from '../../../domain/aggregates/user.js';

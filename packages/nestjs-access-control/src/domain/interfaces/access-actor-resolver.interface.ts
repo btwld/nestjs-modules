@@ -1,6 +1,6 @@
 import { type ExecutionContext, type PlainLiteralObject } from '@nestjs/common';
 
-import { type Actor } from '@concepta/nestjs-core';
+import { type Actor } from '@bitwild/nestjs-core';
 
 /**
  * Works out who is acting for a call that does not already carry an

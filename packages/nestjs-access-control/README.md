@@ -1,4 +1,4 @@
-# @concepta/nestjs-access-control
+# @bitwild/nestjs-access-control
 
 Decide who may do what to which resource, by role and by system (such as
 an integration or a scheduled job).
@@ -7,15 +7,15 @@ the module refuses everything else, filters responses down to the fields the
 caller may see, and answers the same question inside your command handlers.
 Rules are plain JSON, decided by [CASL](https://casl.js.org), so they can
 live in your code or in your database, and they are written the same way as
-the rules of `@concepta/nestjs-repository`'s authority.
+the rules of `@bitwild/nestjs-repository`'s authority.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-access-control)](https://www.npmjs.com/package/@concepta/nestjs-access-control)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-access-control)](https://www.npmjs.com/package/@concepta/nestjs-access-control)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-access-control)](https://www.npmjs.com/package/@bitwild/nestjs-access-control)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-access-control)](https://www.npmjs.com/package/@bitwild/nestjs-access-control)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-access-control%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-access-control%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -39,19 +39,19 @@ the rules of `@concepta/nestjs-repository`'s authority.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-access-control \
+yarn add @bitwild/nestjs-access-control \
   @nestjs/common @nestjs/config @nestjs/core
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12. It
-brings `@concepta/nestjs-core`, `@casl/ability` and `rxjs` with it.
+brings `@bitwild/nestjs-core`, `@casl/ability` and `rxjs` with it.
 
 ## Quick Start
 
 Give each role its rules, keyed `role:<name>`:
 
 ```ts
-import { AccessControlModule } from '@concepta/nestjs-access-control';
+import { AccessControlModule } from '@bitwild/nestjs-access-control';
 
 @Module({
   imports: [
@@ -74,7 +74,7 @@ Tell it who is acting with an `actorResolver` that reads the authenticated
 user (see [Who Is Acting](#who-is-acting)), then mark the routes:
 
 ```ts
-import { AccessControlReadOne } from '@concepta/nestjs-access-control';
+import { AccessControlReadOne } from '@bitwild/nestjs-access-control';
 
 @Controller('users')
 export class UserController {
@@ -90,7 +90,7 @@ An admin reads any user. A member reads them too, but the response holds
 only `id` and `name`. A signed-in caller with no grant gets a `403` (its
 `refusal`, in the exception's context for your logs, is `no-grant`). A call
 that reaches the check with nobody acting gets a `403` too (`no-actor`);
-with `@concepta/nestjs-authentication`, an unauthenticated call is answered
+with `@bitwild/nestjs-authentication`, an unauthenticated call is answered
 `401` before that. The response body never names the refusal.
 
 ## Examples
@@ -139,8 +139,8 @@ A rule names an action, a resource, and optionally the fields it covers:
   pending denies take part in reports it as `gate`. See core's
   [Actor and Authority](../nestjs-core/README.md#actor-and-authority).
 
-Rules are `AuthorityRuleInterface` from `@concepta/nestjs-core`, the shape
-`@concepta/nestjs-repository`'s authority reads too. Actions and subjects
+Rules are `AuthorityRuleInterface` from `@bitwild/nestjs-core`, the shape
+`@bitwild/nestjs-repository`'s authority reads too. Actions and subjects
 can be lists.
 
 Type your rules as `AuthorityRuleInterface`: it defaults to the seven
@@ -159,7 +159,7 @@ A rule set is refused, at startup or when it is loaded, for any problem
 list. `settings.grants` is refused at startup, too, when a key is not
 `role:<name>` or `system:<name>`.
 
-`authorityRuleProblems(rules, source)` from `@concepta/nestjs-core` lists
+`authorityRuleProblems(rules, source)` from `@bitwild/nestjs-core` lists
 every problem with a rule set, and `accessGrantsProblems(grants)` from this
 package every problem with grants keyed by actor, keys included, so a
 screen that edits rules can check them before saving.
@@ -202,7 +202,7 @@ away, by denying it, never by leaving it out.
 ## Sharing Rules with the Repository
 
 When the data behind your routes lives in
-[`@concepta/nestjs-repository`](../nestjs-repository/README.md#object-authority)
+[`@bitwild/nestjs-repository`](../nestjs-repository/README.md#object-authority)
 with an authority, hand access control the same authority, and you write
 your data rules once:
 
@@ -325,7 +325,7 @@ AccessControlModule.forRootAsync({
 
 The check runs after every global guard, so a global authentication guard
 has already put the user on the request. With
-`@concepta/nestjs-authentication`, the resolver can read `AuthUserCtx` from
+`@bitwild/nestjs-authentication`, the resolver can read `AuthUserCtx` from
 the call's context instead of `request.user`. A guard built with
 `AuthGuard()` that authenticates the call defines it. When none did (a
 public route, or a guard of yours that set only `request.user`), a
@@ -390,7 +390,7 @@ On a refresh route, the user is whoever holds the refresh token; keep
 grants off routes that do anything but issue tokens.
 
 With a resolver, the module defines `ActorCtx` (from
-`@concepta/nestjs-core`) on the context of every HTTP call the resolver
+`@bitwild/nestjs-core`) on the context of every HTTP call the resolver
 finds an actor for, routes without a grant included. A route handler, and
 anything it calls, checks with that actor, repositories governed by an
 [authority](../nestjs-repository/README.md#object-authority) included.
@@ -420,7 +420,7 @@ consumer acting for another system defines
 message:
 
 ```ts
-import { ActorCtx, AppContextHost, frozenActor } from '@concepta/nestjs-core';
+import { ActorCtx, AppContextHost, frozenActor } from '@bitwild/nestjs-core';
 
 const ctx = new AppContextHost();
 ctx.defineOverlay(
@@ -552,7 +552,7 @@ data passes through a governed repository, so data a handler returns from
 elsewhere, such as a cache, isn't filtered by them.
 
 - each item of an array is filtered;
-- a response is a page when `markPage` from `@concepta/nestjs-core` marked
+- a response is a page when `markPage` from `@bitwild/nestjs-core` marked
   it, as CRUD's list route does: each item of `data` is filtered, the
   counters (`count`, `total`, `page`, `pageCount`, `limit`) are kept, and
   the page's other fields filtered. A response only shaped like a page, with
@@ -643,7 +643,7 @@ A grant says what a caller may do to a resource, not which of its records.
 Which records a caller reaches, their own or their tenant's, is a question
 about the data:
 
-- **On data in `@concepta/nestjs-repository`, it is row scope's.** A row
+- **On data in `@bitwild/nestjs-repository`, it is row scope's.** A row
   scope resolver limits every read and write, through any route or none: a
   clerk to their own rows, a manager to their tenant, with values from the
   `RowScopeCtx` overlay you set from the signed-in user. See
@@ -656,7 +656,7 @@ import {
   type AccessControlContextInterface,
   AccessControlQuery,
   type CanAccess,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 
 @Injectable()
 export class OwnProfileQuery implements CanAccess {
@@ -761,7 +761,7 @@ acting for a system, inject `AccessControlService` and name the action:
 import {
   AccessControlService,
   accessFieldPaths,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 
 @CommandHandler(UpdateInvoiceCommand)
 export class UpdateInvoiceHandler {
@@ -787,16 +787,16 @@ rules hold where data passes through a governed repository.
 
 ## CRUD Routes
 
-On routes generated by `@concepta/nestjs-crud`, declare each operation's
+On routes generated by `@bitwild/nestjs-crud`, declare each operation's
 grant through `extraDecorators`, and register `AccessControlCrudPolicy` as
 CRUD's request policy, so field denies hold there as on routes you write.
-`@concepta/nestjs-crud` is an optional peer dependency: install it in your
+`@bitwild/nestjs-crud` is an optional peer dependency: install it in your
 application. The types `AccessControlCrudPolicy` uses, such as
 `AccessControlService` and `AccessDecisionSourceInterface`, come from
-`@concepta/nestjs-access-control` itself; import them from there.
+`@bitwild/nestjs-access-control` itself; import them from there.
 
 ```ts
-import { AccessControlCrudPolicy } from '@concepta/nestjs-access-control/optional/crud';
+import { AccessControlCrudPolicy } from '@bitwild/nestjs-access-control/optional/crud';
 
 CrudModule.forRootAsync({
   inject: [AccessControlService],

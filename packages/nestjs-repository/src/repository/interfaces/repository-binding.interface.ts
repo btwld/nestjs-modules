@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type HookOption } from '@concepta/nestjs-core';
+import { type HookOption } from '@bitwild/nestjs-core';
 
 import { type ActivityBinding } from '../../activity/interfaces/activity-binding.interface.js';
 import { type AuthorityRegistration } from '../../authority/interfaces/authority-registration.interface.js';

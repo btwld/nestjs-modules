@@ -3,7 +3,7 @@ import { mock } from 'vitest-mock-extended';
 
 import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
 
-import { getAppContext } from '@concepta/nestjs-core';
+import { getAppContext } from '@bitwild/nestjs-core';
 
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;
 

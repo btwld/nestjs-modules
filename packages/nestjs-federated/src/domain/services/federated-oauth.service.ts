@@ -1,8 +1,8 @@
 import { Inject, Injectable, PlainLiteralObject } from '@nestjs/common';
 import { EventPublisher } from '@nestjs/cqrs';
 
-import { createEventContext, NotAnErrorException } from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { createEventContext, NotAnErrorException } from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { FEDERATED_MODULE_IDENTITY_REPOSITORY_TOKEN } from '../../federated.constants.js';
 import { FederatedCredentialsInterface } from '../../interfaces/federated-credentials.interface.js';

@@ -4,7 +4,7 @@ import { Controller, Post, type Type, UseGuards } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 import { mockPasswordPortSettings } from '../../../__tests__/fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from '../../../__tests__/fixtures/ports/mock-user-port.provider.js';

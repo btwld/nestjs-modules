@@ -13,7 +13,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 import { VerifyConfirmParamsInterface } from '../../../../../application/services/verify/interfaces/verify-confirm-params.interface.js';
 import { VerifySendParamsInterface } from '../../../../../application/services/verify/interfaces/verify-send-params.interface.js';

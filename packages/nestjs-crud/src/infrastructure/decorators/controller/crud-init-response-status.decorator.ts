@@ -2,7 +2,7 @@ import { HttpCode, HttpStatus } from '@nestjs/common';
 import { HTTP_CODE_METADATA } from '@nestjs/common/constants.js';
 import { MetadataScanner } from '@nestjs/core';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudDecoratorException } from '../../exceptions/crud-decorator.exception.js';
 import { CrudMetadata } from '../../services/crud-metadata.service.js';

@@ -9,7 +9,7 @@ import {
   CoreModule,
   isPublicRoute,
   RouteAuditFailedException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { mockPasswordPortSettings } from '../../../__tests__/fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from '../../../__tests__/fixtures/ports/mock-user-port.provider.js';

@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import {
   OptimisticLockException,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { AppRepoModuleFixture } from '../../../../__tests__/fixtures/app-repo.module.fixture.js';
 import {

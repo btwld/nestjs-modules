@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { ActionEnum, AppContextHost, Operation } from '@concepta/nestjs-core';
+import { ActionEnum, AppContextHost, Operation } from '@bitwild/nestjs-core';
 
 import { CrudCtx } from '../../../infrastructure/interceptors/crud-context.overlay.js';
 import { type CrudContextOptionsInterface } from '../../../infrastructure/interceptors/interfaces/crud-context-options.interface.js';

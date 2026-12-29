@@ -1,7 +1,7 @@
 import {
   type AuthorityInterface,
   type HookWithSpec,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type AuthorityRegistration } from '../../authority/interfaces/authority-registration.interface.js';
 import { type RowScopeRegistration } from '../../row-scope/interfaces/row-scope-registration.interface.js';

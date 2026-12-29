@@ -1,7 +1,7 @@
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Thrown when the rules `CaslAuthority` is given for an actor cannot be

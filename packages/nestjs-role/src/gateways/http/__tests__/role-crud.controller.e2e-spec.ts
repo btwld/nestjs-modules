@@ -7,7 +7,7 @@ import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { RoleEntityFixture } from '../../../__tests__/fixtures/entities/role-entity.fixture.js';

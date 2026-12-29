@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 /**
  * User Entity Fixture

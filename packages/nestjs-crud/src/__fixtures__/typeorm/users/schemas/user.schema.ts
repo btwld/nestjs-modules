@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withOpenApi } from '@concepta/nestjs-core';
+import { withOpenApi } from '@bitwild/nestjs-core';
 
 import { type CompanyType } from '../../company/schemas/company.schema.js';
 import { companySchema } from '../../company/schemas/company.schema.js';

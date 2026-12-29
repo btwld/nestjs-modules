@@ -1,8 +1,8 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
 
-import { createEventContext } from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { createEventContext } from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { Identity } from '../../../domain/aggregates/identity.js';
 import { IdentityRepositoryInterface } from '../../../domain/repositories/identity-repository.interface.js';

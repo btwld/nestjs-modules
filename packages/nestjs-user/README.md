@@ -1,4 +1,4 @@
-# @concepta/nestjs-user
+# @bitwild/nestjs-user
 
 User management module for NestJS using DDD/CQRS. Provides user CRUD
 and credential management with password policies (reuse prevention, current
@@ -6,11 +6,11 @@ password validation).
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-user)](https://www.npmjs.com/package/@concepta/nestjs-user)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-user)](https://www.npmjs.com/package/@concepta/nestjs-user)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-user)](https://www.npmjs.com/package/@bitwild/nestjs-user)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-user)](https://www.npmjs.com/package/@bitwild/nestjs-user)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-user%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-user%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ password validation).
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-user @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-user @nestjs/common @nestjs/config @nestjs/core
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
@@ -41,9 +41,9 @@ This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
 
 | Package | Notes |
 | --- | --- |
-| `@concepta/nestjs-core` | Core interfaces, event context, and utilities |
-| `@concepta/nestjs-repository` | Repository abstraction and transaction scope |
-| `@concepta/nestjs-password` | Password hashing and validation |
+| `@bitwild/nestjs-core` | Core interfaces, event context, and utilities |
+| `@bitwild/nestjs-repository` | Repository abstraction and transaction scope |
+| `@bitwild/nestjs-password` | Password hashing and validation |
 | `zod` | Schema validation and serialization (Standard Schema) |
 
 ### Peer Dependencies
@@ -55,7 +55,7 @@ This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
 | `@nestjs/core` | Yes | Module reference and reflection — install explicitly |
 | `@nestjs/cqrs` | No | Optional peer — required in practice for the CQRS buses |
 | `typeorm` | No | Only when using a TypeORM repository adapter |
-| `@concepta/nestjs-crud` | No | Only for the `optional/crud` entry (CRUD gateway, `userPaginatedSchema`, `userCreateBatchSchema`) |
+| `@bitwild/nestjs-crud` | No | Only for the `optional/crud` entry (CRUD gateway, `userPaginatedSchema`, `userCreateBatchSchema`) |
 | `@concepta/typeorm-seeding` | No | Only when using database seeding |
 | `@faker-js/faker` | No | Only when using the seed factory |
 
@@ -68,19 +68,19 @@ Global registration. Required once per application.
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 import {
   CreatePasswordCommand,
   PasswordModule,
   ValidateCurrentPasswordCommand,
   ValidatePasswordHistoryCommand,
-} from '@concepta/nestjs-password';
-import { UserModule } from '@concepta/nestjs-user';
+} from '@bitwild/nestjs-password';
+import { UserModule } from '@bitwild/nestjs-user';
 import {
   UserCredentialPostgresEntity,
   UserPostgresEntity,
-} from '@concepta/nestjs-user/optional/typeorm';
+} from '@bitwild/nestjs-user/optional/typeorm';
 import { Entity } from 'typeorm';
 
 @Entity()
@@ -132,7 +132,7 @@ export class AppModule {}
 Credential rows carry a `userId`, so in a deployment where they are
 owner-scoped they are rows you will want scoped. That is declared on the same
 `RepositoryModule.forRoot()` entry above via `rowScope` — see the Row Scope
-section of `@concepta/nestjs-repository`.
+section of `@bitwild/nestjs-repository`.
 
 ### register / registerAsync
 
@@ -183,7 +183,7 @@ The `ports.password` commands are dispatched by `UserPasswordPort` (exported
 from the main entry along with `CreatePasswordCommandInterface`,
 `ValidateCurrentPasswordCommandInterface`, and
 `ValidatePasswordHistoryCommandInterface`) to hash and validate passwords.
-`@concepta/nestjs-password` ships compatible commands
+`@bitwild/nestjs-password` ships compatible commands
 (`CreatePasswordCommand`, `ValidateCurrentPasswordCommand`,
 `ValidatePasswordHistoryCommand`), or you can supply your own implementations
 of the command interfaces. When `validateHistoryCommand` is omitted, history
@@ -206,7 +206,7 @@ and `repositories.userCredentials` applies only when `entities.credentials` is
 set:
 
 ```ts
-import { UserModule, UserRepository } from '@concepta/nestjs-user';
+import { UserModule, UserRepository } from '@bitwild/nestjs-user';
 
 export class MyUserRepository extends UserRepository {
   // override any method, following the contract on UserRepositoryInterface
@@ -238,7 +238,7 @@ Infrastructure (Repositories, Mappers, Schemas, Config)
 - **Infrastructure** -- `UserRepository` and `UserCredentialsRepository` with
   ctx-first signatures, `UserMapper` and `UserCredentialsMapper` for
   entity-to-aggregate conversion (DI-injected), Zod schemas, config
-- **Gateway** -- HTTP request handlers bridging `@concepta/nestjs-crud`
+- **Gateway** -- HTTP request handlers bridging `@bitwild/nestjs-crud`
   to domain commands (optional)
 
 ## Domain Aggregates
@@ -317,7 +317,7 @@ on transaction success and uncommitted on rollback.
 
 ```ts
 import { CommandBus } from '@nestjs/cqrs';
-import { CreateUserCommand, User } from '@concepta/nestjs-user';
+import { CreateUserCommand, User } from '@bitwild/nestjs-user';
 
 const user = await this.commandBus.execute<CreateUserCommand, User>(
   new CreateUserCommand(ctx, {
@@ -382,7 +382,7 @@ password against the active credentials and throws
 
 The module exports request classes and request handlers that bridge HTTP
 operations to the CQRS bus. Wire them into a controller via
-`CrudModule.forFeature()` from `@concepta/nestjs-crud`.
+`CrudModule.forFeature()` from `@bitwild/nestjs-crud`.
 
 ```ts
 import {
@@ -398,7 +398,7 @@ import {
   ListUsersRequestHandler,
   ReadUserRequest,
   ReadUserRequestHandler,
-} from '@concepta/nestjs-user/optional/crud';
+} from '@bitwild/nestjs-user/optional/crud';
 ```
 
 ### Available Request/Handler Pairs
@@ -419,16 +419,16 @@ response serialization:
 
 ```ts
 import { Module } from '@nestjs/common';
-import { Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
 import {
   UserInterface,
   userCreateSchema,
   userUpdateSchema,
   userPasswordUpdateSchema,
   userSchema,
-} from '@concepta/nestjs-user';
+} from '@bitwild/nestjs-user';
 import {
   userPaginatedSchema,
   CreateUserRequest,
@@ -443,7 +443,7 @@ import {
   ListUsersRequestHandler,
   ReadUserRequest,
   ReadUserRequestHandler,
-} from '@concepta/nestjs-user/optional/crud';
+} from '@bitwild/nestjs-user/optional/crud';
 
 @Module({
   imports: [
@@ -570,7 +570,7 @@ Notes:
 | `UserPasswordHistoryViolationException` | 400 | `USER_PASSWORD_HISTORY_VIOLATION_ERROR` |
 
 All exceptions extend `UserException`, which extends `RuntimeException` from
-`@concepta/nestjs-core`. `RuntimeException` extends NestJS's `HttpException`,
+`@bitwild/nestjs-core`. `RuntimeException` extends NestJS's `HttpException`,
 so no exception filter registration is needed — errors serialize over the
 wire as `{ statusCode, message, errorCode, error? }` (no `timestamp`).
 
@@ -587,7 +587,7 @@ When `@concepta/typeorm-seeding` and `@faker-js/faker` are installed, a
 `UserFactory` is available for generating seed data.
 
 ```ts
-import { UserFactory } from '@concepta/nestjs-user/optional/seeding';
+import { UserFactory } from '@bitwild/nestjs-user/optional/seeding';
 ```
 
 | Variable | Default | Description |
@@ -599,7 +599,7 @@ import { UserFactory } from '@concepta/nestjs-user/optional/seeding';
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-user` | Module, aggregates, commands, queries, events, handlers, schemas, repositories, ports, exceptions, domain interfaces |
-| `@concepta/nestjs-user/optional/crud` | CRUD request/handler classes, `userPaginatedSchema`, `userCreateBatchSchema` |
-| `@concepta/nestjs-user/optional/typeorm` | `UserSqliteEntity`, `UserPostgresEntity`, `UserCredentialSqliteEntity`, `UserCredentialPostgresEntity` |
-| `@concepta/nestjs-user/optional/seeding` | `UserFactory`, `UserCredentialFactory`, `UserSeeder` |
+| `@bitwild/nestjs-user` | Module, aggregates, commands, queries, events, handlers, schemas, repositories, ports, exceptions, domain interfaces |
+| `@bitwild/nestjs-user/optional/crud` | CRUD request/handler classes, `userPaginatedSchema`, `userCreateBatchSchema` |
+| `@bitwild/nestjs-user/optional/typeorm` | `UserSqliteEntity`, `UserPostgresEntity`, `UserCredentialSqliteEntity`, `UserCredentialPostgresEntity` |
+| `@bitwild/nestjs-user/optional/seeding` | `UserFactory`, `UserCredentialFactory`, `UserSeeder` |

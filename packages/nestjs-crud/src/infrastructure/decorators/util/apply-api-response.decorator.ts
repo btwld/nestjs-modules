@@ -7,7 +7,7 @@ import {
   type ApiResponseOptions,
 } from '@nestjs/swagger';
 
-import { Operation, withOpenApi } from '@concepta/nestjs-core';
+import { Operation, withOpenApi } from '@bitwild/nestjs-core';
 
 import {
   type CrudSchema,

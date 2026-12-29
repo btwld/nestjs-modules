@@ -2,7 +2,7 @@ import { type INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { standardSchemaConverter } from '@concepta/nestjs-core';
+import { standardSchemaConverter } from '@bitwild/nestjs-core';
 
 import { AppModuleCrudFixture } from './fixtures/app-crud.module.fixture.js';
 

@@ -1,13 +1,13 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { isNil, isObject } from '@concepta/nestjs-core';
+import { isNil, isObject } from '@bitwild/nestjs-core';
 import {
   type EntityColumn,
   type OrderSortKey,
   Where,
   type WhereCondition,
   type WhereConditionScalar,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type CrudParamsOptionsInterface } from '../interfaces/crud-params-options.interface.js';
 import {

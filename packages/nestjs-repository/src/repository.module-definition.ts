@@ -8,7 +8,7 @@ import {
 import { SCOPE_OPTIONS_METADATA } from '@nestjs/common/constants.js';
 import { ModuleRef } from '@nestjs/core';
 
-import { type AuthorityInterface } from '@concepta/nestjs-core';
+import { type AuthorityInterface } from '@bitwild/nestjs-core';
 
 import { AuthorityBootException } from './authority/exceptions/authority-boot.exception.js';
 import { isAuthorityGoverned } from './authority/interfaces/authority-registration.interface.js';

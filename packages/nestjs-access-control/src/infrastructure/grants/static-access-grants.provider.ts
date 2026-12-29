@@ -4,7 +4,7 @@ import {
   type Actor,
   actorKeys,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type AccessGrantsProviderInterface } from '../../domain/interfaces/access-grants-provider.interface.js';
 import { type AccessGrants } from '../../domain/interfaces/access-grants.type.js';

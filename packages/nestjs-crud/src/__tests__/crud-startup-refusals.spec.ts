@@ -1,7 +1,7 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
-import { Operation, withNamedComponent } from '@concepta/nestjs-core';
+import { Operation, withNamedComponent } from '@bitwild/nestjs-core';
 
 import { CrudCreateCommand } from '../application/commands/impl/crud-create.command.js';
 import { CrudReadQuery } from '../application/queries/impl/crud-read.query.js';

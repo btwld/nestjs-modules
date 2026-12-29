@@ -5,12 +5,12 @@ import {
   EventContextHost,
   ReferenceId,
   ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   isPasswordStorage,
   PasswordStorageInterface,
-} from '@concepta/nestjs-password';
-import { TransactionScope } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-password';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { USER_CREDENTIALS_REPOSITORY_TOKEN } from '../../user.constants.js';
 import { UserCredentials } from '../aggregates/user-credentials.js';

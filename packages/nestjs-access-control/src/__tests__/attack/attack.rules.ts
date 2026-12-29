@@ -4,12 +4,12 @@ import {
   type Actor,
   actorKeys,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
-import { RowScopeBase } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-core';
+import { RowScopeBase } from '@bitwild/nestjs-repository';
 import {
   CaslAuthority,
   type CaslAuthorityRulesInterface,
-} from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-repository/optional/casl';
 
 import { type AccessGrants } from '../../domain/interfaces/access-grants.type.js';
 

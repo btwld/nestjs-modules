@@ -1,4 +1,4 @@
-# The Assurance Ledger and its config, the Rockets tooling that remains (API
+# The Assurance Ledger and its config, the repository's own tooling (API
 # reports, the forgotten-exports test, the review gates), what the tests run
 # with, and the CI that runs the checks: a change to any of them needs the
 # owner's review (assurance/README.md, "CI").

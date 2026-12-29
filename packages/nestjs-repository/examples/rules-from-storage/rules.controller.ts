@@ -9,13 +9,13 @@ import {
   Post,
 } from '@nestjs/common';
 
-import { AppContextHost, Ctx } from '@concepta/nestjs-core';
+import { AppContextHost, Ctx } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
   Where,
-} from '@concepta/nestjs-repository';
-import { CaslAuthority } from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-repository';
+import { CaslAuthority } from '@bitwild/nestjs-repository/optional/casl';
 
 import { type DocumentEntity } from './document.entity.js';
 import { type StoredRuleEntity } from './stored-rule.entity.js';

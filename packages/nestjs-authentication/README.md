@@ -1,10 +1,10 @@
-# @concepta/nestjs-authentication
+# @bitwild/nestjs-authentication
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-authentication)](https://www.npmjs.com/package/@concepta/nestjs-authentication)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-authentication)](https://www.npmjs.com/package/@concepta/nestjs-authentication)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-authentication)](https://www.npmjs.com/package/@bitwild/nestjs-authentication)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-authentication)](https://www.npmjs.com/package/@bitwild/nestjs-authentication)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-authentication%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-authentication%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 Comprehensive NestJS authentication module built on CQRS and clean architecture.
 Includes local (username/password), JWT bearer, refresh token, password recovery,
@@ -50,7 +50,7 @@ class-validator DTO classes.
 
 ## Overview
 
-`@concepta/nestjs-authentication` consolidates six authentication features
+`@bitwild/nestjs-authentication` consolidates six authentication features
 into a single package:
 
 | Feature | What it provides |
@@ -88,7 +88,7 @@ types they depend on.
 ## Installation
 
 ```bash
-yarn add @concepta/nestjs-authentication
+yarn add @bitwild/nestjs-authentication
 ```
 
 Peer dependencies:
@@ -125,7 +125,7 @@ are required too (see [Port Settings](#port-settings)); the
 [End-to-End Example](#end-to-end-example) shows how to write each one:
 
 ```typescript
-import { AuthenticationModule } from '@concepta/nestjs-authentication';
+import { AuthenticationModule } from '@bitwild/nestjs-authentication';
 
 @Module({
   imports: [
@@ -172,7 +172,7 @@ When applying the decorator to an entire controller class, pass
 request that hits the class-level decorator:
 
 ```typescript
-import { AuthPublic } from '@concepta/nestjs-authentication';
+import { AuthPublic } from '@bitwild/nestjs-authentication';
 
 // class level — explicit opt-in required
 @AuthPublic({ classLevel: true })
@@ -219,7 +219,7 @@ import { Query } from '@nestjs/cqrs';
 import {
   AuthenticationUserResult,
   GetUserByUsernameQueryInterface,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 export class GetUserByUsernameQuery
   extends Query<AuthenticationUserResult>
@@ -239,7 +239,7 @@ export class GetUserByUsernameQuery
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AuthenticationUserResult } from '@concepta/nestjs-authentication';
+import { AuthenticationUserResult } from '@bitwild/nestjs-authentication';
 import { GetUserByUsernameQuery } from './get-user-by-username.query';
 import { UserEntity } from '../user.entity';
 
@@ -268,7 +268,7 @@ themselves (Step 2).
 
 Repeat this pattern for `GetUserByIdQuery`, `GetUserBySubjectQuery`,
 `GetUserByEmailQuery` and `ConfirmUserEmailCommand` — each implementing the
-corresponding interface exported from `@concepta/nestjs-authentication`
+corresponding interface exported from `@bitwild/nestjs-authentication`
 (`GetUserByIdQueryInterface`, `GetUserBySubjectQueryInterface`,
 `GetUserByEmailQueryInterface`, `ConfirmUserEmailCommandInterface`).
 `ConfirmUserEmailCommand` carries `ctx` and the `id` of the user whose email
@@ -276,7 +276,7 @@ a verification passcode confirmed; see [Email Verification](#email-verification)
 
 ### Step 2 — Implement PasswordPort commands
 
-Password hashing and validation come from `@concepta/nestjs-password`. Its
+Password hashing and validation come from `@bitwild/nestjs-password`. Its
 `PasswordValidationService.validate()` takes the plain password and the stored
 hash:
 
@@ -286,8 +286,8 @@ import { PlainLiteralObject } from '@nestjs/common';
 import { Command } from '@nestjs/cqrs';
 import {
   ValidatePasswordCommandInterface,
-} from '@concepta/nestjs-authentication';
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-authentication';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 export class ValidatePasswordCommand
   extends Command<boolean>
@@ -306,7 +306,7 @@ export class ValidatePasswordCommand
 ```typescript
 // src/user/commands/validate-password.handler.ts
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { PasswordValidationService } from '@concepta/nestjs-password';
+import { PasswordValidationService } from '@bitwild/nestjs-password';
 import { ValidatePasswordCommand } from './validate-password.command';
 import { UserRepository } from '../user.repository';
 
@@ -331,7 +331,7 @@ export class ValidatePasswordHandler
 ```
 
 Alternatively, dispatch `ValidatePasswordCommand` from
-`@concepta/nestjs-password` itself on the `CommandBus` — the package registers
+`@bitwild/nestjs-password` itself on the `CommandBus` — the package registers
 its own `ValidatePasswordHandler` that performs the same check.
 
 When `UserPort` finds no user for a username, local sign-in sends
@@ -347,7 +347,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import {
   PasswordStorageService,
   PasswordValidationService,
-} from '@concepta/nestjs-password';
+} from '@bitwild/nestjs-password';
 import { ValidateUnknownPasswordCommand } from './validate-unknown-password.command';
 
 @CommandHandler(ValidateUnknownPasswordCommand)
@@ -387,7 +387,7 @@ export class ValidateUnknownPasswordHandler
 // src/app.module.ts
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
-import { AuthenticationModule } from '@concepta/nestjs-authentication';
+import { AuthenticationModule } from '@bitwild/nestjs-authentication';
 
 import { GetUserByIdQuery } from './user/queries/get-user-by-id.query';
 import { GetUserBySubjectQuery } from './user/queries/get-user-by-subject.query';
@@ -480,7 +480,7 @@ import {
   LocalGuard,
   authenticationResponseSchema,
   localLoginSchema,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 // The body is consumed by the Passport strategy, not @Body(), so the
 // OpenAPI body schema is provided manually via the schema's JSON Schema bridge.
@@ -539,7 +539,7 @@ import {
   RefreshGuard,
   authenticationResponseSchema,
   refreshSchema,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 const refreshBodySchema = refreshSchema['~standard'].jsonSchema?.input?.({
   target: 'openapi-3.0',
@@ -576,7 +576,7 @@ export class RefreshController {
 ```typescript
 // src/me/me.controller.ts
 import { Controller, Get } from '@nestjs/common';
-import { AuthUser } from '@concepta/nestjs-authentication';
+import { AuthUser } from '@bitwild/nestjs-authentication';
 
 @Controller('me')
 export class MeController {
@@ -647,7 +647,7 @@ import {
   AuthPublic,
   AuthUser,
   type AuthenticatedUserInterface,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 @AuthPublic({ classLevel: true })
 @Controller('public')
@@ -679,7 +679,7 @@ know whether a route is marked `@AuthPublic()`, optional or not. Checks
 every target given, not just the first:
 
 ```typescript
-import { isAuthPublic } from '@concepta/nestjs-authentication';
+import { isAuthPublic } from '@bitwild/nestjs-authentication';
 
 isAuthPublic(context.getHandler(), context.getClass()); // boolean
 ```
@@ -743,8 +743,8 @@ import {
 import {
   AuthenticationGuard,
   AuthUserCtx,
-} from '@concepta/nestjs-authentication';
-import { requireAppContext } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-authentication';
+import { requireAppContext } from '@bitwild/nestjs-core';
 
 @Injectable()
 @AuthenticationGuard()
@@ -790,7 +790,7 @@ Configure `settings.strategies.jwt` with `jwtFromRequest` (a
 extracted. `ExtractJwt` is re-exported for convenience:
 
 ```typescript
-import { ExtractJwt } from '@concepta/nestjs-authentication';
+import { ExtractJwt } from '@bitwild/nestjs-authentication';
 
 settings: {
   strategies: {
@@ -874,7 +874,7 @@ refresh keys stops everyone's.
 **Custom token extraction:**
 
 ```typescript
-import { ExtractJwt } from '@concepta/nestjs-authentication';
+import { ExtractJwt } from '@bitwild/nestjs-authentication';
 
 settings: {
   strategies: {
@@ -922,13 +922,13 @@ import {
   Post,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 import {
   AuthPublic,
   RecoveryRecoverPasswordParamsInterface,
   RecoveryService,
   recoveryRecoverPasswordSchema,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 @Controller('auth/recovery')
 @AuthPublic({ classLevel: true })
@@ -1009,7 +1009,7 @@ handler turns them on. With no handler registered, confirming fails and
 confirms nobody.
 
 Updating a password and confirming a user both use their passcode up through
-the OTP port's `consume` (with `@concepta/nestjs-otp`, wire `consumeCommand`
+the OTP port's `consume` (with `@bitwild/nestjs-otp`, wire `consumeCommand`
 to its `ConsumeOtpCommand`), which returns the passcode's user and removes the
 passcode in one call. Each then clears the feature's passcodes of only that
 user. For a passcode to be single-use under concurrent requests, run the
@@ -1034,7 +1034,7 @@ import {
   Post,
   StandardSchemaValidationPipe,
 } from '@nestjs/common';
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 import {
   AuthPublic,
   VerifyConfirmParamsInterface,
@@ -1042,7 +1042,7 @@ import {
   VerifyService,
   verifySchema,
   verifyUpdateSchema,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 @Controller('auth/verify')
 @AuthPublic({ classLevel: true })
@@ -1150,7 +1150,7 @@ AuthenticationModule.forRoot({
 The `AuthRouterGuard` is exported and can be applied to any controller:
 
 ```typescript
-import { AuthRouterGuard, AuthPublic } from '@concepta/nestjs-authentication';
+import { AuthRouterGuard, AuthPublic } from '@bitwild/nestjs-authentication';
 
 @AuthPublic()
 @UseGuards(AuthRouterGuard)
@@ -1191,7 +1191,7 @@ provider is a registered name only: a name a plain object inherits, such as
 ## Validation Schemas
 
 All request/response bodies are described by Zod v4 schemas built with the
-schema helpers from `@concepta/nestjs-core`:
+schema helpers from `@bitwild/nestjs-core`:
 
 - `conformsTo<T>()(schema)` — pins the schema's output type to a domain
   interface at compile time.
@@ -1483,7 +1483,7 @@ as `appGuard` without it fails startup with
 ## Exceptions
 
 All exceptions in this package extend `RuntimeException` from
-`@concepta/nestjs-core`, which itself extends Nest's `HttpException` — no
+`@bitwild/nestjs-core`, which itself extends Nest's `HttpException` — no
 custom exception filter registration is required. Errors render on the wire
 as:
 
@@ -1564,7 +1564,7 @@ provides the port interface contracts; you provide the handlers:
 import { Command } from '@nestjs/cqrs';
 import {
   SendRecoverPasswordNotificationCommandInterface,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 export class SendRecoverPasswordCommand
   extends Command<void>
@@ -1653,7 +1653,7 @@ import { APP_GUARD } from '@nestjs/core';
 import {
   AuthenticationModule,
   JwtGuard,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 
 @Injectable()
 class MyAppGuard extends JwtGuard {
@@ -1697,12 +1697,12 @@ caller in.
 
 ### Context Overlay
 
-The authenticated user is published into the Rockets `AppContextHost` as the
+The authenticated user is published into the `AppContextHost` as the
 `AuthUserCtx` overlay:
 
 ```typescript
-import { AuthUserCtx } from '@concepta/nestjs-authentication';
-import { getAppContext } from '@concepta/nestjs-core';
+import { AuthUserCtx } from '@bitwild/nestjs-authentication';
+import { getAppContext } from '@bitwild/nestjs-core';
 
 // In a handler on HTTP, where it is always defined (with no user on a
 // call nobody authenticated):
@@ -2020,12 +2020,12 @@ WebSocket gateway, `@AuthUser()` throws `AppContextUnavailableException`.
 
 **Runtime dependencies:**
 
-- [`@concepta/nestjs-core`](../nestjs-core) — `AppContextHost`, `OverlayRef`,
+- [`@bitwild/nestjs-core`](../nestjs-core) — `AppContextHost`, `OverlayRef`,
   `ReferenceId`, schema helpers (`conformsTo`, `withOpenApi`,
   `withNamedComponent`), event/exception base classes.
-- [`@concepta/nestjs-password`](../nestjs-password) — password hashing and
+- [`@bitwild/nestjs-password`](../nestjs-password) — password hashing and
   validation (typically used in `PasswordPort` command handlers).
-- [`@concepta/nestjs-user`](../nestjs-user) — ready-made user module with
+- [`@bitwild/nestjs-user`](../nestjs-user) — ready-made user module with
   CQRS queries/commands that satisfy `UserPortSettings`.
 
 **OAuth provider packages** (strategies, guards, and controllers live here).
@@ -2038,10 +2038,10 @@ branch:
   — GitHub OAuth2 strategy.
 - [`@concepta/nestjs-auth-google`](https://github.com/btwld/nestjs-modules/tree/v7/packages/nestjs-auth-google)
   — Google OAuth2 strategy.
-- [`@concepta/nestjs-federated`](../nestjs-federated) — Federated identity storage
+- [`@bitwild/nestjs-federated`](../nestjs-federated) — Federated identity storage
   (required by all OAuth provider packages).
 
 **OTP integration** (required for recovery and verify features):
 
-- [`@concepta/nestjs-otp`](../nestjs-otp) — ready-made OTP module with CQRS
+- [`@bitwild/nestjs-otp`](../nestjs-otp) — ready-made OTP module with CQRS
   queries/commands that satisfy `OtpPortSettings`.

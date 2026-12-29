@@ -5,8 +5,8 @@ import {
   createMockCommandBus,
   createMockEventPublisher,
   createMockQueryBus,
-} from '@concepta/nestjs-core/testing';
-import { createMockTransaction } from '@concepta/nestjs-repository/testing';
+} from '@bitwild/nestjs-core/testing';
+import { createMockTransaction } from '@bitwild/nestjs-repository/testing';
 
 import { type Otp } from '../../domain/aggregates/otp.js';
 import { type OtpSettingsInterface } from '../../infrastructure/config/interfaces/otp-settings.interface.js';
@@ -23,7 +23,7 @@ export {
   createMockQueryBus,
   createMockTransaction,
 };
-export type { MockTransactionHandle } from '@concepta/nestjs-repository/testing';
+export type { MockTransactionHandle } from '@bitwild/nestjs-repository/testing';
 
 export function createMockOtpRepository(): DeepMockProxy<OtpRepository> {
   return mockDeep<OtpRepository>();

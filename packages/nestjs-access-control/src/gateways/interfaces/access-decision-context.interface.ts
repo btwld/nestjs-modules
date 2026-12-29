@@ -1,4 +1,4 @@
-import { OverlayRef } from '@concepta/nestjs-core';
+import { OverlayRef } from '@bitwild/nestjs-core';
 
 import { type AccessDecisionInterface } from '../../domain/interfaces/access-decision.interface.js';
 

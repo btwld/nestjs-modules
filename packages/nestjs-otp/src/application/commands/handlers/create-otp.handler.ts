@@ -1,11 +1,11 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
 
-import { createEventContext } from '@concepta/nestjs-core';
+import { createEventContext } from '@bitwild/nestjs-core';
 import {
   TransactionContextInterface,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { Otp } from '../../../domain/aggregates/otp.js';
 import { OtpLimitReachedException } from '../../../domain/exceptions/otp-limit-reached.exception.js';

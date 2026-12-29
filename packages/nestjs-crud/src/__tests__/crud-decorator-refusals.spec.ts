@@ -1,7 +1,7 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
-import { Operation, withNamedComponent } from '@concepta/nestjs-core';
+import { Operation, withNamedComponent } from '@bitwild/nestjs-core';
 
 import { CrudApiBody } from '../infrastructure/decorators/openapi/crud-api-body.decorator.js';
 import { CrudApiParam } from '../infrastructure/decorators/openapi/crud-api-param.decorator.js';

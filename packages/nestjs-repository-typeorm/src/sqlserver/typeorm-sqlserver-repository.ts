@@ -2,7 +2,7 @@ import { QueryFailedError, type Repository } from 'typeorm';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type RepositoryDatabaseErrorInterface } from '@concepta/nestjs-repository';
+import { type RepositoryDatabaseErrorInterface } from '@bitwild/nestjs-repository';
 
 import { type TypeOrmRepositoryOptions } from '../repository/typeorm-repository-options.interface.js';
 import { TypeOrmRepository } from '../repository/typeorm-repository.js';

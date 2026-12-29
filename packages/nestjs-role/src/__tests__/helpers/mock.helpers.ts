@@ -5,8 +5,8 @@ import {
   createMockCommandBus,
   createMockEventPublisher,
   createMockQueryBus,
-} from '@concepta/nestjs-core/testing';
-import { createMockTransaction } from '@concepta/nestjs-repository/testing';
+} from '@bitwild/nestjs-core/testing';
+import { createMockTransaction } from '@bitwild/nestjs-repository/testing';
 
 import { type RoleAssignmentEntityInterface } from '../../domain/interfaces/role-assignment-entity.interface.js';
 import { type RoleEntityInterface } from '../../domain/interfaces/role-entity.interface.js';
@@ -25,7 +25,7 @@ export {
   createMockQueryBus,
   createMockTransaction,
 };
-export type { MockTransactionHandle } from '@concepta/nestjs-repository/testing';
+export type { MockTransactionHandle } from '@bitwild/nestjs-repository/testing';
 
 export function createMockRoleRepository(): DeepMockProxy<RoleRepository> {
   return mockDeep<RoleRepository>();

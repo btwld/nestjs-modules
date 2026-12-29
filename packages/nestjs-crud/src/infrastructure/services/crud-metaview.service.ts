@@ -6,8 +6,8 @@ import {
   ApiResponseOptions,
 } from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
-import { EntityColumn, WhereClause } from '@concepta/nestjs-repository';
+import { Operation } from '@bitwild/nestjs-core';
+import { EntityColumn, WhereClause } from '@bitwild/nestjs-repository';
 
 import {
   ControllerTarget,

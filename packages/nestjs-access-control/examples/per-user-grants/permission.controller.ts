@@ -10,12 +10,12 @@ import {
 import {
   AccessControlGrant,
   AccessControlService,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 import {
   type AppContextHost,
   type AuthorityRuleInterface,
   Ctx,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { PermissionStore } from './permission.store.js';
 

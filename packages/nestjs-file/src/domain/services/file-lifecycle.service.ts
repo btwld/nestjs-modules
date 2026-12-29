@@ -1,6 +1,6 @@
 import { Inject, Injectable, type PlainLiteralObject } from '@nestjs/common';
 
-import { createEventContext, type ReferenceId } from '@concepta/nestjs-core';
+import { createEventContext, type ReferenceId } from '@bitwild/nestjs-core';
 
 import { FILE_REPOSITORY_TOKEN } from '../../file.constants.js';
 import { File } from '../aggregates/file.js';

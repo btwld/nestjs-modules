@@ -29,7 +29,7 @@ import {
   Ctx,
   markPage,
   requireAppContext,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AccessControlModule } from '../../../access-control.module.js';
 import { AccessRefusedException } from '../../../domain/exceptions/access-refused.exception.js';

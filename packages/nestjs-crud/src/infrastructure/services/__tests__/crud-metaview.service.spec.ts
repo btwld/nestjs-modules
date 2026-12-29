@@ -1,7 +1,7 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 import { z } from 'zod';
 
-import { Where } from '@concepta/nestjs-repository';
+import { Where } from '@bitwild/nestjs-repository';
 
 import { CrudController } from '../../decorators/controller/crud-controller.decorator.js';
 import { CrudAllow } from '../../decorators/routes/crud-allow.decorator.js';

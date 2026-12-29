@@ -5,7 +5,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import {
   type ActivityInterface,
   type ActivityOperation,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { AppendOnlySqliteEntity } from './append-only-sqlite.entity.js';
 

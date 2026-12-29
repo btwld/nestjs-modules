@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { type AuthorityInterface, CoreModule } from '@concepta/nestjs-core';
+import { type AuthorityInterface, CoreModule } from '@bitwild/nestjs-core';
 
 import { AuthorityBootException } from '../authority/exceptions/authority-boot.exception.js';
 import * as conformanceEntry from '../conformance-adapter.js';

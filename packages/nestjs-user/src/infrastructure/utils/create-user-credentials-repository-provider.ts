@@ -3,7 +3,7 @@ import { type Provider } from '@nestjs/common';
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type UserCredentialEntityInterface } from '../../domain/interfaces/user-credential-entity.interface.js';
 import { USER_CREDENTIALS_REPOSITORY_TOKEN } from '../../user.constants.js';

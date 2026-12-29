@@ -16,8 +16,8 @@ import {
   ROUTE_ARGS_METADATA,
 } from '@nestjs/common/constants.js';
 
-import { Ctx, Operation } from '@concepta/nestjs-core';
-import { getTransactionalOptions } from '@concepta/nestjs-repository';
+import { Ctx, Operation } from '@bitwild/nestjs-core';
+import { getTransactionalOptions } from '@bitwild/nestjs-repository';
 
 import { CrudUpdateHandler } from '../../../application/commands/handlers/crud-update.handler.js';
 import { CrudUpdateCommand } from '../../../application/commands/impl/crud-update.command.js';

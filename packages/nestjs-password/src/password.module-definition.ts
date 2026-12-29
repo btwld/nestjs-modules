@@ -6,7 +6,7 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
 
 import { CreatePasswordHandler } from './application/commands/handlers/create-password.handler.js';
 import { ValidateCurrentPasswordHandler } from './application/commands/handlers/validate-current-password.handler.js';

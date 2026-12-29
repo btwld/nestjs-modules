@@ -1,9 +1,9 @@
-import { type AccessGrants } from '@concepta/nestjs-access-control';
+import { type AccessGrants } from '@bitwild/nestjs-access-control';
 import {
   type Actor,
   type AuthorityRuleInterface,
   type ActionEnum,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type AccessLevel } from './access-level.type.js';
 

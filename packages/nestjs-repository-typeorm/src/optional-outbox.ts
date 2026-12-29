@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-typeorm/optional/outbox`
+ * `@bitwild/nestjs-repository-typeorm/optional/outbox`
  *
  * TypeORM's durable messaging support, for
  * `DurableMessagingModule.forRoot({ driver: TypeOrmDurable })`. Requires the

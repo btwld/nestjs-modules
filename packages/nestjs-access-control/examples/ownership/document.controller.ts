@@ -7,8 +7,8 @@ import {
   AccessControlService,
   AccessControlUpdateOne,
   accessFieldPaths,
-} from '@concepta/nestjs-access-control';
-import { ActorCtx, type AppContextHost, Ctx } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-access-control';
+import { ActorCtx, type AppContextHost, Ctx } from '@bitwild/nestjs-core';
 
 import { type DocumentInterface } from './document.interface.js';
 import { DocumentStore } from './document.store.js';
@@ -24,7 +24,7 @@ export class DocumentController {
 
   /**
    * Everyone's documents, or only their own for a caller limited to theirs.
-   * In an application on `@concepta/nestjs-repository`, row scope narrows
+   * In an application on `@bitwild/nestjs-repository`, row scope narrows
    * the rows instead, for every read the same way.
    */
   @Get()

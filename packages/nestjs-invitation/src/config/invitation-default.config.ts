@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { type InvitationSettingsInterface } from '../interfaces/options/invitation-settings.interface.js';
 import { INVITATION_MODULE_DEFAULT_SETTINGS_TOKEN } from '../invitation.constants.js';

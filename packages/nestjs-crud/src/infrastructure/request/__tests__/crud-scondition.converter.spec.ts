@@ -4,7 +4,7 @@ import {
   Where,
   WhereCompoundOperator,
   WhereOperator,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type SCondition } from '../crud-query.types.js';
 import { SConditionConverter } from '../crud-scondition.converter.js';

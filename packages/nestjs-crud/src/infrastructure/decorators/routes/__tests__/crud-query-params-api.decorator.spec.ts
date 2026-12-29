@@ -6,7 +6,7 @@ import {
 } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { Swagger } from '../../../utils/swagger.helper.js';
 import { CrudQueryParamsApi } from '../crud-query-params-api.decorator.js';

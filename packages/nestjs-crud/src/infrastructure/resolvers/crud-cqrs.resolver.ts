@@ -6,7 +6,7 @@ import {
   QueryHandler,
 } from '@nestjs/cqrs';
 
-import { DeepPartial } from '@concepta/nestjs-core';
+import { DeepPartial } from '@bitwild/nestjs-core';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../../crud.constants.js';
 import { CrudContextInterface } from '../interceptors/interfaces/crud-context.interface.js';
@@ -25,7 +25,7 @@ import { CrudResolverInterface } from './interfaces/crud-resolver.interface.js';
  *
  * Every operation asks the module's request policy before it is dispatched.
  *
- * Requires `@nestjs/cqrs`; import it from `@concepta/nestjs-crud/optional/cqrs`.
+ * Requires `@nestjs/cqrs`; import it from `@bitwild/nestjs-crud/optional/cqrs`.
  *
  * @example
  * ```typescript

@@ -6,7 +6,7 @@ import {
   ICommandHandler,
 } from '@nestjs/cqrs';
 
-import { ReferenceId, ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceId, ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { AUTHENTICATION_PASSWORD_PORT_TOKEN } from '../../../authentication.constants.js';
 import { ValidateUnknownPasswordCommandInterface } from '../../../domain/ports/interfaces/validate-unknown-password-command.interface.js';

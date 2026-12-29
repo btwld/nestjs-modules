@@ -1,11 +1,11 @@
 import { type DataSource, QueryFailedError } from 'typeorm';
 
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 import {
   type RepositoryDatabaseErrorInterface,
   type TransactionFactoryInterface,
   type TransactionInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { describeQueryFailure } from '../typeorm-repository.util.js';
 

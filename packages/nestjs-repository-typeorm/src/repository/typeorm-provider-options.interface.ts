@@ -2,7 +2,7 @@ import { type DataSource, type Repository } from 'typeorm';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type RepositoryProviderOptions } from '@concepta/nestjs-repository';
+import { type RepositoryProviderOptions } from '@bitwild/nestjs-repository';
 
 import { type TypeOrmDataSourceToken } from '../typeorm-repository.types.js';
 

@@ -1,7 +1,7 @@
 import { type Mock } from 'vitest';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { TrxCtx } from '../transaction/interfaces/transaction-context.interface.js';
 import { type TransactionManager } from '../transaction/transaction-manager.js';

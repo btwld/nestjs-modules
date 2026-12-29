@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 import { canReadAccessField } from '../can-read-access-field.util.js';
 import { createAccessAbility } from '../create-access-ability.util.js';

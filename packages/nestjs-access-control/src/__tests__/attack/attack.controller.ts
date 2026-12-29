@@ -1,13 +1,13 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 
-import { AuthPublic } from '@concepta/nestjs-authentication';
-import { AppContextHost, Ctx } from '@concepta/nestjs-core';
+import { AuthPublic } from '@bitwild/nestjs-authentication';
+import { AppContextHost, Ctx } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
   Transactional,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { AccessControlService } from '../../domain/services/access-control.service.js';
 import { accessFieldPaths } from '../../domain/utils/access-field-paths.util.js';

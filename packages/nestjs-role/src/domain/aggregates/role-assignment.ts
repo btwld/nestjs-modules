@@ -3,8 +3,8 @@ import { randomUUID } from 'crypto';
 import {
   type DomainFactory,
   type EventContextHost,
-} from '@concepta/nestjs-core';
-import { MutableAggregate } from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core';
+import { MutableAggregate } from '@bitwild/nestjs-core/aggregate';
 
 import { type RoleEventHeaderInterface } from '../events/interfaces/role-event-header.interface.js';
 import { RoleAssignedEvent } from '../events/role-assigned.event.js';

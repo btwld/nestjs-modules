@@ -1,15 +1,15 @@
 import { Injectable, Module, type PlainLiteralObject } from '@nestjs/common';
 
-import { type AccessGrants } from '@concepta/nestjs-access-control';
+import { type AccessGrants } from '@bitwild/nestjs-access-control';
 import {
   type Actor,
   actorKeys,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   CaslAuthority,
   type CaslAuthorityRulesInterface,
-} from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-repository/optional/casl';
 
 export const INVOICE = 'invoice';
 

@@ -1,6 +1,6 @@
 import { PrimaryGeneratedColumn } from 'typeorm';
 
-import { AuditInterface, ReferenceIdInterface } from '@concepta/nestjs-core';
+import { AuditInterface, ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { AuditSqlServerEntity } from './audit-sqlserver.entity.js';
 

@@ -5,7 +5,7 @@ import {
   type Type,
 } from '@nestjs/common';
 
-import { HookResolverService } from '@concepta/nestjs-core';
+import { HookResolverService } from '@bitwild/nestjs-core';
 
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';

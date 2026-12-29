@@ -6,11 +6,8 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { CommandBus, CqrsModule, QueryBus } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
-import {
-  RepositoryModule,
-  TransactionScope,
-} from '@concepta/nestjs-repository';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
+import { RepositoryModule, TransactionScope } from '@bitwild/nestjs-repository';
 
 import { AcceptInvitationHandler } from './application/commands/handlers/accept-invitation.handler.js';
 import { CreateInvitationByEmailHandler } from './application/commands/handlers/create-invitation-by-email.handler.js';

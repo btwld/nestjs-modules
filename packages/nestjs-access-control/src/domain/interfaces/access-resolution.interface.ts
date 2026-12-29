@@ -1,4 +1,4 @@
-import { type Actor, type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type Actor, type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 import { type AccessAbility } from './access-ability.type.js';
 

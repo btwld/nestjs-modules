@@ -4,13 +4,13 @@ import {
   type PlainLiteralObject,
 } from '@nestjs/common';
 
-import { AuthUserCtx } from '@concepta/nestjs-authentication';
+import { AuthUserCtx } from '@bitwild/nestjs-authentication';
 import {
   type Actor,
   AppContextHost,
   ContextOverlayInterceptor,
-} from '@concepta/nestjs-core';
-import { RowScopeCtx } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-core';
+import { RowScopeCtx } from '@bitwild/nestjs-repository';
 
 import { type AccessActorResolverInterface } from '../../domain/interfaces/access-actor-resolver.interface.js';
 

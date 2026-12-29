@@ -1,4 +1,4 @@
-import { type Actor } from '@concepta/nestjs-core';
+import { type Actor } from '@bitwild/nestjs-core';
 
 /**
  * The grant a route was let through on: who is acting, and the action and

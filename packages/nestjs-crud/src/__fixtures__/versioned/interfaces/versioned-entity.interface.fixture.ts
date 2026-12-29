@@ -1,4 +1,4 @@
-import { type ReferenceIdInterface } from '@concepta/nestjs-core';
+import { type ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 export interface VersionedEntityInterfaceFixture extends ReferenceIdInterface {
   name: string;

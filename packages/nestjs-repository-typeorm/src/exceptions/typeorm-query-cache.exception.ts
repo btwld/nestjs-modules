@@ -1,7 +1,7 @@
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Exception thrown when an entity is registered on a data source that

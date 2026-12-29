@@ -1,12 +1,12 @@
 import { type PlainLiteralObject, type Provider } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 
-import { HookResolverService } from '@concepta/nestjs-core';
+import { HookResolverService } from '@bitwild/nestjs-core';
 import {
   type DynamicRepositoryModule,
   getDynamicRepositoryToken,
   type TransactionFactoryDescriptor,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type DrizzleAdapterDefinitionInterface } from './drizzle-adapter-definition.interface.js';
 import { DRIZZLE_DEFAULT_CONNECTION_NAME } from './drizzle-repository.constants.js';

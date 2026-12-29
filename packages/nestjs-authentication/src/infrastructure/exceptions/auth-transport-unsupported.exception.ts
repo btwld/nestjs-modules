@@ -3,7 +3,7 @@ import { HttpStatus, type ContextType } from '@nestjs/common';
 import {
   type RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AuthenticationException } from '../../domain/exceptions/authentication.exception.js';
 

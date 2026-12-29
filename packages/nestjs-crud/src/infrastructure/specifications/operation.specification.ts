@@ -1,4 +1,4 @@
-import { type Operation, CompositeSpecification } from '@concepta/nestjs-core';
+import { type Operation, CompositeSpecification } from '@bitwild/nestjs-core';
 
 import { type CrudSpecContextInterface } from './interfaces/crud-spec-context.interface.js';
 

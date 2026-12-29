@@ -3,7 +3,7 @@ import { Inject, Injectable, PlainLiteralObject } from '@nestjs/common';
 import {
   AssigneeRelationInterface,
   ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   AUTHENTICATION_OTP_PORT_TOKEN,

@@ -1,9 +1,9 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { CoreModule } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { type FileScanServiceInterface } from '../../domain/interfaces/file-scan-service.interface.js';
 import { type FileScannedStorageServiceInterface } from '../../domain/interfaces/file-scanned-storage-service.interface.js';

@@ -1,4 +1,4 @@
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { type CrudControllerOptionsInterface } from '../../infrastructure/interfaces/crud-controller-options.interface.js';
 import { ConfigurableCrudBuilder } from '../../infrastructure/utils/configurable-crud.builder.js';

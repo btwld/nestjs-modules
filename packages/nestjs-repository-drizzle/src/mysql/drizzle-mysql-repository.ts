@@ -3,7 +3,7 @@ import { type MySqlColumn, MySqlTable } from 'drizzle-orm/mysql-core';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 
 import { columnOf } from '../repository/drizzle-metadata.js';
 import { isDrizzleQueryError } from '../repository/drizzle-query-error.util.js';

@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { type AccessDecisionSourceInterface } from '../domain/interfaces/access-decision-source.interface.js';
 import { type AccessDecisionInterface } from '../domain/interfaces/access-decision.interface.js';

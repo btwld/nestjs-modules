@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { AuthGuard } from '../../auth.guard.js';
 

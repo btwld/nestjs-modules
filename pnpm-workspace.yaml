@@ -16,10 +16,6 @@ packages:
   - 'packages/nestjs-access-control'
   - 'packages/nestjs-file'
 
-# Links the exact peer versions our packages name for each other to the local
-# packages instead of fetching them from npm.
-linkWorkspacePackages: true
-
 # Installs missing *required* peers (rxjs, repository-typeorm's typeorm) and
 # deliberately does NOT install optional ones — which is what keeps the
 # optional/* entry-point design intact (see README "Entry Points").
@@ -31,7 +27,7 @@ strictPeerDependencies: false
 
 # pnpm does not run dependency lifecycle scripts unless allowlisted, and
 # strictDepBuilds defaults to true, so an unlisted one fails the install.
-#   bcrypt  - runtime dependency of @concepta/nestjs-password
+#   bcrypt  - runtime dependency of @bitwild/nestjs-password
 #   better-sqlite3 - loaded dynamically by TypeORM for every
 #             `type: 'better-sqlite3'` DataSource across the
 #             crud/cache/user/role/otp test fixtures. It replaced sqlite3

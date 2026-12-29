@@ -1,8 +1,8 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { type OtpRepositoryResolverInterface } from '../domain/repositories/otp-repository-resolver.interface.js';
 import { OtpRepository } from '../infrastructure/persistence/otp.repository.js';

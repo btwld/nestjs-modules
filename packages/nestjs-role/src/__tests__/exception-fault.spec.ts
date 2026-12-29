@@ -3,8 +3,8 @@ import { fileURLToPath } from 'url';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { RoleAssignmentConflictException } from '../application/exceptions/role-assignment-conflict.exception.js';
 import { RoleAssignmentNotFoundException } from '../application/exceptions/role-assignment-not-found.exception.js';

@@ -14,7 +14,7 @@ import {
   ContextOverlayInterceptor,
   Operation,
   OverlayRef,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   CRUD_DEFAULT_MAX_LIMIT,

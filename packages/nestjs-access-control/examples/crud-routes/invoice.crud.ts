@@ -9,13 +9,13 @@ import {
   AccessControlReplaceOne,
   AccessControlUpdateOne,
   type AccessGrants,
-} from '@concepta/nestjs-access-control';
-import { Operation } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-access-control';
+import { Operation } from '@bitwild/nestjs-core';
 import {
   ConfigurableCrudBuilder,
   createBatchSchema,
   paginatedSchema,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 import { type InvoiceEntity } from './invoice.entity.js';
 

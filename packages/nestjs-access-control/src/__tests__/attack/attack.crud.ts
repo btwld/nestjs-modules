@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 import {
   ConfigurableCrudBuilder,
   createBatchSchema,
   paginatedSchema,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 import { AccessControlCreateMany } from '../../gateways/decorators/access-control-create-many.decorator.js';
 import { AccessControlCreateOne } from '../../gateways/decorators/access-control-create-one.decorator.js';

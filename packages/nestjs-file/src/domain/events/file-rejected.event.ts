@@ -1,6 +1,6 @@
 import { type IEvent } from '@nestjs/cqrs';
 
-import { type EventContextHost } from '@concepta/nestjs-core';
+import { type EventContextHost } from '@bitwild/nestjs-core';
 
 import { type FileObjectInterface } from '../interfaces/file-object.interface.js';
 import { type FileScanOutcomeInterface } from '../interfaces/file-scan-outcome.interface.js';

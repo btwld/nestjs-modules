@@ -7,11 +7,11 @@ import {
   type AuthorityInterface,
   type AuthorityRuleInterface,
   type RoleActorInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   CaslAuthority,
   CaslAuthorityRulesInvalidException,
-} from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-repository/optional/casl';
 
 import { sentBody } from '../../../__fixtures__/message-sending-filter.fixture.js';
 import { StaticAccessGrantsProvider } from '../../../infrastructure/grants/static-access-grants.provider.js';

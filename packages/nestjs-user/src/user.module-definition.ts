@@ -6,8 +6,8 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { CommandBus, CqrsModule } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import { CreateUserCredentialHandler } from './application/commands/handlers/create-user-credential.handler.js';
 import { CreateUserHandler } from './application/commands/handlers/create-user.handler.js';

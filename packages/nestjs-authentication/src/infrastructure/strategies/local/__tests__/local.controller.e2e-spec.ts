@@ -5,7 +5,7 @@ import supertest from 'supertest';
 import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { PasswordValidationService } from '@concepta/nestjs-password';
+import { PasswordValidationService } from '@bitwild/nestjs-password';
 
 import { LocalService } from '../../../../application/services/local/local.service.js';
 import { LocalInvalidCredentialsException } from '../exceptions/local-invalid-credentials.exception.js';

@@ -1,4 +1,4 @@
-import { DomainMapper } from '@concepta/nestjs-core/aggregate';
+import { DomainMapper } from '@bitwild/nestjs-core/aggregate';
 
 import { RoleAssignment } from '../../domain/aggregates/role-assignment.js';
 import { type RoleAssignmentEntityInterface } from '../../domain/interfaces/role-assignment-entity.interface.js';

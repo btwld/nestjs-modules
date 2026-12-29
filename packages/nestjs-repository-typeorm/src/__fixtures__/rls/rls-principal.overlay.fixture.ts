@@ -1,7 +1,7 @@
 import { type ExecutionContext, Injectable } from '@nestjs/common';
 
-import { ContextOverlayInterceptor } from '@concepta/nestjs-core';
-import { RowScopeCtx } from '@concepta/nestjs-repository';
+import { ContextOverlayInterceptor } from '@bitwild/nestjs-core';
+import { RowScopeCtx } from '@bitwild/nestjs-repository';
 
 import { type RlsPrincipalFixture } from './rls-principal.interface.fixture.js';
 

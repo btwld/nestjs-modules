@@ -5,7 +5,7 @@ import {
   type RouteAuditRuleInterface,
   type RouteAuditSubjectInterface,
   type RouteAuditViolationInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AUTHENTICATION_APP_GUARD_TOKEN } from '../../authentication.constants.js';
 import { isAuthenticationGuard } from '../utils/authentication-guard.util.js';

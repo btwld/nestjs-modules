@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { UserCredentials } from '../../../domain/aggregates/user-credentials.js';
 import { UserRepositoryInterface } from '../../../domain/repositories/user-repository.interface.js';

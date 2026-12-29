@@ -1,15 +1,15 @@
-# @concepta/nestjs-cache
+# @bitwild/nestjs-cache
 
 Database-backed cache module for NestJS using DDD/CQRS. Provides typed cache
 entries keyed by `key`, `type`, and `assigneeId` with optional TTL expiration.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-cache)](https://www.npmjs.com/package/@concepta/nestjs-cache)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-cache)](https://www.npmjs.com/package/@concepta/nestjs-cache)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-cache)](https://www.npmjs.com/package/@bitwild/nestjs-cache)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-cache)](https://www.npmjs.com/package/@bitwild/nestjs-cache)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-cache%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-cache%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -33,7 +33,7 @@ entries keyed by `key`, `type`, and `assigneeId` with optional TTL expiration.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-cache @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-cache @nestjs/common @nestjs/config @nestjs/core
 ```
 
 This package is **ESM-only** and targets **NestJS 12** on
@@ -53,7 +53,7 @@ This package is **ESM-only** and targets **NestJS 12** on
 | `@nestjs/core` | Yes | Module reference and reflection |
 | `@nestjs/cqrs` | No | Optional peer — required in practice for `CommandBus`/`QueryBus`/`EventBus` |
 | `typeorm` | No | Only if using the TypeORM repository adapter |
-| `@concepta/nestjs-crud` | No | Only if using the HTTP gateway layer |
+| `@bitwild/nestjs-crud` | No | Only if using the HTTP gateway layer |
 | `@concepta/typeorm-seeding` | No | Only for database seeding |
 | `@faker-js/faker` | No | Only for database seeding |
 
@@ -62,7 +62,7 @@ This package is **ESM-only** and targets **NestJS 12** on
 ### Synchronous
 
 ```ts
-import { CacheModule } from '@concepta/nestjs-cache';
+import { CacheModule } from '@bitwild/nestjs-cache';
 
 @Module({
   imports: [
@@ -157,7 +157,7 @@ To customise the repository, extend `CacheRepository` and pass the class as
 `repositories.cache`:
 
 ```ts
-import { CacheModule, CacheRepository } from '@concepta/nestjs-cache';
+import { CacheModule, CacheRepository } from '@bitwild/nestjs-cache';
 
 class AuditedCacheRepository extends CacheRepository {
   // override the methods you need, using this.repository and this.mapper
@@ -190,7 +190,7 @@ Infrastructure (Repository, Mapper, Schemas, Config)
 - **Infrastructure** -- `CacheRepository` with ctx-first signatures,
   `CacheMapper` for entity-to-aggregate conversion (DI-injected),
   `CacheRepositoryResolver` for multi-tenancy, Zod schemas
-- **Gateway** -- HTTP request handlers bridging `@concepta/nestjs-crud`
+- **Gateway** -- HTTP request handlers bridging `@bitwild/nestjs-crud`
   to domain commands
 
 ## App Context
@@ -217,7 +217,7 @@ Apply `@CacheNamespace({ name })` to a controller (or via `extraDecorators`
 on a generated CRUD controller) to associate it with a cache entity key:
 
 ```ts
-import { CacheNamespace } from '@concepta/nestjs-cache';
+import { CacheNamespace } from '@bitwild/nestjs-cache';
 
 // For generated CRUD controllers, pass via extraDecorators:
 CrudModule.forFeature<CacheInterface>({
@@ -257,7 +257,7 @@ CrudModule.forFeature<CacheInterface>({
 
 ```ts
 import { CommandBus } from '@nestjs/cqrs';
-import { CreateCacheCommand, Cache } from '@concepta/nestjs-cache';
+import { CreateCacheCommand, Cache } from '@bitwild/nestjs-cache';
 
 const cache = await this.commandBus.execute<CreateCacheCommand, Cache>(
   new CreateCacheCommand(ctx, 'userCache', {
@@ -282,7 +282,7 @@ const cache = await this.commandBus.execute<CreateCacheCommand, Cache>(
 
 ```ts
 import { QueryBus } from '@nestjs/cqrs';
-import { FindOneCacheQuery, Cache } from '@concepta/nestjs-cache';
+import { FindOneCacheQuery, Cache } from '@bitwild/nestjs-cache';
 
 const cache = await this.queryBus.execute<FindOneCacheQuery, Cache | null>(
   new FindOneCacheQuery(ctx, 'userCache', 'dashboard-filter', 'user-preference', userId),
@@ -304,7 +304,7 @@ All events carry an `eventContext` and a plain `CacheInterface` snapshot.
 
 ```ts
 import { EventsHandler, IEventHandler } from '@nestjs/cqrs';
-import { CacheCreatedEvent } from '@concepta/nestjs-cache';
+import { CacheCreatedEvent } from '@bitwild/nestjs-cache';
 
 @EventsHandler(CacheCreatedEvent)
 export class CacheCreatedListener implements IEventHandler<CacheCreatedEvent> {
@@ -432,9 +432,9 @@ which is what persisted entities and responses carry.
 
 ## HTTP Controller with CRUD Module
 
-Use `@concepta/nestjs-crud` to expose cache operations as REST endpoints. The
+Use `@bitwild/nestjs-crud` to expose cache operations as REST endpoints. The
 gateway request/handler classes are exported from
-`@concepta/nestjs-cache/optional/crud`.
+`@bitwild/nestjs-cache/optional/crud`.
 
 The CRUD gateway needs the surrounding modules registered as well:
 `CqrsModule.forRoot()`, `CrudModule.forRoot()`, `CoreModule.forRoot()`
@@ -445,17 +445,17 @@ class.
 Cache rows carry an `assigneeId`, so in a multi-tenant deployment they are
 rows you will want scoped. That is declared on this same
 `RepositoryModule.forRoot()` entry via `rowScope` — see the Row Scope
-section of `@concepta/nestjs-repository`.
+section of `@bitwild/nestjs-repository`.
 
 ```ts
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
-import { CoreModule, Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
-import { CachePostgresEntity } from '@concepta/nestjs-cache/optional/typeorm';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { CoreModule, Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
+import { CachePostgresEntity } from '@bitwild/nestjs-cache/optional/typeorm';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 import {
   CacheInterface,
   CacheModule,
@@ -463,7 +463,7 @@ import {
   cacheCreateSchema,
   cacheUpdateSchema,
   cacheSchema,
-} from '@concepta/nestjs-cache';
+} from '@bitwild/nestjs-cache';
 import {
   cachePaginatedSchema,
   CreateCacheRequest,
@@ -478,7 +478,7 @@ import {
   ListCachesRequestHandler,
   ReadCacheRequest,
   ReadCacheRequestHandler,
-} from '@concepta/nestjs-cache/optional/crud';
+} from '@bitwild/nestjs-cache/optional/crud';
 import { Entity } from 'typeorm';
 
 @Entity()
@@ -568,12 +568,12 @@ To put the `forFeature()` calls in a feature module instead, keep the
 This is a minimal example. `CrudModule.forFeature()` supports additional
 options including custom resolvers, route guards, schema-based per-operation
 serialization overrides, and per-operation request overrides. See the
-`@concepta/nestjs-crud` documentation for the full API.
+`@bitwild/nestjs-crud` documentation for the full API.
 
 ### OpenAPI
 
 Create the swagger document with the `standardSchemaConverter` from
-`@concepta/nestjs-core`:
+`@bitwild/nestjs-core`:
 
 ```ts
 SwaggerModule.createDocument(app, config, { standardSchemaConverter });
@@ -587,17 +587,17 @@ schemas are documented inline.
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-cache` | Module, aggregate, commands, queries, events, handlers, schemas, expiration policy, repository, exceptions, domain interfaces |
-| `@concepta/nestjs-cache/optional/crud` | CRUD request/handler classes, paginated schema |
-| `@concepta/nestjs-cache/optional/typeorm` | `CacheSqliteEntity`, `CachePostgresEntity` |
-| `@concepta/nestjs-cache/optional/seeding` | `CacheFactory` |
+| `@bitwild/nestjs-cache` | Module, aggregate, commands, queries, events, handlers, schemas, expiration policy, repository, exceptions, domain interfaces |
+| `@bitwild/nestjs-cache/optional/crud` | CRUD request/handler classes, paginated schema |
+| `@bitwild/nestjs-cache/optional/typeorm` | `CacheSqliteEntity`, `CachePostgresEntity` |
+| `@bitwild/nestjs-cache/optional/seeding` | `CacheFactory` |
 
 ## Seeding
 
 A `CacheFactory` is available for test seeding:
 
 ```ts
-import { CacheFactory } from '@concepta/nestjs-cache/optional/seeding';
+import { CacheFactory } from '@bitwild/nestjs-cache/optional/seeding';
 ```
 
 ## Environment Variables

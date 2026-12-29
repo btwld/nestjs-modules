@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
-import { AccessControlModule } from '@concepta/nestjs-access-control';
+import { AccessControlModule } from '@bitwild/nestjs-access-control';
 
 import { DemoAuthGuard } from '../shared/demo-auth.guard.js';
 import { demoRequestOf } from '../shared/demo-request.util.js';

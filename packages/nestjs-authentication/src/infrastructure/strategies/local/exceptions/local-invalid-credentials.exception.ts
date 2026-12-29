@@ -1,4 +1,4 @@
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 import { LocalUnauthorizedException } from './local-unauthorized.exception.js';
 

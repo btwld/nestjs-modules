@@ -1,4 +1,4 @@
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 
 /**
  * Belongs to role.

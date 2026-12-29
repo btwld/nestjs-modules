@@ -5,13 +5,13 @@ import { type DataSource } from 'typeorm';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   ReadOnlyScopeWriteException,
   type TransactionContextInterface,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TEST_ENTITY_TOKEN } from '../../__fixtures__/repository/config/test.constants.fixture.js';
 import { TestEntityFixture } from '../../__fixtures__/repository/entity/test.entity.fixture.js';

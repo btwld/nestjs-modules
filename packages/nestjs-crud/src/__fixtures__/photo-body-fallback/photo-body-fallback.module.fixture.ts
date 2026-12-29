@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import { CRUD_TEST_PHOTO_BODY_FALLBACK_ENTITY_NAME } from '../crud-test.constants.js';
 

@@ -2,7 +2,7 @@ import { type Table } from 'drizzle-orm';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type RepositoryProviderOptions } from '@concepta/nestjs-repository';
+import { type RepositoryProviderOptions } from '@bitwild/nestjs-repository';
 
 /**
  * How one entity is registered with the Drizzle adapter: its class, the table

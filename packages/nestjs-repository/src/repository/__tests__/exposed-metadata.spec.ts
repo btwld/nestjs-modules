@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { Injectable, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';
 import {

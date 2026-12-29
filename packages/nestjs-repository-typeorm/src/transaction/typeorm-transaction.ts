@@ -2,8 +2,8 @@ import { type DataSource, type QueryRunner, type EntityManager } from 'typeorm';
 
 import { Logger } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
-import { type TransactionInterface } from '@concepta/nestjs-repository';
+import { RuntimeException } from '@bitwild/nestjs-core';
+import { type TransactionInterface } from '@bitwild/nestjs-repository';
 
 /**
  * TypeORM implementation of a transaction, shared by every database's

@@ -1,7 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Query } from '@nestjs/cqrs';
 
-import { type ReferenceEmail } from '@concepta/nestjs-core';
+import { type ReferenceEmail } from '@bitwild/nestjs-core';
 
 import { type User } from '../../../domain/aggregates/user.js';
 

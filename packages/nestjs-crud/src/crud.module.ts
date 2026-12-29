@@ -1,6 +1,6 @@
 import { DynamicModule, Module, PlainLiteralObject } from '@nestjs/common';
 
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import {
   createCrudFeatureRequestPolicyProvider,

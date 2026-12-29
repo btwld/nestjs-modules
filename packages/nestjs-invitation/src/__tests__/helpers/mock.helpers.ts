@@ -1,12 +1,12 @@
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
-import { ActionEnum, AppContextHost, Operation } from '@concepta/nestjs-core';
+import { ActionEnum, AppContextHost, Operation } from '@bitwild/nestjs-core';
 import {
   createMockCommandBus,
   createMockEventPublisher,
-} from '@concepta/nestjs-core/testing';
-import { type CrudContextInterface, CrudCtx } from '@concepta/nestjs-crud';
-import { createMockTransaction } from '@concepta/nestjs-repository/testing';
+} from '@bitwild/nestjs-core/testing';
+import { type CrudContextInterface, CrudCtx } from '@bitwild/nestjs-crud';
+import { createMockTransaction } from '@bitwild/nestjs-repository/testing';
 
 import { type Invitation } from '../../domain/aggregates/invitation.js';
 import { type InvitationService } from '../../domain/services/invitation.service.js';
@@ -19,7 +19,7 @@ export {
   createMockEventPublisher,
   createMockTransaction,
 };
-export type { MockTransactionHandle } from '@concepta/nestjs-repository/testing';
+export type { MockTransactionHandle } from '@bitwild/nestjs-repository/testing';
 
 export function createMockInvitationService(): DeepMockProxy<InvitationService> {
   return mockDeep<InvitationService>();

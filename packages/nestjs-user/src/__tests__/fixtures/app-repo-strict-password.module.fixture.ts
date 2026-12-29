@@ -7,9 +7,9 @@ import {
   PasswordStrengthEnum,
   ValidateCurrentPasswordCommand,
   ValidatePasswordHistoryCommand,
-} from '@concepta/nestjs-password';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-password';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { UserModule } from '../../user.module.js';
 

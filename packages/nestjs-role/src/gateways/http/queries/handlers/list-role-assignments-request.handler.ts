@@ -1,4 +1,4 @@
-import { CrudListHandler } from '@concepta/nestjs-crud';
+import { CrudListHandler } from '@bitwild/nestjs-crud';
 
 import { type RoleAssignmentEntityInterface } from '../../../../domain/interfaces/role-assignment-entity.interface.js';
 

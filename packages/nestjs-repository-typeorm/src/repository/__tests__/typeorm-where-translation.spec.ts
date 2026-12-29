@@ -14,14 +14,14 @@ import {
   type Repository,
 } from 'typeorm';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 import {
   type JoinClause,
   Where,
   type WhereClause,
   type WhereCondition,
   type WhereOperator,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TypeOrmSqliteRepository } from '../../sqlite/typeorm-sqlite-repository.js';
 

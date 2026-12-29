@@ -1,7 +1,7 @@
 {
-  "name": "@concepta/nestjs-repository-drizzle",
-  "version": "8.0.0-alpha.17",
-  "description": "Rockets NestJS Drizzle Repository Module",
+  "name": "@bitwild/nestjs-repository-drizzle",
+  "version": "0.1.0-alpha.1",
+  "description": "Drizzle adapters for @bitwild/nestjs-repository",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -28,8 +28,8 @@
     "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-core": "workspace:*",
-    "@concepta/nestjs-repository": "workspace:*"
+    "@bitwild/nestjs-core": "workspace:*",
+    "@bitwild/nestjs-repository": "workspace:*"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.13",

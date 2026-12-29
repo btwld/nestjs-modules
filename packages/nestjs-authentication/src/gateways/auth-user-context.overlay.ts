@@ -1,6 +1,6 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 
-import { ContextOverlayInterceptor, OverlayRef } from '@concepta/nestjs-core';
+import { ContextOverlayInterceptor, OverlayRef } from '@bitwild/nestjs-core';
 
 import { AuthenticatedUserInterface } from '../domain/interfaces/authenticated-user.interface.js';
 

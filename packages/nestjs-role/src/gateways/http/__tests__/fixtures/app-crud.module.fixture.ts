@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { CoreModule, Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { CoreModule, Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { RoleEntityFixture } from '../../../../__tests__/fixtures/entities/role-entity.fixture.js';
 import { UserEntityFixture } from '../../../../__tests__/fixtures/entities/user-entity.fixture.js';

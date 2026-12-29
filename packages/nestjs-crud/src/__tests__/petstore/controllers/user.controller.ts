@@ -3,7 +3,7 @@ import { type z } from 'zod';
 import { Inject } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 import { CrudCreateCommand } from '../../../application/commands/impl/crud-create.command.js';
 import { CrudDeleteCommand } from '../../../application/commands/impl/crud-delete.command.js';

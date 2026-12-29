@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 import { VerifyException } from '../../infrastructure/mfa/verify/exceptions/verify.exception.js';
 

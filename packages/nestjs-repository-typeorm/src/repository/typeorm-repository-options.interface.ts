@@ -1,4 +1,4 @@
-import { type HookResolverService } from '@concepta/nestjs-core';
+import { type HookResolverService } from '@bitwild/nestjs-core';
 
 /**
  * Options for constructing a TypeOrmRepository.

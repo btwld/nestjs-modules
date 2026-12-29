@@ -3,12 +3,12 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { AuthenticationModule } from '@concepta/nestjs-authentication';
-import { CoreModule } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { CaslAuthority } from '@concepta/nestjs-repository/optional/casl';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { AuthenticationModule } from '@bitwild/nestjs-authentication';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { CaslAuthority } from '@bitwild/nestjs-repository/optional/casl';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { AccessControlModule } from '../../access-control.module.js';
 import { AccessControlService } from '../../domain/services/access-control.service.js';

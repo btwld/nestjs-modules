@@ -7,19 +7,19 @@ import { type INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { CoreModule, Operation } from '@concepta/nestjs-core';
+import { CoreModule, Operation } from '@bitwild/nestjs-core';
 import {
   ConfigurableCrudBuilder,
   CrudModule,
   paginatedSchema,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 import {
   BeforeFindAndCount,
   RepoHook,
   type RepositoryFindOptions,
   RepositoryModule,
-} from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { AccessControlModule } from '../access-control.module.js';
 import { type AccessGrants } from '../domain/interfaces/access-grants.type.js';

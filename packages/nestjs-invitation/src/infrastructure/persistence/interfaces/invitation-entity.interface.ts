@@ -3,7 +3,7 @@ import {
   type ReferenceActiveInterface,
   type ReferenceIdInterface,
   type ReferenceVersionInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type InvitationInterface } from '../../../domain/interfaces/invitation.interface.js';
 

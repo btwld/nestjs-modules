@@ -2,7 +2,7 @@ import {
   type RepositoryDatabaseErrorInterface,
   type TransactionFactoryInterface,
   type TransactionInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import {
   describeQueryFailure,

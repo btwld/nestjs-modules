@@ -1,4 +1,4 @@
-import { type TransactionalOptions } from '@concepta/nestjs-repository';
+import { type TransactionalOptions } from '@bitwild/nestjs-repository';
 
 export interface CrudTransactionalInterface {
   /**

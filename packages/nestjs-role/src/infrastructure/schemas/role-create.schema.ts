@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
 
 import { type RoleCreatableInterface } from '../../domain/interfaces/role-creatable.interface.js';
 

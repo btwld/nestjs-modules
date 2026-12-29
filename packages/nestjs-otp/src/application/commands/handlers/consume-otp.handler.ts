@@ -4,8 +4,8 @@ import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
 import {
   AssigneeRelationInterface,
   createEventContext,
-} from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { OtpPolicy } from '../../../domain/policies/otp.policy.js';
 import { OtpRepositoryResolverInterface } from '../../../domain/repositories/otp-repository-resolver.interface.js';

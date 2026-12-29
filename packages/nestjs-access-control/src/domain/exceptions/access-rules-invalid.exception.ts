@@ -1,4 +1,4 @@
-import { type RuntimeException } from '@concepta/nestjs-core';
+import { type RuntimeException } from '@bitwild/nestjs-core';
 
 import { AccessControlException } from './access-control.exception.js';
 import { type AccessRulesInvalidExceptionOptionsInterface } from './access-rules-invalid-exception-options.interface.js';

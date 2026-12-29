@@ -1,7 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
-import { type RepositoryInterface, Where } from '@concepta/nestjs-repository';
+import { type ReferenceId } from '@bitwild/nestjs-core';
+import { type RepositoryInterface, Where } from '@bitwild/nestjs-repository';
 
 import { type Otp } from '../../domain/aggregates/otp.js';
 import { type OtpRepositoryInterface } from '../../domain/repositories/otp-repository.interface.js';

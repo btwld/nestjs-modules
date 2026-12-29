@@ -5,7 +5,7 @@ import {
   type Type,
 } from '@nestjs/common';
 
-import { type DeepPartial, isObject, isUndefined } from '@concepta/nestjs-core';
+import { type DeepPartial, isObject, isUndefined } from '@bitwild/nestjs-core';
 import {
   type EntityColumn,
   isWhereCondition,
@@ -17,7 +17,7 @@ import {
   Where,
   type WhereClause,
   type WhereCondition,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type CrudContextOptionsInterface } from '../interceptors/interfaces/crud-context-options.interface.js';
 import { type CrudContextInterface } from '../interceptors/interfaces/crud-context.interface.js';

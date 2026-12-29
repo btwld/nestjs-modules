@@ -1,4 +1,4 @@
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { InvitationAlreadyAcceptedException } from '../../exceptions/invitation-already-accepted.exception.js';
 import { InvitationRevokedException } from '../../exceptions/invitation-revoked.exception.js';

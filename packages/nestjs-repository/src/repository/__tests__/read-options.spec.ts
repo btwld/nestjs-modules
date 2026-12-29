@@ -2,7 +2,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 
 import { type EmployeeFixture } from '../../__fixtures__/relation/employee.fixture.js';
 import { RecordingRepositoryFixture } from '../../__fixtures__/relation/recording-repository.fixture.js';

@@ -14,7 +14,7 @@ import {
   ReferenceEmail,
   ReferenceId,
   ReferenceSubject,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AUTHENTICATION_USER_PORT_TOKEN } from '../../../authentication.constants.js';
 import { ConfirmUserEmailCommandInterface } from '../../../domain/ports/interfaces/confirm-user-email-command.interface.js';

@@ -4,7 +4,7 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import { type PlainLiteralObject } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
-import { Hook, type HookWithSpec } from '@concepta/nestjs-core';
+import { Hook, type HookWithSpec } from '@bitwild/nestjs-core';
 
 import {
   checkHooksUsable,

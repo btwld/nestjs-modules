@@ -1,4 +1,4 @@
-import { CrudUpdateCommand } from '@concepta/nestjs-crud';
+import { CrudUpdateCommand } from '@bitwild/nestjs-crud';
 
 import { type RoleUpdatableInterface } from '../../../../domain/interfaces/role-updatable.interface.js';
 import { type RoleInterface } from '../../../../domain/interfaces/role.interface.js';

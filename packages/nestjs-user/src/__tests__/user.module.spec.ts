@@ -5,12 +5,12 @@ import {
   CreatePasswordCommand,
   ValidateCurrentPasswordCommand,
   ValidatePasswordHistoryCommand,
-} from '@concepta/nestjs-password';
+} from '@bitwild/nestjs-password';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
-} from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { UserCredentialsMapper } from '../infrastructure/persistence/user-credentials.mapper.js';
 import { UserCredentialsRepository } from '../infrastructure/persistence/user-credentials.repository.js';

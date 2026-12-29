@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
 
-import { createEventContext } from '@concepta/nestjs-core';
+import { createEventContext } from '@bitwild/nestjs-core';
 
 import { AUTHENTICATION_JWT_PORT_TOKEN } from '../../../authentication.constants.js';
 import { Token } from '../../../domain/aggregates/token.aggregate.js';

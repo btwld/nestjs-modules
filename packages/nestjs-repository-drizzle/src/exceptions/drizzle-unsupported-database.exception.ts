@@ -1,7 +1,7 @@
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Exception thrown when an adapter is given a connection to a database it

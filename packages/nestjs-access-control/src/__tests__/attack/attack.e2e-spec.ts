@@ -14,20 +14,20 @@ import { Test } from '@nestjs/testing';
 import {
   IssueAccessTokenCommand,
   IssueRefreshTokenCommand,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 import {
   ActorCtx,
   type Actor,
   AppContextHost,
   RouteAuditFailedException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   AuthorityRefusedException,
   getDynamicRepositoryToken,
   type RepositoryInterface,
   RowScopeCtx,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { AccessRefusedException } from '../../domain/exceptions/access-refused.exception.js';
 

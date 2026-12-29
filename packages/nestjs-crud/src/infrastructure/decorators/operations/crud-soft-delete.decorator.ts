@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ApiHeader } from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudSoftDeleteHandler } from '../../../application/commands/handlers/crud-soft-delete.handler.js';
 import { CrudSoftDeleteCommand } from '../../../application/commands/impl/crud-soft-delete.command.js';

@@ -3,7 +3,7 @@ import { mock } from 'vitest-mock-extended';
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command, type CommandBus, Query, type QueryBus } from '@nestjs/cqrs';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 
 import { type ConfirmUserEmailCommandInterface } from '../interfaces/confirm-user-email-command.interface.js';
 import {

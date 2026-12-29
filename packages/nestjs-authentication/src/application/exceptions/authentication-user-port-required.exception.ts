@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 import { AuthenticationException } from '../../domain/exceptions/authentication.exception.js';
 

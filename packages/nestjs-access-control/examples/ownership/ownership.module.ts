@@ -4,7 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import {
   AccessControlModule,
   type AccessGrants,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 
 import { DemoAuthGuard } from '../shared/demo-auth.guard.js';
 import { demoRequestOf } from '../shared/demo-request.util.js';

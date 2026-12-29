@@ -2,8 +2,8 @@ import { type Table } from 'drizzle-orm';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type HookResolverService } from '@concepta/nestjs-core';
-import { type RepositoryMetadataInterface } from '@concepta/nestjs-repository';
+import { type HookResolverService } from '@bitwild/nestjs-core';
+import { type RepositoryMetadataInterface } from '@bitwild/nestjs-repository';
 
 /**
  * What a Drizzle repository is built with: one registration, the database of

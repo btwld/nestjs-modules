@@ -2,7 +2,7 @@ import {
   type RepositoryDatabaseErrorInterface,
   type TransactionFactoryInterface,
   type TransactionInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { DrizzleSqliteTransaction } from './drizzle-sqlite-transaction.js';
 import { type DrizzleSqliteClient } from './drizzle-sqlite.types.js';

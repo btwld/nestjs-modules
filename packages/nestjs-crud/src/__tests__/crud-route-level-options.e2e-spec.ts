@@ -7,9 +7,9 @@ import { Inject, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
-import { Ctx, Operation, withNamedComponent } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { Ctx, Operation, withNamedComponent } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { CrudModule } from '../crud.module.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';

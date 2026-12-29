@@ -1,4 +1,4 @@
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 
 import { type RepositoryDatabaseErrorInterface } from '../repository/interfaces/repository-database-error.interface.js';
 import { type TransactionInterface } from '../transaction/interfaces/transaction.interface.js';

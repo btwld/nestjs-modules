@@ -3,7 +3,7 @@ import { type PlainLiteralObject, type Type } from '@nestjs/common';
 import {
   type RepositoryAdapter,
   type TransactionFactoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type DrizzleRepositoryOptions } from './repository/drizzle-repository-options.interface.js';
 

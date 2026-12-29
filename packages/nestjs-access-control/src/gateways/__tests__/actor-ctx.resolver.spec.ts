@@ -3,7 +3,7 @@ import { mock } from 'vitest-mock-extended';
 
 import { type ExecutionContext } from '@nestjs/common';
 
-import { ActorCtx, AppContextHost } from '@concepta/nestjs-core';
+import { ActorCtx, AppContextHost } from '@bitwild/nestjs-core';
 
 import { ActorCtxResolver } from '../actor-ctx.resolver.js';
 

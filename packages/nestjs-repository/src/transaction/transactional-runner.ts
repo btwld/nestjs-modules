@@ -4,7 +4,7 @@ import { catchError } from 'rxjs/operators';
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { requireAppContext } from '@concepta/nestjs-core';
+import { requireAppContext } from '@bitwild/nestjs-core';
 
 import { TransactionScope } from './transaction-scope.js';
 import {

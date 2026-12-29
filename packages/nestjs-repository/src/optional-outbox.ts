@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository/optional/outbox`
+ * `@bitwild/nestjs-repository/optional/outbox`
  *
  * Durable messaging: `@nestjs/outbox` messages and inbox records written in
  * the transaction a repository registration's writes use. Requires the

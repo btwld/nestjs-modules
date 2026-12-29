@@ -1,4 +1,4 @@
-# @concepta/nestjs-otp
+# @bitwild/nestjs-otp
 
 OTP management module for NestJS using DDD/CQRS. Provides one-time passcode
 generation, validation, and consumption with rate limiting, configurable
@@ -6,11 +6,11 @@ duplicate strategies, and automatic history cleanup.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-otp)](https://www.npmjs.com/package/@concepta/nestjs-otp)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-otp)](https://www.npmjs.com/package/@concepta/nestjs-otp)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-otp)](https://www.npmjs.com/package/@bitwild/nestjs-otp)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-otp)](https://www.npmjs.com/package/@bitwild/nestjs-otp)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-otp%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-otp%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -35,7 +35,7 @@ duplicate strategies, and automatic history cleanup.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-otp @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-otp @nestjs/common @nestjs/config @nestjs/core
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
@@ -58,7 +58,7 @@ shapes are Zod v4 (Standard Schema) schemas.
 | `@concepta/typeorm-seeding` | No | Only for database seeding |
 | `@faker-js/faker` | No | Only for database seeding |
 
-`@concepta/nestjs-crud` is NOT a dependency of this package — it is only
+`@bitwild/nestjs-crud` is NOT a dependency of this package — it is only
 needed if you choose to wire OTP operations into REST endpoints yourself
 (see [HTTP Controller with CRUD Module](#http-controller-with-crud-module)).
 
@@ -67,7 +67,7 @@ needed if you choose to wire OTP operations into REST endpoints yourself
 ### Synchronous
 
 ```ts
-import { OtpModule } from '@concepta/nestjs-otp';
+import { OtpModule } from '@bitwild/nestjs-otp';
 
 @Module({
   imports: [
@@ -181,7 +181,7 @@ To customise the repository, extend `OtpRepository` and pass the class as
 `repositories.otp`:
 
 ```ts
-import { OtpModule, OtpRepository } from '@concepta/nestjs-otp';
+import { OtpModule, OtpRepository } from '@bitwild/nestjs-otp';
 
 class AuditedOtpRepository extends OtpRepository {
   // override the methods you need, using this.repository and this.mapper
@@ -248,7 +248,7 @@ const otp = await this.commandBus.execute<CreateOtpCommand, Otp>(
 
 ```ts
 import { CommandBus } from '@nestjs/cqrs';
-import { CreateOtpCommand, Otp } from '@concepta/nestjs-otp';
+import { CreateOtpCommand, Otp } from '@bitwild/nestjs-otp';
 
 const otp = await this.commandBus.execute<CreateOtpCommand, Otp>(
   new CreateOtpCommand(ctx, 'userOtp', {
@@ -284,8 +284,8 @@ new CreateOtpCommand(ctx, 'userOtp', dto, {
 
 ```ts
 import { QueryBus } from '@nestjs/cqrs';
-import { ValidateOtpQuery } from '@concepta/nestjs-otp';
-import { AssigneeRelationInterface } from '@concepta/nestjs-core';
+import { ValidateOtpQuery } from '@bitwild/nestjs-otp';
+import { AssigneeRelationInterface } from '@bitwild/nestjs-core';
 
 const result = await this.queryBus.execute<
   ValidateOtpQuery,
@@ -312,7 +312,7 @@ All events carry an `eventContext` and a plain `OtpInterface` snapshot.
 
 ```ts
 import { EventsHandler, IEventHandler } from '@nestjs/cqrs';
-import { OtpCreatedEvent } from '@concepta/nestjs-otp';
+import { OtpCreatedEvent } from '@bitwild/nestjs-otp';
 
 @EventsHandler(OtpCreatedEvent)
 export class OtpCreatedListener implements IEventHandler<OtpCreatedEvent> {
@@ -485,7 +485,7 @@ throws `OtpValidationException` when validation fails.
 | `OtpException` | Base OTP exception |
 
 All exceptions extend `OtpException`, which extends `RuntimeException` from
-`@concepta/nestjs-core`. `RuntimeException` extends NestJS's
+`@bitwild/nestjs-core`. `RuntimeException` extends NestJS's
 `HttpException`, so no exception filter registration is needed — errors
 serialize over the wire as `{ statusCode, message, errorCode, error? }`
 (no `timestamp`).
@@ -493,7 +493,7 @@ serialize over the wire as `{ statusCode, message, errorCode, error? }`
 ## HTTP Controller with CRUD Module
 
 The OTP module ships no controllers or request handlers of its own. To expose
-OTP operations as REST endpoints via `@concepta/nestjs-crud`, create custom
+OTP operations as REST endpoints via `@bitwild/nestjs-crud`, create custom
 request and handler classes that bridge CRUD operations to domain commands.
 
 ### Custom Request Class
@@ -501,8 +501,8 @@ request and handler classes that bridge CRUD operations to domain commands.
 Extend a CRUD command to define the request type:
 
 ```ts
-import { CrudCreateCommand } from '@concepta/nestjs-crud';
-import { OtpCreatableInterface, OtpInterface } from '@concepta/nestjs-otp';
+import { CrudCreateCommand } from '@bitwild/nestjs-crud';
+import { OtpCreatableInterface, OtpInterface } from '@bitwild/nestjs-otp';
 
 export class CreateOtpRequest extends CrudCreateCommand<
   OtpInterface,
@@ -517,8 +517,8 @@ The handler receives the CRUD command and dispatches the domain command:
 ```ts
 import { Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { CrudCreateCommand } from '@concepta/nestjs-crud';
-import { CreateOtpCommand, Otp, OtpCreatableInterface, OtpInterface } from '@concepta/nestjs-otp';
+import { CrudCreateCommand } from '@bitwild/nestjs-crud';
+import { CreateOtpCommand, Otp, OtpCreatableInterface, OtpInterface } from '@bitwild/nestjs-otp';
 
 @Injectable()
 export class CreateOtpRequestHandler {
@@ -543,11 +543,11 @@ from the context via `OtpCtx` — see [Context Overlay](#context-overlay).)
 
 `otpCreateSchema` is a request schema — do not reuse it as a response
 resource. Author a small response schema yourself with the OpenAPI helpers
-from `@concepta/nestjs-core`:
+from `@bitwild/nestjs-core`:
 
 ```ts
 import { z } from 'zod';
-import { withNamedComponent } from '@concepta/nestjs-core';
+import { withNamedComponent } from '@bitwild/nestjs-core';
 
 // Deliberately omits `passcode` so it is never serialized to clients.
 export const otpResponseSchema = withNamedComponent(
@@ -566,10 +566,10 @@ export const otpResponseSchema = withNamedComponent(
 
 ```ts
 import { Module } from '@nestjs/common';
-import { Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
-import { OtpInterface, OtpModule, otpCreateSchema } from '@concepta/nestjs-otp';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
+import { OtpInterface, OtpModule, otpCreateSchema } from '@bitwild/nestjs-otp';
 
 import { CreateOtpRequest } from './create-otp.request';
 import { CreateOtpRequestHandler } from './create-otp-request.handler';
@@ -608,12 +608,12 @@ Builder-generated controllers derive request body validation from
 `operations[].request.body` automatically; a handwritten `@CrudController`
 class would need an explicit `@CrudBody({ schema })` for runtime validation.
 Note that `otpCreateSchema` has no OpenAPI wrapper (it is programmatic-only),
-so wrap it with `withOpenApi` from `@concepta/nestjs-core` if you want the
+so wrap it with `withOpenApi` from `@bitwild/nestjs-core` if you want the
 request body documented in generated Swagger output.
 
 This is a minimal example showing a single Create operation. Add more
 operations (Read, List, Delete, etc.) by creating additional request/handler
-pairs following the same pattern. See the `@concepta/nestjs-crud` documentation
+pairs following the same pattern. See the `@bitwild/nestjs-crud` documentation
 for the full API.
 
 `OtpModule.forRoot()` (or `forRootAsync()`) must be registered globally
@@ -621,9 +621,9 @@ in a parent module for `forFeature()` to resolve its dependencies, and the
 `userOtp` entity must be registered in `RepositoryModule.forRoot()`:
 
 ```ts
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
-import { OtpPostgresEntity } from '@concepta/nestjs-otp/optional/typeorm';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
+import { OtpPostgresEntity } from '@bitwild/nestjs-otp/optional/typeorm';
 import { Entity } from 'typeorm';
 
 @Entity()
@@ -642,22 +642,22 @@ RepositoryModule.forRoot({
 OTP rows carry an `assigneeId`, so in a multi-tenant deployment they are rows
 you will want scoped. That is declared on the same `RepositoryModule.forRoot()`
 entry via `rowScope` — see the Row Scope section of
-`@concepta/nestjs-repository`.
+`@bitwild/nestjs-repository`.
 
 ## Entry Points
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-otp` | Module, aggregate, commands, queries, events, handlers, `OtpPolicy` / `OtpPolicySettings`, `otpCreateSchema`, repository, context overlay (`OtpContextOverlay`, `OtpCtx`, `OtpNamespace`), exceptions, domain interfaces |
-| `@concepta/nestjs-otp/optional/typeorm` | `OtpSqliteEntity`, `OtpPostgresEntity` |
-| `@concepta/nestjs-otp/optional/seeding` | `OtpFactory` |
+| `@bitwild/nestjs-otp` | Module, aggregate, commands, queries, events, handlers, `OtpPolicy` / `OtpPolicySettings`, `otpCreateSchema`, repository, context overlay (`OtpContextOverlay`, `OtpCtx`, `OtpNamespace`), exceptions, domain interfaces |
+| `@bitwild/nestjs-otp/optional/typeorm` | `OtpSqliteEntity`, `OtpPostgresEntity` |
+| `@bitwild/nestjs-otp/optional/seeding` | `OtpFactory` |
 
 ## Seeding
 
 An `OtpFactory` is available for test seeding:
 
 ```ts
-import { OtpFactory } from '@concepta/nestjs-otp/optional/seeding';
+import { OtpFactory } from '@bitwild/nestjs-otp/optional/seeding';
 ```
 
 ## Environment Variables

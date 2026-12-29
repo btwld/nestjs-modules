@@ -4,7 +4,7 @@ import {
   type EntityColumn,
   Where,
   type WhereCondition,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 /**
  * Wire format prefix for comparison operators in query strings.

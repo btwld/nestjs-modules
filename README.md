@@ -1,6 +1,4 @@
-# Rockets
-
-![Rockets Logo](https://raw.githubusercontent.com/btwld/nestjs-modules/main/assets/rockets-icon.svg)
+# Bitwild NestJS Modules
 
 ## Project
 
@@ -11,14 +9,10 @@
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
 
-```text
-Rapid Enterprise Development Toolkit
-```
+Bitwild's collection of NestJS modules, published as `@bitwild/nestjs-*`,
+for the rapid development of enterprise level APIs.
 
-A collection of NestJS modules
-that were created for the rapid development of enterpise level APIs.
-
-The v8 line is schema-first — native Zod v4 / Standard Schema validation,
+The modules are schema-first — native Zod v4 / Standard Schema validation,
 serialization, and OpenAPI — on NestJS 12, ESM-only, Node >= 22.
 
 All reasonable efforts have been made to provide loosely coupled interfaces,
@@ -36,9 +30,10 @@ once we have finalized our Contributor License Agreement.
 
 | Module                                                                                                                                           | Summary                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| [nestjs-core](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-core 'nestjs-core')                                               | Core framework module providing the app context system, DDD base classes, and shared utilities for Rockets modules.  |
+| [nestjs-core](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-core 'nestjs-core')                                               | Core framework module providing the app context system, DDD base classes, and shared utilities for the other modules. |
 | [nestjs-repository](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository 'nestjs-repository')                             | Abstract repository adapter layer with transaction management, federation, and repository hook support.              |
 | [nestjs-repository-typeorm](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository-typeorm 'nestjs-repository-typeorm')     | TypeORM adapters for nestjs-repository with entity base classes and where-clause translation.                        |
+| [nestjs-repository-drizzle](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository-drizzle 'nestjs-repository-drizzle')     | Drizzle adapters for nestjs-repository on Postgres, MySQL, MariaDB and SQLite.                                       |
 | [nestjs-crud](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-crud 'nestjs-crud')                                               | Powerful CRUD module with full DDD/CQRS integration, configurable operations, and optional OpenAPI documentation.    |
 | [nestjs-cache](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-cache 'nestjs-cache')                                             | Cache management module using DDD/CQRS patterns with pluggable storage and HTTP CRUD gateway.                        |
 | [nestjs-otp](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-otp 'nestjs-otp')                                                   | One-time password module supporting multiple OTP categories with rate limiting and expiry management.                |
@@ -49,10 +44,11 @@ once we have finalized our Contributor License Agreement.
 | [nestjs-federated](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-federated 'nestjs-federated')                                 | Federated (OAuth) identity linking module that maps external provider identities to local user accounts.             |
 | [nestjs-authentication](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-authentication 'nestjs-authentication')                 | Full-featured authentication module (JWT, local, refresh, recovery, verify, OAuth router) using DDD and CQRS.       |
 | [nestjs-access-control](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-access-control 'nestjs-access-control')                 | Advanced access control guard with role-based grants and optional per-request response attribute filtering.          |
+| [nestjs-file](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-file 'nestjs-file')                                               | File records module with pluggable storage services, upload and download URLs, and upload-to-removal tracking.       |
 
 ## Entry Points
 
-A module's main entry point (`@concepta/nestjs-x`) never requires an
+A module's main entry point (`@bitwild/nestjs-x`) never requires an
 optional peer dependency to load. Anything that does needs its own subpath
 entry point instead, so a consumer who never imports that subpath never has
 to install the dependency.
@@ -61,7 +57,7 @@ to install the dependency.
 | --- | --- |
 | `optional/typeorm` | `typeorm` |
 | `optional/seeding` | `@concepta/typeorm-seeding` + `@faker-js/faker` |
-| `optional/crud` | `@concepta/nestjs-crud` |
+| `optional/crud` | `@bitwild/nestjs-crud` |
 | `optional/money` | `decimal.js` |
 | `optional/outbox` | `@nestjs/outbox` |
 
@@ -84,7 +80,7 @@ Rules for maintaining this boundary:
    objects in `src/domain/value-objects/money/`, durable messaging in
    `src/durable/`.
 
-`@concepta/nestjs-core/aggregate`, `@concepta/nestjs-core/testing` and
-`@concepta/nestjs-repository/testing` are deliberate exceptions — they gate
+`@bitwild/nestjs-core/aggregate`, `@bitwild/nestjs-core/testing` and
+`@bitwild/nestjs-repository/testing` are deliberate exceptions — they gate
 nothing, they're just alternate entry points into always-available code, so
 they don't live under `optional/`.

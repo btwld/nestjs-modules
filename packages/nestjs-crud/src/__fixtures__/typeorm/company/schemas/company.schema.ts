@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withOpenApi } from '@concepta/nestjs-core';
+import { withOpenApi } from '@bitwild/nestjs-core';
 
 import { type UserType } from '../../users/schemas/user.schema.js';
 import { userSchema } from '../../users/schemas/user.schema.js';

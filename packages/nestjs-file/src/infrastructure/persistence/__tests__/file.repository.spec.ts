@@ -1,6 +1,6 @@
 import { mockDeep } from 'vitest-mock-extended';
 
-import { type RepositoryInterface, Where } from '@concepta/nestjs-repository';
+import { type RepositoryInterface, Where } from '@bitwild/nestjs-repository';
 
 import {
   createMockFile,

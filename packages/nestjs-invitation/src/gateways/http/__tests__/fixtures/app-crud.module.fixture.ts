@@ -2,28 +2,28 @@ import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
 import {
   CreateOtpCommand,
   ConsumeOtpCommand,
   ClearOtpsCommand,
   ValidateOtpQuery,
   OtpModule,
-} from '@concepta/nestjs-otp';
+} from '@bitwild/nestjs-otp';
 import {
   PasswordModule,
   CreatePasswordCommand,
   ValidateCurrentPasswordCommand,
-} from '@concepta/nestjs-password';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-password';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 import {
   GetUserQuery,
   GetUserByEmailQuery,
   UserModule,
-} from '@concepta/nestjs-user';
+} from '@bitwild/nestjs-user';
 
 import { InvitationInterface } from '../../../../domain/interfaces/invitation.interface.js';
 import { invitationCreateSchema } from '../../../../infrastructure/schemas/invitation-create.schema.js';

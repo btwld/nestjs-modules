@@ -3,8 +3,8 @@ import { randomUUID } from 'crypto';
 import {
   type DomainFactory,
   type EventContextHost,
-} from '@concepta/nestjs-core';
-import { MutableAggregate } from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core';
+import { MutableAggregate } from '@bitwild/nestjs-core/aggregate';
 
 import { type OtpEventHeaderInterface } from '../events/interfaces/otp-event-header.interface.js';
 import { OtpConsumedEvent } from '../events/otp-consumed.event.js';

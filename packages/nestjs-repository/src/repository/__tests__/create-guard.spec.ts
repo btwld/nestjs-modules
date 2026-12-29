@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';

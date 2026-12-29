@@ -1,6 +1,6 @@
 # The Assurance Ledger, covers and evidence
 
-How the Rockets modules record what they guarantee, why, and what a review found, and how the
+How Bitwild's NestJS modules record what they guarantee, why, and what a review found, and how the
 tests show it holds.
 
 - **The Assurance Ledger** (`assurance/ledger.json`, `assurance/ledger/`) is the only record of

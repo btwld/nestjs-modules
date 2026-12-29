@@ -6,14 +6,14 @@ import { type INestApplicationContext, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DrizzleModule } from '@nestjs/drizzle';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import { AppContextHost, CoreModule } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
   type RepositoryInterface,
   RowScopeCtx,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { DrizzlePostgresRepositoryModule } from '../drizzle-postgres-repository.module.js';
 

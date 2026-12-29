@@ -1,11 +1,11 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { normalizeActor, Operation } from '@concepta/nestjs-core';
+import { normalizeActor, Operation } from '@bitwild/nestjs-core';
 import {
   type CrudParsedQueryInterface,
   type CrudRequestInterface,
   type CrudRequestPolicyInterface,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 import { AccessRefusedException } from '../../domain/exceptions/access-refused.exception.js';
 import { type AccessDecisionSourceInterface } from '../../domain/interfaces/access-decision-source.interface.js';

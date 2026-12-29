@@ -1,7 +1,7 @@
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 import { type Command, type IEvent } from '@nestjs/cqrs';
 
-import { type ReferenceEmail } from '@concepta/nestjs-core';
+import { type ReferenceEmail } from '@bitwild/nestjs-core';
 
 import { type AuthenticationEmailException } from '../exceptions/authentication-email.exception.js';
 

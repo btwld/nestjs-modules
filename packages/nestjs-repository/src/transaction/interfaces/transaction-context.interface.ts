@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { OverlayRef } from '@concepta/nestjs-core';
+import { OverlayRef } from '@bitwild/nestjs-core';
 
 import { type TransactionManager } from '../transaction-manager.js';
 

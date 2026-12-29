@@ -3,7 +3,7 @@ import { CreateDateColumn, PrimaryGeneratedColumn } from 'typeorm';
 import {
   type AuditDateCreated,
   type ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Base entity for an append-only table (Oracle).

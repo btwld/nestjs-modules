@@ -8,7 +8,7 @@ import {
   type AuditedRouteInterface,
   CoreModule,
   RouteAuditFailedException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AccessControlModule } from '../../../access-control.module.js';
 import { AccessControlCreateOne } from '../../decorators/access-control-create-one.decorator.js';

@@ -21,11 +21,11 @@ import {
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 import {
   type RepositoryColumnMetadataInterface,
   type RepositoryMetadataInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type DrizzleProviderOptionsInterface } from './drizzle-provider-options.interface.js';
 

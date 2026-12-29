@@ -1,4 +1,4 @@
-import { type AssigneeRelationInterface } from '@concepta/nestjs-core';
+import { type AssigneeRelationInterface } from '@bitwild/nestjs-core';
 
 import { type RoleRelationInterface } from './role-relation.interface.js';
 

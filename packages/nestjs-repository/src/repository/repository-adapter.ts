@@ -17,7 +17,7 @@ import {
   HooksCtx,
   normalizeActor,
   normalizeHookOption,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { ActivityWriter } from '../activity/activity-writer.js';
 import { AuthorityBootException } from '../authority/exceptions/authority-boot.exception.js';

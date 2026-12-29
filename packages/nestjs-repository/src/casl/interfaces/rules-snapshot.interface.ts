@@ -1,6 +1,6 @@
 import { type Ability } from '@casl/ability';
 
-import { type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 /** An actor's rules on one ctx, as checked, and the ability built from them. */
 export interface RulesSnapshot {

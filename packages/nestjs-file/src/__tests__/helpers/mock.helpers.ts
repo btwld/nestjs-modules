@@ -3,8 +3,8 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { createMockEventPublisher } from '@concepta/nestjs-core/testing';
-import { createMockTransaction } from '@concepta/nestjs-repository/testing';
+import { createMockEventPublisher } from '@bitwild/nestjs-core/testing';
+import { createMockTransaction } from '@bitwild/nestjs-repository/testing';
 
 import { type File } from '../../domain/aggregates/file.js';
 import { type FileObjectInterface } from '../../domain/interfaces/file-object.interface.js';

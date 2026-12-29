@@ -1,4 +1,4 @@
-import { type Actor } from '@concepta/nestjs-core';
+import { type Actor } from '@bitwild/nestjs-core';
 
 /**
  * Why an entity's authority refused a call, beside the entity and the

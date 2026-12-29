@@ -1,7 +1,7 @@
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Exception thrown from a `run()` call whose own operation succeeded, but

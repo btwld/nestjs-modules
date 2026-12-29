@@ -6,13 +6,13 @@ import {
   actorKeys,
   AppContextHost,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
   Where,
-} from '@concepta/nestjs-repository';
-import { type CaslAuthorityRulesInterface } from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-repository';
+import { type CaslAuthorityRulesInterface } from '@bitwild/nestjs-repository/optional/casl';
 
 import { type StoredRuleEntity } from './stored-rule.entity.js';
 

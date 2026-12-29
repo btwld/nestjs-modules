@@ -6,7 +6,7 @@ import {
   type OrderSortKeyArr,
   type WhereCondition,
   type WhereConditionArr,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type SCondition } from '../crud-query.types.js';
 

@@ -1,7 +1,7 @@
 import {
   Transactional,
   type TransactionalOptions,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 /**
  * Resolve a transactional option into an array of method decorators.

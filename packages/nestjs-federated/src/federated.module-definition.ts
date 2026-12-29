@@ -6,8 +6,8 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { CommandBus, CqrsModule, QueryBus } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import { CreateIdentityHandler } from './application/commands/handlers/create-identity.handler.js';
 import { FindIdentityByProviderHandler } from './application/queries/handlers/find-identity-by-provider.handler.js';

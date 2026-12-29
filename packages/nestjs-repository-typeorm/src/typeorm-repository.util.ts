@@ -18,13 +18,13 @@ import {
   TypeOrmModule,
 } from '@nestjs/typeorm';
 
-import { HookResolverService } from '@concepta/nestjs-core';
+import { HookResolverService } from '@bitwild/nestjs-core';
 import {
   type DynamicRepositoryModule,
   getDynamicRepositoryToken,
   type RepositoryDatabaseErrorInterface,
   type TransactionFactoryDescriptor,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type TypeOrmProviderOptionsInterface } from './repository/typeorm-provider-options.interface.js';
 import { type TypeOrmRepository } from './repository/typeorm-repository.js';

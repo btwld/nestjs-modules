@@ -4,8 +4,8 @@ import {
   type Actor,
   actorKeys,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
-import { type CaslAuthorityRulesInterface } from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-core';
+import { type CaslAuthorityRulesInterface } from '@bitwild/nestjs-repository/optional/casl';
 
 export const ORDER = 'order';
 

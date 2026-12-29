@@ -6,7 +6,7 @@ import {
   ReferenceEmailInterface,
   ReferenceId,
   ReferenceUsernameInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { FederatedCredentialsInterface } from '../../interfaces/federated-credentials.interface.js';
 

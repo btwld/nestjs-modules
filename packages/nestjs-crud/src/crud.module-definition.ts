@@ -10,7 +10,7 @@ import { APP_INTERCEPTOR, DiscoveryModule } from '@nestjs/core';
 import {
   createSettingsProvider,
   type ModuleOptionsSettingsInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   CRUD_MODULE_SETTINGS_TOKEN,

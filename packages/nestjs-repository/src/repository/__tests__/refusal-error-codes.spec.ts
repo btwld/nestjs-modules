@@ -12,7 +12,7 @@ import {
   AppContextHost,
   CoreModule,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   WIDGET_TOKEN,

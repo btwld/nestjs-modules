@@ -10,10 +10,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 
-import {
-  getAppContext,
-  OverlayImmutableException,
-} from '@concepta/nestjs-core';
+import { getAppContext, OverlayImmutableException } from '@bitwild/nestjs-core';
 
 import { AuthUserCtx } from '../../gateways/auth-user-context.overlay.js';
 import { AuthGuard } from '../auth.guard.js';

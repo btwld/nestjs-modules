@@ -1,4 +1,4 @@
-# @concepta/nestjs-crud
+# @bitwild/nestjs-crud
 
 Decorator-driven CRUD module for NestJS. Generates REST endpoints from
 configuration, with per-method option customization and three controller
@@ -6,11 +6,11 @@ build modes: fully generated, pre-decorated, and hybrid.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-crud)](https://www.npmjs.com/package/@concepta/nestjs-crud)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-crud)](https://www.npmjs.com/package/@concepta/nestjs-crud)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-crud)](https://www.npmjs.com/package/@bitwild/nestjs-crud)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-crud)](https://www.npmjs.com/package/@bitwild/nestjs-crud)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-crud%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-crud%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -35,7 +35,7 @@ build modes: fully generated, pre-decorated, and hybrid.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-crud
+yarn add @bitwild/nestjs-crud
 # required peers
 yarn add @nestjs/common @nestjs/config @nestjs/core @nestjs/swagger rxjs
 ```
@@ -48,8 +48,8 @@ schemas (Standard Schema) — `zod` is a direct dependency.
 
 | Package | Notes |
 | --- | --- |
-| `@concepta/nestjs-core` | Core interfaces, utilities, schema helpers, and hook system |
-| `@concepta/nestjs-repository` | Repository abstraction layer |
+| `@bitwild/nestjs-core` | Core interfaces, utilities, schema helpers, and hook system |
+| `@bitwild/nestjs-repository` | Repository abstraction layer |
 | `@standard-schema/spec` | Standard Schema types |
 | `deepmerge` | Option merging |
 | `qs` | Query-string parsing |
@@ -64,8 +64,8 @@ schemas (Standard Schema) — `zod` is a direct dependency.
 | `@nestjs/config` | Yes | Module option registration via `registerAs` |
 | `@nestjs/swagger` | Yes | OpenAPI decorator support — install explicitly |
 | `rxjs` | Yes | Interceptor pipeline |
-| `@concepta/nestjs-repository-typeorm` | No | TypeORM repository adapters |
-| `@nestjs/cqrs` | No | Only for `CrudCqrsResolver`, from `@concepta/nestjs-crud/optional/cqrs` |
+| `@bitwild/nestjs-repository-typeorm` | No | TypeORM repository adapters |
+| `@nestjs/cqrs` | No | Only for `CrudCqrsResolver`, from `@bitwild/nestjs-crud/optional/cqrs` |
 
 ## Quick Start
 
@@ -98,7 +98,7 @@ export class PhotoEntity {
 ### Schemas
 
 Request and response shapes are Zod schemas. Helpers from
-`@concepta/nestjs-core`:
+`@bitwild/nestjs-core`:
 
 - `conformsTo<Interface>()(schema)` — pins a schema to a TypeScript interface
   at compile time (no runtime effect)
@@ -114,8 +114,8 @@ import {
   referenceIdSchema,
   withNamedComponent,
   withOpenApi,
-} from '@concepta/nestjs-core';
-import { paginatedSchema } from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-core';
+import { paginatedSchema } from '@bitwild/nestjs-crud';
 
 export const photoSchema = withNamedComponent(
   conformsTo<PhotoEntity>()(
@@ -159,8 +159,8 @@ Required fields suit a route whose responses always hold them. Mark a field
 
 ```ts
 import { Module } from '@nestjs/common';
-import { Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
 
 @Module({
   imports: [
@@ -201,9 +201,9 @@ Register the entity once, in `RepositoryModule.forRoot()`:
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
-import { CrudModule } from '@concepta/nestjs-crud';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
+import { CrudModule } from '@bitwild/nestjs-crud';
 
 @Module({
   imports: [
@@ -313,7 +313,7 @@ CrudResolver (dispatches operation)
 CrudAdapter
   |  Wraps RepositoryInterface for CRUD semantics
   |
-RepositoryAdapter (@concepta/nestjs-repository)
+RepositoryAdapter (@bitwild/nestjs-repository)
   |
 Repository Adapter (TypeORM, etc.)
 ```
@@ -349,7 +349,7 @@ services:
 
 ```ts
 import { Injectable } from '@nestjs/common';
-import { CrudAdapter, InjectCrudAdapter } from '@concepta/nestjs-crud';
+import { CrudAdapter, InjectCrudAdapter } from '@bitwild/nestjs-crud';
 
 @Injectable()
 export class SomeService {
@@ -414,7 +414,7 @@ guard or interceptor of its own: list returns only the caller's rows, a read,
 update or delete aimed at another scope is a `404`, and a create carrying a
 foreign scope column in the body is a `403`. This package contains no
 row-scope code — do not add a filter expecting to need one. See the Row Scope
-section of `@concepta/nestjs-repository`.
+section of `@bitwild/nestjs-repository`.
 
 **Nested rows in a body.** A body may carry the rows of a relation marked
 `cascade: true` in `RepositoryModule.forRoot()`, and they are written with the
@@ -423,7 +423,7 @@ to-one relation set to `null` deletes its row; `PUT` (`replace`) also
 deletes the ones it leaves out, and `DELETE` deletes them first. Any other
 relation in a body is a `400`. Add the relation to your request schema to
 accept it. See Cascading writes in
-`@concepta/nestjs-repository`.
+`@bitwild/nestjs-repository`.
 
 **Update / Replace and optimistic locking.** When the entity carries a
 version column (every `Common*` base entity), `update`/
@@ -433,7 +433,7 @@ and its write is rejected with `409 Conflict` (`OptimisticLockException`)
 rather than silently clobbering. This requires `RepositoryModule.forRoot()`
 to be imported (it provides `TransactionScope`) — see
 [Optimistic Locking](../nestjs-repository-typeorm/README.md#optimistic-locking)
-in `@concepta/nestjs-repository-typeorm`.
+in `@bitwild/nestjs-repository-typeorm`.
 
 That in-request guard can't stop the case optimistic locking exists for:
 two people editing the same record from a screen. A and B both open a form
@@ -591,8 +591,8 @@ Zero hand-written controller code. Pass controller options and an operations
 array — the builder generates the controller class, methods, and providers.
 
 ```ts
-import { Operation } from '@concepta/nestjs-core';
-import { ConfigurableCrudBuilder } from '@concepta/nestjs-crud';
+import { Operation } from '@bitwild/nestjs-core';
+import { ConfigurableCrudBuilder } from '@bitwild/nestjs-crud';
 
 const builder = new ConfigurableCrudBuilder<PhotoEntity>({
   controller: {
@@ -638,7 +638,7 @@ implementations. The builder extracts handler metadata for provider registration
 
 ```ts
 import { Inject } from '@nestjs/common';
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 import {
   CrudController,
   CrudList,
@@ -649,7 +649,7 @@ import {
   CrudAdapterResolver,
   CrudResolverInterface,
   CrudContextInterface,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 @CrudController({
   path: 'photos',
@@ -720,7 +720,7 @@ import {
   CrudParsedQueryInterface,
   CrudQueryParams,
   CrudQueryParamsApi,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 @Controller('photos/search')
 export class PhotoSearchController {
@@ -1131,10 +1131,10 @@ interface CrudResponsePaginatedInterface<T> {
 }
 ```
 
-It is exported from `@concepta/nestjs-crud`.
+It is exported from `@bitwild/nestjs-crud`.
 
 On a list route, the page the paginated schema produces is marked with
-`markPage` from `@concepta/nestjs-core`, so code that runs after CRUD's
+`markPage` from `@bitwild/nestjs-core`, so code that runs after CRUD's
 serializer, such as an application-wide interceptor, can ask `isPage`.
 A page-shaped value from any other route is not marked.
 
@@ -1175,8 +1175,8 @@ Wrap your resource schema with the `paginatedSchema` factory and register it
 as a named OpenAPI component:
 
 ```ts
-import { withNamedComponent } from '@concepta/nestjs-core';
-import { paginatedSchema } from '@concepta/nestjs-crud';
+import { withNamedComponent } from '@bitwild/nestjs-core';
+import { paginatedSchema } from '@bitwild/nestjs-crud';
 
 export const photoPaginatedSchema = withNamedComponent(
   paginatedSchema(photoSchema),
@@ -1194,8 +1194,8 @@ page, pageCount }` envelope with `data: z.array(itemSchema)`.
 one item (`.min(1)`):
 
 ```ts
-import { withOpenApi } from '@concepta/nestjs-core';
-import { createBatchSchema } from '@concepta/nestjs-crud';
+import { withOpenApi } from '@bitwild/nestjs-core';
+import { createBatchSchema } from '@bitwild/nestjs-crud';
 
 export const photoCreateBatchSchema = withOpenApi(
   createBatchSchema(photoCreateSchema),
@@ -1301,13 +1301,13 @@ automatically from `operations[].request.body`.
 
 ## OpenAPI Documents
 
-Pass the `standardSchemaConverter` from `@concepta/nestjs-core` when
+Pass the `standardSchemaConverter` from `@bitwild/nestjs-core` when
 creating the swagger document so Zod schemas are converted to OpenAPI
 component schemas:
 
 ```ts
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { standardSchemaConverter } from '@concepta/nestjs-core';
+import { standardSchemaConverter } from '@bitwild/nestjs-core';
 
 const doc = SwaggerModule.createDocument(
   app,
@@ -1379,11 +1379,11 @@ that passes unknown keys through. The array is frozen, so nothing that runs
 before the policy can change it.
 
 ```ts
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 import {
   type CrudRequestInterface,
   type CrudRequestPolicyInterface,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 class BatchLimitPolicy implements CrudRequestPolicyInterface {
   check({ ctx, body }: CrudRequestInterface) {
@@ -1409,7 +1409,7 @@ warning.
 
 What it checks for is yours; CRUD knows nothing of who is asking. For
 grants, use `AccessControlCrudPolicy` from
-`@concepta/nestjs-access-control/optional/crud`: it checks each request's
+`@bitwild/nestjs-access-control/optional/crud`: it checks each request's
 `filter`, `or`, `sort` and `s`, and its body, against the caller's grant;
 `select` is left to the response filter and the repository. A module with
 its own `requestPolicy` runs only that one, so to keep
@@ -1432,7 +1432,7 @@ yarn add @nestjs/cqrs
 ```ts
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
-import { CrudModule } from '@concepta/nestjs-crud';
+import { CrudModule } from '@bitwild/nestjs-crud';
 
 @Module({
   imports: [CqrsModule.forRoot(), CrudModule.forRoot({})],
@@ -1444,7 +1444,7 @@ Then name the resolver on each controller that dispatches through the
 buses:
 
 ```ts
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
 
 new ConfigurableCrudBuilder<PhotoEntity>({
   controller: { path: 'photos', entity: 'photo', resolver: CrudCqrsResolver },
@@ -1517,7 +1517,7 @@ apart, and never authorize by the category.
 
 ### Defining a Hook
 
-Use `@RepoHook()` from `@concepta/nestjs-repository` to mark a class as a
+Use `@RepoHook()` from `@bitwild/nestjs-repository` to mark a class as a
 repository hook. Decorate methods with lifecycle decorators (`@BeforeCreate`,
 `@AfterFind`, etc.) and optionally pass a `CrudSpec` to restrict when the
 method runs:
@@ -1528,7 +1528,7 @@ they are not properties of `ctx` itself.
 
 ```ts
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { AppContextInterface, RuntimeException } from '@concepta/nestjs-core';
+import { AppContextInterface, RuntimeException } from '@bitwild/nestjs-core';
 import {
   RepoHook,
   BeforeFind,
@@ -1536,8 +1536,8 @@ import {
   AfterUpdate,
   RepositoryFindOptions,
   Where,
-} from '@concepta/nestjs-repository';
-import { CrudCtx, CrudSpec } from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-repository';
+import { CrudCtx, CrudSpec } from '@bitwild/nestjs-crud';
 
 @Injectable()
 @RepoHook()
@@ -1605,8 +1605,8 @@ Prefer registering a repository hook on its entity, in
 `RepositoryModule.forRoot`:
 
 ```ts
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 RepositoryModule.forRoot({
   adapters: [
@@ -1624,14 +1624,14 @@ consumer, a seeder. See the
 [nestjs-repository hooks section](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository#wiring-hooks).
 
 Attach a hook to a *request* instead with `@UseHooks()` from
-`@concepta/nestjs-core`, which takes hook classes. Its list lives on the
+`@bitwild/nestjs-core`, which takes hook classes. Its list lives on the
 request's `ctx`, so the hook runs for every entity that `ctx` reaches — not
 just this controller's — and does not run at all outside HTTP. Use it for a
 hook that is genuinely cross-cutting or specific to a route:
 
 ```ts
-import { UseHooks } from '@concepta/nestjs-core';
-import { CrudSpec } from '@concepta/nestjs-crud';
+import { UseHooks } from '@bitwild/nestjs-core';
+import { CrudSpec } from '@bitwild/nestjs-crud';
 
 // Hook runs for every operation on this controller
 @UseHooks(AuditHook)
@@ -1688,7 +1688,7 @@ CrudSpec.operation(Operation.Create)
 
 ### Available Hook Decorators
 
-Hook method decorators from `@concepta/nestjs-repository`:
+Hook method decorators from `@bitwild/nestjs-repository`:
 
 | Decorator | Fires on |
 | --- | --- |
@@ -1726,9 +1726,9 @@ Hook method decorators from `@concepta/nestjs-repository`:
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-crud` | Module, adapter, decorators, the adapter and operation resolvers, queries/commands/handlers, request policy, schema factories (`paginatedSchema`, `createBatchSchema`), specifications, exceptions |
-| `@concepta/nestjs-crud/optional/cqrs` | `CrudCqrsResolver`. Requires `@nestjs/cqrs` |
+| `@bitwild/nestjs-crud` | Module, adapter, decorators, the adapter and operation resolvers, queries/commands/handlers, request policy, schema factories (`paginatedSchema`, `createBatchSchema`), specifications, exceptions |
+| `@bitwild/nestjs-crud/optional/cqrs` | `CrudCqrsResolver`. Requires `@nestjs/cqrs` |
 
 The types `CrudCqrsResolver` uses, such as `CrudResolverInterface` and
-`CrudContextInterface`, come from `@concepta/nestjs-crud` itself; import them
+`CrudContextInterface`, come from `@bitwild/nestjs-crud` itself; import them
 from there.

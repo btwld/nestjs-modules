@@ -1,4 +1,4 @@
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import { RepositoryAdapter } from '../../repository/repository-adapter.js';

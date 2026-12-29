@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 import { CrudCreateBatchCommand } from '../../application/commands/impl/crud-create-batch.command.js';
 import { CrudCreateCommand } from '../../application/commands/impl/crud-create.command.js';

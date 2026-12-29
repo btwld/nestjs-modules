@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 
 import { type EntityExceptionOptionsInterface } from '../../exceptions/entity-exception-options.interface.js';
 

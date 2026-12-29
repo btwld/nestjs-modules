@@ -1,4 +1,4 @@
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { OptimisticLockException } from '../../exceptions/optimistic-lock.exception.js';
 import { RepositoryDatabaseException } from '../../exceptions/repository-database.exception.js';

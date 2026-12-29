@@ -3,8 +3,8 @@ import { fileURLToPath } from 'url';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { FederatedException } from '../domain/exceptions/federated.exception.js';
 import { IdentityCreateUserException } from '../domain/exceptions/identity-create-user.exception.js';

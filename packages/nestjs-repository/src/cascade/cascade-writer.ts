@@ -1,6 +1,6 @@
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
-import { ActionEnum, isObject } from '@concepta/nestjs-core';
+import { ActionEnum, isObject } from '@bitwild/nestjs-core';
 
 import { internalCall, linkedCall } from '../authority/internal-call.js';
 import { CascadeWriteException } from '../exceptions/cascade-write.exception.js';

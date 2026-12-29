@@ -1,4 +1,4 @@
-import { CrudReadQuery } from '@concepta/nestjs-crud';
+import { CrudReadQuery } from '@bitwild/nestjs-crud';
 
 import { type RoleAssignmentEntityInterface } from '../../../../domain/interfaces/role-assignment-entity.interface.js';
 

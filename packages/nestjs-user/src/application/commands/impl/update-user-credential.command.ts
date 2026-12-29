@@ -1,8 +1,8 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command } from '@nestjs/cqrs';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
-import { type PasswordUpdateInterface } from '@concepta/nestjs-password';
+import { type ReferenceId } from '@bitwild/nestjs-core';
+import { type PasswordUpdateInterface } from '@bitwild/nestjs-password';
 
 export class UpdateUserCredentialCommand extends Command<void> {
   constructor(

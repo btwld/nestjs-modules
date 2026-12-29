@@ -5,7 +5,7 @@ import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 
-import { AppContextUnavailableException } from '@concepta/nestjs-core';
+import { AppContextUnavailableException } from '@bitwild/nestjs-core';
 
 type HttpArgumentsHost = ReturnType<ArgumentsHost['switchToHttp']>;
 

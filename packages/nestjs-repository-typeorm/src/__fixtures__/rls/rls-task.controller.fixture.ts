@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 
 import { Body, Controller, Get, Post } from '@nestjs/common';
 
-import { type AppContextHost, Ctx } from '@concepta/nestjs-core';
+import { type AppContextHost, Ctx } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   Transactional,
   TrxCtx,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TYPEORM_POSTGRES_TRANSACTION_KEY_PREFIX } from '../../postgres/typeorm-postgres.constants.js';
 import { type TypeOrmRepository } from '../../repository/typeorm-repository.js';

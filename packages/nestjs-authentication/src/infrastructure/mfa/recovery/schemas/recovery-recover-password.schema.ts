@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
 
 import { type RecoveryRecoverPasswordParamsInterface } from '../../../../application/services/recovery/interfaces/recovery-recover-password-params.interface.js';
 

@@ -7,7 +7,7 @@ import {
   getDynamicRepositoryToken,
   RepositoryDatabaseException,
   RepositoryModule,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { AuditedStatementItemEntityFixture } from '../../__fixtures__/repository/entity/audited-statement-item.entity.fixture.js';
 import { StatementItemEntityFixture } from '../../__fixtures__/repository/entity/statement-item.entity.fixture.js';

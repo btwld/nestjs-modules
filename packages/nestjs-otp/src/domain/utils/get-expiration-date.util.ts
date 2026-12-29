@@ -1,4 +1,4 @@
-import { toMilliseconds } from '@concepta/nestjs-core';
+import { toMilliseconds } from '@bitwild/nestjs-core';
 
 import { OtpInvalidExpirationDateException } from '../exceptions/otp-invalid-expiration-date.exception.js';
 

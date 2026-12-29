@@ -1,6 +1,6 @@
 import { type ModuleRef } from '@nestjs/core';
 
-import { type HookWithSpec } from '@concepta/nestjs-core';
+import { type HookWithSpec } from '@bitwild/nestjs-core';
 
 import { RepoHook } from './repository-hook.decorators.js';
 

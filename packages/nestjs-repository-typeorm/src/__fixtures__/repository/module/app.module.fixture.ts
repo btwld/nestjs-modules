@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import { TypeOrmSqliteRepositoryModule } from '../../../sqlite/typeorm-sqlite-repository.module.js';
 import { ormConfig } from '../config/ormconfig.fixture.js';

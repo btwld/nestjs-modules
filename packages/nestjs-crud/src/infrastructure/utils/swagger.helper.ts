@@ -1,6 +1,6 @@
 import * as swagger from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudQueryBuilder } from '../request/crud-query.builder.js';
 
@@ -24,7 +24,7 @@ export class Swagger {
       page,
       includeDeleted,
     } = Swagger.getQueryParamsNames();
-    const docsLink = `<a href="https://www.npmjs.com/package/@concepta/nestjs-crud#query-string-parameters" target="_blank">Docs</a>`;
+    const docsLink = `<a href="https://www.npmjs.com/package/@bitwild/nestjs-crud#query-string-parameters" target="_blank">Docs</a>`;
 
     const fieldsMeta = {
       name: fields,

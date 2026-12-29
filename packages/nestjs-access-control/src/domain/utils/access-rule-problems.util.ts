@@ -1,4 +1,4 @@
-import { authorityRuleProblems } from '@concepta/nestjs-core';
+import { authorityRuleProblems } from '@bitwild/nestjs-core';
 
 import { type AccessGrants } from '../interfaces/access-grants.type.js';
 

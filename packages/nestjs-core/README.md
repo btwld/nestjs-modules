@@ -1,8 +1,8 @@
-# @concepta/nestjs-core
+# @bitwild/nestjs-core
 
-Application-level module that wires Rockets framework primitives into a NestJS
-application. Register it once at the root and all Rockets features it provides
-become globally available without importing them in every module.
+Application-level module that the other `@bitwild/nestjs-*` modules build on.
+Register it once at the root and all the features it provides become globally
+available without importing them in every module.
 
 Provides: **hook system** · **per-request context overlays** · **domain
 exceptions** · **event context** · **aggregate base classes** · **testing
@@ -10,11 +10,11 @@ utilities**.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-core)](https://www.npmjs.com/package/@concepta/nestjs-core)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-core)](https://www.npmjs.com/package/@concepta/nestjs-core)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-core)](https://www.npmjs.com/package/@bitwild/nestjs-core)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-core)](https://www.npmjs.com/package/@bitwild/nestjs-core)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-core%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-core%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -32,15 +32,15 @@ utilities**.
 - [Exceptions](#exceptions)
 - [Schemas & OpenAPI](#schemas--openapi)
 - [Event Context](#event-context)
-- [Aggregate](#aggregate-conceptanestjs-coreaggregate-subpath)
-- [Money](#money-conceptanestjs-coreoptionalmoney-subpath)
-- [Testing](#testing-conceptanestjs-coretesting-subpath)
+- [Aggregate](#aggregate-bitwildnestjs-coreaggregate-subpath)
+- [Money](#money-bitwildnestjs-coreoptionalmoney-subpath)
+- [Testing](#testing-bitwildnestjs-coretesting-subpath)
 - [API Reference](#api-reference)
 
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-core @nestjs/common @nestjs/core @nestjs/swagger rxjs
+yarn add @bitwild/nestjs-core @nestjs/common @nestjs/core @nestjs/swagger rxjs
 ```
 
 ### Requirements
@@ -52,10 +52,10 @@ NestJS 12.
 
 | Import path | What it provides |
 | --- | --- |
-| `@concepta/nestjs-core` | Full public surface: hooks, context, exceptions, references, utilities, enums, schemas (`auditSchema`, `referenceIdSchema`, `conformsTo`, `withOpenApi`, `withNamedComponent`, `standardSchemaConverter`, `isStandardSchema`). |
-| `@concepta/nestjs-core/aggregate` | `MutableAggregate`, `AppendOnlyAggregate`, `DomainAggregate`, `DomainMapper`, `mutableAggregateSchema`, `appendOnlyAggregateSchema`, `AggregateMetaInterface`, `CorrectableInterface`. |
-| `@concepta/nestjs-core/optional/money` | `Money`, `Rounding`, `RoundingMode`, `MoneyInterface`; `configureCurrencies`, `minorUnitsOf`, `isKnownCurrency`, `assertKnownCurrency`; `moneySchema`, `moneyAmountSchema`, `currencyCodeSchema`; `moneyAmountTransformer`; and the `Currency*`/`Money*` exceptions. Requires the optional peer `decimal.js`. |
-| `@concepta/nestjs-core/testing` | `createMockEventPublisher`, `createMockCommandBus`, `createMockQueryBus`, `collectRuntimeExceptionClassNames`, `createTestEventContext`, `resetCurrencies`. |
+| `@bitwild/nestjs-core` | Full public surface: hooks, context, exceptions, references, utilities, enums, schemas (`auditSchema`, `referenceIdSchema`, `conformsTo`, `withOpenApi`, `withNamedComponent`, `standardSchemaConverter`, `isStandardSchema`). |
+| `@bitwild/nestjs-core/aggregate` | `MutableAggregate`, `AppendOnlyAggregate`, `DomainAggregate`, `DomainMapper`, `mutableAggregateSchema`, `appendOnlyAggregateSchema`, `AggregateMetaInterface`, `CorrectableInterface`. |
+| `@bitwild/nestjs-core/optional/money` | `Money`, `Rounding`, `RoundingMode`, `MoneyInterface`; `configureCurrencies`, `minorUnitsOf`, `isKnownCurrency`, `assertKnownCurrency`; `moneySchema`, `moneyAmountSchema`, `currencyCodeSchema`; `moneyAmountTransformer`; and the `Currency*`/`Money*` exceptions. Requires the optional peer `decimal.js`. |
+| `@bitwild/nestjs-core/testing` | `createMockEventPublisher`, `createMockCommandBus`, `createMockQueryBus`, `collectRuntimeExceptionClassNames`, `createTestEventContext`, `resetCurrencies`. |
 
 ### Dependencies
 
@@ -70,7 +70,7 @@ Direct dependencies: `ms`, `rxjs`, `zod` (^4.4.3).
 | `@nestjs/swagger` | Yes | Required by the schema/OpenAPI bridge utilities — install explicitly |
 | `rxjs` | Yes | Observable support |
 | `@nestjs/cqrs` | No | Optional peer — only if using CQRS patterns |
-| `decimal.js` | No | Optional peer — only if importing `@concepta/nestjs-core/optional/money` |
+| `decimal.js` | No | Optional peer — only if importing `@bitwild/nestjs-core/optional/money` |
 
 ## Module Registration
 
@@ -81,7 +81,7 @@ intercepts requests from every controller in the app without additional imports.
 ### Synchronous
 
 ```ts
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 @Module({
   imports: [CoreModule.forRoot()],
@@ -123,18 +123,18 @@ current handler and attaches the resolved hook list to the request context via
 
 Use `@Hook({ type })` to mark an injectable class as a hook. Methods are
 decorated with subsystem-specific decorators (e.g. `@BeforeFind()`,
-`@AfterCreate()` from `@concepta/nestjs-repository`) — `@RepoHook()` used
+`@AfterCreate()` from `@bitwild/nestjs-repository`) — `@RepoHook()` used
 below is sugar for `@Hook({ type: RepoHook })`, see that package's README
 for the full decorator set and its write-hook merge semantics.
 
 Every hook method **must return** the (possibly modified) payload — mutating
 the argument in place and returning nothing is silently discarded by the
-pipeline that calls it (`@concepta/nestjs-repository`'s hook execution
+pipeline that calls it (`@bitwild/nestjs-repository`'s hook execution
 merges/replaces based on the *return value*, never the input reference).
 
 ```ts
-import { Hook, type AppContextInterface, OverlayRef } from '@concepta/nestjs-core';
-import { RepoHook, BeforeFind, type RepositoryFindOptions, Where } from '@concepta/nestjs-repository';
+import { Hook, type AppContextInterface, OverlayRef } from '@bitwild/nestjs-core';
+import { RepoHook, BeforeFind, type RepositoryFindOptions, Where } from '@bitwild/nestjs-repository';
 
 export const TenantCtx = new OverlayRef<'withTenant', { tenantId: string }>(
   'withTenant',
@@ -170,7 +170,7 @@ Two more things have to be true:
 1. **`CoreModule.forRoot()`** must be imported — it provides
    `HookResolverService` and the interceptor that populates hook state on
    the request context. A subsystem that registers hooks against a declared
-   target fails outright without it — `@concepta/nestjs-repository` refuses an
+   target fails outright without it — `@bitwild/nestjs-repository` refuses an
    entity registered with hooks at startup. The first repository built without
    it emits a `REPOSITORY_HOOKS_NOT_WIRED` warning, once per process, because a
    route-declared `@UseHooks` hook does not run without it.
@@ -186,7 +186,7 @@ inert.
 Method-level decorators are merged with class-level decorators.
 
 ```ts
-import { UseHooks } from '@concepta/nestjs-core';
+import { UseHooks } from '@bitwild/nestjs-core';
 
 // Class-level — all methods get TenantScopeHook
 @UseHooks(TenantScopeHook)
@@ -229,7 +229,7 @@ Specifications are evaluated at runtime to decide whether a hook (or a specific
 hook method) executes. Use the `Spec` factory for common compositions:
 
 ```ts
-import { Spec } from '@concepta/nestjs-core';
+import { Spec } from '@bitwild/nestjs-core';
 
 Spec.always()              // always executes
 Spec.never()               // never executes (useful to disable temporarily)
@@ -241,7 +241,7 @@ Spec.not(spec)             // negates spec
 Custom specifications implement `SpecificationInterface<Ctx>`:
 
 ```ts
-import { SpecificationInterface } from '@concepta/nestjs-core';
+import { SpecificationInterface } from '@bitwild/nestjs-core';
 
 export class IsAdminSpec implements SpecificationInterface {
   isSatisfiedBy(ctx: PlainLiteralObject): boolean {
@@ -263,8 +263,8 @@ import {
   getAppContext,
   HookResolverService,
   HooksCtx,
-} from '@concepta/nestjs-core';
-import { RepoHook } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-core';
+import { RepoHook } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class SomeService {
@@ -353,7 +353,7 @@ read.
 import {
   ContextOverlayInterceptor,
   OverlayRef,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import { Injectable, ExecutionContext } from '@nestjs/common';
 
 // Typed token — export this for consumers
@@ -378,7 +378,7 @@ export class MyContextOverlay extends ContextOverlayInterceptor {
 **Consuming an overlay in a controller:**
 
 ```ts
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 @Controller('users')
 export class UserController {
@@ -422,7 +422,7 @@ the overlay never attaches, and every event context silently falls back to
 a synthesized, unlinked correlation pair.
 
 ```ts
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 @Module({
   imports: [CoreModule.forRoot()],
@@ -445,7 +445,7 @@ overlay freezes the actor's top level, and `frozenActor` freezes its
 call carrying `ActorCtx` uses it:
 
 ```ts
-import { ActorCtx, frozenActor } from '@concepta/nestjs-core';
+import { ActorCtx, frozenActor } from '@bitwild/nestjs-core';
 
 // A person, through their roles
 ctx.defineOverlay(
@@ -488,7 +488,7 @@ with access control is also asked each route's own verbs (such as
 too. CRUD's `CrudActionCategory` is a hook category, never an authority
 action.
 
-Core ships no implementation. `@concepta/nestjs-repository` enforces one on
+Core ships no implementation. `@bitwild/nestjs-repository` enforces one on
 each entity you register with `authority: { access: 'governed', authority }`,
 and ships a CASL-backed one — see its
 [authority](../nestjs-repository/README.md#object-authority) section. A
@@ -605,7 +605,7 @@ before passing them in.
 import {
   type ActionEnum,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 const clerk: AuthorityRuleInterface[] = [
   { action: ['create', 'read', 'update'], subject: 'order' },
@@ -648,7 +648,7 @@ rule has one:
 > RPC support is a preview and may change in a minor release.
 
 Message and event handlers take `@Ctx()` and `@UseHooks()` like controller
-routes do, and `@Transactional()` from `@concepta/nestjs-repository` works the
+routes do, and `@Transactional()` from `@bitwild/nestjs-repository` works the
 same way:
 
 ```ts
@@ -670,7 +670,7 @@ over from one message to the next.
 In a hybrid app (HTTP plus a connected microservice), pass
 `inheritAppConfig` so the overlays run for message handlers too. Without it,
 `@Ctx()` still works but `@UseHooks()` silently does nothing. It applies the
-app's global guards too: `@concepta/nestjs-authentication`'s global JWT
+app's global guards too: `@bitwild/nestjs-authentication`'s global JWT
 guard then runs on message handlers and refuses every one that isn't
 `@AuthPublic()` (see its
 [Context Overlay](../nestjs-authentication/README.md#context-overlay)), so
@@ -692,7 +692,7 @@ readonly transports: readonly ContextType[] = ['http', 'rpc'];
 Correlation, the authenticated user and crud read the HTTP request, so they
 are absent in message handlers. What protects a message handler:
 
-- **Signing the caller in is yours.** `@concepta/nestjs-authentication`'s
+- **Signing the caller in is yours.** `@bitwild/nestjs-authentication`'s
   guards refuse a message handler, unless one that can be turned off is
   off for it (see
   its [Context Overlay](../nestjs-authentication/README.md#context-overlay)).
@@ -735,9 +735,9 @@ route:
 | Rule | Added by | Passes when |
 | --- | --- | --- |
 | `requirePrivateWrites` | core | the route is not public, only reads (`GET`, `HEAD`, `OPTIONS`, `SEARCH`, `PROPFIND` or `QUERY`), or has a guard that always authenticates |
-| `requireAuth` | `@concepta/nestjs-authentication` | an authentication guard runs on the route, or it is public |
-| `requireAcl` | `@concepta/nestjs-access-control` | the route has a grant decorator, or is marked `@AccessControlNoGrant()`, public or not |
-| `requireWriteGrants` | `@concepta/nestjs-access-control` | the route only reads, as for `requirePrivateWrites`, or none of its grants is `read` |
+| `requireAuth` | `@bitwild/nestjs-authentication` | an authentication guard runs on the route, or it is public |
+| `requireAcl` | `@bitwild/nestjs-access-control` | the route has a grant decorator, or is marked `@AccessControlNoGrant()`, public or not |
+| `requireWriteGrants` | `@bitwild/nestjs-access-control` | the route only reads, as for `requirePrivateWrites`, or none of its grants is `read` |
 
 A route is public when it carries core's `@PublicRoute()`, which every
 `@AuthPublic()` form sets, `{ optional: true }` included. Public answers one
@@ -809,7 +809,7 @@ import {
   RouteAuditRuleProvider,
   type RouteAuditRuleInterface,
   type RouteAuditSubjectInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 @Injectable()
 @RouteAuditRuleProvider()
@@ -844,7 +844,7 @@ lazily in an overridden `getResponse()` — so it always reflects the final
 `errorCode` assigned by subclass constructors.
 
 ```ts
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 import { HttpStatus } from '@nestjs/common';
 
 // Simple message
@@ -926,8 +926,8 @@ allowed; missing fields, wrong types, or optional-vs-nullable mismatches
 fail to compile.
 
 ```ts
-import { conformsTo } from '@concepta/nestjs-core';
-import { mutableAggregateSchema } from '@concepta/nestjs-core/aggregate';
+import { conformsTo } from '@bitwild/nestjs-core';
+import { mutableAggregateSchema } from '@bitwild/nestjs-core/aggregate';
 import { z } from 'zod';
 
 export const cacheSchema = conformsTo<CacheInterface>()(
@@ -957,7 +957,7 @@ Zod (Standard Schema) schema.
 Wire the converter when creating the OpenAPI document:
 
 ```ts
-import { standardSchemaConverter } from '@concepta/nestjs-core';
+import { standardSchemaConverter } from '@bitwild/nestjs-core';
 
 const document = SwaggerModule.createDocument(app, config, {
   standardSchemaConverter,
@@ -989,7 +989,7 @@ directly — `createEventContext` derives `correlationId`/`causationId` from
 the ambient context (`ctx`) rather than accepting them as arguments:
 
 ```ts
-import { createEventContext } from '@concepta/nestjs-core';
+import { createEventContext } from '@bitwild/nestjs-core';
 
 const eventContext = createEventContext(ctx, { namespace: 'my-module' }, {});
 
@@ -1017,7 +1017,7 @@ properties cannot be mutated. `H` is constrained to
 `EventContextHeadersInterface`, so a context missing the causal headers
 fails to compile.
 
-## Aggregate (`@concepta/nestjs-core/aggregate` subpath)
+## Aggregate (`@bitwild/nestjs-core/aggregate` subpath)
 
 ```ts
 import {
@@ -1029,7 +1029,7 @@ import {
   appendOnlyAggregateSchema,
   AggregateMetaInterface,
   CorrectableInterface,
-} from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core/aggregate';
 ```
 
 Pick the aggregate that matches how the record is stored:
@@ -1172,13 +1172,13 @@ function toLineage(correctedId: string | null, reason: string | null): Correctab
 The `nestjs-cache` package is the reference implementation for the full
 aggregate + mapper + repository pattern.
 
-## Money (`@concepta/nestjs-core/optional/money` subpath)
+## Money (`@bitwild/nestjs-core/optional/money` subpath)
 
 Exact monetary arithmetic. Install the optional peer `decimal.js` to use this
 subpath; no other entry point needs it.
 
 ```ts
-import { Money, Rounding } from '@concepta/nestjs-core/optional/money';
+import { Money, Rounding } from '@bitwild/nestjs-core/optional/money';
 
 const fee = Money.of('1234.56', 'USD')
   .multiply('0.27')             // exact; nothing is rounded
@@ -1322,7 +1322,7 @@ configureCurrencies({ ISK: 0, VND: 0 });
 Pass `{ mode: 'replace' }` to accept only the table you give. Calling it
 again, or after any currency has been looked up, throws
 `CurrencyConfigurationException`. In tests, `resetCurrencies()` from
-`@concepta/nestjs-core/testing` restores the built-in set; that entry point
+`@bitwild/nestjs-core/testing` restores the built-in set; that entry point
 also needs the optional peer `vitest-mock-extended` installed.
 
 ### Errors
@@ -1336,7 +1336,7 @@ also needs the optional peer `vitest-mock-extended` installed.
 | `MoneyColumnTypeException` | 500 | A column returned a number | Declare it `numeric` (Postgres) or `text` (SQLite) |
 | `RuntimeException` | 500 | A rounding or format scale outside 0–20, or text that is not a rounding mode | Fix the scale or mode in code or configuration |
 
-## Testing (`@concepta/nestjs-core/testing` subpath)
+## Testing (`@bitwild/nestjs-core/testing` subpath)
 
 ```ts
 import {
@@ -1345,7 +1345,7 @@ import {
   createMockQueryBus,
   collectRuntimeExceptionClassNames,
   createTestEventContext,
-} from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core/testing';
 ```
 
 `createMockEventPublisher`, `createMockCommandBus`, and `createMockQueryBus`
@@ -1356,7 +1356,7 @@ to return its argument unchanged, matching real runtime behavior.
 ```ts
 import { Test } from '@nestjs/testing';
 import { EventPublisher } from '@nestjs/cqrs';
-import { createMockEventPublisher } from '@concepta/nestjs-core/testing';
+import { createMockEventPublisher } from '@bitwild/nestjs-core/testing';
 
 const moduleRef = await Test.createTestingModule({
   providers: [MyHandler],
@@ -1453,7 +1453,7 @@ exercise correlation behavior directly.
 | `frozenActor(actor)` | A copy whose `roles` can't change, for defining `ActorCtx`. |
 | `actorKeys(actor)` | The keys an actor's permissions are usually stored under: `role:<name>` for each role, or `system:<name>`. |
 | `normalizeActor(actor)` | A copy with only `kind` and `roles`/`userId` or `name`; every other property dropped. This copy is what an authority is asked about and what an exception names. |
-| `AuthorityInterface` | `decide(ctx, request)` → `AuthorityDecision`, and optional `govern(subject, columns)`, told at startup each entity key it governs and its columns, `governs(subject)`, whether it decides a subject, and `rulesFor(ctx, actor)`, the rules it decides an actor by, for a UI. Implemented by an application or by `CaslAuthority` in `@concepta/nestjs-repository/optional/casl`. |
+| `AuthorityInterface` | `decide(ctx, request)` → `AuthorityDecision`, and optional `govern(subject, columns)`, told at startup each entity key it governs and its columns, `governs(subject)`, whether it decides a subject, and `rulesFor(ctx, actor)`, the rules it decides an actor by, for a UI. Implemented by an application or by `CaslAuthority` in `@bitwild/nestjs-repository/optional/casl`. |
 | `AuthorityRequestInterface` | `{ actor, subject, action, columns }`. |
 | `AuthorityDecision`, `AuthorityAllowInterface`, `AuthorityRefuseInterface` | `{ effect: 'allow', columns?, gates? }` or `{ effect: 'refuse', gate? }`; `gates` names the gate of each column left out pending. |
 | `AuthorityRuleInterface` | One rule in plain JSON: `{ action, subject, fields?, inverted?, pending?, reason? }`. |
@@ -1557,7 +1557,7 @@ exercise correlation behavior directly.
 | `createSettingsProvider` | Factory that creates a NestJS `Provider` wiring module options to a settings token, with optional transformer support. |
 | `mapNonErrorToException` | Converts any non-`Error` value to a `NotAnErrorException`; passes through real `Error` instances unchanged. |
 | `toMilliseconds` | Converts a duration string (e.g. `'1h'`) or number to milliseconds via the `ms` library. Accepts an optional third `fault` argument classifying an unparseable value on the thrown `RuntimeException` (defaults to `'internal'`). |
-| `isNil`, `isUndefined`, `isString`, `isNumber`, `isObject` | Narrowing type guards. Rockets-owned replacements for the unpublished `@nestjs/common/utils/shared.utils` internals. |
+| `isNil`, `isUndefined`, `isString`, `isNumber`, `isObject` | Narrowing type guards. Our own replacements for the unpublished `@nestjs/common/utils/shared.utils` internals. |
 | `markPage(value)`, `isPage(value)` | Marks an object as a page of a list, and asks whether one is. The mark is on that object only: a copy of it, or a value merely shaped like a page, is not one. CRUD marks the page a list route sends. |
 | `DeepPartial<T>` | Recursive `Partial<T>`. |
 | `DomainFactory<Creatable, Domain>` | Interface enforcing `create` and `createWithId` static factory signatures on domain aggregate classes. |

@@ -7,9 +7,9 @@ import { Inject, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 
-import { Ctx } from '@concepta/nestjs-core';
-import { RepositoryModule, Transactional } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { Ctx } from '@bitwild/nestjs-core';
+import { RepositoryModule, Transactional } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { CrudCreateBatchHandler } from '../application/commands/handlers/crud-create-batch.handler.js';
 import { CrudCreateHandler } from '../application/commands/handlers/crud-create.handler.js';

@@ -3,7 +3,7 @@ import { Controller, Get, Param, Post } from '@nestjs/common';
 import {
   AccessControlGrant,
   AccessControlReadOne,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 
 const REPORT = {
   id: 'q3',

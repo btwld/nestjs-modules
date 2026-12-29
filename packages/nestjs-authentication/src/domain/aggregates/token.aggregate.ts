@@ -3,11 +3,11 @@ import { randomUUID } from 'crypto';
 import {
   type DomainFactory,
   type EventContextHost,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   type AggregateMetaInterface,
   MutableAggregate,
-} from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core/aggregate';
 
 import { TokenIssuedEvent } from '../events/token-issued.event.js';
 import { TokenRevokedEvent } from '../events/token-revoked.event.js';

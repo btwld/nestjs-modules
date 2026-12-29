@@ -2,18 +2,18 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { ActionEnum, AppContextHost, Operation } from '@concepta/nestjs-core';
+import { ActionEnum, AppContextHost, Operation } from '@bitwild/nestjs-core';
 import {
   createMockCommandBus,
   createMockEventPublisher,
   createTestEventContext,
-} from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core/testing';
 import {
   type CrudContextInterface,
   type CrudParsedQueryInterface,
   CrudCtx,
-} from '@concepta/nestjs-crud';
-import { createMockTransaction } from '@concepta/nestjs-repository/testing';
+} from '@bitwild/nestjs-crud';
+import { createMockTransaction } from '@bitwild/nestjs-repository/testing';
 
 import { type Cache } from '../../domain/aggregates/cache.js';
 import { CacheCtx } from '../../gateways/cache-context.overlay.js';
@@ -41,7 +41,7 @@ export {
   createMockEventPublisher,
   createMockTransaction,
 };
-export type { MockTransactionHandle } from '@concepta/nestjs-repository/testing';
+export type { MockTransactionHandle } from '@bitwild/nestjs-repository/testing';
 
 export function createMockCacheRepository(): DeepMockProxy<CacheRepository> {
   return mockDeep<CacheRepository>();

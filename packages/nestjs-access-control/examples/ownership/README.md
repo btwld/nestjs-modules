@@ -36,7 +36,7 @@ managers read everyone's; admins edit everyone's, owner included.
 - **Lists.** The list handler returns everything to a caller who is not
   limited, and their own documents otherwise.
 
-## With `@concepta/nestjs-repository`
+## With `@bitwild/nestjs-repository`
 
 On repository data, ownership is
 [row scope](../../../nestjs-repository/README.md#row-scope): your resolver

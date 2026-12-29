@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 
 import { RoleException } from '../exceptions/role.exception.js';
 

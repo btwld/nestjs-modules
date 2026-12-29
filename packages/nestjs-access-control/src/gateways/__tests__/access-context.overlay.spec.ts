@@ -5,7 +5,7 @@ import { mock } from 'vitest-mock-extended';
 import { type ArgumentsHost, type ExecutionContext } from '@nestjs/common';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 
-import { type Actor, ActorCtx, getAppContext } from '@concepta/nestjs-core';
+import { type Actor, ActorCtx, getAppContext } from '@bitwild/nestjs-core';
 
 import { AccessContextOverlay } from '../access-context.overlay.js';
 

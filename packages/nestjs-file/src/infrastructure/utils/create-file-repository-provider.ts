@@ -3,7 +3,7 @@ import { type Provider } from '@nestjs/common';
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { FILE_REPOSITORY_TOKEN } from '../../file.constants.js';
 import { type FileRepositoryConstructor } from '../config/interfaces/file-extras.interface.js';

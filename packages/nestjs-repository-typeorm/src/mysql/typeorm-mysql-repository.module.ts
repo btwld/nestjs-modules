@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { type DynamicRepositoryModule } from '@concepta/nestjs-repository';
+import { type DynamicRepositoryModule } from '@bitwild/nestjs-repository';
 
 import { type TypeOrmProviderOptionsInterface } from '../repository/typeorm-provider-options.interface.js';
 import { type TypeOrmAdapterDefinitionInterface } from '../typeorm-adapter-definition.interface.js';

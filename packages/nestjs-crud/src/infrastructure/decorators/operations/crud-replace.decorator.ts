@@ -1,7 +1,7 @@
 import { applyDecorators, type PlainLiteralObject, Put } from '@nestjs/common';
 import { ApiHeader } from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudReplaceHandler } from '../../../application/commands/handlers/crud-replace.handler.js';
 import { CrudReplaceCommand } from '../../../application/commands/impl/crud-replace.command.js';

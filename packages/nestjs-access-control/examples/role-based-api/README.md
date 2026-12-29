@@ -27,7 +27,7 @@ grants and an actor resolver in
 - **Nobody acting, or no grant.** The demo guard lets a caller who is not
   signed in through, so the call reaches the check with nobody acting and
   gets a `403` with refusal `no-actor` (with
-  `@concepta/nestjs-authentication`, an unauthenticated call is answered
+  `@bitwild/nestjs-authentication`, an unauthenticated call is answered
   `401` first). A signed-in user with no role gets a `403` with refusal
   `no-grant`.
 

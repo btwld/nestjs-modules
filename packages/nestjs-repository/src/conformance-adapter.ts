@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository/conformance/adapter`
+ * `@bitwild/nestjs-repository/conformance/adapter`
  *
  * The repository adapter contract as a test suite: what an adapter reports,
  * how it translates reads, what it persists, and what it refuses. Every

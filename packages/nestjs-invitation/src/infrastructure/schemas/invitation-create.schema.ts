@@ -1,4 +1,4 @@
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
 
 import { type InvitationCreatableInterface } from '../../domain/interfaces/invitation-creatable.interface.js';
 

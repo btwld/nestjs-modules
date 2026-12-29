@@ -1,7 +1,7 @@
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Exception thrown when a relation's TypeORM metadata is too incomplete to

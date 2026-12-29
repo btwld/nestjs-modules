@@ -1,4 +1,4 @@
-import { type Actor } from '@concepta/nestjs-core';
+import { type Actor } from '@bitwild/nestjs-core';
 
 /**
  * What an entity's authority allowed one call. A column set that is absent

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withNamedComponent } from '@concepta/nestjs-core';
+import { withNamedComponent } from '@bitwild/nestjs-core';
 
 import { categorySchema } from './category.schema.js';
 import { tagSchema } from './tag.schema.js';

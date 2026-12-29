@@ -1,4 +1,4 @@
-import { PasswordStorageService } from '@concepta/nestjs-password';
+import { PasswordStorageService } from '@bitwild/nestjs-password';
 import { Factory } from '@concepta/typeorm-seeding';
 
 import { type UserCredentialEntityInterface } from '../../domain/interfaces/user-credential-entity.interface.js';

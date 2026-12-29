@@ -1,4 +1,4 @@
-import { CrudReadHandler } from '@concepta/nestjs-crud';
+import { CrudReadHandler } from '@bitwild/nestjs-crud';
 
 import { type CacheInterface } from '../../../../domain/interfaces/cache.interface.js';
 

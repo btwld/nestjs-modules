@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { AppRepoModuleFixture } from '../../../__tests__/fixtures/app-repo.module.fixture.js';
 import { UserCredentials } from '../../../domain/aggregates/user-credentials.js';

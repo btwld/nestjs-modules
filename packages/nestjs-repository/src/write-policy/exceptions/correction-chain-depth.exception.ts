@@ -3,7 +3,7 @@ import { HttpStatus } from '@nestjs/common';
 import {
   RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Exception thrown when `resolveCorrectionChain` finds more corrections than

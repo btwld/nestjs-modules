@@ -1,4 +1,4 @@
-import { isNumber } from '@concepta/nestjs-core';
+import { isNumber } from '@bitwild/nestjs-core';
 
 export const isStringFull = (val: unknown): val is string =>
   typeof val === 'string' && val.length > 0;

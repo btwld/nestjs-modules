@@ -1,4 +1,4 @@
-import { DomainMapper } from '@concepta/nestjs-core/aggregate';
+import { DomainMapper } from '@bitwild/nestjs-core/aggregate';
 
 import { UserCredentials } from '../../domain/aggregates/user-credentials.js';
 import { type UserCredentialEntityInterface } from '../../domain/interfaces/user-credential-entity.interface.js';

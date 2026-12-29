@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { conformsTo } from '@concepta/nestjs-core';
+import { conformsTo } from '@bitwild/nestjs-core';
 
 import { type OtpCreatableInterface } from '../../domain/interfaces/otp-creatable.interface.js';
 

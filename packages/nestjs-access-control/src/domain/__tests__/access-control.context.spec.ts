@@ -3,7 +3,7 @@ import { mock } from 'vitest-mock-extended';
 
 import { type ExecutionContext } from '@nestjs/common';
 
-import { type Actor, AppContextHost } from '@concepta/nestjs-core';
+import { type Actor, AppContextHost } from '@bitwild/nestjs-core';
 
 import { AccessControlContext } from '../access-control.context.js';
 import { type AccessQueryInterface } from '../interfaces/access-query.interface.js';

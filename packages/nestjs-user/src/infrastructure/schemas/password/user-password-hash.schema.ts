@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
-import { type PasswordStorageInterface } from '@concepta/nestjs-password';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
+import { type PasswordStorageInterface } from '@bitwild/nestjs-password';
 
 /**
  * Exported from `index.ts`; not used by any wired CRUD operation — the

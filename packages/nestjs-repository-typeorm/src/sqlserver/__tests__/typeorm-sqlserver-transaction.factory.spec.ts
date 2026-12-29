@@ -1,7 +1,7 @@
 import { type DataSource, type QueryRunner } from 'typeorm';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { TypeOrmSqlServerTransactionFactory } from '../typeorm-sqlserver-transaction.factory.js';
 import { TypeOrmSqlServerTransaction } from '../typeorm-sqlserver-transaction.js';

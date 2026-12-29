@@ -3,7 +3,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import {
   type DeepPartial,
   type HookResolverService,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { EntityNotFoundException } from '../../exceptions/entity-not-found.exception.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';

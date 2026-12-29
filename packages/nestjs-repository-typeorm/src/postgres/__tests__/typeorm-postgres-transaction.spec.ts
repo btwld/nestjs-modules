@@ -2,7 +2,7 @@ import { type DataSource, type QueryRunner } from 'typeorm';
 import { type Mock } from 'vitest';
 import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { TypeOrmPostgresTransactionFactory } from '../typeorm-postgres-transaction.factory.js';
 import { TypeOrmPostgresTransaction } from '../typeorm-postgres-transaction.js';

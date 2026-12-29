@@ -1,13 +1,13 @@
 import { CommandBus } from '@nestjs/cqrs';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 import {
   CrudBody,
   CrudContextInterface,
   CrudController,
   CrudCtx,
   CrudUpdate,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 
 import { InvitationAcceptableInterface } from '../../../../domain/interfaces/invitation-acceptable.interface.js';
 import { invitationAcceptSchema } from '../../../../infrastructure/schemas/invitation-accept.schema.js';

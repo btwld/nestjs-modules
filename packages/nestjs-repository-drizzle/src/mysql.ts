@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-drizzle/mysql`
+ * `@bitwild/nestjs-repository-drizzle/mysql`
  *
  * The Drizzle repository adapter for MySQL, through the mysql2 client: its
  * module, repository and transactions.

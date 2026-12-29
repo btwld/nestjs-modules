@@ -1,7 +1,7 @@
 import { Body, StandardSchemaValidationPipe } from '@nestjs/common';
 import { MetadataScanner } from '@nestjs/core';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudMetaview } from '../../services/crud-metaview.service.js';
 import { withEmptyBodyGuard } from '../../utils/crud-empty-body-guard.util.js';

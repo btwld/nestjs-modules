@@ -1,6 +1,6 @@
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { targetColumnsFixture } from '../../../__fixtures__/column-metadata.fixture.js';
 import { type RepositoryMetadataInterface } from '../../interfaces/repository-metadata.interface.js';

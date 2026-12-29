@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { type Type } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 
 /**
  * Assert that `call` is refused with `type`, its message naming the

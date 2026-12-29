@@ -1,4 +1,4 @@
-import { CrudDeleteCommand } from '@concepta/nestjs-crud';
+import { CrudDeleteCommand } from '@bitwild/nestjs-crud';
 
 import { type InvitationInterface } from '../../../../domain/interfaces/invitation.interface.js';
 

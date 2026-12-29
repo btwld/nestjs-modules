@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { isNil, isNumber, isObject } from '@concepta/nestjs-core';
+import { isNil, isNumber, isObject } from '@bitwild/nestjs-core';
 import {
   type EntityColumn,
   SortOrder,
   type WhereCondition,
   WhereOperator,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type CrudParamsOptionsInterface } from '../interfaces/crud-params-options.interface.js';
 import { isArrayStrings, isStringFull } from '../utils/validation.js';

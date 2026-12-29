@@ -26,7 +26,7 @@ import {
   type DeepPartial,
   RuntimeException,
   isObject,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   isWhereCondition,
   isWhereNever,
@@ -51,7 +51,7 @@ import {
   type WhereClause,
   type WhereCondition,
   WhereOperator,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TypeOrmEntityNameException } from '../exceptions/typeorm-entity-name.exception.js';
 import { TypeOrmQueryCacheException } from '../exceptions/typeorm-query-cache.exception.js';

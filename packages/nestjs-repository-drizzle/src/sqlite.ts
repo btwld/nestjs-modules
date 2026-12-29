@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-drizzle/sqlite`
+ * `@bitwild/nestjs-repository-drizzle/sqlite`
  *
  * The Drizzle repository adapter for SQLite, through better-sqlite3: its
  * module, repository and transactions.

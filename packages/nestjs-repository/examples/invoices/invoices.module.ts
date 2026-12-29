@@ -2,10 +2,10 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { CoreModule } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { CaslAuthority } from '@concepta/nestjs-repository/optional/casl';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { CaslAuthority } from '@bitwild/nestjs-repository/optional/casl';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { DemoActorGuard } from '../shared/demo-actor.guard.js';
 

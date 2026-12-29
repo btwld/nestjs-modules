@@ -1,4 +1,4 @@
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { createMockFile } from '../../../__tests__/helpers/mock.helpers.js';
 import { FileCreatedEvent } from '../../events/file-created.event.js';

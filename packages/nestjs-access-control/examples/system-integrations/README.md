@@ -16,7 +16,7 @@ customers, never their card.
   maps the key to a system and defines `{ kind: 'system', name }` as
   `ActorCtx`, immutably. It is a global guard, so it runs before the access
   check, and the check sees the system. With
-  `@concepta/nestjs-authentication`'s global JWT guard, a caller sending
+  `@bitwild/nestjs-authentication`'s global JWT guard, a caller sending
   only a key is refused (`401`) by that guard, whatever order the two run
   in: mark the routes it
   serves `@AuthPublic({ optional: true })`, or turn the global guard off

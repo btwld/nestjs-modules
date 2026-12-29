@@ -1,4 +1,4 @@
-import { CrudCreateCommand } from '@concepta/nestjs-crud';
+import { CrudCreateCommand } from '@bitwild/nestjs-crud';
 
 import { type CacheCreatableInterface } from '../../../../domain/interfaces/cache-creatable.interface.js';
 import { type CacheInterface } from '../../../../domain/interfaces/cache.interface.js';

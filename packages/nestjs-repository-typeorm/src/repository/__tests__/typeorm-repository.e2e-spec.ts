@@ -7,7 +7,7 @@ import {
   getDynamicRepositoryToken,
   OptimisticLockException,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { TEST_ENTITY_TOKEN } from '../../__fixtures__/repository/config/test.constants.fixture.js';

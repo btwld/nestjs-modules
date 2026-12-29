@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withNamedComponent } from '@concepta/nestjs-core';
+import { withNamedComponent } from '@bitwild/nestjs-core';
 
 /**
  * Zod equivalent of the legacy `User` class, shaped to match the canonical

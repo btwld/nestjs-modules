@@ -1,7 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command } from '@nestjs/cqrs';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 
 import { type Cache } from '../../../domain/aggregates/cache.js';
 import { type CacheCreatableInterface } from '../../../domain/interfaces/cache-creatable.interface.js';

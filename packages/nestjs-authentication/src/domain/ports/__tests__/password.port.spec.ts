@@ -5,7 +5,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import {
   type ReferenceId,
   type ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type ValidateUnknownPasswordCommandInterface } from '../interfaces/validate-unknown-password-command.interface.js';
 import {

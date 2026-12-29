@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import {
   type ConformanceTestApiInterface,
   tagConformanceSections,
-} from '@concepta/nestjs-repository/conformance/adapter';
+} from '@bitwild/nestjs-repository/conformance/adapter';
 
 /** The adapter-contract claims each conformance section checks. */
 const SECTION_CLAIMS: Readonly<Record<string, readonly string[]>> = {

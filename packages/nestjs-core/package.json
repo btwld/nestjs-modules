@@ -1,7 +1,7 @@
 {
-  "name": "@concepta/nestjs-core",
-  "version": "8.0.0-alpha.17",
-  "description": "Rockets App - Core framework module for Rockets applications",
+  "name": "@bitwild/nestjs-core",
+  "version": "0.1.0-alpha.1",
+  "description": "Core module for Bitwild's NestJS modules",
   "type": "module",
   "engines": {
     "node": ">=22.12"

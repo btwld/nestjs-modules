@@ -1,7 +1,7 @@
 import {
   toMilliseconds,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { CacheInvalidExpiredDateException } from '../exceptions/cache-invalid-expired-date.exception.js';
 

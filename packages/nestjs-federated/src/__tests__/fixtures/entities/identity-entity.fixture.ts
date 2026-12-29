@@ -1,6 +1,6 @@
 import { Entity, JoinColumn, ManyToOne } from 'typeorm';
 
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { IdentitySqliteEntity } from '../../../infrastructure/persistence/typeorm/identity-sqlite.entity.js';
 

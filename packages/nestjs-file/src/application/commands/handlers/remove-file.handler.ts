@@ -1,12 +1,12 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 import {
   OptimisticLockException,
   TransactionScope,
   TrxCtx,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { File } from '../../../domain/aggregates/file.js';
 import { FileLifecycleService } from '../../../domain/services/file-lifecycle.service.js';

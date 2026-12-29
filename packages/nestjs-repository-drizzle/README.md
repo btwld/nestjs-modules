@@ -1,17 +1,17 @@
-# @concepta/nestjs-repository-drizzle
+# @bitwild/nestjs-repository-drizzle
 
-Drizzle adapters for `@concepta/nestjs-repository`. Import the adapter for your
+Drizzle adapters for `@bitwild/nestjs-repository`. Import the adapter for your
 database (`/postgres`, `/mysql`, `/mariadb` or `/sqlite`), register your
 Drizzle tables with it, and you get repositories that run on the
 `@nestjs/drizzle` connection's transactions.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-repository-drizzle)](https://www.npmjs.com/package/@concepta/nestjs-repository-drizzle)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-repository-drizzle)](https://www.npmjs.com/package/@concepta/nestjs-repository-drizzle)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-repository-drizzle)](https://www.npmjs.com/package/@bitwild/nestjs-repository-drizzle)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-repository-drizzle)](https://www.npmjs.com/package/@bitwild/nestjs-repository-drizzle)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-repository-drizzle%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-repository-drizzle%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -27,10 +27,10 @@ Drizzle tables with it, and you get repositories that run on the
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-repository-drizzle @concepta/nestjs-repository @concepta/nestjs-core @nestjs/common @nestjs/core @nestjs/drizzle drizzle-orm pg
+yarn add @bitwild/nestjs-repository-drizzle @bitwild/nestjs-repository @bitwild/nestjs-core @nestjs/common @nestjs/core @nestjs/drizzle drizzle-orm pg
 ```
 
-Install every `@concepta` package at the same version.
+Install every `@bitwild/nestjs-*` package at the same version.
 
 Replace `pg` with your database's client from
 [Choose Your Adapter](#choose-your-adapter).
@@ -52,10 +52,10 @@ NestJS 12.
 
 | Database | Client | Import from | Register |
 | --- | --- | --- | --- |
-| Postgres 16 | `pg` | `@concepta/nestjs-repository-drizzle/postgres` | `DrizzlePostgresRepositoryModule` |
-| MySQL 8.4 | `mysql2` | `@concepta/nestjs-repository-drizzle/mysql` | `DrizzleMysqlRepositoryModule` |
-| MariaDB 11.4 | `mysql2` | `@concepta/nestjs-repository-drizzle/mariadb` | `DrizzleMariadbRepositoryModule` |
-| SQLite | `better-sqlite3` | `@concepta/nestjs-repository-drizzle/sqlite` | `DrizzleSqliteRepositoryModule` |
+| Postgres 16 | `pg` | `@bitwild/nestjs-repository-drizzle/postgres` | `DrizzlePostgresRepositoryModule` |
+| MySQL 8.4 | `mysql2` | `@bitwild/nestjs-repository-drizzle/mysql` | `DrizzleMysqlRepositoryModule` |
+| MariaDB 11.4 | `mysql2` | `@bitwild/nestjs-repository-drizzle/mariadb` | `DrizzleMariadbRepositoryModule` |
+| SQLite | `better-sqlite3` | `@bitwild/nestjs-repository-drizzle/sqlite` | `DrizzleSqliteRepositoryModule` |
 
 The sections below list what differs per database; everything else in this
 README applies to all four. A connection of another database stops startup
@@ -189,8 +189,8 @@ import { Module } from '@nestjs/common';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { DrizzlePostgresRepositoryModule } from '@concepta/nestjs-repository-drizzle/postgres';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { DrizzlePostgresRepositoryModule } from '@bitwild/nestjs-repository-drizzle/postgres';
 
 export const books = pgTable('books', {
   id: uuid().primaryKey().defaultRandom(),
@@ -283,7 +283,7 @@ registration the row scope the table needs.
 
 ```ts
 import { Injectable } from '@nestjs/common';
-import { InjectDynamicRepository, type RepositoryInterface } from '@concepta/nestjs-repository';
+import { InjectDynamicRepository, type RepositoryInterface } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class BookService {
@@ -405,7 +405,7 @@ Pass the `ctx` from `TransactionScope.run()` or `@Transactional()` and the
 call joins that transaction:
 
 ```ts
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class BookService {
@@ -446,8 +446,8 @@ transaction a run opens on the connection starts by setting those values,
 read from the caller's context.
 
 ```ts
-import { RepositoryModule, RowScopeCtx } from '@concepta/nestjs-repository';
-import { DrizzlePostgresRepositoryModule } from '@concepta/nestjs-repository-drizzle/postgres';
+import { RepositoryModule, RowScopeCtx } from '@bitwild/nestjs-repository';
+import { DrizzlePostgresRepositoryModule } from '@bitwild/nestjs-repository-drizzle/postgres';
 
 RepositoryModule.forRoot({
   adapters: [
@@ -477,9 +477,9 @@ policies. An `undefined` value is skipped.
 What you get: each transaction a run opens on the connection sets these
 values before any of your queries run, with `set_config(name, value, true)`.
 That includes `@Transactional()`, `TransactionScope.run()` and
-`runReadOnly()`, and the runs other Rockets modules open themselves. The
-values end with the transaction, so the next request on a pooled connection
-starts with none. If a setting fails, the transaction is
+`runReadOnly()`, and the runs other `@bitwild/nestjs-*` modules open
+themselves. The values end with the transaction, so the next request on a
+pooled connection starts with none. If a setting fails, the transaction is
 rolled back and you get the error.
 
 ### Policies
@@ -535,21 +535,21 @@ create role app_admin login password '...' bypassrls;
 
 | Exception | Package | Description |
 | --- | --- | --- |
-| `RepositoryDatabaseException` | `@concepta/nestjs-repository` | A query the database failed. `context.database` is `postgres`, `mysql`, `mariadb` or `sqlite`; `context.code` is the database client's `code` (`'23505'` on Postgres, `'ER_DUP_ENTRY'` on MySQL, `'SQLITE_CONSTRAINT_PRIMARYKEY'` on SQLite), or its `errno` when it has no `code`. The message is the database's own: it never holds the query, though it may quote a value the database rejected |
-| `RepositoryQueryException` | `@concepta/nestjs-repository` | Any other error a repository call raised (wraps the original error) |
-| `OptimisticLockException` | `@concepta/nestjs-repository` | A write targeted a stale version — see [Versions](#versions) |
-| `DrizzleUnsupportedDatabaseException` | `@concepta/nestjs-repository-drizzle` | At startup: a connection is not a database its adapter is for |
-| `DrizzleSingleConnectionException` | `@concepta/nestjs-repository-drizzle` | At startup: a node-postgres or mysql2 connection is a single connection, not a pool |
+| `RepositoryDatabaseException` | `@bitwild/nestjs-repository` | A query the database failed. `context.database` is `postgres`, `mysql`, `mariadb` or `sqlite`; `context.code` is the database client's `code` (`'23505'` on Postgres, `'ER_DUP_ENTRY'` on MySQL, `'SQLITE_CONSTRAINT_PRIMARYKEY'` on SQLite), or its `errno` when it has no `code`. The message is the database's own: it never holds the query, though it may quote a value the database rejected |
+| `RepositoryQueryException` | `@bitwild/nestjs-repository` | Any other error a repository call raised (wraps the original error) |
+| `OptimisticLockException` | `@bitwild/nestjs-repository` | A write targeted a stale version — see [Versions](#versions) |
+| `DrizzleUnsupportedDatabaseException` | `@bitwild/nestjs-repository-drizzle` | At startup: a connection is not a database its adapter is for |
+| `DrizzleSingleConnectionException` | `@bitwild/nestjs-repository-drizzle` | At startup: a node-postgres or mysql2 connection is a single connection, not a pool |
 
 The repository's own exceptions are listed in the
-[`@concepta/nestjs-repository` README](../nestjs-repository/README.md#exceptions).
+[`@bitwild/nestjs-repository` README](../nestjs-repository/README.md#exceptions).
 
 ## Entry Points
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-repository-drizzle` | `DrizzleProviderOptionsInterface`, `DrizzleRepositoryOptions`, `DRIZZLE_DEFAULT_CONNECTION_NAME`, `DrizzleUnsupportedDatabaseException`, `DrizzleSingleConnectionException` |
-| `@concepta/nestjs-repository-drizzle/postgres` | `DrizzlePostgresRepositoryModule`, `DrizzlePostgresAdapterOptionsInterface`, `DrizzlePostgresTransactionSettingsResolver`, `DrizzlePostgresTransactionSettings`, `DrizzlePostgresRepository`, `DrizzleRepositoryOptions`, `DrizzlePostgresTransaction`, `DrizzlePostgresTransactionFactory`, `DrizzlePostgresClient` |
-| `@concepta/nestjs-repository-drizzle/mysql` | `DrizzleMysqlRepositoryModule`, `DrizzleMysqlRepository`, `DrizzleRepositoryOptions`, `DrizzleMysqlTransaction`, `DrizzleMysqlTransactionFactory`, `DrizzleMysqlClient` |
-| `@concepta/nestjs-repository-drizzle/mariadb` | `DrizzleMariadbRepositoryModule`, `DrizzleMariadbRepository`, `DrizzleRepositoryOptions`, `DrizzleMysqlTransaction`, `DrizzleMysqlTransactionFactory`, `DrizzleMysqlClient` |
-| `@concepta/nestjs-repository-drizzle/sqlite` | `DrizzleSqliteRepositoryModule`, `DrizzleSqliteRepository`, `DrizzleRepositoryOptions`, `DrizzleSqliteTransaction`, `DrizzleSqliteTransactionFactory`, `DrizzleSqliteClient` |
+| `@bitwild/nestjs-repository-drizzle` | `DrizzleProviderOptionsInterface`, `DrizzleRepositoryOptions`, `DRIZZLE_DEFAULT_CONNECTION_NAME`, `DrizzleUnsupportedDatabaseException`, `DrizzleSingleConnectionException` |
+| `@bitwild/nestjs-repository-drizzle/postgres` | `DrizzlePostgresRepositoryModule`, `DrizzlePostgresAdapterOptionsInterface`, `DrizzlePostgresTransactionSettingsResolver`, `DrizzlePostgresTransactionSettings`, `DrizzlePostgresRepository`, `DrizzleRepositoryOptions`, `DrizzlePostgresTransaction`, `DrizzlePostgresTransactionFactory`, `DrizzlePostgresClient` |
+| `@bitwild/nestjs-repository-drizzle/mysql` | `DrizzleMysqlRepositoryModule`, `DrizzleMysqlRepository`, `DrizzleRepositoryOptions`, `DrizzleMysqlTransaction`, `DrizzleMysqlTransactionFactory`, `DrizzleMysqlClient` |
+| `@bitwild/nestjs-repository-drizzle/mariadb` | `DrizzleMariadbRepositoryModule`, `DrizzleMariadbRepository`, `DrizzleRepositoryOptions`, `DrizzleMysqlTransaction`, `DrizzleMysqlTransactionFactory`, `DrizzleMysqlClient` |
+| `@bitwild/nestjs-repository-drizzle/sqlite` | `DrizzleSqliteRepositoryModule`, `DrizzleSqliteRepository`, `DrizzleRepositoryOptions`, `DrizzleSqliteTransaction`, `DrizzleSqliteTransactionFactory`, `DrizzleSqliteClient` |

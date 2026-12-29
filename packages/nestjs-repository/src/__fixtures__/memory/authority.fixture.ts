@@ -8,7 +8,7 @@ import {
   type AuthorityDecision,
   type AuthorityInterface,
   type AuthorityRequestInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Decisions keyed `<actor key> <subject> <action>`, e.g.

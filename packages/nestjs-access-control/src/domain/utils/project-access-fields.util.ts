@@ -1,4 +1,4 @@
-import { isPage } from '@concepta/nestjs-core';
+import { isPage } from '@bitwild/nestjs-core';
 
 import {
   normalizeAccessFieldPath,

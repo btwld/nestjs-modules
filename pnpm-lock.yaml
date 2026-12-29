@@ -114,6 +114,12 @@ importers:
 
   .:
     devDependencies:
+      '@bitwild/nestjs-repository':
+        specifier: workspace:*
+        version: link:packages/nestjs-repository
+      '@bitwild/nestjs-repository-typeorm':
+        specifier: workspace:*
+        version: link:packages/nestjs-repository-typeorm
       '@commitlint/cli':
         specifier: ^19.8.1
         version: 19.8.1(@types/node@20.19.43)(typescript@5.9.3)
@@ -123,12 +129,6 @@ importers:
       '@concepta/eslint-config':
         specifier: 2.0.0-alpha.4
         version: 2.0.0-alpha.4(@darraghor/eslint-plugin-nestjs-typed@6.18.0(@typescript-eslint/parser@8.70.0(eslint@9.39.5(jiti@2.6.1)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3))(class-validator@0.15.1)(eslint-import-resolver-node@0.3.10(supports-color@7.2.0))(eslint@9.39.5(jiti@2.6.1)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3))(eslint@9.39.5(jiti@2.6.1)(supports-color@7.2.0))(prettier@3.9.6)(supports-color@7.2.0)(typescript@5.9.3)
-      '@concepta/nestjs-repository':
-        specifier: workspace:*
-        version: link:packages/nestjs-repository
-      '@concepta/nestjs-repository-typeorm':
-        specifier: workspace:*
-        version: link:packages/nestjs-repository-typeorm
       '@concepta/prettier-config':
         specifier: 2.0.0-alpha.4
         version: 2.0.0-alpha.4(prettier@3.9.6)
@@ -258,26 +258,26 @@ importers:
 
   packages/nestjs-access-control:
     dependencies:
+      '@bitwild/nestjs-core':
+        specifier: workspace:*
+        version: link:../nestjs-core
       '@casl/ability':
         specifier: ^7.1.1
         version: 7.1.1
-      '@concepta/nestjs-core':
-        specifier: workspace:*
-        version: link:../nestjs-core
       rxjs:
         specifier: ^7.8.1
         version: 7.8.2
     devDependencies:
-      '@concepta/nestjs-authentication':
+      '@bitwild/nestjs-authentication':
         specifier: workspace:*
         version: link:../nestjs-authentication
-      '@concepta/nestjs-crud':
+      '@bitwild/nestjs-crud':
         specifier: workspace:*
         version: link:../nestjs-crud
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@nestjs/common':
@@ -319,13 +319,13 @@ importers:
 
   packages/nestjs-authentication:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-password':
+      '@bitwild/nestjs-password':
         specifier: workspace:*
         version: link:../nestjs-password
-      '@concepta/nestjs-user':
+      '@bitwild/nestjs-user':
         specifier: workspace:*
         version: link:../nestjs-user
       '@nestjs/jwt':
@@ -362,10 +362,10 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-crud':
+      '@bitwild/nestjs-crud':
         specifier: workspace:*
         version: link:../nestjs-crud
-      '@concepta/nestjs-otp':
+      '@bitwild/nestjs-otp':
         specifier: workspace:*
         version: link:../nestjs-otp
       '@nestjs/common':
@@ -416,10 +416,10 @@ importers:
 
   packages/nestjs-cache:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       typeorm:
@@ -429,10 +429,10 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-crud':
+      '@bitwild/nestjs-crud':
         specifier: workspace:*
         version: link:../nestjs-crud
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@concepta/typeorm-seeding':
@@ -523,10 +523,10 @@ importers:
 
   packages/nestjs-crud:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       '@standard-schema/spec':
@@ -548,7 +548,7 @@ importers:
       '@apidevtools/swagger-parser':
         specifier: ^12.1.0
         version: 12.1.0(openapi-types@12.1.3)
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@concepta/typeorm-seeding':
@@ -593,10 +593,10 @@ importers:
 
   packages/nestjs-federated:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       rxjs:
@@ -609,7 +609,7 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@nestjs/common':
@@ -633,10 +633,10 @@ importers:
 
   packages/nestjs-file:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       rxjs:
@@ -649,7 +649,7 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@concepta/typeorm-seeding':
@@ -682,10 +682,10 @@ importers:
 
   packages/nestjs-invitation:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       rxjs:
@@ -698,19 +698,19 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-crud':
+      '@bitwild/nestjs-crud':
         specifier: workspace:*
         version: link:../nestjs-crud
-      '@concepta/nestjs-otp':
+      '@bitwild/nestjs-otp':
         specifier: workspace:*
         version: link:../nestjs-otp
-      '@concepta/nestjs-password':
+      '@bitwild/nestjs-password':
         specifier: workspace:*
         version: link:../nestjs-password
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
-      '@concepta/nestjs-user':
+      '@bitwild/nestjs-user':
         specifier: workspace:*
         version: link:../nestjs-user
       '@concepta/typeorm-seeding':
@@ -749,10 +749,10 @@ importers:
 
   packages/nestjs-otp:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       '@standard-schema/spec':
@@ -768,7 +768,7 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@concepta/typeorm-seeding':
@@ -801,7 +801,7 @@ importers:
 
   packages/nestjs-password:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
       '@types/zxcvbn':
@@ -838,7 +838,7 @@ importers:
 
   packages/nestjs-repository:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
       '@tsyche/membrane':
@@ -872,10 +872,10 @@ importers:
 
   packages/nestjs-repository-drizzle:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
     devDependencies:
@@ -915,10 +915,10 @@ importers:
 
   packages/nestjs-repository-typeorm:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
     devDependencies:
@@ -973,10 +973,10 @@ importers:
 
   packages/nestjs-role:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       typeorm:
@@ -986,10 +986,10 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-crud':
+      '@bitwild/nestjs-crud':
         specifier: workspace:*
         version: link:../nestjs-crud
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@concepta/typeorm-seeding':
@@ -1025,13 +1025,13 @@ importers:
 
   packages/nestjs-user:
     dependencies:
-      '@concepta/nestjs-core':
+      '@bitwild/nestjs-core':
         specifier: workspace:*
         version: link:../nestjs-core
-      '@concepta/nestjs-password':
+      '@bitwild/nestjs-password':
         specifier: workspace:*
         version: link:../nestjs-password
-      '@concepta/nestjs-repository':
+      '@bitwild/nestjs-repository':
         specifier: workspace:*
         version: link:../nestjs-repository
       typeorm:
@@ -1041,10 +1041,10 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
-      '@concepta/nestjs-crud':
+      '@bitwild/nestjs-crud':
         specifier: workspace:*
         version: link:../nestjs-crud
-      '@concepta/nestjs-repository-typeorm':
+      '@bitwild/nestjs-repository-typeorm':
         specifier: workspace:*
         version: link:../nestjs-repository-typeorm
       '@concepta/typeorm-seeding':

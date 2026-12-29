@@ -2,7 +2,7 @@ import { type StandardSchemaV1 } from '@standard-schema/spec';
 
 import { HttpStatus } from '@nestjs/common';
 
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 import { OtpException } from './otp.exception.js';
 

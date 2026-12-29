@@ -1,4 +1,4 @@
-import { CrudListQuery } from '@concepta/nestjs-crud';
+import { CrudListQuery } from '@bitwild/nestjs-crud';
 
 import { type RoleInterface } from '../../../../domain/interfaces/role.interface.js';
 

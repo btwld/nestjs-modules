@@ -1,6 +1,6 @@
-# @concepta/nestjs-repository-typeorm
+# @bitwild/nestjs-repository-typeorm
 
-TypeORM adapters for `@concepta/nestjs-repository`. Import the adapter for your
+TypeORM adapters for `@bitwild/nestjs-repository`. Import the adapter for your
 database (`/postgres`, `/mysql`, `/mariadb`, `/oracle`, `/sqlserver` or
 `/sqlite`): it gives you a module to register your entities with,
 repositories that run on your data source's transactions, and base entities
@@ -8,11 +8,11 @@ with audit columns and a version.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-repository-typeorm)](https://www.npmjs.com/package/@concepta/nestjs-repository-typeorm)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-repository-typeorm)](https://www.npmjs.com/package/@concepta/nestjs-repository-typeorm)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-repository-typeorm)](https://www.npmjs.com/package/@bitwild/nestjs-repository-typeorm)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-repository-typeorm)](https://www.npmjs.com/package/@bitwild/nestjs-repository-typeorm)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-repository-typeorm%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-repository-typeorm%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -34,10 +34,10 @@ with audit columns and a version.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-repository-typeorm @concepta/nestjs-repository @concepta/nestjs-core @nestjs/common @nestjs/core @nestjs/typeorm typeorm pg
+yarn add @bitwild/nestjs-repository-typeorm @bitwild/nestjs-repository @bitwild/nestjs-core @nestjs/common @nestjs/core @nestjs/typeorm typeorm pg
 ```
 
-Install every `@concepta` package at the same version.
+Install every `@bitwild/nestjs-*` package at the same version.
 
 Replace `pg` with your database's client from
 [Choose Your Adapter](#choose-your-adapter).
@@ -60,12 +60,12 @@ NestJS 12.
 
 | Database | Client | Import from | Register | Extend |
 | --- | --- | --- | --- | --- |
-| Postgres 16 | `pg` | `@concepta/nestjs-repository-typeorm/postgres` | `TypeOrmPostgresRepositoryModule` | `CommonPostgresEntity`, … |
-| MySQL 8.4 | `mysql2` | `@concepta/nestjs-repository-typeorm/mysql` | `TypeOrmMysqlRepositoryModule` | `CommonMysqlEntity`, … |
-| MariaDB 11.4 | `mysql2` | `@concepta/nestjs-repository-typeorm/mariadb` | `TypeOrmMariadbRepositoryModule` | `CommonMariadbEntity`, … |
-| Oracle 23ai | `oracledb` | `@concepta/nestjs-repository-typeorm/oracle` | `TypeOrmOracleRepositoryModule` | `CommonOracleEntity`, … |
-| SQL Server 2025 | `mssql` | `@concepta/nestjs-repository-typeorm/sqlserver` | `TypeOrmSqlServerRepositoryModule` | `CommonSqlServerEntity`, … |
-| SQLite | `better-sqlite3` | `@concepta/nestjs-repository-typeorm/sqlite` | `TypeOrmSqliteRepositoryModule` | `CommonSqliteEntity`, … |
+| Postgres 16 | `pg` | `@bitwild/nestjs-repository-typeorm/postgres` | `TypeOrmPostgresRepositoryModule` | `CommonPostgresEntity`, … |
+| MySQL 8.4 | `mysql2` | `@bitwild/nestjs-repository-typeorm/mysql` | `TypeOrmMysqlRepositoryModule` | `CommonMysqlEntity`, … |
+| MariaDB 11.4 | `mysql2` | `@bitwild/nestjs-repository-typeorm/mariadb` | `TypeOrmMariadbRepositoryModule` | `CommonMariadbEntity`, … |
+| Oracle 23ai | `oracledb` | `@bitwild/nestjs-repository-typeorm/oracle` | `TypeOrmOracleRepositoryModule` | `CommonOracleEntity`, … |
+| SQL Server 2025 | `mssql` | `@bitwild/nestjs-repository-typeorm/sqlserver` | `TypeOrmSqlServerRepositoryModule` | `CommonSqlServerEntity`, … |
+| SQLite | `better-sqlite3` | `@bitwild/nestjs-repository-typeorm/sqlite` | `TypeOrmSqliteRepositoryModule` | `CommonSqliteEntity`, … |
 
 The sections below list what differs per database; everything else in this
 README applies to all six. An entity registered on a data source of another
@@ -207,8 +207,8 @@ with the entities it serves:
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Module({
   imports: [
@@ -281,8 +281,8 @@ through the repository registered for it.
 
 ```ts
 import { Injectable } from '@nestjs/common';
-import { InjectDynamicRepository } from '@concepta/nestjs-repository';
-import { TypeOrmRepository } from '@concepta/nestjs-repository-typeorm';
+import { InjectDynamicRepository } from '@bitwild/nestjs-repository';
+import { TypeOrmRepository } from '@bitwild/nestjs-repository-typeorm';
 
 @Injectable()
 export class OrderService {
@@ -511,12 +511,12 @@ export class OrderLine {
 ```
 
 Both `order` and `lines` then report both column pairs, so either side can be
-joined. See "Relations and row scope" in the `@concepta/nestjs-repository`
+joined. See "Relations and row scope" in the `@bitwild/nestjs-repository`
 README.
 
 ## WhereClause Translation
 
-Every `WhereClause` from `@concepta/nestjs-repository` translates.
+Every `WhereClause` from `@bitwild/nestjs-repository` translates.
 
 ### Supported Operators
 
@@ -557,11 +557,11 @@ Whether case matters is your database's decision — see
 
 ### Using the Where Builder
 
-The `Where` helper from `@concepta/nestjs-repository` builds `WhereClause`
+The `Where` helper from `@bitwild/nestjs-repository` builds `WhereClause`
 objects that `TypeOrmRepository` translates automatically:
 
 ```ts
-import { Where } from '@concepta/nestjs-repository';
+import { Where } from '@bitwild/nestjs-repository';
 
 // Static API
 const orders = await orderRepo.find(
@@ -616,7 +616,7 @@ Pass the `ctx` from `TransactionScope.run()` or `@Transactional()` and the
 call joins that transaction:
 
 ```ts
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class OrderService {
@@ -650,8 +650,8 @@ transaction a run opens on the data source starts by setting those values,
 read from the caller's context.
 
 ```ts
-import { RepositoryModule, RowScopeCtx } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { RepositoryModule, RowScopeCtx } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 RepositoryModule.forRoot({
   adapters: [
@@ -681,9 +681,9 @@ policies. An `undefined` value is skipped.
 What you get: each transaction a run opens on the data source sets these
 values before any of your queries run, with `set_config(name, value, true)`.
 That includes `@Transactional()`, `TransactionScope.run()` and
-`runReadOnly()`, and the runs other Rockets modules open themselves. The
-values end with the transaction, so the next request on a pooled connection
-starts with none. If a setting fails, the transaction is
+`runReadOnly()`, and the runs other `@bitwild/nestjs-*` modules open
+themselves. The values end with the transaction, so the next request on a
+pooled connection starts with none. If a setting fails, the transaction is
 rolled back and you get the error.
 
 ### Policies
@@ -766,8 +766,8 @@ opens on the data source starts by setting those values, read from the
 caller's context.
 
 ```ts
-import { RepositoryModule, RowScopeCtx } from '@concepta/nestjs-repository';
-import { TypeOrmOracleRepositoryModule } from '@concepta/nestjs-repository-typeorm/oracle';
+import { RepositoryModule, RowScopeCtx } from '@bitwild/nestjs-repository';
+import { TypeOrmOracleRepositoryModule } from '@bitwild/nestjs-repository-typeorm/oracle';
 
 RepositoryModule.forRoot({
   adapters: [
@@ -891,8 +891,8 @@ a run opens on the data source starts by setting those values in the
 session context, read from the caller's context.
 
 ```ts
-import { RepositoryModule, RowScopeCtx } from '@concepta/nestjs-repository';
-import { TypeOrmSqlServerRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlserver';
+import { RepositoryModule, RowScopeCtx } from '@bitwild/nestjs-repository';
+import { TypeOrmSqlServerRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlserver';
 
 RepositoryModule.forRoot({
   adapters: [
@@ -977,7 +977,7 @@ the pool hands to the next request still carries the last caller's tenant.
 
 ## Repository Hooks
 
-`TypeOrmRepository` runs repository hooks from `@concepta/nestjs-repository`
+`TypeOrmRepository` runs repository hooks from `@bitwild/nestjs-repository`
 at each operation lifecycle stage. Both high-level semantic hooks and
 fine-grained hooks fire automatically.
 
@@ -1029,7 +1029,7 @@ falls in. SQLite stamps whole seconds, which a `Date` holds exactly.
 
 ```ts
 import { Entity, Column } from 'typeorm';
-import { CommonPostgresEntity } from '@concepta/nestjs-repository-typeorm/postgres';
+import { CommonPostgresEntity } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Entity()
 export class OrderEntity extends CommonPostgresEntity {
@@ -1047,7 +1047,7 @@ This gives `OrderEntity` the `id`, `dateCreated`, `dateUpdated`,
 ### Append-Only Base Entities
 
 For an entity registered with an append-only `writePolicy` (see Write Policy
-in the `@concepta/nestjs-repository` README), extend your adapter's
+in the `@bitwild/nestjs-repository` README), extend your adapter's
 `AppendOnly<Database>Entity` instead. Each has a generated UUID `id` and
 `dateCreated`, and nothing that implies a row can change. The `Audit*` and
 `Common*` entities are refused at startup on an append-only entity, because
@@ -1055,7 +1055,7 @@ their `dateDeleted` column could never be set.
 
 ```ts
 import { Entity, Column } from 'typeorm';
-import { AppendOnlyPostgresEntity } from '@concepta/nestjs-repository-typeorm/postgres';
+import { AppendOnlyPostgresEntity } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Entity()
 export class StatementItemEntity extends AppendOnlyPostgresEntity {
@@ -1074,7 +1074,7 @@ give `correctedId` a unique index and a self-referencing foreign key:
 
 ```ts
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { AppendOnlyPostgresEntity } from '@concepta/nestjs-repository-typeorm/postgres';
+import { AppendOnlyPostgresEntity } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Entity()
 @Index(['correctedId'], { unique: true })
@@ -1106,7 +1106,7 @@ adapter's `Activity<Database>Entity` and register it append-only:
 
 ```ts
 import { Column, Entity } from 'typeorm';
-import { ActivityPostgresEntity } from '@concepta/nestjs-repository-typeorm/postgres';
+import { ActivityPostgresEntity } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Entity()
 export class Activity extends ActivityPostgresEntity {
@@ -1127,7 +1127,7 @@ bytes, and a JavaScript `bigint` fails the write.
 
 ## Durable Messaging
 
-`TypeOrmDurable`, from `@concepta/nestjs-repository-typeorm/optional/outbox`,
+`TypeOrmDurable`, from `@bitwild/nestjs-repository-typeorm/optional/outbox`,
 gives a TypeORM registration durable messaging through
 `DurableMessagingModule` (see the `nestjs-repository` README). It builds the
 [`@nestjs/outbox`](https://www.npmjs.com/package/@nestjs/outbox) store on the
@@ -1143,10 +1143,10 @@ yarn add @nestjs/outbox
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { DurableMessagingModule } from '@concepta/nestjs-repository/optional/outbox';
-import { TypeOrmDurable } from '@concepta/nestjs-repository-typeorm/optional/outbox';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { DurableMessagingModule } from '@bitwild/nestjs-repository/optional/outbox';
+import { TypeOrmDurable } from '@bitwild/nestjs-repository-typeorm/optional/outbox';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 @Module({
   imports: [
@@ -1212,8 +1212,8 @@ export class OrderPlacedHandler {
 An inbound webhook works the same way: in your transaction, call
 `durable.once` with the provider's delivery id as the message id.
 
-To make a Rockets package's own write durable, wrap the package call in your
-own scope and publish beside it; the package's `run()` joins your scope:
+To make a `@bitwild/nestjs-*` package's own write durable, wrap the package
+call in your own scope and publish beside it; the package's `run()` joins your scope:
 
 ```ts
 await this.txScope.run(ctx, async (txCtx) => {
@@ -1251,26 +1251,26 @@ Requirements and limits:
 
 | Exception | Package | Description |
 | --- | --- | --- |
-| `RepositoryQueryException` | `@concepta/nestjs-repository` | Repository query error (wraps original error) |
-| `RepositoryDatabaseException` | `@concepta/nestjs-repository` | A query the database failed. `context.database` names the database (`postgres`, `mysql`, `mariadb`, `oracle`, `sqlserver`, `sqlite`); `context.code` is the database client's `code` (`'ORA-00001'` on Oracle), or its `errno` when it has no `code`; on SQL Server, the error number (`2627`, `2601`) |
-| `OptimisticLockException` | `@concepta/nestjs-repository` | An `update`, `replace`, `delete`, `softDelete` or `restore` targeted a stale version — see [Optimistic Locking](#optimistic-locking) |
-| `SoftDeletedImmutableException` | `@concepta/nestjs-repository` | A write targeted a soft-deleted row — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
-| `EntityAlreadyExistsException` | `@concepta/nestjs-repository` | A `create` supplied a primary key that already names a row |
-| `EntityNotFoundException` | `@concepta/nestjs-repository` | An `update`, `replace`, `delete` or `deleteMany` named a row that is no longer stored |
-| `PrimaryKeyImmutableException` | `@concepta/nestjs-repository` | An `update`/`replace` carried data that would change the primary key |
-| `TypeOrmUnsupportedDatabaseException` | `@concepta/nestjs-repository-typeorm` | At startup: an entity is registered on a data source of a database its adapter isn't for |
-| `TypeOrmQueryCacheException` | `@concepta/nestjs-repository-typeorm` | At startup: an entity is registered on a data source that caches every query (`cache.alwaysEnabled`) |
+| `RepositoryQueryException` | `@bitwild/nestjs-repository` | Repository query error (wraps original error) |
+| `RepositoryDatabaseException` | `@bitwild/nestjs-repository` | A query the database failed. `context.database` names the database (`postgres`, `mysql`, `mariadb`, `oracle`, `sqlserver`, `sqlite`); `context.code` is the database client's `code` (`'ORA-00001'` on Oracle), or its `errno` when it has no `code`; on SQL Server, the error number (`2627`, `2601`) |
+| `OptimisticLockException` | `@bitwild/nestjs-repository` | An `update`, `replace`, `delete`, `softDelete` or `restore` targeted a stale version — see [Optimistic Locking](#optimistic-locking) |
+| `SoftDeletedImmutableException` | `@bitwild/nestjs-repository` | A write targeted a soft-deleted row — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
+| `EntityAlreadyExistsException` | `@bitwild/nestjs-repository` | A `create` supplied a primary key that already names a row |
+| `EntityNotFoundException` | `@bitwild/nestjs-repository` | An `update`, `replace`, `delete` or `deleteMany` named a row that is no longer stored |
+| `PrimaryKeyImmutableException` | `@bitwild/nestjs-repository` | An `update`/`replace` carried data that would change the primary key |
+| `TypeOrmUnsupportedDatabaseException` | `@bitwild/nestjs-repository-typeorm` | At startup: an entity is registered on a data source of a database its adapter isn't for |
+| `TypeOrmQueryCacheException` | `@bitwild/nestjs-repository-typeorm` | At startup: an entity is registered on a data source that caches every query (`cache.alwaysEnabled`) |
 | `TypeOrmRelationMetadataException` | Not exported; its `errorCode` is `TYPEORM_RELATION_METADATA_ERROR` | At startup: a relation lacks its `@JoinColumn` or its inverse side |
 
 ## Entry Points
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-repository-typeorm` | The abstract base every adapter extends: `TypeOrmRepository`, `TypeOrmTransaction`, `TypeOrmTransactionFactory`, plus `TypeOrmRepositoryOptions`, `TypeOrmProviderOptionsInterface`, `TypeOrmUnsupportedDatabaseException` and `TypeOrmQueryCacheException` |
-| `@concepta/nestjs-repository-typeorm/postgres` | `TypeOrmPostgresRepositoryModule`, `TypeOrmPostgresAdapterOptionsInterface`, `TypeOrmPostgresRepository`, `TypeOrmRepositoryOptions`, `TypeOrmPostgresTransaction`, `TypeOrmPostgresTransactionFactory`, `TypeOrmPostgresTransactionSettingsResolver`, `AuditPostgresEntity`, `CommonPostgresEntity`, `AppendOnlyPostgresEntity`, `ActivityPostgresEntity` |
-| `@concepta/nestjs-repository-typeorm/mysql` | `TypeOrmMysqlRepositoryModule`, `TypeOrmMysqlRepository`, `TypeOrmRepositoryOptions`, `TypeOrmMysqlTransaction`, `TypeOrmMysqlTransactionFactory`, `AuditMysqlEntity`, `CommonMysqlEntity`, `AppendOnlyMysqlEntity`, `ActivityMysqlEntity` |
-| `@concepta/nestjs-repository-typeorm/mariadb` | `TypeOrmMariadbRepositoryModule`, `TypeOrmMariadbRepository`, `TypeOrmRepositoryOptions`, `TypeOrmMysqlTransaction`, `TypeOrmMysqlTransactionFactory`, `AuditMariadbEntity`, `CommonMariadbEntity`, `AppendOnlyMariadbEntity`, `ActivityMariadbEntity` |
-| `@concepta/nestjs-repository-typeorm/oracle` | `TypeOrmOracleRepositoryModule`, `TypeOrmOracleAdapterOptionsInterface`, `TypeOrmOracleApplicationContextInterface`, `TypeOrmOracleApplicationContextResolver`, `TypeOrmOracleRepository`, `TypeOrmRepositoryOptions`, `TypeOrmOracleTransaction`, `TypeOrmOracleTransactionFactory`, `AuditOracleEntity`, `CommonOracleEntity`, `AppendOnlyOracleEntity`, `ActivityOracleEntity` |
-| `@concepta/nestjs-repository-typeorm/sqlserver` | `TypeOrmSqlServerRepositoryModule`, `TypeOrmSqlServerAdapterOptionsInterface`, `TypeOrmSqlServerSessionContextResolver`, `TYPEORM_SQLSERVER_TRANSACTION_ID_KEY`, `TypeOrmSqlServerRepository`, `TypeOrmRepositoryOptions`, `TypeOrmSqlServerTransaction`, `TypeOrmSqlServerTransactionFactory`, `AuditSqlServerEntity`, `CommonSqlServerEntity`, `AppendOnlySqlServerEntity`, `ActivitySqlServerEntity` |
-| `@concepta/nestjs-repository-typeorm/sqlite` | `TypeOrmSqliteRepositoryModule`, `TypeOrmSqliteRepository`, `TypeOrmRepositoryOptions`, `TypeOrmSqliteTransaction`, `TypeOrmSqliteTransactionFactory`, `AuditSqliteEntity`, `CommonSqliteEntity`, `AppendOnlySqliteEntity`, `ActivitySqliteEntity` |
-| `@concepta/nestjs-repository-typeorm/optional/outbox` | `TypeOrmDurable`. Requires `@nestjs/outbox` |
+| `@bitwild/nestjs-repository-typeorm` | The abstract base every adapter extends: `TypeOrmRepository`, `TypeOrmTransaction`, `TypeOrmTransactionFactory`, plus `TypeOrmRepositoryOptions`, `TypeOrmProviderOptionsInterface`, `TypeOrmUnsupportedDatabaseException` and `TypeOrmQueryCacheException` |
+| `@bitwild/nestjs-repository-typeorm/postgres` | `TypeOrmPostgresRepositoryModule`, `TypeOrmPostgresAdapterOptionsInterface`, `TypeOrmPostgresRepository`, `TypeOrmRepositoryOptions`, `TypeOrmPostgresTransaction`, `TypeOrmPostgresTransactionFactory`, `TypeOrmPostgresTransactionSettingsResolver`, `AuditPostgresEntity`, `CommonPostgresEntity`, `AppendOnlyPostgresEntity`, `ActivityPostgresEntity` |
+| `@bitwild/nestjs-repository-typeorm/mysql` | `TypeOrmMysqlRepositoryModule`, `TypeOrmMysqlRepository`, `TypeOrmRepositoryOptions`, `TypeOrmMysqlTransaction`, `TypeOrmMysqlTransactionFactory`, `AuditMysqlEntity`, `CommonMysqlEntity`, `AppendOnlyMysqlEntity`, `ActivityMysqlEntity` |
+| `@bitwild/nestjs-repository-typeorm/mariadb` | `TypeOrmMariadbRepositoryModule`, `TypeOrmMariadbRepository`, `TypeOrmRepositoryOptions`, `TypeOrmMysqlTransaction`, `TypeOrmMysqlTransactionFactory`, `AuditMariadbEntity`, `CommonMariadbEntity`, `AppendOnlyMariadbEntity`, `ActivityMariadbEntity` |
+| `@bitwild/nestjs-repository-typeorm/oracle` | `TypeOrmOracleRepositoryModule`, `TypeOrmOracleAdapterOptionsInterface`, `TypeOrmOracleApplicationContextInterface`, `TypeOrmOracleApplicationContextResolver`, `TypeOrmOracleRepository`, `TypeOrmRepositoryOptions`, `TypeOrmOracleTransaction`, `TypeOrmOracleTransactionFactory`, `AuditOracleEntity`, `CommonOracleEntity`, `AppendOnlyOracleEntity`, `ActivityOracleEntity` |
+| `@bitwild/nestjs-repository-typeorm/sqlserver` | `TypeOrmSqlServerRepositoryModule`, `TypeOrmSqlServerAdapterOptionsInterface`, `TypeOrmSqlServerSessionContextResolver`, `TYPEORM_SQLSERVER_TRANSACTION_ID_KEY`, `TypeOrmSqlServerRepository`, `TypeOrmRepositoryOptions`, `TypeOrmSqlServerTransaction`, `TypeOrmSqlServerTransactionFactory`, `AuditSqlServerEntity`, `CommonSqlServerEntity`, `AppendOnlySqlServerEntity`, `ActivitySqlServerEntity` |
+| `@bitwild/nestjs-repository-typeorm/sqlite` | `TypeOrmSqliteRepositoryModule`, `TypeOrmSqliteRepository`, `TypeOrmRepositoryOptions`, `TypeOrmSqliteTransaction`, `TypeOrmSqliteTransactionFactory`, `AuditSqliteEntity`, `CommonSqliteEntity`, `AppendOnlySqliteEntity`, `ActivitySqliteEntity` |
+| `@bitwild/nestjs-repository-typeorm/optional/outbox` | `TypeOrmDurable`. Requires `@nestjs/outbox` |

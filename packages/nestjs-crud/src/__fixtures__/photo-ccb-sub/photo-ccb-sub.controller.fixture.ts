@@ -1,6 +1,6 @@
 import { Inject } from '@nestjs/common';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 import { CrudController } from '../../infrastructure/decorators/controller/crud-controller.decorator.js';
 import { CrudCreateBatch } from '../../infrastructure/decorators/operations/crud-create-batch.decorator.js';

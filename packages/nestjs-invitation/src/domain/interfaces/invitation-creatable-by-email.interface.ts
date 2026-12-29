@@ -1,4 +1,4 @@
-import { type ReferenceEmailInterface } from '@concepta/nestjs-core';
+import { type ReferenceEmailInterface } from '@bitwild/nestjs-core';
 
 import { type InvitationCreatableInterface } from './invitation-creatable.interface.js';
 

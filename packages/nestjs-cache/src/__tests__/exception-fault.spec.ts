@@ -3,8 +3,8 @@ import { fileURLToPath } from 'url';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { CacheNotFoundException } from '../application/exceptions/cache-not-found.exception.js';
 import { CacheInvalidExpiredDateException } from '../domain/exceptions/cache-invalid-expired-date.exception.js';

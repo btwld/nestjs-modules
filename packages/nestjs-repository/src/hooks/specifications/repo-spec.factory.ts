@@ -1,4 +1,4 @@
-import { type SpecificationInterface } from '@concepta/nestjs-core';
+import { type SpecificationInterface } from '@bitwild/nestjs-core';
 
 import { EntitySpecification } from './entity.specification.js';
 

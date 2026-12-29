@@ -13,8 +13,8 @@ import {
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ActorCtx, type AppContextHost, Ctx } from '@concepta/nestjs-core';
-import { CaslAuthority } from '@concepta/nestjs-repository/optional/casl';
+import { ActorCtx, type AppContextHost, Ctx } from '@bitwild/nestjs-core';
+import { CaslAuthority } from '@bitwild/nestjs-repository/optional/casl';
 
 import { AccessControlModule } from '../access-control.module.js';
 import { AccessRulesInvalidException } from '../domain/exceptions/access-rules-invalid.exception.js';

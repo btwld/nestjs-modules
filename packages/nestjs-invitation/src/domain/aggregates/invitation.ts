@@ -5,11 +5,11 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import {
   type DomainFactory,
   type EventContextHost,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   type AggregateMetaInterface,
   MutableAggregate,
-} from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core/aggregate';
 
 import { type InvitationDispatchedMetadataInterface } from '../events/interfaces/invitation-dispatched-metadata.interface.js';
 import { type InvitationEventHeaderInterface } from '../events/interfaces/invitation-event-header.interface.js';

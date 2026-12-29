@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { ActionEnum, Operation, Spec } from '@concepta/nestjs-core';
+import { ActionEnum, Operation, Spec } from '@bitwild/nestjs-core';
 
 import { ActionSpecification } from '../infrastructure/specifications/action.specification.js';
 import { CrudSpec } from '../infrastructure/specifications/crud-spec.factory.js';

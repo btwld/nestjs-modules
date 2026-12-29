@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { conformsTo, withNamedComponent } from '@concepta/nestjs-core';
+import { conformsTo, withNamedComponent } from '@bitwild/nestjs-core';
 
 import { type AuthenticatedResponseInterface } from '../../domain/interfaces/authenticated-response.interface.js';
 

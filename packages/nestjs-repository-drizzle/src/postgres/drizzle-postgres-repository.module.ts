@@ -3,7 +3,7 @@ import { PgDatabase } from 'drizzle-orm/pg-core';
 
 import { Module } from '@nestjs/common';
 
-import { type DynamicRepositoryModule } from '@concepta/nestjs-repository';
+import { type DynamicRepositoryModule } from '@bitwild/nestjs-repository';
 
 import { type DrizzleAdapterDefinitionInterface } from '../drizzle-adapter-definition.interface.js';
 import { registerDrizzleAdapter } from '../drizzle-repository.util.js';

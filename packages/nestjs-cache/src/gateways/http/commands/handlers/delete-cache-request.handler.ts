@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { RemoveCacheCommand } from '../../../../application/commands/impl/remove-cache.command.js';
 import { SoftDeleteCacheCommand } from '../../../../application/commands/impl/soft-delete-cache.command.js';

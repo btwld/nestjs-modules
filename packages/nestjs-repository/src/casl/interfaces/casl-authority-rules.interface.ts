@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type Actor, type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type Actor, type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 /**
  * Where an application keeps its rules: in settings, a table, or another

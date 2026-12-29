@@ -25,7 +25,7 @@ import {
   Operation,
   RuntimeException,
   withNamedComponent,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { CrudModule } from '../../../crud.module.js';
 import { CrudOperation } from '../../decorators/routes/crud-operation.decorator.js';

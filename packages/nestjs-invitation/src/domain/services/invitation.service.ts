@@ -13,8 +13,8 @@ import {
   EventContextHeadersInterface,
   EventContextHost,
   ReferenceId,
-} from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { InvitationNotFoundException } from '../../application/exceptions/invitation-not-found.exception.js';
 import { InvitationUserUndefinedException } from '../../application/exceptions/invitation-user-undefined.exception.js';

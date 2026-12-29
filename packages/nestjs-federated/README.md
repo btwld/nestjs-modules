@@ -1,14 +1,14 @@
-# Rockets NestJS Federated Authentication
+# @bitwild/nestjs-federated
 
 Authenticate via federated login (OAuth providers like GitHub, Google, Apple).
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-federated)](https://www.npmjs.com/package/@concepta/nestjs-federated)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-federated)](https://www.npmjs.com/package/@concepta/nestjs-federated)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-federated)](https://www.npmjs.com/package/@bitwild/nestjs-federated)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-federated)](https://www.npmjs.com/package/@bitwild/nestjs-federated)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-federated%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-federated%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ Authenticate via federated login (OAuth providers like GitHub, Google, Apple).
 
 ### Introduction
 
-The `@concepta/nestjs-federated` module manages the link between OAuth provider
+The `@bitwild/nestjs-federated` module manages the link between OAuth provider
 identities and your application's users. When a user authenticates via an
 external provider (GitHub, Google, Apple), this module:
 
@@ -53,7 +53,7 @@ not ported yet and are on the `v7` branch:
 #### Installation
 
 ```sh
-yarn add @concepta/nestjs-federated @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-federated @nestjs/common @nestjs/config @nestjs/core
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
@@ -68,12 +68,12 @@ This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
 | `@nestjs/cqrs` | No | Optional peer — required in practice, `FederatedUserPort` dispatches through the `QueryBus`/`CommandBus` |
 | `rxjs` | Yes | NestJS requirement |
 | `typeorm` | No | Only if using the TypeORM repository adapter |
-| `@concepta/nestjs-repository-typeorm` | No | Only if using the TypeORM repository adapter |
+| `@bitwild/nestjs-repository-typeorm` | No | Only if using the TypeORM repository adapter |
 
 For TypeORM entity base classes (optional):
 
 ```sh
-yarn add @concepta/nestjs-repository-typeorm
+yarn add @bitwild/nestjs-repository-typeorm
 ```
 
 ### Step 1: Create the Identity Entity
@@ -83,7 +83,7 @@ optional TypeORM subpath:
 
 ```ts
 import { Entity, ManyToOne, JoinColumn } from 'typeorm';
-import { IdentityPostgresEntity } from '@concepta/nestjs-federated/optional/typeorm';
+import { IdentityPostgresEntity } from '@bitwild/nestjs-federated/optional/typeorm';
 import { UserEntity } from '../user/user.entity';
 
 @Entity()
@@ -114,7 +114,7 @@ You need to provide three class references:
 - `createCommand` — a command class with `(ctx, dto)` constructor
 
 Each must have a registered handler in your application. For example, if you use
-`@concepta/nestjs-user`, its `GetUserQuery`, `GetUserByEmailQuery`, and
+`@bitwild/nestjs-user`, its `GetUserQuery`, `GetUserByEmailQuery`, and
 `CreateUserCommand` satisfy these contracts.
 
 ### Step 3: Configure the Module
@@ -124,9 +124,9 @@ Register the identity entity in `RepositoryModule.forRoot()`, and give
 
 ```ts
 import { Module } from '@nestjs/common';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
-import { FederatedModule } from '@concepta/nestjs-federated';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
+import { FederatedModule } from '@bitwild/nestjs-federated';
 import { IdentityEntity } from './identity/identity.entity';
 import { GetUserQuery } from './user/queries/get-user.query';
 import { GetUserByEmailQuery } from './user/queries/get-user-by-email.query';
@@ -226,7 +226,7 @@ Your custom repository must implement `IdentityRepositoryInterface`.
 
 #### Optional TypeORM Exports
 
-Available via `@concepta/nestjs-federated/optional/typeorm`:
+Available via `@bitwild/nestjs-federated/optional/typeorm`:
 
 | Export | Description |
 |--------|-------------|

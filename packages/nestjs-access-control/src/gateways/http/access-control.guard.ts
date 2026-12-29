@@ -7,7 +7,7 @@ import {
   frozenActor,
   normalizeActor,
   requireAppContext,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   ACCESS_CONTROL_MODULE_GRANT_METADATA,

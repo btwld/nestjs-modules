@@ -1,4 +1,4 @@
-import { type PasswordPlainInterface } from '@concepta/nestjs-password';
+import { type PasswordPlainInterface } from '@bitwild/nestjs-password';
 
 import { type UserInterface } from './user.interface.js';
 

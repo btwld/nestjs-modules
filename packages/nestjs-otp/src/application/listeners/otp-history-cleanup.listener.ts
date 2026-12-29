@@ -1,7 +1,7 @@
 import { EventsHandler, IEventHandler } from '@nestjs/cqrs';
 
-import { AppContextHost, CorrelationCtx } from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { AppContextHost, CorrelationCtx } from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { OtpCreatedEvent } from '../../domain/events/otp-created.event.js';
 import { OtpPolicy } from '../../domain/policies/otp.policy.js';

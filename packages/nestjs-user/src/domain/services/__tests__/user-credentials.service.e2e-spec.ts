@@ -1,8 +1,8 @@
 import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost } from '@concepta/nestjs-core';
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { AppContextHost } from '@bitwild/nestjs-core';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { AppRepoModuleFixture } from '../../../__tests__/fixtures/app-repo.module.fixture.js';
 import {

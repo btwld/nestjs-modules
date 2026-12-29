@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import {
   AccessControlService,
   accessFieldPaths,
-} from '@concepta/nestjs-access-control';
-import { ActorCtx, AppContextHost } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-access-control';
+import { ActorCtx, AppContextHost } from '@bitwild/nestjs-core';
 
 import { BillingStore } from './billing.store.js';
 import { type InvoiceInterface } from './invoice.interface.js';

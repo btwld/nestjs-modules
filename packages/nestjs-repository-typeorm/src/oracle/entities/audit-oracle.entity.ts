@@ -11,7 +11,7 @@ import {
   AuditDateUpdated,
   AuditInterface,
   AuditVersion,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Audit Oracle

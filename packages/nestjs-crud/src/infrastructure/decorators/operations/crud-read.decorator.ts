@@ -1,6 +1,6 @@
 import { applyDecorators, Get, type PlainLiteralObject } from '@nestjs/common';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudReadHandler } from '../../../application/queries/handlers/crud-read.handler.js';
 import { CrudReadQuery } from '../../../application/queries/impl/crud-read.query.js';

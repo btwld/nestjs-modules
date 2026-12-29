@@ -1,3 +1,3 @@
-import { type ReferenceEmailInterface } from '@concepta/nestjs-core';
+import { type ReferenceEmailInterface } from '@bitwild/nestjs-core';
 
 export interface InvitationUserInterface extends ReferenceEmailInterface {}

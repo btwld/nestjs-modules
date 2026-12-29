@@ -1,8 +1,8 @@
 /**
- * `@concepta/nestjs-repository/optional/casl`
+ * `@bitwild/nestjs-repository/optional/casl`
  *
  * An authority answering from rules (`AuthorityRuleInterface`, from
- * `@concepta/nestjs-core`), decided by CASL. Requires the optional peer
+ * `@bitwild/nestjs-core`), decided by CASL. Requires the optional peer
  * dependency `@casl/ability`; nothing on the package's other entry points
  * imports it, so a consumer with another authority never installs it.
  */

@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { OverlayRef } from '@concepta/nestjs-core';
+import { OverlayRef } from '@bitwild/nestjs-core';
 
 /**
  * Context interface for the entity routing overlay.

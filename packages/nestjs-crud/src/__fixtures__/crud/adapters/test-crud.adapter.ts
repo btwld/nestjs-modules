@@ -4,7 +4,7 @@ import {
   RepositoryFindOptions,
   RepositoryInterface,
   WhereClause,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { CrudAdapter } from '../../../infrastructure/adapters/crud.adapter.js';
 import { CrudContextOptionsInterface } from '../../../infrastructure/interceptors/interfaces/crud-context-options.interface.js';

@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { Injectable, Module, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { type Actor, ActionEnum, CoreModule } from '@concepta/nestjs-core';
+import { type Actor, ActionEnum, CoreModule } from '@bitwild/nestjs-core';
 
 import {
   actorCtx,

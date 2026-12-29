@@ -5,7 +5,7 @@ import { BaseExceptionFilter } from '@nestjs/core';
 import {
   type AccessRefusal,
   AccessRefusedException,
-} from '@concepta/nestjs-access-control';
+} from '@bitwild/nestjs-access-control';
 
 /** Every exception the application rendered, newest last. */
 const rendered = vi.spyOn(BaseExceptionFilter.prototype, 'catch');

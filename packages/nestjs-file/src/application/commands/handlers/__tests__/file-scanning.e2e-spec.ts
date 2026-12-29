@@ -2,7 +2,7 @@ import { type INestApplication } from '@nestjs/common';
 import { CommandBus, EventBus, type IEvent, QueryBus } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { AppRepoModuleFixture } from '../../../../__tests__/fixtures/app-repo.module.fixture.js';
 import {

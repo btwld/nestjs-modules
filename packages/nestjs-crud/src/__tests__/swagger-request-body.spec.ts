@@ -13,7 +13,7 @@ import {
   standardSchemaConverter,
   withNamedComponent,
   withOpenApi,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { CrudModule } from '../crud.module.js';
 import { CrudController } from '../infrastructure/decorators/controller/crud-controller.decorator.js';

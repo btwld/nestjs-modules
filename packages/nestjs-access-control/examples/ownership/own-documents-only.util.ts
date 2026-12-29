@@ -1,4 +1,4 @@
-import { type Actor } from '@concepta/nestjs-core';
+import { type Actor } from '@bitwild/nestjs-core';
 
 /**
  * The verbs each role holds on everyone's documents. Your own data, kept

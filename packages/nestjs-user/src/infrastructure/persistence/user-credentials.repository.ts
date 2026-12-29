@@ -1,11 +1,11 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 import {
   OrderBy,
   type RepositoryInterface,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type UserCredentials } from '../../domain/aggregates/user-credentials.js';
 import { type UserCredentialEntityInterface } from '../../domain/interfaces/user-credential-entity.interface.js';

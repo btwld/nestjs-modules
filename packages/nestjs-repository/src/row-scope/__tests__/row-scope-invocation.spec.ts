@@ -2,7 +2,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
-import { type DeepPartial, RuntimeException } from '@concepta/nestjs-core';
+import { type DeepPartial, RuntimeException } from '@bitwild/nestjs-core';
 
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import {

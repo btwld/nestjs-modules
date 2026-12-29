@@ -4,9 +4,9 @@ import {
   type Actor,
   actorKeys,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
-import { RowScopeBase } from '@concepta/nestjs-repository';
-import { type CaslAuthorityRulesInterface } from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-core';
+import { RowScopeBase } from '@bitwild/nestjs-repository';
+import { type CaslAuthorityRulesInterface } from '@bitwild/nestjs-repository/optional/casl';
 
 export const CUSTOMER = 'customer';
 export const INVOICE = 'invoice';

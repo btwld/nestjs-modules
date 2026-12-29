@@ -1,4 +1,4 @@
-# @concepta/nestjs-repository
+# @bitwild/nestjs-repository
 
 Repository abstraction module for NestJS. Provides a database-agnostic
 `RepositoryAdapter` base class, transaction management with automatic
@@ -6,11 +6,11 @@ nesting, and a two-level repository hook system.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-repository)](https://www.npmjs.com/package/@concepta/nestjs-repository)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-repository)](https://www.npmjs.com/package/@concepta/nestjs-repository)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-repository)](https://www.npmjs.com/package/@bitwild/nestjs-repository)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-repository)](https://www.npmjs.com/package/@bitwild/nestjs-repository)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-repository%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-repository%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -38,10 +38,10 @@ nesting, and a two-level repository hook system.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-repository @concepta/nestjs-core @nestjs/common @nestjs/core rxjs
+yarn add @bitwild/nestjs-repository @bitwild/nestjs-core @nestjs/common @nestjs/core rxjs
 ```
 
-Install every `@concepta` package at the same version.
+Install every `@bitwild/nestjs-*` package at the same version.
 
 ### Requirements
 
@@ -52,7 +52,7 @@ NestJS 12.
 
 | Package | Notes |
 | --- | --- |
-| `@concepta/nestjs-core` | Core interfaces, hook system, and utilities |
+| `@bitwild/nestjs-core` | Core interfaces, hook system, and utilities |
 | `@tsyche/membrane` | Hook pipeline (`Permeator`/`Membrane`) — ^0.9.0 |
 
 ### Peer Dependencies
@@ -64,7 +64,7 @@ NestJS 12.
 | `rxjs` | Yes | Used by `TransactionalRunner` and interceptor |
 | `@nestjs/outbox` | No | Only for [Durable Messaging](#durable-messaging) |
 | `@casl/ability` | No | Only for `CaslAuthority` — see [Rules with CASL](#rules-with-casl) |
-| `vitest`, `vitest-mock-extended` | No | Only for `@concepta/nestjs-repository/testing` |
+| `vitest`, `vitest-mock-extended` | No | Only for `@bitwild/nestjs-repository/testing` |
 
 ## Module Registration
 
@@ -80,7 +80,7 @@ your adapter's module, such as one of
 [nestjs-repository-typeorm's adapters](../nestjs-repository-typeorm/README.md#choose-your-adapter).
 
 ```ts
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 @Module({
   imports: [
@@ -357,7 +357,7 @@ The public `find`, `findOne`, `count`, `findAndCount`, `create`,
 ### Implementing a Repository
 
 ```ts
-import { RepositoryAdapter } from '@concepta/nestjs-repository';
+import { RepositoryAdapter } from '@bitwild/nestjs-repository';
 
 class MyAdapterRepository<Entity extends PlainLiteralObject>
   extends RepositoryAdapter<Entity> {
@@ -431,7 +431,7 @@ same way.
 
 ### Testing Your Adapter
 
-`@concepta/nestjs-repository/conformance/adapter` is the adapter contract as a test
+`@bitwild/nestjs-repository/conformance/adapter` is the adapter contract as a test
 suite: what your adapter reports, how it translates every read, what each
 write persists, and which database errors it reports. Run it once per
 database your adapter supports. An adapter your application writes for
@@ -440,7 +440,7 @@ hold over an adapter only as far as it passes. You give it a harness, and it
 registers its own cases with your test runner:
 
 ```ts
-import { runRepositoryConformance } from '@concepta/nestjs-repository/conformance/adapter';
+import { runRepositoryConformance } from '@bitwild/nestjs-repository/conformance/adapter';
 
 runRepositoryConformance(
   {
@@ -535,7 +535,7 @@ you return:
 import {
   runRepositoryConformance,
   tagConformanceSections,
-} from '@concepta/nestjs-repository/conformance/adapter';
+} from '@bitwild/nestjs-repository/conformance/adapter';
 
 runRepositoryConformance(
   harness,
@@ -576,7 +576,7 @@ that names a stored row (`update`, `replace`, `delete`, `deleteMany`,
 refused the same way.
 
 ```ts
-import { SoftDeletedImmutableException } from '@concepta/nestjs-repository';
+import { SoftDeletedImmutableException } from '@bitwild/nestjs-repository';
 
 try {
   await repository.update(entity, { name: 'New Name' });
@@ -608,7 +608,7 @@ before any of them conflicts after it. A write whose values match what is
 already stored, such as an `update` with no data, keeps the version.
 
 ```ts
-import { OptimisticLockException } from '@concepta/nestjs-repository';
+import { OptimisticLockException } from '@bitwild/nestjs-repository';
 
 try {
   await repository.update(entity, { name: 'New Name' }, { expectedVersion: 3 });
@@ -1075,7 +1075,7 @@ allowed values, for instance) needs a defined answer for the empty case:
 Pass the entity type as a generic parameter on each call:
 
 ```ts
-import { Where } from '@concepta/nestjs-repository';
+import { Where } from '@bitwild/nestjs-repository';
 
 // Simple equality
 const activeOrders = await orderRepo.find(
@@ -1110,7 +1110,7 @@ Bind the entity type once with `Where.for<Entity>()`. All subsequent calls
 type-check field names against the entity:
 
 ```ts
-import { Where } from '@concepta/nestjs-repository';
+import { Where } from '@bitwild/nestjs-repository';
 
 const w = Where.for<OrderEntity>();
 
@@ -1246,7 +1246,7 @@ into adapter-specific sort options.
 Pass the entity type as a generic parameter on each call:
 
 ```ts
-import { OrderBy } from '@concepta/nestjs-repository';
+import { OrderBy } from '@bitwild/nestjs-repository';
 
 // Single sort
 const users = await userRepo.find(
@@ -1268,7 +1268,7 @@ Bind the entity type once with `OrderBy.for<Entity>()`. All subsequent calls
 type-check field names against the entity:
 
 ```ts
-import { OrderBy } from '@concepta/nestjs-repository';
+import { OrderBy } from '@bitwild/nestjs-repository';
 
 const o = OrderBy.for<UserEntity>();
 
@@ -1376,8 +1376,8 @@ transactions. It is provided globally by `RepositoryModule.forRoot()`.
 ```ts
 import { HttpStatus } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
-import { TransactionScope, Where } from '@concepta/nestjs-repository';
+import { RuntimeException } from '@bitwild/nestjs-core';
+import { TransactionScope, Where } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class OrderService {
@@ -1420,8 +1420,8 @@ This ensures domain events are only published after the transaction succeeds.
 
 ```ts
 import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
-import { createEventContext } from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { createEventContext } from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 @CommandHandler(CreateOrderCommand)
 export class CreateOrderHandler implements ICommandHandler<CreateOrderCommand> {
@@ -1650,7 +1650,7 @@ declaratively. It can be applied at the class level (all routes) or method
 level (individual routes).
 
 ```ts
-import { Transactional } from '@concepta/nestjs-repository';
+import { Transactional } from '@bitwild/nestjs-repository';
 
 @Controller('orders')
 @Transactional()
@@ -1702,7 +1702,7 @@ check for `@Transactional()` metadata and wrap operations. It can also be
 used directly in custom interceptors:
 
 ```ts
-import { TransactionalRunner } from '@concepta/nestjs-repository';
+import { TransactionalRunner } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class CustomInterceptor implements NestInterceptor {
@@ -1722,7 +1722,7 @@ useful for building tooling (route audits, OpenAPI generation, custom
 interceptors) that needs to know whether a route is transactional:
 
 ```ts
-import { getTransactionalOptions, isTransactional } from '@concepta/nestjs-repository';
+import { getTransactionalOptions, isTransactional } from '@bitwild/nestjs-repository';
 
 // Pass targets in override order (e.g. handler before class), same as
 // Nest's own Reflector.getAllAndOverride — the first target that carries
@@ -1737,11 +1737,11 @@ getTransactionalOptions(context.getHandler(), context.getClass());
 ## Repository Hooks
 
 The hook system provides cross-cutting concerns for repository operations.
-Hooks are resolved at runtime via `@concepta/nestjs-core` and can be scoped
+Hooks are resolved at runtime via `@bitwild/nestjs-core` and can be scoped
 to specific entities using specifications. This section covers the
 repository-specific decorators and merge semantics; for the underlying
 mechanism (how a class becomes a hook, how it's attached to a controller,
-and how values get into `ctx`) see `@concepta/nestjs-core`'s
+and how values get into `ctx`) see `@bitwild/nestjs-core`'s
 [Hook Feature](../nestjs-core/README.md#hook-feature)
 and [Context System](../nestjs-core/README.md#context-system)
 sections.
@@ -1754,14 +1754,14 @@ import {
   ActorCtx,
   type AppContextInterface,
   type DeepPartial,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   RepoHook,
   BeforeFind,
   BeforeCreate,
   type RepositoryFindOptions,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 @RepoHook()
 @Injectable()
@@ -1821,8 +1821,8 @@ have to be true for it to run:
 
 ```ts
 import { Module } from '@nestjs/common';
-import { CoreModule } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 @Module({
   imports: [
@@ -1862,7 +1862,7 @@ module.
 
 ```ts
 import { Controller } from '@nestjs/common';
-import { UseHooks } from '@concepta/nestjs-core';
+import { UseHooks } from '@bitwild/nestjs-core';
 
 @UseHooks(AdminAuditHook)
 @Controller('orders')
@@ -1902,7 +1902,7 @@ that already reaches several entities — a cross-cutting `@UseHooks` one, or a
 class registered on more than one entity:
 
 ```ts
-import { RepoHook, RepoSpec, AfterCreate } from '@concepta/nestjs-repository';
+import { RepoHook, RepoSpec, AfterCreate } from '@bitwild/nestjs-repository';
 
 @RepoHook(RepoSpec.isEntity('user'))
 export class UserOnlyHook {
@@ -2032,7 +2032,7 @@ For scope expressible as column equality — one column or several — extend
 yourself.
 
 **Layers above the repository are covered without knowing about it.** Because
-enforcement lives in the repository, a `@concepta/nestjs-crud` controller over a
+enforcement lives in the repository, a `@bitwild/nestjs-crud` controller over a
 scoped entity is scoped too, with no row-scope code of its own: list returns
 only the caller's rows, a read, update or delete aimed at another scope is a
 `404`, and a create carrying a foreign scope column in the request body is a
@@ -2628,7 +2628,7 @@ access control's
 [Who Is Acting](../nestjs-access-control/README.md#who-is-acting):
 
 ```ts
-import { ActorCtx, frozenActor } from '@concepta/nestjs-core';
+import { ActorCtx, frozenActor } from '@bitwild/nestjs-core';
 
 ctx.defineOverlay(
   ActorCtx,
@@ -2655,7 +2655,7 @@ with, before hooks run, even if a hook hands on another `ctx`.
 
 ### Rules with CASL
 
-`@concepta/nestjs-repository/optional/casl` ships an authority that answers
+`@bitwild/nestjs-repository/optional/casl` ships an authority that answers
 from rules, decided by [CASL](https://casl.js.org). You supply the rules for
 each actor, from settings, a table, or another service:
 
@@ -2666,11 +2666,11 @@ import {
   type Actor,
   actorKeys,
   type AuthorityRuleInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   CaslAuthority,
   type CaslAuthorityRulesInterface,
-} from '@concepta/nestjs-repository/optional/casl';
+} from '@bitwild/nestjs-repository/optional/casl';
 
 const RULES: Record<string, AuthorityRuleInterface[]> = {
   'role:clerk': [
@@ -2808,7 +2808,7 @@ they name stored columns
 here, written once; see access control's README for how the two combine.
 
 Any other engine plugs in the same way: implement `AuthorityInterface` from
-`@concepta/nestjs-core`. Its `decide(ctx, request)` is given the actor, the
+`@bitwild/nestjs-core`. Its `decide(ctx, request)` is given the actor, the
 entity's key (`subject`), the action and `columns`, every column of the
 entity when the repository asks, and answers `{ effect: 'allow' }`,
 `{ effect: 'allow', columns }` to allow only some columns, or
@@ -3313,7 +3313,7 @@ a scheduled job outside the repository.
 
 ## Durable Messaging
 
-`@concepta/nestjs-repository/optional/outbox` publishes
+`@bitwild/nestjs-repository/optional/outbox` publishes
 [`@nestjs/outbox`](https://www.npmjs.com/package/@nestjs/outbox) messages,
 and records inbox deliveries, in the same transaction as your repository
 writes. A message commits or rolls back with the writes beside it, and a
@@ -3322,7 +3322,7 @@ driver that provides durable support from its own `optional/outbox` entry
 point.
 
 ```ts
-import { DurableMessagingModule } from '@concepta/nestjs-repository/optional/outbox';
+import { DurableMessagingModule } from '@bitwild/nestjs-repository/optional/outbox';
 
 @Module({
   imports: [
@@ -3597,7 +3597,7 @@ Use `@InjectDynamicRepository()` to inject a repository registered in
 [`forFeature()`](#forfeature):
 
 ```ts
-import { InjectDynamicRepository } from '@concepta/nestjs-repository';
+import { InjectDynamicRepository } from '@bitwild/nestjs-repository';
 
 @Injectable()
 export class OrderService {
@@ -3666,12 +3666,12 @@ also exported for manual provider wiring.
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-repository` | Module, adapter, repository interfaces, Where/OrderBy builders, transaction management, hooks, federation, decorators, exceptions |
-| `@concepta/nestjs-repository/conformance/adapter` | `runRepositoryConformance`, `tagConformanceSections`, the harness, capability and fixture interfaces. See [Testing Your Adapter](#testing-your-adapter) |
-| `@concepta/nestjs-repository/optional/casl` | `CaslAuthority`, `CaslAuthorityOptionsInterface`, `CaslAuthorityRulesInterface`, `CaslAuthorityRulesInvalidException`. Requires `@casl/ability` — see [Rules with CASL](#rules-with-casl) |
-| `@concepta/nestjs-repository/optional/outbox` | `DurableMessaging`, `DurableMessagingModule`, `DurableMessagingOptionsInterface`, `DurableDriverInterface`, `DurableBindingInterface`, `UnsupportedDurableDriverException`. Requires `@nestjs/outbox` |
-| `@concepta/nestjs-repository/testing` | `createMockTransaction`, `createMockRepository`, `MockTransactionHandle`. Requires `vitest` and `vitest-mock-extended` |
+| `@bitwild/nestjs-repository` | Module, adapter, repository interfaces, Where/OrderBy builders, transaction management, hooks, federation, decorators, exceptions |
+| `@bitwild/nestjs-repository/conformance/adapter` | `runRepositoryConformance`, `tagConformanceSections`, the harness, capability and fixture interfaces. See [Testing Your Adapter](#testing-your-adapter) |
+| `@bitwild/nestjs-repository/optional/casl` | `CaslAuthority`, `CaslAuthorityOptionsInterface`, `CaslAuthorityRulesInterface`, `CaslAuthorityRulesInvalidException`. Requires `@casl/ability` — see [Rules with CASL](#rules-with-casl) |
+| `@bitwild/nestjs-repository/optional/outbox` | `DurableMessaging`, `DurableMessagingModule`, `DurableMessagingOptionsInterface`, `DurableDriverInterface`, `DurableBindingInterface`, `UnsupportedDurableDriverException`. Requires `@nestjs/outbox` |
+| `@bitwild/nestjs-repository/testing` | `createMockTransaction`, `createMockRepository`, `MockTransactionHandle`. Requires `vitest` and `vitest-mock-extended` |
 
 The types a subpath's exports use, such as `RepositoryAdapter` and the
-repository and transaction interfaces, come from `@concepta/nestjs-repository`
+repository and transaction interfaces, come from `@bitwild/nestjs-repository`
 itself; import them from there.

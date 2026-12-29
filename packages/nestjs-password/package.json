@@ -1,7 +1,7 @@
 {
-  "name": "@concepta/nestjs-password",
-  "version": "8.0.0-alpha.17",
-  "description": "Rockets NestJS Password",
+  "name": "@bitwild/nestjs-password",
+  "version": "0.1.0-alpha.1",
+  "description": "Password module for NestJS",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -28,7 +28,7 @@
     "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-core": "workspace:*",
+    "@bitwild/nestjs-core": "workspace:*",
     "@types/zxcvbn": "^4.4.4",
     "bcrypt": "^5.1.1",
     "zxcvbn": "^4.4.2"

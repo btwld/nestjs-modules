@@ -4,8 +4,8 @@ import {
   Injectable,
 } from '@nestjs/common';
 
-import { ActorCtx, getAppContext } from '@concepta/nestjs-core';
-import { RowScopeCtx } from '@concepta/nestjs-repository';
+import { ActorCtx, getAppContext } from '@bitwild/nestjs-core';
+import { RowScopeCtx } from '@bitwild/nestjs-repository';
 
 /**
  * Stands in for authentication: `X-Roles: clerk,auditor` signs in a person

@@ -1,7 +1,7 @@
 import { ContextType, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { ContextOverlayInterceptor, OverlayRef } from '@concepta/nestjs-core';
+import { ContextOverlayInterceptor, OverlayRef } from '@bitwild/nestjs-core';
 
 import {
   ROLE_NAMESPACE_KEY,

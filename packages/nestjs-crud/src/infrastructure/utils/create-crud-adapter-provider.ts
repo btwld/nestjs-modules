@@ -7,7 +7,7 @@ import {
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type CrudAdapter } from '../adapters/crud.adapter.js';
 

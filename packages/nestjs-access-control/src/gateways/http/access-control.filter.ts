@@ -8,7 +8,7 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 
-import { findAppContext } from '@concepta/nestjs-core';
+import { findAppContext } from '@bitwild/nestjs-core';
 
 import { canReadAccessField } from '../../domain/utils/can-read-access-field.util.js';
 import { projectAccessFields } from '../../domain/utils/project-access-fields.util.js';

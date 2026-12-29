@@ -1,6 +1,6 @@
-import { AppContextHost } from '@concepta/nestjs-core';
-import { Where } from '@concepta/nestjs-repository';
-import { createMockRepository } from '@concepta/nestjs-repository/testing';
+import { AppContextHost } from '@bitwild/nestjs-core';
+import { Where } from '@bitwild/nestjs-repository';
+import { createMockRepository } from '@bitwild/nestjs-repository/testing';
 
 import { toCacheDomain } from '../../../__tests__/helpers/mock.helpers.js';
 import { Cache } from '../../../domain/aggregates/cache.js';

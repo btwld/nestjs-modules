@@ -3,8 +3,8 @@ import { fileURLToPath } from 'url';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { InvitationNotFoundException } from '../application/exceptions/invitation-not-found.exception.js';
 import { InvitationUserUndefinedException } from '../application/exceptions/invitation-user-undefined.exception.js';

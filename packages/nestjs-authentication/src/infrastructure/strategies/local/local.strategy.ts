@@ -6,7 +6,7 @@ import {
   ReferenceIdInterface,
   ReferenceUsername,
   getAppContext,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { LocalServiceInterface } from '../../../application/services/local/interfaces/local-service.interface.js';
 import { LocalService } from '../../../application/services/local/local.service.js';

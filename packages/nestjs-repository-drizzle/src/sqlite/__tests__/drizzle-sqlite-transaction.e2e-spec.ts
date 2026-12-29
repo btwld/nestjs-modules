@@ -6,7 +6,7 @@ import { type INestApplicationContext, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DrizzleModule, getDrizzleToken } from '@nestjs/drizzle';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryDatabaseException,
@@ -15,7 +15,7 @@ import {
   TransactionDoomedException,
   TransactionScope,
   TransactionTimeoutException,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { DRIZZLE_DEFAULT_CONNECTION_NAME } from '../../drizzle-repository.constants.js';
 import {

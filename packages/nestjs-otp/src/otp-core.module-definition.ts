@@ -7,7 +7,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { CqrsModule } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
 
 import { ClearOtpHistoryHandler } from './application/commands/handlers/clear-otp-history.handler.js';
 import { ClearOtpsHandler } from './application/commands/handlers/clear-otps.handler.js';

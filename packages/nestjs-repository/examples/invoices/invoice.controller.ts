@@ -1,10 +1,10 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 
-import { AppContextHost, Ctx } from '@concepta/nestjs-core';
+import { AppContextHost, Ctx } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type InvoiceEntity } from './invoice.entities.js';
 import { INVOICE } from './invoice.rules.js';

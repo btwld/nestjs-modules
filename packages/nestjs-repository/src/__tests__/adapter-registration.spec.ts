@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import { AppContextHost, CoreModule } from '@bitwild/nestjs-core';
 
 import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
 import { RepositoryAdapter } from '../repository/repository-adapter.js';

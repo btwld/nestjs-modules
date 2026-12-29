@@ -1,7 +1,7 @@
 {
-  "name": "@concepta/nestjs-file",
-  "version": "8.0.0-alpha.17",
-  "description": "Rockets NestJS File",
+  "name": "@bitwild/nestjs-file",
+  "version": "0.1.0-alpha.1",
+  "description": "File records and storage module for NestJS",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -42,12 +42,12 @@
     "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-core": "workspace:*",
-    "@concepta/nestjs-repository": "workspace:*",
+    "@bitwild/nestjs-core": "workspace:*",
+    "@bitwild/nestjs-repository": "workspace:*",
     "zod": "~4.4.3"
   },
   "devDependencies": {
-    "@concepta/nestjs-repository-typeorm": "workspace:*",
+    "@bitwild/nestjs-repository-typeorm": "workspace:*",
     "@concepta/typeorm-seeding": "^4.0.0",
     "@faker-js/faker": "^8.4.1",
     "@nestjs/common": "^12.0.1",
@@ -59,7 +59,7 @@
     "vitest-mock-extended": "^4.0.0"
   },
   "peerDependencies": {
-    "@concepta/nestjs-repository-typeorm": "8.0.0-alpha.17",
+    "@bitwild/nestjs-repository-typeorm": "workspace:*",
     "@concepta/typeorm-seeding": "^4.0.0",
     "@faker-js/faker": "^8.4.1",
     "@nestjs/common": "^12.0.1",
@@ -70,7 +70,7 @@
     "typeorm": "^0.3.31 || ^1.1.0"
   },
   "peerDependenciesMeta": {
-    "@concepta/nestjs-repository-typeorm": {
+    "@bitwild/nestjs-repository-typeorm": {
       "optional": true
     },
     "@concepta/typeorm-seeding": {

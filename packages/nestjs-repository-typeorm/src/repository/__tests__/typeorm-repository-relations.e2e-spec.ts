@@ -3,7 +3,7 @@ import { type DataSource } from 'typeorm';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
 
-import { getDynamicRepositoryToken, Where } from '@concepta/nestjs-repository';
+import { getDynamicRepositoryToken, Where } from '@bitwild/nestjs-repository';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import {

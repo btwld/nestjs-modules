@@ -9,7 +9,7 @@ import {
   type RepositoryInterface,
   TransactionDoomedException,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TEST_ENTITY_TOKEN } from '../../__fixtures__/repository/config/test.constants.fixture.js';
 import { type TestEntityFixture } from '../../__fixtures__/repository/entity/test.entity.fixture.js';

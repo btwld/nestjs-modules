@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 
-import { AssigneeRelationInterface } from '@concepta/nestjs-core';
+import { AssigneeRelationInterface } from '@bitwild/nestjs-core';
 
 import { OtpPolicy } from '../../../domain/policies/otp.policy.js';
 import { OtpRepositoryResolverInterface } from '../../../domain/repositories/otp-repository-resolver.interface.js';

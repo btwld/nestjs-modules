@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-crud/optional/cqrs`
+ * `@bitwild/nestjs-crud/optional/cqrs`
  *
  * The resolver that dispatches CRUD operations through the `@nestjs/cqrs`
  * query and command buses. Requires the optional peer dependency

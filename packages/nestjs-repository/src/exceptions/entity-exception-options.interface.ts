@@ -1,4 +1,4 @@
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 /** Options of an exception about one entity's rows. */
 export interface EntityExceptionOptionsInterface extends RuntimeExceptionOptions {

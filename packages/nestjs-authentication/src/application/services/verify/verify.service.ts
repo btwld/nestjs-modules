@@ -4,7 +4,7 @@ import {
   AssigneeRelationInterface,
   ReferenceId,
   ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   AUTHENTICATION_OTP_PORT_TOKEN,

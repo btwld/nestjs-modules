@@ -1,6 +1,6 @@
 import { applyDecorators, SetMetadata } from '@nestjs/common';
 
-import { PublicRoute } from '@concepta/nestjs-core';
+import { PublicRoute } from '@bitwild/nestjs-core';
 
 import {
   AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,

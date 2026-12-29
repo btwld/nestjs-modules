@@ -16,8 +16,8 @@ import {
   AccessControlService,
   AccessControlUpdateOne,
   accessFieldPaths,
-} from '@concepta/nestjs-access-control';
-import { type AppContextHost, Ctx } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-access-control';
+import { type AppContextHost, Ctx } from '@bitwild/nestjs-core';
 
 import { type InvoiceInterface } from './invoice.interface.js';
 import { InvoiceStore } from './invoice.store.js';

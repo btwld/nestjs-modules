@@ -1,6 +1,6 @@
 import { type IEvent } from '@nestjs/cqrs';
 
-import { type EventContextHost } from '@concepta/nestjs-core';
+import { type EventContextHost } from '@bitwild/nestjs-core';
 
 import { type FileInterface } from '../interfaces/file.interface.js';
 

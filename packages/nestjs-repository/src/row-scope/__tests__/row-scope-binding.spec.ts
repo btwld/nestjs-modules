@@ -15,7 +15,7 @@ import {
   AppContextHost,
   CoreModule,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
 import { MemoryRepositoryModuleFixture } from '../../__fixtures__/memory/memory-repository.module.fixture.js';

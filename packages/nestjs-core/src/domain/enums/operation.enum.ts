@@ -1,5 +1,5 @@
 /**
- * Base operations enum used across the Rockets ecosystem.
+ * Base operations enum used across the `@bitwild/nestjs-*` modules.
  *
  * This is the single source of truth for operation names.
  * Module-specific enums (CrudOperations, HookOperation) should

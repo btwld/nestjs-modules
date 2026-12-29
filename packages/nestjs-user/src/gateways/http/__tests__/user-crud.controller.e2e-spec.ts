@@ -6,7 +6,7 @@ import { type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { UserCredentialEntityFixture } from '../../../__tests__/fixtures/entities/user-credential.entity.fixture.js';

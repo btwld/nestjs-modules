@@ -1,4 +1,4 @@
-import { ActionEnum, Operation } from '@concepta/nestjs-core';
+import { ActionEnum, Operation } from '@bitwild/nestjs-core';
 
 import { type CrudSpecContextInterface } from '../infrastructure/specifications/interfaces/crud-spec-context.interface.js';
 import { OperationSpecification } from '../infrastructure/specifications/operation.specification.js';

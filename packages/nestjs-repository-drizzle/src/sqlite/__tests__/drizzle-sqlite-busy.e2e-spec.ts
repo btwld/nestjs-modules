@@ -11,14 +11,14 @@ import { type INestApplicationContext, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DrizzleModule } from '@nestjs/drizzle';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryDatabaseException,
   RepositoryModule,
   type RepositoryInterface,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { DrizzleSqliteRepositoryModule } from '../drizzle-sqlite-repository.module.js';
 

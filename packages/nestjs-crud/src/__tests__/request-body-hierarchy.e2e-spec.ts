@@ -10,7 +10,7 @@ import {
 import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { standardSchemaConverter } from '@concepta/nestjs-core';
+import { standardSchemaConverter } from '@bitwild/nestjs-core';
 
 import { type OperationObject } from './openapi-types.js';
 

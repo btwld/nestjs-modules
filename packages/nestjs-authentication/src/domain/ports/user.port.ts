@@ -6,7 +6,7 @@ import {
   ReferenceId,
   ReferenceIdInterface,
   ReferenceSubject,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { ConfirmUserEmailCommandInterface } from './interfaces/confirm-user-email-command.interface.js';
 

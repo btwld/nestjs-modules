@@ -16,7 +16,7 @@
  * The persistence row is the looser shape — two nullable columns — and the
  * mapper is where that row narrows into this union, so the mapper is where the
  * reason-pairing rule is enforced. `CorrectionChainRecord` in
- * `@concepta/nestjs-repository` is the persistence-side counterpart: the
+ * `@bitwild/nestjs-repository` is the persistence-side counterpart: the
  * minimum a row needs for `resolveCorrectionChain` to walk it.
  *
  * @example

@@ -8,13 +8,13 @@ import {
   AppContextHost,
   type AuthorityRuleInterface,
   Operation,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   type CrudContextInterface,
   CrudCtx,
   type CrudParsedQueryInterface,
-} from '@concepta/nestjs-crud';
-import { WhereOperator } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-crud';
+import { WhereOperator } from '@bitwild/nestjs-repository';
 
 import { AccessRefusedException } from '../../../domain/exceptions/access-refused.exception.js';
 import { AccessControlService } from '../../../domain/services/access-control.service.js';

@@ -16,7 +16,7 @@ import {
   isStandardSchema,
   markPage,
   Operation,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { CrudException } from '../exceptions/crud.exception.js';
 import { CrudResponsePaginatedInterface } from '../interfaces/crud-response-paginated.interface.js';

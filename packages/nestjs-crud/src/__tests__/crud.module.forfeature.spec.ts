@@ -15,12 +15,12 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 
-import { Ctx, Operation } from '@concepta/nestjs-core';
+import { Ctx, Operation } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
-} from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { CrudUpdateHandler } from '../application/commands/handlers/crud-update.handler.js';
 import { CrudListHandler } from '../application/queries/handlers/crud-list.handler.js';

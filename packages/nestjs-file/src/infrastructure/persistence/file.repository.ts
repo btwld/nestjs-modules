@@ -1,11 +1,11 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 import {
   type RepositoryInterface,
   type WhereClause,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type File } from '../../domain/aggregates/file.js';
 import { type FileGetOptionsInterface } from '../../domain/interfaces/file-get-options.interface.js';

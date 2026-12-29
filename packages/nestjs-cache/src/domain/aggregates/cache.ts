@@ -3,11 +3,11 @@ import { randomUUID } from 'crypto';
 import {
   type DomainFactory,
   type EventContextHost,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   type AggregateMetaInterface,
   MutableAggregate,
-} from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core/aggregate';
 
 import { CacheCreatedEvent } from '../events/cache-created.event.js';
 import { CacheExtendedEvent } from '../events/cache-extended.event.js';

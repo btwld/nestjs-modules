@@ -1,7 +1,7 @@
 import { Column, Unique } from 'typeorm';
 
-import { ReferenceId } from '@concepta/nestjs-core';
-import { CommonPostgresEntity } from '@concepta/nestjs-repository-typeorm/postgres';
+import { ReferenceId } from '@bitwild/nestjs-core';
+import { CommonPostgresEntity } from '@bitwild/nestjs-repository-typeorm/postgres';
 
 import { CacheInterface } from '../../../domain/interfaces/cache.interface.js';
 

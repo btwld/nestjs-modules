@@ -1,4 +1,4 @@
-import { type ModuleOptionsControllerInterface } from '@concepta/nestjs-core';
+import { type ModuleOptionsControllerInterface } from '@bitwild/nestjs-core';
 
 import { type InvitationNotificationPortSettings } from '../../domain/ports/invitation-notification.port.js';
 import { type InvitationOtpPortSettings } from '../../domain/ports/invitation-otp.port.js';

@@ -4,8 +4,8 @@ import {
   type ReferenceEmail,
   type ReferenceId,
   type ReferenceUsername,
-} from '@concepta/nestjs-core';
-import { type RepositoryInterface, Where } from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-core';
+import { type RepositoryInterface, Where } from '@bitwild/nestjs-repository';
 
 import { type User } from '../../domain/aggregates/user.js';
 import { type UserEntityInterface } from '../../domain/interfaces/user-entity.interface.js';

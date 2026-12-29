@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { type DynamicRepositoryModule } from '@concepta/nestjs-repository';
+import { type DynamicRepositoryModule } from '@bitwild/nestjs-repository';
 
 import { TypeOrmMysqlTransactionFactory } from '../mysql/typeorm-mysql-transaction.factory.js';
 import { type TypeOrmProviderOptionsInterface } from '../repository/typeorm-provider-options.interface.js';

@@ -18,7 +18,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { PassportStrategy } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 import { mockPasswordPortSettings } from '../../__tests__/fixtures/ports/mock-password-port.provider.js';
 import { mockUserPortSettings } from '../../__tests__/fixtures/ports/mock-user-port.provider.js';

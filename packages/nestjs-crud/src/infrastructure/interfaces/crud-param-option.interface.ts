@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type EntityColumn } from '@concepta/nestjs-repository';
+import { type EntityColumn } from '@bitwild/nestjs-repository';
 
 export type SwaggerEnumType =
   | (string | number | boolean)[]

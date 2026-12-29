@@ -12,12 +12,12 @@ import {
 } from '@nestjs/outbox/postgres';
 import { getDataSourceToken } from '@nestjs/typeorm';
 
-import { type RepositoryAdapter } from '@concepta/nestjs-repository';
+import { type RepositoryAdapter } from '@bitwild/nestjs-repository';
 import {
   type DurableBindingInterface,
   type DurableDriverInterface,
   UnsupportedDurableDriverException,
-} from '@concepta/nestjs-repository/optional/outbox';
+} from '@bitwild/nestjs-repository/optional/outbox';
 
 import { TypeOrmRepository } from '../repository/typeorm-repository.js';
 import { resolveTokenName } from '../typeorm-repository.util.js';

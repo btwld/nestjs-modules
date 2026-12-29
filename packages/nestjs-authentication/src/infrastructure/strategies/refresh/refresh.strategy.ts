@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { getAppContext } from '@concepta/nestjs-core';
+import { getAppContext } from '@bitwild/nestjs-core';
 
 import {
   AUTHENTICATION_JWT_PORT_TOKEN,

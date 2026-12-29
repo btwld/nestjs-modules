@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withOpenApi } from '@concepta/nestjs-core';
+import { withOpenApi } from '@bitwild/nestjs-core';
 
 /**
  * Zod equivalent of the legacy `NoteDto` — no domain interface exists for

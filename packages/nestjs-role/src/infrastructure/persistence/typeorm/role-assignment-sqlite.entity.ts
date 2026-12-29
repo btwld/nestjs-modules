@@ -1,7 +1,7 @@
 import { Column, Unique } from 'typeorm';
 
-import { ReferenceId } from '@concepta/nestjs-core';
-import { CommonSqliteEntity } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { ReferenceId } from '@bitwild/nestjs-core';
+import { CommonSqliteEntity } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { RoleAssignmentEntityInterface } from '../../../domain/interfaces/role-assignment-entity.interface.js';
 

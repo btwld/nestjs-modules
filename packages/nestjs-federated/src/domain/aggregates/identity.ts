@@ -4,11 +4,11 @@ import {
   type DomainFactory,
   type EventContextHost,
   type ReferenceId,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   type AggregateMetaInterface,
   MutableAggregate,
-} from '@concepta/nestjs-core/aggregate';
+} from '@bitwild/nestjs-core/aggregate';
 
 import { IdentityCreatedEvent } from '../events/identity-created.event.js';
 import { type IdentityCreatableInterface } from '../interfaces/identity-creatable.interface.js';

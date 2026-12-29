@@ -3,8 +3,8 @@ import { mock } from 'vitest-mock-extended';
 import {
   createMockCommandBus,
   createMockEventPublisher,
-} from '@concepta/nestjs-core/testing';
-import { createMockTransaction } from '@concepta/nestjs-repository/testing';
+} from '@bitwild/nestjs-core/testing';
+import { createMockTransaction } from '@bitwild/nestjs-repository/testing';
 
 import { type Identity } from '../../domain/aggregates/identity.js';
 import { type FederatedUserPort } from '../../domain/ports/federated-user.port.js';
@@ -18,7 +18,7 @@ export {
   createMockEventPublisher,
   createMockTransaction,
 };
-export type { MockTransactionHandle } from '@concepta/nestjs-repository/testing';
+export type { MockTransactionHandle } from '@bitwild/nestjs-repository/testing';
 
 export function createMockIdentityRepository() {
   return mock<IdentityRepository>();

@@ -17,7 +17,7 @@
     "packages/nestjs-file"
   ],
   "plugin": ["typedoc-plugin-coverage"],
-  "name": "Rockets Core Documentation",
+  "name": "Bitwild NestJS Modules",
   "entryPointStrategy": "packages",
   "includeVersion": false
 }

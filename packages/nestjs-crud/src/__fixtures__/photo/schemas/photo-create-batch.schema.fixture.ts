@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withOpenApi } from '@concepta/nestjs-core';
+import { withOpenApi } from '@bitwild/nestjs-core';
 
 import { createBatchSchema } from '../../../infrastructure/schemas/crud-create-batch.schema.js';
 

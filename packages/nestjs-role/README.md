@@ -1,4 +1,4 @@
-# @concepta/nestjs-role
+# @bitwild/nestjs-role
 
 Role-based access management module for NestJS. Manages roles and role
 assignments through a DDD/CQRS architecture with domain aggregates, commands,
@@ -6,11 +6,11 @@ queries, and domain events.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-role)](https://www.npmjs.com/package/@concepta/nestjs-role)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-role)](https://www.npmjs.com/package/@concepta/nestjs-role)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-role)](https://www.npmjs.com/package/@bitwild/nestjs-role)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-role)](https://www.npmjs.com/package/@bitwild/nestjs-role)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-role%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-role%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ queries, and domain events.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-role @nestjs/common @nestjs/core
+yarn add @bitwild/nestjs-role @nestjs/common @nestjs/core
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
@@ -41,8 +41,8 @@ This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
 
 | Package | Notes |
 | --- | --- |
-| `@concepta/nestjs-core` | Core interfaces, event context, and utilities |
-| `@concepta/nestjs-repository` | Repository abstraction and transaction scope |
+| `@bitwild/nestjs-core` | Core interfaces, event context, and utilities |
+| `@bitwild/nestjs-repository` | Repository abstraction and transaction scope |
 | `zod` | Schema validation and serialization (Standard Schema) |
 
 ### Peer Dependencies
@@ -53,7 +53,7 @@ This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
 | `@nestjs/core` | Yes | Module reference and reflection — install explicitly |
 | `@nestjs/cqrs` | No | Optional peer — required in practice for the CQRS buses |
 | `typeorm` | No | Only when using a TypeORM repository adapter |
-| `@concepta/nestjs-crud` | No | Only for the `optional/crud` entry (CRUD gateway, paginated and batch schemas) |
+| `@bitwild/nestjs-crud` | No | Only for the `optional/crud` entry (CRUD gateway, paginated and batch schemas) |
 | `@concepta/typeorm-seeding` | No | Only when using database seeding |
 | `@faker-js/faker` | No | Only when using the seed factory |
 
@@ -70,8 +70,8 @@ which carries the audit columns with the decorators the repository looks for:
 
 ```ts
 import { Entity, Column } from 'typeorm';
-import { CommonPostgresEntity } from '@concepta/nestjs-repository-typeorm/postgres';
-import { RoleEntityInterface, RoleAssignmentEntityInterface } from '@concepta/nestjs-role';
+import { CommonPostgresEntity } from '@bitwild/nestjs-repository-typeorm/postgres';
+import { RoleEntityInterface, RoleAssignmentEntityInterface } from '@bitwild/nestjs-role';
 
 @Entity()
 export class RoleEntity extends CommonPostgresEntity implements RoleEntityInterface {
@@ -103,9 +103,9 @@ define them yourself, use `@CreateDateColumn`, `@UpdateDateColumn`,
 ```ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
-import { RoleModule } from '@concepta/nestjs-role';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
+import { RoleModule } from '@bitwild/nestjs-role';
 
 @Module({
   imports: [
@@ -142,14 +142,14 @@ rows you will want scoped — while the role definitions themselves are usually
 shared. Both are declared on the same `RepositoryModule.forRoot()`
 entries above via `rowScope`: the assignment entity `scoped`, the role
 entity `open` with a reason. See the Row Scope section of
-`@concepta/nestjs-repository`.
+`@bitwild/nestjs-repository`.
 
 ### Using Commands and Queries Directly
 
 ```ts
 import { Injectable } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { CreateRoleCommand, GetRoleQuery, AssignRoleCommand } from '@concepta/nestjs-role';
+import { CreateRoleCommand, GetRoleQuery, AssignRoleCommand } from '@bitwild/nestjs-role';
 
 @Injectable()
 export class MyService {
@@ -258,7 +258,7 @@ import {
   RoleAssignmentRepository,
   RoleModule,
   RoleRepository,
-} from '@concepta/nestjs-role';
+} from '@bitwild/nestjs-role';
 
 class AuditedRoleRepository extends RoleRepository {
   // override the methods you need, using this.repository and this.mapper
@@ -331,7 +331,7 @@ inject other providers.
 **Layers:**
 
 - **Gateway** — Adapts HTTP requests to CQRS commands/queries. Optional;
-  requires `@concepta/nestjs-crud`.
+  requires `@bitwild/nestjs-crud`.
 - **Application** — Command and query handlers. Orchestrates transactions,
   event publishing, and repository calls.
 - **Domain** — Aggregate roots (`Role`, `RoleAssignment`) encapsulate business
@@ -352,7 +352,7 @@ on a generated CRUD controller) to associate it with a role or assignment
 entity key:
 
 ```ts
-import { RoleNamespace } from '@concepta/nestjs-role';
+import { RoleNamespace } from '@bitwild/nestjs-role';
 
 // For generated CRUD controllers, pass via extraDecorators:
 CrudModule.forFeature<RoleInterface>({
@@ -470,7 +470,7 @@ Events are published after the transaction commits. Each event carries an
 
 ```ts
 import { EventsHandler, IEventHandler } from '@nestjs/cqrs';
-import { RoleAssignedEvent } from '@concepta/nestjs-role';
+import { RoleAssignedEvent } from '@bitwild/nestjs-role';
 
 @EventsHandler(RoleAssignedEvent)
 export class RoleAssignedHandler implements IEventHandler<RoleAssignedEvent> {
@@ -485,7 +485,7 @@ export class RoleAssignedHandler implements IEventHandler<RoleAssignedEvent> {
 
 The module exports request classes and request handlers that bridge HTTP
 operations to the CQRS bus. These are building blocks — you wire them into a
-controller via `CrudModule.forFeature()` from `@concepta/nestjs-crud`.
+controller via `CrudModule.forFeature()` from `@bitwild/nestjs-crud`.
 
 No controller is exported. You generate one through the CRUD module
 configuration.
@@ -495,7 +495,7 @@ import {
   CreateRoleRequest,
   CreateRoleRequestHandler,
   // ...
-} from '@concepta/nestjs-role/optional/crud';
+} from '@bitwild/nestjs-role/optional/crud';
 ```
 
 ### Available Request/Handler Pairs
@@ -527,16 +527,16 @@ the role request handlers:
 
 ```ts
 import { Module } from '@nestjs/common';
-import { Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
 import {
   RoleInterface,
   roleCreateSchema,
   roleUpdateSchema,
   roleSchema,
   RoleNamespace,
-} from '@concepta/nestjs-role';
+} from '@bitwild/nestjs-role';
 import {
   rolePaginatedSchema,
   ListRolesRequest,
@@ -551,7 +551,7 @@ import {
   ReplaceRoleRequestHandler,
   DeleteRoleRequest,
   DeleteRoleRequestHandler,
-} from '@concepta/nestjs-role/optional/crud';
+} from '@bitwild/nestjs-role/optional/crud';
 
 const ROLE_ENTITY_KEY = 'role';
 
@@ -616,7 +616,7 @@ export class RoleHttpModule {}
 Note that `rolePaginatedSchema` and `roleAssignmentPaginatedSchema`, like the
 request/handler classes and batch schemas, come from `optional/crud` — only
 the non-paginated core schemas live in the MAIN entry
-(`@concepta/nestjs-role`). Builder-generated controllers derive request body
+(`@bitwild/nestjs-role`). Builder-generated controllers derive request body
 validation from `operations[].request.body` automatically; a handwritten
 `@CrudController` class would need an explicit `@CrudBody({ schema })` for
 runtime validation.
@@ -656,7 +656,7 @@ legacy class-validator DTO classes.
 
 ### Core Schemas (always available)
 
-Exported from `@concepta/nestjs-role`:
+Exported from `@bitwild/nestjs-role`:
 
 | Schema | Conforms To | Fields |
 | --- | --- | --- |
@@ -674,7 +674,7 @@ rejected. An empty `{}` body is accepted as a no-op patch.
 
 ### CRUD Schemas (optional)
 
-Exported from `@concepta/nestjs-role/optional/crud`:
+Exported from `@bitwild/nestjs-role/optional/crud`:
 
 | Schema | Purpose |
 | --- | --- |
@@ -695,7 +695,7 @@ Exported from `@concepta/nestjs-role/optional/crud`:
 | `RoleEntityNotFoundException` | — | `ROLE_ENTITY_NOT_FOUND_ERROR` | `{ entityName }` |
 
 All exceptions extend `RoleException`, which extends `RuntimeException` from
-`@concepta/nestjs-core`. `RuntimeException` extends NestJS's
+`@bitwild/nestjs-core`. `RuntimeException` extends NestJS's
 `HttpException`, so no exception filter registration is needed — errors
 serialize over the wire as `{ statusCode, message, errorCode, error? }`
 (no `timestamp`).
@@ -706,14 +706,14 @@ When `@concepta/typeorm-seeding` and `@faker-js/faker` are installed, a
 `RoleFactory` is available for generating seed data.
 
 ```ts
-import { RoleFactory } from '@concepta/nestjs-role/optional/seeding';
+import { RoleFactory } from '@bitwild/nestjs-role/optional/seeding';
 ```
 
 ## Entry Points
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-role` | Module, aggregates, commands, queries, events, handlers, schemas, repositories, context overlay, exceptions, domain interfaces |
-| `@concepta/nestjs-role/optional/crud` | CRUD request/handler classes, paginated schemas, batch schemas |
-| `@concepta/nestjs-role/optional/typeorm` | `RoleSqliteEntity`, `RolePostgresEntity`, `RoleAssignmentSqliteEntity`, `RoleAssignmentPostgresEntity` |
-| `@concepta/nestjs-role/optional/seeding` | `RoleFactory` |
+| `@bitwild/nestjs-role` | Module, aggregates, commands, queries, events, handlers, schemas, repositories, context overlay, exceptions, domain interfaces |
+| `@bitwild/nestjs-role/optional/crud` | CRUD request/handler classes, paginated schemas, batch schemas |
+| `@bitwild/nestjs-role/optional/typeorm` | `RoleSqliteEntity`, `RolePostgresEntity`, `RoleAssignmentSqliteEntity`, `RoleAssignmentPostgresEntity` |
+| `@bitwild/nestjs-role/optional/seeding` | `RoleFactory` |

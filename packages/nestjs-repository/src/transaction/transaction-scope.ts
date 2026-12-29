@@ -7,7 +7,7 @@ import {
   PlainLiteralObject,
 } from '@nestjs/common';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { TransactionReadOnlyConflictException } from '../exceptions/transaction-read-only-conflict.exception.js';
 import { TransactionScopeFailedException } from '../exceptions/transaction-scope-failed.exception.js';

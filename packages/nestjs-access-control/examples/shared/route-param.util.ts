@@ -1,4 +1,4 @@
-import { type AccessControlContextInterface } from '@concepta/nestjs-access-control';
+import { type AccessControlContextInterface } from '@bitwild/nestjs-access-control';
 
 /**
  * A route parameter of the call an access query service is deciding, or

@@ -2,7 +2,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import { Command, CommandBus, Query, QueryBus } from '@nestjs/cqrs';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { type AssigneeRelationInterface } from '@concepta/nestjs-core';
+import { type AssigneeRelationInterface } from '@bitwild/nestjs-core';
 
 import { type ConsumeOtpCommandInterface } from '../interfaces/consume-otp-command.interface.js';
 import {

@@ -2,7 +2,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { Controller } from '@nestjs/common';
 
-import { ActionEnum } from '@concepta/nestjs-core';
+import { ActionEnum } from '@bitwild/nestjs-core';
 
 import { ACCESS_CONTROL_MODULE_GRANT_METADATA } from '../../../access-control.constants.js';
 import { AccessControlReadMany } from '../access-control-read-many.decorator.js';

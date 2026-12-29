@@ -1,6 +1,6 @@
 /**
- * Checks SHARED-STD-003 (SHARED-DEC-012): every errorCode a v8 package defines
- * ends in `_ERROR`. The v8 packages are the ones the root tsconfig.json
+ * Checks SHARED-STD-003 (SHARED-DEC-012): every errorCode a package defines
+ * ends in `_ERROR`. The packages are the ones the root tsconfig.json
  * references; a package's codes are the string literals its shipped source
  * assigns to `errorCode`.
  */
@@ -26,7 +26,7 @@ function unreadableAssignments(source) {
 }
 
 /** The directories of the packages the root tsconfig.json references. */
-function v8Packages() {
+function packageDirs() {
   const tsconfig = JSON.parse(readFileSync(join(ROOT, 'tsconfig.json'), 'utf8'));
   return tsconfig.references.map((ref) => join(ROOT, ref.path));
 }
@@ -66,10 +66,10 @@ describe('error codes (SHARED-STD-003)', () => {
   );
 
   describe('in this repository', () => {
-    const sources = v8Packages().flatMap(shippedSources);
+    const sources = packageDirs().flatMap(shippedSources);
 
     it(
-      'gives every errorCode a v8 package defines the _ERROR suffix',
+      'gives every errorCode a package defines the _ERROR suffix',
       covers('SHARED-STD-003', () => {
         const codes = sources.flatMap(({ file, source }) =>
           assignedCodes(source).map((code) => ({ file, code })),

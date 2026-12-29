@@ -4,7 +4,7 @@ import { Command, Query } from '@nestjs/cqrs';
 import {
   type AssigneeRelationInterface,
   type ReferenceEmail,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type ConsumeOtpCommandInterface } from '../../../domain/ports/interfaces/consume-otp-command.interface.js';
 import {

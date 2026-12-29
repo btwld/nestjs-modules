@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type WhereCondition } from '@concepta/nestjs-repository';
+import { type WhereCondition } from '@bitwild/nestjs-repository';
 
 import { type SCondition } from './crud-query.types.js';
 

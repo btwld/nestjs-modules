@@ -2,16 +2,16 @@ import { OutboxRelay } from '@nestjs/outbox';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import { AppContextHost, CoreModule } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 import {
   DurableMessaging,
   DurableMessagingModule,
-} from '@concepta/nestjs-repository/optional/outbox';
+} from '@bitwild/nestjs-repository/optional/outbox';
 
 import { DurableNoteEntityFixture } from '../../__fixtures__/durable/durable-note.entity.fixture.js';
 import { TypeOrmDurable } from '../../durable/typeorm-durable.js';

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
 
 import { type FileScanOutcomeInterface } from '../../domain/interfaces/file-scan-outcome.interface.js';
 import { FILE_SCAN_RESULTS } from '../../domain/interfaces/file-scan-result.type.js';

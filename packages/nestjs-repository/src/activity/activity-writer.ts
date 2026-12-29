@@ -4,7 +4,7 @@ import {
   AppContextHost,
   CorrelationCtx,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { internalCall } from '../authority/internal-call.js';
 

@@ -27,7 +27,7 @@ export interface HookMethodMetadataInterface {
    * Opaque, subsystem-defined options carried alongside the spec. Core never
    * interprets this — it's populated verbatim from whatever the subsystem's
    * decorator was called with (e.g. `@BeforeCreate({ replace: true })` in
-   * `@concepta/nestjs-repository`), and read back via a `HookMethodFilter`.
+   * `@bitwild/nestjs-repository`), and read back via a `HookMethodFilter`.
    */
   options?: PlainLiteralObject;
 }

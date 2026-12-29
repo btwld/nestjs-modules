@@ -1,5 +1,5 @@
-import { type ReferenceIdInterface } from '@concepta/nestjs-core';
-import { type PasswordStorageInterface } from '@concepta/nestjs-password';
+import { type ReferenceIdInterface } from '@bitwild/nestjs-core';
+import { type PasswordStorageInterface } from '@bitwild/nestjs-password';
 
 import { UserPasswordHistoryViolationException } from '../exceptions/user-password-history-violation.exception.js';
 import { type UserPasswordPort } from '../ports/user-password.port.js';

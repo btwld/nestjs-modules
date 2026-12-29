@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { conformsTo, withOpenApi } from '@concepta/nestjs-core';
-import { type PasswordPlainInterface } from '@concepta/nestjs-password';
+import { conformsTo, withOpenApi } from '@bitwild/nestjs-core';
+import { type PasswordPlainInterface } from '@bitwild/nestjs-password';
 
 /**
  * Used only as a request body — not a named OpenAPI component (no

@@ -6,7 +6,7 @@ import {
   RepositoryModule,
   type RepositoryInterface,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { relationOrmConfig } from '../../__fixtures__/repository/config/relation-ormconfig.fixture.js';
 import {

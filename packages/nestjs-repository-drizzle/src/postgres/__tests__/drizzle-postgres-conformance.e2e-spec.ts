@@ -1,4 +1,4 @@
-import { runRepositoryConformance } from '@concepta/nestjs-repository/conformance/adapter';
+import { runRepositoryConformance } from '@bitwild/nestjs-repository/conformance/adapter';
 
 import { coveredConformanceTestApi } from '../../__fixtures__/conformance/conformance-covers.fixture.js';
 

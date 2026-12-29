@@ -3,8 +3,8 @@ import supertest from 'supertest';
 import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { accessGrantsProblems } from '@concepta/nestjs-access-control';
-import { type Actor, authorityRuleProblems } from '@concepta/nestjs-core';
+import { accessGrantsProblems } from '@bitwild/nestjs-access-control';
+import { type Actor, authorityRuleProblems } from '@bitwild/nestjs-core';
 
 import { bearer, refused } from '../shared/demo-e2e.util.js';
 

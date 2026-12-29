@@ -6,12 +6,12 @@ import {
 
 import { type Type, type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 import {
   type OrderClause,
   type RepositoryColumnMetadataInterface,
   type RepositoryRelationMetadataInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { TypeOrmRelationMetadataException } from '../exceptions/typeorm-relation-metadata.exception.js';
 

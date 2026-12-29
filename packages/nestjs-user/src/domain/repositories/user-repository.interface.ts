@@ -4,7 +4,7 @@ import {
   type ReferenceEmail,
   type ReferenceId,
   type ReferenceUsername,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type User } from '../aggregates/user.js';
 

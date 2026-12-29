@@ -11,7 +11,7 @@ import {
   AppContextHost,
   AppContextUnavailableException,
   requireAppContext,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { TransactionFactoryInterface } from '../../interfaces/transaction-factory.interface.js';
 import { REPOSITORY_MODULE_OPTIONS } from '../../repository.constants.js';

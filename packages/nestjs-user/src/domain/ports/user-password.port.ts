@@ -1,8 +1,8 @@
 import { Injectable, Type } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
-import { PasswordStorageInterface } from '@concepta/nestjs-password';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
+import { PasswordStorageInterface } from '@bitwild/nestjs-password';
 
 export interface CreatePasswordCommandInterface {
   password: string;

@@ -3,7 +3,7 @@ import { type Provider } from '@nestjs/common';
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { CACHE_CUSTOM_REPOSITORY_TOKEN } from '../../cache.constants.js';
 import { type CacheRepositoryConstructor } from '../config/interfaces/cache-extras.interface.js';

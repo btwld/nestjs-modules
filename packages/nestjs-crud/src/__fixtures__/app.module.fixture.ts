@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { CRUD_TEST_PHOTO_ENTITY_NAME } from './crud-test.constants.js';
 import { PhotoFixture } from './photo/photo.entity.fixture.js';

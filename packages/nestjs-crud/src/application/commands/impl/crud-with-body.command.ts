@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { type CrudContextInterface } from '../../../infrastructure/interceptors/interfaces/crud-context.interface.js';
 import { type CrudCreateBatchInterface } from '../../../infrastructure/interfaces/crud-create-batch.interface.js';

@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-typeorm/mariadb`
+ * `@bitwild/nestjs-repository-typeorm/mariadb`
  *
  * The TypeORM repository adapter for MariaDB: its module, repository and
  * base entities. Transactions are MySQL's, which MariaDB shares.

@@ -18,7 +18,7 @@ import {
 import { APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 import { type AccessControlOptions } from '../../../access-control.module-definition.js';
 import { AccessControlModule } from '../../../access-control.module.js';

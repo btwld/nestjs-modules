@@ -13,7 +13,7 @@ import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
   RepositoryModule,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { ormConfig } from '../../__fixtures__/repository/config/ormconfig.fixture.js';
 import { TestEntityFixture } from '../../__fixtures__/repository/entity/test.entity.fixture.js';

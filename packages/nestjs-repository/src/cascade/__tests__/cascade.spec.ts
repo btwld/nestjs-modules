@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { HttpStatus, Module, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import {
   CATEGORY_TOKEN,

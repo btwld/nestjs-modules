@@ -1,6 +1,6 @@
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
-import { ActionEnum, RuntimeException } from '@concepta/nestjs-core';
+import { ActionEnum, RuntimeException } from '@bitwild/nestjs-core';
 
 import { AuthorityRefusedException } from '../authority/exceptions/authority-refused.exception.js';
 import { internalCall } from '../authority/internal-call.js';

@@ -7,7 +7,7 @@ import {
 import {
   type AuthorityRuleInterface,
   authorityRuleProblems,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 const RULES_SUBJECT = 'user-rules';
 

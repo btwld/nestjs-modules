@@ -1,4 +1,4 @@
-import { type AccessGrants } from '@concepta/nestjs-access-control';
+import { type AccessGrants } from '@bitwild/nestjs-access-control';
 
 /**
  * What each role may do with invoices.

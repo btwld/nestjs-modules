@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-typeorm/oracle`
+ * `@bitwild/nestjs-repository-typeorm/oracle`
  *
  * The TypeORM repository adapter for Oracle: its module, repository,
  * transactions and base entities.

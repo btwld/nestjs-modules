@@ -12,7 +12,7 @@ import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 import {
   markAlwaysAuthenticates,
   requireAppContext,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   AUTHENTICATION_MODULE_DISABLE_GUARDS_TOKEN,

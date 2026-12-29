@@ -1,4 +1,4 @@
-import { type ReferenceIdInterface } from '@concepta/nestjs-core';
+import { type ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { type FileInterface } from './file.interface.js';
 

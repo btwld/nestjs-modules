@@ -2,7 +2,7 @@ import {
   type AuditInterface,
   type ReferenceIdInterface,
   type ReferenceVersionInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type OtpInterface } from '../../../domain/interfaces/otp.interface.js';
 

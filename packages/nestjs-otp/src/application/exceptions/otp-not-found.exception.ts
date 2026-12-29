@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { type RuntimeException } from '@concepta/nestjs-core';
+import { type RuntimeException } from '@bitwild/nestjs-core';
 
 import { OtpException } from '../../domain/exceptions/otp.exception.js';
 

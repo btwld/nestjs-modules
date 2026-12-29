@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { Logger, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost, OverlayRef } from '@concepta/nestjs-core';
+import { AppContextHost, OverlayRef } from '@bitwild/nestjs-core';
 
 import { TransactionClosedException } from '../../exceptions/transaction-closed.exception.js';
 import { TransactionDoomedException } from '../../exceptions/transaction-doomed.exception.js';

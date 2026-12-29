@@ -3,13 +3,13 @@ import { type DataSource } from 'typeorm';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getDataSourceToken, TypeOrmModule } from '@nestjs/typeorm';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import { AppContextHost, CoreModule } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
   RowScopeCtx,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import {
   applyVpdTenantPolicy,

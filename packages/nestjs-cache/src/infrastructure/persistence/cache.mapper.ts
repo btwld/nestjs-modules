@@ -1,4 +1,4 @@
-import { DomainMapper } from '@concepta/nestjs-core/aggregate';
+import { DomainMapper } from '@bitwild/nestjs-core/aggregate';
 
 import { Cache } from '../../domain/aggregates/cache.js';
 

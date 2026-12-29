@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { InvalidColumnValueException } from '../../exceptions/invalid-column-value.exception.js';
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';

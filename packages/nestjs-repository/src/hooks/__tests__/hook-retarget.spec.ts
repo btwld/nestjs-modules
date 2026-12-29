@@ -2,7 +2,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { CoreModule, RuntimeException } from '@concepta/nestjs-core';
+import { CoreModule, RuntimeException } from '@bitwild/nestjs-core';
 
 import {
   WIDGET_TOKEN,

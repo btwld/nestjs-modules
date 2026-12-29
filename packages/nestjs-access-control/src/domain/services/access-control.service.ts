@@ -5,7 +5,7 @@ import {
   authorityGateOf,
   authorityRuleProblems,
   normalizeActor,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AccessControlException } from '../exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../exceptions/access-refused.exception.js';

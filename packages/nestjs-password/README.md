@@ -1,4 +1,4 @@
-# @concepta/nestjs-password
+# @bitwild/nestjs-password
 
 Password utilities module for NestJS using DDD/CQRS. Provides password
 hashing, strength validation, current password enforcement, and history
@@ -6,11 +6,11 @@ checking via four domain services and a configurable policy.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-password)](https://www.npmjs.com/package/@concepta/nestjs-password)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-password)](https://www.npmjs.com/package/@concepta/nestjs-password)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-password)](https://www.npmjs.com/package/@bitwild/nestjs-password)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-password)](https://www.npmjs.com/package/@bitwild/nestjs-password)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-password%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-password%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ checking via four domain services and a configurable policy.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-password @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-password @nestjs/common @nestjs/config @nestjs/core
 ```
 
 Requirements: the package is **ESM-only** (no CommonJS build), targets
@@ -37,7 +37,7 @@ Requirements: the package is **ESM-only** (no CommonJS build), targets
 
 | Package | Notes |
 | --- | --- |
-| `@concepta/nestjs-core` | `RuntimeException` base class, reference types, utilities |
+| `@bitwild/nestjs-core` | `RuntimeException` base class, reference types, utilities |
 | `bcrypt` | Password hashing |
 | `zxcvbn` | Password strength evaluation |
 
@@ -55,7 +55,7 @@ Requirements: the package is **ESM-only** (no CommonJS build), targets
 ### Synchronous
 
 ```ts
-import { PasswordModule, PasswordStrengthEnum } from '@concepta/nestjs-password';
+import { PasswordModule, PasswordStrengthEnum } from '@bitwild/nestjs-password';
 
 @Module({
   imports: [
@@ -73,7 +73,7 @@ export class AppModule {}
 ### Asynchronous
 
 ```ts
-import { PasswordModule, PasswordStrengthEnum } from '@concepta/nestjs-password';
+import { PasswordModule, PasswordStrengthEnum } from '@bitwild/nestjs-password';
 
 @Module({
   imports: [
@@ -211,7 +211,7 @@ import {
   CreatePasswordCommand,
   ValidatePasswordCommand,
   PasswordStorageInterface,
-} from '@concepta/nestjs-password';
+} from '@bitwild/nestjs-password';
 
 // Create a hashed password
 const storage = await this.commandBus.execute<
@@ -240,7 +240,7 @@ const isValid = await this.commandBus.execute<
 | `PasswordUsedRecentlyException` | Password matches a recent credential in history |
 
 All exceptions extend `PasswordException`, which extends `RuntimeException`
-from `@concepta/nestjs-core`. `RuntimeException` extends Nest's
+from `@bitwild/nestjs-core`. `RuntimeException` extends Nest's
 `HttpException`, so no exception filter registration is needed — password
 exceptions render on the wire as
 `{ statusCode, message, errorCode, error? }` bodies (errorCode
@@ -257,4 +257,4 @@ exceptions render on the wire as
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-password` | Module, policy, services, commands, command handlers, exceptions, enums, interfaces |
+| `@bitwild/nestjs-password` | Module, policy, services, commands, command handlers, exceptions, enums, interfaces |

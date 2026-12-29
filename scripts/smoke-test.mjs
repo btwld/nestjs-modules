@@ -1,5 +1,5 @@
 /**
- * Smoke test: validates that each v8 package's ESM build loads correctly.
+ * Smoke test: validates that each package's ESM build loads correctly.
  *
  * Loads directly from each package's dist/ directory to test our actual
  * build output, bypassing node_modules workspace resolution.
@@ -13,7 +13,7 @@
  *     the check that actually validates the package's `files` allowlist, since
  *     packing (unlike this script's own dist/ reads) is what a real publish
  *     does. Executing code from the extracted tarball isn't attempted here:
- *     it has no node_modules, so any cross-package (`@concepta/*`) import
+ *     it has no node_modules, so any cross-package (`@bitwild/*`) import
  *     would fail to resolve regardless of whether the tarball is correct.
  *  4. Relative imports in dist/index.js have .js extensions
  *  5. import(dist/index.js) loads and the expected Module class is a function
@@ -61,7 +61,7 @@ let failed = 0;
  * failure) if packing/extraction failed.
  */
 function packAndExtract(pkgDir, dir) {
-  const scratch = mkdtempSync(join(tmpdir(), `rockets-smoke-${dir}-`));
+  const scratch = mkdtempSync(join(tmpdir(), `modules-smoke-${dir}-`));
   const cleanup = () => rmSync(scratch, { recursive: true, force: true });
 
   try {

@@ -41,12 +41,12 @@ The examples keep everything outside access control as small as possible:
   authentication puts the verified user on the request instead; the actor
   resolvers read it the same way.
 - **Storage** is in memory, except in Shared rules and CRUD routes, which run
-  `@concepta/nestjs-repository` over an in-memory SQLite database. In an
+  `@bitwild/nestjs-repository` over an in-memory SQLite database. In an
   application on the repository, which rows a caller reaches (their own,
   their tenant's) is row scope's job, so handlers don't filter rows
   themselves.
 - **Request validation** is left out; validate bodies as you normally would.
 
-The examples import `@concepta/nestjs-access-control` exactly as your
+The examples import `@bitwild/nestjs-access-control` exactly as your
 application does. In this repository, that name points at the package
 source.

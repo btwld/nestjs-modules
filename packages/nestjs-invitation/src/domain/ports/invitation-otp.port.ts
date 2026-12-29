@@ -1,8 +1,8 @@
 import { Injectable, PlainLiteralObject, Type } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 
-import { AssigneeRelationInterface, ReferenceId } from '@concepta/nestjs-core';
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { AssigneeRelationInterface, ReferenceId } from '@bitwild/nestjs-core';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { InvitationOtpPolicy } from '../policies/invitation-otp.policy.js';
 

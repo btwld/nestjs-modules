@@ -10,7 +10,7 @@ import {
 import { LazyModuleLoader } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 
 import {
   actorCtx,

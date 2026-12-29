@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { OverlayRef } from '@concepta/nestjs-core';
+import { OverlayRef } from '@bitwild/nestjs-core';
 
 /**
  * The context overlay carrying whatever identifies the principal a row scope

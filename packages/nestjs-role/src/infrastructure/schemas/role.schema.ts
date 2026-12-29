@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { conformsTo, withNamedComponent } from '@concepta/nestjs-core';
-import { mutableAggregateSchema } from '@concepta/nestjs-core/aggregate';
+import { conformsTo, withNamedComponent } from '@bitwild/nestjs-core';
+import { mutableAggregateSchema } from '@bitwild/nestjs-core/aggregate';
 
 import { type RoleInterface } from '../../domain/interfaces/role.interface.js';
 

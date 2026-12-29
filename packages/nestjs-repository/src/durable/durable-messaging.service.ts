@@ -12,7 +12,7 @@ import {
   type OutboxInboxResult,
 } from '@nestjs/outbox';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { RepositoryBootException } from '../exceptions/repository-boot.exception.js';
 import {

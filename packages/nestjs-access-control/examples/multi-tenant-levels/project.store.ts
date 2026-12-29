@@ -7,7 +7,7 @@ import { type ProjectInterface } from './project.interface.js';
 /**
  * In-memory projects of every tenant, standing in for your repository.
  * Every method takes the tenant, so one tenant's projects are never
- * reached through another's routes. With `@concepta/nestjs-repository`,
+ * reached through another's routes. With `@bitwild/nestjs-repository`,
  * row scope enforces that on every read and write instead.
  */
 @Injectable()

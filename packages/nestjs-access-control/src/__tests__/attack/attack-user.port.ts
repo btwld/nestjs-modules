@@ -26,11 +26,11 @@ import {
   type ValidatePasswordCommandInterface,
   type ValidateUnknownPasswordCommandInterface,
   type VerifyNotificationPortSettings,
-} from '@concepta/nestjs-authentication';
+} from '@bitwild/nestjs-authentication';
 import {
   type AssigneeRelationInterface,
   type ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AttackUserStore } from './attack-user.store.js';
 

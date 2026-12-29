@@ -1,7 +1,7 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 import { type Mock } from 'vitest';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { TransactionClosedException } from '../../exceptions/transaction-closed.exception.js';

@@ -14,7 +14,7 @@ import {
   authorityGateOf,
   authorityRuleGaps,
   authorityRuleProblems,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { CaslAuthorityRulesInvalidException } from './exceptions/casl-authority-rules-invalid.exception.js';
 import { type CaslAuthorityOptionsInterface } from './interfaces/casl-authority-options.interface.js';

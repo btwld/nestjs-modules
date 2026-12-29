@@ -2,7 +2,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
 import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';

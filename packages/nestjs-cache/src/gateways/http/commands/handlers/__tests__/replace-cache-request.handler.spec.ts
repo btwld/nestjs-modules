@@ -1,4 +1,4 @@
-import { CrudReplaceCommand } from '@concepta/nestjs-crud';
+import { CrudReplaceCommand } from '@bitwild/nestjs-crud';
 
 import {
   createMockCommandBus,

@@ -1,8 +1,8 @@
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 import {
   type RepositoryDatabaseErrorInterface,
   type TransactionFactoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type DrizzlePostgresTransactionSettingsResolver } from './drizzle-postgres-transaction-settings-resolver.type.js';
 import { DrizzlePostgresTransaction } from './drizzle-postgres-transaction.js';

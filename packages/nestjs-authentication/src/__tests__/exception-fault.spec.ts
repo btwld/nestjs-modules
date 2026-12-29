@@ -5,8 +5,8 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { AuthenticationAccessTokenException } from '../application/exceptions/authentication-access-token.exception.js';
 import { AuthenticationRefreshTokenException } from '../application/exceptions/authentication-refresh-token.exception.js';

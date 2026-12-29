@@ -12,11 +12,11 @@ import {
   ROUTE_ARGS_METADATA,
 } from '@nestjs/common/constants.js';
 
-import { DeepPartial, Operation, Ctx, isObject } from '@concepta/nestjs-core';
+import { DeepPartial, Operation, Ctx, isObject } from '@bitwild/nestjs-core';
 import {
   Transactional,
   TransactionalOptions,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { ConfigurableCrudOptionsTransformer } from '../../crud.types.js';
 import { CrudAdapter } from '../adapters/crud.adapter.js';

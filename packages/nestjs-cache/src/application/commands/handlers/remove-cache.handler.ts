@@ -1,7 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { CACHE_REPOSITORY_RESOLVER_TOKEN } from '../../../cache.constants.js';
 import { Cache } from '../../../domain/aggregates/cache.js';

@@ -1,4 +1,4 @@
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 
 import { type DrizzlePostgresTransactionSettings } from './drizzle-postgres-transaction-settings.type.js';
 

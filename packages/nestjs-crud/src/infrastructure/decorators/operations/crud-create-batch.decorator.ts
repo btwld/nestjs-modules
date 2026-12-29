@@ -1,6 +1,6 @@
 import { applyDecorators, type PlainLiteralObject, Post } from '@nestjs/common';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudCreateBatchHandler } from '../../../application/commands/handlers/crud-create-batch.handler.js';
 import { CrudCreateBatchCommand } from '../../../application/commands/impl/crud-create-batch.command.js';

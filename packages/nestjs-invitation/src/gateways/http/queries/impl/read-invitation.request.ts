@@ -1,4 +1,4 @@
-import { CrudReadQuery } from '@concepta/nestjs-crud';
+import { CrudReadQuery } from '@bitwild/nestjs-crud';
 
 import { type InvitationInterface } from '../../../../domain/interfaces/invitation.interface.js';
 

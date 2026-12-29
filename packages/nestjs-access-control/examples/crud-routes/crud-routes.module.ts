@@ -5,12 +5,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   AccessControlModule,
   AccessControlService,
-} from '@concepta/nestjs-access-control';
-import { AccessControlCrudPolicy } from '@concepta/nestjs-access-control/optional/crud';
-import { CoreModule } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-access-control';
+import { AccessControlCrudPolicy } from '@bitwild/nestjs-access-control/optional/crud';
+import { CoreModule } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { DemoAuthGuard } from '../shared/demo-auth.guard.js';
 import { demoRequestOf } from '../shared/demo-request.util.js';

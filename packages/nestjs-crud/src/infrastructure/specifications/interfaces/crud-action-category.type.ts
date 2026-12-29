@@ -1,4 +1,4 @@
-import { type ActionEnum } from '@concepta/nestjs-core';
+import { type ActionEnum } from '@bitwild/nestjs-core';
 
 /**
  * The category a CRUD operation falls in, for choosing which hooks run:

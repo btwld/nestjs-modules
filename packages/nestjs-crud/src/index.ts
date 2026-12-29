@@ -115,7 +115,7 @@ export {
 
 // operation types
 export { CrudOperationOptions } from './infrastructure/utils/crud-operation-options.type.js';
-export { Operation } from '@concepta/nestjs-core';
+export { Operation } from '@bitwild/nestjs-core';
 
 // specifications
 export { CrudSpecContextInterface } from './infrastructure/specifications/interfaces/crud-spec-context.interface.js';

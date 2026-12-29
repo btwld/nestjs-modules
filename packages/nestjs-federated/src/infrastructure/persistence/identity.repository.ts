@@ -1,7 +1,7 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
-import { type RepositoryInterface, Where } from '@concepta/nestjs-repository';
+import { type ReferenceId } from '@bitwild/nestjs-core';
+import { type RepositoryInterface, Where } from '@bitwild/nestjs-repository';
 
 import { type Identity } from '../../domain/aggregates/identity.js';
 import { type IdentityRepositoryInterface } from '../../domain/repositories/identity-repository.interface.js';

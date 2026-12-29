@@ -8,7 +8,7 @@ import {
   type Actor,
   type AuthorityDecision,
   CoreModule,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   actorCtx,

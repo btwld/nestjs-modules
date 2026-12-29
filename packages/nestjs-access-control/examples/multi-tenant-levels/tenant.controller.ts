@@ -16,8 +16,8 @@ import {
   AccessControlReadMany,
   AccessControlReadOne,
   AccessControlUpdateOne,
-} from '@concepta/nestjs-access-control';
-import { ActorCtx, type AppContextHost, Ctx } from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-access-control';
+import { ActorCtx, type AppContextHost, Ctx } from '@bitwild/nestjs-core';
 
 import { ownRecordsOnly } from './level-rules.util.js';
 import { OwnProjectQuery } from './own-project.query.js';
@@ -31,7 +31,7 @@ export class TenantController {
 
   /**
    * The tenant's projects, or only their own for a caller whose level there
-   * is `view-own`. In an application on `@concepta/nestjs-repository`, row
+   * is `view-own`. In an application on `@bitwild/nestjs-repository`, row
    * scope narrows the rows instead.
    */
   @Get('projects')

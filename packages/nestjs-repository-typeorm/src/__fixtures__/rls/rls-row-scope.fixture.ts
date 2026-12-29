@@ -1,6 +1,6 @@
 import { Injectable, Module } from '@nestjs/common';
 
-import { RowScopeBase } from '@concepta/nestjs-repository';
+import { RowScopeBase } from '@bitwild/nestjs-repository';
 
 import { type RlsPrincipalFixture } from './rls-principal.interface.fixture.js';
 

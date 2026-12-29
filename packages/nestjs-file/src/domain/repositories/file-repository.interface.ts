@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
+import { type ReferenceId } from '@bitwild/nestjs-core';
 
 import { type File } from '../aggregates/file.js';
 import { type FileGetOptionsInterface } from '../interfaces/file-get-options.interface.js';

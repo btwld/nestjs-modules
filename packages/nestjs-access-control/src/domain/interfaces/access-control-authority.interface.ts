@@ -1,4 +1,4 @@
-import { type AuthorityInterface } from '@concepta/nestjs-core';
+import { type AuthorityInterface } from '@bitwild/nestjs-core';
 
 /**
  * An authority access control shares with the repository, and the

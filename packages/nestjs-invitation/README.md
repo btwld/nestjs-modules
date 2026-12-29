@@ -1,15 +1,15 @@
-# Rockets NestJS Invitation
+# @bitwild/nestjs-invitation
 
 Invite users by email with OTP-based acceptance, notification dispatch through
 consumer-supplied ports, and event-driven lifecycle management.
 
 ## Project
 
-[![NPM Latest](https://img.shields.io/npm/v/@concepta/nestjs-invitation)](https://www.npmjs.com/package/@concepta/nestjs-invitation)
-[![NPM Downloads](https://img.shields.io/npm/dw/@concepta/nestjs-invitation)](https://www.npmjs.com/package/@concepta/nestjs-invitation)
+[![NPM Latest](https://img.shields.io/npm/v/@bitwild/nestjs-invitation)](https://www.npmjs.com/package/@bitwild/nestjs-invitation)
+[![NPM Downloads](https://img.shields.io/npm/dw/@bitwild/nestjs-invitation)](https://www.npmjs.com/package/@bitwild/nestjs-invitation)
 [![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
 [![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
-[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/feature/version-8?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-invitation%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
+[![NestJS Dep](https://img.shields.io/github/package-json/dependency-version/btwld/nestjs-modules/peer/@nestjs/common/main?label=NestJS&logo=nestjs&filename=packages%2Fnestjs-invitation%2Fpackage.json)](https://www.npmjs.com/package/@nestjs/common)
 
 ## Table of Contents
 
@@ -120,7 +120,7 @@ consumer-supplied ports, and event-driven lifecycle management.
 ## Installation
 
 ```sh
-yarn add @concepta/nestjs-invitation @nestjs/common @nestjs/config @nestjs/core
+yarn add @bitwild/nestjs-invitation @nestjs/common @nestjs/config @nestjs/core
 ```
 
 This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
@@ -129,14 +129,14 @@ This package is ESM-only and requires Node.js >= 22.12 and NestJS 12.
 
 | Package | Required | Notes |
 | --- | --- | --- |
-| `@concepta/nestjs-crud` | No | Only for the `optional/crud` entry (CRUD gateway, `invitationPaginatedSchema`) |
+| `@bitwild/nestjs-crud` | No | Only for the `optional/crud` entry (CRUD gateway, `invitationPaginatedSchema`) |
 | `@nestjs/common` | Yes | NestJS framework peer |
 | `@nestjs/config` | Yes | Used by the module's config factory |
 | `@nestjs/core` | Yes | Required transitively by `@nestjs/cqrs` |
 | `@nestjs/cqrs` | No | Optional peer — required in practice, the module dispatches all commands/queries through it |
 | `rxjs` | Yes | NestJS requirement |
 | `typeorm` | No | Only if using the TypeORM repository adapter |
-| `@concepta/nestjs-repository-typeorm` | No | Only if using the TypeORM repository adapter |
+| `@bitwild/nestjs-repository-typeorm` | No | Only if using the TypeORM repository adapter |
 
 ## Module Registration
 
@@ -146,9 +146,9 @@ Register your invitation entity in `RepositoryModule.forRoot()` under the key
 `invitation`. To use another key, pass it as `entities: { invitation: 'key' }`.
 
 ```ts
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmPostgresRepositoryModule } from '@concepta/nestjs-repository-typeorm/postgres';
-import { InvitationModule } from '@concepta/nestjs-invitation';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmPostgresRepositoryModule } from '@bitwild/nestjs-repository-typeorm/postgres';
+import { InvitationModule } from '@bitwild/nestjs-invitation';
 
 @Module({
   imports: [
@@ -170,13 +170,13 @@ import { InvitationModule } from '@concepta/nestjs-invitation';
       },
       ports: {
         otp: {
-          createCommand: CreateOtpCommand,       // e.g. from @concepta/nestjs-otp
+          createCommand: CreateOtpCommand,       // e.g. from @bitwild/nestjs-otp
           consumeCommand: ConsumeOtpCommand,
           clearCommand: ClearOtpsCommand,
           validateQuery: ValidateOtpQuery,
         },
         user: {
-          getByIdQuery: GetUserQuery,            // e.g. from @concepta/nestjs-user
+          getByIdQuery: GetUserQuery,            // e.g. from @bitwild/nestjs-user
           getByEmailQuery: GetUserByEmailQuery,
         },
         notification: {
@@ -415,7 +415,7 @@ Behavioral configuration for OTP handling.
 
 ```ts
 import { CommandBus } from '@nestjs/cqrs';
-import { CreateInvitationCommand, Invitation } from '@concepta/nestjs-invitation';
+import { CreateInvitationCommand, Invitation } from '@bitwild/nestjs-invitation';
 
 const invitation = await this.commandBus.execute<CreateInvitationCommand, Invitation>(
   new CreateInvitationCommand(ctx, {
@@ -437,7 +437,7 @@ const invitation = await this.commandBus.execute<CreateInvitationCommand, Invita
 
 ```ts
 import { QueryBus } from '@nestjs/cqrs';
-import { GetInvitationQuery, Invitation } from '@concepta/nestjs-invitation';
+import { GetInvitationQuery, Invitation } from '@bitwild/nestjs-invitation';
 
 const invitation = await this.queryBus.execute<GetInvitationQuery, Invitation | null>(
   new GetInvitationQuery(ctx, invitationId),
@@ -468,7 +468,7 @@ when their invitation is accepted:
 
 ```ts
 import { CommandBus, EventsHandler, IEventHandler } from '@nestjs/cqrs';
-import { InvitationAcceptedEvent } from '@concepta/nestjs-invitation';
+import { InvitationAcceptedEvent } from '@bitwild/nestjs-invitation';
 
 @EventsHandler(InvitationAcceptedEvent)
 export class ActivateUserOnInvitationAccepted
@@ -517,14 +517,14 @@ legacy class-validator DTO classes.
 | `InvitationNotAcceptedException` | -- (400 for a wrong/expired passcode; see source) | `INVITATION_NOT_ACCEPTED_ERROR` |
 
 All exceptions extend `InvitationException`, which extends
-`RuntimeException` from `@concepta/nestjs-core`. `RuntimeException` extends
+`RuntimeException` from `@bitwild/nestjs-core`. `RuntimeException` extends
 NestJS's `HttpException`, so no exception filter registration is needed —
 errors serialize over the wire as `{ statusCode, message, errorCode, error? }`
 (no `timestamp`).
 
 ## HTTP Gateway
 
-The gateway layer bridges `@concepta/nestjs-crud` operations to domain
+The gateway layer bridges `@bitwild/nestjs-crud` operations to domain
 commands and queries.
 
 ### Request Handlers
@@ -543,15 +543,15 @@ commands and queries.
 
 ```ts
 import { Module } from '@nestjs/common';
-import { Operation } from '@concepta/nestjs-core';
-import { CrudModule } from '@concepta/nestjs-crud';
-import { CrudCqrsResolver } from '@concepta/nestjs-crud/optional/cqrs';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudModule } from '@bitwild/nestjs-crud';
+import { CrudCqrsResolver } from '@bitwild/nestjs-crud/optional/cqrs';
 import {
   InvitationInterface,
   InvitationModule,
   invitationSchema,
   invitationCreateSchema,
-} from '@concepta/nestjs-invitation';
+} from '@bitwild/nestjs-invitation';
 import {
   invitationPaginatedSchema,
   CreateInvitationRequest,
@@ -562,7 +562,7 @@ import {
   ListInvitationsRequestHandler,
   ReadInvitationRequest,
   ReadInvitationRequestHandler,
-} from '@concepta/nestjs-invitation/optional/crud';
+} from '@bitwild/nestjs-invitation/optional/crud';
 
 @Module({
   imports: [
@@ -622,22 +622,22 @@ explicitly for runtime validation — either on the operation decorator's
 
 ```ts
 import { CommandBus } from '@nestjs/cqrs';
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 import {
   CrudBody,
   CrudContextInterface,
   CrudController,
   CrudCtx,
   CrudUpdate,
-} from '@concepta/nestjs-crud';
+} from '@bitwild/nestjs-crud';
 import {
   InvitationAcceptableInterface,
   invitationAcceptSchema,
-} from '@concepta/nestjs-invitation';
+} from '@bitwild/nestjs-invitation';
 import {
   AcceptInvitationRequest,
   AcceptInvitationRequestHandler,
-} from '@concepta/nestjs-invitation/optional/crud';
+} from '@bitwild/nestjs-invitation/optional/crud';
 
 @CrudController({
   path: 'invitation-acceptance',
@@ -673,17 +673,17 @@ Register `AcceptInvitationRequestHandler` as a provider and the controller in
 
 | Import Path | Contents |
 | --- | --- |
-| `@concepta/nestjs-invitation` | Module, aggregate, commands, queries, events, handlers, ports, policies, schemas, repository, mapper, exceptions |
-| `@concepta/nestjs-invitation/optional/crud` | Gateway request/handler classes, `invitationPaginatedSchema` |
-| `@concepta/nestjs-invitation/optional/typeorm` | `InvitationSqliteEntity`, `InvitationPostgresEntity` |
-| `@concepta/nestjs-invitation/optional/seeding` | `InvitationFactory` |
+| `@bitwild/nestjs-invitation` | Module, aggregate, commands, queries, events, handlers, ports, policies, schemas, repository, mapper, exceptions |
+| `@bitwild/nestjs-invitation/optional/crud` | Gateway request/handler classes, `invitationPaginatedSchema` |
+| `@bitwild/nestjs-invitation/optional/typeorm` | `InvitationSqliteEntity`, `InvitationPostgresEntity` |
+| `@bitwild/nestjs-invitation/optional/seeding` | `InvitationFactory` |
 
 ## Seeding
 
 An `InvitationFactory` is available for test seeding:
 
 ```ts
-import { InvitationFactory } from '@concepta/nestjs-invitation/optional/seeding';
+import { InvitationFactory } from '@bitwild/nestjs-invitation/optional/seeding';
 ```
 
 It generates random `code` and `category` values using

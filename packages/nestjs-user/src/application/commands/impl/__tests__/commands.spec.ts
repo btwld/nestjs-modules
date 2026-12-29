@@ -1,4 +1,4 @@
-import { type PasswordUpdateInterface } from '@concepta/nestjs-password';
+import { type PasswordUpdateInterface } from '@bitwild/nestjs-password';
 
 import { type UserCreatableInterface } from '../../../../domain/interfaces/user-creatable.interface.js';
 import { type UserUpdatableInterface } from '../../../../domain/interfaces/user-updatable.interface.js';

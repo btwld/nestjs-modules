@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ApiHeader } from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { CrudRestoreHandler } from '../../../application/commands/handlers/crud-restore.handler.js';
 import { CrudRestoreCommand } from '../../../application/commands/impl/crud-restore.command.js';

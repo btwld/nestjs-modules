@@ -1,4 +1,4 @@
-import { type Operation } from '@concepta/nestjs-core';
+import { type Operation } from '@bitwild/nestjs-core';
 
 import { type CrudActionCategory } from './crud-action-category.type.js';
 

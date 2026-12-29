@@ -5,7 +5,7 @@ import {
   type JoinClause,
   type OrderSortKey,
   type WhereClause,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type QueryFilterOption } from '../query-filter-option.type.js';
 

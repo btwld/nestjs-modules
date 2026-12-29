@@ -8,8 +8,8 @@ import { mockDeep } from 'vitest-mock-extended';
 
 import { getDataSourceToken } from '@nestjs/typeorm';
 
-import { AppContextHost, HookResolverService } from '@concepta/nestjs-core';
-import { getDynamicRepositoryToken } from '@concepta/nestjs-repository';
+import { AppContextHost, HookResolverService } from '@bitwild/nestjs-core';
+import { getDynamicRepositoryToken } from '@bitwild/nestjs-repository';
 
 import { TYPEORM_POSTGRES_ADAPTER } from '../postgres/typeorm-postgres-repository.module.js';
 import { type TypeOrmProviderOptionsInterface } from '../repository/typeorm-provider-options.interface.js';

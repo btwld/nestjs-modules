@@ -1,4 +1,4 @@
-import { CrudUpdateCommand } from '@concepta/nestjs-crud';
+import { CrudUpdateCommand } from '@bitwild/nestjs-crud';
 
 import { type CacheUpdatableInterface } from '../../../../domain/interfaces/cache-updatable.interface.js';
 import { type CacheInterface } from '../../../../domain/interfaces/cache.interface.js';

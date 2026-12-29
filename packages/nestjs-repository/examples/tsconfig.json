@@ -10,8 +10,8 @@
     ],
     "types": ["node", "vitest/globals"],
     "paths": {
-      "@concepta/nestjs-repository": ["../src/index.ts"],
-      "@concepta/nestjs-repository/optional/casl": ["../src/optional-casl.ts"]
+      "@bitwild/nestjs-repository": ["../src/index.ts"],
+      "@bitwild/nestjs-repository/optional/casl": ["../src/optional-casl.ts"]
     }
   },
   "include": ["**/*.ts"]

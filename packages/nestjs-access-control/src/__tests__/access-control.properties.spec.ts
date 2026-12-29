@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import {
   type AuthorityRuleInterface,
   authorityRuleProblems,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { AccessControlService } from '../domain/services/access-control.service.js';
 import {

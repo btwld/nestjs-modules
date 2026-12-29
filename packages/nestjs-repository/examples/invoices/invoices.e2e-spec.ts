@@ -3,11 +3,11 @@ import request from 'supertest';
 import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ActorCtx, AppContextHost } from '@concepta/nestjs-core';
+import { ActorCtx, AppContextHost } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type CustomerEntity } from './invoice.entities.js';
 import { CUSTOMER } from './invoice.rules.js';

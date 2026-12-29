@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-typeorm/mysql`
+ * `@bitwild/nestjs-repository-typeorm/mysql`
  *
  * The TypeORM repository adapter for MySQL: its module, repository,
  * transactions and base entities.

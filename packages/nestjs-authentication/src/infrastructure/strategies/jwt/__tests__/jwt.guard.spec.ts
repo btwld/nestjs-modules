@@ -6,7 +6,7 @@ import { mock } from 'vitest-mock-extended';
 import { type ExecutionContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { type ReferenceIdInterface } from '@concepta/nestjs-core';
+import { type ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import { JwtUnauthorizedException } from '../exceptions/jwt-unauthorized.exception.js';
 import { JwtGuard } from '../jwt.guard.js';

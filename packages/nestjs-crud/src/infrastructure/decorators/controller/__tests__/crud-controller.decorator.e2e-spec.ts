@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { Inject, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { Ctx } from '@concepta/nestjs-core';
-import { WhereOperator } from '@concepta/nestjs-repository';
+import { Ctx } from '@bitwild/nestjs-core';
+import { WhereOperator } from '@bitwild/nestjs-repository';
 
 import { TestModel } from '../../../../__fixtures__/crud/models/test.model.js';
 import { testModelCreateBatchSchema } from '../../../../__fixtures__/crud/schemas/test-model-create-batch.schema.js';

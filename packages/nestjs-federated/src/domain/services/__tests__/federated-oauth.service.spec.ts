@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { type EventPublisher } from '@nestjs/cqrs';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import {
   createMockEventPublisher,

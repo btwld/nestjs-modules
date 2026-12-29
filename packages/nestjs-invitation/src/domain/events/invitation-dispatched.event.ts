@@ -1,6 +1,6 @@
 import { type IEvent } from '@nestjs/cqrs';
 
-import { type EventContextHost } from '@concepta/nestjs-core';
+import { type EventContextHost } from '@bitwild/nestjs-core';
 
 import { type InvitationDispatchedMetadataInterface } from './interfaces/invitation-dispatched-metadata.interface.js';
 import { type InvitationEventHeaderInterface } from './interfaces/invitation-event-header.interface.js';

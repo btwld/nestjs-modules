@@ -1,7 +1,7 @@
 import { type DataSource } from 'typeorm';
 import { mockDeep } from 'vitest-mock-extended';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { TypeOrmOracleTransactionFactory } from '../typeorm-oracle-transaction.factory.js';
 import { TypeOrmOracleTransaction } from '../typeorm-oracle-transaction.js';

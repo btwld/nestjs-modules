@@ -7,7 +7,7 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR, ApplicationConfig } from '@nestjs/core';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
 
 import { ACCESS_CONTROL_MODULE_SETTINGS_TOKEN } from './access-control.constants.js';
 import { AccessRulesInvalidException } from './domain/exceptions/access-rules-invalid.exception.js';

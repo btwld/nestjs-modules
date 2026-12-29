@@ -1,4 +1,4 @@
-import { withOpenApi } from '@concepta/nestjs-core';
+import { withOpenApi } from '@bitwild/nestjs-core';
 
 import { paginatedSchema } from '../../../../infrastructure/schemas/crud-response-paginated.schema.js';
 

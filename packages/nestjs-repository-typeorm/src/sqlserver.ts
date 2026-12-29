@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-typeorm/sqlserver`
+ * `@bitwild/nestjs-repository-typeorm/sqlserver`
  *
  * The TypeORM repository adapter for SQL Server: its module, repository,
  * transactions and base entities.

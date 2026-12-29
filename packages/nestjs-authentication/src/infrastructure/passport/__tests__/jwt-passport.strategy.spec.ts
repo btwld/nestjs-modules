@@ -1,6 +1,6 @@
 import { mock } from 'vitest-mock-extended';
 
-import { NotAnErrorException } from '@concepta/nestjs-core';
+import { NotAnErrorException } from '@bitwild/nestjs-core';
 
 import { type JwtPassportOptionsInterface } from '../interfaces/jwt-passport-options.interface.js';
 import { JwtPassportStrategy } from '../jwt-passport.strategy.js';

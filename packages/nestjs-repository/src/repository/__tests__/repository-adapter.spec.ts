@@ -4,7 +4,7 @@ import {
   AppContextHost,
   HooksCtx,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { RepositoryDatabaseException } from '../../exceptions/repository-database.exception.js';

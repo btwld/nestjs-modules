@@ -8,7 +8,7 @@ import {
   ActorCtx,
   AppContextHost,
   CoreModule,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   ACTIVITY_TOKEN,

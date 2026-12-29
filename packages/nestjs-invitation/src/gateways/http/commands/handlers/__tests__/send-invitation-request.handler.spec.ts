@@ -1,4 +1,4 @@
-import { createMockCommandBus } from '@concepta/nestjs-core/testing';
+import { createMockCommandBus } from '@bitwild/nestjs-core/testing';
 
 import { createMockCrudContext } from '../../../../../__tests__/helpers/mock.helpers.js';
 import { SendInvitationRequest } from '../../impl/send-invitation.request.js';

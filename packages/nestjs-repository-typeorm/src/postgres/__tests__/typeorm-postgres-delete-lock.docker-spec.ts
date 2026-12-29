@@ -3,13 +3,13 @@ import { type Logger } from 'typeorm';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { CoreModule } from '@concepta/nestjs-core';
+import { CoreModule } from '@bitwild/nestjs-core';
 import {
   getDynamicRepositoryToken,
   RepositoryModule,
   type RepositoryInterface,
   TransactionScope,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { RlsOrderEntityFixture } from '../../__fixtures__/rls/rls-order.entity.fixture.js';
 import { TypeOrmPostgresRepositoryModule } from '../typeorm-postgres-repository.module.js';

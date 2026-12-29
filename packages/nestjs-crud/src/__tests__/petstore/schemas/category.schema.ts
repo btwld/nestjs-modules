@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { withNamedComponent } from '@concepta/nestjs-core';
+import { withNamedComponent } from '@bitwild/nestjs-core';
 
 /**
  * Zod equivalent of the legacy `Category` class, shaped to match the

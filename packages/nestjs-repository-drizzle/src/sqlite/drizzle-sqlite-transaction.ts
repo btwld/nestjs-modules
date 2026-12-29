@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 
-import { RuntimeException } from '@concepta/nestjs-core';
-import { type TransactionInterface } from '@concepta/nestjs-repository';
+import { RuntimeException } from '@bitwild/nestjs-core';
+import { type TransactionInterface } from '@bitwild/nestjs-repository';
 
 import { gateOf } from './drizzle-sqlite-gate.js';
 import { type DrizzleSqliteClient } from './drizzle-sqlite.types.js';

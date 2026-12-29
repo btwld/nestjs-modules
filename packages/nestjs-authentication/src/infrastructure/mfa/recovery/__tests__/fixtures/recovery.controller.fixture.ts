@@ -17,7 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 
-import { Ctx } from '@concepta/nestjs-core';
+import { Ctx } from '@bitwild/nestjs-core';
 
 import { RecoveryRecoverLoginParamsInterface } from '../../../../../application/services/recovery/interfaces/recovery-recover-login-params.interface.js';
 import { RecoveryRecoverPasswordParamsInterface } from '../../../../../application/services/recovery/interfaces/recovery-recover-password-params.interface.js';

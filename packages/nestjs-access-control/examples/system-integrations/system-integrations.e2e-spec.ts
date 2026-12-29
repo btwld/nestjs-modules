@@ -3,7 +3,7 @@ import supertest from 'supertest';
 import { type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { AccessRefusedException } from '@concepta/nestjs-access-control';
+import { AccessRefusedException } from '@bitwild/nestjs-access-control';
 
 import { bearer, refused } from '../shared/demo-e2e.util.js';
 

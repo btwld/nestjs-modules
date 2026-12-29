@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-drizzle/postgres`
+ * `@bitwild/nestjs-repository-drizzle/postgres`
  *
  * The Drizzle repository adapter for Postgres: its module, repository and
  * transactions.

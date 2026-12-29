@@ -7,7 +7,7 @@ import {
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type RepositoryFindOptions } from '@concepta/nestjs-repository';
+import { type RepositoryFindOptions } from '@bitwild/nestjs-repository';
 
 import { type TypeOrmRepositoryOptions } from '../repository/typeorm-repository-options.interface.js';
 import { TypeOrmRepository } from '../repository/typeorm-repository.js';

@@ -1,8 +1,8 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 import { Command } from '@nestjs/cqrs';
 
-import { type ReferenceId } from '@concepta/nestjs-core';
-import { type PasswordStorageInterface } from '@concepta/nestjs-password';
+import { type ReferenceId } from '@bitwild/nestjs-core';
+import { type PasswordStorageInterface } from '@bitwild/nestjs-password';
 
 import { type UserCredentials } from '../../../domain/aggregates/user-credentials.js';
 

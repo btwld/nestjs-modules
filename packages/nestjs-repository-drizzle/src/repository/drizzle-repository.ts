@@ -27,7 +27,7 @@ import {
   type AppContextLike,
   type DeepPartial,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 import {
   EntityNotFoundException,
   isWhereCompound,
@@ -52,7 +52,7 @@ import {
   type WhereCondition,
   WhereCompoundOperator,
   WhereOperator,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { columnOf } from './drizzle-metadata.js';
 import { describeQueryFailure } from './drizzle-query-error.util.js';

@@ -3,7 +3,7 @@ import { type Provider } from '@nestjs/common';
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { OTP_CUSTOM_REPOSITORY_TOKEN } from '../../otp.constants.js';
 import { type OtpRepositoryConstructor } from '../config/interfaces/otp-extras.interface.js';

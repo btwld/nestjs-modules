@@ -5,7 +5,7 @@ import {
   ReferenceEmail,
   ReferenceId,
   ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { InvitationUserInterface } from '../interfaces/invitation-user.interface.js';
 

@@ -2,7 +2,7 @@ import {
   type ReferenceEmailInterface,
   type ReferenceIdInterface,
   type ReferenceUsernameInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 /**
  * Credentials Interface

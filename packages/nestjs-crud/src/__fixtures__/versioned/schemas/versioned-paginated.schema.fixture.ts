@@ -1,4 +1,4 @@
-import { withNamedComponent } from '@concepta/nestjs-core';
+import { withNamedComponent } from '@bitwild/nestjs-core';
 
 import { paginatedSchema } from '../../../infrastructure/schemas/crud-response-paginated.schema.js';
 

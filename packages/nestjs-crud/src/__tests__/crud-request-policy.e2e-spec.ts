@@ -5,7 +5,7 @@ import { ForbiddenException, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
-import { ActionEnum, Operation } from '@concepta/nestjs-core';
+import { ActionEnum, Operation } from '@bitwild/nestjs-core';
 import { SeedingSource } from '@concepta/typeorm-seeding';
 
 import { CRUD_REQUEST_POLICY_TOKEN } from '../crud.constants.js';

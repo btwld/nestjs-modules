@@ -4,7 +4,7 @@ import {
   conformsTo,
   referenceIdSchema,
   withNamedComponent,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { type PhotoEntityInterfaceFixture } from '../interfaces/photo-entity.interface.fixture.js';
 

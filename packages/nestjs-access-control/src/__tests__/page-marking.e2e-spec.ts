@@ -8,14 +8,14 @@ import { Controller, Get, type INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
-import { CoreModule, markPage, Operation } from '@concepta/nestjs-core';
+import { CoreModule, markPage, Operation } from '@bitwild/nestjs-core';
 import {
   ConfigurableCrudBuilder,
   CrudModule,
   paginatedSchema,
-} from '@concepta/nestjs-crud';
-import { RepositoryModule } from '@concepta/nestjs-repository';
-import { TypeOrmSqliteRepositoryModule } from '@concepta/nestjs-repository-typeorm/sqlite';
+} from '@bitwild/nestjs-crud';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
 
 import { AccessControlModule } from '../access-control.module.js';
 import { type AccessGrants } from '../domain/interfaces/access-grants.type.js';

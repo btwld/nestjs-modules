@@ -15,7 +15,7 @@ import {
   CorrelationCtx,
   type DeepPartial,
   HooksCtx,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import {
   ACTIVITY_TOKEN,

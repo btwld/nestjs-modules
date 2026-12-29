@@ -3,8 +3,8 @@ import { type SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type AppContextLike, RuntimeException } from '@concepta/nestjs-core';
-import { type RepositoryDatabaseErrorInterface } from '@concepta/nestjs-repository';
+import { type AppContextLike, RuntimeException } from '@bitwild/nestjs-core';
+import { type RepositoryDatabaseErrorInterface } from '@bitwild/nestjs-repository';
 
 import { columnOf } from '../repository/drizzle-metadata.js';
 import { type DrizzleReadQueryInterface } from '../repository/drizzle-read-query.interface.js';

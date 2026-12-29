@@ -1,6 +1,6 @@
 import { type Type } from '@nestjs/common';
 
-import { type AuthorityInterface } from '@concepta/nestjs-core';
+import { type AuthorityInterface } from '@bitwild/nestjs-core';
 
 /**
  * An entity whose reads and writes an authority decides.

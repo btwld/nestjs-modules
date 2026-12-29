@@ -11,7 +11,7 @@ import {
 } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 
-import { standardSchemaConverter } from '@concepta/nestjs-core';
+import { standardSchemaConverter } from '@bitwild/nestjs-core';
 
 import { CrudModule } from '../../crud.module.js';
 import {
@@ -271,7 +271,7 @@ describe('Petstore3 CRUD-fits replication', () => {
   });
 
   // ── Upstream comparison ────────────────────────────────────────────────────
-  // Compares the Rockets-generated doc against the canonical petstore3 spec.
+  // Compares the generated doc against the canonical petstore3 spec.
   // Only the 11 in-scope operations are compared; skipped ops and prose fields
   // (summary, description, security, servers, xml) are intentionally omitted.
   describe('upstream comparison', () => {
@@ -304,8 +304,8 @@ describe('Petstore3 CRUD-fits replication', () => {
       const upstreamMethod =
         path === '/pet/{petId}' && method === 'put' ? 'post' : method;
       const upstreamOp = getOp(upstream, path, upstreamMethod);
-      const rocketsOp = getOp(doc, path, method);
-      expect(rocketsOp?.operationId).toBe(upstreamOp?.operationId);
+      const generatedOp = getOp(doc, path, method);
+      expect(generatedOp?.operationId).toBe(upstreamOp?.operationId);
     });
 
     it.each(['Pet', 'Order', 'User', 'Category', 'Tag'])(
@@ -318,14 +318,14 @@ describe('Petstore3 CRUD-fits replication', () => {
     it.each(['Pet', 'Order', 'User', 'Category', 'Tag'])(
       '%s schema property keys match upstream',
       (name) => {
-        const rocketsProps = Object.keys(
+        const generatedProps = Object.keys(
           (doc.components?.schemas?.[name] as SchemaObject)?.properties ?? {},
         ).sort();
         const upstreamProps = Object.keys(
           (upstream.components?.schemas?.[name] as SchemaObject)?.properties ??
             {},
         ).sort();
-        expect(rocketsProps).toEqual(upstreamProps);
+        expect(generatedProps).toEqual(upstreamProps);
       },
     );
   });

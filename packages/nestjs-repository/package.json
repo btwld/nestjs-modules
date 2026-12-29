@@ -1,7 +1,7 @@
 {
-  "name": "@concepta/nestjs-repository",
-  "version": "8.0.0-alpha.17",
-  "description": "Rockets NestJS Repository",
+  "name": "@bitwild/nestjs-repository",
+  "version": "0.1.0-alpha.1",
+  "description": "Repository abstraction module for NestJS",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -50,7 +50,7 @@
     "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-core": "workspace:*",
+    "@bitwild/nestjs-core": "workspace:*",
     "@tsyche/membrane": "^0.9.0"
   },
   "devDependencies": {

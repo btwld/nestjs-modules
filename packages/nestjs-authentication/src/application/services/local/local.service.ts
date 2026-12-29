@@ -1,6 +1,6 @@
 import { Inject, Injectable, PlainLiteralObject } from '@nestjs/common';
 
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 import {
   AUTHENTICATION_PASSWORD_PORT_TOKEN,

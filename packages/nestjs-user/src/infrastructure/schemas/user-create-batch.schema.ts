@@ -1,5 +1,5 @@
-import { withOpenApi } from '@concepta/nestjs-core';
-import { createBatchSchema } from '@concepta/nestjs-crud';
+import { withOpenApi } from '@bitwild/nestjs-core';
+import { createBatchSchema } from '@bitwild/nestjs-crud';
 
 import { userCreateSchema } from './user-create.schema.js';
 

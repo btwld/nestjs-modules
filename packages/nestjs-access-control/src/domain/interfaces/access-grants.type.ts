@@ -1,4 +1,4 @@
-import { type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 /**
  * Rules keyed by actor: `role:<name>` for each role, `system:<name>` for

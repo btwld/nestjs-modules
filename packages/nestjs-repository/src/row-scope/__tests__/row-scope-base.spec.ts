@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { HttpStatus, type PlainLiteralObject } from '@nestjs/common';
 
-import { RuntimeException } from '@concepta/nestjs-core';
+import { RuntimeException } from '@bitwild/nestjs-core';
 
 import { expectNamedByKey } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { type WhereClause } from '../../repository/interfaces/where-clause.interface.js';

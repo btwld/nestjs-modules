@@ -1,7 +1,7 @@
 import { Injectable, PlainLiteralObject, Type } from '@nestjs/common';
 import { Command, CommandBus, Query, QueryBus } from '@nestjs/cqrs';
 
-import { AssigneeRelationInterface, ReferenceId } from '@concepta/nestjs-core';
+import { AssigneeRelationInterface, ReferenceId } from '@bitwild/nestjs-core';
 
 import { type ConsumeOtpCommandInterface } from './interfaces/consume-otp-command.interface.js';
 

@@ -1,4 +1,4 @@
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 
 /**
  * Returns the session context values to set at the start of each

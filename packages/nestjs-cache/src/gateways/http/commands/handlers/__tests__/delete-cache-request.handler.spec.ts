@@ -1,5 +1,5 @@
-import { Operation } from '@concepta/nestjs-core';
-import { CrudDeleteCommand } from '@concepta/nestjs-crud';
+import { Operation } from '@bitwild/nestjs-core';
+import { CrudDeleteCommand } from '@bitwild/nestjs-crud';
 
 import {
   createMockCommandBus,

@@ -1,4 +1,4 @@
-import { createTestEventContext } from '@concepta/nestjs-core/testing';
+import { createTestEventContext } from '@bitwild/nestjs-core/testing';
 
 import { UserCredentialsMapper } from '../../../infrastructure/persistence/user-credentials.mapper.js';
 import { type UserCredentialEntityInterface } from '../../interfaces/user-credential-entity.interface.js';

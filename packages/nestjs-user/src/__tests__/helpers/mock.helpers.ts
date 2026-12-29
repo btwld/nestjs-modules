@@ -3,12 +3,12 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 
 import { type EventPublisher } from '@nestjs/cqrs';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 import {
   TrxCtx,
   type TransactionScope,
   type TransactionContextInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type UserCredentials } from '../../domain/aggregates/user-credentials.js';
 import { type User } from '../../domain/aggregates/user.js';

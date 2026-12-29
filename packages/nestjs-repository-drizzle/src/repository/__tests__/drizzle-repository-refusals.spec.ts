@@ -9,7 +9,7 @@ import {
   type RepositoryFindOptions,
   type RepositoryVersionGuardOptions,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { DrizzleSqliteRepository } from '../../sqlite/drizzle-sqlite-repository.js';
 import { buildMetadata } from '../drizzle-metadata.js';

@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type Actor, type AuthorityRuleInterface } from '@concepta/nestjs-core';
+import { type Actor, type AuthorityRuleInterface } from '@bitwild/nestjs-core';
 
 /**
  * Supplies an actor's rules for a call. Called on every check, so rules

@@ -5,7 +5,7 @@ import { type FactoryProvider } from '@nestjs/common';
 import {
   getDynamicRepositoryToken,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { FILE_REPOSITORY_TOKEN } from '../../../file.constants.js';
 import { FileMapper } from '../../persistence/file.mapper.js';

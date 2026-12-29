@@ -1,6 +1,6 @@
 import { type PlainLiteralObject } from '@nestjs/common';
 
-import { type DeepPartial } from '@concepta/nestjs-core';
+import { type DeepPartial } from '@bitwild/nestjs-core';
 
 import { type CrudAdapter } from '../../../infrastructure/adapters/crud.adapter.js';
 import { type CrudWithBodyCommand } from '../impl/crud-with-body.command.js';

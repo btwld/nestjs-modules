@@ -3,7 +3,7 @@ import { mockDeep, type DeepMockProxy } from 'vitest-mock-extended';
 import { type ExecutionContext } from '@nestjs/common';
 import { type Reflector } from '@nestjs/core';
 
-import { getAppContext } from '@concepta/nestjs-core';
+import { getAppContext } from '@bitwild/nestjs-core';
 
 import { OtpCtx, OtpContextOverlay } from '../otp-context.overlay.js';
 

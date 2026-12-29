@@ -5,7 +5,7 @@ import {
   getDynamicRepositoryToken,
   RepositoryModule,
   type RepositoryInterface,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { ListenedEntityFixture } from '../../__fixtures__/repository/entity/listened.entity.fixture.js';
 import { TypeOrmSqliteRepositoryModule } from '../../sqlite/typeorm-sqlite-repository.module.js';

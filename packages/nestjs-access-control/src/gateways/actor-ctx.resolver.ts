@@ -1,6 +1,6 @@
 import { type ExecutionContext, type PlainLiteralObject } from '@nestjs/common';
 
-import { type Actor, ActorCtx, AppContextHost } from '@concepta/nestjs-core';
+import { type Actor, ActorCtx, AppContextHost } from '@bitwild/nestjs-core';
 
 import { type AccessActorResolverInterface } from '../domain/interfaces/access-actor-resolver.interface.js';
 

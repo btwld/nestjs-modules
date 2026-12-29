@@ -3,8 +3,8 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { ModuleRef } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
-import { getDynamicRepositoryToken } from '@concepta/nestjs-repository';
-import { createMockRepository } from '@concepta/nestjs-repository/testing';
+import { getDynamicRepositoryToken } from '@bitwild/nestjs-repository';
+import { createMockRepository } from '@bitwild/nestjs-repository/testing';
 
 import { CrudAdapter } from '../../adapters/crud.adapter.js';
 import { createCrudAdapterProvider } from '../create-crud-adapter-provider.js';

@@ -1,6 +1,6 @@
 import { type DataSource } from 'typeorm';
 
-import { type AppContextHost } from '@concepta/nestjs-core';
+import { type AppContextHost } from '@bitwild/nestjs-core';
 
 import { TypeOrmTransactionFactory } from '../transaction/typeorm-transaction.factory.js';
 

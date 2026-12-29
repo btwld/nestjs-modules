@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
-import { getAppContext, isObject } from '@concepta/nestjs-core';
+import { getAppContext, isObject } from '@bitwild/nestjs-core';
 
 import { crudIsPaginatedHelper } from '../utils/crud-is-paginated.helper.js';
 import { resolveCrudAdapter } from '../utils/resolve-crud-adapter.js';

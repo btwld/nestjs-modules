@@ -1,6 +1,6 @@
 import { Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-import { ReferenceIdInterface } from '@concepta/nestjs-core';
+import { ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 /**
  * Api Key Entity Fixture

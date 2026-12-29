@@ -6,8 +6,8 @@ import {
 import { ConfigModule } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
 
-import { createSettingsProvider } from '@concepta/nestjs-core';
-import { RepositoryModule } from '@concepta/nestjs-repository';
+import { createSettingsProvider } from '@bitwild/nestjs-core';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
 
 import { ConfirmFileUploadHandler } from './application/commands/handlers/confirm-file-upload.handler.js';
 import { CreateFileHandler } from './application/commands/handlers/create-file.handler.js';

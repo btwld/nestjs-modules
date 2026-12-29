@@ -4,7 +4,7 @@ import { type MockInstance } from 'vitest';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost, CoreModule } from '@concepta/nestjs-core';
+import { AppContextHost, CoreModule } from '@bitwild/nestjs-core';
 
 import {
   WIDGET_TOKEN,

@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-import { ReferenceId } from '@concepta/nestjs-core';
+import { ReferenceId } from '@bitwild/nestjs-core';
 
 import { PhotoEntityInterfaceFixture } from './interfaces/photo-entity.interface.fixture.js';
 

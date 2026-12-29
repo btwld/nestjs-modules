@@ -1,4 +1,4 @@
-import { EventContextHost } from '@concepta/nestjs-core';
+import { EventContextHost } from '@bitwild/nestjs-core';
 
 import {
   createMockFile,

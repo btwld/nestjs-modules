@@ -11,11 +11,11 @@ import { getDataSourceToken } from '@nestjs/typeorm';
 import {
   getDynamicRepositoryToken,
   type RepositoryAdapter,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 import {
   DurableMessagingModule,
   UnsupportedDurableDriverException,
-} from '@concepta/nestjs-repository/optional/outbox';
+} from '@bitwild/nestjs-repository/optional/outbox';
 
 import { TEST_ENTITY_TOKEN } from '../../__fixtures__/repository/config/test.constants.fixture.js';
 import { TestEntityFixture } from '../../__fixtures__/repository/entity/test.entity.fixture.js';

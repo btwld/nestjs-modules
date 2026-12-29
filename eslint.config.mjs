@@ -9,7 +9,7 @@ import nPlugin from 'eslint-plugin-n';
 // The 15 packages: the same set as root tsconfig.json's `references` and
 // tsconfig.eslint.json's `include`. Type-aware linting needs a package to be
 // in all three, or the parser fails to find its files.
-const v8Packages = [
+const packageNames = [
   'nestjs-core',
   'nestjs-repository',
   'nestjs-repository-typeorm',
@@ -33,8 +33,8 @@ const examplePackages = ['nestjs-repository', 'nestjs-access-control'];
 const exampleFiles = examplePackages.map(
   (name) => `packages/${name}/examples/**/*.ts`,
 );
-const v8Files = [
-  ...v8Packages.map((name) => `packages/${name}/src/**/*.ts`),
+const sourceFiles = [
+  ...packageNames.map((name) => `packages/${name}/src/**/*.ts`),
   ...exampleFiles,
 ];
 
@@ -50,7 +50,7 @@ const optionalDepFreePackages = [
   'nestjs-repository-drizzle',
   'nestjs-crud',
 ];
-const optionalDepRestrictedPackages = v8Packages.filter(
+const optionalDepRestrictedPackages = packageNames.filter(
   (name) => !optionalDepFreePackages.includes(name),
 );
 const optionalDepRestrictedFiles = optionalDepRestrictedPackages.map(
@@ -85,11 +85,11 @@ const optionalDepPattern = (name, message) => ({
 });
 const OPTIONAL_DEP_RESTRICTED_PATTERNS = [
   optionalDepPattern(
-    '@concepta/nestjs-crud',
+    '@bitwild/nestjs-crud',
     "Only the optional/crud entry point may import this (src/gateways/http/**, *-paginated.schema.ts, *-create-batch.schema.ts) — see the root README's Entry Points section.",
   ),
   optionalDepPattern(
-    '@concepta/nestjs-repository-typeorm',
+    '@bitwild/nestjs-repository-typeorm',
     "Only the optional/typeorm entry point may import this (src/infrastructure/persistence/typeorm/**) — see the root README's Entry Points section.",
   ),
   optionalDepPattern(
@@ -173,9 +173,9 @@ export default tseslint.config(
     ],
   },
 
-  // Type-aware rules, scoped to the migrated v8 packages
+  // Type-aware rules, scoped to the packages
   {
-    files: v8Files,
+    files: sourceFiles,
     extends: [
       ...conceptaConfig.filter((config) => config !== undefined),
       jsdocPlugin.configs['flat/recommended-typescript'],
@@ -212,7 +212,7 @@ export default tseslint.config(
       // handles dotted-suffix filenames (`*.exception.ts`, `*.interface.ts`,
       // etc. — most of this repo) without needing a TS-aware resolver.
       'n/file-extension-in-import': ['error', 'always'],
-      // Project-specific import order with @nestjs and @concepta path groups
+      // Project-specific import order with @nestjs and our own path groups
       'import/order': [
         'error',
         {
@@ -223,7 +223,7 @@ export default tseslint.config(
               position: 'after',
             },
             {
-              pattern: '@concepta/**',
+              pattern: '@{bitwild,concepta}/**',
               group: 'external',
               position: 'after',
             },
@@ -340,7 +340,7 @@ export default tseslint.config(
   // Spec and fixture files override
   {
     files: [
-      ...v8Packages.flatMap((name) => [
+      ...packageNames.flatMap((name) => [
         `packages/${name}/src/**/*.spec.ts`,
         `packages/${name}/src/**/*.fixture.ts`,
       ]),
@@ -364,7 +364,14 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@nestjs/*', '@nestjs/**', '@concepta/*', '@concepta/**'],
+              group: [
+                '@nestjs/*',
+                '@nestjs/**',
+                '@bitwild/*',
+                '@bitwild/**',
+                '@concepta/*',
+                '@concepta/**',
+              ],
               message:
                 'causal-context is framework-agnostic — framework imports belong in the adapter layer (domain/events/*.ts, infrastructure/context/*.ts), not here.',
             },

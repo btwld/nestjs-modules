@@ -1,6 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { type RuntimeExceptionOptions } from '@concepta/nestjs-core';
+import { type RuntimeExceptionOptions } from '@bitwild/nestjs-core';
 
 import { CacheException } from './cache.exception.js';
 

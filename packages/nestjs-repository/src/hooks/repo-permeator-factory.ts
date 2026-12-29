@@ -13,7 +13,7 @@ import {
   type HookMethodFilter,
   type HookMethodKeyType,
   RuntimeException,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { RepositoryDatabaseException } from '../exceptions/repository-database.exception.js';
 import { RepositoryQueryException } from '../exceptions/repository-query.exception.js';

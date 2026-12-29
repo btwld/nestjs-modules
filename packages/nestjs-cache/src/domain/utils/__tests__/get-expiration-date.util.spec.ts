@@ -1,4 +1,4 @@
-import { type RuntimeException } from '@concepta/nestjs-core';
+import { type RuntimeException } from '@bitwild/nestjs-core';
 
 import { getExpirationDate } from '../get-expiration-date.util.js';
 

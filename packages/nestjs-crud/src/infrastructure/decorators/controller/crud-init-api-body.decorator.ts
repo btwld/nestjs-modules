@@ -1,7 +1,7 @@
 import { MetadataScanner } from '@nestjs/core';
 import { ApiBody, type ApiBodyOptions } from '@nestjs/swagger';
 
-import { Operation } from '@concepta/nestjs-core';
+import { Operation } from '@bitwild/nestjs-core';
 
 import { type CrudSchema, type MethodHandler } from '../../../crud.types.js';
 import { CrudException } from '../../exceptions/crud.exception.js';

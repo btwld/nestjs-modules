@@ -1,7 +1,7 @@
 {
-  "name": "@concepta/nestjs-authentication",
-  "version": "8.0.0-alpha.17",
-  "description": "Rockets NestJS Authentication",
+  "name": "@bitwild/nestjs-authentication",
+  "version": "0.1.0-alpha.1",
+  "description": "Authentication module for NestJS",
   "type": "module",
   "engines": {
     "node": ">=22.12"
@@ -28,9 +28,9 @@
     "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-core": "workspace:*",
-    "@concepta/nestjs-password": "workspace:*",
-    "@concepta/nestjs-user": "workspace:*",
+    "@bitwild/nestjs-core": "workspace:*",
+    "@bitwild/nestjs-password": "workspace:*",
+    "@bitwild/nestjs-user": "workspace:*",
     "@nestjs/jwt": "^12.0.1",
     "@nestjs/passport": "^12.0.0",
     "@standard-schema/spec": "^1.0.0",
@@ -43,8 +43,8 @@
     "zod": "~4.4.3"
   },
   "devDependencies": {
-    "@concepta/nestjs-crud": "workspace:*",
-    "@concepta/nestjs-otp": "workspace:*",
+    "@bitwild/nestjs-crud": "workspace:*",
+    "@bitwild/nestjs-otp": "workspace:*",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.0.0",
     "@nestjs/core": "^12.0.1",

@@ -12,7 +12,7 @@ import {
 import { CqrsModule } from '@nestjs/cqrs';
 import { Test } from '@nestjs/testing';
 
-import { CoreModule, RouteAuditFailedException } from '@concepta/nestjs-core';
+import { CoreModule, RouteAuditFailedException } from '@bitwild/nestjs-core';
 
 import { AuthenticationModule } from '../authentication.module.js';
 import { type AuthenticatedUserInterface } from '../domain/interfaces/authenticated-user.interface.js';

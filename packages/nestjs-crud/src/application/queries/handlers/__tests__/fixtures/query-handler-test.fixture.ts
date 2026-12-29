@@ -1,4 +1,4 @@
-import { createMockRepository } from '@concepta/nestjs-repository/testing';
+import { createMockRepository } from '@bitwild/nestjs-repository/testing';
 
 import { CrudAdapter } from '../../../../../infrastructure/adapters/crud.adapter.js';
 

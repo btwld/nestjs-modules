@@ -6,7 +6,7 @@ import {
   type SpecificationInterface,
   WriteOperations,
   Spec,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { ActionSpecification } from './action.specification.js';
 import { type CrudActionCategory } from './interfaces/crud-action-category.type.js';

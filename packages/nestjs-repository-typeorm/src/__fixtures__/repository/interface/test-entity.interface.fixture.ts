@@ -1,7 +1,7 @@
 import {
   type AuditInterface,
   type ReferenceIdInterface,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 export interface TestInterfaceFixture
   extends ReferenceIdInterface, AuditInterface {

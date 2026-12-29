@@ -1,5 +1,5 @@
 /**
- * `@concepta/nestjs-repository-drizzle/mariadb`
+ * `@bitwild/nestjs-repository-drizzle/mariadb`
  *
  * The Drizzle repository adapter for MariaDB, through the mysql2 client: its
  * module and repository. Its transactions and client are the MySQL

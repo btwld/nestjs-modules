@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 
-import { AppContextHost } from '@concepta/nestjs-core';
+import { AppContextHost } from '@bitwild/nestjs-core';
 
 import { RepositoryInternalException } from '../exceptions/repository-internal.exception.js';
 import { TransactionClosedException } from '../exceptions/transaction-closed.exception.js';

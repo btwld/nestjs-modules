@@ -5,7 +5,7 @@ import { type PlainLiteralObject } from '@nestjs/common';
 import {
   type ActivityInterface,
   type ActivityOperation,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { AppendOnlyPostgresEntity } from './append-only-postgres.entity.js';
 

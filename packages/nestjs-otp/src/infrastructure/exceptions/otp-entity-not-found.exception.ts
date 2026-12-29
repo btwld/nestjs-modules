@@ -1,7 +1,7 @@
 import {
   type RuntimeException,
   type RuntimeExceptionOptions,
-} from '@concepta/nestjs-core';
+} from '@bitwild/nestjs-core';
 
 import { OtpException } from '../../domain/exceptions/otp.exception.js';
 

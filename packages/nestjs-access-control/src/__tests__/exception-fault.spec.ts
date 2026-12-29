@@ -5,8 +5,8 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { AccessControlException } from '../domain/exceptions/access-control.exception.js';
 import { AccessRefusedException } from '../domain/exceptions/access-refused.exception.js';

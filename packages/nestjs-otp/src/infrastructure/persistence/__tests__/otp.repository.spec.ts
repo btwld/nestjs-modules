@@ -1,5 +1,5 @@
-import { Where } from '@concepta/nestjs-repository';
-import { createMockRepository } from '@concepta/nestjs-repository/testing';
+import { Where } from '@bitwild/nestjs-repository';
+import { createMockRepository } from '@bitwild/nestjs-repository/testing';
 
 import {
   createMockOtpEntity,

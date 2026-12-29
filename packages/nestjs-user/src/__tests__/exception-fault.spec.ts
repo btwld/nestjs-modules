@@ -3,8 +3,8 @@ import { fileURLToPath } from 'url';
 import {
   RuntimeException,
   type RuntimeExceptionFault,
-} from '@concepta/nestjs-core';
-import { collectRuntimeExceptionClassNames } from '@concepta/nestjs-core/testing';
+} from '@bitwild/nestjs-core';
+import { collectRuntimeExceptionClassNames } from '@bitwild/nestjs-core/testing';
 
 import { UserNotFoundException } from '../application/exceptions/user-not-found.exception.js';
 import { UserCredentialsAlreadyExistException } from '../domain/exceptions/user-credentials-already-exist.exception.js';

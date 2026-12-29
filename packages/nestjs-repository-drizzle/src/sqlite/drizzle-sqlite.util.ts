@@ -1,6 +1,6 @@
 import { DrizzleError, is, sql } from 'drizzle-orm';
 
-import { type RepositoryDatabaseErrorInterface } from '@concepta/nestjs-repository';
+import { type RepositoryDatabaseErrorInterface } from '@bitwild/nestjs-repository';
 
 import { describeQueryFailure } from '../repository/drizzle-query-error.util.js';
 

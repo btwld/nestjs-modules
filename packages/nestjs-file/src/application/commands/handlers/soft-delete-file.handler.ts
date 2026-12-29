@@ -1,6 +1,6 @@
 import { CommandHandler, EventPublisher, ICommandHandler } from '@nestjs/cqrs';
 
-import { TransactionScope } from '@concepta/nestjs-repository';
+import { TransactionScope } from '@bitwild/nestjs-repository';
 
 import { File } from '../../../domain/aggregates/file.js';
 import { FileLifecycleService } from '../../../domain/services/file-lifecycle.service.js';

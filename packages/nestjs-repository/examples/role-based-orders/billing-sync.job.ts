@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { ActorCtx, AppContextHost } from '@concepta/nestjs-core';
+import { ActorCtx, AppContextHost } from '@bitwild/nestjs-core';
 import {
   InjectDynamicRepository,
   type RepositoryInterface,
   Where,
-} from '@concepta/nestjs-repository';
+} from '@bitwild/nestjs-repository';
 
 import { type OrderEntity } from './order.entity.js';
 import { ORDER } from './order.rules.js';
