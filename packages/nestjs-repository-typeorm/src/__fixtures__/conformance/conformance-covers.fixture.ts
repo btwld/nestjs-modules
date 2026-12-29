@@ -8,6 +8,7 @@ import {
 /** The adapter-contract claims each conformance section checks. */
 const SECTION_CLAIMS: Readonly<Record<string, readonly string[]>> = {
   metadata: ['REPOSITORY-SEC-077', 'REPOSITORY-FEAT-016'],
+  'read translation': ['REPOSITORY-OPT-006'],
   counts: ['REPOSITORY-SEC-079'],
   writes: ['REPOSITORY-INV-033'],
 };

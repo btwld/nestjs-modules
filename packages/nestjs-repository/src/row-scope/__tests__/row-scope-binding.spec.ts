@@ -661,7 +661,7 @@ describe('a join between entities scoped on the same terms', () => {
   );
 
   // The line is the root, the order the target. Each pair is (root, target).
-  it.each([
+  it.for<[string, Type<RowScopeInterface>, Type<RowScopeInterface>]>([
     [
       'the root resolver is not joinable',
       OrderLineRowScopeFixture,
@@ -672,6 +672,14 @@ describe('a join between entities scoped on the same terms', () => {
       JoinableTenantRowScopeFixture,
       OrderLineRowScopeFixture,
     ],
+  ])(
+    'is refused when %s',
+    covers('REPOSITORY-OPT-001', async ([_case, root, target]) => {
+      await expect(findLines(target, root)).rejects.toMatchObject(REFUSED);
+    }),
+  );
+
+  it.each([
     [
       'the target reads its column from another key',
       JoinableTenantRowScopeFixture,
@@ -1224,4 +1232,49 @@ describe('row scope startup checks', () => {
     await expect(moduleRef.init()).resolves.toBeDefined();
     await moduleRef.close();
   });
+
+  it(
+    'leaves an undeclared entity unscoped by default',
+    covers(['REPOSITORY-OPT-011', 'REPOSITORY-OPT-014'], async () => {
+      const moduleRef = await compile(
+        [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],
+        {},
+        [],
+      );
+      await moduleRef.init();
+      const orders: MemoryRepositoryFixture<OrderFixture> = moduleRef.get(
+        getDynamicRepositoryToken(ORDER_TOKEN),
+      );
+
+      // Written as acme: neither refused for another tenant, nor stamped.
+      await orders.create(
+        { description: 'other', tenantId: 'globex' },
+        { ctx: ACME },
+      );
+      await orders.create({ description: 'none' }, { ctx: ACME });
+      const read = await orders.find({ ctx: ACME });
+
+      expect(
+        read.map(({ description, tenantId }) => ({ description, tenantId })),
+      ).toEqual([
+        { description: 'other', tenantId: 'globex' },
+        { description: 'none', tenantId: null },
+      ]);
+      await moduleRef.close();
+    }),
+  );
+
+  it(
+    'refuses to start when an undeclared entity relates to a scoped one',
+    covers(['REPOSITORY-OPT-011', 'REPOSITORY-OPT-014'], async () => {
+      await expect(
+        compile([
+          SCOPED[0],
+          { key: ORDER_LINE_TOKEN, entity: OrderLineEntityFixture },
+        ]),
+      ).rejects.toThrow(
+        '"order-lines" has no row scope, but its "order" relation points at Order',
+      );
+    }),
+  );
 });

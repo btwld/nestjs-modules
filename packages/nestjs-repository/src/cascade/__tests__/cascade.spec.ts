@@ -260,16 +260,19 @@ describe('cascading writes', () => {
       }),
     );
 
-    it('still refuses a relation that does not cascade', async () => {
-      await expect(
-        lines.create(
-          { sku: 'widget', invoice: { number: 'A-1' } },
-          { ctx: ACME },
-        ),
-      ).rejects.toThrow(RelationWriteException);
+    it(
+      'still refuses a relation that does not cascade',
+      covers('REPOSITORY-OPT-022', async () => {
+        await expect(
+          lines.create(
+            { sku: 'widget', invoice: { number: 'A-1' } },
+            { ctx: ACME },
+          ),
+        ).rejects.toThrow(RelationWriteException);
 
-      expect(invoices.stored).toEqual([]);
-    });
+        expect(invoices.stored).toEqual([]);
+      }),
+    );
   });
 
   describe('update', () => {

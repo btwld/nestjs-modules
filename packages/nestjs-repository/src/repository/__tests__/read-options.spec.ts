@@ -337,14 +337,17 @@ describe('the query a read hands the adapter', () => {
 
   describe.each(ROW_READS)('%s', (_name, read) => {
     it.for(OPTIONS)('hands on %s unchanged', ([, options], ctx) =>
-      covers('REPOSITORY-SEC-078', async (_ctx: unknown) => {
-        const repo = new ReadRecordingFixture('employees');
-        bindRepository(repo, {});
+      covers(
+        ['REPOSITORY-SEC-078', 'REPOSITORY-OPT-005'],
+        async (_ctx: unknown) => {
+          const repo = new ReadRecordingFixture('employees');
+          bindRepository(repo, {});
 
-        await read(repo, options);
+          await read(repo, options);
 
-        expect(repo.reads).toEqual([options]);
-      })(ctx),
+          expect(repo.reads).toEqual([options]);
+        },
+      )(ctx),
     );
   });
 

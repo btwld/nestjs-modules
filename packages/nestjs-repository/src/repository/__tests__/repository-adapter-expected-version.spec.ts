@@ -74,7 +74,7 @@ describe('RepositoryAdapter expected version', () => {
 
     it(
       'should pass a versionGuard to doUpdate even with no expectedVersion',
-      covers('REPOSITORY-INV-002', async () => {
+      covers(['REPOSITORY-INV-002', 'REPOSITORY-OPT-007'], async () => {
         await adapter.update(entityWithVersion(3), { name: 'x' });
 
         expect(adapter.lastUpdateOptions?.versionGuard).toEqual({
@@ -131,7 +131,7 @@ describe('RepositoryAdapter expected version', () => {
 
     it(
       'should pass a versionGuard to doReplace even with no expectedVersion',
-      covers('REPOSITORY-INV-002', async () => {
+      covers(['REPOSITORY-INV-002', 'REPOSITORY-OPT-007'], async () => {
         await adapter.replace(entityWithVersion(5), { name: 'x' });
 
         expect(adapter.lastReplaceOptions?.versionGuard).toEqual({
@@ -171,7 +171,7 @@ describe('RepositoryAdapter expected version', () => {
 
     it(
       'should skip the versionGuard when expectedVersion is omitted',
-      covers('REPOSITORY-INV-002', async () => {
+      covers(['REPOSITORY-INV-002', 'REPOSITORY-OPT-007'], async () => {
         await adapter.delete(entityWithVersion(1));
 
         expect(adapter.lastDeleteOptions?.versionGuard).toBeUndefined();
@@ -247,7 +247,7 @@ describe('RepositoryAdapter expected version', () => {
 
     it(
       'should skip the versionGuard when expectedVersion is omitted',
-      covers('REPOSITORY-INV-002', async () => {
+      covers(['REPOSITORY-INV-002', 'REPOSITORY-OPT-007'], async () => {
         await adapter.softDelete(entityWithVersion(1));
 
         expect(adapter.lastSoftDeleteOptions?.versionGuard).toBeUndefined();
@@ -276,7 +276,7 @@ describe('RepositoryAdapter expected version', () => {
 
     it(
       'should skip the versionGuard when expectedVersion is omitted',
-      covers('REPOSITORY-INV-002', async () => {
+      covers(['REPOSITORY-INV-002', 'REPOSITORY-OPT-007'], async () => {
         await adapter.restore(entityWithVersion(1, new Date()));
 
         expect(adapter.lastRestoreOptions?.versionGuard).toBeUndefined();

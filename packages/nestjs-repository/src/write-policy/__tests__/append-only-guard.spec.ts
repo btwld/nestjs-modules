@@ -306,15 +306,18 @@ describe('append-only guard', () => {
       },
     );
 
-    it.each(STORED_ROW_OPERATIONS)(
+    it.for(STORED_ROW_OPERATIONS)(
       'allows $operation when undeclared',
-      async ({ operation, call }) => {
-        const adapter = new RecordingAdapter();
+      covers(
+        ['REPOSITORY-OPT-012', 'REPOSITORY-OPT-016'],
+        async ({ operation, call }) => {
+          const adapter = new RecordingAdapter();
 
-        await call(adapter);
+          await call(adapter);
 
-        expect(adapter.reached).toContain(operation);
-      },
+          expect(adapter.reached).toContain(operation);
+        },
+      ),
     );
   });
 });

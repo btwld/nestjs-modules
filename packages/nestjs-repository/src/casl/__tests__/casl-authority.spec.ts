@@ -662,18 +662,42 @@ describe(CaslAuthority.name, () => {
       }),
     );
 
-    it('should refuse rules naming an action neither of the seven nor declared', async () => {
-      const error = await decide(
-        {
-          'role:clerk': [{ action: ['read', 'aprove'], subject: ORDER_TOKEN }],
-        },
-        ActionEnum.READ,
-      ).catch((e: unknown) => e);
+    it(
+      'should refuse rules naming an action neither of the seven nor declared',
+      covers('REPOSITORY-OPT-026', async () => {
+        const error = await decide(
+          {
+            'role:clerk': [
+              { action: ['read', 'aprove'], subject: ORDER_TOKEN },
+            ],
+          },
+          ActionEnum.READ,
+        ).catch((e: unknown) => e);
 
-      expect(error).toHaveProperty('context.problems', [
-        'rules source rule 0: action "aprove" is not a known action',
-      ]);
-    });
+        expect(error).toHaveProperty('context.problems', [
+          'rules source rule 0: action "aprove" is not a known action',
+        ]);
+      }),
+    );
+
+    it(
+      'should know only the entities it governs and the seven actions when given neither',
+      covers(['REPOSITORY-OPT-025', 'REPOSITORY-OPT-026'], () => {
+        const authority = new CaslAuthority(new RulesFixture({}));
+        authority.govern(ORDER_TOKEN, COLUMNS);
+
+        expect(
+          authority.ruleProblems([
+            { action: Object.values(ActionEnum), subject: ORDER_TOKEN },
+            { action: 'read', subject: 'invoices' },
+            { action: 'approve', subject: ORDER_TOKEN },
+          ]),
+        ).toEqual([
+          'rules rule 1: subject "invoices" is not a known subject',
+          'rules rule 2: action "approve" is not a known action',
+        ]);
+      }),
+    );
 
     it('should accept the subjects and actions it is given', async () => {
       const authority = new CaslAuthority(

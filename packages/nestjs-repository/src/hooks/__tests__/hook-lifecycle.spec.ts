@@ -427,11 +427,14 @@ describe('repository hooks', () => {
       ]);
     });
 
-    it('runs no hook when the context declares none', async () => {
-      await orders.find();
+    it(
+      'runs no hook when the context declares none',
+      covers('REPOSITORY-OPT-020', async () => {
+        await orders.find();
 
-      expect(hooks.calls).toEqual([]);
-    });
+        expect(hooks.calls).toEqual([]);
+      }),
+    );
   });
 
   describe('a read hook on a findOne that finds nothing', () => {
@@ -484,22 +487,80 @@ describe('repository hooks', () => {
   });
 
   describe('a write hook changing the data', () => {
-    it("keeps the caller's value over a hook's by default", async () => {
+    it(
+      "keeps the caller's value over a hook's by default",
+      covers('REPOSITORY-OPT-021', async () => {
+        @RepoHook()
+        class OverrideHook {
+          @BeforeCreate()
+          async stamp(data: DeepPartial<Order>) {
+            return { ...data, tenantId: 'hook' };
+          }
+        }
+        await boot(OverrideHook);
+
+        const created = await orders.create(
+          { description: 'new', tenantId: 'caller' },
+          { ctx: ctxWithHooks(OverrideHook) },
+        );
+
+        expect(created.tenantId).toBe('caller');
+      }),
+    );
+
+    describe('without { replace: true }', () => {
+      /** Sets a column the caller gives, and one the caller leaves out. */
       @RepoHook()
-      class OverrideHook {
-        @BeforeCreate()
-        async stamp(data: DeepPartial<Order>) {
-          return { ...data, tenantId: 'hook' };
+      class FillHook {
+        @BeforeWrite()
+        async fill(data: DeepPartial<Order> | DeepPartial<Order>[]) {
+          const filled = { tenantId: 'hook', description: 'hook' };
+          return Array.isArray(data)
+            ? data.map((each) => ({ ...each, ...filled }))
+            : { ...data, ...filled };
         }
       }
-      await boot(OverrideHook);
 
-      const created = await orders.create(
-        { description: 'new', tenantId: 'caller' },
-        { ctx: ctxWithHooks(OverrideHook) },
+      const CALLER = { tenantId: 'caller' };
+
+      it.for<[string, (order: Order, ctx: AppContextHost) => Promise<Order>]>([
+        ['create', (_order, ctx) => orders.create(CALLER, { ctx })],
+        ['update', (order, ctx) => orders.update(order, CALLER, { ctx })],
+        ['replace', (order, ctx) => orders.replace(order, CALLER, { ctx })],
+        [
+          'upsert',
+          (order, ctx) => orders.upsert({ id: order.id, ...CALLER }, { ctx }),
+        ],
+      ])(
+        "merges its output onto the payload of %s, keeping the caller's values",
+        covers('REPOSITORY-OPT-021', async ([, write]) => {
+          await boot(FillHook);
+          const order = await seed('stored');
+
+          const written = await write(order, ctxWithHooks(FillHook));
+
+          expect({
+            tenantId: written.tenantId,
+            description: written.description,
+          }).toEqual({ tenantId: 'caller', description: 'hook' });
+        }),
       );
 
-      expect(created.tenantId).toBe('caller');
+      it(
+        "overrides the caller's values on createMany",
+        covers('REPOSITORY-OPT-021', async () => {
+          await boot(FillHook);
+
+          const written = await orders.createMany([CALLER, CALLER], {
+            ctx: ctxWithHooks(FillHook),
+          });
+
+          expect(written.map(({ tenantId }) => tenantId)).toEqual([
+            'hook',
+            'hook',
+          ]);
+        }),
+      );
     });
 
     it(

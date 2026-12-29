@@ -195,7 +195,7 @@ describe('repository hook registration', () => {
 
   it(
     'still runs a route-declared hook that was never registered',
-    covers('REPOSITORY-FEAT-035', async () => {
+    covers(['REPOSITORY-FEAT-035', 'REPOSITORY-OPT-020'], async () => {
       const adapter = new StampAdapter('rows', resolver);
       bindRepository(adapter, {});
 

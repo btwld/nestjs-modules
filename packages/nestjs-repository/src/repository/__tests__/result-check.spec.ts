@@ -289,13 +289,16 @@ describe('what a result may hold', () => {
 
     it(
       'refuses a relation the read did not join',
-      covers(['REPOSITORY-SEC-009', 'REPOSITORY-FEAT-001'], async () => {
-        const repo = new ResultFixture('employees');
-        bindRepository(repo, {});
-        repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
+      covers(
+        ['REPOSITORY-SEC-009', 'REPOSITORY-FEAT-001', 'REPOSITORY-OPT-003'],
+        async () => {
+          const repo = new ResultFixture('employees');
+          bindRepository(repo, {});
+          repo.rows = [{ id: 'e1', department: { id: 'd1', title: 'R&D' } }];
 
-        await expectUnasked(read(repo), 'department');
-      }),
+          await expectUnasked(read(repo), 'department');
+        },
+      ),
     );
 
     it.for<[string, JoinClause[] | undefined, EmployeeFixture, string]>([

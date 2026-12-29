@@ -1,3 +1,5 @@
+import { covers } from '@tsyche/assurance-ledger/covers';
+
 import { type DynamicModule, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -94,20 +96,23 @@ describe('write policy binding', () => {
     await moduleRef.close();
   });
 
-  it('leaves an undeclared entity without a policy', async () => {
-    const moduleRef = await compile([
-      { key: 'items', entity: TestEntityClass },
-    ]);
-    await moduleRef.init();
+  it(
+    'leaves an undeclared entity without a policy',
+    covers('REPOSITORY-OPT-012', async () => {
+      const moduleRef = await compile([
+        { key: 'items', entity: TestEntityClass },
+      ]);
+      await moduleRef.init();
 
-    const items = moduleRef.get<AppendableAdapter>(
-      getDynamicRepositoryToken('items'),
-    );
+      const items = moduleRef.get<AppendableAdapter>(
+        getDynamicRepositoryToken('items'),
+      );
 
-    expect(items.writePolicyDeclaration).toBeUndefined();
+      expect(items.writePolicyDeclaration).toBeUndefined();
 
-    await moduleRef.close();
-  });
+      await moduleRef.close();
+    }),
+  );
 
   it('refuses to start when an append-only entity has a soft-delete column', async () => {
     await expect(

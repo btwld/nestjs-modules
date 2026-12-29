@@ -1,5 +1,5 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
-import { lastValueFrom, of, throwError } from 'rxjs';
+import { from, lastValueFrom, NEVER, of, throwError } from 'rxjs';
 import { type Mocked } from 'vitest';
 
 import { type ContextType, ExecutionContext } from '@nestjs/common';
@@ -13,6 +13,7 @@ import {
   requireAppContext,
 } from '@bitwild/nestjs-core';
 
+import { TransactionTimeoutException } from '../../exceptions/transaction-timeout.exception.js';
 import { TransactionFactoryInterface } from '../../interfaces/transaction-factory.interface.js';
 import { REPOSITORY_MODULE_OPTIONS } from '../../repository.constants.js';
 import { TrxCtx } from '../interfaces/transaction-context.interface.js';
@@ -73,16 +74,10 @@ describe(TransactionalRunner.name, () => {
     } as unknown as ExecutionContext;
   }
 
-  beforeEach(async () => {
-    mockTransaction = createMockTransaction();
-
-    mockFactory = {
-      create: vi.fn().mockReturnValue(mockTransaction),
-    };
-
-    mockRegistry = new TransactionFactoryRegistry();
-    mockRegistry.register('typeorm:default', mockFactory);
-
+  /** A runner in a module with this `defaultTimeout`. */
+  async function runnerWith(
+    defaultTimeout: number,
+  ): Promise<TransactionalRunner> {
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         TransactionalRunner,
@@ -94,12 +89,25 @@ describe(TransactionalRunner.name, () => {
         },
         {
           provide: REPOSITORY_MODULE_OPTIONS,
-          useValue: { defaultTimeout: 30000 },
+          useValue: { defaultTimeout },
         },
       ],
     }).compile();
 
-    runner = moduleRef.get<TransactionalRunner>(TransactionalRunner);
+    return moduleRef.get<TransactionalRunner>(TransactionalRunner);
+  }
+
+  beforeEach(async () => {
+    mockTransaction = createMockTransaction();
+
+    mockFactory = {
+      create: vi.fn().mockReturnValue(mockTransaction),
+    };
+
+    mockRegistry = new TransactionFactoryRegistry();
+    mockRegistry.register('typeorm:default', mockFactory);
+
+    runner = await runnerWith(30000);
   });
 
   describe('run', () => {
@@ -195,6 +203,59 @@ describe(TransactionalRunner.name, () => {
       const result = await lastValueFrom(runner.run(context, operation));
       expect(result).toBe('result');
     });
+
+    it(
+      'should commit when the operation succeeds and @Transactional sets no readOnly',
+      covers('REPOSITORY-OPT-023', async () => {
+        class TestHandler {
+          @Transactional()
+          handle() {
+            return 'result';
+          }
+        }
+        // One request throughout, so the operation reads the scope it runs in.
+        const context = new ExecutionContextHost(
+          [{}, {}],
+          TestHandler,
+          TestHandler.prototype.handle,
+        );
+
+        await lastValueFrom(
+          runner.run(context, () =>
+            from(
+              requireAppContext(context)
+                .with(TrxCtx)
+                .trx.getOrStart('typeorm:default'),
+            ),
+          ),
+        );
+
+        expect(mockTransaction.start).toHaveBeenCalledTimes(1);
+        expect(mockTransaction.commit).toHaveBeenCalledTimes(1);
+        expect(mockTransaction.rollback).not.toHaveBeenCalled();
+      }),
+    );
+
+    it(
+      "should time out after the module's defaultTimeout when @Transactional sets no timeout",
+      covers('REPOSITORY-OPT-024', async () => {
+        class TestHandler {
+          @Transactional()
+          handle() {
+            return 'result';
+          }
+        }
+        const context = createMockExecutionContext(
+          TestHandler.prototype.handle,
+          TestHandler,
+        );
+        const impatient = await runnerWith(50);
+
+        await expect(
+          lastValueFrom(impatient.run(context, () => NEVER)),
+        ).rejects.toThrow(new TransactionTimeoutException(50));
+      }),
+    );
 
     it('should use readOnly option from decorator', async () => {
       class TestHandler {

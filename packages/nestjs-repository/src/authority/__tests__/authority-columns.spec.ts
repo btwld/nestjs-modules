@@ -144,28 +144,34 @@ describe('authority over columns', () => {
 
     it(
       'should read only the readable columns when the caller selects none',
-      covers('REPOSITORY-SEC-021', async () => {
-        const orders = await ordersWith(READS);
+      covers(
+        ['REPOSITORY-SEC-021', 'REPOSITORY-OPT-004', 'REPOSITORY-OPT-005'],
+        async () => {
+          const orders = await ordersWith(READS);
 
-        await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
-          { id: ORDER.id, description: ORDER.description },
-        ]);
-        expect(orders.queries.map(({ select }) => select)).toEqual([
-          ['id', 'description'],
-        ]);
-      }),
+          await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
+            { id: ORDER.id, description: ORDER.description },
+          ]);
+          expect(orders.queries.map(({ select }) => select)).toEqual([
+            ['id', 'description'],
+          ]);
+        },
+      ),
     );
 
-    it('should read every column when the actor may read them all', async () => {
-      const orders = await ordersWith(
-        allow('role:clerk', ORDER_TOKEN, ['read']),
-      );
+    it(
+      'should read every column when the actor may read them all',
+      covers(['REPOSITORY-OPT-004', 'REPOSITORY-OPT-005'], async () => {
+        const orders = await ordersWith(
+          allow('role:clerk', ORDER_TOKEN, ['read']),
+        );
 
-      await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
-        ORDER,
-      ]);
-      expect(orders.queries.map(({ select }) => select)).toEqual([undefined]);
-    });
+        await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
+          ORDER,
+        ]);
+        expect(orders.queries.map(({ select }) => select)).toEqual([undefined]);
+      }),
+    );
 
     it('should read every column when the actor may read each one by name', async () => {
       const orders = await ordersWith(
@@ -226,17 +232,20 @@ describe('authority over columns', () => {
         }),
       );
 
-      it('should read only the columns within it when the actor may read all', async () => {
-        const orders = await ordersWith({});
+      it(
+        'should read only the columns within it when the actor may read all',
+        covers('REPOSITORY-OPT-004', async () => {
+          const orders = await ordersWith({});
 
-        await expect(
-          orders.findOne({
-            where: Where.eq('id', ORDER.id),
-            within: ['id', 'description'],
-            ctx: ctxOf(ADMIN),
-          }),
-        ).resolves.toEqual({ id: ORDER.id, description: ORDER.description });
-      });
+          await expect(
+            orders.findOne({
+              where: Where.eq('id', ORDER.id),
+              within: ['id', 'description'],
+              ctx: ctxOf(ADMIN),
+            }),
+          ).resolves.toEqual({ id: ORDER.id, description: ORDER.description });
+        }),
+      );
 
       it(
         'should hand on no select when it names every column the actor may read',
@@ -1230,16 +1239,19 @@ describe('authority over columns', () => {
       await expect(orders.find(options)).resolves.toEqual([ORDER]);
     });
 
-    it('should leave a write naming none decided by its own action alone', async () => {
-      const orders = await ordersWith(VOIDS);
+    it(
+      'should leave a write naming none decided by its own action alone',
+      covers('REPOSITORY-OPT-008', async () => {
+        const orders = await ordersWith(VOIDS);
 
-      await orders.update(
-        ORDER,
-        { description: 'edited' },
-        { ctx: ctxOf(CLERK) },
-      );
+        await orders.update(
+          ORDER,
+          { description: 'edited' },
+          { ctx: ctxOf(CLERK) },
+        );
 
-      expect(orders.stored).toEqual([{ ...ORDER, description: 'edited' }]);
-    });
+        expect(orders.stored).toEqual([{ ...ORDER, description: 'edited' }]);
+      }),
+    );
   });
 });

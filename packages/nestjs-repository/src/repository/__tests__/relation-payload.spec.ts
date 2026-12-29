@@ -243,13 +243,16 @@ describe('relations in write payloads', () => {
       ],
     ])(
       'refuses on %s before the adapter is reached',
-      covers('REPOSITORY-SEC-001', async ([_op, write]) => {
-        const repo = new RecordingRepositoryFixture('employees');
-        bindRepository(repo, {});
+      covers(
+        ['REPOSITORY-SEC-001', 'REPOSITORY-OPT-022'],
+        async ([_op, write]) => {
+          const repo = new RecordingRepositoryFixture('employees');
+          bindRepository(repo, {});
 
-        await expectRefused(write(repo), 'department', ['departmentId']);
-        expect(repo.written).toEqual([]);
-      }),
+          await expectRefused(write(repo), 'department', ['departmentId']);
+          expect(repo.written).toEqual([]);
+        },
+      ),
     );
   });
 

@@ -341,7 +341,7 @@ describe(TransactionScope.name, () => {
 
     it(
       'times out a run after 30000 ms when the module sets no defaultTimeout',
-      covers('REPOSITORY-FEAT-026', async () => {
+      covers(['REPOSITORY-FEAT-026', 'REPOSITORY-OPT-010'], async () => {
         const scope = await scopeWith();
         vi.useFakeTimers();
 

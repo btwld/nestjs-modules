@@ -474,33 +474,45 @@ describe('row scope ordering guarantees', () => {
     // never consulted, so these would pass against an adapter that skipped
     // scoping entirely on a ctx-less call.
     describe('with no options object at all', () => {
-      it('leaves a read unscoped rather than inventing a scope', async () => {
-        await repo.find();
+      it(
+        'leaves a read unscoped rather than inventing a scope',
+        covers('REPOSITORY-OPT-009', async () => {
+          await repo.find();
 
-        expect(rowScope.queries).toHaveLength(1);
-        expect(rowScope.queries[0]?.scope).toBeUndefined();
-      });
+          expect(rowScope.queries).toHaveLength(1);
+          expect(rowScope.queries[0]?.scope).toBeUndefined();
+        }),
+      );
 
-      it('leaves count unscoped', async () => {
-        await repo.count();
+      it(
+        'leaves count unscoped',
+        covers('REPOSITORY-OPT-009', async () => {
+          await repo.count();
 
-        expect(rowScope.queries).toHaveLength(1);
-        expect(rowScope.queries[0]?.scope).toBeUndefined();
-      });
+          expect(rowScope.queries).toHaveLength(1);
+          expect(rowScope.queries[0]?.scope).toBeUndefined();
+        }),
+      );
 
-      it('leaves a write unscoped', async () => {
-        await repo.create(row());
+      it(
+        'leaves a write unscoped',
+        covers('REPOSITORY-OPT-009', async () => {
+          await repo.create(row());
 
-        expect(rowScope.writes).toHaveLength(1);
-        expect(rowScope.writes[0]?.scope).toBeUndefined();
-      });
+          expect(rowScope.writes).toHaveLength(1);
+          expect(rowScope.writes[0]?.scope).toBeUndefined();
+        }),
+      );
 
-      it('leaves a delete unscoped', async () => {
-        await repo.delete(row());
+      it(
+        'leaves a delete unscoped',
+        covers('REPOSITORY-OPT-009', async () => {
+          await repo.delete(row());
 
-        expect(rowScope.writes).toHaveLength(1);
-        expect(rowScope.writes[0]?.scope).toBeUndefined();
-      });
+          expect(rowScope.writes).toHaveLength(1);
+          expect(rowScope.writes[0]?.scope).toBeUndefined();
+        }),
+      );
     });
   });
 

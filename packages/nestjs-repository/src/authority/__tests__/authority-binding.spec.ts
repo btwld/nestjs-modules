@@ -272,7 +272,7 @@ describe('authority binding', () => {
 
     it.for(OPERATIONS)(
       '$name: should refuse a call with no actor',
-      covers('REPOSITORY-SEC-016', async ({ run }) => {
+      covers(['REPOSITORY-SEC-016', 'REPOSITORY-OPT-009'], async ({ run }) => {
         const { orders, authority } = await ordersWith({});
 
         await expect(run(orders, {})).rejects.toThrow(
@@ -487,17 +487,20 @@ describe('authority binding', () => {
       },
     ])(
       '$name: should never consult an authority',
-      covers('REPOSITORY-SEC-011', async ({ entity }) => {
-        const authority = new AuthorityFixture();
-        const moduleRef = await compile([entity], authority);
-        const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
-          getDynamicRepositoryToken(ORDER_TOKEN),
-        );
+      covers(
+        ['REPOSITORY-SEC-011', 'REPOSITORY-OPT-013', 'REPOSITORY-OPT-015'],
+        async ({ entity }) => {
+          const authority = new AuthorityFixture();
+          const moduleRef = await compile([entity], authority);
+          const orders = moduleRef.get<MemoryRepositoryFixture<OrderFixture>>(
+            getDynamicRepositoryToken(ORDER_TOKEN),
+          );
 
-        await orders.create(ORDER, { ctx: {} });
-        await expect(orders.find({})).resolves.toEqual([ORDER]);
-        expect(authority.requests).toEqual([]);
-      }),
+          await orders.create(ORDER, { ctx: {} });
+          await expect(orders.find({})).resolves.toEqual([ORDER]);
+          expect(authority.requests).toEqual([]);
+        },
+      ),
     );
   });
 

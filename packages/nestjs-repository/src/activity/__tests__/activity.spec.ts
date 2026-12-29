@@ -164,24 +164,27 @@ describe('activity', () => {
 
     it(
       'records a create with every own column it stored',
-      covers(['REPOSITORY-INV-007', 'REPOSITORY-FEAT-024'], async () => {
-        const widget = await widgetRepo.create({ name: 'a' });
+      covers(
+        ['REPOSITORY-INV-007', 'REPOSITORY-FEAT-024', 'REPOSITORY-OPT-018'],
+        async () => {
+          const widget = await widgetRepo.create({ name: 'a' });
 
-        expect(store.stored).toHaveLength(1);
-        const [record] = store.stored;
-        expect(record).toEqual({
-          id: expect.any(String),
-          entityKey: WIDGET_TOKEN,
-          urn: WIDGET_METADATA.urn,
-          operation: 'create',
-          recordId: widget.id,
-          changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
-          values: null,
-          occurredAt: expect.any(Date),
-          correlationId: null,
-          actorId: null,
-        });
-      }),
+          expect(store.stored).toHaveLength(1);
+          const [record] = store.stored;
+          expect(record).toEqual({
+            id: expect.any(String),
+            entityKey: WIDGET_TOKEN,
+            urn: WIDGET_METADATA.urn,
+            operation: 'create',
+            recordId: widget.id,
+            changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
+            values: null,
+            occurredAt: expect.any(Date),
+            correlationId: null,
+            actorId: null,
+          });
+        },
+      ),
     );
 
     it(
@@ -366,7 +369,52 @@ describe('activity', () => {
     );
   });
 
+  it(
+    'records no write of an entity registered without activity',
+    covers('REPOSITORY-OPT-017', async () => {
+      await start([widgets(), STORE]);
+
+      const widget = await widgetRepo.create({ name: 'a' });
+      const updated = await widgetRepo.update(widget, { name: 'b' });
+      const replaced = await widgetRepo.replace(updated, { name: 'c' });
+      const upserted = await widgetRepo.upsert({ id: replaced.id, name: 'd' });
+      const deleted = await widgetRepo.softDelete(upserted);
+      await widgetRepo.delete(await widgetRepo.restore(deleted));
+      await widgetRepo.deleteMany(
+        await widgetRepo.createMany([{ name: 'e' }, { name: 'f' }]),
+      );
+
+      expect(store.stored).toEqual([]);
+    }),
+  );
+
   describe('values', () => {
+    it(
+      'records the value of every changed column when none is omitted',
+      covers('REPOSITORY-OPT-019', async () => {
+        await start([widgets({ store: ACTIVITY_TOKEN, values: true }), STORE]);
+
+        const widget = await widgetRepo.create({ name: 'a', secret: 's' });
+        await widgetRepo.update(widget, { name: 'b', secret: 't' });
+
+        expect(
+          store.stored.map(({ changed, values }) => ({ changed, values })),
+        ).toEqual([
+          {
+            changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
+            values: {
+              id: widget.id,
+              name: 'a',
+              color: null,
+              secret: 's',
+              dateDeleted: null,
+            },
+          },
+          { changed: ['name', 'secret'], values: { name: 'b', secret: 't' } },
+        ]);
+      }),
+    );
+
     it(
       'records the new value of each changed column, less those omitted',
       covers('REPOSITORY-FEAT-024', async () => {

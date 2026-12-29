@@ -5,6 +5,8 @@ import {
   type NewOutboxMessage,
   InMemoryOutboxStore,
   Outbox,
+  OutboxModule,
+  OutboxRelay,
 } from '@nestjs/outbox';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -42,13 +44,14 @@ async function createApp(
     driver?: Type<DurableDriverInterface>;
     twice?: 'other-outbox-options' | 'same-outbox-options';
     feature?: Type;
+    withoutOutbox?: boolean;
   } = {},
 ): Promise<TestingModule> {
   const outbox = { relay: { enabled: false } };
   const durable = DurableMessagingModule.forRoot({
     key: options.key ?? WIDGET_TOKEN,
     driver: options.driver ?? DurableDriverFixture,
-    outbox,
+    ...(options.withoutOutbox ? {} : { outbox }),
   });
 
   const app = await Test.createTestingModule({
@@ -336,6 +339,21 @@ describe(DurableMessaging.name, () => {
   });
 
   describe('startup', () => {
+    it(
+      "runs the outbox with its own defaults when given no 'outbox'",
+      covers('REPOSITORY-OPT-027', async () => {
+        const forRoot = vi.spyOn(OutboxModule, 'forRoot');
+        const app = await createApp({ withoutOutbox: true });
+
+        // No option of ours, and the relay on, as @nestjs/outbox has it.
+        expect(forRoot.mock.calls).toEqual([[undefined]]);
+        expect(app.get(OutboxRelay, { strict: false }).running).toBe(true);
+
+        forRoot.mockRestore();
+        await app.close();
+      }),
+    );
+
     it('is injectable in a feature module that does not import it', async () => {
       const app = await createApp({ feature: DurableFeatureModuleFixture });
 

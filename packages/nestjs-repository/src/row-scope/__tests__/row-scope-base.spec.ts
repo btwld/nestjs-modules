@@ -672,26 +672,29 @@ describe('RowScopeBase', () => {
   });
 
   describe('composite scope', () => {
-    it('reads by every column together', () => {
-      expect(
-        read(
-          new TestRowScope({ scope: ['tenantId', 'region'] }),
-          {},
-          {
-            tenantId: 'acme',
-            region: 'eu',
+    it(
+      'reads by every column together',
+      covers('REPOSITORY-OPT-002', () => {
+        expect(
+          read(
+            new TestRowScope({ scope: ['tenantId', 'region'] }),
+            {},
+            {
+              tenantId: 'acme',
+              region: 'eu',
+            },
+          ),
+        ).toEqual({
+          where: {
+            operator: 'and',
+            conditions: [
+              { field: 'tenantId', operator: 'eq', value: 'acme' },
+              { field: 'region', operator: 'eq', value: 'eu' },
+            ],
           },
-        ),
-      ).toEqual({
-        where: {
-          operator: 'and',
-          conditions: [
-            { field: 'tenantId', operator: 'eq', value: 'acme' },
-            { field: 'region', operator: 'eq', value: 'eu' },
-          ],
-        },
-      });
-    });
+        });
+      }),
+    );
 
     it('predicates and stamps every column', async () => {
       const { repo, findOne } = repoWith(SINGLE_KEY, [
