@@ -51,7 +51,6 @@ schemas (Standard Schema) — `zod` is a direct dependency.
 | `@bitwild/nestjs-core` | Core interfaces, utilities, schema helpers, and hook system |
 | `@bitwild/nestjs-repository` | Repository abstraction layer |
 | `@standard-schema/spec` | Standard Schema types |
-| `deepmerge` | Option merging |
 | `qs` | Query-string parsing |
 | `zod` | Schema validation and serialization (Standard Schema) |
 

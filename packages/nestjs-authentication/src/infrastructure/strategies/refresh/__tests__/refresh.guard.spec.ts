@@ -2,14 +2,20 @@ import { mock } from 'vitest-mock-extended';
 
 import { type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 
 import { RefreshUnauthorizedException } from '../exceptions/refresh-unauthorized.exception.js';
 import { REFRESH_STRATEGY_NAME } from '../refresh.constants.js';
 import { RefreshGuard } from '../refresh.guard.js';
 
+// `AuthGuard` is called once, when the guard's class is defined, and mock
+// calls are cleared before each test: keep the names it was given.
+const strategyNames = vi.hoisted((): string[] => []);
+
 vi.mock('@nestjs/passport', () => ({
-  AuthGuard: vi.fn().mockImplementation(() => vi.fn()),
+  AuthGuard: (name: string) => {
+    strategyNames.push(name);
+    return vi.fn();
+  },
 }));
 
 describe(RefreshGuard.name, () => {
@@ -22,7 +28,7 @@ describe(RefreshGuard.name, () => {
   });
 
   it('should be configured with the refresh passport strategy', () => {
-    expect(PassportAuthGuard).toHaveBeenCalledWith(REFRESH_STRATEGY_NAME);
+    expect(strategyNames).toEqual([REFRESH_STRATEGY_NAME]);
   });
 
   describe('handleRequest', () => {

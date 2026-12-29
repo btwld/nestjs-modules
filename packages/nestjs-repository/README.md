@@ -110,10 +110,10 @@ misconfigured entity. Most checks stop `NestFactory.create()` (or
 `Test.compile()`). The ones that need every provider resolved (repositories
 never bound, a scoped entity with no resolver attached, a governed entity
 with no authority attached) fail when the application initializes, at
-`app.init()` or `app.listen()`. A second registration that reads the same rows, under
-any key or entity class, fails with `RepositoryDuplicateUrnException`, because
-its row scope, authority, write policy and hooks could otherwise disagree
-with the first.
+`app.init()` or `app.listen()`. A second registration that reads the same
+rows, under any key or entity class, fails with
+`RepositoryDuplicateUrnException`, because its row scope, authority, write
+policy and hooks could otherwise disagree with the first.
 
 Further options for scoped, governed, append-only or recorded entities:
 

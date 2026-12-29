@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 
 import {
   type AuthorityRuleInterface,
@@ -143,8 +143,8 @@ function oracleResource(
 }
 
 describe('access control properties', () => {
-  it('generates only usable rules', () => {
-    fc.assert(
+  it('generates only usable rules', async () => {
+    await fc.assert(
       fc.property(rules, (generated) => {
         expect(authorityRuleProblems(generated, 'generated')).toEqual([]);
       }),
@@ -152,8 +152,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('decides every field as the rules say: a covering allow, and no covering deny', () => {
-    fc.assert(
+  it('decides every field as the rules say: a covering allow, and no covering deny', async () => {
+    await fc.assert(
       fc.property(
         rules,
         fc.constantFrom(...ACTIONS),
@@ -169,8 +169,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('decides the resource as the rules say, whatever order they come in', () => {
-    fc.assert(
+  it('decides the resource as the rules say, whatever order they come in', async () => {
+    await fc.assert(
       fc.property(
         rules,
         fc.constantFrom(...ACTIONS),
@@ -190,8 +190,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('never sends a field the caller may not read', () => {
-    fc.assert(
+  it('never sends a field the caller may not read', async () => {
+    await fc.assert(
       fc.property(rules, dataRecord, (generated, data) => {
         const readable = (path: string) =>
           oracleField(generated, 'read', 'r', path);
@@ -213,8 +213,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('keeps every field the caller may read, when nothing beside it is hidden', () => {
-    fc.assert(
+  it('keeps every field the caller may read, when nothing beside it is hidden', async () => {
+    await fc.assert(
       fc.property(dataRecord, (data) => {
         expect(
           JSON.parse(JSON.stringify(projectAccessFields(data, () => true))),
@@ -224,13 +224,13 @@ describe('access control properties', () => {
     );
   });
 
-  it('refuses a write exactly when it touches a field it may not write, or one above it', () => {
+  it('refuses a write exactly when it touches a field it may not write, or one above it', async () => {
     const service = new AccessControlService(
       { actorFor: async () => undefined },
       { rulesFor: async () => [] },
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(rules, dataRecord, (generated, body) => {
         const fields = accessFieldPaths(body);
         const denied = relevant(generated, 'update', 'r')
@@ -265,8 +265,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('shows on a write what a read of the same record would', () => {
-    fc.assert(
+  it('shows on a write what a read of the same record would', async () => {
+    await fc.assert(
       fc.property(
         rules,
         fc.constantFrom(...SUBJECTS),
@@ -285,8 +285,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('reads paths the same however often they are normalized', () => {
-    fc.assert(
+  it('reads paths the same however often they are normalized', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.constantFrom(...DATA_KEYS), { minLength: 1, maxLength: 4 }),
         (segments) => {
@@ -307,8 +307,8 @@ describe('access control properties', () => {
     );
   });
 
-  it('lists problems for any stored value without throwing', () => {
-    fc.assert(
+  it('lists problems for any stored value without throwing', async () => {
+    await fc.assert(
       fc.property(fc.jsonValue(), (value) => {
         const stored: AuthorityRuleInterface<string>[] = JSON.parse(
           JSON.stringify([value]),
@@ -322,7 +322,7 @@ describe('access control properties', () => {
     );
   });
 
-  it('builds an ability from every rule set it accepts', () => {
+  it('builds an ability from every rule set it accepts', async () => {
     // Usable rules mixed with arbitrary stored values, some of them close.
     const stored = fc.array(
       fc.oneof(
@@ -336,7 +336,7 @@ describe('access control properties', () => {
       { maxLength: 4 },
     );
 
-    fc.assert(
+    await fc.assert(
       fc.property(stored, (values) => {
         const parsed: AuthorityRuleInterface<string>[] = JSON.parse(
           JSON.stringify(values),

@@ -38,7 +38,7 @@ export class UserFactory extends Factory<UserEntityInterface> {
       if (attempts++ >= maxAttempts) {
         throw new Error('Unable to generate unique username');
       }
-      username = faker.internet.userName().toLowerCase();
+      username = faker.internet.username().toLowerCase();
     } while (this.usedUsernames.has(username));
 
     this.usedUsernames.add(username);
