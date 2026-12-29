@@ -82,6 +82,10 @@ open findings.
   tests call.
 - CRUD: refuse a sort with more than two segments (`a.b.c` drops `c` today) and
   an `If-Match` version too large to hold exactly.
+- Authentication: `OAuthRequestInterface` uses `express` types the package
+  doesn't declare. Declare `@types/express`, or drop the dependency on it.
+- Core lists `rxjs` as both a dependency and a peer, and access control as a
+  dependency only. Make it a peer in both.
 - Run an unused-exports check, and decide whether it becomes a gate.
 - API reports say when a forgotten export is exported from `.`.
 - Map settled `SEC` claims to ASVS 5.0.0.
