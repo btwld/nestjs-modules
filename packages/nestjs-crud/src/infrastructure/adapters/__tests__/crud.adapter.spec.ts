@@ -213,6 +213,69 @@ describe('CrudAdapter', () => {
     });
   });
 
+  describe('defaultParams', () => {
+    const keyed = (kind?: 'number' | 'uuid' | 'string') =>
+      new TestCrudAdapter(
+        createMockRepository<PlainLiteralObject>({
+          name: 'TestEntity',
+          type: TestEntityClass,
+          columns: [
+            {
+              name: 'key',
+              isPrimary: true,
+              isRemoveDate: false,
+              isVersion: false,
+              kind,
+            },
+            {
+              name: 'name',
+              isPrimary: false,
+              isRemoveDate: false,
+              isVersion: false,
+              kind: 'number',
+            },
+          ],
+        }),
+      );
+
+    it.for([
+      ['number', 'number'],
+      ['uuid', 'uuid'],
+      ['string', 'string'],
+      [undefined, 'string'],
+    ] as const)(
+      'names the primary key column of kind %s as an id of type %s',
+      ([kind, type], ctx) =>
+        covers('CRUD-INV-025', async (_ctx: unknown) => {
+          expect(keyed(kind).defaultParams()).toEqual({
+            id: { field: 'key', type, primary: true },
+          });
+        })(ctx),
+    );
+
+    it(
+      'has none for an entity with no primary key column',
+      covers('CRUD-INV-025', () => {
+        const keyless = new TestCrudAdapter(
+          createMockRepository<PlainLiteralObject>({
+            name: 'TestEntity',
+            type: TestEntityClass,
+            columns: [
+              {
+                name: 'name',
+                isPrimary: false,
+                isRemoveDate: false,
+                isVersion: false,
+              },
+            ],
+          }),
+        );
+
+        expect(keyless.defaultParams()).toBeUndefined();
+      }),
+    );
+  });
+
   describe('getPrimaryParams', () => {
     it('should return primary param fields', () => {
       const options: CrudContextOptionsInterface<TestEntity> = {

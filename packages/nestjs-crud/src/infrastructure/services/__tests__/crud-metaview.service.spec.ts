@@ -167,23 +167,21 @@ describe('CrudMetaview', () => {
 
   describe('getContextOptions (params)', () => {
     it(
-      'uses a number id param when nothing configures params',
-      covers('CRUD-INV-025.proposal', () => {
+      'leaves params unset when nothing configures them, for the entity’s default',
+      covers('CRUD-INV-025', () => {
         class TestController {
           testMethod() {}
         }
 
         const handler = TestController.prototype.testMethod;
         const result = metaview.getContextOptions(TestController, handler);
-        expect(result.params).toEqual({
-          id: { field: 'id', type: 'number', primary: true },
-        });
+        expect(result.params).toBeUndefined();
       }),
     );
 
     it(
-      'uses a string id param under @CrudController without request.params',
-      covers('CRUD-INV-025.proposal', () => {
+      'sets no params of its own under @CrudController without request.params',
+      covers('CRUD-INV-025', () => {
         @CrudController({ path: 'test', entity: 'test' })
         class TestController {
           testMethod() {}
@@ -191,8 +189,28 @@ describe('CrudMetaview', () => {
 
         const handler = TestController.prototype.testMethod;
         const result = metaview.getContextOptions(TestController, handler);
+        expect(result.params).toBeUndefined();
+      }),
+    );
+
+    it(
+      'keeps the params @CrudController is given',
+      covers('CRUD-FEAT-033', () => {
+        @CrudController({
+          path: 'test',
+          entity: 'test',
+          request: {
+            params: { slug: { field: 'slug', type: 'string', primary: true } },
+          },
+        })
+        class TestController {
+          testMethod() {}
+        }
+
+        const handler = TestController.prototype.testMethod;
+        const result = metaview.getContextOptions(TestController, handler);
         expect(result.params).toEqual({
-          id: { field: 'id', type: 'string', primary: true },
+          slug: { field: 'slug', type: 'string', primary: true },
         });
       }),
     );

@@ -50,10 +50,13 @@ export const CrudInitApiParams =
         const optEnum = isSchemaHost ? options.schema?.enum : options?.enum;
 
         // Build final options: spread decorator options first, then set defaults
-        // for any properties not explicitly provided
+        // for any properties not explicitly provided. With no params
+        // configured the route takes the default `id`, whose type is the
+        // entity's, unknown until its adapter exists: it is documented as a
+        // string.
         const apiOptions: ApiParamOptions = {
           ...options,
-          name: options?.name ?? routeParam?.field ?? '',
+          name: options?.name ?? routeParam?.field ?? 'id',
           type: optType ?? (routeParam?.type === 'number' ? Number : String),
           enum:
             optEnum ??

@@ -222,6 +222,7 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     create(context: CrudContextInterface<Entity>, dto: DeepPartial<Entity>): Promise<Entity>;
     createBatch(context: CrudContextInterface<Entity>, dto: CrudCreateBatchInterface<DeepPartial<Entity>>): Promise<Entity[]>;
     createPageInfo(data: Entity[], total: number | undefined, limit: number | undefined, offset: number | undefined): CrudResponsePaginatedInterface<Entity>;
+    defaultParams(): CrudParamsOptionsInterface<Entity> | undefined;
     delete(context: CrudContextInterface<Entity>): Promise<Entity | null>;
     // (undocumented)
     protected entityColumns: EntityColumn<Entity>[];

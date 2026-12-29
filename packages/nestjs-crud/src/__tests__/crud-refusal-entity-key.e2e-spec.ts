@@ -83,7 +83,7 @@ describe('a CRUD refusal names the entity by its key', () => {
     },
     {
       name: 'a missing row',
-      path: '/photo/999999',
+      path: '/photo/00000000-0000-4000-8000-000000000000',
       status: 404,
       message: 'Photo not found',
     },

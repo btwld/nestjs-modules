@@ -178,7 +178,9 @@ describe('the CRUD context (e2e)', () => {
       covers('CRUD-INV-011', async () => {
         app = await createApp({ controllers: [PhotoController] });
 
-        await http().get('/photo/crud/1').expect(200, { crud: true });
+        await http()
+          .get('/photo/crud/00000000-0000-4000-8000-000000000000')
+          .expect(200, { crud: true });
       }),
     );
 

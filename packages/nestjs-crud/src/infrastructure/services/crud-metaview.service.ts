@@ -86,13 +86,9 @@ export class CrudMetaview<
     handler: MethodHandler,
   ): CrudOptionsInterface<Entity> {
     return {
-      params: this.getAllParamOptions(target, handler) ?? {
-        id: {
-          field: 'id',
-          type: 'number',
-          primary: true,
-        },
-      },
+      // Unset when none are configured: the default is the entity's, which
+      // only its CRUD adapter knows (`CrudAdapter.defaultParams`).
+      params: this.getAllParamOptions(target, handler),
 
       query: {
         allow: this.getAllow(target, handler),

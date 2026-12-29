@@ -59,6 +59,32 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
     return this.entityVersionColumn;
   }
 
+  /**
+   * The params a route takes when none are configured: `id`, naming the
+   * entity's primary key column and typed by the kind its repository
+   * reports. A number is parsed and a UUID checked, each refused with 400
+   * when malformed; any other kind, or none, is taken as a string. Undefined
+   * when the entity has no primary key column.
+   */
+  defaultParams(): CrudParamsOptionsInterface<Entity> | undefined {
+    const primary = this.repository.metadata.columns.filter(
+      (col) => col.isPrimary,
+    );
+    const [column] = primary;
+    if (primary.length !== 1 || column === undefined) return undefined;
+
+    return {
+      id: {
+        field: column.name,
+        type:
+          column.kind === 'number' || column.kind === 'uuid'
+            ? column.kind
+            : 'string',
+        primary: true,
+      },
+    };
+  }
+
   protected initColumnMetadata(): void {
     const { columns } = this.repository.metadata;
 

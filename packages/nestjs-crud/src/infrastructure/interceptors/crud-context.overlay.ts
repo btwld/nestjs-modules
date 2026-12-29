@@ -18,12 +18,15 @@ import {
 
 import {
   CRUD_DEFAULT_MAX_LIMIT,
+  CRUD_MODULE_DEFAULT_PARAMS_OPTIONS,
   CRUD_MODULE_SETTINGS_TOKEN,
 } from '../../crud.constants.js';
 import { ControllerTarget, MethodHandler } from '../../crud.types.js';
+import { CrudAdapter } from '../adapters/crud.adapter.js';
 import { CrudModuleSettingsInterface } from '../config/interfaces/crud-module-settings.interface.js';
 import { CrudContextException } from '../exceptions/crud-context.exception.js';
 import { CrudPreconditionRequiredException } from '../exceptions/crud-precondition-required.exception.js';
+import { CrudParamsOptionsInterface } from '../interfaces/crud-params-options.interface.js';
 import { parseIfMatch } from '../request/crud-precondition.parser.js';
 import { CrudQueryParser } from '../request/crud-query.parser.js';
 import { CrudMetaview } from '../services/crud-metaview.service.js';
@@ -85,13 +88,6 @@ export class CrudContextOverlay<
         handler,
       );
 
-      const parser = CrudQueryParser.create<T>();
-      parser.parseQuery(req.query);
-
-      if (req.params) {
-        parser.parseParams(req.params, ctxOptions.params ?? {});
-      }
-
       const entity = this.reflectionService.getEntity(target);
 
       if (!entity) {
@@ -99,6 +95,15 @@ export class CrudContextOverlay<
           message: `No entity defined for ${target.name} (use @CrudEntity or @CrudController)`,
           fault: 'usage',
         });
+      }
+
+      const params = ctxOptions.params ?? this.defaultParams(entity);
+
+      const parser = CrudQueryParser.create<T>();
+      parser.parseQuery(req.query);
+
+      if (req.params) {
+        parser.parseParams(req.params, params);
       }
 
       const operation = this.reflectionService.getOperation(handler);
@@ -159,7 +164,7 @@ export class CrudContextOverlay<
               this.settings.maxLimit ??
               CRUD_DEFAULT_MAX_LIMIT,
           },
-          params: ctxOptions.params,
+          params,
           route,
         },
         precondition,
@@ -191,11 +196,28 @@ export class CrudContextOverlay<
     }
   }
 
+  private lookupVersionColumn(entity: string): string | undefined {
+    return this.findAdapter(entity)?.versionColumn();
+  }
+
+  /**
+   * The entity's default params, from its CRUD adapter. A controller with
+   * none, such as one dispatching through its own resolver, takes the
+   * untyped `id`; so does an entity with no primary key column, whose routes
+   * taking an id `CrudRouteColumnsCheck` refuses at startup.
+   */
+  private defaultParams(entity: string): CrudParamsOptionsInterface<T> {
+    return (
+      this.findAdapter(entity)?.defaultParams() ??
+      CRUD_MODULE_DEFAULT_PARAMS_OPTIONS
+    );
+  }
+
   // Broad on purpose: `ModuleRef.get` has no non-throwing form, and no
   // public exception type to narrow the catch to.
-  private lookupVersionColumn(entity: string): string | undefined {
+  private findAdapter(entity: string): CrudAdapter<T> | undefined {
     try {
-      return resolveCrudAdapter(this.moduleRef, entity).versionColumn();
+      return resolveCrudAdapter<T>(this.moduleRef, entity);
     } catch {
       return undefined;
     }

@@ -890,12 +890,18 @@ options object:
   and in an `operations[]` entry alike. A route's params pin its row as
   the controller's do, so `/by-owner/:ownerId/:id` with both params
   configured reads only a row whose `ownerId` matches.
-- With no params configured, a controller built by `@CrudController` (every
-  generated controller is) has one param, a string `id` naming the primary
-  key. A controller without `@CrudController` and with no `@CrudParams` has
-  a number `id` instead. On a number-keyed entity under `@CrudController`,
-  configure `id` as `type: 'number'`, so a non-numeric id is refused with
-  `400` rather than looked up as a string.
+- With no params configured, a route has one param, `id`, naming the
+  entity's primary key column whatever it is called, and typed by the kind
+  its repository reports: on a number-keyed entity `/:id` is parsed as a
+  number, and a non-numeric id is refused with `400`; on a UUID-keyed one a
+  malformed UUID is refused with `400`. Any other key is taken as a string.
+  A controller whose entity has no CRUD adapter, such as one dispatching
+  through its own resolver, takes `id` as a string. A route taking an id on
+  an entity with no primary key column is refused at startup until its
+  params are configured.
+- The OpenAPI document shows that default `id` as a string, since the
+  document is built from the class before any repository exists. Configure
+  `request.params` (or `@CrudParams`) to document its type.
 - `methodName` targets (or names) a specific controller method in
   hybrid/generated mode, allowing multiple operations of the same type.
 - `extraDecorators` on an operation are applied to its method. Given on

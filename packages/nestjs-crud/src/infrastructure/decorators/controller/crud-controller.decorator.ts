@@ -4,7 +4,6 @@ import {
   type PlainLiteralObject,
 } from '@nestjs/common';
 
-import { CRUD_MODULE_DEFAULT_PARAMS_OPTIONS } from '../../../crud.constants.js';
 import { CrudAdapter as CrudAdapterClass } from '../../adapters/crud.adapter.js';
 import { type CrudControllerOptionsInterface } from '../../interfaces/crud-controller-options.interface.js';
 import { CrudAdapter } from '../routes/crud-adapter.decorator.js';
@@ -56,7 +55,7 @@ export function CrudController<
     CrudName(name),
     CrudAdapter(adapter),
     CrudResolver(resolver),
-    CrudParams<T>(request?.params ?? CRUD_MODULE_DEFAULT_PARAMS_OPTIONS),
+    ...(request?.params ? [CrudParams<T>(request.params)] : []),
     CrudValidate(request?.validation),
     CrudRequireVersion(request?.requireVersion),
     CrudRequestBody(request?.body),
