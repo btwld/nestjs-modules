@@ -49,7 +49,7 @@
     "@bitwild/nestjs-core": "workspace:*",
     "@bitwild/nestjs-password": "workspace:*",
     "@bitwild/nestjs-repository": "workspace:*",
-    "zod": "~4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@bitwild/nestjs-crud": "workspace:*",

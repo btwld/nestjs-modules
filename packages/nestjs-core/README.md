@@ -59,7 +59,7 @@ NestJS 12.
 
 ### Dependencies
 
-Direct dependencies: `ms`, `rxjs`, `zod` (~4.4.3).
+Direct dependencies: `ms`, `rxjs`, `zod` (^4.6.6).
 
 ### Peer Dependencies
 

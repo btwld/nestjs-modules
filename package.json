@@ -48,7 +48,7 @@
     "typescript-eslint": "^8.78.0",
     "vitest": "^5.1.2",
     "vitest-mock-extended": "^6.0.1",
-    "zod": "~4.4.3"
+    "zod": "^4.6.6"
   },
   "scripts": {
     "postinstall": "husky",
@@ -83,5 +83,5 @@
     "api:check": "tsc -b && node ./scripts/api-report.mjs",
     "api:update": "tsc -b && node ./scripts/api-report.mjs --update"
   },
-  "packageManager": "pnpm@12.3.4"
+  "packageManager": "pnpm@12.31.0"
 }

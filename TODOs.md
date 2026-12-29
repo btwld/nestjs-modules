@@ -11,10 +11,6 @@ open findings.
   afterwards require the checks on `main`.
 - **Put `nestjs-otp` in the ledger.** It has no claims yet. Decide with it
   whether beta needs every package in the ledger.
-- **Lift the zod pin.** Packages are held at `~4.4.3`, because 4.5.0 changes how
-  `z.toJSONSchema()` hoists `$ref`/`$defs` and breaks nestjs-crud's OpenAPI tests
-  (`swagger-request-body.spec.ts`, `petstore.spec.ts`). Fix the hoisting, or
-  update the tests if the new output is fine.
 - **Deprecate the retired packages on npm:**
   - `nestjs-common@8.0.0-alpha.6`: what is still used is in nestjs-core;
   - `nestjs-logger`, `nestjs-logger-sentry`, `nestjs-logger-coralogix`: point to

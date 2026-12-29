@@ -49,7 +49,7 @@
     "@types/ms": "^2.1.0",
     "ms": "^2.1.3",
     "rxjs": "^7.8.1",
-    "zod": "~4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@nestjs/common": "^12.7.6",

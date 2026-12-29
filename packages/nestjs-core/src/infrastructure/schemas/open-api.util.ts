@@ -89,12 +89,8 @@ export function withOpenApi<T extends z.ZodType>(schema: T, id?: string): T {
 /**
  * Process-wide registry of schemas that should render as NAMED, reusable
  * `components.schemas` entries rather than being inlined at every call
- * site. A schema converted alone via the native
- * `~standard.jsonSchema` path always inlines as the JSON Schema root, even
- * with an `id` registered — `$defs`/`id` extraction only happens for
- * schemas nested inside a single conversion call, never for that call's
- * own top-level schema. Named, cross-endpoint `$ref` reuse therefore
- * requires the document-level `standardSchemaConverter` below.
+ * site. The document-level `standardSchemaConverter` below looks schemas up
+ * here, and leaves any other schema to `@nestjs/swagger`.
  */
 const namedSchemaRegistry = new Map<string, z.ZodType>();
 
@@ -182,6 +178,8 @@ export const standardSchemaConverter: StandardSchemaConverter = (
     extractNestedComponents(raw);
   return {
     schema: { $ref: `#/components/schemas/${id}` },
-    components: { ...nestedComponents, [id]: withoutDefs },
+    // Zod renders a schema with an id as a `$ref` to its own entry among the
+    // definitions. That entry is the component's body, so it wins.
+    components: { [id]: withoutDefs, ...nestedComponents },
   };
 };

@@ -66,7 +66,14 @@ describe(standardSchemaConverter, () => {
     expect(second?.schema).toEqual({
       $ref: '#/components/schemas/WidgetResponse',
     });
-    expect(first?.components).toHaveProperty('WidgetResponse');
+    expect(first?.components).toEqual({
+      WidgetResponse: {
+        type: 'object',
+        properties: { id: { type: 'string' }, name: { type: 'string' } },
+        required: ['id', 'name'],
+        additionalProperties: false,
+      },
+    });
   });
 
   it('hoists a nested named component into its own components entry, with the $ref rewritten', () => {
