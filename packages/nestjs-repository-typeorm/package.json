@@ -34,11 +34,11 @@
   "devDependencies": {
     "@concepta/typeorm-seeding": "^4.0.0",
     "@faker-js/faker": "^8.4.1",
-    "@nestjs/common": "^12.0.1",
-    "@nestjs/core": "^12.0.1",
-    "@nestjs/outbox": "^0.1.4",
-    "@nestjs/testing": "^12.0.1",
-    "@nestjs/typeorm": "^12.0.1",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/outbox": "^1.0.1",
+    "@nestjs/testing": "^12.7.6",
+    "@nestjs/typeorm": "^12.0.4",
     "@types/supertest": "^7.2.1",
     "better-sqlite3": "^12.0.0",
     "mssql": "12.7.13",
@@ -50,10 +50,10 @@
     "vitest-mock-extended": "^4.0.0"
   },
   "peerDependencies": {
-    "@nestjs/common": "^12.0.1",
-    "@nestjs/core": "^12.0.1",
-    "@nestjs/outbox": "^0.1.4",
-    "@nestjs/typeorm": "^12.0.1",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/outbox": "^1.0.1",
+    "@nestjs/typeorm": "^12.0.4",
     "typeorm": "^0.3.31 || ^1.1.0"
   },
   "peerDependenciesMeta": {

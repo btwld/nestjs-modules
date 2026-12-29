@@ -353,9 +353,10 @@ export class ConfigurableCrudBuilder<
   }
 
   /**
-   * Apply all decorators for an operation: operation decorator + parameter decorators.
+   * Add an operation's method to the class, then apply its decorators:
+   * operation decorator + parameter decorators.
    */
-  private applyOperationDecorators(
+  private defineOperationMethod(
     controllerClass: Type,
     methodName: string,
     op: CrudOperationOptions<Entity>,
@@ -369,7 +370,12 @@ export class ConfigurableCrudBuilder<
       ...restOptions
     } = op;
     const proto = controllerClass.prototype;
-    const descriptor = Object.getOwnPropertyDescriptor(proto, methodName);
+    const descriptor: PropertyDescriptor = {
+      value: this.createMethodImplementation(operation),
+      writable: true,
+      configurable: true,
+    };
+    Object.defineProperty(proto, methodName, descriptor);
 
     // Build options with operationId
     const optionsWithId = {
@@ -789,20 +795,9 @@ export class ConfigurableCrudBuilder<
 
     // Generate methods for each operation
     for (const op of operations) {
-      const { operation } = op;
-      const methodName = op.methodName ?? operation;
-
-      // Create method implementation based on operation type
-      Object.defineProperty(GeneratedController.prototype, methodName, {
-        value: this.createMethodImplementation(operation),
-        writable: true,
-        configurable: true,
-      });
-
-      // Apply all decorators
-      this.applyOperationDecorators(
+      this.defineOperationMethod(
         GeneratedController,
-        methodName,
+        op.methodName ?? op.operation,
         op,
         getControllerName(controller),
         controller.transactional,
@@ -887,15 +882,8 @@ export class ConfigurableCrudBuilder<
           );
         }
       } else {
-        // Method doesn't exist - create new method with implementation
-        Object.defineProperty(controllerClass.prototype, methodName, {
-          value: this.createMethodImplementation(op.operation),
-          writable: true,
-          configurable: true,
-        });
-
-        // Apply all decorators
-        this.applyOperationDecorators(
+        // Method doesn't exist - create it with its decorators
+        this.defineOperationMethod(
           controllerClass,
           methodName,
           op,

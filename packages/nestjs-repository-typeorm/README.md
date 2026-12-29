@@ -52,7 +52,7 @@ NestJS 12.
 | Package | Required | Notes |
 | --- | --- | --- |
 | `@nestjs/common`, `@nestjs/core` | Yes | NestJS 12 |
-| `@nestjs/typeorm` | Yes | `^12.0.1`; your app's `TypeOrmModule` |
+| `@nestjs/typeorm` | Yes | `^12.0.4`; your app's `TypeOrmModule` |
 | `typeorm` | Yes | `^0.3.31 \|\| ^1.1.0` |
 | `@nestjs/outbox` | No | Only for [Durable Messaging](#durable-messaging) |
 

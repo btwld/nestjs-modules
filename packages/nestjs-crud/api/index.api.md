@@ -434,7 +434,7 @@ export class CrudContextOverlay<T extends PlainLiteralObject = PlainLiteralObjec
 }
 
 // @public
-export function CrudController<T extends PlainLiteralObject = PlainLiteralObject>(options: CrudControllerOptionsInterface<T>): <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export function CrudController<T extends PlainLiteralObject = PlainLiteralObject>(options: CrudControllerOptionsInterface<T>): ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public
 export interface CrudControllerClassOptionsInterface {
@@ -456,10 +456,10 @@ export interface CrudControllerOptionsInterface<T extends PlainLiteralObject> ex
 }
 
 // @public
-export const CrudCreate: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudCreate: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public
-export const CrudCreateBatch: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudCreateBatch: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudCreateBatchCommand<Entity extends PlainLiteralObject, Creatable extends DeepPartial<Entity> = DeepPartial<Entity>> implements CrudCommandInterface<Entity> {
@@ -516,7 +516,7 @@ export interface CrudDecoratorMetadata<_TTransformed = unknown> {
 }
 
 // @public
-export const CrudDelete: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudDelete: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudDeleteCommand<Entity extends PlainLiteralObject> implements CrudCommandInterface<Entity> {
@@ -561,7 +561,7 @@ export const CrudJoin: (<Entity extends PlainLiteralObject = PlainLiteralObject>
 export const CrudLimit: (<Entity extends PlainLiteralObject = PlainLiteralObject>(limit: CrudQueryOptionsInterface<Entity>["limit"]) => CustomDecorator) & CrudDecoratorMetadata<unknown>;
 
 // @public
-export const CrudList: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteQueryOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudList: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteQueryOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudListHandler<Entity extends PlainLiteralObject = PlainLiteralObject> extends CrudQueryBaseHandler<Entity> {
@@ -864,7 +864,7 @@ export const CrudQueryParams: (...dataOrPipes: unknown[]) => ParameterDecorator;
 export const CrudQueryParamsApi: () => MethodDecorator;
 
 // @public
-export const CrudRead: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteQueryOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudRead: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteQueryOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudReadHandler<Entity extends PlainLiteralObject = PlainLiteralObject> extends CrudQueryBaseHandler<Entity> {
@@ -886,7 +886,7 @@ export interface CrudReflectableDecorator<TConstraint, TTransformed = TConstrain
 }
 
 // @public
-export const CrudReplace: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudReplace: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudReplaceCommand<Entity extends PlainLiteralObject, Replaceable extends DeepPartial<Entity> = DeepPartial<Entity>> extends CrudWithBodyCommand<Entity, Replaceable> {
@@ -1004,7 +1004,7 @@ export interface CrudResponsePaginatedInterface<T = unknown> {
 export const CrudResponseResource: CrudReflectableDecorator<CrudSchema, CrudSchema>;
 
 // @public
-export const CrudRestore: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudRestore: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudRestoreCommand<Entity extends PlainLiteralObject> implements CrudCommandInterface<Entity> {
@@ -1088,7 +1088,7 @@ export class CrudSettingsException extends CrudException {
 }
 
 // @public
-export const CrudSoftDelete: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudSoftDelete: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudSoftDeleteCommand<Entity extends PlainLiteralObject> implements CrudCommandInterface<Entity> {
@@ -1137,7 +1137,7 @@ export interface CrudTransactionalInterface {
 }
 
 // @public
-export const CrudUpdate: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const CrudUpdate: <T extends PlainLiteralObject = PlainLiteralObject>(options?: CrudRouteCommandOptionsInterface<T>) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public (undocumented)
 export class CrudUpdateCommand<Entity extends PlainLiteralObject, Updatable extends DeepPartial<Entity> = DeepPartial<Entity>> extends CrudWithBodyCommand<Entity, Updatable> {

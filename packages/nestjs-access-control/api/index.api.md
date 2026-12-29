@@ -124,7 +124,7 @@ export interface AccessControlContextInterface {
 }
 
 // @public
-export const AccessControlCreateMany: (resource: string) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const AccessControlCreateMany: (resource: string) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public
 export const AccessControlCreateOne: (resource: string) => ReturnType<typeof applyDecorators>;
@@ -214,7 +214,7 @@ export const AccessControlReadMany: (resource: string) => ReturnType<typeof appl
 export const AccessControlReadOne: (resource: string) => ReturnType<typeof applyDecorators>;
 
 // @public
-export const AccessControlReplaceOne: (resource: string) => <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export const AccessControlReplaceOne: (resource: string) => ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public
 export const AccessControlRestoreOne: (resource: string) => ReturnType<typeof applyDecorators>;

@@ -1419,7 +1419,7 @@ export const SortOrder: {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder];
 
 // @public
-export function Transactional(options?: TransactionalOptions | false): <TFunction extends Function, Y>(target: TFunction | object, propertyKey?: string | symbol, descriptor?: TypedPropertyDescriptor<Y>) => void;
+export function Transactional(options?: TransactionalOptions | false): ClassDecorator & MethodDecorator & ParameterDecorator & ((target: object, propertyKey?: string | symbol, descriptor?: undefined) => void);
 
 // @public
 export interface TransactionalOptions {

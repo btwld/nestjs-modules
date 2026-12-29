@@ -13,7 +13,8 @@ Bitwild's collection of NestJS modules, published as `@bitwild/nestjs-*`,
 for the rapid development of enterprise level APIs.
 
 The modules are schema-first — native Zod v4 / Standard Schema validation,
-serialization, and OpenAPI — on NestJS 12, ESM-only, Node >= 22.
+serialization, and OpenAPI — on NestJS 12 (12.7.6 or later), ESM-only,
+Node >= 22.12.
 
 All reasonable efforts have been made to provide loosely coupled interfaces,
 overridable services, and sane default implementations.
