@@ -1,7 +1,7 @@
 # Ranked backlog
 
 Single priority order, ranked by (impact of leaving it undone)
-vs (effort × blast radius): repository work first, then test flakes, then the rest.
+vs (effort × blast radius): repository work first, then the rest.
 Effort tags: S/M/L. Completed items are removed from this list rather than marked
 done — see git history for what shipped. Reference notes that are not work live under
 "Parked" at the end.
@@ -31,13 +31,13 @@ done — see git history for what shipped. Reference notes that are not work liv
 
 Not ranked: reference notes, and work waiting on something else.
 
-  * **Federated refusals still name the entity class** (waiting on federation) — three
+  * **Federated refusals still name the entity class** (deferred) — three
       refusals on the federated read path in
       `nestjs-repository/src/repository/repository-adapter.ts` name `metadata.name`: a
       sort by a federated relation, a federated join without its column selected, and a
-      hook changing the row scope of a read with federated relations. When federation
-      thaws, make them name the entity key, with the class in the context
-      (SHARED-DEC-015).
+      hook changing the row scope of a read with federated relations. The fix is to name
+      the entity key, with the class in the context. SHARED-DEC-015 leaves the federated
+      read path out, so it needs a decision that extends it.
 
   * **Map common database errors to useful exceptions** — a failed query surfaces as
       `RepositoryDatabaseException`, which carries the raw `context.database` (the
@@ -54,7 +54,7 @@ Not ranked: reference notes, and work waiting on something else.
   * `@concepta/nestjs-common` is deprecated — reverted to v7 line (`7.0.0-alpha.10`) and excluded from the v8 workspace. Its remaining v8-only symbols were merged into nestjs-core. Run `npm deprecate @concepta/nestjs-common@8.0.0-alpha.6` at publish time.
   * **Logger family is deprecated, not migrated** — `@concepta/nestjs-logger`,
       `nestjs-logger-sentry` and `nestjs-logger-coralogix` stay on the v7 line and are
-      excluded from the "migrate to NestJS 12" checklist below. Replacement: `nestjs-pino`
+      not going to be migrated to NestJS 12. Replacement: `nestjs-pino`
       (Nest 12 supported), with pino transports as the plugins: `pino-sentry-transport`,
       `pino-opentelemetry-transport` (Coralogix's own SDK `coralogix-logger` is deprecated
       upstream), or a custom `pino-abstract-transport` sink for a local database. v8
@@ -64,7 +64,7 @@ Not ranked: reference notes, and work waiting on something else.
          `LoggerModule.forRoot({ pinoHttp })`, `bufferLogs: true`,
          `app.useLogger(app.get(Logger))`.
   * **`@concepta/nestjs-email` is deprecated, not migrated** — it stays on the v7 line and
-      is excluded from the "migrate to NestJS 12" checklist below. It only forwards
+      is not going to be migrated to NestJS 12. It only forwards
       `sendMail` to an injected mailer and wraps the error; v8 packages already send through
       notification ports (`InvitationNotificationPort`, `VerifyNotificationPort`, the
       recovery port), whose command handlers the implementer writes for any channel.
@@ -84,24 +84,13 @@ Not ranked: reference notes, and work waiting on something else.
       pattern, proven by a real gateway e2e. gRPC call-stream handlers could share
       it. No AsyncLocalStorage: context is passed explicitly so nothing ambient
       leaks across calls.
-  * **Sorting by a to-one federated relation** — refused, like every sort by a
-      federated relation; only the to-one case is worth designing.
-      Exact design when wanted: read the related rows already sorted by value with
+  * **Sorting by a to-one federated relation** — not planned: federation gets no new
+      development. Kept so the refusal isn't questioned again. Every sort by a
+      federated relation is refused; only the to-one case would be worth designing.
+      The design would be: read the related rows already sorted by value with
       the related key as tie-breaker and nulls at a fixed end, check each candidate
       root against the root's filter and row scope, and stop by the Threshold
       Algorithm's rule (Fagin 2001) once the page is full. Cursor paging costs about
-      one page of reads; offset paging grows with page depth. The old relation-first
-      loop was not a base for it: it stopped on the wrong condition, counted `skip`
-      in related rows, and capped silently.
+      one page of reads; offset paging grows with page depth.
   * **Tutorial Topics** — Support of the minimum interface; Provider Overrides. Docs
       work; sequence after the API stabilizes.
-  * **When non-v8 packages are migrated to NestJS 12** — not actionable until triggered.
-      Full restore checklist per package:
-      1. `pnpm-workspace.yaml` — move the dir from the install-only block to the v8
-         `packages` list (or collapse both blocks to a single `packages/*` glob when all
-         are migrated), and remove `"private": true` from the package manifest
-      2. Root `tsconfig.json` `references` — add `{ "path": "packages/<pkg>" }` (this
-         alone drives both the `tsc -b` ESM build and the type-check gate — the build is
-         solution-file-driven)
-      3. `vitest.config.ts` `test.include` — add `"packages/<pkg>/**/*.spec.ts"`
-      4. `vitest.config-e2e.ts` `test.include` — add `"packages/<pkg>/**/*.e2e-spec.ts"`

@@ -198,8 +198,7 @@ describe('allowEmpty: false still documents a named body as a $ref (#467)', () =
  * `api.body` (`ApiBodyOptions` — description, examples, required) previously never survived
  * onto a schema-based request body: `CrudApiBody({...api?.body})` was only ever called when
  * the operation had NO local schema, and even then `crud-init-api-body.decorator.ts` stripped
- * that placeholder the moment a schema resolved from the metadata hierarchy. See the TODOs.md
- * "Per-operation api.body options silently dropped" item.
+ * that placeholder the moment a schema resolved from the metadata hierarchy.
  */
 describe('CrudApiBody carries ApiBodyOptions through to the resolved body (#api.body)', () => {
   describe('operation-level schema present', () => {

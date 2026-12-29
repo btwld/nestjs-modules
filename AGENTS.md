@@ -43,7 +43,7 @@ the ledger is its only copy (`assurance/REPORT.md` renders it).
   from `@tsyche/assurance-ledger/covers`. Use `test.for`, not `it.each`, for
   a covered parametrized test.
 - Cover only settled claims, or an open proposal by its own id
-  (`covers('CRUD-INV-025.proposal', …)`). A cover of a withdrawn claim, an
+  (`covers('<CLAIM-ID>.proposal', …)`). A cover of a withdrawn claim, an
   answered proposal or an unknown id fails the evidence check.
 - A security claim is settled only with a cover that exercises it through
   the real component, not only a stub (a review rule, in
