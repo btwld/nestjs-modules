@@ -557,7 +557,7 @@ elsewhere, such as a cache, isn't filtered by them.
   counters (`count`, `total`, `page`, `pageCount`, `limit`) are kept, and
   the page's other fields filtered. A custom list route that builds its own
   page should return `markPage(page)`;
-- a response with an array `data` and no mark is filtered as an ordinary
+- a response with an array or `Set` as `data` and no mark is an ordinary
   record, its counters included: its items' fields are named `data.<field>`.
   A deny on `<field>` still hides it in them, but an allow on `<field>`
   doesn't show it, so a caller allowed only some fields gets nothing of it
@@ -567,14 +567,22 @@ elsewhere, such as a cache, isn't filtered by them.
 - a list or record under any other name, such as `items`, is an ordinary
   field: rules reach it only as `items.<field>`;
 - objects are filtered as they go over the wire, after `toJSON`. An
-  instance with `toJSON` becomes the filtered plain result. An instance of
-  your class without `toJSON` stays an instance of it, so a class
-  serializer that runs after the filter still applies its own rules. On
-  that instance, getters and methods the caller may not read are blanked: a
-  serializer cannot send them, and later code cannot call them;
-- a response with no fields, such as a string, cannot be filtered: it is
-  sent only to a caller with a `read` allow naming no fields, one that
-  reads the resource as a whole;
+  instance with `toJSON` becomes the filtered plain result, except a `Date`,
+  which stays one. An instance of your class without `toJSON` stays an
+  instance of it, so a class serializer that runs after the filter still
+  applies its own rules;
+- **the filter passes on no getter or method of a class**, whatever the rules
+  say: they are blanked on the filtered instance, so an application-wide
+  class serializer sends nothing for an `@Expose()` on one, and later code
+  cannot call them. A function held in a field is dropped. See
+  [Computed fields](#computed-fields);
+- a `Map` is filtered like an object and a `Set` like an array, since a class
+  serializer sends them that way;
+- a response with no fields, such as a string or a `StreamableFile`, cannot
+  be filtered: it is sent only to a caller with a `read` allow naming no
+  fields, one that reads the resource as a whole. Return any stream in a
+  `StreamableFile`: a bare stream or async generator is filtered as an
+  object, and its content is not sent;
 - a field with an empty key (`""`), at any depth, is never sent: no rule
   can name it.
 
@@ -620,6 +628,39 @@ That also lets it through read routes on invoices, showing only `id`.
 
 Pass `appFilter: false` to turn filtering off, or your own interceptor to
 replace it.
+
+### Computed fields
+
+A getter's or method's result can hold anything, and rules name only the
+fields of a response, so the filter never passes one on. With an
+application-wide class serializer, compute the field in a `@Transform` instead
+of an exposed getter:
+
+```ts
+class PersonDto {
+  first!: string;
+  last!: string;
+
+  @Expose()
+  @Transform(({ obj }) => [obj.first, obj.last].filter(Boolean).join(' '))
+  fullName?: string;
+}
+```
+
+`obj` is the filtered instance, so the transform sees only the fields the
+caller may read. Allow for a missing one, as above. It runs after the filter,
+so rules don't reach `fullName` itself: deny the fields it reads.
+
+A transform receives a value with `toJSON`, such as a `Decimal`, as what
+`toJSON` gave: a string, not a `Decimal`, so calling `value.toFixed(2)` on it
+throws. Only a `Date` stays as it was. Format such a value in the handler.
+
+To name a computed field in your rules, make it an ordinary field: set it in
+the handler, or return it from `toJSON`.
+
+A serializer that builds a new instance, as Nest's `type` serialization option
+does, runs that instance's getters on the filtered fields. Rules don't reach
+what they return.
 
 ### Caching responses
 

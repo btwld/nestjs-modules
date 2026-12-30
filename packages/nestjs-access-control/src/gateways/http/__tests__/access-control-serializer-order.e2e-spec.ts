@@ -1,4 +1,5 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
+import { Expose, Transform } from 'class-transformer';
 import { Observable, map } from 'rxjs';
 import supertest from 'supertest';
 
@@ -30,6 +31,26 @@ class PersonFixture {
     public name = 'Ada',
     public ssn = '123',
   ) {}
+}
+
+class ExposingPersonFixture {
+  name = 'Ada';
+  ssn = '123';
+
+  @Expose()
+  get profile() {
+    return { city: 'Oslo', ssn: '123' };
+  }
+
+  @Expose()
+  contact() {
+    return { city: 'Oslo', ssn: '123' };
+  }
+
+  /** What a getter would compute, from the fields the caller may read. */
+  @Expose()
+  @Transform(({ obj }) => `${obj.name} ${obj.ssn ?? '(hidden)'}`)
+  label?: string;
 }
 
 @Injectable()
@@ -70,6 +91,12 @@ class PersonControllerFixture {
   @AccessControlReadOne('person')
   one() {
     return new PersonFixture();
+  }
+
+  @Get('exposed')
+  @AccessControlReadOne('person')
+  exposed() {
+    return new ExposingPersonFixture();
   }
 }
 
@@ -172,6 +199,18 @@ describe('a global serializer and the access control filter (e2e)', () => {
           .get('/person')
           .expect(200, { name: 'Ada' });
       })(ctx),
+  );
+
+  it(
+    'gives the class serializer no exposed getter or method, only what a transform reads',
+    covers('ACCESS-SEC-031', async () => {
+      app = await startWith('root');
+      await app.init();
+
+      await supertest(app.getHttpServer())
+        .get('/person/exposed')
+        .expect(200, { name: 'Ada', label: 'Ada (hidden)' });
+    }),
   );
 
   it.for<Placement>(['after', 'main.ts', 'subclass-after'])(

@@ -358,6 +358,9 @@ importers:
       '@types/supertest':
         specifier: ^7.2.1
         version: 7.2.1
+      class-transformer:
+        specifier: ^0.5.1
+        version: 0.5.1
       fast-check:
         specifier: ^5.0.1
         version: 5.0.1

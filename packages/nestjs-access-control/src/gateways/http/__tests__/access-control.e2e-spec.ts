@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream';
+
 import { covers } from '@tsyche/assurance-ledger/covers';
 import { Observable, map, of } from 'rxjs';
 import supertest from 'supertest';
@@ -17,6 +19,7 @@ import {
   type NestInterceptor,
   Patch,
   Post,
+  StreamableFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
@@ -260,12 +263,21 @@ class ExcludePasswordSerializerFixture implements NestInterceptor {
 })
 class GlobalSerializerModuleFixture {}
 
+/** The stream the file route sends next. */
+let sentFile = Readable.from([]);
+
 @Controller('dto')
 class DtoControllerFixture {
   @Get()
   @AccessControlReadOne('user')
   one() {
     return new UserDtoFixture();
+  }
+
+  @Get('file')
+  @AccessControlReadOne('user')
+  file() {
+    return new StreamableFile(sentFile, { type: 'text/plain' });
   }
 }
 
@@ -703,6 +715,37 @@ describe('AccessControl (e2e)', () => {
           .expect(200)
           .expect({ firstName: 'John' });
       },
+    );
+
+    it(
+      'sends a file whole to a reader of the resource, and nothing of it to one limited to fields',
+      covers('ACCESS-SEC-030', async () => {
+        const api = await createApp({
+          grants: {
+            'role:clerk': [{ action: 'read', subject: 'user' }],
+            'role:names': [
+              { action: 'read', subject: 'user', fields: ['firstName'] },
+            ],
+          },
+        });
+
+        sentFile = Readable.from(['a file']);
+        await api
+          .get('/dto/file')
+          .set('x-roles', 'clerk')
+          .timeout(3000)
+          .expect(200, 'a file')
+          .expect('content-type', 'text/plain');
+
+        sentFile = Readable.from(['a file']);
+        await api
+          .get('/dto/file')
+          .set('x-roles', 'names')
+          .timeout(3000)
+          .expect(200, '');
+        // Closed, though nobody read it.
+        expect(sentFile.destroyed).toBe(true);
+      }),
     );
 
     it(

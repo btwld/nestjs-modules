@@ -270,7 +270,7 @@ describe(projectAccessFields.name, () => {
   );
 
   it(
-    'shadows a getter the real rules deny on a kept instance',
+    'blanks a getter on a kept instance, by the real rules',
     covers('ACCESS-SEC-031', () => {
       class Person {
         name = 'n';
@@ -407,25 +407,30 @@ describe(projectAccessFields.name, () => {
     ).toEqual({ items: [{ amount: 1 }, { amount: 3 }] });
   });
 
-  it('filters class instances as they go over the wire', () => {
-    class Money {
-      toJSON() {
-        return '12.50';
+  it(
+    'sends what toJSON gives in place of the instance, nested or not',
+    covers('ACCESS-SEC-031', () => {
+      class Money {
+        secret = 's';
+        toJSON() {
+          return '12.50';
+        }
       }
-    }
-    class User {
-      constructor(
-        public id = 1,
-        public password = 'p',
-        public balance = new Money(),
-      ) {}
-    }
+      class User {
+        constructor(
+          public id = 1,
+          public password = 'p',
+          public balance = new Money(),
+        ) {}
+      }
 
-    expect(projectAccessFields(new User(), only('id', 'balance'))).toEqual({
-      id: 1,
-      balance: new Money(),
-    });
-  });
+      expect(projectAccessFields(new User(), only('id', 'balance'))).toEqual({
+        id: 1,
+        balance: '12.50',
+      });
+      expect(projectAccessFields(new Money(), () => true)).toEqual('12.50');
+    }),
+  );
 
   it(
     'filters what toJSON sends, not the instance own properties',
@@ -532,110 +537,192 @@ describe(projectAccessFields.name, () => {
   );
 
   it(
-    'hides a denied getter the kept prototype carries',
+    'blanks every member an instance’s class gives it, whatever the caller may read',
     covers('ACCESS-SEC-031', () => {
-      class Employee {
-        constructor(
-          public firstName = 'John',
-          public salaryCents = 1234500,
-        ) {}
-        get salary() {
-          return `$${this.salaryCents / 100}`;
+      const TAG = Symbol('tag');
+      const ran = vi.fn();
+
+      class Person {
+        get inherited() {
+          return ran();
         }
-        get greeting() {
-          return `Hi ${this.firstName}`;
+      }
+      class Employee extends Person {
+        readonly #badge = 'b';
+        firstName = 'John';
+        get badge() {
+          return ran(this.#badge);
+        }
+        greet() {
+          return ran();
+        }
+        get [TAG]() {
+          return ran();
+        }
+        override toString() {
+          return `badge ${this.#badge}`;
+        }
+      }
+      Object.defineProperty(Employee.prototype, 'role', { value: 'admin' });
+
+      const projected = projectAccessFields(new Employee(), () => true);
+
+      expect(projected).toBeInstanceOf(Employee);
+      expect(projected).toEqual({ firstName: 'John' });
+      for (const key of ['inherited', 'badge', 'greet', TAG, 'role']) {
+        expect(Reflect.get(Object(projected), key)).toBeUndefined();
+      }
+      expect(String(projected)).toEqual('[object Object]');
+      expect(ran).not.toHaveBeenCalled();
+    }),
+  );
+
+  it(
+    'keeps the own fields and the class of each instance apart',
+    covers('ACCESS-SEC-031', () => {
+      class Row {
+        constructor(public id: number) {}
+        get twice() {
+          return this.id * 2;
         }
       }
 
       const projected = projectAccessFields(
-        new Employee(),
-        only('firstName', 'greeting'),
+        [new Row(1), new Row(2)],
+        () => true,
       );
 
-      expect(projected).toBeInstanceOf(Employee);
-      expect(Reflect.get(Object(projected), 'salary')).toBeUndefined();
-      expect(Reflect.get(Object(projected), 'greeting')).toEqual('Hi John');
-      expect(projected).toEqual({ firstName: 'John' });
-      expect(Object.getOwnPropertyDescriptors(projected)).toEqual({
-        firstName: {
-          value: 'John',
-          writable: true,
-          enumerable: true,
-          configurable: true,
-        },
-        salary: {
-          value: undefined,
-          writable: true,
-          enumerable: false,
-          configurable: true,
-        },
-      });
+      expect(projected).toEqual([{ id: 1 }, { id: 2 }]);
+      // The class itself is untouched.
+      expect(new Row(3).twice).toEqual(6);
     }),
   );
 
-  it('hides a denied getter a parent class declares', () => {
-    class Person {
-      get salary() {
-        return 'secret';
-      }
-    }
-    class Employee extends Person {
-      constructor(public firstName = 'John') {
-        super();
-      }
-    }
-
-    const projected = projectAccessFields(new Employee(), only('firstName'));
-
-    expect(projected).toBeInstanceOf(Employee);
-    expect(Reflect.get(Object(projected), 'salary')).toBeUndefined();
-  });
-
   it(
-    'hides a denied method the kept prototype carries',
+    'blanks a nested instance with no own fields',
     covers('ACCESS-SEC-031', () => {
-      class Employee {
-        constructor(public salaryCents = 1234500) {}
-        salaryText() {
-          return `salary ${this.salaryCents / 100}`;
+      class Profile {
+        readonly #ssn = 'secret-ssn';
+        get ssn() {
+          return this.#ssn;
+        }
+        // A tag of its own does not make it a built-in.
+        get [Symbol.toStringTag]() {
+          return 'Profile';
         }
       }
 
-      const projected = projectAccessFields(new Employee(), only());
+      const profile: unknown = Reflect.get(
+        Object(projectAccessFields({ profile: new Profile() }, () => true)),
+        'profile',
+      );
 
-      expect(Reflect.get(Object(projected), 'salaryText')).toBeUndefined();
+      expect(profile).toBeInstanceOf(Profile);
+      expect(Reflect.get(Object(profile), 'ssn')).toBeUndefined();
     }),
   );
 
-  it('hides denied getters of a nested instance with no own fields', () => {
-    class Profile {
-      readonly #ssn = 'secret-ssn';
-      get ssn() {
-        return this.#ssn;
+  it(
+    'never sends a function an instance holds as a field',
+    covers('ACCESS-SEC-031', () => {
+      class Employee {
+        id = 1;
+        profile = () => ({ ssn: '1' });
+        // The function is what toJSON gives.
+        contact = { toJSON: () => this.profile };
       }
-      get city() {
-        return 'Orlando';
-      }
-    }
 
-    const projected = projectAccessFields(
-      { id: 1, profile: new Profile() },
-      (path) => path !== 'profile.ssn',
-    );
-    const profile: unknown = Reflect.get(Object(projected), 'profile');
+      expect(
+        Object.keys(Object(projectAccessFields(new Employee(), () => true))),
+      ).toEqual(['id']);
+      expect(
+        projectAccessFields(
+          () => 'text',
+          () => true,
+        ),
+      ).toBeUndefined();
+      expect(
+        projectAccessFields(new Employee().contact, () => true),
+      ).toBeUndefined();
+    }),
+  );
 
-    expect(profile).toBeInstanceOf(Profile);
-    expect(Reflect.get(Object(profile), 'ssn')).toBeUndefined();
-    expect(Reflect.get(Object(profile), 'city')).toEqual('Orlando');
-  });
-
-  it('keeps a nested instance with no own fields as is when nothing on it is denied', () => {
-    const tags = new Map([['a', 1]]);
-
-    expect(
-      Reflect.get(Object(projectAccessFields({ tags }, () => true)), 'tags'),
-    ).toBe(tags);
-  });
+  // A class serializer sends a Map as an object and a Set as a list.
+  it.for([
+    {
+      name: 'a Map under a field',
+      value: () => ({
+        id: 1,
+        meta: new Map(Object.entries({ ssn: '1', a: 2 })),
+      }),
+      kept: { id: 1, meta: new Map([['a', 2]]) },
+    },
+    {
+      name: 'a Map with nothing left',
+      value: () => ({ id: 1, meta: new Map([['ssn', '1']]) }),
+      kept: { id: 1 },
+    },
+    {
+      name: 'the records in a Set',
+      value: () => ({ id: 1, meta: new Set([{ ssn: '1', a: 2 }]) }),
+      kept: { id: 1, meta: new Set([{ a: 2 }]) },
+    },
+    {
+      name: 'a record in a Map in a Set',
+      value: () => ({ meta: new Set([new Map([['b', { ssn: '1', a: 2 }]])]) }),
+      kept: { meta: new Set([new Map([['b', { a: 2 }]])]) },
+    },
+    {
+      name: 'a Map that is the response',
+      value: () => new Map(Object.entries({ ssn: '1', a: 2 })),
+      kept: new Map([['a', 2]]),
+    },
+    {
+      name: 'a Set that is the response',
+      value: () => new Set([{ ssn: '1', a: 2 }, { ssn: '3' }]),
+      // As in an array: an item with nothing left is an empty record.
+      kept: new Set([{ a: 2 }, {}]),
+    },
+    {
+      name: 'an empty Map and Set',
+      value: () => ({ meta: new Map(), tags: new Set() }),
+      kept: { meta: new Map(), tags: new Set() },
+    },
+    {
+      name: 'an empty key of a Map',
+      value: () => new Map(Object.entries({ '': 1, a: 2 })),
+      kept: new Map([['a', 2]]),
+    },
+    {
+      name: 'the items of a marked page’s Set',
+      value: () => markPage({ data: new Set([{ ssn: '1', a: 2 }]), total: 1 }),
+      kept: { data: new Set([{ a: 2 }]), total: 1 },
+    },
+    {
+      name: 'the items of an unmarked data Set',
+      value: () => ({ data: new Set([{ ssn: '1', a: 2 }]) }),
+      kept: { data: new Set([{ a: 2 }]) },
+    },
+    {
+      name: 'the items of a data list in a Map',
+      value: () => new Map([['data', [{ ssn: '1', a: 2 }]]]),
+      kept: new Map([['data', [{ a: 2 }]]]),
+    },
+  ])('filters $name', ({ value, kept }, ctx) =>
+    covers(['ACCESS-SEC-031', 'ACCESS-SEC-032'], (_ctx: unknown) => {
+      expect(
+        filtered(value(), [
+          { action: 'read', subject: 'user' },
+          {
+            action: 'read',
+            subject: 'user',
+            fields: ['ssn', 'meta.ssn', 'meta.b.ssn'],
+            inverted: true,
+          },
+        ]),
+      ).toStrictEqual(kept);
+    })(ctx),
+  );
 
   it('drops a nested instance with no own fields that is not allowed', () => {
     expect(
@@ -671,11 +758,14 @@ describe(projectAccessFields.name, () => {
     });
   });
 
-  it('keeps a leaf value as it is, dates included', () => {
-    const born = new Date(0);
+  it(
+    'keeps a leaf value as it is, dates included',
+    covers('ACCESS-SEC-031', () => {
+      const born = new Date(0);
 
-    expect(projectAccessFields({ born }, only('born'))).toEqual({ born });
-  });
+      expect(projectAccessFields({ born }, only('born'))).toEqual({ born });
+    }),
+  );
 
   // A value with no fields can't be filtered: it shows whole or not at all.
   it(

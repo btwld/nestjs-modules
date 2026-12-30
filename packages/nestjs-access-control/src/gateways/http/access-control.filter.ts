@@ -6,6 +6,7 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  StreamableFile,
 } from '@nestjs/common';
 
 import { findAppContext } from '@bitwild/nestjs-core';
@@ -42,6 +43,11 @@ export class AccessControlFilter implements NestInterceptor {
         }
 
         const { ability, query } = ctx.with(AccessDecisionCtx);
+
+        // A file has no fields to filter, and is sent through its methods.
+        if (data instanceof StreamableFile) {
+          return canReadAccessField(ability, query, '') ? data : undefined;
+        }
 
         return projectAccessFields(
           data,

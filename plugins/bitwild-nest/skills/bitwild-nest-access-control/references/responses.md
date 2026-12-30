@@ -7,11 +7,19 @@ does so with `AccessControlFilter`, an application-wide interceptor.
 - **Records, arrays and nested objects are filtered** as they go over the wire,
   after `toJSON`. An object or array left with nothing is dropped
   (ACCESS-SEC-029).
-- **A string or number is sent only to a caller who may read the whole
-  resource,** since it has no fields to check (ACCESS-SEC-030).
-- **A class instance** with `toJSON` becomes a plain object. One without stays
-  an instance, with what the caller may not read blanked, getters and methods
-  included (ACCESS-SEC-031).
+- **A string, number or `StreamableFile` is sent only to a caller who may read
+  the whole resource,** since it has no fields to check (ACCESS-SEC-030).
+  Return any stream in a `StreamableFile`: the content of a bare one isn't
+  sent.
+- **The filter passes on no getter or method of a class,** not even for a
+  caller who may read everything. With an application-wide
+  [serializer](#serializers), never put `@Expose()` on one. Compute the field
+  in the handler, or in a `@Transform` on an ordinary field, which sees only
+  what the caller may read (ACCESS-SEC-031).
+- **A class instance** with `toJSON` is replaced by what that gives, except a
+  `Date`. A `@Transform` on a `Decimal` therefore gets a string: format it in
+  the handler. An instance without `toJSON` stays one. A `Map` is filtered
+  like an object, a `Set` like an array (ACCESS-SEC-031).
 - **To return just the id** to a caller who may create but not read, allow
   `read` on `fields: ['id']`. That also lets them through read routes, where
   they see only ids.

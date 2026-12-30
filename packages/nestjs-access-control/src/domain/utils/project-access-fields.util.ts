@@ -3,7 +3,6 @@ import { isPage } from '@bitwild/nestjs-core';
 import {
   normalizeAccessFieldPath,
   toWire,
-  toWireArray,
   toWireRecord,
 } from './access-field-paths.util.js';
 
@@ -34,12 +33,24 @@ function keptPrototype(source: unknown): object | undefined {
     : undefined;
 }
 
+// Built once per class, from the members it has by its first response.
+const blankPrototypes = new WeakMap<object, object>();
+
 /**
- * The getters and methods a prototype chain carries, which a class
- * serializer may read or call to fill a field.
+ * A prototype that inherits from `prototype`, so an instance of its class is
+ * still recognised, with every getter, method and other member blanked. A
+ * class serializer reads and calls those, and no rule can be checked against
+ * what they give, so only an instance's own fields can be sent. A member
+ * every object has, such as `toString`, is the standard one.
  */
-function prototypeMembers(prototype: object): string[] {
-  const members = new Set<string>();
+function blankPrototype(prototype: object): object {
+  const cached = blankPrototypes.get(prototype);
+
+  if (cached) {
+    return cached;
+  }
+
+  const blank: object = Object.create(prototype);
   let current: unknown = prototype;
 
   while (
@@ -47,21 +58,24 @@ function prototypeMembers(prototype: object): string[] {
     current !== null &&
     current !== Object.prototype
   ) {
-    for (const [key, descriptor] of Object.entries(
-      Object.getOwnPropertyDescriptors(current),
-    )) {
-      if (
-        key !== 'constructor' &&
-        (descriptor.get || typeof descriptor.value === 'function')
-      ) {
-        members.add(key);
+    for (const key of Reflect.ownKeys(current)) {
+      // A serializer finds the class, and its decorators, by `constructor`.
+      if (key !== 'constructor') {
+        Object.defineProperty(blank, key, {
+          value: Reflect.get(Object.prototype, key),
+          enumerable: false,
+          writable: true,
+          configurable: true,
+        });
       }
     }
 
     current = Object.getPrototypeOf(current);
   }
 
-  return [...members];
+  blankPrototypes.set(prototype, blank);
+
+  return blank;
 }
 
 const pathOf = (prefix: string, key: string) =>
@@ -75,7 +89,7 @@ function projectRecord(
 ): Record<string, unknown> {
   const prototype = keptPrototype(source);
   const projected: Record<string, unknown> = prototype
-    ? Object.create(prototype)
+    ? Object.create(blankPrototype(prototype))
     : {};
 
   for (const [key, child] of Object.entries(record)) {
@@ -84,11 +98,7 @@ function projectRecord(
       continue;
     }
 
-    const value = projectChild(
-      child,
-      allowed,
-      prefix ? `${prefix}.${key}` : key,
-    );
+    const value = projectChild(child, allowed, pathOf(prefix, key));
 
     if (value !== OMIT) {
       // Defined, not assigned, so a `__proto__` key stays plain data.
@@ -101,83 +111,98 @@ function projectRecord(
     }
   }
 
-  if (prototype) {
-    hideDeniedMembers(projected, prototype, allowed, prefix);
+  return projected;
+}
+
+/**
+ * The entries of a `Map` filtered as a record's fields, since a class
+ * serializer sends it as an object.
+ */
+function projectMap(
+  map: Map<unknown, unknown>,
+  allowed: Allowed,
+  prefix: string,
+): Map<unknown, unknown> {
+  const projected = new Map<unknown, unknown>();
+
+  for (const [key, child] of map) {
+    const name = String(key);
+    const value =
+      name === '' ? OMIT : projectChild(child, allowed, pathOf(prefix, name));
+
+    if (value !== OMIT) {
+      projected.set(key, value);
+    }
   }
 
   return projected;
 }
 
 /**
- * A kept prototype still carries its getters and methods, which a class
- * serializer would read or call. Each one the caller may not read is
- * shadowed by an own `undefined`, so it cannot be sent.
+ * The items of an array, or of a `Set`, which a class serializer sends as
+ * one, with how to put what is kept of them back. `undefined` for any other
+ * value.
  */
-function hideDeniedMembers(
-  projected: Record<string, unknown>,
-  prototype: object,
-  allowed: Allowed,
-  prefix: string,
-): void {
-  for (const key of prototypeMembers(prototype)) {
-    if (
-      !Object.prototype.hasOwnProperty.call(projected, key) &&
-      !allowed(pathOf(prefix, key))
-    ) {
-      Object.defineProperty(projected, key, {
-        value: undefined,
-        enumerable: false,
-        writable: true,
-        configurable: true,
-      });
-    }
+function listOf(value: unknown) {
+  const wire = toWire(value);
+
+  if (Array.isArray(wire)) {
+    const items: unknown[] = wire;
+    return { items, rebuild: (kept: unknown[]): unknown => kept };
   }
+
+  if (wire instanceof Set) {
+    const items: unknown[] = [...wire];
+    return { items, rebuild: (kept: unknown[]): unknown => new Set(kept) };
+  }
+
+  return undefined;
 }
 
-function projectItems(
-  items: unknown[],
-  allowed: Allowed,
-  path: string,
-): unknown {
-  const kept = items.flatMap((item) => {
-    const value = projectChild(item, allowed, path);
-    return value === OMIT ? [] : [value];
-  });
+/**
+ * A value with no fields as it is sent. One with `toJSON` becomes what that
+ * gives, so nothing else it carries can be read; a `Date` stays one. A
+ * function is omitted: a class serializer would call it and send the result.
+ */
+function leafOf(value: unknown): unknown {
+  const leaf = value instanceof Date ? value : toWire(value);
 
-  return kept.length || (!items.length && allowed(path)) ? kept : OMIT;
+  return typeof leaf === 'function' ? OMIT : leaf;
 }
 
 function projectChild(child: unknown, allowed: Allowed, path: string): unknown {
-  const items = toWireArray(child);
+  const list = listOf(child);
 
-  if (items) {
-    return projectItems(items, allowed, path);
+  if (list) {
+    const kept = list.items.flatMap((item) => {
+      const value = projectChild(item, allowed, path);
+      return value === OMIT ? [] : [value];
+    });
+
+    return kept.length || (!list.items.length && allowed(path))
+      ? list.rebuild(kept)
+      : OMIT;
+  }
+
+  const wire = toWire(child);
+
+  if (wire instanceof Map) {
+    const projected = projectMap(wire, allowed, path);
+    return projected.size || (!wire.size && allowed(path)) ? projected : OMIT;
   }
 
   const record = toWireRecord(child);
 
-  if (record && Object.keys(record).length) {
+  if (record) {
     const projected = projectRecord(child, record, allowed, path);
-    return Object.keys(projected).length ? projected : OMIT;
+
+    return Object.keys(projected).length ||
+      (!Object.keys(record).length && allowed(path))
+      ? projected
+      : OMIT;
   }
 
-  const prototype = keptPrototype(child);
-
-  // A class instance with no own fields can still expose getters and
-  // methods: kept as is only when none of them is denied.
-  if (record && prototype) {
-    if (!allowed(path)) {
-      return OMIT;
-    }
-
-    return prototypeMembers(prototype).some(
-      (key) => !allowed(pathOf(path, key)),
-    )
-      ? projectRecord(child, record, allowed, path)
-      : child;
-  }
-
-  return allowed(path) ? child : OMIT;
+  return allowed(path) ? leafOf(child) : OMIT;
 }
 
 /**
@@ -219,15 +244,20 @@ function deniedInItem(path: string, denied: Allowed): boolean {
 }
 
 /**
- * Keeps only the fields `allowed` accepts, as the value goes over the
+ * Keeps only the own fields `allowed` accepts, as the value goes over the
  * wire. Paths are checked without array positions or numeric keys, as
  * write checks are, so a rule on `items.amount` covers every item. Filters
- * each item of an array at any depth. A page `markPage` marked, as CRUD's
- * list route does, has each item of its `data` filtered as a record while
- * the counters it has are kept. Any other value with an array `data` is
- * filtered as a record, counters included, and a field of one of its items
- * is kept when allowed under `data` and not `denied` at its own path. A
- * value with no fields, such as a string, cannot be filtered: it is kept
+ * each item of an array at any depth; a `Set` is filtered as an array and a
+ * `Map` as a record. A class instance stays one, without its getters and
+ * methods.
+ *
+ * A page `markPage` marked, as CRUD's list route does, has each item of its
+ * `data` filtered as a record while the counters it has are kept. Any other
+ * value with a list as `data` is filtered as a record, counters included,
+ * and a field of one of its items is kept when allowed under `data` and not
+ * `denied` at its own path.
+ *
+ * A value with no fields, such as a string, cannot be filtered: it is kept
  * only when `allowed('')` accepts the resource as a whole.
  */
 export function projectAccessFields(
@@ -238,22 +268,26 @@ export function projectAccessFields(
   const allowedPath: Allowed = (path) =>
     allowed(normalizeAccessFieldPath(path));
 
-  const items = toWireArray(value);
+  const list = listOf(value);
 
-  if (items) {
-    return projectEach(items, allowed, denied);
+  if (list) {
+    return list.rebuild(projectEach(list.items, allowed, denied));
   }
 
-  const record = toWireRecord(value);
+  const wire = toWire(value);
+  const map = wire instanceof Map ? wire : undefined;
+  const record = map ? { data: map.get('data') } : toWireRecord(value);
 
   if (!record) {
-    return allowed('') ? value : undefined;
+    const leaf = allowed('') ? leafOf(value) : OMIT;
+
+    return leaf === OMIT ? undefined : leaf;
   }
 
-  const data = toWireArray(record.data);
+  const data = listOf(record.data);
 
-  // A marked value with an array `data` is a page, whichever counters it has.
-  if (data && isPage(value)) {
+  // A marked value with a list as `data` is a page, whichever counters it has.
+  if (data && !map && isPage(value)) {
     const counters = Object.entries(record).filter(
       ([key, field]) => PAGE_KEYS.has(key) && typeof field === 'number',
     );
@@ -266,21 +300,18 @@ export function projectAccessFields(
     return {
       ...projectRecord(fields, fields, allowedPath, ''),
       ...Object.fromEntries(counters),
-      data: projectEach(data, allowed, denied),
+      data: data.rebuild(projectEach(data.items, allowed, denied)),
     };
   }
 
   // Not marked, so a record, its counters included. Its `data` may still be
   // the items of a page nobody marked, or of a copy that lost its mark, so
   // a deny on an item's field hides it here too.
-  if (data) {
-    return projectRecord(
-      value,
-      record,
-      (path) => allowedPath(path) && !deniedInItem(path, denied),
-      '',
-    );
-  }
+  const allowedField: Allowed = data
+    ? (path) => allowedPath(path) && !deniedInItem(path, denied)
+    : allowedPath;
 
-  return projectRecord(value, record, allowedPath, '');
+  return map
+    ? projectMap(map, allowedField, '')
+    : projectRecord(value, record, allowedField, '');
 }
