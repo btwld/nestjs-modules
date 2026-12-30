@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-042",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A soft delete or restore answers with a narrowed read",
+  "context": "# A soft delete or restore answers with a narrowed read\n\n## Context and Problem Statement\n\nWith `returnDeleted` or `returnRestored`, softDelete and restore return the\nrow. Which row: the one read before the write, or one read after it?\n\n## Decision Drivers\n\n- The row read before a write is not narrowed (CRUD-SEC-027), so it may hold\n  columns the route would not return.\n- A soft delete of a row already deleted writes nothing, and would answer\n  with the row read before it.\n\n## Considered Options\n\n- Read the row again after the write, narrowed by the route.\n- Return the row read before the write.\n\n## Decision Outcome\n\nChosen option: \"Read the row again after the write, narrowed by the route\".\nWithout `returnDeleted` or `returnRestored`, nothing more is read.\n\n### Consequences\n\n- Good, because the answer holds only what a read of the route would.\n- Bad, because a route that returns the row makes one more read.\n- What a caller needs to be allowed to read for it is CRUD-INV-029.\n\n## More Information\n\nThe reasons are from CRUD-DEC-016 (first decided 2026-11-20) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. The second driver is from a comment on `CrudAdapter.softDelete`, not from that record: \"A soft delete of a row already deleted writes nothing and would answer with the row read first, which the route doesn't narrow\". CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-030",
+      "content": {
+        "text": "With returnDeleted or returnRestored, softDelete and restore answer with the row read again after the write, narrowed by the route as a read is, never with the row read before it. Without them, nothing more is read.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.softDelete",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.restore"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c6b2ea84fd63b0a3fd5ebfefb98de292a0461b994616d819024a1c462451ac4f"
+    }
+  ]
+}

@@ -37,7 +37,11 @@ string stays text.
 
 All keys of an object must match. `$and` takes an array of conditions that must
 all match, `$or` one where any may. Keys beside `$or` must match as well. A key
-beside `$and` is refused: move it into a branch (CRUD-SEC-028).
+beside `$and` is refused: move it into a branch. So is a plain array as a
+field's value: write `{"status":{"$in":["new","open"]}}`, not
+`{"status":["new","open"]}` (CRUD-SEC-028). So is an `$or` with no branches, or
+with a branch that states no condition: to ask for no filter, leave the `$or`
+out. An empty `$and` is allowed, and adds nothing.
 
 ## Setting up a route
 
@@ -104,9 +108,9 @@ All with 400, before the repository is called:
 
 - **A name that is no column,** in a filter, `s`, a path param or a default
   filter (CRUD-SEC-004), in a sort (CRUD-SEC-005), or in `select`. A column the
-  caller may not read is a 403 from the repository instead. Column names are
-  public, in the OpenAPI document, so the difference tells a caller nothing
-  new.
+  caller may not read is a 403 from the repository instead. The difference
+  tells a caller that the column exists, even one no schema names, but not its
+  value. Don't put a secret in a column's name.
 - **An unknown operator** (CRUD-SEC-008), **or a missing or empty value,**
   except for `$null` and `$nnull` (CRUD-SEC-009).
 - **`$between` without exactly two values** (CRUD-SEC-033).
@@ -121,12 +125,19 @@ All with 400, before the repository is called:
 A default filter in search form follows the same rules, so a mistake in it
 refuses every request to the route.
 
+The request policy runs before the columns are checked, so its refusal comes
+first. With `AccessControlCrudPolicy`, a filter, sort or search by a field that
+isn't in the route's response is a 403, whether or not it is a column
+(ACCESS-SEC-040). When the response schema can't be described, such as one with
+a transform, only a caller limited by a rule naming fields gets that 403.
+
 ## Deleted rows
 
 Without `includeDeleted=1`, a list leaves soft-deleted rows out, and a route
 naming one answers 404, except a restore, and a soft delete with
 `returnDeleted` (CRUD-OPT-006). With it, updates and replaces find the row too,
-and the repository then refuses to change it, with a 409.
+and the repository then refuses to change it, with a 409. A hard delete finds
+it and removes it for good.
 
 **Anyone who may list may send it.** With an authority, the caller needs
 `readSoftDeleted` as well as `read`. Without one, refuse it in the policy.
@@ -145,7 +156,7 @@ report(@CrudQueryParams() query: CrudParsedQueryInterface<ProductEntity>) {}
 It checks the form only. **Column names, the cap and the request policy aren't
 checked there:** check the names and cap `limit` yourself.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-001, CRUD-FEAT-002, CRUD-FEAT-010, CRUD-FEAT-011,
      CRUD-FEAT-012, CRUD-FEAT-013, CRUD-FEAT-014, CRUD-FEAT-015,
      CRUD-FEAT-016, CRUD-FEAT-017, CRUD-FEAT-018, CRUD-FEAT-019,

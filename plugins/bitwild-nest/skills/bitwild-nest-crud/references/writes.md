@@ -73,7 +73,7 @@ caller (CRUD-INV-029). So:
   startup: declare it on the class.
 - **The row is read again after a soft delete or restore,** and limited to the
   route's columns as a read is (CRUD-SEC-030). A delete answers with the row it
-  removed, which only the response schema limits.
+  removed, which only the response schema and an authority limit.
 - **A restore finds a deleted row by itself,** with no `includeDeleted`
   (CRUD-INV-002). With an authority the caller needs `readSoftDeleted` as well.
   So does a soft delete with `returnDeleted`, which also answers for a row
@@ -123,7 +123,7 @@ yours still applies (CRUD-OPT-017).
   hand-written class.** Only a generated controller does that. Move
   `@Transactional()` to the methods that need it.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-003, CRUD-FEAT-004, CRUD-FEAT-005, CRUD-FEAT-006,
      CRUD-FEAT-007, CRUD-FEAT-008, CRUD-FEAT-009, CRUD-FEAT-021,
      CRUD-FEAT-022, CRUD-FEAT-023, CRUD-FEAT-026, CRUD-FEAT-038,

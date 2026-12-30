@@ -66,7 +66,7 @@ descriptions and examples. The body's shape always comes from its schema. A
 default `id` is shown as a string, whatever its type: configure
 `request.params` to document it.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-024, CRUD-FEAT-025, CRUD-FEAT-035, CRUD-INV-020,
      CRUD-INV-027, CRUD-INV-030, CRUD-SEC-019, CRUD-SEC-020, CRUD-SEC-021,
      CRUD-SEC-022 -->

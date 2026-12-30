@@ -364,6 +364,6 @@ controller: {
 - **An operation's own `request.params` replace the controller's**
   (CRUD-SEC-036): repeat the ones it still needs.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-020, CRUD-FEAT-030, CRUD-FEAT-031, CRUD-INV-025,
      CRUD-SEC-015, CRUD-SEC-016, CRUD-SEC-025, CRUD-SEC-036 -->

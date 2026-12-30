@@ -1,0 +1,80 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-032",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A field that is no column is a 400",
+  "context": "# A field that is no column is a 400\n\n## Context and Problem Statement\n\n`CrudAdapter` checks each field a request filters, sorts or selects by\nagainst the entity's reported columns before the repository is called.\nShould a field the entity does not have be a `400`, or the same `403` a\ncolumn the caller may not read gets, so that a caller cannot tell the two\napart?\n\n## Decision Drivers\n\n- Column names are not treated as secret; column values are.\n- A caller who names a field that does not exist made a request error, not\n  an access error.\n- Columns the caller may not read are the repository's to refuse, with a\n  `403`.\n\n## Considered Options\n\n- An unknown field is a `400`; one the caller may not read is a `403`.\n- Both are a `403`, so unknown and unreadable look the same.\n\n## Decision Outcome\n\nChosen option: \"An unknown field is a `400`; one the caller may not read is\na `403`\", because the two errors mean different things to the caller. A\ndotted filter field must name one relation and one field, for the same\nreason: anything else is a malformed request.\n\nThe request policy runs before this check, so its refusal comes first. Access\ncontrol's refuses a query by a field that is not in the route's response,\nwhether or not it is a column, where the response's fields are known\n(ACCESS-SEC-040).\n\n### Consequences\n\n- Good, because a client sees a request error it can fix.\n- Bad, because the difference tells a caller that a column exists, even one\n  no schema names. It says nothing about the column's value.\n- The primary and persist columns CRUD adds to a select stay subject to the\n  repository's column checks (REPOSITORY-SEC-020, REPOSITORY-SEC-022).\n\n## More Information\n\nThe reasons are from CRUD-DEC-001 (first decided 2026-11-19) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record said field names are public because the OpenAPI document lists them. The document lists only the fields a schema names, so that reason is restated here. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-004",
+      "content": {
+        "text": "In the CRUD adapter, a root field of filter, or, s, a path param or the route’s default filter that is not a reported column of the entity is refused with 400 before the repository is called, on list, read and every write’s pre-read, inside compound conditions too. A relation-tagged field, and a column the caller may not read, are left to the repository to refuse.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.validateWhereFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-006",
+          "REPOSITORY-SEC-007",
+          "REPOSITORY-SEC-020"
+        ]
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-SEC-005",
+      "content": {
+        "text": "In the CRUD adapter, on list, a sort field, or the route’s default sort field, that is not a reported column of the entity is refused with 400 before the repository is called. A relation-tagged sort key is left to the repository to refuse.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.validateSortFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-006",
+          "REPOSITORY-SEC-007"
+        ]
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-SEC-006",
+      "content": {
+        "text": "In the CRUD adapter, on list and read, a select field that is not a column of the entity is refused with 400 before the repository is called. A selected column the route’s allow or exclude leaves out is not passed on, except the primary and persist columns, which are always added.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getSelectFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-022"
+        ]
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-SEC-010",
+      "content": {
+        "text": "A dotted filter field must be exactly relation.field, both parts non-empty, or it is refused with 400 CRUD_QUERY_PARSER_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.conditionParser"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b977f3645b651e909d482ae962b4b47f969909cf210f6c7b1238042c0134bacd"
+    }
+  ]
+}

@@ -164,7 +164,7 @@ Ids such as `CRUD-SEC-001` name guarantees in the
 [assurance report](https://github.com/btwld/nestjs-modules/blob/main/assurance/REPORT.md).
 It is very long: search it for the id.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-015, CRUD-FEAT-019, CRUD-FEAT-028, CRUD-FEAT-038,
      CRUD-FEAT-041, CRUD-INV-024, CRUD-INV-026, CRUD-INV-029, CRUD-OPT-014,
      CRUD-OVR-001, CRUD-SEC-001, CRUD-SEC-003, CRUD-SEC-019, CRUD-SEC-020,

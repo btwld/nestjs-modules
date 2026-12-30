@@ -101,7 +101,7 @@ this, but is never sent it": use the policy and the response schema for that.
 The repository's row scope and authority still hold there: the CRUD adapter
 passes the request's context on every call it makes (CRUD-SEC-023).
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-028, CRUD-FEAT-041, CRUD-INV-031, CRUD-OPT-001,
      CRUD-OPT-003, CRUD-OPT-004, CRUD-SEC-001, CRUD-SEC-002, CRUD-SEC-003,
      CRUD-SEC-023, CRUD-SEC-024 -->

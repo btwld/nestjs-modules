@@ -1,7 +1,12 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 import supertest from 'supertest';
 
-import { Inject, type INestApplication, Module } from '@nestjs/common';
+import {
+  type DynamicModule,
+  Inject,
+  type INestApplication,
+  Module,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
@@ -210,9 +215,10 @@ describe('the maxLimit with forRoot and register() together', () => {
   const boot = async (
     registerFirst: boolean,
     root?: CrudModuleSettingsInterface,
+    register: DynamicModule = CrudModule.register({}),
   ) => {
     @Module({
-      imports: [CrudModule.register({})],
+      imports: [register],
       controllers: [RegisteredController],
     })
     class RegisteredModule {}
@@ -310,6 +316,37 @@ describe('the maxLimit with forRoot and register() together', () => {
 
       expect(await list('/feature')).toEqual(ROWS);
       expect(await list('/registered')).toEqual(ROWS);
+    }),
+  );
+
+  // The types leave settings out; these reach register() as they would from
+  // an options object built elsewhere.
+  const withSettings = {
+    requestPolicy: new CrudAllowAllPolicy(),
+    settings: { maxLimit: 7 },
+  };
+
+  test.for(
+    [false, true].flatMap((registerFirst) => [
+      {
+        method: 'register()',
+        registerFirst,
+        register: () => CrudModule.register(withSettings),
+      },
+      {
+        method: 'registerAsync()',
+        registerFirst,
+        register: () =>
+          CrudModule.registerAsync({ useFactory: () => withSettings }),
+      },
+    ]),
+  )(
+    'settings given to $method are not read, register first: $registerFirst',
+    covers('CRUD-SEC-031', async ({ registerFirst, register }) => {
+      await boot(registerFirst, { maxLimit: 3 }, register());
+
+      expect(await list('/feature')).toEqual(3);
+      expect(await list('/registered')).toEqual(3);
     }),
   );
 });

@@ -5,18 +5,27 @@
  */
 import { covers } from '@tsyche/assurance-ledger/covers';
 import { ESLint, Linter } from 'eslint';
+import { readdirSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const CRUD = join(ROOT, 'packages', 'nestjs-crud');
+const SRC = join(ROOT, 'packages', 'nestjs-crud', 'src');
 const IMPORT = "import { CommandBus } from '@nestjs/cqrs';\n";
+const RESOLVER = join('infrastructure', 'resolvers', 'crud-cqrs.resolver.ts');
+
+const eslint = new ESLint({ cwd: ROOT });
+
+/** Every source file the package ships: all but its tests and fixtures. */
+const shipped = readdirSync(SRC, { recursive: true }).filter(
+  (path) =>
+    path.endsWith('.ts') &&
+    !/__tests__|__fixtures__|\.spec\.ts$|\.fixture\.ts$/.test(path),
+);
 
 /** The rules ESLint reports for an import of @nestjs/cqrs in `path`. */
 async function restrictedImports(path) {
-  const config = await new ESLint({ cwd: ROOT }).calculateConfigForFile(
-    join(CRUD, path),
-  );
+  const config = await eslint.calculateConfigForFile(join(SRC, path));
   const rule = config.rules?.['no-restricted-imports'] ?? 'off';
 
   return new Linter()
@@ -30,22 +39,17 @@ async function restrictedImports(path) {
 }
 
 describe('the @nestjs/cqrs import boundary in nestjs-crud', () => {
-  it.for([
-    'src/infrastructure/adapters/crud.adapter.ts',
-    'src/index.ts',
-    'src/optional-cqrs.ts',
-  ])('refuses an import of it in %s', (path, ctx) =>
-    covers('CRUD-FEAT-040', async () => {
-      expect(await restrictedImports(path)).toEqual(['no-restricted-imports']);
-    })(ctx),
-  );
-
   it(
-    'allows it in the CQRS resolver',
+    'refuses an import of it in every shipped file but the CQRS resolver',
     covers('CRUD-FEAT-040', async () => {
-      expect(
-        await restrictedImports('src/infrastructure/resolvers/crud-cqrs.resolver.ts'),
-      ).toEqual([]);
+      const allowed = [];
+      for (const path of shipped) {
+        const reported = await restrictedImports(path);
+        if (!reported.includes('no-restricted-imports')) allowed.push(path);
+      }
+
+      expect(shipped).toContain('index.ts');
+      expect(allowed).toEqual([RESOLVER]);
     }),
   );
 });

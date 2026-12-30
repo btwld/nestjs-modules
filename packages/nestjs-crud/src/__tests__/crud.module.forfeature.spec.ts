@@ -353,6 +353,18 @@ describe('CrudModule.forFeature', () => {
     );
 
     it(
+      'does not ask the root policy when forFeature gives one',
+      covers('CRUD-SEC-003', async () => {
+        expect(
+          await listStatus([
+            CrudModule.forRoot({ requestPolicy: refusing() }),
+            feature(new CrudAllowAllPolicy()),
+          ]),
+        ).toEqual(200);
+      }),
+    );
+
+    it(
       'runs the root policy when forFeature gives none',
       covers(['CRUD-SEC-003', 'CRUD-FEAT-030', 'CRUD-OPT-004'], async () => {
         expect(

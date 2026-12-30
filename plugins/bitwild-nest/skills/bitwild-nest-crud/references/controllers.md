@@ -209,7 +209,7 @@ export class ProductHook {
   `@bitwild/nestjs-core`, with an `httpStatus` and `fault: 'client'`. Any other
   error becomes a 500, a `BadRequestException` included.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-FEAT-027, CRUD-FEAT-029, CRUD-FEAT-032, CRUD-FEAT-033,
      CRUD-FEAT-034, CRUD-FEAT-036, CRUD-FEAT-037, CRUD-FEAT-040,
      CRUD-INV-011, CRUD-SEC-029, CRUD-SEC-035 -->

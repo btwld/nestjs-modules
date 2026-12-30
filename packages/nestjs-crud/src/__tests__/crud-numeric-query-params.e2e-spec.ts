@@ -58,16 +58,16 @@ describe('numeric query parameters (e2e)', () => {
 
   afterAll(() => app.close());
 
-  it.for<{ name: string }>([
-    { name: 'limit' },
-    { name: 'offset' },
-    { name: 'page' },
-    { name: 'includeDeleted' },
-  ])('refuses a $name that is not a number', ({ name }, ctx) =>
+  // The last three are numbers to JavaScript, but don't read back as given.
+  it.for<{ name: string; value: string }>(
+    ['limit', 'offset', 'page', 'includeDeleted'].flatMap((name) =>
+      ['a', '1e2', '1.0', '9007199254740993'].map((value) => ({ name, value })),
+    ),
+  )('refuses a $name of $value', ({ name, value }, ctx) =>
     covers('CRUD-SEC-013', async (_ctx: unknown) => {
       const { status, body } = await supertest(app.getHttpServer())
         .get('/photo')
-        .query({ [name]: 'a' });
+        .query({ [name]: value });
 
       expect({ status, errorCode: body.errorCode }).toEqual({
         status: 400,

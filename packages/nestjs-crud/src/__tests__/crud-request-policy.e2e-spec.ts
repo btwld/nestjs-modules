@@ -150,13 +150,19 @@ describe.each([
   test.for(OPERATIONS)(
     '$operation: a refusal stops it before anything runs',
     covers('CRUD-SEC-001', async ({ send }) => {
-      const photos = app.get(getDataSourceToken()).getRepository(PhotoFixture);
+      const dataSource = app.get(getDataSourceToken());
+      const photos = dataSource.getRepository(PhotoFixture);
       const before = await photos.find({ withDeleted: true });
+      const queries = vi.spyOn(dataSource, 'createQueryRunner');
       refuse = true;
 
       await send(supertest(app.getHttpServer()), photo.id).expect(403);
 
+      // Not even a read runs.
+      expect(queries).not.toHaveBeenCalled();
       expect(await photos.find({ withDeleted: true })).toEqual(before);
+      // The spy sees the queries that do run, such as the one just made.
+      expect(queries).toHaveBeenCalled();
     }),
   );
 });

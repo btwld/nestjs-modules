@@ -1,0 +1,65 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-036",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A CRUD context's action is a category, and carries to every call",
+  "context": "# A CRUD context's action is a category, and carries to every call\n\n## Context and Problem Statement\n\nSoft delete and restore are actions of their own for an authority. CRUD's\ncontext also carries an action, used to choose which hooks and\nspecifications match. Should that action be the authority's action or a\ncategory?\n\n## Decision Drivers\n\n- The repository decides soft delete and restore as their own actions,\n  whatever CRUD's context holds.\n- CRUD already tells soft delete and restore apart by operation.\n\n## Considered Options\n\n- The context's action is a category: restore counts as `UPDATE` and soft\n  delete as `DELETE`.\n- The context's action is the authority's action, including `softDelete`\n  and `restore`.\n\n## Decision Outcome\n\nChosen option: \"The context's action is a category\", because it chooses\nwhich hooks match, and a hook written for deletes or updates should run for\nsoft deletes and restores too. The repository still asks the authority for\n`softDelete` and `restore`.\n\n### Consequences\n\n- Every repository call the CRUD adapter makes carries the request's CRUD\n  context, so the authority and row scope decide it for the caller.\n- A feature module's adapter is built over the repository registered under\n  its entity key, and an unregistered key fails startup.\n- Bad, because a policy that needs to tell soft delete from delete must\n  read the operation, not the action.\n\n## Pros and Cons of the Options\n\n### The authority's action\n\n- Good, because a policy would see the same action the authority decides.\n- Bad, because hooks matching `UPDATE` or `DELETE` would stop running for\n  restores and soft deletes.\n\n## More Information\n\nThe reasons are from CRUD-DEC-008 (first decided 2026-11-19) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-023",
+      "content": {
+        "text": "Every repository call the CRUD adapter makes carries the request’s CRUD context as ctx.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-015",
+          "REPOSITORY-SEC-016",
+          "REPOSITORY-SEC-041"
+        ]
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-SEC-024",
+      "content": {
+        "text": "operationToAction maps create and createBatch to CREATE, list and read to READ, update, replace and restore to UPDATE, and delete and softDelete to DELETE; the CRUD context’s action is set from it, and CrudActionCategory admits only those four.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-infra.utils.ts#operationToAction",
+          "ts:packages/nestjs-crud/src/infrastructure/specifications/interfaces/crud-action-category.type.ts#CrudActionCategory"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-SEC-025",
+      "content": {
+        "text": "The adapter provider forFeature creates is constructed with the repository registered under the controller’s entity key, and that key is imported from the repository module; a key the root does not register fails startup.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/crud.module.ts#CrudModule",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/create-crud-adapter-provider.ts#createCrudAdapterProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-075",
+          "REPOSITORY-SEC-069"
+        ]
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6c78bdbf54e05490e34f8152b6824fbe6bc220cf9844052760af640e7f6c7c99"
+    }
+  ]
+}

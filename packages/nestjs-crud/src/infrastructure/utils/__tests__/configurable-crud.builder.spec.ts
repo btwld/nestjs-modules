@@ -21,6 +21,7 @@ import { getTransactionalOptions } from '@bitwild/nestjs-repository';
 
 import { CrudUpdateHandler } from '../../../application/commands/handlers/crud-update.handler.js';
 import { CrudUpdateCommand } from '../../../application/commands/impl/crud-update.command.js';
+import { CrudListHandler } from '../../../application/queries/handlers/crud-list.handler.js';
 import { CrudListQuery } from '../../../application/queries/impl/crud-list.query.js';
 import {
   ConfigurableCrudOptionsTransformer,
@@ -832,6 +833,36 @@ describe('ConfigurableCrudBuilder', () => {
           const { method } = hybrid({ commandHandler: OwnHandler });
 
           expect(metaview.getCommandHandler(method)?.resolved).toBe(OwnHandler);
+        }),
+      );
+
+      it(
+        'applies its query handler, and binds the context a method leaves unbound',
+        covers('CRUD-SEC-029', () => {
+          class OwnHandler extends CrudListHandler<TestEntity> {}
+          class Unbound extends AppliedBase {
+            @CrudList()
+            async list(ctx: CrudContextInterface<TestEntity>) {
+              return this.crudResolver.list(ctx);
+            }
+          }
+
+          new ConfigurableCrudBuilder<TestEntity>({
+            controller: { class: Unbound },
+            operations: [
+              { operation: Operation.List, queryHandler: OwnHandler },
+            ],
+          }).build();
+
+          expect(
+            metaview.getQueryHandler(Unbound.prototype.list)?.resolved,
+          ).toBe(OwnHandler);
+          const args: Record<string, { index: number }> = Reflect.getMetadata(
+            ROUTE_ARGS_METADATA,
+            Unbound,
+            'list',
+          );
+          expect(Object.values(args).map(({ index }) => index)).toEqual([0]);
         }),
       );
 

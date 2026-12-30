@@ -58,23 +58,57 @@ describe('CRUD request policy registration', () => {
     }),
   );
 
-  it('uses the root policy given asynchronously', async () => {
-    const root = policy();
+  it(
+    'uses the root policy given asynchronously',
+    covers('CRUD-SEC-003', async () => {
+      const root = policy();
 
-    @Module({ imports: [CrudModule.register({})], providers: [PolicyProbe] })
-    class FeatureModule {}
+      @Module({
+        imports: [CrudModule.registerAsync({ useFactory: () => ({}) })],
+        providers: [PolicyProbe],
+      })
+      class FeatureModule {}
 
-    const moduleRef = await Test.createTestingModule({
-      imports: [
-        CrudModule.forRootAsync({
-          useFactory: () => ({ requestPolicy: root }),
-        }),
-        FeatureModule,
-      ],
-    }).compile();
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CrudModule.forRootAsync({
+            useFactory: () => ({ requestPolicy: root }),
+          }),
+          FeatureModule,
+        ],
+      }).compile();
 
-    expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(root);
-  });
+      expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(
+        root,
+      );
+    }),
+  );
+
+  it(
+    'uses the policy a module registered asynchronously gives',
+    covers('CRUD-SEC-003', async () => {
+      const own = policy();
+
+      @Module({
+        imports: [
+          CrudModule.registerAsync({
+            useFactory: () => ({ requestPolicy: own }),
+          }),
+        ],
+        providers: [PolicyProbe],
+      })
+      class FeatureModule {}
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [
+          CrudModule.forRoot({ requestPolicy: policy() }),
+          FeatureModule,
+        ],
+      }).compile();
+
+      expect(moduleRef.select(FeatureModule).get(PolicyProbe).policy).toBe(own);
+    }),
+  );
 
   it(
     'uses a registered module’s own policy when it gives one',

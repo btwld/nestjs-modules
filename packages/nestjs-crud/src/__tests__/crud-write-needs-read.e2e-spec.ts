@@ -122,6 +122,12 @@ describe('a CRUD write by an actor who may not read', () => {
               { operation: Operation.Update },
               { operation: Operation.Replace },
               { operation: Operation.Delete },
+              {
+                operation: Operation.Delete,
+                methodName: 'deleteReturning',
+                path: 'returning/:id',
+                response: { returnDeleted: true },
+              },
               { operation: Operation.SoftDelete, path: 'soft/:id' },
               {
                 operation: Operation.SoftDelete,
@@ -175,6 +181,12 @@ describe('a CRUD write by an actor who may not read', () => {
       deleted: false,
       send: (h: ReturnType<typeof supertest>, id: string) =>
         h.delete(`/photo/${id}`),
+    },
+    {
+      name: 'delete with returnDeleted',
+      deleted: false,
+      send: (h: ReturnType<typeof supertest>, id: string) =>
+        h.delete(`/photo/returning/${id}`),
     },
     {
       name: 'softDelete',

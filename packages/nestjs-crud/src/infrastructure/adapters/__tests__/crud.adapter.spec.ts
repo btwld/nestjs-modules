@@ -524,23 +524,26 @@ describe('CrudAdapter', () => {
       }),
     );
 
-    it('should refuse a route default sort field that is not a column', () => {
-      const { adapter: untyped } = untypedAdapter();
+    it(
+      'should refuse a route default sort field that is not a column',
+      covers('CRUD-SEC-005', () => {
+        const { adapter: untyped } = untypedAdapter();
 
-      expect(() =>
-        untyped.exposedBuildFindOptions(
-          mockCrudContext({
-            options: {
-              query: { sort: [{ field: 'nickname', order: 'DESC' }] },
-            },
-          }),
-        ),
-      ).toThrow(
-        new BadRequestException(
-          "Invalid sort field 'nickname' for entity 'TestEntity'",
-        ),
-      );
-    });
+        expect(() =>
+          untyped.exposedBuildFindOptions(
+            mockCrudContext({
+              options: {
+                query: { sort: [{ field: 'nickname', order: 'DESC' }] },
+              },
+            }),
+          ),
+        ).toThrow(
+          new BadRequestException(
+            "Invalid sort field 'nickname' for entity 'TestEntity'",
+          ),
+        );
+      }),
+    );
 
     it('should pass a sort on a column through to the repository', () => {
       const options = adapter.exposedBuildFindOptions(
@@ -555,22 +558,230 @@ describe('CrudAdapter', () => {
       expect(options.order).toEqual([{ field: 'name', order: 'ASC' }]);
     });
 
-    it('should leave a relation-tagged sort to the repository', () => {
-      const { adapter: untyped } = untypedAdapter();
+    it(
+      'should leave a relation-tagged sort to the repository',
+      covers('CRUD-SEC-005', () => {
+        const { adapter: untyped } = untypedAdapter();
 
-      const options = untyped.exposedBuildFindOptions(
-        mockCrudContext({
-          query: {
-            ...mockCrudParsedQuery(),
-            sort: [{ field: 'title', order: 'ASC', relation: 'posts' }],
+        const options = untyped.exposedBuildFindOptions(
+          mockCrudContext({
+            query: {
+              ...mockCrudParsedQuery(),
+              sort: [{ field: 'title', order: 'ASC', relation: 'posts' }],
+            },
+          }),
+        );
+
+        expect(options.order).toEqual([
+          { field: 'title', order: 'ASC', relation: 'posts' },
+        ]);
+      }),
+    );
+  });
+
+  describe('includeDeleted', () => {
+    /** An adapter over an entity with, or without, a delete date column. */
+    const adapterWith = (deleteDate: boolean) => {
+      const repository = createMockRepository<PlainLiteralObject>({
+        name: 'TestEntity',
+        type: TestEntityClass,
+        columns: [
+          {
+            name: 'id',
+            isPrimary: true,
+            isRemoveDate: false,
+            isVersion: false,
           },
-        }),
-      );
+          {
+            name: 'deletedAt',
+            isPrimary: false,
+            isRemoveDate: deleteDate,
+            isVersion: false,
+          },
+        ],
+      });
+      repository.findOne.mockResolvedValue({ id: '1' });
+      repository.findAndCount.mockResolvedValue([[{ id: '1' }], 1]);
+      return { repository, adapter: new TestCrudAdapter(repository) };
+    };
 
-      expect(options.order).toEqual([
-        { field: 'title', order: 'ASC', relation: 'posts' },
-      ]);
-    });
+    test.for([
+      { deleteDate: true, includeDeleted: 1, withDeleted: true },
+      { deleteDate: true, includeDeleted: undefined, withDeleted: undefined },
+      { deleteDate: false, includeDeleted: 1, withDeleted: undefined },
+    ])(
+      'of $includeDeleted, with a delete date column $deleteDate, asks a list and a read for withDeleted $withDeleted',
+      covers(
+        'CRUD-FEAT-017',
+        async ({ deleteDate, includeDeleted, withDeleted }) => {
+          const { adapter: untyped, repository } = adapterWith(deleteDate);
+          const context = mockCrudContext({
+            query: { ...mockCrudParsedQuery(), includeDeleted },
+          });
+
+          await untyped.list(context);
+          await untyped.read(context);
+
+          expect([
+            repository.findAndCount.mock.calls[0][0]?.withDeleted,
+            repository.findOne.mock.calls[0][0].withDeleted,
+          ]).toEqual([withDeleted, withDeleted]);
+        },
+      ),
+    );
+  });
+
+  describe('a field that is not a column', () => {
+    const unknown = {
+      field: 'nickname',
+      operator: WhereOperator.EQ,
+      value: 'x',
+    } as const;
+
+    /** Each place a request, or its route, can name a filter field. */
+    const sources: Record<string, Parameters<typeof mockCrudContext>[0]> = {
+      filter: { query: mockCrudParsedQuery({ filter: [unknown] }) },
+      or: { query: mockCrudParsedQuery({ or: [unknown] }) },
+      s: { query: mockCrudParsedQuery({ search: { nickname: 'x' } }) },
+      'a nested s': {
+        query: mockCrudParsedQuery({
+          search: { $or: [{ name: 'Alice' }, { nickname: 'x' }] },
+        }),
+      },
+      'a path param': { params: { nickname: 'x' } },
+      'the default filter': { options: { query: { filter: [unknown] } } },
+      'the default filter in search form': {
+        options: { query: { filter: { nickname: 'x' } } },
+      },
+    };
+
+    const operations: Record<
+      string,
+      (a: Untyped, ctx: Context) => Promise<unknown>
+    > = {
+      list: (a, ctx) => a.list(ctx),
+      read: (a, ctx) => a.read(ctx),
+      update: (a, ctx) => a.update(ctx, { name: 'Bob' }),
+      replace: (a, ctx) => a.replace(ctx, { name: 'Bob' }),
+      delete: (a, ctx) => a.delete(ctx),
+      softDelete: (a, ctx) => a.softDelete(ctx),
+      restore: (a, ctx) => a.restore(ctx),
+    };
+
+    test.for(
+      Object.keys(operations).flatMap((operation) =>
+        Object.keys(sources).map((source) => ({ operation, source })),
+      ),
+    )(
+      'should refuse one $operation gets from $source before the repository is called',
+      covers('CRUD-SEC-004', async ({ operation, source }) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+
+        await expect(
+          operations[operation](untyped, mockCrudContext(sources[source])),
+        ).rejects.toThrow(
+          new BadRequestException(
+            "Invalid filter field 'nickname' for entity 'TestEntity'",
+          ),
+        );
+        expect(repository.findAndCount).not.toHaveBeenCalled();
+        expect(repository.findOne).not.toHaveBeenCalled();
+      }),
+    );
+
+    test.for(['list', 'read'])(
+      'should refuse one %s selects before the repository is called',
+      covers('CRUD-SEC-006', async (operation) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+
+        await expect(
+          operations[operation](
+            untyped,
+            mockCrudContext({
+              query: { ...mockCrudParsedQuery(), fields: ['nickname'] },
+            }),
+          ),
+        ).rejects.toThrow(
+          new BadRequestException(
+            "Invalid select field 'nickname' for entity 'TestEntity'",
+          ),
+        );
+        expect(repository.findAndCount).not.toHaveBeenCalled();
+        expect(repository.findOne).not.toHaveBeenCalled();
+      }),
+    );
+  });
+
+  describe('path params', () => {
+    const row = { id: '1', name: 'Alice', age: 3 };
+    const pinned = Where.and(Where.eq('id', '1'), Where.eq('name', 'Alice'));
+
+    /** Each operation, its body, and the write that must hold the param. */
+    test.for<{
+      operation: string;
+      run: (a: Untyped, ctx: Context) => Promise<unknown>;
+    }>([
+      { operation: 'list', run: (a, ctx) => a.list(ctx) },
+      { operation: 'read', run: (a, ctx) => a.read(ctx) },
+      { operation: 'update', run: (a, ctx) => a.update(ctx, {}) },
+      { operation: 'replace', run: (a, ctx) => a.replace(ctx, {}) },
+      { operation: 'delete', run: (a, ctx) => a.delete(ctx) },
+      { operation: 'softDelete', run: (a, ctx) => a.softDelete(ctx) },
+      { operation: 'restore', run: (a, ctx) => a.restore(ctx) },
+    ])(
+      '$operation: ANDs the param with the request’s filter',
+      covers('CRUD-SEC-016', async ({ run }) => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        repository.findOne.mockResolvedValue(row);
+        repository.findAndCount.mockResolvedValue([[row], 1]);
+
+        await run(
+          untyped,
+          mockCrudContext({
+            params: { id: '1' },
+            query: mockCrudParsedQuery({
+              filter: [
+                { field: 'name', operator: WhereOperator.EQ, value: 'Alice' },
+              ],
+            }),
+          }),
+        );
+
+        const [first] = [
+          ...repository.findOne.mock.calls,
+          ...repository.findAndCount.mock.calls,
+        ];
+        expect(first[0]?.where).toEqual(pinned);
+      }),
+    );
+
+    it(
+      'replaces the body’s value for the same key on every write with a body',
+      covers('CRUD-SEC-016', async () => {
+        const { adapter: untyped, repository } = untypedAdapter();
+        repository.findOne.mockResolvedValue(row);
+        const context = mockCrudContext({ params: { age: 7 } });
+        const body = { name: 'Bob', age: 99 };
+        const written = { name: 'Bob', age: 7 };
+
+        await untyped.create(context, body);
+        await untyped.createBatch(context, { bulk: [body, body] });
+        await untyped.update(context, body);
+        await untyped.replace(context, body);
+
+        expect({
+          create: repository.create.mock.calls[0][0],
+          createBatch: repository.createMany.mock.calls[0][0],
+          update: repository.update.mock.calls[0][1],
+          replace: repository.replace.mock.calls[0][1],
+        }).toEqual({
+          create: written,
+          createBatch: [written, written],
+          update: written,
+          replace: written,
+        });
+      }),
+    );
   });
 
   describe('list', () => {
@@ -631,29 +842,18 @@ describe('CrudAdapter', () => {
       expect(options.within).toEqual(['id', 'name']);
     });
 
-    it('should select what the caller asks for, with the key and persisted columns', async () => {
-      const options = await readWith(['name'], { persist: ['age'] });
+    it(
+      'should select what the caller asks for, with the key and persisted columns, even ones the route excludes',
+      covers('CRUD-SEC-006', async () => {
+        const options = await readWith(['name'], {
+          persist: ['age'],
+          exclude: ['age', 'id'],
+        });
 
-      expect(options.select).toEqual(['age', 'name', 'id']);
-      expect(options.within).toBeUndefined();
-    });
-
-    it('should refuse a select field that is not a column before the repository is called', async () => {
-      const { adapter: untyped, repository } = untypedAdapter();
-
-      await expect(
-        untyped.read(
-          mockCrudContext({
-            query: { ...mockCrudParsedQuery(), fields: ['nickname'] },
-          }),
-        ),
-      ).rejects.toThrow(
-        new BadRequestException(
-          "Invalid select field 'nickname' for entity 'TestEntity'",
-        ),
-      );
-      expect(repository.findOne).not.toHaveBeenCalled();
-    });
+        expect(options.select).toEqual(['age', 'name', 'id']);
+        expect(options.within).toBeUndefined();
+      }),
+    );
 
     test.for([
       {
@@ -733,7 +933,11 @@ describe('CrudAdapter', () => {
         repository.restore.mockImplementation(async (row) => row);
 
         const context = mockCrudContext({
-          options: { route, query: { exclude: ['age'] } },
+          params: { id: '1' },
+          options: {
+            route,
+            query: { exclude: ['age'], join: [{ relation: 'owner' }] },
+          },
         });
         const answer =
           operation === 'softDelete'
@@ -743,6 +947,8 @@ describe('CrudAdapter', () => {
         expect(answer).toBe(narrowed);
         expect(repository.findOne).toHaveBeenCalledTimes(2);
         const options = repository.findOne.mock.calls[1][0];
+        expect(options.where).toEqual(Where.eq('id', '1'));
+        expect(options.join).toBeUndefined();
         expect(options.within).toEqual(['id', 'name']);
         expect(options.withDeleted).toEqual(withDeleted);
       }),
@@ -893,7 +1099,11 @@ describe('CrudAdapter', () => {
         repository.delete.mockResolvedValue(row);
         repository.softDelete.mockResolvedValue(row);
         repository.restore.mockResolvedValue(row);
-        const ctx = mockCrudContext({ params: { id: '1' } });
+        // Returning the row makes softDelete and restore read once more.
+        const ctx = mockCrudContext({
+          params: { id: '1' },
+          options: { route: { returnDeleted: true, returnRestored: true } },
+        });
 
         await run(untyped, ctx);
 
@@ -1071,6 +1281,22 @@ describe('CrudAdapter', () => {
               ),
               Where.eq('age', 3),
             ),
+          );
+        }),
+      );
+
+      it(
+        'should refuse a malformed search-form default filter',
+        covers('CRUD-SEC-028', () => {
+          const ctx = mockCrudContext({
+            options: {
+              query: {
+                filter: { $and: [{ name: 'admin' }], status: 'active' },
+              },
+            },
+          });
+          expect(() => adapter.exposedBuildWhere(ctx)).toThrow(
+            'Invalid search: $and cannot have other keys beside it',
           );
         }),
       );

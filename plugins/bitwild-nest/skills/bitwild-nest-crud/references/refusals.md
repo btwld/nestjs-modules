@@ -66,7 +66,7 @@ A warning that every request to a CRUD module without its own policy runs:
 give `forRoot` a `requestPolicy`. [policy.md](policy.md) says why it is logged
 even when your modules have theirs.
 
-<!-- reviewed: CRUD-DEC-031 -->
+<!-- reviewed: CRUD-DEC-047 -->
 <!-- explains: CRUD-INV-010, CRUD-INV-012, CRUD-INV-013, CRUD-INV-014,
      CRUD-INV-015, CRUD-INV-016, CRUD-INV-017, CRUD-INV-018, CRUD-INV-019,
      CRUD-INV-020, CRUD-INV-021, CRUD-INV-022, CRUD-INV-023, CRUD-SEC-017,

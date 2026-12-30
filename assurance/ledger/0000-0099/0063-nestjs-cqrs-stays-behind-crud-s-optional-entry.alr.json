@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-045",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "@nestjs/cqrs stays behind CRUD's optional entry point, and a test checks the lint rule",
+  "context": "# @nestjs/cqrs stays behind CRUD's optional entry point, and a test checks the lint rule\n\n## Context and Problem Statement\n\n`@nestjs/cqrs` is an optional peer dependency of the package, imported only\nfrom its `./optional/cqrs` entry point. A test that scans today's sources\nshows that this holds now. It says nothing about the `no-restricted-imports`\nrule that keeps it so: a change that dropped or widened the rule would pass\nuntil someone added an import. How is the rule itself tested?\n\n## Decision Drivers\n\n- An app that doesn't use the CQRS resolver doesn't have to install\n  `@nestjs/cqrs`.\n- The rule lives in the repository's ESLint config, not in the package, so\n  its test lives with the repository's scripts, where `eslint` is a\n  dependency.\n\n## Considered Options\n\n- Test the rule through the config ESLint computes for each file.\n- Lint a fixture file that imports the package.\n\n## Decision Outcome\n\nChosen option: \"Test the rule through the config ESLint computes for each\nfile\". `scripts/lib/import-boundaries.spec.mjs` asks ESLint for the config of\nevery source file the package ships, and runs that rule's setting on an\nimport of `@nestjs/cqrs`. Only the CQRS resolver may pass. It needs no fixture file and no type-aware\nparse.\n\n### Consequences\n\n- Good, because dropping the rule, or allowing another shipped file, fails a\n  test.\n- Bad, because the test reads the root ESLint config, so it moves with that\n  file's layout.\n\n## More Information\n\nThe reasons are from CRUD-DEC-027 (first decided 2026-12-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. The first driver is from the \"Entry Points\" section of the repository's README, not from that record: \"a consumer who never imports that subpath never has to install the dependency\". CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-FEAT-040",
+      "content": {
+        "text": "The package imports @nestjs/cqrs only from its ./optional/cqrs entry point, where CrudCqrsResolver is exported; the repository's lint rule refuses an import of it anywhere else in the package's source.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-cqrs.resolver.ts#CrudCqrsResolver"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-019",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a96a3e65ef6111609c0232d26faac8e06e6cbee957813baf91e2acd152106ba5"
+    }
+  ]
+}

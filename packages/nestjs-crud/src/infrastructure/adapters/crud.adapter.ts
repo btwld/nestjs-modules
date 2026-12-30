@@ -524,8 +524,8 @@ export class CrudAdapter<Entity extends PlainLiteralObject> {
    * The one row the request names.
    *
    * Joins the route's relations and narrows to the columns asked for only for
-   * a read: a write names its row by its own columns, all of them, and the
-   * repository refuses a stored row carrying relations.
+   * a read: a write names its row by its own columns, among them the version
+   * it checks, and the repository leaves a stored row's relations out.
    */
   protected async getOneOrFail(
     context: CrudContextInterface<Entity>,

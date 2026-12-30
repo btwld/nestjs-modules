@@ -1,0 +1,50 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-046",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A route's default id is typed by its entity's key",
+  "context": "# A route's default id is typed by its entity's key\n\n## Context and Problem Statement\n\nA CRUD route with no params configured once had two defaults: a string id\nunder `@CrudController`, a number id without it. Neither followed the entity.\nOn a number-keyed entity under `@CrudController`, a non-numeric id was not\nrefused with 400, and read no row or failed in the database; a UUID-keyed one\nsent a malformed id to the database. Both defaults named the column `id`,\nwhatever the primary key was called. What is the default param?\n\n## Decision Drivers\n\n- One default, whichever decorator a controller uses.\n- Refuse a malformed id with 400 before the repository sees it.\n- A CRUD controller may have no CRUD adapter: one dispatching through its own\n  resolver reaches no repository, and must not be refused.\n- OpenAPI metadata is written when the class is decorated, before any\n  repository exists.\n\n## Considered Options\n\n- Keep both defaults, and document configuring params on number-keyed\n  entities.\n- One default from the entity's repository metadata, resolved per request\n  from the entity's CRUD adapter.\n\n## Decision Outcome\n\nChosen option: \"One default from the entity's repository metadata\".\n`@CrudController` sets no params of its own. With none configured, the\ncontext takes `CrudAdapter.defaultParams()`: `id`, naming the primary key\ncolumn, typed number, uuid, or else string (REPOSITORY-FEAT-039). With no\nCRUD adapter for the entity, `id` is a string naming `id`.\n\nA composite primary key is already refused by the repository\n(REPOSITORY-SEC-072). A route taking an id on an entity with no primary key\ncolumn is refused at startup, rather than on each request, by the check that\nalready looks at each route's columns.\n\nThe OpenAPI document shows the default id as a string. Configure params to\ndocument its type.\n\n### Consequences\n\n- Good, because a malformed id is a 400 on every entity whose key kind is\n  known, and the default names the real primary key column.\n- Bad, because the OpenAPI type of the default id is not the entity's until\n  params are configured.\n\n## More Information\n\nThe reasons are from CRUD-DEC-028 (first decided 2026-12-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-INV-025",
+      "content": {
+        "text": "With no params configured, a CRUD route takes one param, id, naming its entity's primary key column, typed by the kind the entity's repository reports: a number is parsed, and a non-numeric id refused with 400; a UUID is checked, and a malformed one refused with 400; any other kind, or none, and a controller whose entity has no CRUD adapter, take id as a string. A route taking an id on an entity with no primary key column is refused at startup until its params are configured.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.defaultParams",
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-metaview.service.ts#CrudMetaview.getContextOptions",
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-route-columns.check.ts#CrudRouteColumnsCheck",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-controller.decorator.ts#CrudController"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-FEAT-039"
+        ]
+      },
+      "supersedes": "MODULES-DEC-016",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-FEAT-033",
+      "content": {
+        "text": "@CrudController sets a controller’s path, entity, name, adapter, resolver, request and response options, and passes host, version, scope and durable to Nest’s @Controller().",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-controller.decorator.ts#CrudController"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-INV-025"
+        ]
+      },
+      "supersedes": "MODULES-DEC-019",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6d49b3e3bd0ed80998902923206a51feafb0fe4536180ad88a10838e0d51c353"
+    }
+  ]
+}
