@@ -128,7 +128,7 @@ describe('access control module behaviour (e2e)', () => {
   describe('the app filter', () => {
     it(
       'is the module’s own by default, removing a field the caller may not read',
-      covers('ACCESS-SEC-034', async () => {
+      covers(['ACCESS-SEC-034', 'ACCESS-OPT-006'], async () => {
         app = await start({
           settings: { grants: GRANTS },
           actorResolver: headerActorResolverFixture,
@@ -198,7 +198,7 @@ describe('access control module behaviour (e2e)', () => {
     ])(
       'starts with no actorResolver ($name) and defines no actor',
       ({ boot }, ctx) =>
-        covers('ACCESS-SEC-037', async (_ctx: unknown) => {
+        covers(['ACCESS-SEC-037', 'ACCESS-OPT-003'], async (_ctx: unknown) => {
           app = await boot();
 
           await http()
@@ -293,7 +293,7 @@ describe('access control module behaviour (e2e)', () => {
 
     it(
       'fails a call whose route names a query service no module registers',
-      covers('ACCESS-FEAT-009', async () => {
+      covers(['ACCESS-FEAT-009', 'ACCESS-OPT-007'], async () => {
         app = await start({
           settings: { grants: GRANTS },
           actorResolver: headerActorResolverFixture,

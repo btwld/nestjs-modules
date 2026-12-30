@@ -97,7 +97,7 @@ describe(RequireAclRouteAuditRule.name, () => {
 
   it(
     'flags every route with no grant and no mark, public or not',
-    covers(['ACCESS-SEC-046', 'ACCESS-FEAT-031'], () => {
+    covers(['ACCESS-SEC-046', 'ACCESS-FEAT-031', 'ACCESS-OPT-015'], () => {
       expect(
         rule.audit({
           routes: [
@@ -150,7 +150,7 @@ describe(RequireAclRouteAuditRule.name, () => {
 
   it(
     'fails startup in an application',
-    covers('ACCESS-SEC-046', async () => {
+    covers(['ACCESS-SEC-046', 'ACCESS-OPT-015'], async () => {
       const moduleRef = await Test.createTestingModule({
         imports: [
           CoreModule.forRoot({ routeAudit: {} }),

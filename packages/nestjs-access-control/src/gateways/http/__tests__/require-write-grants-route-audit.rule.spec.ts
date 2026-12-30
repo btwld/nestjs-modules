@@ -87,7 +87,7 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
 
   it(
     'flags a write route whose only grant is read',
-    covers('ACCESS-SEC-046', () => {
+    covers(['ACCESS-SEC-046', 'ACCESS-OPT-016'], () => {
       expect(
         audit(
           ...routesOf(InvoiceController, ['POST /invoices', 'readGranted']),
@@ -96,16 +96,19 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
     }),
   );
 
-  it('flags a write route with a read grant beside a write one, since any grant lets a caller in', () => {
-    expect(
-      audit(
-        ...routesOf(InvoiceController, [
-          'POST /invoices/either',
-          'eitherGranted',
-        ]),
-      ),
-    ).toEqual([{ route: 'POST /invoices/either', message: MESSAGE }]);
-  });
+  it(
+    'flags a write route with a read grant beside a write one, since any grant lets a caller in',
+    covers(['ACCESS-SEC-046', 'ACCESS-OPT-016'], () => {
+      expect(
+        audit(
+          ...routesOf(InvoiceController, [
+            'POST /invoices/either',
+            'eitherGranted',
+          ]),
+        ),
+      ).toEqual([{ route: 'POST /invoices/either', message: MESSAGE }]);
+    }),
+  );
 
   it(
     'counts a route on every method as a write',
@@ -154,7 +157,7 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
 
   it(
     'fails startup in an application',
-    covers('ACCESS-SEC-046', async () => {
+    covers(['ACCESS-SEC-046', 'ACCESS-OPT-016'], async () => {
       const moduleRef = await Test.createTestingModule({
         imports: [
           CoreModule.forRoot({ routeAudit: {} }),

@@ -164,7 +164,7 @@ describe('a global serializer and the access control filter (e2e)', () => {
   ])(
     'starts with a class serializer $where, the filter running first',
     ({ placement }, ctx) =>
-      covers('ACCESS-SEC-035', async (_ctx: unknown) => {
+      covers(['ACCESS-SEC-035', 'ACCESS-OPT-006'], async (_ctx: unknown) => {
         app = await startWith(placement);
         await app.init();
 
@@ -177,7 +177,7 @@ describe('a global serializer and the access control filter (e2e)', () => {
   it.for<Placement>(['after', 'main.ts', 'subclass-after'])(
     'refuses to start with a class serializer that would run before the filter: %s',
     (placement, ctx) =>
-      covers('ACCESS-SEC-035', async (_ctx: unknown) => {
+      covers(['ACCESS-SEC-035', 'ACCESS-OPT-006'], async (_ctx: unknown) => {
         app = await startWith(placement);
 
         await expect(app.init()).rejects.toThrow(
@@ -220,7 +220,7 @@ describe('a global serializer and the access control filter (e2e)', () => {
   // name what it produces.
   it(
     'lets another serializer imported after the module run first',
-    covers('ACCESS-SEC-035', async () => {
+    covers(['ACCESS-SEC-035', 'ACCESS-OPT-006'], async () => {
       app = await startWith('custom-after', {}, 'socialSecurity');
       await app.init();
 

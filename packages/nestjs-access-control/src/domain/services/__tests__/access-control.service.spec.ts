@@ -126,6 +126,39 @@ describe(AccessControlService.name, () => {
       }),
     );
 
+    it.for<{ name: string; rules: AccessGrants[string] }>([
+      {
+        name: 'a deny naming fields',
+        rules: [
+          { action: 'update', subject: 'user' },
+          {
+            action: 'update',
+            subject: 'user',
+            fields: ['salary'],
+            inverted: true,
+          },
+        ],
+      },
+      {
+        name: 'an allow naming some fields',
+        rules: [{ action: 'update', subject: 'user', fields: ['name'] }],
+      },
+    ])(
+      'checks the resource only when asked without fields, under $name',
+      ({ rules }, ctx) =>
+        covers('ACCESS-OPT-013', async (_ctx: unknown) => {
+          const service = serviceFor(clerk, { 'role:clerk': rules });
+
+          expect(await service.can({}, 'update', 'user')).toEqual(true);
+          await expect(
+            service.assert({}, 'update', 'user'),
+          ).resolves.toBeUndefined();
+          expect(
+            await service.can({}, 'update', 'user', { fields: ['salary'] }),
+          ).toEqual(false);
+        })(ctx),
+    );
+
     it('hides a field one role denies from the user, whatever another role grants', async () => {
       const service = serviceFor(
         { kind: 'role', roles: ['a', 'b'] },
@@ -1469,6 +1502,23 @@ describe(AccessControlService.name, () => {
             actor: clerk,
             refusal: 'denied',
             gate: 'DEC-7',
+          });
+        }),
+      );
+
+      it(
+        'reports no gate for a deny that is not pending',
+        covers('ACCESS-OPT-014', () => {
+          expect(
+            refusalUnder([
+              { action: 'approve', subject: 'contract' },
+              { action: 'approve', subject: 'contract', inverted: true },
+            ]),
+          ).toStrictEqual({
+            action: 'approve',
+            resource: 'contract',
+            actor: clerk,
+            refusal: 'denied',
           });
         }),
       );

@@ -1,6 +1,7 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { Injectable, Module, type Provider } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Test, type TestingModule } from '@nestjs/testing';
 
@@ -342,6 +343,20 @@ describe('AccessControlModule', () => {
   );
 
   it(
+    'imports only its own configuration without imports',
+    covers('ACCESS-OPT-008', () => {
+      const ownConfiguration = [
+        expect.objectContaining({ module: ConfigModule }),
+      ];
+
+      expect(AccessControlModule.forRoot({}).imports).toEqual(ownConfiguration);
+      expect(
+        AccessControlModule.forRootAsync({ useFactory: () => ({}) }).imports,
+      ).toEqual(ownConfiguration);
+    }),
+  );
+
+  it(
     'injects into an async factory from the imports it is given',
     covers(['ACCESS-FEAT-010', 'ACCESS-FEAT-028'], async () => {
       @Injectable()
@@ -393,7 +408,7 @@ describe('AccessControlModule', () => {
 
     it(
       'is the module filter by default',
-      covers(['ACCESS-SEC-034', 'ACCESS-FEAT-008'], () => {
+      covers(['ACCESS-SEC-034', 'ACCESS-FEAT-008', 'ACCESS-OPT-006'], () => {
         expect(appFilterFor({})).toBe(defaultFilter);
       }),
     );
