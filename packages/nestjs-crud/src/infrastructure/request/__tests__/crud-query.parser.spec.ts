@@ -748,6 +748,22 @@ describe('#request-query', () => {
           );
         }),
       );
+      it(
+        'should refuse an array',
+        covers('CRUD-SEC-011', () => {
+          expect(() => qp.parseQuery({ s: '[]' })).toThrow(
+            CrudQueryParserException,
+          );
+        }),
+      );
+      it(
+        'should refuse a second search',
+        covers('CRUD-INV-032', () => {
+          expect(() =>
+            qp.parseQuery({ 's[0]': '{"id":1}', s: '{"name":"foo"}' }),
+          ).toThrow(CrudQueryParserException);
+        }),
+      );
       it('should parse search', () => {
         const test = qp.parseQuery({ s: '{"$or":[{"id":1},{"name":"foo"}]}' });
         expect(test.getParsedQuery()).toEqual({
@@ -785,47 +801,32 @@ describe('#request-query', () => {
           );
         }),
       );
-      it('should throw an error, 2', () => {
-        const params = { foo: 'bar' };
-        const options = {};
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
-      it('should throw an error, 3', () => {
-        const params = { foo: 'bar' };
-        const options = { foo: {} };
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
-      it('should throw an error, 4', () => {
-        const params = { foo: 'bar' };
-        const options = {
-          foo: { field: 'number' },
-        } as unknown as CrudParamsOptionsInterface<TestEntity>;
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
-      it('should throw an error, 5', () => {
-        const params = { foo: 'bar' };
-        const options: CrudParamsOptionsInterface<TestEntity> = {
-          foo: { field: 'foo', type: 'number' },
-        };
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
-      it('should throw an error, 6', () => {
-        const params = { foo: 'bar' };
-        const options: CrudParamsOptionsInterface<TestEntity> = {
-          foo: { field: 'foo', type: 'uuid' },
-        };
-        expect(qp.parseParams.bind(qp, params, options)).toThrow(
-          CrudQueryValidatorException,
-        );
-      });
+      test.for<{
+        name: string;
+        option: CrudParamsOptionsInterface<TestEntity>[string];
+      }>([
+        { name: 'configured with nothing', option: {} },
+        { name: 'configured without a type', option: { field: 'foo' } },
+        { name: 'configured without a field', option: { type: 'string' } },
+        {
+          name: 'that is no number, typed number',
+          option: { field: 'foo', type: 'number' },
+        },
+        {
+          name: 'that is no UUID, typed uuid',
+          option: { field: 'foo', type: 'uuid' },
+        },
+      ])(
+        'should refuse a param $name',
+        covers('CRUD-SEC-015', ({ option }) => {
+          expect(() => qp.parseParams({ foo: 'bar' }, { foo: option })).toThrow(
+            expect.objectContaining({
+              errorCode: 'CRUD_QUERY_VALIDATOR_ERROR',
+              httpStatus: 400,
+            }),
+          );
+        }),
+      );
       it(
         'should set routeParams',
         covers('CRUD-FEAT-020', () => {

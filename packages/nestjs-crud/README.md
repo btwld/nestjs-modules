@@ -534,15 +534,18 @@ and the pre-read pass no order), and `?select=` on List and Read only.
 A field naming no column is a `400` before the repository decides:
 `?filter=`, `?or=` and `?s=` on every route that reads, `?select=` on List
 and Read, and `?sort=` on List (Read ignores it). So is a route default
-filter, or a default sort on List, naming none. Column names are public in
-the route's OpenAPI document; a relation-tagged field is left to the
-repository. Registered as the `requestPolicy`, `AccessControlCrudPolicy`
-runs before these checks on every route a grant checked, Read included,
-and checks `filter`, `or`, `sort` and `s`. When access
-control's own grants allow `read` only on named fields, with no authority
-deciding the resource, an unknown field there is a `403` with refusal
-`field` instead. Under an authority access control shares, CRUD's `400`
-applies.
+filter, or a default sort on List, naming none. A column the caller may not
+read is the repository's `403` instead, so the difference shows that a
+column exists, even one no schema names; it shows nothing of its value. A
+relation-tagged field is left to the repository.
+
+Registered as the `requestPolicy`, `AccessControlCrudPolicy` runs before
+these checks on every route a grant checked, Read included, and checks
+`filter`, `or`, `sort` and `s`. A field there that is not in the route's
+response is a `403` with refusal `field` instead, whether or not it is a
+column. When the response schema can't be described, only a caller whose
+`read` a rule naming fields limits gets that `403`; for anyone else, CRUD's
+`400` applies.
 
 These checks are against every column the entity reports, not the route's
 `allow` and `exclude`: a route that leaves a column out of its responses can
@@ -1083,7 +1086,10 @@ governed entity, `includeDeleted=1` needs `readSoftDeleted` as well as
 | `$between` | Between exactly two values (comma-separated) |
 
 A search (`s`) naming any other operator, even beside one of these, is
-refused with `400` `CRUD_QUERY_PARSER_ERROR`, as is any malformed search.
+refused with `400` `CRUD_QUERY_PARSER_ERROR`, as is any malformed search:
+an array as a field's value (write `$in`), an `$or` with no branches or with
+one that states no condition, or an array or object where an operator takes
+one value. An empty `$and` is allowed, and adds nothing.
 
 ### Filter Combination Rules
 

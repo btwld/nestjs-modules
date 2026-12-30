@@ -108,7 +108,13 @@ export class CrudQueryParser<
       if (paramNames.length) {
         this._query = query;
         this._paramNames = paramNames;
-        const searchData = this._query[this.getParamNames('search')[0]];
+        const searchNames = this.getParamNames('search');
+        if (searchNames.length > 1) {
+          throw new CrudQueryParserException({
+            message: 'Invalid search param. Only one expected',
+          });
+        }
+        const searchData = this._query[searchNames[0]];
         this.search = this.parseSearchQueryParam(searchData);
         if (isNil(this.search)) {
           this.filter = this.parseFlatQueryParam(
@@ -278,7 +284,7 @@ export class CrudQueryParser<
 
       const data = JSON.parse(d);
 
-      if (!isObject(data)) {
+      if (!isObject(data) || Array.isArray(data)) {
         throw new Error();
       }
 

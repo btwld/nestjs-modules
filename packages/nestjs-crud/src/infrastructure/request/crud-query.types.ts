@@ -81,10 +81,7 @@ export type SFieldOperator = {
 export type SField = SPrimitivesVal | SFieldOperator;
 
 export type SFields<T extends PlainLiteralObject> = Partial<
-  Record<
-    EntityColumn<T>,
-    SField | Array<SFields<T> | SConditionAND<T>> | undefined | null
-  >
+  Record<EntityColumn<T>, SField | undefined | null>
 > & {
   $or?: Array<SCondition<T>>;
   $and?: never;

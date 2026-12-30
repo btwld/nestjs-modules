@@ -77,7 +77,36 @@ describe('a malformed s search (e2e)', () => {
       name: 'with $and beside other keys',
       s: '{"$and":[{"name":"a"}],"description":"b"}',
     },
+    { name: 'with an array as a field’s value', s: '{"name":["a","b"]}' },
+    { name: 'with a branch that is not an object', s: '{"$or":["a"]}' },
+    { name: 'with an $or with no branches', s: '{"$or":[]}' },
+    {
+      name: 'with an $or branch that states no condition',
+      s: '{"$or":[{"name":"a"},{}]}',
+    },
+    {
+      name: 'with an array given to an operator taking one value',
+      s: '{"views":{"$gt":[1,2]}}',
+    },
+    {
+      name: 'with an object given to an operator taking one value',
+      s: '{"name":{"$eq":{"a":1}}}',
+    },
+    { name: 'with an object in an $in', s: '{"name":{"$in":[{"a":1}]}}' },
+    { name: 'with an array in an $nin', s: '{"name":{"$nin":[["a"]]}}' },
+    {
+      name: 'with an object in a $between',
+      s: '{"views":{"$between":[1,{"a":1}]}}',
+    },
     { name: 'with an empty operator object', s: '{"name":{}}' },
+    {
+      name: 'with an empty nested $or beside an operator',
+      s: '{"name":{"$eq":"a","$or":{}}}',
+    },
+    {
+      name: 'with a null nested $or beside an operator',
+      s: '{"name":{"$eq":"a","$or":null}}',
+    },
     { name: 'with an unknown operator', s: '{"name":{"$nope":"a"}}' },
     {
       name: 'with an unknown operator beside a known one',

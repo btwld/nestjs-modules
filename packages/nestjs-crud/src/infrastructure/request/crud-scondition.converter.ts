@@ -18,14 +18,32 @@ import { CrudQueryParserException } from './exceptions/crud-query-parser.excepti
 const malformed = (message: string): CrudQueryParserException =>
   new CrudQueryParserException({ message });
 
+/** The operators that take a list of values. */
+const LIST_OPERATORS: CondOperator[] = [
+  CondOperator.IN,
+  CondOperator.NOT_IN,
+  CondOperator.BETWEEN,
+];
+
+/**
+ * Whether a value is an array or a plain object, as JSON writes them. A Date
+ * in a default filter is neither.
+ */
+const isListOrObject = (value: unknown): boolean =>
+  Array.isArray(value) ||
+  (isObject(value) && Object.getPrototypeOf(value) === Object.prototype);
+
 /**
  * Converts SCondition search trees (from ?s= JSON query param)
  * into canonical WhereClause AST nodes.
  *
  * It checks no entity column: field names are checked by the consumer.
- * A malformed search (a non-array `$and` or `$or`, an empty or unknown
- * operator, or a value of the wrong shape for its operator) is refused
- * with a 400.
+ * A malformed search (a non-array `$and` or `$or`, an `$or` with no branches
+ * or with one that states no condition, a branch that is not an object, an
+ * array as a field's value, an empty or unknown operator, or a value of the
+ * wrong shape for its operator) is refused with a 400: read as nothing, it
+ * would drop the condition it meant to add. An `$and` with no branches adds
+ * no condition, which is what it says.
  */
 export class SConditionConverter {
   private constructor() {}
@@ -77,8 +95,10 @@ export class SConditionConverter {
       const fieldClauses = this.fieldConditions(search);
       const orBranches = this.branches($or);
 
-      if (orBranches.length === 0) {
-        return fieldClauses;
+      if (orBranches.length === 0 || orBranches.length !== $or.length) {
+        throw malformed(
+          'Invalid search: $or needs a branch, and a condition in each',
+        );
       }
 
       return [
@@ -100,6 +120,9 @@ export class SConditionConverter {
     const clauses: WhereClause[] = [];
 
     for (const branch of branches) {
+      if (!isObject(branch) || Array.isArray(branch)) {
+        throw malformed('Invalid search: each branch must be an object');
+      }
       const branchClauses = this.toWhereClauses(branch);
       if (branchClauses.length === 1) {
         clauses.push(branchClauses[0]);
@@ -128,7 +151,11 @@ export class SConditionConverter {
         clauses.push(Where.isNull(field));
       } else if (typeof value !== 'object') {
         clauses.push(Where.eq(field, value));
-      } else if (!Array.isArray(value)) {
+      } else if (Array.isArray(value)) {
+        throw malformed(
+          `Invalid search: '${sanitizeForMessage(field)}' cannot be an array, use $in`,
+        );
+      } else {
         clauses.push(...this.fieldOperators(field, value));
       }
     }
@@ -155,8 +182,11 @@ export class SConditionConverter {
     }
 
     // Handle nested $or — e.g. { $or: { $null: true, $eq: 1 } }
-    if (operators.$or) {
-      const orOperators = operators.$or;
+    const orOperators = operators.$or;
+    if (orOperators !== undefined) {
+      if (!isObject(orOperators) || Object.keys(orOperators).length === 0) {
+        throw malformed('Empty filter operator object');
+      }
       this.refuseUnknownOperators(orOperators, false);
       const orConditions: WhereClause[] = [];
       for (const key of COMPARISON_OPERATORS) {
@@ -205,6 +235,14 @@ export class SConditionConverter {
       if (!Array.isArray(value) || value.length !== 2) {
         throw malformed('BETWEEN operator requires an array with two elements');
       }
+    }
+
+    // Each value compared is a single one: $in, $nin and $between list them
+    const values = LIST_OPERATORS.includes(operator) ? value : [value];
+    if (Array.isArray(values) && values.some(isListOrObject)) {
+      throw malformed(
+        `${sanitizeForMessage(operator)} cannot compare with an array or object`,
+      );
     }
 
     return COND_OPERATOR_FACTORY[operator](field, value);

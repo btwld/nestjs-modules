@@ -330,13 +330,6 @@ describe('SConditionConverter', () => {
         ],
       });
     });
-
-    it('should return undefined for empty $or array', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        $or: [],
-      });
-      expect(result).toEqual(undefined);
-    });
   });
 
   describe('top-level $and', () => {
@@ -353,12 +346,15 @@ describe('SConditionConverter', () => {
       });
     });
 
-    it('should return undefined for empty $and array', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        $and: [],
-      });
-      expect(result).toEqual(undefined);
-    });
+    it(
+      'should return undefined for empty $and array',
+      covers('CRUD-SEC-028', () => {
+        const result = SConditionConverter.convert<TestEntity>({
+          $and: [],
+        });
+        expect(result).toEqual(undefined);
+      }),
+    );
 
     it('should unwrap single $and branch', () => {
       const result = SConditionConverter.convert<TestEntity>({
@@ -402,18 +398,6 @@ describe('SConditionConverter', () => {
         });
       }),
     );
-
-    it('should return field clauses when $or conditions are all empty', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        status: 'active',
-        $or: [{}, {}],
-      });
-      expect(result).toEqual({
-        field: 'status',
-        operator: WhereOperator.EQ,
-        value: 'active',
-      });
-    });
   });
 
   describe('branches keep every key they hold', () => {
@@ -476,6 +460,38 @@ describe('SConditionConverter', () => {
       },
       { name: '$and that is not an array', json: '{"$and":{"name":"A"}}' },
       { name: '$or that is not an array', json: '{"$or":{"name":"A"}}' },
+      { name: 'an array as a field’s value', json: '{"name":["A","B"]}' },
+      {
+        name: 'an array as a field’s value beside a condition',
+        json: '{"name":["A","B"],"status":"active"}',
+      },
+      {
+        name: 'an array as a field’s value in a branch',
+        json: '{"$or":[{"name":["A"]},{"status":"active"}]}',
+      },
+      { name: 'an $or branch that is not an object', json: '{"$or":["A"]}' },
+      { name: 'an $or branch that is null', json: '{"$or":[null]}' },
+      { name: 'an $or with no branches', json: '{"$or":[]}' },
+      {
+        name: 'an $or with no branches beside a field',
+        json: '{"status":"active","$or":[]}',
+      },
+      {
+        name: 'an $or branch with no condition',
+        json: '{"$or":[{"name":"A"},{}]}',
+      },
+      {
+        name: 'an $or branch that is an empty $and',
+        json: '{"$or":[{"name":"A"},{"$and":[]}]}',
+      },
+      {
+        name: 'an $or with no branches inside an $and',
+        json: '{"$and":[{"name":"A"},{"$or":[]}]}',
+      },
+      {
+        name: 'an $and branch that is an array',
+        json: '{"$and":[[],{"name":"A"}]}',
+      },
     ])(
       'should refuse $name with 400',
       covers('CRUD-SEC-028', ({ json }) => {
@@ -532,6 +548,16 @@ describe('SConditionConverter', () => {
   });
 
   describe('validation errors', () => {
+    it('should keep a Date a default filter compares with', () => {
+      const since = new Date(0);
+
+      expect(
+        SConditionConverter.convert<TestEntity>({
+          $and: [{ age: { $gt: since } }, { age: { $in: [since] } }],
+        }),
+      ).toEqual(Where.and(Where.gt('age', since), Where.in('age', [since])));
+    });
+
     it(
       'should throw CrudQueryParserException for $in with non-array value',
       covers('CRUD-SEC-012', () => {
@@ -600,27 +626,6 @@ describe('SConditionConverter', () => {
           age: {} as unknown as number,
         }),
       ).toThrow(/Empty filter operator object/);
-    });
-  });
-
-  describe('array field values are ignored', () => {
-    it('should skip array field values', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        name: 'John',
-        status: ['active', 'pending'] as unknown as string,
-      });
-      expect(result).toEqual({
-        field: 'name',
-        operator: WhereOperator.EQ,
-        value: 'John',
-      });
-    });
-
-    it('should return undefined when only array field values present', () => {
-      const result = SConditionConverter.convert<TestEntity>({
-        status: ['active', 'pending'] as unknown as string,
-      });
-      expect(result).toEqual(undefined);
     });
   });
 

@@ -1236,7 +1236,7 @@ export type SFieldOperator = {
 };
 
 // @public (undocumented)
-export type SFields<T extends PlainLiteralObject> = Partial<Record<EntityColumn<T>, SField | Array<SFields<T> | SConditionAND<T>> | undefined | null>> & {
+export type SFields<T extends PlainLiteralObject> = Partial<Record<EntityColumn<T>, SField | undefined | null>> & {
     $or?: Array<SCondition<T>>;
     $and?: never;
 };
