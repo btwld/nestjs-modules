@@ -354,7 +354,7 @@ describe('CrudModule.forFeature', () => {
 
     it(
       'runs the root policy when forFeature gives none',
-      covers(['CRUD-SEC-003', 'CRUD-FEAT-030'], async () => {
+      covers(['CRUD-SEC-003', 'CRUD-FEAT-030', 'CRUD-OPT-004'], async () => {
         expect(
           await listStatus([
             CrudModule.forRoot({ requestPolicy: refusing() }),
@@ -369,7 +369,7 @@ describe('CrudModule.forFeature', () => {
 
       it(
         'lets every request run and warns once at startup',
-        covers(['CRUD-FEAT-028', 'CRUD-FEAT-041'], async () => {
+        covers(['CRUD-FEAT-028', 'CRUD-FEAT-041', 'CRUD-OPT-001'], async () => {
           const warn = vi.spyOn(Logger.prototype, 'warn');
 
           expect(await listStatus([CrudModule.forRoot({}), feature()])).toEqual(

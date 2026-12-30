@@ -148,14 +148,47 @@ describe('optimistic locking (If-Match / ETag)', () => {
       }),
     );
 
-    it('should succeed with no If-Match at all (unchanged, non-breaking behavior)', async () => {
-      const created = await createVersioned();
+    it.for<{
+      name: string;
+      send: (id: string) => request.Test;
+      status: number;
+    }>([
+      {
+        name: 'update',
+        send: (id) =>
+          request(server).patch(`/versioned/${id}`).send({ name: 'Bob' }),
+        status: 200,
+      },
+      {
+        name: 'replace',
+        send: (id) =>
+          request(server).put(`/versioned/${id}`).send({ name: 'Bob' }),
+        status: 200,
+      },
+      {
+        name: 'delete',
+        send: (id) => request(server).delete(`/versioned/${id}`),
+        status: 204,
+      },
+      {
+        name: 'soft delete',
+        send: (id) => request(server).delete(`/versioned/soft/${id}`),
+        status: 204,
+      },
+      {
+        name: 'restore',
+        send: (id) => request(server).patch(`/versioned/restore/${id}`),
+        status: 204,
+      },
+    ])(
+      'should $name with no If-Match at all, on a route without requireVersion',
+      ({ send, status }, ctx) =>
+        covers('CRUD-OPT-014', async (_ctx: unknown) => {
+          const created = await createVersioned();
 
-      await request(server)
-        .patch(`/versioned/${created.id}`)
-        .send({ name: 'Bob' })
-        .expect(200);
-    });
+          expect((await send(created.id)).status).toEqual(status);
+        })(ctx),
+    );
   });
 
   describe('delete and soft-delete with a stale If-Match', () => {

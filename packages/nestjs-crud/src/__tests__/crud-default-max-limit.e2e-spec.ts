@@ -112,13 +112,16 @@ describe('the maxLimit a list takes when its route gives none', () => {
     { name: 'settings without maxLimit', settings: {} },
   ])(
     'with $name, a list is capped at 100',
-    covers('CRUD-SEC-031', async ({ settings }) => {
-      await boot(settings);
+    covers(
+      ['CRUD-SEC-031', 'CRUD-OPT-002', 'CRUD-OPT-005'],
+      async ({ settings }) => {
+        await boot(settings);
 
-      expect(await list('/photo')).toEqual(100);
-      expect(await list('/photo?limit=500')).toEqual(100);
-      expect(await list('/photo?limit=7')).toEqual(7);
-    }),
+        expect(await list('/photo')).toEqual(100);
+        expect(await list('/photo?limit=500')).toEqual(100);
+        expect(await list('/photo?limit=7')).toEqual(7);
+      },
+    ),
   );
 
   test.for(['limit=-1', 'limit=0.5', 'page=-1', 'offset=-1'])(
@@ -145,7 +148,7 @@ describe('the maxLimit a list takes when its route gives none', () => {
 
   it(
     'takes the maxLimit forRoot gives',
-    covers('CRUD-SEC-031', async () => {
+    covers(['CRUD-SEC-031', 'CRUD-OPT-005'], async () => {
       await boot({ maxLimit: 3 });
 
       expect(await list('/photo')).toEqual(3);

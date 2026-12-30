@@ -125,7 +125,7 @@ describe('a generated controller with transactional set (e2e)', () => {
 
   it(
     'runs a write in the controller’s scope',
-    covers('CRUD-INV-026', async () => {
+    covers(['CRUD-INV-026', 'CRUD-OPT-017'], async () => {
       const { status, body } = await supertest(app.getHttpServer())
         .post('/photo')
         .send({ ...PHOTO, filename: 'dawn.jpg' });
@@ -146,7 +146,7 @@ describe('a generated controller with transactional set (e2e)', () => {
     { name: 'its list', path: '/photo' },
     { name: 'its read', path: '/photo/:id' },
   ])('runs $name in no scope', ({ path }, ctx) =>
-    covers('CRUD-INV-026', async (_ctx: unknown) => {
+    covers(['CRUD-INV-026', 'CRUD-OPT-017'], async (_ctx: unknown) => {
       const { status } = await supertest(app.getHttpServer()).get(
         path.replace(':id', photoId),
       );

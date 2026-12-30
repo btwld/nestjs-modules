@@ -17,10 +17,14 @@ export const CRUD_ROOT_REQUEST_POLICY_TOKEN = 'CRUD_ROOT_REQUEST_POLICY_TOKEN';
  */
 export const CRUD_ROOT_SETTINGS_TOKEN = 'CRUD_ROOT_SETTINGS_TOKEN';
 
-/** Logged at startup when no request policy is given anywhere. */
+/**
+ * Logged at startup when a CRUD module without a request policy of its own
+ * has no root policy to use.
+ */
 export const CRUD_NO_REQUEST_POLICY_WARNING =
-  'No CRUD request policy is set, so every CRUD request runs. Give forRoot ' +
-  'a requestPolicy, or CrudAllowAllPolicy to allow every request on purpose.';
+  'No app-wide CRUD request policy is set, so every request to a CRUD ' +
+  'module without its own runs. Give forRoot a requestPolicy, or ' +
+  'CrudAllowAllPolicy to allow every request on purpose.';
 
 /** The most rows a list returns when neither its route nor the settings say. */
 export const CRUD_DEFAULT_MAX_LIMIT = 100;

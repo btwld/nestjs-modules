@@ -10,8 +10,10 @@ export interface CrudModuleOptionsInterface {
 
   /**
    * Decides whether each CRUD request may run, before it is dispatched.
-   * A module without one uses the root's. With none given anywhere, every
-   * request runs and startup logs a warning.
+   * A module without one uses the root's. When the root has none either,
+   * every request to that module runs. Startup logs a warning when
+   * `forRoot()` gives none, even if every other module gives its own, and
+   * without `forRoot()`, for each module giving none.
    */
   requestPolicy?: CrudRequestPolicyInterface;
 }

@@ -1,0 +1,253 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-031",
+  "at": "2026-12-30T14:19:35-05:00",
+  "title": "The CRUD app options are enforced",
+  "settles": [
+    {
+      "claim": "CRUD-FEAT-041",
+      "content": {
+        "text": "When forRoot gives no requestPolicy, startup logs one warning that every request to a CRUD module without its own policy runs, even when other modules give theirs. Without forRoot, startup logs it once for each module registering CRUD that gives none. A policy given to forRoot, including an allow-all one, logs none.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudProviders",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudRootRequestPolicyProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-003"
+        ]
+      },
+      "supersedes": "MODULES-DEC-019",
+      "because": "The earlier text said a policy given anywhere silences the warning. One given to a single module does not: another module without one would still let every request run."
+    },
+    {
+      "claim": "CRUD-OPT-001",
+      "content": {
+        "text": "The app option `forRoot.requestPolicy` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The root provides an allow-all policy: every request to a CRUD module that gives no policy of its own runs, and startup warns, even when other modules give theirs (CRUD-FEAT-028, CRUD-FEAT-041).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text did not say that the warning is logged even when other modules give a policy. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "CRUD-OPT-002",
+      "content": {
+        "text": "The app option `forRoot.settings.maxLimit` of @bitwild/nestjs-crud (the switch of the override CRUD-OVR-001). When it is absent: A list route with no maxLimit of its own is capped at 100 (CRUD-SEC-031).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "CRUD-OPT-003",
+      "content": {
+        "text": "The app option `register.requestPolicy` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The module’s resolvers use the root’s policy (CRUD-SEC-003). Without forRoot, they use an allow-all policy, and startup warns (CRUD-FEAT-028, CRUD-FEAT-041).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text could be read as warning even when the root gives a policy. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "CRUD-OPT-004",
+      "content": {
+        "text": "The app option `forFeature.requestPolicy` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The feature’s controllers run the root’s policy (CRUD-SEC-003).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "CRUD-OPT-005",
+      "content": {
+        "text": "The app option `route.query.maxLimit` of @bitwild/nestjs-crud (the switch of the override CRUD-OVR-001). When neither the route nor its controller gives it: The settings’ maxLimit applies, else 100 (CRUD-SEC-014, CRUD-SEC-031).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-006",
+      "content": {
+        "text": "The request parameter `includeDeleted` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-017). When it is absent: Soft-deleted rows are left out of a list, and a route naming one answers 404, except restore, and softDelete with returnDeleted, which look among soft-deleted rows anyway (CRUD-INV-002, CRUD-INV-029). With includeDeleted=1, a list, and every route naming a row, looks among them too, if the entity has a delete date column. Every such read is made as the caller, who may be refused it (REPOSITORY-SEC-082).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "It is a request parameter, not an app option, and the earlier text left out the writes that name a row. Tests now show what happens when it is left out."
+    },
+    {
+      "claim": "CRUD-OPT-007",
+      "content": {
+        "text": "The app option `route.query.allow` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-015). When neither the route nor its controller gives it: The route’s columns are every reported column of the entity, less exclude.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-008",
+      "content": {
+        "text": "The app option `route.query.exclude` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-015). When neither the route nor its controller gives it: No column is taken out of the route’s columns.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-009",
+      "content": {
+        "text": "The app option `route.query.persist` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-016). When neither the route nor its controller gives it: Only the primary columns are added to a narrowed read.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-010",
+      "content": {
+        "text": "The app option `route.query.join` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-019). When neither the route nor its controller gives it: A list or read joins no relation.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-011",
+      "content": {
+        "text": "The app option `route.query.filter` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-018). When neither the route nor its controller gives it: No route filter is added to a read’s where.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-012",
+      "content": {
+        "text": "The app option `route.query.sort` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-012). When neither the route nor its controller gives it: A list with no ?sort= passes no order.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-013",
+      "content": {
+        "text": "The app option `route.query.limit` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-013). When neither the route nor its controller gives it: A list with no ?limit= takes its maxLimit (100 by default), or every row when maxLimit is false.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-014",
+      "content": {
+        "text": "The app option `route.request.requireVersion` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-022). When neither the route nor its controller gives it: If-Match is optional.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-015",
+      "content": {
+        "text": "The app option `route.response.returnDeleted` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-026). When neither the route nor its controller gives it: Delete and soft delete answer 204 with no body.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-016",
+      "content": {
+        "text": "The app option `route.response.returnRestored` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-026). When neither the route nor its controller gives it: Restore answers 204 with no body.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text left out the controller, whose own setting applies to a route that gives none (CRUD-INV-024, CRUD-FEAT-026). Tests now show what happens when neither gives it."
+    },
+    {
+      "claim": "CRUD-OPT-017",
+      "content": {
+        "text": "The app option `route.transactional` of @bitwild/nestjs-crud (the setting of one route in CRUD-INV-026). When it is absent: A generated controller’s own transactional setting covers the route’s writes, never its list or read. Without one there either, CRUD adds no transaction scope to the route; a @Transactional the app puts on the method or class still applies.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-006",
+      "because": "The earlier text named the wrong claim and left out the controller’s own setting. Tests now show what happens when the option is left out."
+    }
+  ],
+  "context": "# The CRUD app options are enforced\n\n## Context and Problem Statement\n\nEach of the 17 CRUD-OPT claims says what happens when one option of `@bitwild/nestjs-crud` is left out. MODULES-DEC-006 settled them as not enforced, and no test was linked to them. The options work, but the claims read as decided and not yet in force.\n\n## Decision Outcome\n\nAll 17 claims are settled again as enforced. Each has a test that fails when the default it states is broken.\n\nCRUD-OPT-002 and CRUD-OPT-004 keep their text. The others are corrected to match the code, and so is CRUD-FEAT-041, which was already enforced:\n\n- CRUD-OPT-005 and -007 to -016 said what happens when a route leaves the option out. That holds only when its controller leaves it out too.\n- CRUD-FEAT-041 said a request policy given anywhere silences the startup warning. When forRoot gives none, startup warns even if other modules give theirs, because a module without one still lets every request run.\n- CRUD-OPT-001 now says the same, and CRUD-OPT-003 says when a module without a policy is warned about.\n- CRUD-OPT-006 called includeDeleted an app option, and left it unclassified. It is a request parameter, the switch of CRUD-FEAT-017, and it also decides whether a write finds a soft-deleted row.\n- CRUD-OPT-017 named the wrong claim, and left out that a generated controller's own transactional setting covers a route that sets none.\n\nNo behaviour changes, except the wording of the startup warning, which said every CRUD request runs. It now says every request to a CRUD module without its own policy runs.\n\n### Consequences\n\n- Good, because a claim about a default now fails the evidence check when no passing test shows it.\n- Bad, because changing a default now needs a decision and a changed test.\n\n### Confirmation\n\nThe tests are in `packages/nestjs-crud/src/__tests__`:\n\n- CRUD-FEAT-041: `crud-request-policy.module.spec.ts` and `crud.module.forfeature.spec.ts`.\n- CRUD-OPT-001: `crud-request-policy.module.spec.ts` and `crud.module.forfeature.spec.ts`.\n- CRUD-OPT-002 and -005: `crud-default-max-limit.e2e-spec.ts`.\n- CRUD-OPT-003: `crud-request-policy.module.spec.ts`.\n- CRUD-OPT-004: `crud.module.forfeature.spec.ts`.\n- CRUD-OPT-006 to -013, -015 and -016: `omitted-options.e2e-spec.ts`.\n- CRUD-OPT-017: `omitted-options.e2e-spec.ts` and `crud-generated-transactional.e2e-spec.ts`.\n- CRUD-OPT-014: `optimistic-locking.e2e-spec.ts`.\n\n## More Information\n\nSupersedes MODULES-DEC-006 for the CRUD-OPT claims and MODULES-DEC-019 for CRUD-FEAT-041.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:5347e7c38ac75ffb9015eac030f0932b19d5f8130ac8063608c7fabd4d8c516c"
+    }
+  ]
+}

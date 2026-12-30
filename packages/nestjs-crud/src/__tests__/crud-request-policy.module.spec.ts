@@ -6,6 +6,7 @@ import {
   Logger,
   Module,
   type DynamicModule,
+  type Type,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
@@ -41,7 +42,7 @@ async function probedWith(imports: DynamicModule[]) {
 describe('CRUD request policy registration', () => {
   it(
     'uses the root policy in a module registering CRUD without one',
-    covers(['CRUD-SEC-003', 'CRUD-FEAT-030'], async () => {
+    covers(['CRUD-SEC-003', 'CRUD-FEAT-030', 'CRUD-OPT-003'], async () => {
       const root = policy();
 
       @Module({ imports: [CrudModule.register({})], providers: [PolicyProbe] })
@@ -98,16 +99,101 @@ describe('CRUD request policy registration', () => {
   );
 
   it(
-    'lets every request run without any policy',
-    covers('CRUD-FEAT-028', async () => {
+    'lets every request run in a module registering CRUD without any policy',
+    covers(['CRUD-FEAT-028', 'CRUD-OPT-003'], async () => {
       expect(await probedWith([CrudModule.register({})])).toBeInstanceOf(
         CrudAllowAllPolicy,
       );
     }),
   );
 
-  describe('the warning when no policy is set anywhere', () => {
+  it(
+    'lets every request run without a root policy, but in a module giving its own',
+    covers('CRUD-OPT-001', async () => {
+      const own = policy();
+
+      @Module({ imports: [CrudModule.register({})], providers: [PolicyProbe] })
+      class OpenModule {}
+
+      @Module({
+        imports: [CrudModule.register({ requestPolicy: own })],
+        providers: [PolicyProbe],
+      })
+      class GuardedModule {}
+
+      const moduleRef = await Test.createTestingModule({
+        imports: [CrudModule.forRoot({}), OpenModule, GuardedModule],
+      }).compile();
+
+      // Strict: each module has a probe of its own.
+      const policyIn = (module: Type) =>
+        moduleRef.select(module).get(PolicyProbe, { strict: true }).policy;
+
+      expect(policyIn(OpenModule)).toBeInstanceOf(CrudAllowAllPolicy);
+      expect(policyIn(GuardedModule)).toBe(own);
+    }),
+  );
+
+  describe('the warning when a module can be left without a policy', () => {
     afterEach(() => vi.restoreAllMocks());
+
+    it(
+      'warns once when forRoot gives none, though another module does',
+      covers(['CRUD-FEAT-041', 'CRUD-OPT-001'], async () => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await Test.createTestingModule({
+          imports: [
+            CrudModule.forRoot({}),
+            CrudModule.register({ requestPolicy: policy() }),
+          ],
+        }).compile();
+
+        expect(warn.mock.calls).toEqual([[CRUD_NO_REQUEST_POLICY_WARNING]]);
+      }),
+    );
+
+    it(
+      'without forRoot, warns once for each module giving none',
+      covers('CRUD-FEAT-041', async () => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await Test.createTestingModule({
+          imports: [
+            CrudModule.register({ requestPolicy: policy() }),
+            CrudModule.register({}),
+            CrudModule.register({}),
+          ],
+        }).compile();
+
+        expect(warn.mock.calls).toEqual([
+          [CRUD_NO_REQUEST_POLICY_WARNING],
+          [CRUD_NO_REQUEST_POLICY_WARNING],
+        ]);
+      }),
+    );
+
+    it(
+      'warns once when forRoot gives none',
+      covers('CRUD-OPT-001', async () => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await probedWith([CrudModule.forRoot({})]);
+
+        expect(warn).toHaveBeenCalledTimes(1);
+      }),
+    );
+
+    it(
+      'warns once when register gives none and there is no forRoot',
+      covers('CRUD-OPT-003', async () => {
+        const warn = vi.spyOn(Logger.prototype, 'warn');
+
+        await probedWith([CrudModule.register({})]);
+
+        expect(warn).toHaveBeenCalledTimes(1);
+      }),
+    );
 
     test.for([
       { name: 'forRoot alone', imports: () => [CrudModule.forRoot({})] },
