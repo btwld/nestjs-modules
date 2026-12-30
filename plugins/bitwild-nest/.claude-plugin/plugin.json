@@ -1,0 +1,11 @@
+{
+  "name": "bitwild-nest",
+  "displayName": "Bitwild's NestJS modules",
+  "version": "0.1.0-alpha.1",
+  "description": "Skills for building NestJS applications with Bitwild's NestJS modules (@bitwild/nestjs-*).",
+  "author": { "name": "Bitwild", "url": "https://github.com/btwld" },
+  "homepage": "https://github.com/btwld/nestjs-modules#readme",
+  "repository": "https://github.com/btwld/nestjs-modules",
+  "license": "BSD-3-Clause",
+  "keywords": ["nestjs", "typescript", "node", "backend", "multi-tenant"]
+}

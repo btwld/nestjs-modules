@@ -1,0 +1,165 @@
+# A parent with child rows
+
+An order with lines, an invoice with items. This is for TypeORM: Drizzle's
+adapter has no relations, so there you write and read each table through its
+own repository, and check the parent as in "Without the composite key" below.
+
+## Both in one tenant
+
+Put the tenant in the foreign key. The database then refuses a line that names
+another tenant's order. Keep the key even if you never join the two.
+
+```ts
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  type Relation,
+  Unique,
+} from 'typeorm';
+
+@Entity('order')
+@Unique(['tenantId', 'id'])
+export class OrderEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ type: 'varchar' })
+  tenantId!: string;
+
+  @Column({ type: 'varchar' })
+  number!: string;
+
+  @OneToMany(() => OrderLineEntity, (line) => line.order)
+  lines?: OrderLineEntity[];
+}
+
+@Entity('order_line')
+export class OrderLineEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id!: string;
+
+  @Column({ type: 'varchar' })
+  tenantId!: string;
+
+  // The foreign key's own column. Startup fails without it.
+  @Column({ type: 'uuid' })
+  orderId!: string;
+
+  @Column({ type: 'varchar' })
+  sku!: string;
+
+  @ManyToOne(() => OrderEntity, (order) => order.lines)
+  @JoinColumn([
+    { name: 'tenantId', referencedColumnName: 'tenantId' },
+    { name: 'orderId', referencedColumnName: 'id' },
+  ])
+  order?: Relation<OrderEntity>;
+}
+```
+
+Keep `Relation<>` when the entities are in separate files that import each
+other. Without it the built application stops with `Cannot access
+'OrderEntity' before initialization`, though its tests may pass.
+
+Use `type: 'varchar'` for `orderId` on SQLite. Register both, each with its own
+declarations:
+
+```ts
+entities: [
+  {
+    key: 'order',
+    entity: OrderEntity,
+    rowScope: { access: 'scoped', resolver: TenantRowScope },
+    relations: { lines: { cascade: true } },
+  },
+  {
+    key: 'order-line',
+    entity: OrderLineEntity,
+    rowScope: { access: 'scoped', resolver: TenantRowScope },
+  },
+],
+```
+
+## Writing the lines with the order
+
+With `cascade: true`, the lines go in the order's data. Each is written through
+its own repository, which sets its `orderId` and `tenantId`: leave both out.
+Use a transaction, since the repository never opens one, and a refusal halfway
+would leave the first rows written.
+
+```ts
+await this.transactions.run(ctx, (txCtx) =>
+  this.orders.create(
+    { number, lines: [{ sku: 'A' }, { sku: 'B' }] },
+    { ctx: txCtx },
+  ),
+);
+```
+
+| Call | Lines you list | Lines you don't list |
+| --- | --- | --- |
+| `update` | changed, or created if new | **kept** |
+| `replace`, `upsert` | replaced whole, or created | **deleted** |
+| `delete`, `softDelete`, `restore` | | the same is done to all of them |
+
+If the order has a delete date column, the lines need one too. Only the side
+whose key the others hold can cascade: an order to its lines, not a line to its
+order. A many-to-many can't.
+
+If the entities are governed, the caller needs rights on the lines as well.
+They are decided before the order is written, except for a column that a hook
+on the lines adds (REPOSITORY-SEC-052, REPOSITORY-SEC-053):
+
+| On the order | Needed on the lines |
+| --- | --- |
+| `create` | create |
+| `update` | update and create |
+| `replace`, `upsert` | update, create and delete |
+| `delete`, `softDelete`, `restore` | the same action |
+
+For a to-one relation, `update`, `replace` and `upsert` need delete only when
+they set it to `null`.
+
+## Reading them together
+
+By default, make two reads, each scoped by its own repository:
+
+```ts
+const order = await this.orders.findOne({ where: Where.eq('id', id), ctx });
+if (!order) throw new NotFoundException();
+const lines = await this.lines.find({
+  where: Where.eq('orderId', order.id),
+  ctx,
+});
+return { ...order, lines };
+```
+
+Inject the lines with `@InjectDynamicRepository('order-line')`, and add
+`'order-line'` to the module's `forFeature`. For a list of orders, read all
+their lines at once with `Where.in('orderId', ids)`.
+
+A join, `find({ join: [{ relation: 'lines' }], ctx })`, does it in one query,
+and is what you need to filter or sort by the other entity. It needs the
+composite key above **and** `joinable: true` in the resolver's
+`super({ ... })` (REPOSITORY-SEC-048). That option is a promise that the
+resolver reads by exactly its scope columns, as `TenantRowScope` does, `relax`
+included. Ask before adding it.
+
+## Without the composite key
+
+With a plain `orderId` foreign key, a line that names another tenant's order
+**is stored**. If you can't put the tenant in the key, give the line its own
+resolver, override `scopeWrite`, and look the order up with the caller's `ctx`:
+"Checks this class cannot make" in the README has the code. The join stays
+refused.
+
+## A complete example
+
+[`invoices`](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository/examples/invoices)
+in the module's repository: invoices with lines and a shared customer, with row
+scope, authority and a cascade. Its lines use a plain foreign key and are only
+written through their invoice.

@@ -7,6 +7,7 @@ correct.
 
 | Example | Shows |
 | --- | --- |
+| [Tenant orders](./tenant-orders) | The smallest row scope: each tenant reads and writes only its own rows, with a transaction |
 | [Role-based orders](./role-based-orders) | Object authority from CASL rules: a column hidden from one role, a column one role may not write, a job acting as a system |
 | [Rules from storage](./rules-from-storage) | Rules an admin edits at runtime, a rule allowing some columns only, a deny waiting on a decision |
 | [Invoices](./invoices) | Authority with row scope, a cascade decided before anything is written, a joined customer without a column, a role that may create but not read |
@@ -37,11 +38,13 @@ for what it shows.
   the `actorResolver` you give it defines `ActorCtx` from the verified
   user; without one, you define it once per call, immutably, as this guard
   does;
-  `frozenActor` freezes its roles for you.
+  `frozenActor` freezes its roles for you. Tenant orders has no roles: its
+  spec signs users in itself, with an `x-test-tenant` header.
 - **The adapter** is `@bitwild/nestjs-repository-typeorm` over an in-memory
   SQLite database. Any adapter works the same: authority is enforced by the
   repository, never by the adapter.
-- **Request validation** is left out; validate bodies as you normally would.
+- **Request validation** is left out, except in tenant orders, which shows it
+  with Nest's own pipe. Validate every body in your application.
 
 The examples import `@bitwild/nestjs-repository` exactly as your
 application does. In this repository, that name is the workspace package,

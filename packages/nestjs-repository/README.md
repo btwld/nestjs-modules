@@ -3011,7 +3011,7 @@ and never in the response, whose body holds only `statusCode`, `message`,
 
 | `context` key | Holds |
 | --- | --- |
-| `refusal` | Why it was refused: `no-actor` when the call names no actor, `authority` otherwise |
+| `refusal` | Why it was refused: `no-actor` when the call names no actor, `row-scope` when the entity's [row scope](#row-scope) refused it, `authority` otherwise |
 | `actor` | Who asked, as the authority was asked about them |
 | `columns` | The columns refused |
 | `gate` | The pending decision that refused the action, if one did |
