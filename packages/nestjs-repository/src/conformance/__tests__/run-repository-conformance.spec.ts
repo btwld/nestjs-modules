@@ -413,7 +413,7 @@ describe(runRepositoryConformance.name, () => {
       ),
     );
 
-    expect(joined).toHaveLength(32);
+    expect(joined).toHaveLength(33);
     expect(supported.filter((name) => !refused.includes(name))).toEqual([
       'metadata > metadata: reports exactly the declared relations',
       "metadata > metadata: reports each relation's target by its URN and own columns",

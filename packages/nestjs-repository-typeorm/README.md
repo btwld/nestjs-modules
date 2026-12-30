@@ -431,7 +431,9 @@ does.
   a read that names its columns gets it. A generated CRUD list or read
   names columns when the route limits them or the client sends `?select=`,
   and so does any read by an actor the entity's authority limits to some
-  columns.
+  columns. Don't sort by such a column in a paged read with a join: where the
+  read leaves the column out, the database refuses the query. A joined
+  relation's own `select: false` columns are always left out.
 - **A column `transformer`** runs on the values `eq`, `in` and the range
   operators compare, but not on a text operator's pattern: `contains`,
   `starts` and `ends` match the value as stored.

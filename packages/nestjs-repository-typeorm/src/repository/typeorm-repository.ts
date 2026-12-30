@@ -474,7 +474,7 @@ export abstract class TypeOrmRepository<
     const where = this.translateWhere(options.where);
     const relations = this.translateJoin(options.join);
     const order = buildOrder<Entity>(options.order ?? []);
-    const select = buildSelect<Entity>(options.select ?? []);
+    const select = buildSelect<Entity>(this.columnsToFetch(options));
     return {
       select,
       where,
@@ -484,6 +484,27 @@ export abstract class TypeOrmRepository<
       loadEagerRelations: this.allowsEagerRelations,
       relationLoadStrategy: 'join',
     };
+  }
+
+  /**
+   * The selected columns, with the primary key and the root columns the read
+   * is ordered by. TypeORM pages a joined read through a subquery of the
+   * fetched columns, so the database refuses a key or an order that isn't
+   * among them. {@link toResult} returns only what `select` names. Empty for
+   * no `select`, which fetches every column.
+   */
+  private columnsToFetch(
+    options: RepositoryFindOneOptions<Entity>,
+  ): (keyof Entity)[] {
+    if (!options.select?.length) return [];
+
+    return [
+      ...options.select,
+      ...this.repo.metadata.primaryColumns.map((column) => column.propertyName),
+      ...(options.order ?? [])
+        .filter(({ relation }) => !relation)
+        .map(({ field }) => field),
+    ];
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

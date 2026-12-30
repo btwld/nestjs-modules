@@ -756,6 +756,32 @@ export function readTranslationSection(ctx: ConformanceContext): void {
       ]);
     });
 
+    it('doFind: pages under a join, ordered by a root column the select leaves out', async () => {
+      const { alpha, beta, gamma } = library.books;
+      const options = {
+        select: ['authorId' as const],
+        join: [{ relation: 'author' }],
+        where: Where.notNull('authorId'),
+        order: [OrderBy.desc('title' as const)],
+      };
+      const expected = [beta, alpha].map(({ authorId }) => ({
+        authorId,
+        author: ownAuthor(library.authors.ann),
+      }));
+
+      const page = { ...options, skip: 1, take: 2 };
+      assertRows(await ctx.repo('book').find(page), expected);
+
+      const [found, total] = await ctx.repo('book').findAndCount(page);
+      assertRows(found, expected);
+      assert.strictEqual(total, 3);
+
+      assertRows(await ctx.repo('book').findOne(options), {
+        authorId: gamma.authorId,
+        author: ownAuthor(library.authors.bob),
+      });
+    });
+
     it('doFind: selects root columns under a to-many join, leaving out the key', async () => {
       const found = await ctx.repo('author').find({
         select: ['name'],
