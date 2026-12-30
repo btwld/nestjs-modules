@@ -236,6 +236,9 @@ If you build controllers with `ConfigurableCrudBuilder` and host its
 | PATCH | `/photos/:id` | Update |
 | DELETE | `/photos/:id` | Delete |
 
+For a complete, runnable application, see the
+[Product catalog](./examples/product-catalog) example.
+
 ## Module Registration
 
 ### forRoot / forRootAsync

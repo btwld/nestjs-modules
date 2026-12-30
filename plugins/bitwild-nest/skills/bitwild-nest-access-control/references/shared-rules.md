@@ -112,3 +112,8 @@ the authority decides every checked route, and refuses such a resource
   jobs and other services too, not only routes. Fields are the stored columns.
 - **What one API hides or refuses beyond that:** a deny in the grants. Fields
   are named as the API sends them.
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-FEAT-006, ACCESS-FEAT-007, ACCESS-OPT-004,
+     ACCESS-OPT-005, ACCESS-OVR-001, ACCESS-SEC-006, ACCESS-SEC-007,
+     ACCESS-SEC-008, ACCESS-SEC-009, ACCESS-SEC-010 -->

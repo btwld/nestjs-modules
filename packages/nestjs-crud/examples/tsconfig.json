@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "typeRoots": [
+      "../node_modules/@types",
+      "../../../node_modules/@types",
+      "../../../node_modules"
+    ],
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@bitwild/nestjs-crud": ["../src/index.ts"],
+      "@bitwild/nestjs-crud/optional/cqrs": ["../src/optional-cqrs.ts"]
+    }
+  },
+  "include": ["**/*.ts"]
+}

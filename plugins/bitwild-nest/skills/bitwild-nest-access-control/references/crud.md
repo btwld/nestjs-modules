@@ -72,3 +72,8 @@ Which rows a route reaches is the repository's row scope, not this. The complete
 application is the module's
 [crud-routes](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-access-control/examples/crud-routes)
 example.
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-FEAT-030, ACCESS-SEC-039, ACCESS-SEC-040,
+     ACCESS-SEC-041, ACCESS-SEC-042, ACCESS-SEC-043, ACCESS-SEC-044,
+     ACCESS-SEC-045 -->

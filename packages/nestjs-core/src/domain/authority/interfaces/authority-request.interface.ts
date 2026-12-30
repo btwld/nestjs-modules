@@ -10,7 +10,7 @@ import { type Actor } from './actor.type.js';
 export interface AuthorityRequestInterface<Column extends string = string> {
   actor: Actor;
   /**
-   * The subject's name, as the implementer catalogued it.
+   * The subject's name, as the implementer cataloged it.
    */
   subject: string;
   /**

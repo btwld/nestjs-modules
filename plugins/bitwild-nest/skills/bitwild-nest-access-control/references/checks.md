@@ -127,3 +127,10 @@ Rarely needed. "Constructing by hand" in the README has the details.
 - `AccessCtxDecisionSource` returns the decision the route's guard recorded
   (ACCESS-FEAT-024), and nothing when no route checked the call
   (ACCESS-SEC-038).
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-FEAT-009, ACCESS-FEAT-013, ACCESS-FEAT-014,
+     ACCESS-FEAT-015, ACCESS-FEAT-017, ACCESS-FEAT-019, ACCESS-FEAT-023,
+     ACCESS-FEAT-024, ACCESS-FEAT-025, ACCESS-INV-003, ACCESS-INV-006,
+     ACCESS-OPT-007, ACCESS-OPT-013, ACCESS-SEC-011, ACCESS-SEC-014,
+     ACCESS-SEC-015, ACCESS-SEC-027, ACCESS-SEC-036, ACCESS-SEC-038 -->

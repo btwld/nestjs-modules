@@ -87,3 +87,8 @@ reaches: a module is registered where it is first imported.
 `appFilter` takes an interceptor of your own, or `false` for none. `forFeature`
 never adds one (ACCESS-SEC-034). With `false`, every checked route sends every
 field, and nothing refuses a wrongly placed serializer. Ask first.
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-OPT-006, ACCESS-SEC-029, ACCESS-SEC-030,
+     ACCESS-SEC-031, ACCESS-SEC-032, ACCESS-SEC-033, ACCESS-SEC-034,
+     ACCESS-SEC-035 -->

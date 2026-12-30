@@ -159,3 +159,11 @@ test that starts the whole application counts.
 Ids such as `ACCESS-SEC-004` name guarantees in the
 [assurance report](https://github.com/btwld/nestjs-modules/blob/main/assurance/REPORT.md).
 It is very long: search it for the id.
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-FEAT-001, ACCESS-FEAT-008, ACCESS-FEAT-011,
+     ACCESS-FEAT-012, ACCESS-FEAT-016, ACCESS-FEAT-021, ACCESS-FEAT-031,
+     ACCESS-FEAT-032, ACCESS-OPT-001, ACCESS-OPT-003, ACCESS-OPT-015,
+     ACCESS-OPT-016, ACCESS-OVR-002, ACCESS-OVR-003, ACCESS-SEC-001,
+     ACCESS-SEC-004, ACCESS-SEC-005, ACCESS-SEC-012, ACCESS-SEC-016,
+     ACCESS-SEC-026, ACCESS-SEC-028, ACCESS-SEC-046, ACCESS-SEC-047 -->

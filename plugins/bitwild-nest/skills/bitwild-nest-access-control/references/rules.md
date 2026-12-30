@@ -94,3 +94,9 @@ authority that gives its rules, as `CaslAuthority` does, it combines both rule
 sets. With one that doesn't, it lists the caller's own rules only, whose allows
 the authority may still refuse. It is empty when nobody is acting
 (ACCESS-INV-002). It is a hint for the page. The API still decides.
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-FEAT-004, ACCESS-FEAT-018, ACCESS-FEAT-020,
+     ACCESS-FEAT-022, ACCESS-FEAT-029, ACCESS-INV-001, ACCESS-INV-002,
+     ACCESS-INV-004, ACCESS-OPT-002, ACCESS-OPT-014, ACCESS-SEC-017,
+     ACCESS-SEC-019, ACCESS-SEC-020, ACCESS-SEC-021, ACCESS-SEC-048 -->

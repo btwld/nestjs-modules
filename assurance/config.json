@@ -1,7 +1,17 @@
 {
-  "$comment": "The ledger's config, read by @tsyche/assurance-ledger: data only, never executed. builtins registers the ts-provisional and files-provisional bindings the ledger requires. mentions.pattern is what `assurance-ledger mentions` reads as a claim id.",
+  "$comment": "The ledger's config, read by @tsyche/assurance-ledger: data only, never executed. builtins registers the ts-provisional and files-provisional bindings the ledger requires. mentions.pattern is what `assurance-ledger mentions` reads as a claim id. documents lists the agent skills that must explain, or omit with a reason, every claim of their module: `assurance-ledger documents` checks them.",
   "builtins": true,
   "mentions": {
     "pattern": "(ACCESS|AUTHN|CRUD|REPOSITORY|SHARED)-(SEC|INV|FEAT|OPT|OVR|SLOT|STD)-\\d+"
-  }
+  },
+  "documents": [
+    {
+      "claims": "id:^ACCESS-",
+      "in": ["plugins/bitwild-nest/skills/bitwild-nest-access-control"]
+    },
+    {
+      "claims": "id:^CRUD-",
+      "in": ["plugins/bitwild-nest/skills/bitwild-nest-crud"]
+    }
+  ]
 }

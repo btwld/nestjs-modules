@@ -29,7 +29,11 @@ const packageNames = [
 // Packages with runnable examples beside `src` (`examples/`, never
 // published). Each has its own `examples/tsconfig.json`, which maps the
 // package name to its source.
-const examplePackages = ['nestjs-repository', 'nestjs-access-control'];
+const examplePackages = [
+  'nestjs-repository',
+  'nestjs-access-control',
+  'nestjs-crud',
+];
 const exampleFiles = examplePackages.map(
   (name) => `packages/${name}/examples/**/*.ts`,
 );

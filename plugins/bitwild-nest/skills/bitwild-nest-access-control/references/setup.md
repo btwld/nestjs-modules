@@ -280,3 +280,10 @@ see message handlers.
 - `ACCESS_CONTROL_MODULE_SETTINGS_TOKEN` injects the resolved settings
   (ACCESS-FEAT-028). Ask `AccessControlService` what someone may do, not the
   settings: they miss a grants provider and the authority.
+
+<!-- reviewed: ACCESS-DEC-020 -->
+<!-- explains: ACCESS-FEAT-002, ACCESS-FEAT-003, ACCESS-FEAT-005,
+     ACCESS-FEAT-010, ACCESS-FEAT-028, ACCESS-INV-007, ACCESS-INV-008,
+     ACCESS-OPT-008, ACCESS-OPT-009, ACCESS-OPT-010, ACCESS-OPT-011,
+     ACCESS-OPT-012, ACCESS-SEC-003, ACCESS-SEC-013, ACCESS-SEC-022,
+     ACCESS-SEC-037 -->
