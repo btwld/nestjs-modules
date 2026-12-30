@@ -555,17 +555,17 @@ elsewhere, such as a cache, isn't filtered by them.
 - a response is a page when `markPage` from `@bitwild/nestjs-core` marked
   it, as CRUD's list route does: each item of `data` is filtered, the
   counters (`count`, `total`, `page`, `pageCount`, `limit`) are kept, and
-  the page's other fields filtered. A response only shaped like a page, with
-  an array `data` and all of `count`, `total`, `page` and `pageCount` as
-  numbers but no mark, is filtered as an ordinary record, its counters
-  included, and a field of one of its items is kept only when the caller may
-  read it both at its own path and under `data`. A caller allowed only some
-  fields then gets nothing of it, so a custom list route that builds its own
-  page should return `markPage(page)`. Any other `data` is filtered as an
-  ordinary field: its items' fields are named `data.<field>`, and a rule on
-  `<field>` doesn't reach them. The mark is on the object itself, so a copy,
-  such as one a route's own serializer or cache returns, isn't marked: give
-  such a page all four counters;
+  the page's other fields filtered. A custom list route that builds its own
+  page should return `markPage(page)`;
+- a response with an array `data` and no mark is filtered as an ordinary
+  record, its counters included: its items' fields are named `data.<field>`.
+  A deny on `<field>` still hides it in them, but an allow on `<field>`
+  doesn't show it, so a caller allowed only some fields gets nothing of it
+  unless the allow names them as `data.<field>`.
+  The mark is on the object itself, so a copy, such as one a route's own
+  serializer or cache returns, is filtered this way too;
+- a list or record under any other name, such as `items`, is an ordinary
+  field: rules reach it only as `items.<field>`;
 - objects are filtered as they go over the wire, after `toJSON`. An
   instance with `toJSON` becomes the filtered plain result. An instance of
   your class without `toJSON` stays an instance of it, so a class

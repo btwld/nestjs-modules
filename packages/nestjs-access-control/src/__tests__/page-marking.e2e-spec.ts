@@ -4,7 +4,14 @@ import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 import { type DataSource } from 'typeorm';
 import { z } from 'zod';
 
-import { Controller, Get, type INestApplication, Module } from '@nestjs/common';
+import {
+  ClassSerializerInterceptor,
+  Controller,
+  Get,
+  type INestApplication,
+  Module,
+  UseInterceptors,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule, getDataSourceToken } from '@nestjs/typeorm';
 
@@ -87,6 +94,19 @@ class CustomPageController {
   @Get('marked-total')
   @AccessControlReadMany(NOTE)
   markedTotal() {
+    return markPage({ data: [NOTE_ROW], total: 1 });
+  }
+
+  @Get('unmarked-total')
+  @AccessControlReadMany(NOTE)
+  unmarkedTotal() {
+    return { data: [NOTE_ROW], total: 1 };
+  }
+
+  @Get('serialized')
+  @AccessControlReadMany(NOTE)
+  @UseInterceptors(ClassSerializerInterceptor)
+  serialized() {
     return markPage({ data: [NOTE_ROW], total: 1 });
   }
 }
@@ -179,6 +199,9 @@ describe('pages under the response filter (e2e)', () => {
     '/custom/unmarked',
     '/custom/marked',
     '/custom/marked-total',
+    '/custom/unmarked-total',
+    // The route's serializer returns a copy, which isn't marked.
+    '/custom/serialized',
   ])('hides a denied field inside the items of %s', (route, ctx) =>
     covers('ACCESS-SEC-032', async (_ctx: unknown) => {
       const listed = await http()
@@ -195,6 +218,11 @@ describe('pages under the response filter (e2e)', () => {
     covers('ACCESS-SEC-032', async () => {
       await http()
         .get('/custom/unmarked')
+        .set('x-roles', 'titles')
+        .expect(200, {});
+      // Marked by the handler, but the route's serializer returned a copy.
+      await http()
+        .get('/custom/serialized')
         .set('x-roles', 'titles')
         .expect(200, {});
       await http()

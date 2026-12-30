@@ -172,7 +172,7 @@ describe('options left out (e2e)', () => {
 
     it(
       'lets an authority allow a route without settings.grants',
-      covers('ACCESS-OPT-001', async () => {
+      covers(['ACCESS-OPT-001', 'ACCESS-SEC-047'], async () => {
         await start({
           actorResolver,
           authority: { authority: authorityAllowing('item') },
@@ -357,6 +357,24 @@ describe('options left out (e2e)', () => {
         await startFeature(
           { actorResolver, grantsProvider: providerOf('item') },
           { settings: { grants: grantsTo('report') } },
+        );
+
+        expect(await clerkGets('item', 'report')).toEqual({
+          item: 403,
+          report: 200,
+        });
+      }),
+    );
+
+    it(
+      'is decided by its own authority in place of the root’s',
+      covers('ACCESS-INV-007', async () => {
+        await startFeature(
+          {
+            actorResolver,
+            authority: { authority: authorityAllowing('item') },
+          },
+          { authority: { authority: authorityAllowing('report') } },
         );
 
         expect(await clerkGets('item', 'report')).toEqual({

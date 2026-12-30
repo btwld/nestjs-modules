@@ -2,7 +2,10 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { markPage } from '@bitwild/nestjs-core';
 
-import { canReadAccessField } from '../can-read-access-field.util.js';
+import {
+  canReadAccessField,
+  isReadAccessFieldDenied,
+} from '../can-read-access-field.util.js';
 import { createAccessAbility } from '../create-access-ability.util.js';
 import { projectAccessFields } from '../project-access-fields.util.js';
 
@@ -66,17 +69,40 @@ describe(projectAccessFields.name, () => {
     pageCount: 1,
   });
 
+  /** Filters as the response filter does: what may be read, what is denied. */
+  const filtered = (
+    value: unknown,
+    rules: Parameters<typeof createAccessAbility>[0],
+  ) => {
+    const ability = createAccessAbility(rules);
+    const query = { resource: 'user' };
+
+    return projectAccessFields(
+      value,
+      (path) => canReadAccessField(ability, query, path),
+      (path) => isReadAccessFieldDenied(ability, query, path),
+    );
+  };
+
+  const twoItems = () => ({ data: aPage().data });
+
   it.for([
-    { name: 'marked', denied: 'phone', value: () => markPage(aPage()) },
-    { name: 'unmarked', denied: 'phone', value: aPage },
-    { name: 'unmarked', denied: 'data.phone', value: aPage },
+    { name: 'a marked page', denied: 'phone', value: () => markPage(aPage()) },
+    { name: 'an unmarked page', denied: 'phone', value: aPage },
+    { name: 'an unmarked page', denied: 'data.phone', value: aPage },
+    {
+      name: 'an unmarked data and total',
+      denied: 'phone',
+      value: () => ({ ...twoItems(), total: 2 }),
+    },
+    { name: 'an unmarked data alone', denied: 'phone', value: twoItems },
+    { name: 'an unmarked data alone', denied: 'data.phone', value: twoItems },
   ])(
-    'hides a field denied as $denied inside the items of a $name page',
+    'hides a field denied as $denied inside the items of $name',
     ({ denied, value }, ctx) =>
       covers('ACCESS-SEC-032', (_ctx: unknown) => {
-        const projected = projectAccessFields(
-          value(),
-          realReader([
+        expect(
+          filtered(value(), [
             { action: 'read', subject: 'user' },
             {
               action: 'read',
@@ -85,13 +111,78 @@ describe(projectAccessFields.name, () => {
               inverted: true,
             },
           ]),
-        );
-
-        expect(projected).toEqual({
-          ...aPage(),
+        ).toEqual({
+          ...value(),
           data: [{ firstName: 'J' }, { firstName: 'K' }],
         });
       })(ctx),
+  );
+
+  it(
+    'reads the items of an unmarked data by an allow under data, less what is denied at its own path',
+    covers('ACCESS-SEC-032', () => {
+      const value = { data: [{ id: 1, tags: ['a'], secret: 's' }, 'text'] };
+
+      expect(
+        filtered(value, [
+          { action: 'read', subject: 'user', fields: ['data'] },
+          {
+            action: 'read',
+            subject: 'user',
+            fields: ['secret'],
+            inverted: true,
+          },
+        ]),
+      ).toEqual({ data: [{ id: 1, tags: ['a'] }, 'text'] });
+    }),
+  );
+
+  it.for([
+    {
+      name: 'below a denied parent',
+      denied: 'profile',
+      item: { id: 1, profile: { ssn: '1' } },
+      kept: { id: 1 },
+    },
+    {
+      name: 'under a numeric key',
+      denied: 'scores.secret',
+      item: { id: 1, scores: { 0: { secret: 's', ok: 1 } } },
+      kept: { id: 1, scores: { 0: { ok: 1 } } },
+    },
+    {
+      name: 'in a data list of its own',
+      denied: 'secret',
+      item: { id: 1, data: [{ id: 2, secret: 's', data: [{ secret: 't' }] }] },
+      kept: { id: 1, data: [{ id: 2 }] },
+    },
+  ])(
+    'hides what is denied in an item $name, whether or not the page is marked',
+    ({ denied, item, kept }, ctx) =>
+      covers('ACCESS-SEC-032', (_ctx: unknown) => {
+        const rules: Parameters<typeof createAccessAbility>[0] = [
+          { action: 'read', subject: 'user' },
+          { action: 'read', subject: 'user', fields: [denied], inverted: true },
+        ];
+
+        expect(filtered({ data: [item] }, rules)).toStrictEqual({
+          data: [kept],
+        });
+        expect(filtered(markPage({ data: [item] }), rules)).toStrictEqual({
+          data: [kept],
+        });
+      })(ctx),
+  );
+
+  it(
+    'shows an unmarked page’s items to a reader allowed fields only under data, without its counters',
+    covers('ACCESS-SEC-032', () => {
+      expect(
+        filtered(aPage(), [
+          { action: 'read', subject: 'user', fields: ['data.firstName'] },
+        ]),
+      ).toStrictEqual({ data: [{ firstName: 'J' }, { firstName: 'K' }] });
+    }),
   );
 
   it.for([
@@ -296,7 +387,7 @@ describe(projectAccessFields.name, () => {
     }),
   );
 
-  it('filters a data field that is not a page like any other field', () => {
+  it('sends only the item fields allowed under data of an unmarked data list', () => {
     expect(
       projectAccessFields({ data: [{ id: 1, secret: 's' }] }, only('data.id')),
     ).toEqual({ data: [{ id: 1 }] });
@@ -703,7 +794,7 @@ describe(projectAccessFields.name, () => {
     }),
   );
 
-  it('filters an object with page-like keys that are not counters as a record', () => {
+  it('filters the counters of an unmarked data list like any other field', () => {
     expect(
       projectAccessFields(
         {

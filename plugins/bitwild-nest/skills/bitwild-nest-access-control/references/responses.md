@@ -32,16 +32,17 @@ export function toPage<T>(data: T[], total: number) {
 Each item is then filtered as a record of its own, and the counters (`count`,
 `total`, `page`, `pageCount`, `limit`) are kept (ACCESS-SEC-032).
 
-**Without the mark, a denied field can be sent.** The object is one ordinary
-record, whose items' fields are named `data.internalNotes`, so a deny on
-`internalNotes` doesn't reach them. The same goes for a list under any other
-name, such as `{ items }`. Generated CRUD lists are marked already.
-
-**A copy of a marked page isn't marked.** A serializer or a cache on the route
-or controller can hand the filter a copy. If the route has one, give the page
-all four of `count`, `total`, `page` and `pageCount`: denied fields are then
-hidden even without the mark, though a caller allowed only some fields gets
-nothing.
+- **Never wrap a list or a record under another name,** such as `{ items }` or
+  `{ invoice }`. The object is one ordinary record, whose fields are named
+  `items.internalNotes`, so a deny on `internalNotes` doesn't reach them, and
+  the field is sent.
+- **Without the mark, `data` is safe but not complete.** A deny on
+  `internalNotes` still hides it, but a caller allowed only some fields gets
+  nothing, unless the allow names them as `data.<field>`.
+- **A copy of a marked page isn't marked.** A serializer or a cache on the
+  route or controller can hand the filter a copy, which is then filtered as if
+  it had no mark.
+- Generated CRUD lists are marked already.
 
 A total can give away what the list hides. Count only the records the caller
 may read.
@@ -56,7 +57,8 @@ and rules name the class's own properties.
   in a module imported after `AccessControlModule`, request-scoped, or through
   `app.useGlobalInterceptors()`.
 - **On a route or controller,** it runs before the filter, so rules must name
-  the serialized fields (ACCESS-SEC-035). It also copies a [page](#pages).
+  the serialized fields (ACCESS-SEC-035). It also copies a [page](#pages), so
+  callers allowed only some fields get nothing of it.
 - **A serializer of another class isn't caught.** If a module imported after
   `AccessControlModule` registers it, rules must name what it produces
   (ACCESS-OPT-006).
@@ -64,8 +66,8 @@ and rules name the class's own properties.
 ## Caches
 
 **Put a response cache on the route,** with `@UseInterceptors`. It then stores
-the whole response, and each caller's copy is filtered. A route that returns a
-[page](#pages) needs all four counters.
+the whole response, and each caller's copy is filtered. A cached
+[page](#pages) may lose its mark.
 
 An application-wide cache that runs before the filter sends the first caller's
 view to everyone. It does so in the root module's `providers`, and in a module

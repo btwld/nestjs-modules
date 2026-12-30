@@ -10,7 +10,10 @@ import {
 
 import { findAppContext } from '@bitwild/nestjs-core';
 
-import { canReadAccessField } from '../../domain/utils/can-read-access-field.util.js';
+import {
+  canReadAccessField,
+  isReadAccessFieldDenied,
+} from '../../domain/utils/can-read-access-field.util.js';
 import { projectAccessFields } from '../../domain/utils/project-access-fields.util.js';
 import { AccessDecisionCtx } from '../interfaces/access-decision-context.interface.js';
 
@@ -40,8 +43,10 @@ export class AccessControlFilter implements NestInterceptor {
 
         const { ability, query } = ctx.with(AccessDecisionCtx);
 
-        return projectAccessFields(data, (path) =>
-          canReadAccessField(ability, query, path),
+        return projectAccessFields(
+          data,
+          (path) => canReadAccessField(ability, query, path),
+          (path) => isReadAccessFieldDenied(ability, query, path),
         );
       }),
     );

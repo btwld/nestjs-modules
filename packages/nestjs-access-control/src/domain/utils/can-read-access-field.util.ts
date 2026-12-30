@@ -27,3 +27,17 @@ export function canReadAccessField(
 
   return ability.can('read', query.resource, path);
 }
+
+/**
+ * Whether a deny refuses the caller reading `path`, rather than no allow
+ * covering it.
+ */
+export function isReadAccessFieldDenied(
+  ability: AccessAbility,
+  query: Pick<AccessQueryInterface, 'resource'>,
+  path: string,
+): boolean {
+  return (
+    ability.relevantRuleFor('read', query.resource, path)?.inverted === true
+  );
+}

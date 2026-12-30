@@ -184,17 +184,39 @@ function projectChild(child: unknown, allowed: Allowed, path: string): unknown {
  * Each item of a top-level list projected on its own, leaving out items
  * the caller may not see at all.
  */
-function projectEach(items: unknown[], allowed: Allowed): unknown[] {
+function projectEach(
+  items: unknown[],
+  allowed: Allowed,
+  denied: Allowed,
+): unknown[] {
   return items.flatMap((item) => {
-    const projected = projectAccessFields(item, allowed);
+    const projected = projectAccessFields(item, allowed, denied);
     return projected === undefined && item !== undefined ? [] : [projected];
   });
 }
 
 // The counters of a page's wrapper, kept as they are when they are
 // numbers; any other field of the wrapper is filtered like a record's.
-const PAGE_COUNTERS = ['count', 'total', 'page', 'pageCount'];
-const PAGE_KEYS = new Set([...PAGE_COUNTERS, 'limit']);
+const PAGE_KEYS = new Set(['count', 'total', 'page', 'pageCount', 'limit']);
+
+const ITEM_PREFIX = 'data.';
+
+/**
+ * Whether a field under `data` is denied at its own path in the item. An
+ * item may have a `data` list of its own, so each leading `data` is taken
+ * off in turn: `data.data.secret` is checked as `data.secret` and `secret`.
+ */
+function deniedInItem(path: string, denied: Allowed): boolean {
+  const normalized = normalizeAccessFieldPath(path);
+
+  if (!normalized.startsWith(ITEM_PREFIX)) {
+    return false;
+  }
+
+  const own = normalized.slice(ITEM_PREFIX.length);
+
+  return denied(own) || deniedInItem(own, denied);
+}
 
 /**
  * Keeps only the fields `allowed` accepts, as the value goes over the
@@ -202,20 +224,24 @@ const PAGE_KEYS = new Set([...PAGE_COUNTERS, 'limit']);
  * write checks are, so a rule on `items.amount` covers every item. Filters
  * each item of an array at any depth. A page `markPage` marked, as CRUD's
  * list route does, has each item of its `data` filtered as a record while
- * the counters it has are kept. A value only shaped like a page is filtered as a
- * record, counters included, and a field of one of its items is kept only
- * when allowed both at its own path and under `data`. A value with no
- * fields, such as a string, cannot be filtered:
- * it is kept only when `allowed('')` accepts the resource as a whole.
+ * the counters it has are kept. Any other value with an array `data` is
+ * filtered as a record, counters included, and a field of one of its items
+ * is kept when allowed under `data` and not `denied` at its own path. A
+ * value with no fields, such as a string, cannot be filtered: it is kept
+ * only when `allowed('')` accepts the resource as a whole.
  */
-export function projectAccessFields(value: unknown, allowed: Allowed): unknown {
+export function projectAccessFields(
+  value: unknown,
+  allowed: Allowed,
+  denied: Allowed = () => false,
+): unknown {
   const allowedPath: Allowed = (path) =>
     allowed(normalizeAccessFieldPath(path));
 
   const items = toWireArray(value);
 
   if (items) {
-    return projectEach(items, allowed);
+    return projectEach(items, allowed, denied);
   }
 
   const record = toWireRecord(value);
@@ -240,21 +266,20 @@ export function projectAccessFields(value: unknown, allowed: Allowed): unknown {
     return {
       ...projectRecord(fields, fields, allowedPath, ''),
       ...Object.fromEntries(counters),
-      data: projectEach(data, allowed),
+      data: projectEach(data, allowed, denied),
     };
   }
 
-  // Shaped like a page but not marked as one: a record, its counters
-  // included, except that a field inside `data` is kept only when allowed
-  // both at its own path, as a page item's, and under `data`, as a
-  // record's. A deny written either way hides it.
-  if (data && PAGE_COUNTERS.every((key) => typeof record[key] === 'number')) {
-    const strict: Allowed = (path) =>
-      path === 'data' || path.startsWith('data.')
-        ? allowedPath(path) && allowedPath(path.slice('data.'.length))
-        : allowedPath(path);
-
-    return projectRecord(value, record, strict, '');
+  // Not marked, so a record, its counters included. Its `data` may still be
+  // the items of a page nobody marked, or of a copy that lost its mark, so
+  // a deny on an item's field hides it here too.
+  if (data) {
+    return projectRecord(
+      value,
+      record,
+      (path) => allowedPath(path) && !deniedInItem(path, denied),
+      '',
+    );
   }
 
   return projectRecord(value, record, allowedPath, '');
