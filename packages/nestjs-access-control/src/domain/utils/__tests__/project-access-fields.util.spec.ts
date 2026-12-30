@@ -94,6 +94,43 @@ describe(projectAccessFields.name, () => {
       })(ctx),
   );
 
+  it.for([
+    { name: 'only a total', counters: { total: 2 } },
+    { name: 'no counters', counters: {} },
+  ])('filters the items of a marked page with $name', ({ counters }, ctx) =>
+    covers('ACCESS-SEC-032', (_ctx: unknown) => {
+      const page = () =>
+        markPage({
+          data: [{ firstName: 'J', phone: '1' }],
+          ...counters,
+        });
+      const expected = { data: [{ firstName: 'J' }], ...counters };
+
+      expect(
+        projectAccessFields(
+          page(),
+          realReader([
+            { action: 'read', subject: 'user' },
+            {
+              action: 'read',
+              subject: 'user',
+              fields: ['phone'],
+              inverted: true,
+            },
+          ]),
+        ),
+      ).toEqual(expected);
+      expect(
+        projectAccessFields(
+          page(),
+          realReader([
+            { action: 'read', subject: 'user', fields: ['firstName'] },
+          ]),
+        ),
+      ).toEqual(expected);
+    })(ctx),
+  );
+
   it(
     'holds a deny on data.<field> of a record whose data is an array',
     covers('ACCESS-SEC-032', () => {

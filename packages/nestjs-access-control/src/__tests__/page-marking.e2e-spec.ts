@@ -83,6 +83,12 @@ class CustomPageController {
   marked() {
     return markPage(customPage());
   }
+
+  @Get('marked-total')
+  @AccessControlReadMany(NOTE)
+  markedTotal() {
+    return markPage({ data: [NOTE_ROW], total: 1 });
+  }
 }
 
 @Module({
@@ -168,17 +174,20 @@ describe('pages under the response filter (e2e)', () => {
     }),
   );
 
-  it.for(['/notes', '/custom/unmarked', '/custom/marked'])(
-    'hides a denied field inside the items of %s',
-    (route, ctx) =>
-      covers('ACCESS-SEC-032', async (_ctx: unknown) => {
-        const listed = await http()
-          .get(route)
-          .set('x-roles', 'discreet')
-          .expect(200);
+  it.for([
+    '/notes',
+    '/custom/unmarked',
+    '/custom/marked',
+    '/custom/marked-total',
+  ])('hides a denied field inside the items of %s', (route, ctx) =>
+    covers('ACCESS-SEC-032', async (_ctx: unknown) => {
+      const listed = await http()
+        .get(route)
+        .set('x-roles', 'discreet')
+        .expect(200);
 
-        expect(listed.body.data).toEqual([{ id: 'n1', title: 'Plans' }]);
-      })(ctx),
+      expect(listed.body.data).toEqual([{ id: 'n1', title: 'Plans' }]);
+    })(ctx),
   );
 
   it(
