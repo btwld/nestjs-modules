@@ -7,7 +7,7 @@ stays correct.
 
 | Example | Shows |
 | --- | --- |
-| [Role-based API](./role-based-api) | Grants per role, a field hidden from one role, a field one role may not write |
+| [Role-based API](./role-based-api) | Grants per role, a field hidden from one role, a field one role may not write, validated bodies, the route audit |
 | [Ownership](./ownership) | Roles limited to their own records, an access query service that checks the owner, a field only some roles may write, lists of your own records |
 | [Per-user grants from storage](./per-user-grants) | Role templates plus per-user rules an admin edits at runtime, a "my permissions" endpoint |
 | [System integrations](./system-integrations) | Partner systems calling with API keys, a queue consumer acting as a system |
@@ -45,7 +45,8 @@ The examples keep everything outside access control as small as possible:
   application on the repository, which rows a caller reaches (their own,
   their tenant's) is row scope's job, so handlers don't filter rows
   themselves.
-- **Request validation** is left out; validate bodies as you normally would.
+- **Request validation** is left out, except in Role-based API; validate
+  bodies as you normally would.
 
 The examples import `@bitwild/nestjs-access-control` exactly as your
 application does. In this repository, that name points at the package

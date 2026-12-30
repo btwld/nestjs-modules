@@ -1,0 +1,79 @@
+# What a response may hold
+
+On a checked route, the module removes every field the caller may not read. It
+does so with `AccessControlFilter`, an application-wide interceptor.
+
+- **A route with no grant is not filtered** (ACCESS-SEC-033).
+- **Records, arrays and nested objects are filtered** as they go over the wire,
+  after `toJSON`. An object or array left with nothing is dropped
+  (ACCESS-SEC-029).
+- **A string or number is sent only to a caller who may read the whole
+  resource,** since it has no fields to check (ACCESS-SEC-030).
+- **A class instance** with `toJSON` becomes a plain object. One without stays
+  an instance, with what the caller may not read blanked, getters and methods
+  included (ACCESS-SEC-031).
+- **To return just the id** to a caller who may create but not read, allow
+  `read` on `fields: ['id']`. That also lets them through read routes, where
+  they see only ids.
+
+## Pages
+
+**A list inside an object must go through `markPage`,** with the items in
+`data`. A plain array needs nothing.
+
+```ts
+import { markPage } from '@bitwild/nestjs-core';
+
+export function toPage<T>(data: T[], total: number) {
+  return markPage({ data, total });
+}
+```
+
+Each item is then filtered as a record of its own, and the counters (`count`,
+`total`, `page`, `pageCount`, `limit`) are kept (ACCESS-SEC-032).
+
+**Without the mark, a denied field can be sent.** The object is one ordinary
+record, whose items' fields are named `data.internalNotes`, so a deny on
+`internalNotes` doesn't reach them. The same goes for a list under any other
+name, such as `{ items }`. Generated CRUD lists are marked already.
+
+**A copy of a marked page isn't marked.** A serializer or a cache on the route
+or controller can hand the filter a copy. If the route has one, give the page
+all four of `count`, `total`, `page` and `pageCount`: denied fields are then
+hidden even without the mark, though a caller allowed only some fields gets
+nothing.
+
+A total can give away what the list hides. Count only the records the caller
+may read.
+
+## Serializers
+
+Register `ClassSerializerInterceptor` in the **root module's `providers`**, as
+an `APP_INTERCEPTOR` that isn't request-scoped. It then runs after the filter,
+and rules name the class's own properties.
+
+- **Where it would run before the filter application-wide, it stops startup:**
+  in a module imported after `AccessControlModule`, request-scoped, or through
+  `app.useGlobalInterceptors()`.
+- **On a route or controller,** it runs before the filter, so rules must name
+  the serialized fields (ACCESS-SEC-035). It also copies a [page](#pages).
+- **A serializer of another class isn't caught.** If a module imported after
+  `AccessControlModule` registers it, rules must name what it produces
+  (ACCESS-OPT-006).
+
+## Caches
+
+**Put a response cache on the route,** with `@UseInterceptors`. It then stores
+the whole response, and each caller's copy is filtered. A route that returns a
+[page](#pages) needs all four counters.
+
+An application-wide cache that runs before the filter sends the first caller's
+view to everyone. It does so in the root module's `providers`, and in a module
+that is imported before `AccessControlModule`, or that any earlier import also
+reaches: a module is registered where it is first imported.
+
+## Replacing the filter
+
+`appFilter` takes an interceptor of your own, or `false` for none. `forFeature`
+never adds one (ACCESS-SEC-034). With `false`, every checked route sends every
+field, and nothing refuses a wrongly placed serializer. Ask first.

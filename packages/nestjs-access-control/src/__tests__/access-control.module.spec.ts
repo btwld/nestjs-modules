@@ -245,7 +245,7 @@ describe('AccessControlModule', () => {
 
     it(
       'keeps its own grantsProvider over its own settings.grants',
-      covers('ACCESS-INV-007', async () => {
+      covers(['ACCESS-INV-007', 'ACCESS-OPT-009'], async () => {
         const featured = await featureService({
           actorResolver: clerk,
           grantsProvider: {

@@ -556,12 +556,16 @@ elsewhere, such as a cache, isn't filtered by them.
   it, as CRUD's list route does: each item of `data` is filtered, the
   counters (`count`, `total`, `page`, `pageCount`, `limit`) are kept, and
   the page's other fields filtered. A response only shaped like a page, with
-  an array `data` and numeric counters but no mark, is filtered as an
-  ordinary record, its counters included, and a field of one of its items
-  is kept only when the caller may read it both at its own path and under
-  `data`. A caller allowed only some fields then gets nothing of it, so a
-  custom list route that builds its own page should return
-  `markPage(page)`. Any other `data` is filtered as an ordinary field;
+  an array `data` and all of `count`, `total`, `page` and `pageCount` as
+  numbers but no mark, is filtered as an ordinary record, its counters
+  included, and a field of one of its items is kept only when the caller may
+  read it both at its own path and under `data`. A caller allowed only some
+  fields then gets nothing of it, so a custom list route that builds its own
+  page should return `markPage(page)`. Any other `data` is filtered as an
+  ordinary field: its items' fields are named `data.<field>`, and a rule on
+  `<field>` doesn't reach them. The mark is on the object itself, so a copy,
+  such as one a route's own serializer or cache returns, isn't marked: give
+  such a page all four counters;
 - objects are filtered as they go over the wire, after `toJSON`. An
   instance with `toJSON` becomes the filtered plain result. An instance of
   your class without `toJSON` stays an instance of it, so a class

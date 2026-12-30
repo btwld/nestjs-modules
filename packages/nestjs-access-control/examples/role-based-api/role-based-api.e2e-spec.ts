@@ -1,6 +1,6 @@
 import supertest from 'supertest';
 
-import { type INestApplication } from '@nestjs/common';
+import { Controller, Get, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { bearer, refused } from '../shared/demo-e2e.util.js';
@@ -92,6 +92,39 @@ describe('Example: role-based API', () => {
     expect(body).toEqual(
       expect.objectContaining({ amount: 1200, internalNotes: 'Paid by phone' }),
     );
+  });
+
+  it('refuses a body that is not valid, whoever sends it', async () => {
+    await api
+      .patch('/invoices/inv-1')
+      .set(bearer('ada'))
+      .send({ amount: 'a lot' })
+      .expect(400);
+
+    const { body } = await api
+      .get('/invoices/inv-1')
+      .set(bearer('ada'))
+      .expect(200);
+
+    expect(body).toEqual(expect.objectContaining({ amount: 1200 }));
+  });
+
+  it('does not start with a route that has no grant', async () => {
+    @Controller('forgotten')
+    class ForgottenController {
+      @Get()
+      list(): void {}
+    }
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [RoleBasedApiModule],
+      controllers: [ForgottenController],
+    }).compile();
+
+    // `close` waits on the start, so it rejects with the same error.
+    await expect(
+      moduleRef.init().finally(() => moduleRef.close()),
+    ).rejects.toThrow('[requireAcl] GET /forgotten');
   });
 
   it('lets only an admin delete an invoice', async () => {

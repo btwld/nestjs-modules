@@ -24,6 +24,11 @@ grants and an actor resolver in
   `AccessControlService.assertFields`, which checks them against the
   caller's rules for the route's action: it refuses the accountant's change to
   `amount` and lets their change to the notes through.
+- **Validating the body.** A schema says which fields a caller may send and
+  what their values may be. The rules say who may set each one. A write needs
+  both.
+- **A forgotten grant.** The module turns on the route audit, so a route with
+  no grant stops startup instead of being open to everyone.
 - **Nobody acting, or no grant.** The demo guard lets a caller who is not
   signed in through, so the call reaches the check with nobody acting and
   gets a `403` with refusal `no-actor` (with

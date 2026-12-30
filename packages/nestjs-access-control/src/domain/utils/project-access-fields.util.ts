@@ -226,7 +226,7 @@ export function projectAccessFields(value: unknown, allowed: Allowed): unknown {
 
   const data = toWireArray(record.data);
 
-  // The mark alone makes a page, whichever counters it has.
+  // A marked value with an array `data` is a page, whichever counters it has.
   if (data && isPage(value)) {
     const counters = Object.entries(record).filter(
       ([key, field]) => PAGE_KEYS.has(key) && typeof field === 'number',
