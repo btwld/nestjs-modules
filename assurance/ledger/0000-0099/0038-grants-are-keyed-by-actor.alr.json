@@ -1,0 +1,160 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-022",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "Grants are keyed by actor",
+  "context": "# Grants are keyed by actor\n\n## Context and Problem Statement\n\nA call is made by a person through their roles, or by a system acting as\nitself. How are grants keyed?\n\n## Decision Outcome\n\nChosen option: keys `role:<name>` and `system:<name>`, so systems get\ngrants the way roles do.\n\n### Consequences\n\n- A role actor gets the rules of each of its `role:` keys; a system gets\n  those of its `system:` key only (ACCESS-SEC-022).\n- Rules are validated before any decision, and a call refused for invalid\n  rules says only that they are invalid (ACCESS-SEC-017, ACCESS-SEC-018).\n- A rule field covers itself and every path beneath it; a call naming a\n  field above a denied one is refused; paths are checked without array\n  positions (ACCESS-SEC-019, ACCESS-SEC-020, ACCESS-SEC-021).\n- A refusal is a 403 naming the action and resource, with the refusal, the\n  actor by identity and a gate, when one is reported, in its context only\n  (ACCESS-SEC-023, ACCESS-SEC-024, ACCESS-SEC-025).\n- `assertFields` decides under the route's recorded grant; an access query\n  service's actor is a copy (ACCESS-SEC-026, ACCESS-SEC-027).\n\n## Reasons given in the code\n\nThe earlier record gave no reason for these points. The reasons are quoted from code comments and commit messages, not from that record.\n\n- Grants in this form: \"so they can live in settings or come from a database through a grants provider asked on every check.\"\n- ACCESS-SEC-020: \"writing `profile` as a whole, as `{ profile: null }` does, replaces a denied `profile.ssn`.\"\n- ACCESS-SEC-021: \"`items.0.amount` becomes `items.amount`, so a rule on `items.amount` covers every item.\"\n- ACCESS-SEC-024: \"Any other property is dropped, so an actor a resolver built with more on it reaches an authority, or an exception, as nothing but who is acting.\"\n- ACCESS-SEC-026: \"Uses the route's decision, so the rules are not resolved again.\"\n\n## More Information\n\nThe text above is ACCESS-DEC-002 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-09, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-017",
+      "content": {
+        "text": "The rules a grants provider returns are validated on every resolution, before any decision; rules that cannot be used fail the call with AccessRulesInvalidException.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-018",
+      "content": {
+        "text": "An AccessRulesInvalidException refusing a call has the generic message and safe message \"Access rules are invalid\"; the problems are only in its context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-rules-invalid.exception.ts#AccessRulesInvalidException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-019",
+      "content": {
+        "text": "A rule’s field covers itself and every path beneath it, and nothing else: never a pattern, nor a field that only starts the same way.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-matcher.util.ts#accessFieldMatcher"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-020",
+      "content": {
+        "text": "A call naming a field above a denied field is refused, with refusal field.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-021",
+      "content": {
+        "text": "Field paths are checked without array positions or numeric segments, the same for field checks and for response projection.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#normalizeAccessFieldPath",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-022",
+      "content": {
+        "text": "A role actor is given the rules of each of its role: keys; a system is given those of its system: key only, never a same-named role’s, and a role never a system’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/infrastructure/grants/static-access-grants.provider.ts#StaticAccessGrantsProvider"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-023",
+      "content": {
+        "text": "AccessRefusedException is a 403 with the errorCode ACCESS_REFUSED_ERROR, the client fault and the message \"Not allowed to <action> <resource>\"; the refusal and the refused fields are in its context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-refused.exception.ts#AccessRefusedException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-024",
+      "content": {
+        "text": "A refusal’s context names the actor by who they are only, whatever else the actor resolver added.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-025",
+      "content": {
+        "text": "A denied or field refusal reports a gate only when every deny that refused it is pending and an allow covers what was refused; it reports the first gate given.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-026",
+      "content": {
+        "text": "assertFields checks fields under the action and resource the route let the call in on, reusing that decision without resolving rules again, and refuses a call no route checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-027",
+      "content": {
+        "text": "AccessControlContext getActor returns a new copy of the actor on each call, a role actor’s roles frozen, so changing it changes neither the query nor a later copy.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/access-control.context.ts#AccessControlContext"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:7fe1bb3ded96d708fe50322d32b0bd6f343420b6052064ad047a2ee91d04fd3a"
+    }
+  ]
+}

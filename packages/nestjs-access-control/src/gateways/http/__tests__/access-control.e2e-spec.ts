@@ -191,6 +191,16 @@ class SerializedControllerFixture {
   }
 }
 
+@Controller('route-serialized')
+class RouteSerializedControllerFixture {
+  @Get()
+  @AccessControlReadOne('user')
+  @UseInterceptors(RequireAllFieldsSerializerFixture)
+  one() {
+    return USER_1;
+  }
+}
+
 /**
  * Answers without calling the route, as a cache hit does.
  */
@@ -446,6 +456,7 @@ describe('AccessControl (e2e)', () => {
       controllers: [
         UserControllerFixture,
         SerializedControllerFixture,
+        RouteSerializedControllerFixture,
         CachedControllerFixture,
         WholeControllerFixture,
         DtoControllerFixture,
@@ -667,6 +678,18 @@ describe('AccessControl (e2e)', () => {
     });
 
     it(
+      'refuses a route with its own grant to a caller holding only its controller’s',
+      covers('ACCESS-SEC-012', async () => {
+        const api = await createApp({
+          grants: { 'role:clerk': [{ action: 'read', subject: 'user' }] },
+        });
+
+        await api.get('/whole').set('x-roles', 'clerk').expect(200);
+        await api.get('/whole/profile').set('x-roles', 'clerk').expect(403);
+      }),
+    );
+
+    it(
       'lets a route grant override its controller grant, checking the call once',
       covers('ACCESS-SEC-012', async () => {
         const rulesFor = vi
@@ -867,7 +890,7 @@ describe('AccessControl (e2e)', () => {
     });
 
     it(
-      'filters after the route serializer has seen the full response',
+      'filters after a controller’s or a route’s serializer has seen the full response',
       covers('ACCESS-SEC-035', async () => {
         const api = await createApp({
           grants: {
@@ -877,11 +900,13 @@ describe('AccessControl (e2e)', () => {
           },
         });
 
-        await api
-          .get('/serialized')
-          .set('x-roles', 'clerk')
-          .expect(200)
-          .expect(pick(USER_1, 'firstName'));
+        for (const path of ['/serialized', '/route-serialized']) {
+          await api
+            .get(path)
+            .set('x-roles', 'clerk')
+            .expect(200)
+            .expect(pick(USER_1, 'firstName'));
+        }
       }),
     );
 

@@ -160,7 +160,7 @@ Ids such as `ACCESS-SEC-004` name guarantees in the
 [assurance report](https://github.com/btwld/nestjs-modules/blob/main/assurance/REPORT.md).
 It is very long: search it for the id.
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-FEAT-001, ACCESS-FEAT-008, ACCESS-FEAT-011,
      ACCESS-FEAT-012, ACCESS-FEAT-016, ACCESS-FEAT-021, ACCESS-FEAT-031,
      ACCESS-FEAT-032, ACCESS-OPT-001, ACCESS-OPT-003, ACCESS-OPT-015,

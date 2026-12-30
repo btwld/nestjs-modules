@@ -102,7 +102,8 @@ the authority decides every checked route, and refuses such a resource
 
 - **A resource the authority governs can't be excepted.** Naming one stops
   startup (ACCESS-SEC-009), and the authority would still decide it
-  (ACCESS-SEC-008).
+  (ACCESS-SEC-008). An authority you write yourself needs a `governs` method
+  for this. Without one, the grants decide whatever `except` names.
 - **The list is read once,** at startup. Changing the array later does nothing
   (ACCESS-SEC-010).
 
@@ -113,7 +114,7 @@ the authority decides every checked route, and refuses such a resource
 - **What one API hides or refuses beyond that:** a deny in the grants. Fields
   are named as the API sends them.
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-FEAT-006, ACCESS-FEAT-007, ACCESS-OPT-004,
      ACCESS-OPT-005, ACCESS-OVR-001, ACCESS-SEC-006, ACCESS-SEC-007,
      ACCESS-SEC-008, ACCESS-SEC-009, ACCESS-SEC-010 -->

@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-027",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "Rules name fields as the filter sees them",
+  "context": "# Rules name fields as the filter sees them\n\n## Context and Problem Statement\n\nThe response filter removes the fields the actor may not `read`, by the\nnames the response carries when it reaches the filter. A serializer can\nrename fields or turn class instances into plain values. Whether it runs\nbefore or after the filter decides which names the rules must use, and\nwhere an application should register a class serializer.\n\n## Decision Drivers\n\n- A route- or controller-level serializer, CRUD's included, runs before the\n  filter on the way out.\n- An application-wide serializer runs after the filter when it is\n  registered in the root's providers or in a module imported before\n  `AccessControlModule`, and before it when imported after, registered\n  with `useGlobalInterceptors`, or request-scoped.\n- At startup, the framework lists the application-wide interceptors in the\n  order they run.\n\n## Considered Options\n\n- Register a class serializer in the root's providers, and write rules on\n  the paths the filter sees.\n- As above, and refuse startup when Nest's class serializer would run\n  before the filter.\n\n## Decision Outcome\n\nChosen option: \"As above, and refuse startup when Nest's class serializer\nwould run before the filter\".\n\n- Rules name fields as the response is when it reaches the filter. On CRUD\n  routes those are the serialized names, since CRUD's serializer runs\n  before the filter.\n- Startup is refused when `ClassSerializerInterceptor`, or a class\n  extending it, registered application-wide, would run before the filter:\n  imported after the module, request-scoped, or added with\n  `useGlobalInterceptors` in `main.ts` before the application starts. The\n  error says to register it in the root's providers.\n- The check runs wherever the module registers its filter application-wide,\n  and not when `appFilter` is `false`.\n- It does not see interceptors added after `init()`, nor serializers of\n  other classes; the README names both.\n\n### Consequences\n\n- Good, because the filter keeps the class instance a root serializer\n  recognises, though without its getters and methods (ACCESS-DEC-020), and the common misplacement is reported at startup.\n- Bad, because an application registering its class serializer in\n  `main.ts` must move it to the root's providers.\n- Bad, because a serializer of another class, imported after the module,\n  is still not reported.\n\n## Pros and Cons of the Options\n\n### Register it in the root's providers, without a check\n\n- Bad, because nothing reports a class serializer registered where it runs\n  first.\n\n## More Information\n\nThe text above is ACCESS-DEC-007 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-24, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-035",
+      "content": {
+        "text": "The filter runs after the route’s and controller’s own interceptors on the way out, a route-level serializer included, so it projects the response that serializer produced. Where the module registers the filter application-wide, startup is refused when Nest’s ClassSerializerInterceptor, or a class extending it, registered application-wide by init(), request-scoped ones included, would run before the filter on the way out.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.filter.ts#AccessControlFilter",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-serializer-order.check.ts#AccessControlSerializerOrderCheck"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:599af9198bea719f2ff520e8fd9a14b9143f38ed5c32836e6e9c5e2d072c73e8"
+    }
+  ]
+}

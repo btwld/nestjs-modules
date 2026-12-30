@@ -191,8 +191,49 @@ describe(AccessControlGuard.name, () => {
   );
 
   it(
-    'lets a route’s access query services replace its controller’s',
-    covers('ACCESS-SEC-012', async () => {
+    'refuses a call no grant lets in before asking its access query services',
+    covers(['ACCESS-SEC-011', 'ACCESS-SEC-004'], async () => {
+      allowingQuery.canAccess.mockClear();
+      const { guard } = guardFor({ kind: 'role', roles: ['stranger'] });
+
+      await expect(
+        guard.canActivate(rpcContext(handlers.queried)),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          context: expect.objectContaining({
+            action: 'read',
+            resource: 'invoice',
+            refusal: 'no-grant',
+          }),
+        }),
+      );
+      expect(allowingQuery.canAccess).not.toHaveBeenCalled();
+    }),
+  );
+
+  it(
+    'hands access query services the request on HTTP',
+    covers('ACCESS-SEC-011', async () => {
+      const { guard } = guardFor({ kind: 'role', roles: ['clerk'] });
+      const request = { params: { id: '1' } };
+      const argsHost = mock<HttpArgumentsHost>();
+      argsHost.getRequest.mockReturnValue(request);
+      const context = mock<ExecutionContext>();
+      context.getType.mockReturnValue('http');
+      context.switchToHttp.mockReturnValue(argsHost);
+      context.getHandler.mockReturnValue(handlers.queried);
+      context.getClass.mockReturnValue(Handlers);
+
+      expect(await guard.canActivate(context)).toEqual(true);
+      expect(allowingQuery.canAccess.mock.lastCall?.[0].getRequest()).toBe(
+        request,
+      );
+    }),
+  );
+
+  it(
+    'lets a route’s access query services replace its controller’s, refusing a call none allows',
+    covers(['ACCESS-SEC-012', 'ACCESS-SEC-011'], async () => {
       const { guard } = guardFor({ kind: 'role', roles: ['clerk'] });
 
       await expect(
@@ -283,6 +324,19 @@ describe(AccessControlGuard.name, () => {
           roles: ['admin'],
         }),
       ).toThrow(OverlayImmutableException);
+    }),
+  );
+
+  it(
+    'keeps an actor something else defined first',
+    covers('ACCESS-SEC-013', async () => {
+      const { guard } = guardFor({ kind: 'role', roles: ['clerk'] });
+      const context = rpcContext(handlers.read);
+      const actor: Actor = { kind: 'role', roles: ['clerk'], userId: 'u1' };
+      requireAppContext(context).defineOverlay(ActorCtx, actor);
+
+      expect(await guard.canActivate(context)).toEqual(true);
+      expect(requireAppContext(context).with(ActorCtx)).toEqual(actor);
     }),
   );
 

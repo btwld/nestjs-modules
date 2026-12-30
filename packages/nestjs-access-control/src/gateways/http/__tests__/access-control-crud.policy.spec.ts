@@ -178,6 +178,17 @@ describe(AccessControlCrudPolicy.name, () => {
         name: 'search, inside $and',
         query: { search: { $and: [{ customer: 'x' }, { secret: 'x' }] } },
       },
+      {
+        name: 'search, three levels down',
+        query: {
+          search: {
+            $or: [
+              { customer: 'x' },
+              { $and: [{ customer: 'y' }, { $or: [{ secret: 'x' }] }] },
+            ],
+          },
+        },
+      },
     ])(
       'refuses a $name naming a field the caller may not read',
       covers(['ACCESS-SEC-040', 'ACCESS-SEC-045'], async ({ query }) => {

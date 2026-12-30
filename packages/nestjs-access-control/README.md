@@ -253,7 +253,9 @@ AccessControlModule.forRootAsync({
   subject the authority governs, an entity it is attached to or a subject
   you declared on it, is decided by the authority even if `except` names
   it, and the entry fails startup with `AccessRulesInvalidException`, once
-  every module is built.
+  every module is built. `CaslAuthority` says which subjects it governs. An
+  authority of your own must implement `governs` to get either: without it,
+  `except` is taken as written.
 - **Elsewhere, your own rules only narrow, by denying.**
   `settings.grants` and a grants provider still apply, but can never allow
   what the authority refuses:
@@ -883,11 +885,12 @@ Before each request runs, under the grant its route let the caller in on:
   field is refused to a caller whose `read` of the resource any rule
   naming fields limits, allow or deny; a caller with no field rule is left
   to CRUD's own checks (see CRUD's
-  [Query Fields](../nestjs-crud/README.md#query-fields)). A field your
-  response schema renames, `total_cents` sent as `total`, can't yet be
-  filtered or sorted by either name: under `total` CRUD finds no column,
-  and `total_cents` is not a response path. A column refused in the
-  repository's authority is refused in every query, routes or not.
+  [Query Fields](../nestjs-crud/README.md#query-fields)). So where a
+  transform renames a field, `total_cents` sent as `total`, a caller with
+  no field rule on `read` can filter and sort by `total_cents`, any other
+  caller by nothing, and nobody by `total`, which is no column. A column
+  refused in the repository's authority is refused in every query, routes
+  or not.
 - **Write bodies.** A create, an update and each item of a batch create may
   touch only fields the caller may write, as `assertFields` checks them. A
   create and a batch create also write the route's params into the row, so

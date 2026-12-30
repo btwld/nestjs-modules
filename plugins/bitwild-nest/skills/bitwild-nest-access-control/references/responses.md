@@ -63,7 +63,7 @@ and rules name the class's own properties.
 
 - **Where it would run before the filter application-wide, it stops startup:**
   in a module imported after `AccessControlModule`, request-scoped, or through
-  `app.useGlobalInterceptors()`.
+  `app.useGlobalInterceptors()`. One added after `app.init()` isn't caught.
 - **On a route or controller,** it runs before the filter, so rules must name
   the serialized fields (ACCESS-SEC-035). It also copies a [page](#pages), so
   callers allowed only some fields get nothing of it.
@@ -88,7 +88,7 @@ reaches: a module is registered where it is first imported.
 never adds one (ACCESS-SEC-034). With `false`, every checked route sends every
 field, and nothing refuses a wrongly placed serializer. Ask first.
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-OPT-006, ACCESS-SEC-029, ACCESS-SEC-030,
      ACCESS-SEC-031, ACCESS-SEC-032, ACCESS-SEC-033, ACCESS-SEC-034,
      ACCESS-SEC-035 -->

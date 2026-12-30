@@ -281,7 +281,7 @@ see message handlers.
   (ACCESS-FEAT-028). Ask `AccessControlService` what someone may do, not the
   settings: they miss a grants provider and the authority.
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-FEAT-002, ACCESS-FEAT-003, ACCESS-FEAT-005,
      ACCESS-FEAT-010, ACCESS-FEAT-028, ACCESS-INV-007, ACCESS-INV-008,
      ACCESS-OPT-008, ACCESS-OPT-009, ACCESS-OPT-010, ACCESS-OPT-011,

@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { Controller, Get, Post } from '@nestjs/common';
+import { Controller, Get, Post, type Type } from '@nestjs/common';
 import { GUARDS_METADATA } from '@nestjs/common/constants.js';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -54,6 +54,13 @@ class ProfileController {
   show(): void {}
 }
 
+/** Declares a route InvoiceController already has, so both share an id. */
+@Controller('invoices')
+class SameRouteController {
+  @Post()
+  create(): void {}
+}
+
 function routesOf(
   controller: AuditedRouteInterface['controller'],
   ...entries: [id: string, handler: string, open?: boolean][]
@@ -71,8 +78,11 @@ function routesOf(
 const MESSAGE =
   'No access-control grant on this route, so every caller who gets past authentication may call it. Add a grant decorator, such as @AccessControlReadMany(), or mark the route @AccessControlNoGrant() if every caller may.';
 
-/** Starts an application auditing InvoiceController, returning what failed. */
-async function startWith(allow: string[]): Promise<unknown> {
+/** Starts an application auditing `controllers`, returning what failed. */
+async function startWith(
+  allow: string[],
+  controllers: Type[] = [InvoiceController],
+): Promise<unknown> {
   const moduleRef = await Test.createTestingModule({
     imports: [
       CoreModule.forRoot({ routeAudit: { allow: { requireAcl: allow } } }),
@@ -81,7 +91,7 @@ async function startWith(allow: string[]): Promise<unknown> {
         actorResolver: headerActorResolverFixture,
       }),
     ],
-    controllers: [InvoiceController],
+    controllers,
   }).compile();
 
   // `close` waits on the start, so it rejects with the same error.
@@ -184,6 +194,39 @@ describe(RequireAclRouteAuditRule.name, () => {
       expect(
         await startWith(['POST /invoices', 'GET /invoices/summary']),
       ).toBeUndefined();
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that names no route',
+    covers('ACCESS-OVR-002', async () => {
+      expect(
+        await startWith([
+          'POST /invoices',
+          'GET /invoices/summary',
+          'POST /invoicez',
+        ]),
+      ).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          "  - [allow] POST /invoicez: exempts nothing under requireAcl: no route has this id, or requireAcl doesn't flag it. Remove the entry.",
+      );
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that names several routes',
+    covers('ACCESS-OVR-002', async () => {
+      expect(
+        await startWith(
+          ['POST /invoices', 'GET /invoices/summary'],
+          [InvoiceController, SameRouteController],
+        ),
+      ).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          '  - [allow] POST /invoices: names 2 routes under requireAcl; an exemption names one route. Give the routes different paths, versions or hosts.',
+      );
     }),
   );
 

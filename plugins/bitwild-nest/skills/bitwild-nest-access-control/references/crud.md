@@ -55,7 +55,9 @@ Filtering or sorting by a hidden field would give its value away, so:
   refused to a caller with any field rule on reading (ACCESS-SEC-040).
 - **So is one on a parent of a hidden field** (ACCESS-SEC-041), and one outside
   the fields a caller is limited to (ACCESS-SEC-042).
-- **A field your response schema renames can't be queried by either name.**
+- **A field a schema transform renames can't be queried by its new name,**
+  which is no column. Its column name works only for a caller with no field
+  rule on reading. Don't rename a field such callers need to filter or sort.
 
 ## Writes
 
@@ -73,7 +75,7 @@ application is the module's
 [crud-routes](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-access-control/examples/crud-routes)
 example.
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-FEAT-030, ACCESS-SEC-039, ACCESS-SEC-040,
      ACCESS-SEC-041, ACCESS-SEC-042, ACCESS-SEC-043, ACCESS-SEC-044,
      ACCESS-SEC-045 -->

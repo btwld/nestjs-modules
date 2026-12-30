@@ -1364,23 +1364,26 @@ describe(AccessControlService.name, () => {
         }),
       );
 
-      it('takes except as written from an authority that cannot say what it governs', async () => {
-        const told: string[] = [];
-        const authority: AuthorityInterface = {
-          decide: async () => ({ effect: 'refuse' }),
-          govern: (subject) => {
-            told.push(subject);
-          },
-        };
-        authority.govern?.('invoice', ['id']);
-        const service = exceptingService(['invoice'], authority);
+      it(
+        'takes except as written from an authority that cannot say what it governs',
+        covers('ACCESS-SEC-009', async () => {
+          const told: string[] = [];
+          const authority: AuthorityInterface = {
+            decide: async () => ({ effect: 'refuse' }),
+            govern: (subject) => {
+              told.push(subject);
+            },
+          };
+          authority.govern?.('invoice', ['id']);
+          const service = exceptingService(['invoice'], authority);
 
-        expect(told).toEqual(['invoice']);
-        expect(startupProblems(service)).toEqual([]);
-        await expect(
-          service.assert({}, 'read', 'invoice'),
-        ).resolves.toBeUndefined();
-      });
+          expect(told).toEqual(['invoice']);
+          expect(startupProblems(service)).toEqual([]);
+          await expect(
+            service.assert({}, 'read', 'invoice'),
+          ).resolves.toBeUndefined();
+        }),
+      );
     });
   });
 
@@ -1616,21 +1619,24 @@ describe(AccessControlService.name, () => {
           pending: 'DEC-7',
         };
 
-        it('reports the gate of the pending deny that refused the field', () => {
-          expect(
-            fieldRefusal(
-              [{ action: 'approve', subject: 'contract' }, pendingAmount],
-              'terms.amount',
-            ),
-          ).toEqual({
-            action: 'approve',
-            resource: 'contract',
-            actor: clerk,
-            refusal: 'field',
-            fields: ['terms.amount'],
-            gate: 'DEC-7',
-          });
-        });
+        it(
+          'reports the gate of the pending deny that refused the field',
+          covers('ACCESS-SEC-025', () => {
+            expect(
+              fieldRefusal(
+                [{ action: 'approve', subject: 'contract' }, pendingAmount],
+                'terms.amount',
+              ),
+            ).toEqual({
+              action: 'approve',
+              resource: 'contract',
+              actor: clerk,
+              refusal: 'field',
+              fields: ['terms.amount'],
+              gate: 'DEC-7',
+            });
+          }),
+        );
 
         // Writing `terms` as a whole replaces the pending `terms.amount`.
         it('reports the gate of a pending deny beneath the field', () => {
@@ -1675,29 +1681,32 @@ describe(AccessControlService.name, () => {
           });
         });
 
-        it('reports no gate when a deny on the field is final', () => {
-          expect(
-            fieldRefusal(
-              [
-                { action: 'approve', subject: 'contract' },
-                pendingAmount,
-                {
-                  action: 'approve',
-                  subject: 'contract',
-                  fields: ['terms.amount'],
-                  inverted: true,
-                },
-              ],
-              'terms.amount',
-            ),
-          ).toEqual({
-            action: 'approve',
-            resource: 'contract',
-            actor: clerk,
-            refusal: 'field',
-            fields: ['terms.amount'],
-          });
-        });
+        it(
+          'reports no gate when a deny on the field is final',
+          covers('ACCESS-SEC-025', () => {
+            expect(
+              fieldRefusal(
+                [
+                  { action: 'approve', subject: 'contract' },
+                  pendingAmount,
+                  {
+                    action: 'approve',
+                    subject: 'contract',
+                    fields: ['terms.amount'],
+                    inverted: true,
+                  },
+                ],
+                'terms.amount',
+              ),
+            ).toEqual({
+              action: 'approve',
+              resource: 'contract',
+              actor: clerk,
+              refusal: 'field',
+              fields: ['terms.amount'],
+            });
+          }),
+        );
 
         it(
           'reports no gate for a field no rule allows',

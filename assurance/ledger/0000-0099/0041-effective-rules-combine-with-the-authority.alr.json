@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-026",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "Effective rules combine with the authority",
+  "context": "# Effective rules combine with the authority\n\n## Context and Problem Statement\n\n`effectiveRules` shows a caller what they may do. Which rules does it\nreturn under an authority?\n\n## Decision Outcome\n\nChosen option: an authority may expose `rulesFor`. `effectiveRules` returns the\nauthority's allows plus every deny, and the actor's own rules on a\nresource the authority leaves out: one in `except` that it doesn't govern. Each rule is a copy holding only\n`action`, `subject`, `fields` and `inverted`. A custom authority without\n`rulesFor` keeps the actor's own rules, documented.\n\n## Reasons given in the code\n\nThe earlier record gave no reason for these points. The reasons are quoted from code comments and commit messages, not from that record.\n\n- What a rule holds: \"A gate (`pending`) and a `reason` are for logs and the rules' maintainers, never the caller.\"\n- Copies: \"Copies, lists included, so changing them changes no stored rule.\"\n\n## More Information\n\nThe text above is ACCESS-DEC-006 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-15, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-INV-002",
+      "content": {
+        "text": "effectiveRules returns the rules the acting actor is decided by, for a UI: with no authority, or one that gives no rules, the actor’s own; otherwise the authority’s rules on the subjects it decides, the actor’s allows on the subjects it leaves out, and every deny the actor holds. Allows come first, and each rule is a copy holding only action, subject, fields and inverted.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-001",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c883a9c6c06682efc2e89202731020c7326df89a2b51ba22d2b129d3db9920a3"
+    }
+  ]
+}

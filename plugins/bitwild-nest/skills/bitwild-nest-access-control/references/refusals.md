@@ -48,7 +48,7 @@ your code (ACCESS-INV-005).
 | `@AccessControlGrant needs at least one grant` | Name the resource and action |
 | `ClassSerializerInterceptor would run before the access control filter`, or `must not be request-scoped` | Move it, not request-scoped, to the root module's `providers`: [responses.md](responses.md) |
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-FEAT-026, ACCESS-FEAT-027, ACCESS-INV-005,
      ACCESS-SEC-002, ACCESS-SEC-018, ACCESS-SEC-023, ACCESS-SEC-024,
      ACCESS-SEC-025 -->

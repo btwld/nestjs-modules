@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { All, Controller, Delete, Get, Post } from '@nestjs/common';
+import { All, Controller, Delete, Get, Post, type Type } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 
@@ -62,6 +62,14 @@ class ReportController {
   createOwn(): void {}
 }
 
+/** Declares a route ReportController already has, so both share an id. */
+@Controller('reports')
+@AccessControlReadMany('report')
+class SameRouteController {
+  @Post()
+  create(): void {}
+}
+
 function routesOf(
   controller: AuditedRouteInterface['controller'],
   ...entries: [id: string, handler: string][]
@@ -121,11 +129,39 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
     }),
   );
 
-  it('flags a write route under a controller’s read grant', () => {
-    expect(
-      audit(...routesOf(ReportController, ['POST /reports', 'create'])),
-    ).toEqual([{ route: 'POST /reports', message: MESSAGE }]);
-  });
+  it(
+    'passes a read grant on the methods that only read, and flags it on any other',
+    covers('ACCESS-SEC-046', () => {
+      const flagged = [
+        'GET',
+        'HEAD',
+        'OPTIONS',
+        'SEARCH',
+        'PROPFIND',
+        'QUERY',
+        'POST',
+        'PUT',
+        'PATCH',
+        'DELETE',
+        'PROPPATCH',
+      ].filter(
+        (method) =>
+          audit(...routesOf(InvoiceController, [`${method} /invoices`, 'list']))
+            .length > 0,
+      );
+
+      expect(flagged).toEqual(['POST', 'PUT', 'PATCH', 'DELETE', 'PROPPATCH']);
+    }),
+  );
+
+  it(
+    'flags a write route under a controller’s read grant',
+    covers('ACCESS-SEC-046', () => {
+      expect(
+        audit(...routesOf(ReportController, ['POST /reports', 'create'])),
+      ).toEqual([{ route: 'POST /reports', message: MESSAGE }]);
+    }),
+  );
 
   it(
     'reads a route’s own grants in place of its controller’s, as the guard does',
@@ -184,8 +220,11 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
     }),
   );
 
-  /** Starts an application auditing ReportController, returning what failed. */
-  const startWith = async (allow: string[]): Promise<unknown> => {
+  /** Starts an application auditing `controllers`, returning what failed. */
+  const startWith = async (
+    allow: string[],
+    controllers: Type[] = [ReportController],
+  ): Promise<unknown> => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         CoreModule.forRoot({
@@ -196,7 +235,7 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
           actorResolver: headerActorResolverFixture,
         }),
       ],
-      controllers: [ReportController],
+      controllers,
     }).compile();
 
     // `close` waits on the start, so it rejects with the same error.
@@ -211,6 +250,35 @@ describe(RequireWriteGrantsRouteAuditRule.name, () => {
     'starts with the flagged route listed in allow',
     covers('ACCESS-OVR-003', async () => {
       expect(await startWith(['POST /reports'])).toBeUndefined();
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that names no route',
+    covers('ACCESS-OVR-003', async () => {
+      expect(
+        await startWith(['POST /reports', 'POST /reportz']),
+      ).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          "  - [allow] POST /reportz: exempts nothing under requireWriteGrants: no route has this id, or requireWriteGrants doesn't flag it. Remove the entry.",
+      );
+    }),
+  );
+
+  it(
+    'fails startup on an allow entry that names several routes',
+    covers('ACCESS-OVR-003', async () => {
+      expect(
+        await startWith(
+          ['POST /reports'],
+          [ReportController, SameRouteController],
+        ),
+      ).toHaveProperty(
+        'message',
+        'The route audit found 1 violation(s):\n' +
+          '  - [allow] POST /reports: names 2 routes under requireWriteGrants; an exemption names one route. Give the routes different paths, versions or hosts.',
+      );
     }),
   );
 

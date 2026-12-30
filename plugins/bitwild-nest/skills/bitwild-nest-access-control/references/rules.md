@@ -15,6 +15,9 @@ export const supportRules: AuthorityRuleInterface[] = [
   resource your routes name. Both can be lists.
 - **`fields`** limits the rule to those fields. Leave it out for all of them.
 - **`inverted: true`** makes the rule a deny.
+- **There are no `conditions`,** though CASL has them. A rule with
+  `conditions` can't be used (ACCESS-INV-001, ACCESS-SEC-017). To limit a role
+  to some records, see [checks.md](checks.md).
 - **Type rules as `AuthorityRuleInterface`.** A mistyped verb then fails to
   compile. `settings.grants` takes any verb, so there a typo is silent: a
   mistyped deny denies nothing. For your own verbs:
@@ -95,7 +98,7 @@ sets. With one that doesn't, it lists the caller's own rules only, whose allows
 the authority may still refuse. It is empty when nobody is acting
 (ACCESS-INV-002). It is a hint for the page. The API still decides.
 
-<!-- reviewed: ACCESS-DEC-020 -->
+<!-- reviewed: ACCESS-DEC-034 -->
 <!-- explains: ACCESS-FEAT-004, ACCESS-FEAT-018, ACCESS-FEAT-020,
      ACCESS-FEAT-022, ACCESS-FEAT-029, ACCESS-INV-001, ACCESS-INV-002,
      ACCESS-INV-004, ACCESS-OPT-002, ACCESS-OPT-014, ACCESS-SEC-017,

@@ -1,0 +1,41 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-030",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "Access query services are handed copies",
+  "context": "# Access query services are handed copies\n\n## Context and Problem Statement\n\nA route's access query services were handed the guard's own query and\nability: the same objects the guard then records as its decision, which\n`assertFields`, the response filter and the CRUD policy read. What should\na service be handed?\n\n## Decision Drivers\n\n- ACCESS-SEC-014 says the recorded decision is immutable.\n- Query services are the implementer's code, and one route can have\n  several.\n\n## Considered Options\n\n- Hand each service a frozen copy of the query and an ability built for it.\n- Hand them the guard's own objects, and document that a service must not\n  change them.\n\n## Decision Outcome\n\nChosen option: \"Hand each service a frozen copy of the query and an\nability built for it\".\n\n- `getQuery()` returns a frozen copy of the query, with a copy of the\n  actor.\n- `getAbility()` returns an ability built for that service from a copy of\n  the rules.\n- Each service gets its own, so nothing one changes reaches the next\n  service or the recorded decision.\n\n### Consequences\n\n- Good, because the recorded decision holds what the guard decided,\n  whatever a query service does with what it is handed.\n- Bad, because the guard builds one ability per query service it asks on\n  each call.\n\n## Pros and Cons of the Options\n\n### Hand them the guard's own objects, and document it\n\n- Bad, because a change a service makes reaches every later check, and\n  nothing reports it.\n\n## More Information\n\nThe text above is ACCESS-DEC-012 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-24, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-011",
+      "content": {
+        "text": "A route with access query services but no grant fails with AccessControlException. Query services run only after a grant lets the call in; each is handed a frozen copy of the permitted grant’s query and an ability built for it, and gets the request on HTTP only; a call no service allows is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-014",
+      "content": {
+        "text": "After a call passes, the guard defines AccessDecisionCtx as an immutable overlay holding the permitted grant and the ability; nothing an access query service changes in what it is handed reaches them. It decides a call at most once, and a decision defined by other code does not count as checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f865518a2783ca55c7599a100cfa0cb0983963337f01de4472fa39811c3645a2"
+    }
+  ]
+}
