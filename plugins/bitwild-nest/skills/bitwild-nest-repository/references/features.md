@@ -73,6 +73,17 @@ some module's `providers`.
   `Where.and`.
 - **On a governed entity, a column a hook adds counts as the caller's,** who
   needs the right to it.
+- **What an `@After...` hook returns is what the caller gets.** Use it to mask
+  a field or hide a row of a list, and return the whole row, not only what you
+  changed. One that returns nothing changes nothing.
+- **`@AfterRead` covers `find` and `findOne` only.** A CRUD list route reads
+  through `findAndCount`, so mask there with `@AfterFindAndCount` too.
+- **Don't hide rows in a read hook of an entity a cascade writes to.** The
+  cascade doesn't find them, and creates new ones in their place.
+- **Return a new object; don't edit the one you are handed.** Before a write
+  that can be the caller's own object.
+- **A `deleteMany` hook can't keep a row back by leaving it out.** Returning
+  fewer or more rows is refused (REPOSITORY-SEC-003). To keep a row, throw.
 - **An `@After...` hook that throws doesn't undo the write,** unless the call
   is in a transaction.
 
@@ -103,10 +114,16 @@ await orders.update(order, { number }, { ctx, expectedVersion: version });
 - Reads leave soft-deleted rows out, joined ones too (REPOSITORY-OPT-006).
   Pass `withDeleted: true` to include them. On a governed entity that also
   needs `readSoftDeleted` (REPOSITORY-SEC-082).
-- A soft-deleted row can't be changed: `restore` it first.
-- It still holds its key and its unique values. Creating the key again is a 409;
-  a repeated unique value is a `REPOSITORY_DATABASE_ERROR` (500), so catch that
-  and answer 409.
+- A soft-deleted row can't be changed: `restore` it first (REPOSITORY-SEC-005).
+  Setting its delete date to `null` doesn't bring it back.
+- Only `softDelete` sets the delete date. Any other write that does is a 400
+  (REPOSITORY-SEC-080), so a seed creates the row, then soft deletes it.
+- Soft deleting a row twice is safe, and so is restoring a live one: nothing is
+  written (REPOSITORY-SEC-039). No hook runs either, and you get back the copy
+  you passed, so read the row again if you need its stored state.
+- It still holds its key and its unique values. Creating the key again is a 409
+  (REPOSITORY-SEC-004); a repeated unique value is a `REPOSITORY_DATABASE_ERROR`
+  (500), so catch that and answer 409.
 
 ## Rows that never change
 
@@ -135,13 +152,16 @@ entity. Use this rather than a hook of your own.
   (REPOSITORY-OPT-019), and records can't be deleted.
 - **It doesn't record who.** Fill `actorId` in a `@BeforeCreateMany()` hook on
   the store: "Adding the actor" in the README.
-- Write in a transaction, so a change is never kept without its record.
+- An `update` that changes no value is recorded too (REPOSITORY-SEC-058).
+- Write in a transaction, with the store on the entity's datasource, so a change
+  is never kept without its record.
 
 ## Transactions
 
 - `@Transactional()` on a controller or handler wraps the request, and `ctx`
   then carries the transaction. `@Transactional(false)` opts one handler out.
-- `readOnly: true` refuses writes and always rolls back.
+- `readOnly: true` refuses writes made with its `ctx` (REPOSITORY-SEC-081) and
+  always rolls back.
 - A run times out after 30 seconds (REPOSITORY-OPT-010). Change it with
   `timeout` on the run or decorator, or `defaultTimeout` in `forRoot`. After a
   timeout, retry on a new `ctx`.

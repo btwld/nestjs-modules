@@ -3,7 +3,7 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 import { HttpStatus, Module, type PlainLiteralObject } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { AppContextHost } from '@bitwild/nestjs-core';
+import { AppContextHost, CoreModule } from '@bitwild/nestjs-core';
 
 import {
   CATEGORY_TOKEN,
@@ -48,6 +48,7 @@ import { EntityAlreadyExistsException } from '../../exceptions/entity-already-ex
 import { EntityNotFoundException } from '../../exceptions/entity-not-found.exception.js';
 import { PrimaryKeyImmutableException } from '../../exceptions/primary-key-immutable.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
+import { AfterFind, RepoHook } from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
 import { Where } from '../../repository/where.helpers.js';
 import { RepositoryModule } from '../../repository.module.js';
@@ -816,4 +817,105 @@ describe('cascading without row scope', () => {
       expect(lines.stored.map(({ sku }) => sku)).toEqual(['widget']);
     }),
   );
+});
+
+/** Hides the bolt line from every read of the lines. */
+@RepoHook()
+class HidesBoltHook {
+  @AfterFind() hide(found: InvoiceLineFixture[]): InvoiceLineFixture[] {
+    return found.filter(({ sku }) => sku !== 'bolt');
+  }
+}
+
+/** Hides every receipt from every read of the receipts. */
+@RepoHook()
+class HidesReceiptsHook {
+  @AfterFind() hide(): ReceiptFixture[] {
+    return [];
+  }
+}
+
+describe('cascading into rows a read hook hides', () => {
+  let moduleRef: TestingModule;
+  let invoices: MemoryRepositoryFixture<InvoiceFixture>;
+  let lines: MemoryRepositoryFixture<InvoiceLineFixture>;
+  let receipts: MemoryRepositoryFixture<ReceiptFixture>;
+  let invoice: InvoiceFixture;
+
+  beforeEach(async () => {
+    moduleRef = await Test.createTestingModule({
+      imports: [
+        CoreModule.forRoot(),
+        RepositoryModule.forRoot({
+          adapters: [
+            {
+              adapter: MemoryRepositoryModuleFixture,
+              entities: [
+                {
+                  key: INVOICE_TOKEN,
+                  entity: InvoiceEntityFixture,
+                  relations: {
+                    lines: { cascade: true },
+                    receipt: { cascade: true },
+                  },
+                },
+                {
+                  key: INVOICE_LINE_TOKEN,
+                  entity: InvoiceLineEntityFixture,
+                  hooks: [HidesBoltHook],
+                },
+                { key: LINE_NOTE_TOKEN, entity: LineNoteEntityFixture },
+                {
+                  key: RECEIPT_TOKEN,
+                  entity: ReceiptEntityFixture,
+                  hooks: [HidesReceiptsHook],
+                },
+              ],
+            },
+          ],
+        }),
+      ],
+      providers: [HidesBoltHook, HidesReceiptsHook],
+    }).compile();
+    await moduleRef.init();
+    invoices = moduleRef.get(getDynamicRepositoryToken(INVOICE_TOKEN));
+    lines = moduleRef.get(getDynamicRepositoryToken(INVOICE_LINE_TOKEN));
+    receipts = moduleRef.get(getDynamicRepositoryToken(RECEIPT_TOKEN));
+    invoice = await invoices.create({
+      number: 'A-1',
+      lines: [{ sku: 'widget' }, { sku: 'gear' }, { sku: 'bolt' }],
+      receipt: { total: 10 },
+    });
+  });
+
+  afterEach(async () => {
+    await moduleRef.close();
+  });
+
+  it('deletes the rows it finds and leaves a hidden one as it is', async () => {
+    await invoices.delete(invoice);
+
+    expect(invoices.stored).toEqual([]);
+    expect(lines.stored.map(({ sku }) => sku)).toEqual(['bolt']);
+  });
+
+  it('creates a second row for a to-one whose row is hidden', async () => {
+    await invoices.update(invoice, { receipt: { total: 20 } });
+
+    expect(receipts.stored.map(({ total }) => total)).toEqual([10, 20]);
+  });
+
+  it('refuses a payload row that carries the key of a hidden one', async () => {
+    const bolt = lines.stored.find(({ sku }) => sku === 'bolt');
+
+    await expect(
+      invoices.update(invoice, { lines: [{ id: bolt?.id, sku: 'nut' }] }),
+    ).rejects.toThrow(EntityAlreadyExistsException);
+
+    expect(lines.stored.map(({ sku }) => sku)).toEqual([
+      'widget',
+      'gear',
+      'bolt',
+    ]);
+  });
 });

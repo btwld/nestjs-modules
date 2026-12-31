@@ -127,10 +127,10 @@ decorated with subsystem-specific decorators (e.g. `@BeforeFind()`,
 below is sugar for `@Hook({ type: RepoHook })`, see that package's README
 for the full decorator set and its write-hook merge semantics.
 
-Every hook method **must return** the (possibly modified) payload — mutating
-the argument in place and returning nothing is silently discarded by the
-pipeline that calls it (`@bitwild/nestjs-repository`'s hook execution
-merges/replaces based on the *return value*, never the input reference).
+A hook method returns the payload, changed or not; one that returns nothing
+leaves it as it was. To change it, return a new object rather than editing the
+one you are handed: the edit counts too, and can change the caller's own
+object.
 
 ```ts
 import { Hook, type AppContextInterface, OverlayRef } from '@bitwild/nestjs-core';

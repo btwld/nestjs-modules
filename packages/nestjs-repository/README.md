@@ -305,7 +305,8 @@ only: never into the exception's message, nor into the response. Return
 
 `create` and `createMany` are inserts. A primary key that already names a row
 is an error (`EntityAlreadyExistsException`), not an instruction to overwrite
-it — use `upsert` for insert-or-update.
+it — use `upsert` for insert-or-update. A soft-deleted row still holds its key,
+and a `createMany` naming one key twice is refused the same way.
 
 This is enforced in `RepositoryAdapter` rather than left to each adapter:
 `assertNotExisting` runs immediately before `doCreate`, so an adapter may still
@@ -582,14 +583,17 @@ try {
   await repository.update(entity, { name: 'New Name' });
 } catch (err) {
   if (err instanceof SoftDeletedImmutableException) {
-    // entity is soft-deleted — restore it first
+    // soft-deleted: read the row again, and restore it if it still is
   }
 }
 ```
 
-Soft-deleting an already-soft-deleted row is a no-op rather than an error:
-`softDelete()` returns the entity unchanged instead of re-stamping its delete
-date, since a retried HTTP DELETE must not fail.
+Soft-deleting an already-soft-deleted row is a no-op rather than an error,
+since a retried HTTP DELETE must not fail, and so is restoring a row that is
+not deleted. Which it is comes from the stored row, not from the copy you pass.
+Nothing is written, no hook runs, and you get back the copy you passed, so read
+the row again if you need its stored state. An `expectedVersion` the stored row
+has moved past is still a conflict (409).
 
 ### Expected Version
 
@@ -896,6 +900,12 @@ caller's row scope; authority is not asked for those reads (see
 [relaxed](#reading-more-broadly-than-you-write) reaches rows they may not
 write. A tenant admin deleting a project that holds a colleague's drafts is
 refused with a `404` rather than leaving those drafts behind.
+
+Those reads run the related entity's read hooks too, and a related row that one
+of them hides is not found. The cascade doesn't update or delete it, and creates
+a payload row meant for it as a new one: a second row for a to-one, or a `409`
+when it carries the hidden row's key. So don't hide rows in a read hook of an
+entity that a cascade writes to.
 
 A relation can cascade only where its rows hold the foreign key to the entity's
 primary key: a one-to-many, or the other side of a
@@ -1531,7 +1541,7 @@ work that otherwise succeeded:
   `delete`, `deleteMany`, `softDelete`, `restore`) whose `ctx` is in a
   read-only scope throws `ReadOnlyScopeWriteException` before it runs. That
   holds with no transaction factory registered, where there is nothing to
-  roll back, and for a write a hook or cascade makes with the same `ctx`.
+  roll back, and for a write a read's hook makes with the same `ctx`.
 
 ### TransactionManager
 
@@ -1928,7 +1938,7 @@ match broad categories, and fine-grained decorators for specific operations.
 | --- | --- |
 | `@BeforeRead` | find, findOne, count, findAndCount |
 | `@AfterRead` | find, findOne (count and findAndCount have their own after-keys) |
-| `@BeforeWrite` / `@AfterWrite` | create, createMany, update, upsert, replace — on createMany they receive, and must return, the array |
+| `@BeforeWrite` / `@AfterWrite` | create, createMany, update, upsert, replace — on createMany they receive the array, and return one |
 | `@BeforeTransition` / `@AfterTransition` | softDelete, restore |
 | `@BeforeDestroy` / `@AfterDestroy` | delete, deleteMany (hard delete) — on deleteMany they receive the array |
 
@@ -1942,8 +1952,12 @@ match broad categories, and fine-grained decorators for specific operations.
 | Delete | `@BeforeDelete` `@AfterDelete` `@BeforeDeleteMany` `@AfterDeleteMany` |
 | Lifecycle | `@BeforeSoftDelete` `@AfterSoftDelete` `@BeforeRestore` `@AfterRestore` |
 
-Hook methods receive the operation payload and an optional context, and must
-return the (possibly modified) payload.
+Hook methods receive the operation payload and an optional context, and return
+the payload, changed or not. One that returns nothing leaves the payload as it
+was. To change it, return a new object rather than editing the one you are
+handed: before a write that can be the caller's own object, so an edit may
+change that too, and on `create`, `update`, `upsert` and `replace` it wins over
+the caller's value even without `{ replace: true }`.
 
 The five write decorators — `@BeforeWrite`, `@BeforeCreate`, `@BeforeUpdate`,
 `@BeforeUpsert`, `@BeforeReplace` — additionally accept
@@ -1956,42 +1970,46 @@ changes and when to use it; every other decorator's signature is unaffected.
 Hook execution is orchestrated by `RepoPermeatorFactory`, built on
 `@tsyche/membrane` (`Permeator`/`Membrane`). Each public repository
 operation runs before-hooks on its input, calls the adapter's `do*` method,
-then runs after-hooks on the result, with one of two merge semantics for
-single-entity payloads and options objects (`Membrane.object` /
-`Membrane.objectReplace`), and a separate strategy for array payloads
-(`Membrane.collection`):
+then runs after-hooks on the result. What a hook returns counts as follows:
 
-- **`Membrane.objectReplace`** -- read operations (`find`, `findOne`,
-  `count`, `findAndCount`): the last hook's return value replaces the
-  payload/result wholesale, so hooks may freely transform options and
-  results. When `findOne` finds nothing, its after-hooks receive `null`,
-  and what they return is the result.
-- **`Membrane.object`** -- single-entity write operations (`create`,
-  `update`, `upsert`, `replace`) and delete/lifecycle operations (`delete`,
-  `softDelete`, `restore`): hook output is merged onto the
-  original, which wins on conflict — **the caller's own payload survives
-  hook mutations by default.** This is right for enrichment (a hook filling
-  in a default the caller is free to override) but wrong for authorization
-  (a hook enforcing a value the caller must not be able to override, e.g. a
-  tenant id) — a caller who explicitly supplies that same field defeats the
-  hook silently, no error either way. For tenant enforcement specifically, a
-  hook is the wrong tool entirely regardless of merge strategy: use
+- **Before a read** (`find`, `findOne`, `count`, `findAndCount`), it is the
+  query. Keep the caller's filter by combining the two with `Where.and`.
+- **Before a single-entity write** (`create`, `update`, `upsert`, `replace`),
+  it is merged with the caller's payload, which wins on conflict — **the
+  caller's own payload survives a returned change by default.** This is right
+  for enrichment (a hook filling in a default the caller is free to override)
+  but wrong for authorization (a hook enforcing a value the caller must not be
+  able to override, e.g. a tenant id) — a caller who explicitly supplies that
+  same field defeats the hook silently, no error either way. A field the hook
+  leaves out of what it returns is still written, for the same reason. For
+  tenant enforcement specifically, a hook is the wrong tool entirely: use
   [Row Scope](#row-scope), which runs after every before-hook and immediately
   before `do*`, and whose scope input hooks cannot influence.
 - **`{ replace: true }`** on any of the five write decorators inverts this
-  for that hook only: it runs through `Membrane.objectReplace` instead, in a
-  second pass after every plain (merge) hook for the same key, so its output
-  wins regardless of what the caller supplied. Use this whenever a hook is
-  enforcing something, not suggesting it — see the `@BeforeCreate({ replace:
-  true })` example above. `RepoHookStrategy` (exported alongside the
-  decorators) is the pair of predicates this routing is built on, in case
-  you need to reason about it directly.
-- **`Membrane.collection`** -- `createMany` (`overwrite`: hooks may freely
-  transform the array) and `deleteMany` (`preserve`: the original array
-  wins on conflict) keep the strategy argument, since it governs array
-  merging rather than object replacement. `createMany` hooks already behave
-  like `{ replace: true }` unconditionally — there's no merge-vs-replace
-  choice to make for it.
+  for that hook only: what it returns is the payload, whatever the caller
+  supplied, so it can set a field or remove one. Those hooks run in a second
+  pass, after every plain (merge) hook of the operation. Use this whenever a
+  hook is enforcing something, not suggesting it — see the
+  `@BeforeCreate({ replace: true })` example above. `RepoHookStrategy`
+  (exported alongside the decorators) is the pair of predicates this routing
+  is built on, in case you need to reason about it directly.
+- **Before a `createMany`**, it is the list that is created, always as if
+  `{ replace: true }` were set: a row the hook leaves out is not created.
+- **Before a delete, soft delete or restore**, it doesn't change which rows
+  the call acts on. A `deleteMany` whose hooks return fewer or more rows than
+  it names is refused, and nothing is deleted. To keep a row, throw.
+- **After any operation**, it is what the caller gets, so a hook can mask a
+  field or hide a row of a list. Return the whole row, not only what you
+  changed. When `findOne` finds nothing, its after-hooks receive `null`, and
+  what they return is the result; after a write to one row, returning `null`
+  leaves the result as it was. `findAndCount`, which a CRUD list route reads
+  through, runs only `@AfterFindAndCount`: a mask on `@AfterRead` or
+  `@AfterFind` doesn't cover it.
+
+Several hooks on one operation run in turn, each handed what the one before
+returned. When they are handed a list of rows and end with something other than
+a list, the call is refused as a usage error. After hooks run once the write is
+made, so by then only a rollback of the caller's transaction undoes it.
 
 Any error thrown inside the pipeline (a hook or the adapter call) is wrapped
 in `RepositoryQueryException`. `RuntimeException` subclasses — `OptimisticLockException`,
@@ -3292,6 +3310,7 @@ store's row scope and hooks apply as for any entity.
   it again after a restore.
 - Writes outside the repository: migrations, raw SQL, your data-access
   library used directly. They leave gaps in a row's history.
+- A record that a hook on the store leaves out of the list it returns.
 
 ### Personal data and retention
 
@@ -3631,7 +3650,7 @@ also exported for manual provider wiring.
 | `EntityAlreadyExistsException` | A `create`/`createMany` supplied a primary key that already names a row when checked; the check and the write are atomic only at repeatable read or stronger. Use `upsert` for insert-or-update |
 | `EntityNotFoundException` | An `update` or `replace` on an entity without a version column, or a `delete` or `deleteMany` without `expectedVersion`, named a row that is no longer stored, such as one another request deleted after it was read (HTTP 404). A `deleteMany` naming one deletes none of the others, nor their cascaded rows |
 | `SoftDeletedImmutableException` | An `update`, `replace` or `upsert` targeted a soft-deleted row (409 Conflict). `restore` it first — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
-| `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, a row scope resolver changed the key an `upsert` names, or a hook or row scope resolver changed the key of the row a `delete`, `deleteMany`, `softDelete` or `restore` names (400). Delete and create to move a record to a new key |
+| `PrimaryKeyImmutableException` | An `update` or `replace` was given data that changes the primary key of the row it names, a row scope resolver changed the key an `upsert` names, or the key of the row a `delete`, `deleteMany`, `softDelete` or `restore` names was changed by a row scope resolver, changed in place by a hook, or supplied by a hook for a row that had none (400). Delete and create to move a record to a new key |
 | `DeleteDateWriteException` | A `create`, `createMany`, `update`, `replace` or `upsert` set the delete date to a value (400 Bad Request). Only `softDelete()` sets it — see [Soft-Deleted Immutability](#soft-deleted-immutability) |
 | `RelationWriteException` | A write payload carried a relation not marked `cascade: true`. An owning relation is written through its foreign key column; any other through the related entity's own repository — see [Writing relations](#writing-relations) |
 | `CascadeWriteException` | A cascade relation in a write payload held something other than its rows: a list of objects for a to-many relation, an object or `null` for a to-one (400); or a to-one relation found more than one stored row (409) — see [Cascading writes](#cascading-writes) |

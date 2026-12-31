@@ -59,7 +59,7 @@ export type RepoPermeator<TIn, TOut, TResult = TOut> = IPermeator<
 export class RepoPermeatorFactory<
   Entity extends PlainLiteralObject = PlainLiteralObject,
 > {
-  // Read operations (overwrite: hooks can freely transform)
+  // Read operations: what a hook returns is used as it is
   readonly find: RepoPermeator<RepositoryFindOptions<Entity>, Entity[]>;
   readonly findOne: RepoPermeator<
     RepositoryFindOneOptions<Entity>,
@@ -72,7 +72,8 @@ export class RepoPermeatorFactory<
     [Entity[], number]
   >;
 
-  // Write operations (preserve: original/DB result wins)
+  // Write operations: see the constructor for the before hooks; what an
+  // after hook returns is the result
   readonly create: RepoPermeator<DeepPartial<Entity>, Entity>;
   readonly createMany: RepoPermeator<DeepPartial<Entity>[], Entity[]>;
   readonly update: RepoPermeator<DeepPartial<Entity>, Entity>;
@@ -95,6 +96,44 @@ export class RepoPermeatorFactory<
       (key: HookMethodKeyType, filter?: HookMethodFilter): HookCb =>
       <T>(payload: T, ambient?: Ctx) =>
         runHooks(key, payload, ambient, filter);
+
+    /** Runs the hooks on a list, which must hand on a list. */
+    const runList = async <T>(
+      key: HookMethodKeyType,
+      rows: T[],
+      ambient?: Ctx,
+    ): Promise<T[]> => {
+      const returned = await runHooks(key, rows, ambient);
+      if (Array.isArray(returned)) return returned;
+      throw new RepositoryQueryException(entityName, {
+        message: 'A hook on the %s repository must return a list',
+        messageParams: [entityName],
+        fault: 'usage',
+      });
+    };
+
+    /** The list a hook returns, as it is: rows it leaves out are left out. */
+    const list = <T>(key: HookMethodKeyType) =>
+      Membrane.objectReplace<T[], T[], Ctx>((rows, ambient) =>
+        runList(key, rows, ambient),
+      );
+
+    /**
+     * The rows a delete names, whatever its hooks return in their place. A
+     * list of another length is handed on, for the repository to refuse.
+     */
+    const namedRows = (key: HookMethodKeyType) =>
+      Membrane.objectReplace<Entity[], Entity[], Ctx>(async (rows, ambient) => {
+        const { length } = rows;
+        const returned = await runList(key, rows, ambient);
+        return returned.length === length ? rows : returned;
+      });
+
+    /** The row an after hook returns, or the written row if it returns none. */
+    const result = (key: HookMethodKeyType) =>
+      Membrane.objectReplace<Entity, Entity, Ctx>(
+        async (row, ambient) => (await runHooks(key, row, ambient)) ?? row,
+      );
 
     const options: PermeatorOptions<Ctx> = {
       onError: (error: unknown, { ambient }): never => {
@@ -126,10 +165,7 @@ export class RepoPermeatorFactory<
           Ctx
         >(cb(K.BEFORE_FIND)),
       ),
-      Membrane.sequence(
-        Membrane.collection<Entity, Ctx>(cb(K.AFTER_FIND), 'overwrite'),
-        Membrane.collection<Entity, Ctx>(cb(K.AFTER_READ), 'overwrite'),
-      ),
+      Membrane.sequence(list<Entity>(K.AFTER_FIND), list<Entity>(K.AFTER_READ)),
       options,
     );
 
@@ -190,11 +226,12 @@ export class RepoPermeatorFactory<
       options,
     );
 
-    // Write: two passes per key. Default (no options, or { replace: false })
-    // hooks run through Membrane.object — merge, caller wins on conflict.
-    // Hooks declared { replace: true } run through Membrane.objectReplace
-    // afterward — hook wins wholesale, so a caller cannot override a field
-    // an authoritative hook set.
+    // Write: two passes per before key. Default (no options, or
+    // { replace: false }) hooks run through Membrane.object — merge, caller
+    // wins on conflict. Hooks declared { replace: true } run through
+    // Membrane.objectReplace afterward — hook wins wholesale, so a caller
+    // cannot override a field an authoritative hook set. createMany's hooks
+    // always win.
     this.create = Permeator.mutable(
       Membrane.sequence(
         Membrane.object<DeepPartial<Entity>, DeepPartial<Entity>, Ctx>(
@@ -210,27 +247,18 @@ export class RepoPermeatorFactory<
           cb(K.BEFORE_CREATE, RepoHookStrategy.replace),
         ),
       ),
-      Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_CREATE)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_WRITE)),
-      ),
+      Membrane.sequence(result(K.AFTER_CREATE), result(K.AFTER_WRITE)),
       options,
     );
 
     this.createMany = Permeator.mutable(
       Membrane.sequence(
-        Membrane.collection<DeepPartial<Entity>, Ctx>(
-          cb(K.BEFORE_WRITE),
-          'overwrite',
-        ),
-        Membrane.collection<DeepPartial<Entity>, Ctx>(
-          cb(K.BEFORE_CREATE_MANY),
-          'overwrite',
-        ),
+        list<DeepPartial<Entity>>(K.BEFORE_WRITE),
+        list<DeepPartial<Entity>>(K.BEFORE_CREATE_MANY),
       ),
       Membrane.sequence(
-        Membrane.collection<Entity, Ctx>(cb(K.AFTER_CREATE_MANY), 'overwrite'),
-        Membrane.collection<Entity, Ctx>(cb(K.AFTER_WRITE), 'overwrite'),
+        list<Entity>(K.AFTER_CREATE_MANY),
+        list<Entity>(K.AFTER_WRITE),
       ),
       options,
     );
@@ -250,10 +278,7 @@ export class RepoPermeatorFactory<
           cb(K.BEFORE_UPDATE, RepoHookStrategy.replace),
         ),
       ),
-      Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_UPDATE)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_WRITE)),
-      ),
+      Membrane.sequence(result(K.AFTER_UPDATE), result(K.AFTER_WRITE)),
       options,
     );
 
@@ -272,10 +297,7 @@ export class RepoPermeatorFactory<
           cb(K.BEFORE_UPSERT, RepoHookStrategy.replace),
         ),
       ),
-      Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_UPSERT)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_WRITE)),
-      ),
+      Membrane.sequence(result(K.AFTER_UPSERT), result(K.AFTER_WRITE)),
       options,
     );
 
@@ -294,10 +316,7 @@ export class RepoPermeatorFactory<
           cb(K.BEFORE_REPLACE, RepoHookStrategy.replace),
         ),
       ),
-      Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_REPLACE)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_WRITE)),
-      ),
+      Membrane.sequence(result(K.AFTER_REPLACE), result(K.AFTER_WRITE)),
       options,
     );
 
@@ -307,21 +326,18 @@ export class RepoPermeatorFactory<
         Membrane.object<Entity, Entity, Ctx>(cb(K.BEFORE_DESTROY)),
         Membrane.object<Entity, Entity, Ctx>(cb(K.BEFORE_DELETE)),
       ),
-      Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_DELETE)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_DESTROY)),
-      ),
+      Membrane.sequence(result(K.AFTER_DELETE), result(K.AFTER_DESTROY)),
       options,
     );
 
     this.deleteMany = Permeator.mutable(
       Membrane.sequence(
-        Membrane.collection<Entity, Ctx>(cb(K.BEFORE_DESTROY), 'preserve'),
-        Membrane.collection<Entity, Ctx>(cb(K.BEFORE_DELETE_MANY), 'preserve'),
+        namedRows(K.BEFORE_DESTROY),
+        namedRows(K.BEFORE_DELETE_MANY),
       ),
       Membrane.sequence(
-        Membrane.collection<Entity, Ctx>(cb(K.AFTER_DELETE_MANY), 'preserve'),
-        Membrane.collection<Entity, Ctx>(cb(K.AFTER_DESTROY), 'preserve'),
+        list<Entity>(K.AFTER_DELETE_MANY),
+        list<Entity>(K.AFTER_DESTROY),
       ),
       options,
     );
@@ -332,8 +348,8 @@ export class RepoPermeatorFactory<
         Membrane.object<Entity, Entity, Ctx>(cb(K.BEFORE_SOFT_DELETE)),
       ),
       Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_SOFT_DELETE)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_TRANSITION)),
+        result(K.AFTER_SOFT_DELETE),
+        result(K.AFTER_TRANSITION),
       ),
       options,
     );
@@ -343,10 +359,7 @@ export class RepoPermeatorFactory<
         Membrane.object<Entity, Entity, Ctx>(cb(K.BEFORE_TRANSITION)),
         Membrane.object<Entity, Entity, Ctx>(cb(K.BEFORE_RESTORE)),
       ),
-      Membrane.sequence(
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_RESTORE)),
-        Membrane.object<Entity, Entity, Ctx>(cb(K.AFTER_TRANSITION)),
-      ),
+      Membrane.sequence(result(K.AFTER_RESTORE), result(K.AFTER_TRANSITION)),
       options,
     );
   }

@@ -58,6 +58,10 @@ export const RepoHookMethodKey = {
 /**
  * Marks a class as a repository hook.
  *
+ * A hook method returns the payload it was handed, changed or not; returning
+ * nothing leaves it as it was. What an after hook returns is what the caller
+ * gets. A method handed a list of rows returns a list, if anything.
+ *
  * @param spec - Optional specification for when this hook applies
  *
  * @example
@@ -97,8 +101,8 @@ export const RepoHookType: HookTypeInterface = RepoHook;
 export interface RepoWriteHookOptions {
   /**
    * By default, a write hook's output is merged onto the caller's payload
-   * and the caller wins on conflict — the hook can only fill in fields the
-   * caller omitted. Set `replace: true` to invert that: the hook's output
+   * and the caller wins on conflict — what the hook returns can only fill in
+   * fields the caller omitted. Set `replace: true` to invert that: the hook's output
    * replaces the caller's payload wholesale, regardless of what the caller
    * supplied. Use this for authorization decisions (e.g. stamping a
    * tenant/territory id) — never for enrichment, where the default (caller
@@ -399,6 +403,9 @@ export const AfterDelete = createHookMethodDecorator(
 
 /**
  * Runs before deleteMany() - permanently delete multiple entities.
+ *
+ * Returning fewer or more rows than it was handed is refused, and nothing is
+ * deleted. To keep a row, throw.
  */
 export const BeforeDeleteMany = createHookMethodDecorator(
   RepoHookMethodKey.BEFORE_DELETE_MANY,

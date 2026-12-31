@@ -97,12 +97,32 @@ class AddsRowHook {
   }
 }
 
+/** Takes a row out of the array a deleteMany hands it. */
+@RepoHook()
+class RemovesRowHook {
+  @BeforeDeleteMany() beforeDeleteMany(entities: WidgetFixture[]): void {
+    entities.pop();
+  }
+}
+
+/** Returns one row fewer than a deleteMany names. */
+@RepoHook()
+class LeavesRowOutHook {
+  @BeforeDeleteMany() beforeDeleteMany(
+    entities: WidgetFixture[],
+  ): WidgetFixture[] {
+    return entities.slice(0, -1);
+  }
+}
+
 async function start(
   hook:
     | typeof RetargetHook
     | typeof MutatesKeyHook
     | typeof SuppliesKeyHook
-    | typeof AddsRowHook,
+    | typeof AddsRowHook
+    | typeof RemovesRowHook
+    | typeof LeavesRowOutHook,
   deleted = false,
 ): Promise<{
   moduleRef: TestingModule;
@@ -266,15 +286,37 @@ describe('a delete-family hook handing on another row', () => {
     }),
   );
 
-  it(
-    'is refused on deleteMany when it hands on more rows than were named',
-    covers('REPOSITORY-SEC-003', async () => {
-      const started = await start(AddsRowHook);
+  it.for(calls)(
+    'is refused on %s when it sets a key in place on a row that lacks one',
+    covers('REPOSITORY-SEC-003', async ([op, write]) => {
+      const started = await start(MutatesKeyHook, op === 'restore');
       moduleRef = started.moduleRef;
-      const { widgets, named } = started;
+      const { widgets } = started;
+      const keyless = { ...started.named };
+      Reflect.deleteProperty(keyless, 'id');
+      const before = [...widgets.stored];
+
+      await expect(write(widgets, keyless)).rejects.toThrow(
+        PrimaryKeyImmutableException,
+      );
+
+      expect(widgets.stored).toEqual(before);
+    }),
+  );
+
+  it.for([
+    { name: 'returns more rows than were named', hook: AddsRowHook, rows: 1 },
+    { name: 'returns fewer rows', hook: LeavesRowOutHook, rows: 2 },
+    { name: 'takes a row out in place', hook: RemovesRowHook, rows: 2 },
+  ])(
+    'is refused on deleteMany when it $name',
+    covers('REPOSITORY-SEC-003', async ({ hook, rows }) => {
+      const started = await start(hook);
+      moduleRef = started.moduleRef;
+      const { widgets } = started;
 
       const error = await widgets
-        .deleteMany([named])
+        .deleteMany(widgets.stored.slice(0, rows))
         .catch((caught: unknown) => caught);
 
       expect(error).toBeInstanceOf(RuntimeException);
