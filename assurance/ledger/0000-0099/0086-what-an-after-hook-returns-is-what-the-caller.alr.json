@@ -1,0 +1,26 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-077",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "What an after hook returns is what the caller gets",
+  "context": "# What an after hook returns is what the caller gets\n\n## Context and Problem Statement\n\nAn after hook can return something other than the result it is handed: a row with\na field masked, or a list with a row left out. Reads and `createMany` used what\nit returned, but `find` and `createMany` laid the list over the original by\nposition: with the last row left out it came back, and with any other left out\na later row was given twice. The other writes put the stored\nrow over what the hook returned, so a mask had no effect, without an error. What\ndoes a hook's return value count for?\n\n## Decision Drivers\n\n- A hook that hides something must hide it, on every operation it covers.\n- A return value that is not used must not look as if it were.\n- What a write stores stays the caller's, unless a hook is declared to enforce.\n\n## Considered Options\n\n- Use what an after hook returns as it is, on every operation.\n- Keep the written row over what the hook returns, and say in the docs that an\n  after hook on a write can only add to it.\n- Refuse an after hook whose list is of another length.\n\n## Decision Outcome\n\nChosen option: \"Use what an after hook returns as it is, on every operation\". The\nwrite is made by then, so nothing the hook returns can change what is stored, and\na rule that differs by operation is one a hook's author finds out by leaking a\nfield.\n\n- A list handed to the hooks of `createMany`, before or after, is used as it is\n  returned: a row left out is not created, or not given to the caller.\n- The before hooks of `create`, `update`, `upsert` and `replace` keep their rule:\n  the caller wins unless the hook is declared with `replace`.\n- Hooks handed a list of rows that end with anything else are refused, since the\n  caller was promised a list. Returning nothing leaves the payload as it was, so a hook\n  that only watches need not return it.\n\n### Consequences\n\n- Good, because a mask or a filter written once works on every operation its hook\n  runs on.\n- Bad, because an after hook that returns only the fields it changed now gives\n  the caller only those. It returns the whole row.\n- `find` and `findAndCount` have after hooks of their own, so a mask on one does\n  not cover the other.\n- Bad, because a cascade finds related rows through the related entity's read\n  hooks. It doesn't update or delete a row one of them hides, and creates a\n  payload row meant for it as a new one.\n- A hook on an activity store can leave a record out.\n\n## More Information\n\nDecided on 2026-12-30, after a review found that a row a hook left out still\nreached the caller. REPOSITORY-DEC-070 has the matching rule for the rows a\ndelete names.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-INV-035",
+      "content": {
+        "text": "What the after hooks of an operation return is its result, on every read and write that runs them: a field they leave out is left out, and a row they leave out of a list is left out. What the before hooks of createMany return is the list it creates. Several hooks on one operation each receive what the one before returned. When hooks handed a list of rows end with anything but a list, the call is refused as a usage error. A hook that returns nothing leaves its payload as it was, and so do the after hooks of a write to one row when they end with null.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/repo-permeator-factory.ts#RepoPermeatorFactory"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2b5c10fbe4435e06066b53d4cd82fb71869408dad87e7b9e5404943606f83cf4"
+    }
+  ]
+}

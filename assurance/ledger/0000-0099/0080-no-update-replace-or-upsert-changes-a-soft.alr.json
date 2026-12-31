@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-071",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "No update, replace or upsert changes a soft-deleted row",
+  "context": "# No update, replace or upsert changes a soft-deleted row\n\n## Context and Problem Statement\n\nA soft-deleted row should come back only through `restore`. `upsert` checked\nthe stored row, but `update` and `replace` looked only at the delete date of the\nrow they were passed, which may have been read before the stored row was soft\ndeleted.\n\n## Decision Drivers\n\n- `restore` is the only way back for a soft-deleted row.\n- An actor allowed to update a row needs no other action to write a live one,\n  a `null` delete date in its data included.\n\n## Considered Options\n\n- `update` and `replace` check the stored row too, as `upsert` does.\n- The same, and a write that sets the delete date to `null` is also decided as\n  `restore`.\n\n## Decision Outcome\n\nChosen option: \"`update` and `replace` check the stored row too\". Deciding a\n`null` as `restore` adds nothing once that holds, and would ask `restore` of any\nwrite carrying a `null` delete date, such as replacing a live row.\n\nThe stored row is looked at after the row scope resolver has let the write\nthrough, so a row in another scope is refused by the scope, not reported as\nsoft-deleted.\n\n### Consequences\n\n- Good, because no `update`, `replace` or `upsert` brings a row back, a delete\n  date of `null` included.\n- Bad, because `update` and `replace` cost one more read by key on an entity\n  with a delete date column.\n- The read is atomic with the write only as the caller's transaction makes it.\n- `update` and `replace` also refuse a row passed with a delete date, without\n  reading the stored one. A caller holding a copy from before a restore reads\n  the row again.\n- `delete` and `deleteMany` still remove a soft-deleted row for good.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-039 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. Why the check follows the resolver is restated from the code's comments. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claim is settled again so that it carries the reasons, and its text now says that a row passed as soft-deleted is refused without reading the stored one. The behaviour does not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-005",
+      "content": {
+        "text": "On an entity with a delete date column, update, replace and upsert read the stored row their primary key names, by key alone and soft-deleted rows included: an upsert after hooks and with the key they leave, update and replace after the row-scope resolver. When that row is soft-deleted, the write is refused with SOFT_DELETED_IMMUTABLE_ERROR (409), a write setting the delete date to null included, and the adapter’s write is not called. update and replace refuse a row passed as soft-deleted in the same way, without that read. The read and the write are atomic only as the caller’s transaction makes them.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertMutable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findByKey",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertStoredMutable",
+          "ts:packages/nestjs-repository/src/exceptions/soft-deleted-immutable.exception.ts#SoftDeletedImmutableException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and corrects when the stored row is read: a row passed as soft-deleted is refused without that read."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:7b9e0236dd007a1d53ce86e06d3ee14d348ad47e33fb9b1a9968080a3936a3b5"
+    }
+  ]
+}

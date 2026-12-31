@@ -3,16 +3,26 @@ import { describe, expect, it } from 'vitest';
 
 import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
-import { type DeepPartial } from '@bitwild/nestjs-core';
+import { AppContextHost, type DeepPartial } from '@bitwild/nestjs-core';
 
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { RelationWriteException } from '../../exceptions/relation-write.exception.js';
+import {
+  type RowScopeInterface,
+  type RowScopeQueryParams,
+  type RowScopeWriteParams,
+} from '../../row-scope/interfaces/row-scope.interface.js';
 import { type RepositoryMetadataInterface } from '../interfaces/repository-metadata.interface.js';
 import {
   type RepositoryCreateOptions,
   type RepositoryFindOneOptions,
 } from '../interfaces/repository-options.interface.js';
-import { bindRepository, RepositoryAdapter } from '../repository-adapter.js';
+import { type WhereClause } from '../interfaces/where-clause.interface.js';
+import {
+  attachRowScope,
+  bindRepository,
+  RepositoryAdapter,
+} from '../repository-adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -50,9 +60,10 @@ class TestAdapter extends RepositoryAdapter<Row> {
   constructor(
     private readonly rows: Row[],
     primary: 'id' | 'accountId' = 'id',
+    binding: Parameters<typeof bindRepository>[1] = {},
   ) {
     super('row');
-    bindRepository(this, {});
+    bindRepository(this, binding);
     this.metadata = {
       name: 'Row',
       type: RowClass as Type<Row>,
@@ -241,6 +252,79 @@ describe('create guard', () => {
       );
     }),
   );
+
+  // The ctx carries the caller's transaction, which the read must be in to be
+  // atomic with the write.
+  it.for<
+    [string, (a: TestAdapter, ctx: PlainLiteralObject) => Promise<unknown>]
+  >([
+    ['create', (a, ctx) => a.create({ id: 'row-2' }, { ctx })],
+    ['createMany', (a, ctx) => a.createMany([{ id: 'row-2' }], { ctx })],
+  ])(
+    'reads on %s with the caller’s ctx',
+    covers('REPOSITORY-SEC-004', async ([_name, write]) => {
+      const adapter = new TestAdapter([]);
+      const ctx = new AppContextHost();
+
+      await write(adapter, ctx);
+
+      expect(adapter.reads).toHaveLength(1);
+      expect(adapter.reads[0]?.ctx).toBe(ctx);
+    }),
+  );
+
+  // What the resolver returns is what is written, so that is the key checked.
+  describe('a key a row-scope resolver sets', () => {
+    class SetsKey implements RowScopeInterface {
+      constructor(private readonly id: string) {}
+
+      scopeQuery<Options extends { where?: WhereClause }>(
+        params: RowScopeQueryParams<Options>,
+      ): Options {
+        return params.options;
+      }
+      scopeWrite<Value extends PlainLiteralObject>(
+        params: RowScopeWriteParams<Value>,
+      ): Value {
+        return { ...params.value, id: this.id };
+      }
+    }
+
+    const scopedTo = (id: string) => {
+      const adapter = new TestAdapter([EXISTING], 'id', {
+        rowScope: { access: 'scoped', resolver: SetsKey },
+      });
+      attachRowScope(adapter, new SetsKey(id));
+      return adapter;
+    };
+
+    it.for<[string, (a: TestAdapter) => Promise<unknown>]>([
+      ['create', (a) => a.create({ id: 'row-2' })],
+      ['createMany', (a) => a.createMany([{ id: 'row-2' }])],
+    ])(
+      'is refused on %s when it names a stored row',
+      covers('REPOSITORY-SEC-004', async ([_name, write]) => {
+        const adapter = scopedTo(EXISTING.id);
+
+        await expect(write(adapter)).rejects.toThrow(
+          EntityAlreadyExistsException,
+        );
+        expect(adapter.written).toEqual([]);
+      }),
+    );
+
+    it(
+      'is refused on createMany when it gives two values the same new key',
+      covers('REPOSITORY-SEC-004', async () => {
+        const adapter = scopedTo('row-9');
+
+        await expect(
+          adapter.createMany([{ id: 'row-2' }, { id: 'row-3' }]),
+        ).rejects.toThrow(EntityAlreadyExistsException);
+        expect(adapter.written).toEqual([]);
+      }),
+    );
+  });
 
   describe('a primary key that is also a join column', () => {
     it(

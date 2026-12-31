@@ -1,5 +1,9 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
+import { type PlainLiteralObject } from '@nestjs/common';
+
+import { AppContextHost } from '@bitwild/nestjs-core';
+
 import { SoftDeletedImmutableException } from '../../exceptions/soft-deleted-immutable.exception.js';
 import { bindRepository } from '../repository-adapter.js';
 
@@ -83,8 +87,29 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
         ).rejects.toThrow(SoftDeletedImmutableException);
 
         expect(adapter.doFindOneCalls).toEqual([
-          expect.objectContaining({ withDeleted: true }),
+          {
+            where: { field: 'id', operator: 'eq', value: '1' },
+            withDeleted: true,
+            ctx: undefined,
+          },
         ]);
+        expect(adapter.doUpdateCalls + adapter.doReplaceCalls).toEqual(0);
+      }),
+    );
+
+    // The copy may be the stale one: the stored row was restored since.
+    it.for(['update', 'replace'])(
+      'is refused by %s when the row passed is, without reading the stored one',
+      covers('REPOSITORY-SEC-005', async (op) => {
+        adapter.findOneResult = liveEntity();
+
+        await expect(
+          op === 'update'
+            ? adapter.update(softDeletedEntity(), { name: 'x' })
+            : adapter.replace(softDeletedEntity(), { name: 'x' }),
+        ).rejects.toThrow(SoftDeletedImmutableException);
+
+        expect(adapter.doFindOneCalls).toEqual([]);
         expect(adapter.doUpdateCalls + adapter.doReplaceCalls).toEqual(0);
       }),
     );
@@ -99,6 +124,27 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
           : adapter.replace(liveEntity(), { name: 'x' }));
 
         expect(adapter.doUpdateCalls + adapter.doReplaceCalls).toEqual(1);
+      }),
+    );
+
+    // The ctx carries the caller's transaction, which the read must be in to
+    // be atomic with the write.
+    it.for<[string, (ctx: PlainLiteralObject) => Promise<TestEntity>]>([
+      ['update', (ctx) => adapter.update(liveEntity(), { name: 'x' }, { ctx })],
+      [
+        'replace',
+        (ctx) => adapter.replace(liveEntity(), { name: 'x' }, { ctx }),
+      ],
+      ['upsert', (ctx) => adapter.upsert({ id: '1', name: 'x' }, { ctx })],
+    ])(
+      'is looked for by %s with the caller’s ctx',
+      covers('REPOSITORY-SEC-005', async ([_op, write]) => {
+        const ctx = new AppContextHost();
+
+        await write(ctx);
+
+        expect(adapter.doFindOneCalls).toHaveLength(1);
+        expect(adapter.doFindOneCalls[0].ctx).toBe(ctx);
       }),
     );
   });
@@ -261,6 +307,12 @@ describe('RepositoryAdapter soft-deleted immutability', () => {
 
         expect(result).toBe(entity);
         expect(adapter.doSoftDeleteCalls).toEqual(0);
+        expect(adapter.doFindOneCalls).toEqual([
+          expect.objectContaining({
+            where: { field: 'id', operator: 'eq', value: '1' },
+            withDeleted: true,
+          }),
+        ]);
       }),
     );
 

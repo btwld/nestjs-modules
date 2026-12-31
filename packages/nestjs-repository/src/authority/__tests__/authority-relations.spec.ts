@@ -1773,6 +1773,55 @@ describe('authority over related rows', () => {
         }),
       );
 
+      it(
+        'should refuse a delete date a related row’s hook sets at that row’s write, after its parent’s',
+        covers('REPOSITORY-SEC-080', async () => {
+          @RepoHook()
+          class DeleteDateHook {
+            @BeforeCreate({ replace: true })
+            beforeCreate(line: PlainLiteralObject) {
+              return { ...line, dateDeleted: new Date() };
+            }
+          }
+          const { invoices, lines } = await start({}, [DeleteDateHook]);
+
+          const error = await invoices
+            .create({ ...INVOICE, lines: [LINE] }, { ctx: actorCtx(ADMIN) })
+            .catch((e: unknown) => e);
+
+          expect(error).toBeInstanceOf(DeleteDateWriteException);
+          expect(invoices.stored).toEqual([INVOICE]);
+          expect(lines.stored).toEqual([]);
+        }),
+      );
+
+      it.for(['createMany', 'update', 'upsert', 'replace'])(
+        'should write nothing on %s when a related row sets its delete date',
+        covers('REPOSITORY-SEC-080', async (op) => {
+          const { invoices, lines } = await seeded({});
+          const before = [[...invoices.stored], [...lines.stored]];
+          const options = { ctx: actorCtx(ADMIN) };
+          const data = {
+            ...INVOICE,
+            number: 'changed',
+            lines: [{ ...LINE, dateDeleted: new Date() }],
+          };
+
+          const error = await (
+            op === 'createMany'
+              ? invoices.createMany([{ ...data, id: 'inv-9' }], options)
+              : op === 'upsert'
+                ? invoices.upsert(data, options)
+                : op === 'update'
+                  ? invoices.update(INVOICE, data, options)
+                  : invoices.replace(INVOICE, data, options)
+          ).catch((e: unknown) => e);
+
+          expect(error).toBeInstanceOf(DeleteDateWriteException);
+          expect([invoices.stored, lines.stored]).toEqual(before);
+        }),
+      );
+
       it('should not count a delete’s columns against the rows a write sets', async () => {
         const { invoices, receipts } = await seeded({
           ...allow('role:clerk', INVOICE_TOKEN, ['update']),

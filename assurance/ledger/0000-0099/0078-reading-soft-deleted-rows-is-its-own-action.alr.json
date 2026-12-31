@@ -1,0 +1,61 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-069",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "Reading soft-deleted rows is its own action",
+  "context": "# Reading soft-deleted rows is its own action\n\n## Context and Problem Statement\n\nA read leaves soft-deleted rows out unless it sets `withDeleted`. Does being\nallowed to read an entity also allow reading its soft-deleted rows? If not,\nwhich columns may such a read name, and what happens when a hook or a row scope\nresolver turns `withDeleted` on after the caller's read was decided?\n\n## Decision Drivers\n\n- Soft delete and restore are already actions of their own.\n- The repository decides what a caller reaches, rather than each app.\n- The query a read runs is decided, not only the one the caller handed in.\n- A row scope resolver narrows a read; it never widens what a caller reaches.\n- A write that asks for several actions already gets only the columns all of\n  them allow.\n\n## Considered Options\n\n- Whether it is an action: anyone who may read an entity may read its\n  soft-deleted rows, or reading them is decided on its own.\n- Columns: those `read` allows, or those both actions allow.\n- A resolver that turns `withDeleted` on: decide it or refuse it, on every\n  entity or only where an authority decides the read.\n\n## Decision Outcome\n\nChosen: reading soft-deleted rows is its own action, `readSoftDeleted`, decided\nas well as `read`.\n\n- Both are decided on the entity and on each relation the read joins, the\n  junction of a many-to-many included.\n- The read may name, and returns, only the columns both allow. A column that\n  only `readSoftDeleted` leaves out is refused as `readSoftDeleted`.\n- When a hook turns `withDeleted` on, both are decided before the query runs,\n  as the caller.\n- On a governed entity, a resolver that turns it on is refused, because a\n  resolver only narrows.\n- An entity no authority governs is not decided, as for every other action, so\n  its resolver may turn it on.\n\n`CaslAuthority` knows the action, so rules may name the seven repository\nactions without declaring them.\n\nHanding `withDeleted` on is the repository's; bringing the soft-deleted rows\nback, joined ones too, is the adapter's.\n\n### Consequences\n\n- Good, because the soft-delete lifecycle is decided at every step, whoever\n  turns the option on, and an app that hides soft-deleted rows from some\n  readers need not gate the option itself.\n- Bad, because every set of rules must account for one more action, and each\n  read that sets the option takes one more decision.\n- Bad, because a write still tells its caller that the row it names is\n  soft-deleted: a write needs only its own action, and `readSoftDeleted`\n  governs what a read returns.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-030 (first decided 2026-11-18) and REPOSITORY-DEC-049 (first decided 2026-12-22) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-082",
+      "content": {
+        "text": "A read or count on a governed entity that sets withDeleted is decided for readSoftDeleted as well as read, on the entity and on each relation it joins, and may name only the columns both actions allow. A withDeleted a hook sets is decided the same way; a row scope resolver that sets it is refused with REPOSITORY_QUERY_ERROR. A refusal is AUTHORITY_REFUSED_ERROR (403).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.find",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findOne",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.count",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findAndCount"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-FEAT-032",
+      "content": {
+        "text": "A read or count with withDeleted hands the adapter withDeleted for the entity and with every relation it joins. Including the soft-deleted rows, the entity’s and its joined relations’, is the adapter’s, checked by its conformance run.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/interfaces/repository-options.interface.ts#RepositoryFindOneOptions"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-043",
+          "REPOSITORY-SEC-082"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-OPT-026",
+      "content": {
+        "text": "The app option `CaslAuthority.actions` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-028). When it is absent: Rules may name only the seven repository actions.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "REPOSITORY-DEC-056",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a12cefbc77d0ec69bc1389823594d0f7de7ce097af3b109070a31b721798bc93"
+    }
+  ]
+}

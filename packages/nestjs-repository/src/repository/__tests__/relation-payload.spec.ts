@@ -484,6 +484,33 @@ describe('relations in write payloads', () => {
         expect(repo.removed).toEqual([]);
       }),
     );
+
+    // Data is checked after hooks and again after the resolver, so a resolver
+    // setting the named key does not hide that a hook moved the write.
+    it.for(NAMING_WRITES.filter(([op]) => op === 'update' || op === 'replace'))(
+      'does not undo on %s a key a hook changed',
+      covers('REPOSITORY-SEC-003', async ([_op, write]) => {
+        class ChangesKeyInHooks extends RecordingRepositoryFixture {
+          protected override async runHooks<T>(
+            _methodKey: Parameters<RecordingRepositoryFixture['runHooks']>[0],
+            payload: T,
+          ): Promise<T> {
+            return { ...payload, id: 'e7' };
+          }
+        }
+        const repo = new ChangesKeyInHooks('employees');
+        bindRepository(repo, {
+          rowScope: { access: 'scoped', resolver: ChangesKey },
+        });
+        attachRowScope(repo, new ChangesKey());
+
+        // The resolver sets every row's key to this one.
+        await expect(write(repo, { id: 'e9' })).rejects.toThrow(
+          PrimaryKeyImmutableException,
+        );
+        expect(repo.written).toEqual([]);
+      }),
+    );
   });
 
   /**

@@ -90,8 +90,9 @@ RepositoryModule.forRoot({
 - Leave `fields` off rules for `delete`, `softDelete` and `restore`: they are
   decided for the whole row, and a rule that has them fails every call of that
   actor with the same 500 (REPOSITORY-SEC-083).
-- Reading with `withDeleted` needs `readSoftDeleted` as well as `read`
-  (REPOSITORY-SEC-082).
+- Reading with `withDeleted` needs `readSoftDeleted` as well as `read`, on the
+  entity and on each governed one it joins, and returns only the columns both
+  allow (REPOSITORY-SEC-082).
 - An operation of your own, such as voiding an invoice, goes on the write:
   `update(row, data, { ctx, action: 'void' })`. The actor then needs both
   `update` and `void` (REPOSITORY-SEC-019). Declare the name:

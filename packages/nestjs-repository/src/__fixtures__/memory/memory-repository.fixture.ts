@@ -148,9 +148,13 @@ export class MemoryRepositoryFixture<
   }
 
   protected async doDeleteMany(entities: Entity[]): Promise<Entity[]> {
-    const removed: Entity[] = [];
+    const removed = entities.map((entity) =>
+      this.copy(this.rows[this.require(entity)]),
+    );
+    // A row named twice is deleted once.
     for (const entity of entities) {
-      removed.push(await this.doDelete(entity));
+      const index = this.indexOf(entity);
+      if (index !== -1) this.rows.splice(index, 1);
     }
     return removed;
   }

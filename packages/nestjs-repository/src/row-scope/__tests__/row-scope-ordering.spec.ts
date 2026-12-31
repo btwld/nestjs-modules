@@ -320,46 +320,69 @@ describe('row scope ordering guarantees', () => {
       );
     });
 
-    it('is decided from the stored row, not the caller’s copy', async () => {
-      // The caller's copy says live; the stored row was deleted since.
-      repo.existing = row({ dateDeleted: new Date() });
+    it(
+      'is decided from the stored row, not the caller’s copy',
+      covers('REPOSITORY-SEC-039', async () => {
+        // The caller's copy says live; the stored row was deleted since.
+        repo.existing = row({ dateDeleted: new Date() });
 
-      await repo.restore(row());
+        await repo.restore(row());
 
-      expect(repo.adapterCalls.map(({ operation }) => operation)).toEqual([
-        RowScopeOperation.RESTORE,
-      ]);
-    });
+        expect(repo.findOneCalls).toEqual([
+          expect.objectContaining({
+            where: { field: 'id', operator: 'eq', value: 'row-1' },
+            withDeleted: true,
+          }),
+        ]);
+        expect(repo.adapterCalls.map(({ operation }) => operation)).toEqual([
+          RowScopeOperation.RESTORE,
+        ]);
+      }),
+    );
   });
 
-  describe('upsert onto a soft-deleted row', () => {
-    it('is refused once the resolver lets it through', async () => {
-      repo.existing = row({ dateDeleted: new Date() });
+  describe('a write onto a soft-deleted row', () => {
+    // The row passed was read live; the stored one was soft deleted since.
+    const writes: [string, (target: TestAdapter) => Promise<unknown>][] = [
+      ['update', (target) => target.update(row(), { name: 'next' })],
+      ['replace', (target) => target.replace(row(), { name: 'next' })],
+      ['upsert', (target) => target.upsert({ id: 'row-1', name: 'next' })],
+    ];
 
-      await expect(repo.upsert({ id: 'row-1', name: 'next' })).rejects.toThrow(
-        SoftDeletedImmutableException,
-      );
-      expect(repo.adapterCalls).toEqual([]);
-    });
+    it.for(writes)(
+      '%s is refused once the resolver lets it through',
+      covers('REPOSITORY-SEC-005', async ([_name, write]) => {
+        repo.existing = row({ dateDeleted: new Date() });
 
-    it("lets the resolver refuse first, so it can't reveal a foreign row", async () => {
-      class NotFound extends PassthroughRowScope {
-        scopeWrite<Value extends PlainLiteralObject>(): Value {
-          throw new RuntimeException({
-            message: 'Row not found',
-            httpStatus: 404,
-          });
+        await expect(write(repo)).rejects.toThrow(
+          SoftDeletedImmutableException,
+        );
+        expect(rowScope.writes).toHaveLength(1);
+        expect(repo.adapterCalls).toEqual([]);
+      }),
+    );
+
+    it.for(writes)(
+      "%s lets the resolver refuse first, so it can't reveal a foreign row",
+      covers('REPOSITORY-SEC-005', async ([_name, write]) => {
+        class NotFound extends PassthroughRowScope {
+          scopeWrite<Value extends PlainLiteralObject>(): Value {
+            throw new RuntimeException({
+              message: 'Row not found',
+              httpStatus: 404,
+            });
+          }
         }
-      }
-      const scopedRepo = new TestAdapter('rows');
-      bindRepository(scopedRepo, { rowScope: scopedTo(NotFound) });
-      attachRowScope(scopedRepo, new NotFound());
-      scopedRepo.existing = row({ dateDeleted: new Date() });
+        const scopedRepo = new TestAdapter('rows');
+        bindRepository(scopedRepo, { rowScope: scopedTo(NotFound) });
+        attachRowScope(scopedRepo, new NotFound());
+        scopedRepo.existing = row({ dateDeleted: new Date() });
 
-      await expect(
-        scopedRepo.upsert({ id: 'row-1', name: 'next' }),
-      ).rejects.toMatchObject({ httpStatus: 404 });
-    });
+        await expect(write(scopedRepo)).rejects.toMatchObject({
+          httpStatus: 404,
+        });
+      }),
+    );
   });
 
   describe("upsert's target lookup", () => {

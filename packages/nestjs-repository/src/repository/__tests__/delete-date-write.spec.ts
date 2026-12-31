@@ -48,6 +48,31 @@ const WRITES: [
   ['upsert', (repo, data) => repo.upsert({ id: 'e2', ...data })],
 ];
 
+/** Writes `value` over the delete date of every row it is handed. */
+class WritesDeleteDate implements RowScopeInterface {
+  constructor(private readonly value: Date | null) {}
+
+  scopeQuery<Options extends { where?: WhereClause }>(
+    params: RowScopeQueryParams<Options>,
+  ): Options {
+    return params.options;
+  }
+  scopeWrite<Value extends PlainLiteralObject>(
+    params: RowScopeWriteParams<Value>,
+  ): Value {
+    return { ...params.value, dateDeleted: this.value };
+  }
+}
+
+function scopedTo(resolver: WritesDeleteDate): SoftDeletingRepository {
+  const repo = new SoftDeletingRepository('employees');
+  bindRepository(repo, {
+    rowScope: { access: 'scoped', resolver: WritesDeleteDate },
+  });
+  attachRowScope(repo, resolver);
+  return repo;
+}
+
 async function refusal(write: Promise<unknown>): Promise<unknown> {
   return write.then(
     () => undefined,
@@ -96,29 +121,47 @@ describe('a delete date in the data of a write', () => {
     expect(repo.written).toEqual([{ id: 'e2', name: 'x', dateDeleted: null }]);
   });
 
-  /** The resolver's value goes to the adapter, so it is checked too. */
-  it(
-    'refuses a delete date a row-scope resolver sets',
-    covers('REPOSITORY-SEC-080', async () => {
-      class SetsDeleteDate implements RowScopeInterface {
-        scopeQuery<Options extends { where?: WhereClause }>(
-          params: RowScopeQueryParams<Options>,
-        ): Options {
-          return params.options;
-        }
-        scopeWrite<Value extends PlainLiteralObject>(
-          params: RowScopeWriteParams<Value>,
-        ): Value {
-          return { ...params.value, dateDeleted: deletedAt };
+  it.for(WRITES)(
+    '%s: refuses a delete date a hook sets',
+    covers('REPOSITORY-SEC-080', async ([_name, write]) => {
+      class SetsDeleteDateInHooks extends SoftDeletingRepository {
+        protected override async runHooks<T>(
+          _methodKey: Parameters<SoftDeletingRepository['runHooks']>[0],
+          payload: T,
+        ): Promise<T> {
+          const rows: unknown[] = Array.isArray(payload) ? payload : [payload];
+          for (const row of rows) Object.assign(Object(row), { dateDeleted });
+          return payload;
         }
       }
-      const repo = new SoftDeletingRepository('employees');
-      bindRepository(repo, {
-        rowScope: { access: 'scoped', resolver: SetsDeleteDate },
-      });
-      attachRowScope(repo, new SetsDeleteDate());
+      const dateDeleted = deletedAt;
+      const repo = new SetsDeleteDateInHooks('employees');
+      bindRepository(repo, {});
 
-      expectRefused(await refusal(repo.create({ id: 'e2', name: 'x' })));
+      expectRefused(await refusal(write(repo, { name: 'x' })));
+      expect(repo.written).toEqual([]);
+    }),
+  );
+
+  /** The resolver's value goes to the adapter, so it is checked too. */
+  it.for(WRITES)(
+    '%s: refuses a delete date a row-scope resolver sets',
+    covers('REPOSITORY-SEC-080', async ([_name, write]) => {
+      const repo = scopedTo(new WritesDeleteDate(deletedAt));
+
+      expectRefused(await refusal(write(repo, { name: 'x' })));
+      expect(repo.written).toEqual([]);
+    }),
+  );
+
+  it.for(WRITES)(
+    '%s: refuses a delete date in the data though the resolver would clear it',
+    covers('REPOSITORY-SEC-080', async ([_name, write]) => {
+      const repo = scopedTo(new WritesDeleteDate(null));
+
+      expectRefused(
+        await refusal(write(repo, { name: 'x', dateDeleted: deletedAt })),
+      );
       expect(repo.written).toEqual([]);
     }),
   );

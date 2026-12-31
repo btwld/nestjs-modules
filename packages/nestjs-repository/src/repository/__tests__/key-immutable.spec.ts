@@ -287,6 +287,53 @@ describe('primary key immutability on update and replace', () => {
     );
   });
 
+  // A date or binary key can be changed without replacing it, so the row a
+  // hook is handed shares it with the caller's row even when copied.
+  describe('a hook that changes a key’s own value', () => {
+    class InPlaceAdapter extends TestAdapter {
+      protected override async runHooks<T>(
+        _methodKey: Parameters<TestAdapter['runHooks']>[0],
+        payload: T,
+      ): Promise<T> {
+        const rows: unknown[] = Array.isArray(payload) ? payload : [payload];
+        for (const row of rows) {
+          const key: unknown =
+            row && typeof row === 'object' ? Reflect.get(row, 'id') : undefined;
+          if (key instanceof Date) key.setTime(2000);
+          if (key instanceof Uint8Array) key[0] = 9;
+        }
+        return payload;
+      }
+    }
+
+    const keys: [string, () => unknown][] = [
+      ['date', () => new Date(1000)],
+      ['binary', () => new Uint8Array([1, 2])],
+    ];
+    const removals: [string, (a: TestAdapter, e: Row) => Promise<unknown>][] = [
+      ['delete', (a, e) => a.delete(e)],
+      ['deleteMany', (a, e) => a.deleteMany([e])],
+      ['softDelete', (a, e) => a.softDelete(e)],
+      ['restore', (a, e) => a.restore(e)],
+    ];
+
+    it.for(
+      removals.flatMap(([op, run]) =>
+        keys.map(([kind, key]) => ({ op, run, kind, key })),
+      ),
+    )(
+      'is refused on $op of a row with a $kind key',
+      covers('REPOSITORY-SEC-003', async ({ run, key }) => {
+        const adapter = new InPlaceAdapter();
+
+        await expect(run(adapter, { ...EXISTING, id: key() })).rejects.toThrow(
+          PrimaryKeyImmutableException,
+        );
+        expect(adapter.removed).toEqual([]);
+      }),
+    );
+  });
+
   describe('a hook that rewrites the primary key', () => {
     // The guard runs inside the permeator's callback, so it sees the payload
     // hooks produced rather than the one the caller passed. A hook is trusted

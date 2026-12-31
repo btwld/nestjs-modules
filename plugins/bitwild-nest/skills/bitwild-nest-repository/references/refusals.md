@@ -41,11 +41,11 @@ The message lists every failure of its kind, naming each entity by its key.
 | `CASCADE_WRITE_REFUSED_ERROR` | 400, 409 | A cascaded list must be an array of objects, and a to-one an object or `null`. 409: a to-one has more than one stored row |
 | `REPOSITORY_QUERY_ERROR` | 400 | The message says which. Often a filter or sort on a relation missing from `join`, a sort through a list, a join into scoped rows, or a filter with more than 50 `or` branches |
 | `REPOSITORY_QUERY_ERROR` | 500 | Something underneath failed. The log has the message |
-| `ENTITY_ALREADY_EXISTS_ERROR` | 409 | `create` with a stored key. Use `upsert`, or let the database generate the key |
+| `ENTITY_ALREADY_EXISTS_ERROR` | 409 | `create` with a stored key, or a `createMany` naming one key twice. Use `upsert`, or let the database generate the key |
 | `ENTITY_NOT_FOUND_ERROR` | 404 | The row isn't in the caller's scope for writing, or it went away after it was read |
 | `REPOSITORY_WRITE_REFUSED_ERROR` | 400, 500 | The message says what is missing. 400: an `upsert` on a scoped entity needs its whole key. 500: the row passed lacks its key, version or delete date |
 | `OPTIMISTIC_LOCK_CONFLICT_ERROR` | 409 | Someone else changed the row. Read it again and reapply the change; don't overwrite |
-| `SOFT_DELETED_IMMUTABLE_ERROR` | 409 | `restore` the row before changing it |
+| `SOFT_DELETED_IMMUTABLE_ERROR` | 409 | Read the row again. If it is still soft-deleted, `restore` it before changing it |
 | `DELETE_DATE_WRITE_REFUSED_ERROR` | 400 | Use `softDelete()` |
 | `PRIMARY_KEY_IMMUTABLE_ERROR` | 400 | A key can't change. Leave `id` out of the changes |
 | `ACTIVITY_WRITE_FAILED_ERROR` | varies | The change's history record couldn't be stored. Outside a transaction, the change itself was kept |

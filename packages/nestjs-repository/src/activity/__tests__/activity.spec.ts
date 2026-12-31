@@ -107,6 +107,14 @@ class ActorHook {
   }
 }
 
+/** Leaves every record out of what the store writes. */
+@RepoHook()
+class DropsRecordsHook {
+  @BeforeCreateMany() drop(): DeepPartial<ActivityFixture>[] {
+    return [];
+  }
+}
+
 /** Adds a column the caller did not name to every widget update. */
 @RepoHook()
 class PaintHook {
@@ -159,7 +167,7 @@ describe('activity', () => {
     await moduleRef?.close();
   });
 
-  describe('one record per stored row a write altered', () => {
+  describe('one record for each row a write names or returns', () => {
     beforeEach(() => start([widgets({ store: ACTIVITY_TOKEN }), STORE]));
 
     it(
@@ -189,7 +197,7 @@ describe('activity', () => {
 
     it(
       'records an update with the columns its payload named, less the key',
-      covers('REPOSITORY-INV-007', async () => {
+      covers(['REPOSITORY-INV-007', 'REPOSITORY-SEC-058'], async () => {
         const widget = await widgetRepo.create({ name: 'a' });
         await widgetRepo.update(widget, { id: widget.id, name: 'b' });
 
@@ -204,8 +212,26 @@ describe('activity', () => {
     );
 
     it(
+      'records an update that changes nothing, with the columns it named',
+      covers('REPOSITORY-SEC-058', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        await widgetRepo.update(widget, { name: 'a' });
+        await widgetRepo.update(widget, {});
+
+        expect(
+          store.stored
+            .slice(1)
+            .map(({ operation, changed }) => [operation, changed]),
+        ).toEqual([
+          ['update', ['name']],
+          ['update', []],
+        ]);
+      }),
+    );
+
+    it(
       'records an upsert with the columns its payload named, less the key',
-      covers('REPOSITORY-INV-007', async () => {
+      covers(['REPOSITORY-INV-007', 'REPOSITORY-SEC-058'], async () => {
         const widget = await widgetRepo.create({ name: 'a' });
         await widgetRepo.upsert({ id: widget.id, color: 'blue' });
 
@@ -217,22 +243,25 @@ describe('activity', () => {
 
     it(
       'records a replace with every own column of the replaced row',
-      covers(['REPOSITORY-INV-007', 'REPOSITORY-FEAT-012'], async () => {
-        const widget = await widgetRepo.create({ name: 'a' });
-        await widgetRepo.replace(widget, { name: 'b', color: 'blue' });
+      covers(
+        ['REPOSITORY-INV-007', 'REPOSITORY-FEAT-012', 'REPOSITORY-SEC-058'],
+        async () => {
+          const widget = await widgetRepo.create({ name: 'a' });
+          await widgetRepo.replace(widget, { name: 'b', color: 'blue' });
 
-        expect(store.stored[1]).toEqual(
-          expect.objectContaining({
-            operation: 'replace',
-            changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
-          }),
-        );
-      }),
+          expect(store.stored[1]).toEqual(
+            expect.objectContaining({
+              operation: 'replace',
+              changed: ['id', 'name', 'color', 'secret', 'dateDeleted'],
+            }),
+          );
+        },
+      ),
     );
 
     it(
       'records a delete with no changed columns',
-      covers('REPOSITORY-INV-007', async () => {
+      covers(['REPOSITORY-INV-007', 'REPOSITORY-SEC-058'], async () => {
         const widget = await widgetRepo.create({ name: 'a' });
         await widgetRepo.delete(widget);
 
@@ -249,22 +278,25 @@ describe('activity', () => {
 
     it(
       'records a soft delete and a restore by the delete-date column',
-      covers(['REPOSITORY-INV-007', 'REPOSITORY-FEAT-015'], async () => {
-        const widget = await widgetRepo.create({ name: 'a' });
-        const deleted = await widgetRepo.softDelete(widget);
-        await widgetRepo.restore(deleted);
+      covers(
+        ['REPOSITORY-INV-007', 'REPOSITORY-FEAT-015', 'REPOSITORY-SEC-058'],
+        async () => {
+          const widget = await widgetRepo.create({ name: 'a' });
+          const deleted = await widgetRepo.softDelete(widget);
+          await widgetRepo.restore(deleted);
 
-        expect(store.stored.slice(1)).toEqual([
-          expect.objectContaining({
-            operation: 'softDelete',
-            changed: ['dateDeleted'],
-          }),
-          expect.objectContaining({
-            operation: 'restore',
-            changed: ['dateDeleted'],
-          }),
-        ]);
-      }),
+          expect(store.stored.slice(1)).toEqual([
+            expect.objectContaining({
+              operation: 'softDelete',
+              changed: ['dateDeleted'],
+            }),
+            expect.objectContaining({
+              operation: 'restore',
+              changed: ['dateDeleted'],
+            }),
+          ]);
+        },
+      ),
     );
 
     it(
@@ -294,6 +326,24 @@ describe('activity', () => {
     );
 
     it(
+      'records a row a deleteMany names twice, twice',
+      covers('REPOSITORY-SEC-058', async () => {
+        const widget = await widgetRepo.create({ name: 'a' });
+        await widgetRepo.deleteMany([widget, widget]);
+
+        expect(widgetRepo.stored).toEqual([]);
+        expect(
+          store.stored
+            .slice(1)
+            .map(({ operation, recordId }) => [operation, recordId]),
+        ).toEqual([
+          ['delete', widget.id],
+          ['delete', widget.id],
+        ]);
+      }),
+    );
+
+    it(
       'records nothing for a read, a refused write, or an already soft-deleted row',
       covers('REPOSITORY-SEC-058', async () => {
         const widget = await widgetRepo.create({ name: 'a' });
@@ -313,8 +363,8 @@ describe('activity', () => {
       }),
     );
 
-    // A restore always writes, so it is always recorded: the row handed in
-    // cannot say whether the stored row was deleted.
+    // Whether there is anything to restore is read from the stored row, so a
+    // copy that still says live restores it and is recorded.
     it('records a restore handed a copy of the row from before it was deleted', async () => {
       const widget = await widgetRepo.create({ name: 'a' });
       await widgetRepo.softDelete(widget);
@@ -483,6 +533,24 @@ describe('activity', () => {
         await widgetRepo.create({ name: 'a' });
 
         expect(store.stored[0]?.actorId).toEqual('user-1');
+      }),
+    );
+
+    it(
+      'does not record what a hook on the store leaves out',
+      covers('REPOSITORY-SEC-058', async () => {
+        await start(
+          [
+            widgets({ store: ACTIVITY_TOKEN }),
+            { ...STORE, hooks: [DropsRecordsHook] },
+          ],
+          [DropsRecordsHook],
+        );
+
+        await widgetRepo.create({ name: 'a' });
+
+        expect(widgetRepo.stored).toHaveLength(1);
+        expect(store.stored).toEqual([]);
       }),
     );
 
