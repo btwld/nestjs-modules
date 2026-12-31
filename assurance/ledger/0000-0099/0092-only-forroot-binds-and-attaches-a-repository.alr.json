@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-083",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "Only forRoot binds and attaches a repository",
+  "context": "# Only forRoot binds and attaches a repository\n\n## Context and Problem Statement\n\nAn entity's row scope and authority are declared in `forRoot`. The declaration holds\nonly if the repository runs with what was declared. Who may bind a repository, and\nattach its resolver and its authority?\n\n## Decision Drivers\n\n- The repository owns each check, so nothing outside the package may swap one.\n- When the declared resolver or authority is request-scoped it is not built at\n  startup, so a startup check cannot compare what is attached with it.\n\n## Considered Options\n\n- Keep binding and attaching inside the package, record on each attachment the\n  declaration it was made from, and check that at startup.\n- Leave them public, and check at startup only that something is attached.\n\n## Decision Outcome\n\nChosen option: the first. What the check compares is the declaration, not the\ninstance, so it holds whether the declared class is a singleton or is made\nrequest-scoped by something it injects. Either way, startup fails unless `forRoot`\nattached it.\n\nA transaction factory that was never registered fails startup too, and is\nREPOSITORY-INV-034's.\n\n### Consequences\n\n- Good, because an entity declared scoped or governed never starts without its\n  resolver or its authority.\n- Bad, because an adapter's tests can't bind a repository by hand. They start it\n  through `forRoot`, as an app does.\n- Bad, because a resolver or an authority can't be request-scoped. A resolver reads\n  the caller from the scope each call hands it, and an authority from `ctx`.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-047 (first decided 2026-12-08) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-073",
+      "content": {
+        "text": "When the module initializes, startup fails if the repositories were never bound, or if a scoped entity's resolver or a governed entity's authority was not attached by forRoot from its declaration, as when it depends on something request-scoped. Only forRoot binds a repository or attaches its resolver and authority.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.onModuleInit",
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.getBinding",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachedFromDeclarations",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#bindRepository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:bf2bd71d86bf8a355418304e05bfa32c33031c7b2ab42ce15535ef4a1f65a913"
+    }
+  ]
+}

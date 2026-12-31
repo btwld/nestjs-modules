@@ -393,7 +393,8 @@ JavaScript number, `'uuid'` for a UUID, `'string'` for other text. Report a
 kind only when the column's declaration settles it, and leave it out for
 anything else, such as a date, JSON, or a decimal held as a string. Code
 reading the metadata may check values by it. The adapter conformance suite
-checks the kinds an adapter reports.
+checks the number and text kinds an adapter reports; check UUID columns in
+your own tests.
 
 Setting `isRemoveDate: true` on a column declares that your adapter supports soft
 delete for that entity. The column holds a `Date` once set and `null` until
@@ -874,10 +875,15 @@ A to-one relation names the one row the entity has: its payload updates that
 row (replaces it, on a `replace` or `upsert`), or creates it if there is
 none, and `null` deletes it. A payload with a
 different key is refused by the related repository
-(`PrimaryKeyImmutableException`). A to-one with more than one stored row is
-refused with `CascadeWriteException` (`409`), whose message says how many
-rows it found. A soft-deleted row is not the one
+(`PrimaryKeyImmutableException`). A soft-deleted row is not the one
 the entity has, so a new one is created beside it.
+
+A to-one with more than one stored row is refused with
+`CascadeWriteException` (`409`), whose message says how many rows it found:
+the repository doesn't choose one to write or, for `null`, to delete. The
+entity itself is written by then, so run the write in a transaction. A unique
+index on the foreign key prevents a second row. If the related rows are soft
+deleted, leave deleted ones out of the index.
 
 A `create`, `update`, `replace` or `upsert` returns the entity with the related
 rows that call wrote — for an `update`, only the rows the payload listed, not
@@ -948,6 +954,7 @@ A read reaches another table only through a relation it names in `join`:
 | a `Where.rel()` filter or relation sort on a field that is not a column of the related entity | refused with `UnknownColumnException` (`400`) |
 | a relation sort on a to-many relation | refused (`400`); a row holds many related rows, so there is no one value to sort it by |
 | a sort direction other than `ASC` or `DESC` | refused (`400`) |
+| `select: []` | the same as no `select`, so not "no columns" |
 | own columns in `within`, with no `select` | each row holds only those columns |
 | `within` with a `select` that names columns | `select` wins; `within` narrows nothing, though its names are still checked |
 | a non-column in `within` | refused with `UnknownColumnException` (`400`) |
@@ -1698,7 +1705,9 @@ interface TransactionalOptions {
 - **`readOnly`** -- always roll back, for read-only operations (default: `false`)
 - **`timeout`** -- transaction timeout in milliseconds
 
-Method-level `@Transactional()` overrides class-level settings.
+A method's own `@Transactional()` replaces its class's settings. They are not
+merged: a method with `@Transactional()` in a read-only class commits. The
+call still runs in one transaction.
 Pass `false` to disable transactions for a specific method.
 
 `@Transactional()` also works on RPC message handlers (preview). In a
@@ -3114,6 +3123,11 @@ cycle, none of them is in effect, so it throws
 ```ts
 const effective = await resolveCorrectionChain(items, original, { ctx });
 ```
+
+A chain longer than `maxDepth` corrections (default 100) throws
+`CorrectionChainDepthException`. Both are a `500`: the stored records are at
+fault, not the request. An append-only record can't be changed through the
+repository, so a stored cycle has to be repaired outside it.
 
 Lineage points **forward only**: the original can't be updated, so it can't
 get a `supersededBy` column. Find out whether a record has been superseded

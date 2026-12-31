@@ -16,6 +16,7 @@ import {
   bigint,
   boolean,
   char,
+  customType,
   integer,
   jsonb,
   numeric,
@@ -38,6 +39,13 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 import { buildColumns, buildUrn } from '../drizzle-metadata.js';
+
+/** An integer column the entity holds as a `Date`. */
+const convertedNumber = customType<{ data: Date; driverData: number }>({
+  dataType: () => 'integer',
+  toDriver: (value) => value.getTime(),
+  fromDriver: (value) => new Date(value),
+});
 
 describe('drizzle metadata', () => {
   describe('buildUrn', () => {
@@ -132,6 +140,9 @@ describe('drizzle metadata', () => {
           boolean: boolean(),
           timestamp: timestamp(),
           json: jsonb(),
+          numbers: integer().array(),
+          texts: text().array(),
+          converted: convertedNumber(),
         }),
         {
           serial: 'number',

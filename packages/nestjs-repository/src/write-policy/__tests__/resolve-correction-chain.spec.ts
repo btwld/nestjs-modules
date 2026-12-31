@@ -2,7 +2,20 @@ import { covers } from '@tsyche/assurance-ledger/covers';
 
 import { type PlainLiteralObject } from '@nestjs/common';
 
+import { AppContextHost } from '@bitwild/nestjs-core';
+
+import { columnFixture } from '../../__fixtures__/column-metadata.fixture.js';
+import { MemoryRepositoryFixture } from '../../__fixtures__/memory/memory-repository.fixture.js';
+import {
+  OrderRowScopeFixture,
+  type TenantScopeFixture,
+} from '../../__fixtures__/memory/order-row-scope.fixture.js';
 import { type RepositoryInterface } from '../../repository/interfaces/repository.interface.js';
+import {
+  attachRowScope,
+  bindRepository,
+} from '../../repository/repository-adapter.js';
+import { RowScopeCtx } from '../../row-scope/interfaces/row-scope-context.interface.js';
 import { CorrectionChainCycleException } from '../exceptions/correction-chain-cycle.exception.js';
 import { CorrectionChainDepthException } from '../exceptions/correction-chain-depth.exception.js';
 import {
@@ -14,6 +27,12 @@ interface Item extends CorrectionChainRecord {
   id: string;
   correctedId: string | null;
   amount: string;
+}
+
+class ScopedItem implements CorrectionChainRecord {
+  declare id: string;
+  declare correctedId: string | null;
+  declare tenantId: string;
 }
 
 const item = (
@@ -90,35 +109,86 @@ describe('resolveCorrectionChain', () => {
     }),
   );
 
-  it('forwards the caller ctx on every read, so the chain joins their transaction and scope', async () => {
-    const rows = [item('a', null, '100.00'), item('b', 'a', '90.00')];
-    const { repository, reads } = repositoryOf(rows);
-    const ctx = { marker: 'caller' };
+  it(
+    'forwards the caller ctx on every read, so the chain joins their transaction and scope',
+    covers('REPOSITORY-SEC-066', async () => {
+      const rows = [item('a', null, '100.00'), item('b', 'a', '90.00')];
+      const { repository, reads } = repositoryOf(rows);
+      const ctx = { marker: 'caller' };
 
-    await resolveCorrectionChain(repository, rows[0], { ctx });
+      await resolveCorrectionChain(repository, rows[0], { ctx });
 
-    expect(reads.length).toBeGreaterThan(0);
-    for (const read of reads) {
-      expect(read.ctx).toBe(ctx);
-    }
-  });
+      expect(reads).toHaveLength(2);
+      for (const read of reads) {
+        expect(read.ctx).toBe(ctx);
+      }
+    }),
+  );
 
   /**
    * Row scope applies to the resolver's own reads, so a correction the caller
    * cannot see stops the chain rather than being reported as existing.
    */
-  it('stops at the last record the caller can see', async () => {
-    const rows = [
-      item('a', null, '100.00'),
-      item('b', 'a', '90.00'),
-      item('c', 'b', '95.00'),
-    ];
-    const { repository } = repositoryOf(rows, (row) => row.id !== 'c');
+  it(
+    'stops at the last record the caller can see',
+    covers('REPOSITORY-SEC-066', async () => {
+      const rows = [
+        item('a', null, '100.00'),
+        item('b', 'a', '90.00'),
+        item('c', 'b', '95.00'),
+      ];
+      const { repository } = repositoryOf(rows, (row) => row.id !== 'c');
 
-    const effective = await resolveCorrectionChain(repository, rows[0]);
+      const effective = await resolveCorrectionChain(repository, rows[0]);
 
-    expect(effective.id).toBe('b');
-  });
+      expect(effective.id).toBe('b');
+    }),
+  );
+
+  it(
+    'follows a correction only for a caller whose row scope reaches it',
+    covers('REPOSITORY-SEC-066', async () => {
+      const ctxFor = (scope: TenantScopeFixture) => {
+        const ctx = new AppContextHost();
+        ctx.defineOverlay(RowScopeCtx, scope, { immutable: true });
+        return ctx;
+      };
+      const acme = ctxFor({ tenantId: 'acme' });
+      const globex = ctxFor({ tenantId: 'globex' });
+      const admin = ctxFor({ tenantId: 'acme', role: 'admin' });
+
+      const items = new MemoryRepositoryFixture<ScopedItem>('items', {
+        name: 'ScopedItem',
+        type: ScopedItem,
+        urn: 'urn:memory:ScopedItem',
+        columns: [
+          columnFixture('id', { isPrimary: true }),
+          columnFixture('correctedId'),
+          columnFixture('tenantId'),
+        ],
+        relations: [],
+      });
+      bindRepository(items, {
+        rowScope: { access: 'scoped', resolver: OrderRowScopeFixture },
+      });
+      attachRowScope(items, new OrderRowScopeFixture());
+
+      const original = await items.create(
+        { id: 'a', correctedId: null },
+        { ctx: acme },
+      );
+      await items.create({ id: 'b', correctedId: 'a' }, { ctx: acme });
+      await items.create({ id: 'c', correctedId: 'b' }, { ctx: globex });
+
+      const effective = await Promise.all(
+        [acme, admin].map((ctx) =>
+          resolveCorrectionChain(items, original, { ctx }),
+        ),
+      );
+
+      expect(effective.map(({ id }) => id)).toEqual(['b', 'c']);
+    }),
+  );
 
   describe('cycles', () => {
     /**
@@ -140,6 +210,7 @@ describe('resolveCorrectionChain', () => {
 
         expect(error).toBeInstanceOf(CorrectionChainCycleException);
         expect(error).toMatchObject({
+          errorCode: 'CORRECTION_CHAIN_CYCLE_ERROR',
           context: { recordId: 'a', repeatedId: 'a' },
         });
         expect(reads).toHaveLength(2);
@@ -163,16 +234,42 @@ describe('resolveCorrectionChain', () => {
         item(`r${i}`, i === 0 ? null : `r${i - 1}`, '1.00'),
       );
 
-    it('resolves a chain of exactly maxDepth corrections', async () => {
-      const rows = chainOf(4);
-      const { repository } = repositoryOf(rows);
+    it(
+      'resolves a chain of exactly maxDepth corrections',
+      covers('REPOSITORY-SEC-066', async () => {
+        const rows = chainOf(4);
+        const { repository } = repositoryOf(rows);
 
-      const effective = await resolveCorrectionChain(repository, rows[0], {
-        maxDepth: 3,
-      });
+        const effective = await resolveCorrectionChain(repository, rows[0], {
+          maxDepth: 3,
+        });
 
-      expect(effective.id).toBe('r3');
-    });
+        expect(effective.id).toBe('r3');
+      }),
+    );
+
+    it(
+      'follows up to 100 corrections when no maxDepth is given',
+      covers('REPOSITORY-SEC-066', async () => {
+        const most = chainOf(101);
+        const tooMany = chainOf(102);
+
+        const effective = await resolveCorrectionChain(
+          repositoryOf(most).repository,
+          most[0],
+        );
+        const error = await resolveCorrectionChain(
+          repositoryOf(tooMany).repository,
+          tooMany[0],
+        ).catch((caught: unknown) => caught);
+
+        expect(effective.id).toBe('r100');
+        expect(error).toBeInstanceOf(CorrectionChainDepthException);
+        expect(error).toMatchObject({
+          errorCode: 'CORRECTION_CHAIN_DEPTH_ERROR',
+        });
+      }),
+    );
 
     /**
      * Returning `r3` here would present a superseded record as the one in

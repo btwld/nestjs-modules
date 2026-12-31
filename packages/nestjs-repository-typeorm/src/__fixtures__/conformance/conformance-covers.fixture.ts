@@ -7,14 +7,22 @@ import {
 
 /** The adapter-contract claims each conformance section checks. */
 const SECTION_CLAIMS: Readonly<Record<string, readonly string[]>> = {
-  metadata: ['REPOSITORY-SEC-077', 'REPOSITORY-FEAT-016'],
+  metadata: [
+    'REPOSITORY-SEC-077',
+    'REPOSITORY-FEAT-016',
+    'REPOSITORY-FEAT-039',
+  ],
   'read translation': ['REPOSITORY-OPT-006'],
   counts: ['REPOSITORY-SEC-079'],
   writes: ['REPOSITORY-INV-033'],
 };
 
 /** Every case: the suite runs the adapter contract against this adapter. */
-const SUITE_CLAIMS = ['REPOSITORY-FEAT-019', 'REPOSITORY-FEAT-029'];
+const SUITE_CLAIMS = [
+  'REPOSITORY-FEAT-019',
+  'REPOSITORY-FEAT-029',
+  'REPOSITORY-SLOT-001',
+];
 
 /**
  * The runner's functions, each conformance case tagged with the claims its

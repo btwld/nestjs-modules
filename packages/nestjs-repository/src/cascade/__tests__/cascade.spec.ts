@@ -244,7 +244,13 @@ describe('cascading writes', () => {
 
     it.for<[string, PlainLiteralObject]>([
       ['an object for a to-many relation', { lines: { sku: 'widget' } }],
+      ['a list of no rows for a to-many relation', { lines: ['widget'] }],
       ['a list for a to-one relation', { receipt: [{ total: 1 }] }],
+      ['a key for a to-one relation', { receipt: 'receipt-1' }],
+      [
+        'a wrong to-one beside a right to-many',
+        { lines: [{ sku: 'widget' }], receipt: [{ total: 1 }] },
+      ],
     ])(
       'refuses %s',
       covers('REPOSITORY-SEC-051', async ([_name, payload]) => {
@@ -257,7 +263,72 @@ describe('cascading writes', () => {
           .catch((caught: unknown) => caught);
 
         expect(error).toBeInstanceOf(CascadeWriteException);
+        expect(error).toMatchObject({
+          errorCode: 'CASCADE_WRITE_REFUSED_ERROR',
+          httpStatus: HttpStatus.BAD_REQUEST,
+        });
         expectNamedByKey(error, INVOICE_TOKEN, 'Invoice');
+        expect([invoices.stored, lines.stored, receipts.stored]).toEqual([
+          [],
+          [],
+          [],
+        ]);
+      }),
+    );
+
+    it.for<
+      [
+        string,
+        (
+          repository: MemoryRepositoryFixture<PlainLiteralObject>,
+          stored: PlainLiteralObject,
+          data: PlainLiteralObject,
+        ) => Promise<unknown>,
+      ]
+    >([
+      [
+        'createMany',
+        (repository, _stored, data) =>
+          repository.createMany([{ number: 'A-2' }, data], { ctx: ACME }),
+      ],
+      [
+        'update',
+        (repository, stored, data) =>
+          repository.update(stored, data, { ctx: ACME }),
+      ],
+      [
+        'replace',
+        (repository, stored, data) =>
+          repository.replace(stored, data, { ctx: ACME }),
+      ],
+      [
+        'upsert',
+        (repository, stored, data) =>
+          repository.upsert(
+            { ...data, id: stored.id, tenantId: 'acme' },
+            { ctx: ACME },
+          ),
+      ],
+    ])(
+      'refuses the wrong shape before %s writes anything',
+      covers('REPOSITORY-SEC-051', async ([_name, write]) => {
+        const invoice = await seed();
+        const before = [invoices.stored, lines.stored, receipts.stored];
+        // As a request body would arrive: untyped.
+        const untyped: MemoryRepositoryFixture<PlainLiteralObject> =
+          moduleRef.get(getDynamicRepositoryToken(INVOICE_TOKEN));
+
+        await expect(
+          write(untyped, invoice, {
+            number: 'changed',
+            lines: [{ sku: 'bolt' }],
+            receipt: [{ total: 1 }],
+          }),
+        ).rejects.toThrow(CascadeWriteException);
+
+        expect([invoices.stored, lines.stored, receipts.stored]).toEqual(
+          before,
+        );
       }),
     );
 
@@ -361,22 +432,64 @@ describe('cascading writes', () => {
       expect(receipts.stored).toEqual([]);
     });
 
-    it('refuses a to-one relation that has more than one stored row', async () => {
-      const invoice = await seed();
-      await receipts.create(
-        { invoiceId: invoice.id, total: 11 },
-        { ctx: ACME },
-      );
+    it.for<
+      [
+        string,
+        { total: number } | null,
+        (
+          invoice: InvoiceFixture,
+          data: { number: string; receipt: { total: number } | null },
+        ) => Promise<unknown>,
+      ]
+    >([
+      [
+        'an update writes',
+        { total: 20 },
+        (invoice, data) => invoices.update(invoice, data, { ctx: ACME }),
+      ],
+      [
+        'an update sets to null',
+        null,
+        (invoice, data) => invoices.update(invoice, data, { ctx: ACME }),
+      ],
+      [
+        'a replace writes',
+        { total: 20 },
+        (invoice, data) => invoices.replace(invoice, data, { ctx: ACME }),
+      ],
+      [
+        'an upsert writes',
+        { total: 20 },
+        (invoice, data) =>
+          invoices.upsert(
+            { ...data, id: invoice.id, tenantId: 'acme' },
+            { ctx: ACME },
+          ),
+      ],
+    ])(
+      'refuses a to-one relation with more than one stored row that %s',
+      covers('REPOSITORY-SEC-051', async ([_name, receipt, write]) => {
+        const invoice = await seed();
+        await receipts.create(
+          { invoiceId: invoice.id, total: 11 },
+          { ctx: ACME },
+        );
 
-      const error = await invoices
-        .update(invoice, { receipt: { total: 20 } }, { ctx: ACME })
-        .catch((caught: unknown) => caught);
+        const error = await write(invoice, { number: 'A-1', receipt }).catch(
+          (caught: unknown) => caught,
+        );
 
-      expect(error).toMatchObject({ httpStatus: HttpStatus.CONFLICT });
-      expectNamedByKey(error, INVOICE_TOKEN, 'Invoice');
+        expect(error).toBeInstanceOf(CascadeWriteException);
+        expect(error).toMatchObject({
+          errorCode: 'CASCADE_WRITE_REFUSED_ERROR',
+          httpStatus: HttpStatus.CONFLICT,
+          message: expect.stringContaining('one stored row, not 2'),
+        });
+        expectNamedByKey(error, INVOICE_TOKEN, 'Invoice');
 
-      expect(receipts.stored.map(({ total }) => total)).toEqual([10, 11]);
-    });
+        expect(receipts.stored.map(({ total }) => total)).toEqual([10, 11]);
+      }),
+    );
   });
 
   describe('replace', () => {

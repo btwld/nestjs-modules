@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-080",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "An append-only entity refuses a change before anyone is asked",
+  "context": "# An append-only entity refuses a change before anyone is asked\n\n## Context and Problem Statement\n\nAn entity declared append-only takes creates and reads. Is a change refused\nbefore or after the authority decides whether the actor may make it?\n\n## Decision Drivers\n\n- No one may change a stored row of the entity, so there is nothing to decide.\n- A refusal should not suggest that another actor, or another try, would\n  succeed.\n\n## Considered Options\n\n- Refuse it before any authority decision.\n- Decide it first, and refuse it only when the actor would be allowed.\n\n## Decision Outcome\n\nChosen option: \"Refuse it before any authority decision\", so the answer is the same\nwhatever the caller may do. It also comes before the version is checked: a stale\nversion would be answered with a conflict, and a caller who reads again and\nretries would never succeed.\n\n### Consequences\n\n- Good, because the answer is one the caller can act on: add a record that corrects\n  the first.\n- Bad, because a caller with no rights on the entity learns that it is\n  append-only.\n- In a read-only transaction the write is refused as any write is, before this.\n- `upsert` is refused for a new row too, since it would change one whose key\n  exists. An append-only entity is written with `create`.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-029 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. What is said of the version is from the tests of the guard, and of `upsert` from the README. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; what changes in a statement is in its `because`.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-064",
+      "content": {
+        "text": "On an entity with writePolicy append-only, update, replace, upsert, delete, deleteMany, softDelete and restore are refused with APPEND_ONLY_VIOLATION_ERROR before the adapter and before any authority decision; create, createMany and reads are allowed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertAppendable",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/append-only-violation.exception.ts#AppendOnlyViolationException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and adds that the refusal comes before any authority decision."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:2fa333fca9be23f81e67e13f09d3cce35e4ad105d124a1086c02f3e8a0854331"
+    }
+  ]
+}

@@ -110,6 +110,12 @@ If the order has a delete date column, the lines need one too. Only the side
 whose key the others hold can cascade: an order to its lines, not a line to its
 order. A many-to-many can't.
 
+For a to-one, such as an order's receipt, pass an object, or `null` to delete
+it. If the database holds two, the write is a 409 and the repository picks
+neither (REPOSITORY-SEC-051). The order is already written by then, so this
+needs the transaction too. Put a unique index on its foreign key, leaving
+out soft-deleted rows.
+
 If the entities are governed, the caller needs rights on the lines as well.
 They are decided before the order is written, except for a column that a hook
 on the lines adds (REPOSITORY-SEC-052, REPOSITORY-SEC-053):

@@ -1,0 +1,30 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-082",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "A correction chain that has no end is an error",
+  "context": "# A correction chain that has no end is an error\n\n## Context and Problem Statement\n\nA record of an append-only entity is corrected by adding one that names it.\n`resolveCorrectionChain` follows the corrections to the record in effect. What\ndoes it return when they lead back to a record it has already followed?\n\n## Decision Drivers\n\n- A record that another one corrects is not returned as the one in effect.\n- The repository does not keep the chain well formed: a create is not checked for what\n  it corrects.\n\n## Considered Options\n\n- Throw, with an exception of its own.\n- Throw the exception of a chain that is too long.\n- Return the last record before the cycle repeats, and document it.\n\n## Decision Outcome\n\nChosen option: \"Throw, with an exception of its own\". Every record on a cycle is\ncorrected by another, so none is in effect.\n\nA chain longer than `maxDepth` throws for the same reason: the record it stopped at\nis corrected by another. Its advice, to raise `maxDepth`, does not help with a\ncycle, so the two are told apart. Both are a `500`: the stored records are at fault,\nnot the request.\n\nThe corrections are read as the caller. One they may not see is not found, and the\nchain ends at the last record they can: the answer does not tell them that another\nexists.\n\n### Consequences\n\n- Good, because a superseded amount is never presented as the current one to a\n  caller who can see what replaced it.\n- Bad, because stored records that form a cycle fail each read that resolves them\n  until they are repaired.\n- When two records correct the same one, one of them is followed. A unique index on\n  `correctedId` prevents that.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-041 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. What is said of a correction the caller may not see is from the README and the code. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; what changes in a statement is in its `because`.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-066",
+      "content": {
+        "text": "resolveCorrectionChain follows a record’s corrections, with the caller’s ctx, and throws rather than return a record corrected by another the caller can see: CORRECTION_CHAIN_DEPTH_ERROR when the chain is longer than maxDepth (100 when not given), and CORRECTION_CHAIN_CYCLE_ERROR when a correction it has already followed comes round again.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/resolve-correction-chain.ts#resolveCorrectionChain",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-depth.exception.ts#CorrectionChainDepthException",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-cycle.exception.ts#CorrectionChainCycleException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and says whose view counts: a correction the caller may not see is not followed."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:19f7132cd14b6a235c56cb6e60ec398173c3eadad7fecadd331a4cecac106cd8"
+    }
+  ]
+}

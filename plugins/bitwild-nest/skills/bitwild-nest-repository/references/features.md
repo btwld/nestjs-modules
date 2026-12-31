@@ -128,11 +128,17 @@ await orders.update(order, { number }, { ctx, expectedVersion: version });
 ## Rows that never change
 
 `writePolicy: { access: 'append-only', reason }` allows creates and reads, and
-refuses the rest for everyone (REPOSITORY-SEC-064).
+refuses the rest for everyone, whatever their rights (REPOSITORY-SEC-064).
+Write with `create`: `upsert` is refused for a new row too.
 
 - Give the entity no delete date column.
 - Correct a record by adding one that points at it (`correctedId`), and read
   the current one with `resolveCorrectionChain(repository, record, { ctx })`.
+  It stops at the last record this caller may see. It throws when records
+  correct each other in a circle, or after 100 corrections unless you pass
+  `maxDepth` (REPOSITORY-SEC-066).
+- Nothing stops two records correcting the same one: add a unique index on
+  `correctedId`.
 - Generate the `id`; never take it from the request.
 - Foreign keys from it must be `RESTRICT` or `NO ACTION`. The database's
   `CASCADE` and `SET NULL` get past the policy.
@@ -160,6 +166,8 @@ entity. Use this rather than a hook of your own.
 
 - `@Transactional()` on a controller or handler wraps the request, and `ctx`
   then carries the transaction. `@Transactional(false)` opts one handler out.
+  A handler's own settings replace its controller's, they don't add to them:
+  repeat `readOnly: true` where it should still hold (REPOSITORY-FEAT-003).
 - `readOnly: true` refuses writes made with its `ctx` (REPOSITORY-SEC-081) and
   always rolls back.
 - A run times out after 30 seconds (REPOSITORY-OPT-010). Change it with

@@ -96,27 +96,30 @@ describe(tagConformanceSections.name, () => {
     }),
   );
 
-  it('gives each case the section it is declared in, however late the runner collects it', () => {
-    const { api, collect } = recordingRunner();
-    const seen: string[] = [];
-    const tagged = tagConformanceSections(api, (section, fn) => {
-      seen.push(section);
-      return fn;
-    });
-
-    tagged.describe('repository conformance: fake', () => {
-      tagged.describe('metadata', () => {
-        tagged.it('a', vi.fn());
+  it(
+    'gives each case the section it is declared in, however late the runner collects it',
+    covers('REPOSITORY-FEAT-038', () => {
+      const { api, collect } = recordingRunner();
+      const seen: string[] = [];
+      const tagged = tagConformanceSections(api, (section, fn) => {
+        seen.push(section);
+        return fn;
       });
-      tagged.it('b', vi.fn());
-      tagged.describe('writes', () => {
-        tagged.describe('updates', () => {
-          tagged.it('c', vi.fn());
+
+      tagged.describe('repository conformance: fake', () => {
+        tagged.describe('metadata', () => {
+          tagged.it('a', vi.fn());
+        });
+        tagged.it('b', vi.fn());
+        tagged.describe('writes', () => {
+          tagged.describe('updates', () => {
+            tagged.it('c', vi.fn());
+          });
         });
       });
-    });
-    collect();
+      collect();
 
-    expect(seen).toEqual(['metadata', 'writes']);
-  });
+      expect(seen).toEqual(['metadata', 'writes']);
+    }),
+  );
 });

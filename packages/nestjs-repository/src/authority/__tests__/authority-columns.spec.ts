@@ -284,6 +284,28 @@ describe('authority over columns', () => {
         }),
       );
 
+      it.for<{ name: string; ctx: AppContextHost; select: string[] }>([
+        {
+          name: 'an actor who may read all',
+          ctx: ctxOf(ADMIN),
+          select: ['id', 'tenantId'],
+        },
+        {
+          name: 'an actor limited to some',
+          ctx: ctxOf(CLERK),
+          select: ['id'],
+        },
+      ])(
+        'should hold an empty select to the columns within it, for $name',
+        covers('REPOSITORY-FEAT-031', async ({ ctx, select }) => {
+          const orders = await ordersWith(READS);
+
+          await orders.find({ select: [], within: ['id', 'tenantId'], ctx });
+
+          expect(orders.queries.map((query) => query.select)).toEqual([select]);
+        }),
+      );
+
       it(
         'should read only the columns within it when the actor may read all',
         covers('REPOSITORY-OPT-004', async () => {

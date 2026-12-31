@@ -16,6 +16,8 @@ import { AuthorityBootException } from '../authority/exceptions/authority-boot.e
 import * as conformanceEntry from '../conformance-adapter.js';
 import * as entry from '../index.js';
 import { type RepositoryProviderOptions } from '../interfaces/repository-provider-options.interface.js';
+import * as caslEntry from '../optional-casl.js';
+import * as outboxEntry from '../optional-outbox.js';
 import {
   attachAuthority,
   attachRowScope,
@@ -147,8 +149,9 @@ describe('what binds and attaches a repository', () => {
         orders.setAuthority,
       ]).toEqual([undefined, undefined, undefined]);
       expect(
-        [entry, testingEntry, conformanceEntry].flatMap((exported) =>
-          Object.keys(exported).filter((name) => /^(bind|attach)/.test(name)),
+        [entry, testingEntry, conformanceEntry, caslEntry, outboxEntry].flatMap(
+          (exported) =>
+            Object.keys(exported).filter((name) => /^(bind|attach)/.test(name)),
         ),
       ).toEqual([]);
       await moduleRef.close();

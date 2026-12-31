@@ -146,6 +146,8 @@ If the entity has a row scope too, the job's `ctx` also needs `RowScopeCtx`.
   result (REPOSITORY-SEC-021).
 - To choose the columns an endpoint returns, pass `within`, not `select`:
   hidden columns are dropped instead of refused (REPOSITORY-SEC-022).
+- `select: []` is no `select`: it returns every column the caller may read, or
+  those in `within`, not none (REPOSITORY-FEAT-031).
 - A write returns the primary key and the columns the caller may read, nothing
   else (REPOSITORY-SEC-026).
 - So a property can be missing from a row your service reads or writes. Don't

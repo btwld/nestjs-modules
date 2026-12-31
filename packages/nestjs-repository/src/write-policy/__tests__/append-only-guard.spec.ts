@@ -4,9 +4,11 @@ import { type PlainLiteralObject, type Type } from '@nestjs/common';
 
 import { type DeepPartial } from '@bitwild/nestjs-core';
 
+import { AuthorityFixture } from '../../__fixtures__/memory/authority.fixture.js';
 import { EntityAlreadyExistsException } from '../../exceptions/entity-already-exists.exception.js';
 import { type RepositoryMetadataInterface } from '../../repository/interfaces/repository-metadata.interface.js';
 import {
+  attachAuthority,
   bindRepository,
   RepositoryAdapter,
 } from '../../repository/repository-adapter.js';
@@ -29,9 +31,19 @@ class RecordingAdapter extends RepositoryAdapter<Row> {
   readonly metadata: RepositoryMetadataInterface<Row>;
   readonly reached: string[] = [];
 
-  constructor(writePolicy?: WritePolicyRegistration, versioned = false) {
+  constructor(
+    writePolicy?: WritePolicyRegistration,
+    versioned = false,
+    authority?: AuthorityFixture,
+  ) {
     super('items');
-    bindRepository(this, { writePolicy });
+    bindRepository(this, {
+      writePolicy,
+      ...(authority && {
+        authority: { access: 'governed', authority: AuthorityFixture },
+      }),
+    });
+    if (authority) attachAuthority(this, authority);
     this.metadata = {
       name: 'Item',
       type: EntityClass as Type<Row>,
@@ -156,27 +168,34 @@ const STORED_ROW_OPERATIONS: {
 describe('append-only guard', () => {
   describe('on an append-only entity', () => {
     it.for(STORED_ROW_OPERATIONS)(
-      'refuses $operation',
+      'refuses $operation before the adapter is reached',
       covers('REPOSITORY-SEC-064', async ({ call }) => {
         const adapter = new RecordingAdapter(appendOnly);
+
+        const error = await call(adapter).catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(AppendOnlyViolationException);
+        expect(error).toMatchObject({
+          errorCode: 'APPEND_ONLY_VIOLATION_ERROR',
+        });
+        // The point of the guard: the write never gets as far as the adapter,
+        // so there is nothing to roll back.
+        expect(adapter.reached).toEqual([]);
+      }),
+    );
+
+    /** So the refusal is the same whatever the caller may do. */
+    it.for(STORED_ROW_OPERATIONS)(
+      'refuses $operation before the authority is asked',
+      covers('REPOSITORY-SEC-064', async ({ call }) => {
+        const authority = new AuthorityFixture();
+        const adapter = new RecordingAdapter(appendOnly, false, authority);
 
         await expect(call(adapter)).rejects.toThrow(
           AppendOnlyViolationException,
         );
+        expect(authority.requests).toEqual([]);
       }),
-    );
-
-    it.each(STORED_ROW_OPERATIONS)(
-      'refuses $operation before the adapter is reached',
-      async ({ call }) => {
-        const adapter = new RecordingAdapter(appendOnly);
-
-        await expect(call(adapter)).rejects.toThrow();
-
-        // The point of the guard: the write never gets as far as the adapter,
-        // so there is nothing to roll back.
-        expect(adapter.reached).toEqual([]);
-      },
     );
 
     it.each(STORED_ROW_OPERATIONS)(
@@ -237,7 +256,7 @@ describe('append-only guard', () => {
      */
     it(
       'allows create',
-      covers('REPOSITORY-FEAT-023', async () => {
+      covers(['REPOSITORY-SEC-064', 'REPOSITORY-FEAT-023'], async () => {
         const adapter = new RecordingAdapter(appendOnly);
 
         await adapter.create({ id: 'b', name: 'new' });
@@ -274,24 +293,37 @@ describe('append-only guard', () => {
       }
     });
 
-    it('allows createMany', async () => {
-      const adapter = new RecordingAdapter(appendOnly);
+    it(
+      'allows createMany',
+      covers('REPOSITORY-SEC-064', async () => {
+        const adapter = new RecordingAdapter(appendOnly);
 
-      await adapter.createMany([{ id: 'b', name: 'new' }]);
+        await adapter.createMany([{ id: 'b', name: 'new' }]);
 
-      expect(adapter.reached).toContain('createMany');
-    });
+        expect(adapter.reached).toContain('createMany');
+      }),
+    );
 
-    it('allows reads', async () => {
-      const adapter = new RecordingAdapter(appendOnly);
+    it(
+      'allows reads',
+      covers('REPOSITORY-SEC-064', async () => {
+        const adapter = new RecordingAdapter(appendOnly);
 
-      await adapter.find();
-      await adapter.findOne({
-        where: { field: 'id', operator: 'eq', value: 'a' },
-      });
+        await adapter.find();
+        await adapter.findOne({
+          where: { field: 'id', operator: 'eq', value: 'a' },
+        });
+        await adapter.count();
+        await adapter.findAndCount();
 
-      expect(adapter.reached).toEqual(['find', 'findOne']);
-    });
+        expect(adapter.reached).toEqual([
+          'find',
+          'findOne',
+          'count',
+          'findAndCount',
+        ]);
+      }),
+    );
   });
 
   describe('on a mutable or undeclared entity', () => {

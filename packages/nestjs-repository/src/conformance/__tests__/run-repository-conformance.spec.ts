@@ -314,36 +314,39 @@ describe(runRepositoryConformance.name, () => {
     }
   });
 
-  it('runs the refusal cases, not the positive ones, for a refused capability', () => {
-    const supported = register(ALL_SUPPORTED).cases;
-    const refused = register(ALL_REFUSED).cases;
+  it(
+    'runs the refusal cases, not the positive ones, for a refused capability',
+    covers('REPOSITORY-FEAT-029', () => {
+      const supported = register(ALL_SUPPORTED).cases;
+      const refused = register(ALL_REFUSED).cases;
 
-    expect(caseNames(supported, 'transactions')).toContain(
-      'transactions: a run that throws leaves none of its writes',
-    );
-    expect(caseNames(refused, 'transactions')).toEqual([
-      'transactions: a run has no transaction',
-      'transactions: a run that throws keeps the writes made before it',
-    ]);
+      expect(caseNames(supported, 'transactions')).toContain(
+        'transactions: a run that throws leaves none of its writes',
+      );
+      expect(caseNames(refused, 'transactions')).toEqual([
+        'transactions: a run has no transaction',
+        'transactions: a run that throws keeps the writes made before it',
+      ]);
 
-    expect(caseNames(supported, 'eager results')).toEqual([
-      'eager results: a read not opted in loads no eager relation',
-      'eager results: an opted-in read holds the eager relation without a join',
-    ]);
-    expect(caseNames(refused, 'eager results')).toEqual([
-      'eager results: a read not opted in loads no eager relation',
-      'eager results: an opted-in read loads no eager relation',
-    ]);
+      expect(caseNames(supported, 'eager results')).toEqual([
+        'eager results: a read not opted in loads no eager relation',
+        'eager results: an opted-in read holds the eager relation without a join',
+      ]);
+      expect(caseNames(refused, 'eager results')).toEqual([
+        'eager results: a read not opted in loads no eager relation',
+        'eager results: an opted-in read loads no eager relation',
+      ]);
 
-    expect(caseNames(supported, 'errors')).toEqual([
-      'doCreateMany: a unique column given twice is refused',
-      'doDelete: a row other rows refer to is not deleted',
-      'doCreate: a reference naming no row is refused',
-    ]);
-    expect(caseNames(refused, 'errors')).toEqual([
-      'doCreateMany: a unique column given twice is refused',
-    ]);
-  });
+      expect(caseNames(supported, 'errors')).toEqual([
+        'doCreateMany: a unique column given twice is refused',
+        'doDelete: a row other rows refer to is not deleted',
+        'doCreate: a reference naming no row is refused',
+      ]);
+      expect(caseNames(refused, 'errors')).toEqual([
+        'doCreateMany: a unique column given twice is refused',
+      ]);
+    }),
+  );
 
   it('leaves out exactly the soft-delete cases when soft delete is refused', () => {
     const names = (capabilities: ConformanceCapabilitiesInterface) =>
@@ -464,6 +467,34 @@ describe(runRepositoryConformance.name, () => {
     ]);
     expect(refused.filter((name) => !supported.includes(name))).toEqual([]);
   });
+
+  it(
+    'records nothing about a case in the test runner',
+    covers('REPOSITORY-FEAT-038', async () => {
+      const runs: (() => Promise<void> | void)[] = [];
+      runRepositoryConformance(harness(ALL_SUPPORTED), {
+        describe: (_name, fn) => fn(),
+        it: (_name, fn) => {
+          runs.push(fn);
+        },
+        beforeAll: () => undefined,
+        afterAll: () => undefined,
+        beforeEach: () => undefined,
+      });
+      // The context a runner hands each case. The cases themselves fail:
+      // no application was started.
+      const context = { task: { meta: {} } };
+
+      for (const run of runs) {
+        await (async () => Reflect.apply(run, undefined, [context]))().catch(
+          () => undefined,
+        );
+      }
+
+      expect(runs.length).toBeGreaterThan(0);
+      expect(context).toEqual({ task: { meta: {} } });
+    }),
+  );
 
   it('gives every case a unique name', () => {
     for (const capabilities of [ALL_SUPPORTED, ALL_REFUSED]) {
