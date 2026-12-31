@@ -1,5 +1,5 @@
 ---
-name: bitwild-nest-repository
+name: bitwild-nestjs-repository
 description: Database access in a NestJS application through @bitwild/nestjs-repository - registering entities and an adapter (TypeORM or Drizzle), passing ctx, multi-tenant row scope, authority over actions and columns, cascading writes, transactions, and what each startup or runtime refusal asks for. Use when package.json lists @bitwild/nestjs-repository, when code uses RepositoryModule.forRoot, @InjectDynamicRepository, RowScopeBase, CaslAuthority or TransactionScope, when an error such as AUTHORITY_REFUSED_ERROR or ROW_SCOPE_BOOT_CHECK_FAILED_ERROR appears, or when the user asks for it. Not for applications using TypeORM, Drizzle or Prisma on their own.
 license: BSD-3-Clause
 compatibility: Written for @bitwild/nestjs-repository 0.1.0-alpha.1, NestJS 12 and Node.js 22.12+.

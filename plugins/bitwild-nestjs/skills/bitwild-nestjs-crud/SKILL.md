@@ -1,5 +1,5 @@
 ---
-name: bitwild-nest-crud
+name: bitwild-nestjs-crud
 description: REST endpoints in a NestJS application through @bitwild/nestjs-crud - generated, hand-written and mixed controllers over a @bitwild/nestjs-repository entity, Zod request and response schemas, filtering, sorting, paging and joins from the query string, a request policy, soft delete and restore, batch create, transactions, If-Match and ETag versions, resolvers and CQRS. Use when package.json lists @bitwild/nestjs-crud, when code uses CrudModule, CrudController, ConfigurableCrudBuilder, CrudAdapter, CrudResolverInterface, CrudRequestPolicyInterface or paginatedSchema, when an error such as CRUD_DECORATOR_ERROR, CRUD_QUERY_PARSER_ERROR or CRUD_PRECONDITION_REQUIRED_ERROR or the warning that every CRUD request runs appears, or when the user asks for it. Not for applications using @nestjsx/crud, @dataui/crud or plain NestJS controllers alone.
 license: BSD-3-Clause
 compatibility: Written for @bitwild/nestjs-crud 0.1.0-alpha.1, NestJS 12 and Node.js 22.12+.
@@ -29,8 +29,8 @@ list its headings with `grep -n '^##' <file>` and read the section you need.
 | an error, or startup stops | [refusals.md](references/refusals.md) |
 
 Rows, tenants, roles on data, relations and cascades are the repository's: use
-the `bitwild-nest-repository` skill for them, and
-`bitwild-nest-access-control` for grants on routes.
+the `bitwild-nestjs-repository` skill for them, and
+`bitwild-nestjs-access-control` for grants on routes.
 
 Don't add this package to an application that doesn't use it unless the user
 asks.

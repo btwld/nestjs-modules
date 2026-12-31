@@ -3,10 +3,10 @@ import { readFileSync } from 'fs';
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8');
 
-const PLUGIN = '../../../plugins/bitwild-nest';
-const SKILL = `${PLUGIN}/skills/bitwild-nest-access-control`;
+const PLUGIN = '../../../plugins/bitwild-nestjs';
+const SKILL = `${PLUGIN}/skills/bitwild-nestjs-access-control`;
 
-describe('the setup in the bitwild-nest-access-control agent skill', () => {
+describe('the setup in the bitwild-nestjs-access-control agent skill', () => {
   it.each([
     'invoice.grants.ts',
     'role-based-api.module.ts',

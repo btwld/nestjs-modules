@@ -3,10 +3,10 @@ import { readFileSync } from 'fs';
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8');
 
-const PLUGIN = '../../../plugins/bitwild-nest';
-const SKILL = `${PLUGIN}/skills/bitwild-nest-repository`;
+const PLUGIN = '../../../plugins/bitwild-nestjs';
+const SKILL = `${PLUGIN}/skills/bitwild-nestjs-repository`;
 
-describe('the tenant setup in the bitwild-nest-repository agent skill', () => {
+describe('the tenant setup in the bitwild-nestjs-repository agent skill', () => {
   it.each([
     'order.entity.ts',
     'tenant.row-scope.ts',

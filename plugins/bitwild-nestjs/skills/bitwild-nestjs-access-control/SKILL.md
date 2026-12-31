@@ -1,5 +1,5 @@
 ---
-name: bitwild-nest-access-control
+name: bitwild-nestjs-access-control
 description: Role and permission checks in a NestJS application through @bitwild/nestjs-access-control - grants per role or system, grant decorators on routes, who is acting, field-level read and write rules, response filtering, record checks, rules kept in a database, one rule set shared with @bitwild/nestjs-repository, and generated CRUD routes. Use when package.json lists @bitwild/nestjs-access-control, when code uses AccessControlModule, AccessControlGrant, AccessControlReadOne, AccessControlQuery, AccessControlService or AccessControlCrudPolicy, when an error such as ACCESS_REFUSED_ERROR or ACCESS_RULES_INVALID_ERROR or a requireAcl route audit violation appears, or when the user asks for it. Not for applications using @nestjs/authorization, CASL or their own guards alone.
 license: BSD-3-Clause
 compatibility: Written for @bitwild/nestjs-access-control 0.1.0-alpha.1, NestJS 12 and Node.js 22.12+.

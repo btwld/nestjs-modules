@@ -84,7 +84,7 @@ gets every row (CRUD-OVR-001). A cap is a positive whole number or `false`.
 `?filter=category.name||$eq||Lamps` and `?sort=category.name,ASC` need the
 route to join `category`. A sort through a to-many relation is refused.
 Joining an entity that has a row scope has its own rules: the
-`bitwild-nest-repository` skill.
+`bitwild-nestjs-repository` skill.
 
 ## Which columns come back
 

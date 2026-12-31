@@ -9,7 +9,7 @@ error's status, and nothing is written (CRUD-SEC-001).
 
 **With `@bitwild/nestjs-access-control`, don't write your own.** Use its
 `AccessControlCrudPolicy` and put a grant on each operation: the
-`bitwild-nest-access-control` skill, "Generated CRUD routes".
+`bitwild-nestjs-access-control` skill, "Generated CRUD routes".
 
 ## What it is given
 

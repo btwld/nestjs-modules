@@ -12,7 +12,7 @@ npm install @bitwild/nestjs-crud @bitwild/nestjs-core \
 ```
 
 Add your database's driver: `better-sqlite3` here. For another database or
-Drizzle, change the adapter and the base entity: the `bitwild-nest-repository`
+Drizzle, change the adapter and the base entity: the `bitwild-nestjs-repository`
 skill.
 
 ## The root module

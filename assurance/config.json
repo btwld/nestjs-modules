@@ -7,15 +7,15 @@
   "documents": [
     {
       "claims": "id:^ACCESS-",
-      "in": ["plugins/bitwild-nest/skills/bitwild-nest-access-control"]
+      "in": ["plugins/bitwild-nestjs/skills/bitwild-nestjs-access-control"]
     },
     {
       "claims": "id:^CRUD-",
-      "in": ["plugins/bitwild-nest/skills/bitwild-nest-crud"]
+      "in": ["plugins/bitwild-nestjs/skills/bitwild-nestjs-crud"]
     },
     {
       "claims": "id:^REPOSITORY-",
-      "in": ["plugins/bitwild-nest/skills/bitwild-nest-repository"]
+      "in": ["plugins/bitwild-nestjs/skills/bitwild-nestjs-repository"]
     }
   ]
 }
