@@ -71,6 +71,45 @@ class BigKeyEntity {
   id!: string;
 }
 
+/** Stored as a number, and held as a `Date`. */
+const asDate = {
+  to: (value: Date) => value.getTime(),
+  from: (value: number) => new Date(value),
+};
+
+/** Stored as a UUID, and held as an object. */
+const asReference = {
+  to: (value: { ref: string }) => value.ref,
+  from: (value: string) => ({ ref: value }),
+};
+
+@Entity('column_kind_converted')
+class ConvertedEntity {
+  @PrimaryColumn({ type: 'integer', transformer: asDate })
+  id!: Date;
+
+  @Column({ type: 'varchar', transformer: [asReference] })
+  text!: { ref: string };
+
+  @Column({ type: 'varchar', generated: 'uuid', transformer: asReference })
+  uuid!: { ref: string };
+}
+
+@Entity('column_kind_list')
+class ListEntity {
+  @PrimaryColumn({ type: 'integer' })
+  id!: number;
+
+  @Column({ type: 'integer', array: true })
+  numbers!: number[];
+
+  @Column({ type: 'text', array: true })
+  texts!: string[];
+
+  @Column({ type: 'uuid', array: true })
+  uuids!: string[];
+}
+
 describe('TypeORM column kinds', () => {
   let dataSource: DataSource;
 
@@ -78,7 +117,14 @@ describe('TypeORM column kinds', () => {
     dataSource = await new DataSource({
       type: 'better-sqlite3',
       database: ':memory:',
-      entities: [NumberedEntity, TextEntity, UuidEntity, BigKeyEntity],
+      entities: [
+        NumberedEntity,
+        TextEntity,
+        UuidEntity,
+        BigKeyEntity,
+        ConvertedEntity,
+        ListEntity,
+      ],
     }).initialize();
   });
 
@@ -133,6 +179,29 @@ describe('TypeORM column kinds', () => {
     'reports no kind for a generated 64-bit key',
     covers(KIND, () => {
       expect(kinds(BigKeyEntity)).toEqual({ id: undefined });
+    }),
+  );
+
+  it(
+    'reports no kind for a column whose transformer converts its value',
+    covers(KIND, () => {
+      expect(kinds(ConvertedEntity)).toEqual({
+        id: undefined,
+        text: undefined,
+        uuid: undefined,
+      });
+    }),
+  );
+
+  it(
+    'reports no kind for a column holding a list',
+    covers(KIND, () => {
+      expect(kinds(ListEntity)).toEqual({
+        id: 'number',
+        numbers: undefined,
+        texts: undefined,
+        uuids: undefined,
+      });
     }),
   );
 

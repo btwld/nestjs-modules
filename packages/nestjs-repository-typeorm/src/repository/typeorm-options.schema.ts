@@ -143,11 +143,15 @@ const TEXT_TYPES: readonly string[] = [
 
 /**
  * The kind of value a column holds, from its declared type, or a UUID
- * generation strategy whatever the type the UUID is stored in.
+ * generation strategy whatever the type the UUID is stored in. The type says
+ * nothing of the value the entity holds when a transformer converts it, or
+ * when the column holds a list, so neither has a kind.
  */
 function kindOf(
   col: TypeOrmColumnMetadata,
 ): RepositoryColumnMetadataInterface['kind'] {
+  if (col.isArray || col.transformer) return undefined;
+
   const declared = typeof col.type === 'string' ? col.type : undefined;
 
   if (col.generationStrategy === 'uuid') return 'uuid';

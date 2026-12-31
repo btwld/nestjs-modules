@@ -342,6 +342,10 @@ Each column reports the kind of value it holds, from its declared type:
 | anything else | none |
 
 `bigint` and `decimal` columns have no kind: TypeORM holds them as strings.
+Nor does a column with a `transformer` or `array: true`, whatever its type:
+the entity holds the converted value, or a list. So a CRUD route takes the
+`id` of an entity whose key has a `transformer` as text, unless you set the
+route's `params`.
 
 ### Optimistic Locking
 

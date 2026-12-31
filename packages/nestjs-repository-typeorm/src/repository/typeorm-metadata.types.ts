@@ -31,6 +31,10 @@ export interface TypeOrmColumnMetadata {
    * database type name such as `'varchar'`.
    */
   readonly type: unknown;
+  /** Whether the column holds a list of values of its type. */
+  readonly isArray?: boolean;
+  /** What converts the stored value to the one the entity holds, if any. */
+  readonly transformer?: unknown;
   readonly generationStrategy?: string;
   readonly relationMetadata?: { readonly propertyName: string };
 }
