@@ -1,0 +1,202 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-006",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the CRUD app options",
+  "settles": [
+    {
+      "claim": "CRUD-OPT-001",
+      "content": {
+        "text": "The app option `forRoot.requestPolicy` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The root provides an allow-all policy: every CRUD request runs unless a module registering CRUD gives its own, and startup warns (CRUD-FEAT-028, CRUD-FEAT-041).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-002",
+      "content": {
+        "text": "The app option `forRoot.settings.maxLimit` of @bitwild/nestjs-crud (the switch of the override CRUD-OVR-001). When it is absent: A list route with no maxLimit of its own is capped at 100 (CRUD-SEC-031).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-003",
+      "content": {
+        "text": "The app option `register.requestPolicy` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The module’s resolvers use the root’s policy (CRUD-SEC-003), else an allow-all policy, and startup warns (CRUD-FEAT-028, CRUD-FEAT-041).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-004",
+      "content": {
+        "text": "The app option `forFeature.requestPolicy` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-028). When it is absent: The feature’s controllers run the root’s policy (CRUD-SEC-003).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-005",
+      "content": {
+        "text": "The app option `route.query.maxLimit` of @bitwild/nestjs-crud (the switch of the override CRUD-OVR-001). When it is absent: The settings’ maxLimit applies, else 100 (CRUD-SEC-014, CRUD-SEC-031).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-006",
+      "content": {
+        "text": "The app option `query.includeDeleted` of @bitwild/nestjs-crud (unclassified). When it is absent: Soft-deleted rows are left out of a list or read; with includeDeleted=1 they are read on any route of an entity with a delete date column.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-007",
+      "content": {
+        "text": "The app option `route.query.allow` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-015). When it is absent: The route’s columns are every reported column of the entity, less exclude.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-008",
+      "content": {
+        "text": "The app option `route.query.exclude` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-015). When it is absent: No column is taken out of the route’s columns.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-009",
+      "content": {
+        "text": "The app option `route.query.persist` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-016). When it is absent: Only the primary columns are added to a narrowed read.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-010",
+      "content": {
+        "text": "The app option `route.query.join` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-019). When it is absent: A list or read joins no relation.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-011",
+      "content": {
+        "text": "The app option `route.query.filter` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-018). When it is absent: No route filter is added to a read’s where.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-012",
+      "content": {
+        "text": "The app option `route.query.sort` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-012). When it is absent: A list with no ?sort= passes no order.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-013",
+      "content": {
+        "text": "The app option `route.query.limit` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-013). When it is absent: A list with no ?limit= takes its maxLimit (100 by default), or every row when maxLimit is false.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-014",
+      "content": {
+        "text": "The app option `route.request.requireVersion` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-022). When it is absent: If-Match is optional.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-015",
+      "content": {
+        "text": "The app option `route.response.returnDeleted` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-026). When it is absent: Delete and soft delete answer 204 with no body.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-016",
+      "content": {
+        "text": "The app option `route.response.returnRestored` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-026). When it is absent: Restore answers 204 with no body.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "CRUD-OPT-017",
+      "content": {
+        "text": "The app option `route.transactional` of @bitwild/nestjs-crud (a feature switch for CRUD-FEAT-034). When it is absent: The operation adds no transactional decorator.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    }
+  ],
+  "context": "# Carry over the CRUD app options\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 17 claims settled there as CRUD-OPT are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. None is enforced, as before.\n\nWhat changed in the text:\n\n- 17 texts name a package, now `@bitwild/nestjs-*` instead of `@concepta/nestjs-*`.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:d14a793077678a9ca612ec270f377a1ff60578bb58764c7ecab889c63d44a6ca"
+    }
+  ]
+}

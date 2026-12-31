@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-040",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A write's pre-read is not narrowed",
+  "context": "# A write's pre-read is not narrowed\n\n## Context and Problem Statement\n\nUpdate, replace, delete, softDelete and restore read their row first, to\nhand it to the repository's write. Should that read be narrowed by the\nroute's select, within or join, as a read route's is?\n\n## Decision Drivers\n\n- The repository names a write's row, and takes the version it checks, from\n  the row it is given. A narrowed row may lack its version, which is refused\n  as a usage error (REPOSITORY-INV-002).\n- The repository leaves a stored row's relations out (REPOSITORY-SEC-002), so\n  a join would be read for nothing.\n- What the caller is sent is decided after the write, not by this read: a\n  soft delete or restore that returns its row reads it again (CRUD-SEC-030),\n  and every answer goes through the response schema (CRUD-SEC-019).\n\n## Considered Options\n\n- Read the row with no select, within or join.\n- Read it narrowed by the route.\n\n## Decision Outcome\n\nChosen option: \"Read the row with no select, within or join\". The pre-read\nonly names the row.\n\n### Consequences\n\n- Good, because the write is handed the whole row the repository expects.\n- Bad, because the pre-read reads columns the route would not return.\n  Update, replace, and delete with `returnDeleted` answer with the row the\n  repository's write returns, so there only the response schema and an\n  authority leave such a column out.\n\n## More Information\n\nThe reasons are from CRUD-DEC-013 (first decided 2026-11-20) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. It said the row read first is never the write's answer. That holds for a soft delete and a restore, not for a delete, so the point is restated. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-027",
+      "content": {
+        "text": "The row update, replace, delete, softDelete and restore read before writing is read with no select, within or join.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getOneOrFail"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3a7e46b7a6f01a180de3ba599d0b86180f044a98daae1d24e3612563841b2d5f"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-079",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "An adapter's own conformance run is the evidence for its contract",
+  "context": "# An adapter's own conformance run is the evidence for its contract\n\n## Context and Problem Statement\n\nWhat an adapter must report, translate and persist is one suite,\n`./conformance/adapter`, that every adapter runs. The suite is shipped, so an\nadapter written outside this repository runs it too. How does a run here count as\nevidence for the claims about the contract?\n\n## Decision Drivers\n\n- The suite works with any test runner: it is handed the runner's functions.\n- The helper that records a covered claim needs the context vitest hands a\n  test. Handed another runner's, such as `node:test`'s, it throws, and every\n  case would fail. Handed none, it records nothing, and the cases would pass with no\n  evidence.\n- A published suite should not depend on this repository's ledger or know its\n  claims.\n- A claim is settled on evidence a check can read.\n\n## Considered Options\n\n- Record the claims in the shipped cases.\n- Leave the contract's claims open, with no test of their own.\n- Let the caller tag the cases: `tagConformanceSections` passes each one through a\n  function the caller gives, with the name of its section.\n\n## Decision Outcome\n\nChosen option: \"Let the caller tag the cases\". The suite records nothing. The runs\nin this repository tag each case with the claims its section checks, and any\nother adapter can tag them with requirements of its own.\n\nThe helper is in the suite's entry point, not in `./testing`, which loads vitest\nfor its mocks.\n\nThe adapter slot is settled the same way: an adapter fills it by running the\nsuite.\n\n### Consequences\n\n- Good, because the contract's claims rest on a real adapter and a real database.\n- Bad, because the evidence is what runs with the test suite: TypeORM on SQLite, and\n  Drizzle on SQLite and on Postgres in process. The runs on the other databases\n  need Docker and are made by hand, so a fault only they would find shows up\n  only when they are run. What the contract says of relations rests on TypeORM on\n  SQLite alone: the Drizzle adapters refuse relations, and run the refusal cases.\n- Bad, because a section's claims are tagged on each of its cases, so the evidence\n  says that a section passed, not which case checks which part.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-027 (first decided 2026-11-18) and REPOSITORY-DEC-053 (first decided 2026-12-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. The adapter slot was settled with no test and no reason (first decided 2026-12-16); its reason here is what the same runs show. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; what changes in a statement is in its `because`.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-077",
+      "content": {
+        "text": "An adapter’s metadata reports each of the entity’s own columns and declared relations, and nothing else, with each relation’s target columns and join pairs (adapter contract).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/interfaces/repository-metadata.interface.ts#RepositoryMetadataInterface"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-079",
+      "content": {
+        "text": "An adapter’s count and findAndCount count the entity’s matching rows, not the rows of a joined relation (adapter contract).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doCount"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-INV-033",
+      "content": {
+        "text": "An adapter persists each write it is handed as its verb says, and returns the stored row (adapter contract).",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doCreate"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-007",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-FEAT-016",
+      "content": {
+        "text": "A repository registered through forRoot exposes, as its metadata, the metadata its adapter reports: the entity’s name, type, URN, own columns and declared relations. What each adapter reports is its conformance run’s.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/interfaces/repository-metadata.interface.ts#RepositoryMetadataInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-077"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-FEAT-019",
+      "content": {
+        "text": "An adapter extends RepositoryAdapter, implements its do* methods and metadata, and registers its entities through RepositoryAdapterInterface.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter",
+          "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-077",
+          "REPOSITORY-SEC-078",
+          "REPOSITORY-SEC-079",
+          "REPOSITORY-INV-032",
+          "REPOSITORY-INV-033"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-FEAT-029",
+      "content": {
+        "text": "The ./conformance/adapter entry point runs the adapter contract against an adapter’s harness, fixtures and declared capabilities.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/conformance/run-repository-conformance.ts#runRepositoryConformance"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-077",
+          "REPOSITORY-SEC-078",
+          "REPOSITORY-SEC-079",
+          "REPOSITORY-INV-033"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-FEAT-038",
+      "content": {
+        "text": "tagConformanceSections, from ./conformance/adapter, passes each conformance case through a tag the caller gives, with the name of the section the case belongs to, so an adapter's own run can record what it checks; the suite itself records nothing.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/conformance/tag-conformance-sections.ts#tagConformanceSections"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SLOT-001",
+      "content": {
+        "text": "The adapter slot \"repository adapter\": an implementation of RepositoryAdapterInterface (entry point `.` of @bitwild/nestjs-repository) runs the conformance suite `./conformance/adapter`. Filled by @bitwild/nestjs-repository-typeorm and @bitwild/nestjs-repository-drizzle.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/interfaces/repository-module.interface.ts#RepositoryAdapterInterface"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-010",
+      "because": "Records why it was decided, and marks it enforced: the conformance runs of both packages now cover it. Its statement is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:08e098d7944351f90aaf2d4c75c5cc2b23b5cb7c4b85ced6d747c15160a4742e"
+    }
+  ]
+}

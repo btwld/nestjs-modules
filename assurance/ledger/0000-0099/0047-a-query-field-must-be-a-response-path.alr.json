@@ -1,0 +1,119 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-032",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "A query field must be a response path",
+  "context": "# A query field must be a response path\n\n## Context and Problem Statement\n\nUnder SHARED-DEC-008, access-control field rules name API paths, and a\nCRUD query names columns. The CRUD policy checked each query field by the\nname the request gave it. Where a response schema renames a column, the\ncolumn name was checked against rules written for the API name, so a rule\non the API name did not reach a query on the column. How should the\npolicy check a query field?\n\n## Decision Drivers\n\n- SHARED-DEC-008: each rule layer names what it governs.\n- A response schema that transforms the record has no output the policy\n  can list.\n\n## Considered Options\n\n- Check a query field under its API path too, through a mapping CRUD\n  gives from each column to the path the response sends it at.\n- Refuse a query field that is not one of the route's response paths.\n- Document it: a hide on a queryable column belongs in the authority.\n- Refuse at startup when a schema renames a field a rule names.\n\n## Decision Outcome\n\nChosen option: \"Refuse a query field that is not one of the route's\nresponse paths\".\n\n- CRUD gives each request its route's response paths (CRUD-INV-031).\n- A query field that is not one of them is refused, to every caller.\n- When a route's response paths can't be described, every query field is\n  refused to a caller whose read of the resource a rule naming fields\n  limits, allow or deny; a caller with an allow naming no fields and no\n  field deny is let through to the field checks.\n- The policy decides before the operation runs, and so before any\n  repository hook.\n- The mapping is the later design; this decision stands until it is built.\n\n### Consequences\n\n- Good, because a field rule on an API name can no longer be passed by\n  querying the column behind it.\n- Bad, because a column the response leaves out can't be queried, where the\n  response paths are known.\n- Bad, because on a route whose schema transforms the record, a caller\n  any field rule limits can't filter, search or sort.\n\n## Pros and Cons of the Options\n\n### A column to API path mapping from CRUD\n\n- Good, because each name is checked in its own layer, and a renamed field\n  stays queryable.\n- Bad, because it needs a new CRUD-side port; it is the later design.\n\n### Document it\n\n- Bad, because nothing enforces it, and no test covers it.\n\n### Refuse at startup\n\n- Bad, because it can't see rules a grants provider loads at run time.\n\n## More Information\n\nThe text above is ACCESS-DEC-014 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-24 and 2026-11-25, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-039",
+      "content": {
+        "text": "AccessControlCrudPolicy lets a call no route grant checked through unchanged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-040",
+      "content": {
+        "text": "On every operation, each filter, or and sort field, a relation’s field as relation.field, and each search key at any depth of $and and $or, is checked by the name the request gives it, without array positions, as a field of the decided resource under the recorded read rules; one the actor may not read is refused with refusal field. So is one that is not among the route’s response paths, for every actor. When those paths are unknown, every query field is refused to an actor whose read of the resource a rule naming fields limits, allow or deny.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002",
+          "CRUD-INV-031"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-041",
+      "content": {
+        "text": "A query field above a field the actor may not read is refused, since matching it tests the denied value.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-042",
+      "content": {
+        "text": "When the actor may read only named fields, a query field those allows don’t cover is refused with refusal field.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-043",
+      "content": {
+        "text": "Under the decided action, the policy checks through assertFields the paths accessFieldPaths lists of a create’s body and route parameters, an update’s body, and each item of a batch create with its route parameters; a field the actor may not write is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy",
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-044",
+      "content": {
+        "text": "A replace is refused when a deny for the decided action names any field, or no allow for it names no fields, since a replace erases what it leaves out.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:5f0870c4dc07efd760e53a6da88f9f18af42016892a52101b80be748d185c43e"
+    }
+  ]
+}

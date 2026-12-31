@@ -1,0 +1,58 @@
+# The 15 packages. The v7 line's packages are on the `v7` branch.
+packages:
+  - 'packages/nestjs-core'
+  - 'packages/nestjs-repository'
+  - 'packages/nestjs-repository-typeorm'
+  - 'packages/nestjs-repository-drizzle'
+  - 'packages/nestjs-crud'
+  - 'packages/nestjs-cache'
+  - 'packages/nestjs-otp'
+  - 'packages/nestjs-role'
+  - 'packages/nestjs-password'
+  - 'packages/nestjs-user'
+  - 'packages/nestjs-invitation'
+  - 'packages/nestjs-federated'
+  - 'packages/nestjs-authentication'
+  - 'packages/nestjs-access-control'
+  - 'packages/nestjs-file'
+
+# Installs missing *required* peers (rxjs, repository-typeorm's typeorm) and
+# deliberately does NOT install optional ones — which is what keeps the
+# optional/* entry-point design intact (see README "Entry Points").
+autoInstallPeers: true
+
+# The optional/* design leaves ~6 optional `typeorm` peers unmet on purpose.
+# Turning this on would make that a hard install failure.
+strictPeerDependencies: false
+
+# pnpm does not run dependency lifecycle scripts unless allowlisted, and
+# strictDepBuilds defaults to true, so an unlisted one fails the install.
+#   bcrypt  - runtime dependency of @bitwild/nestjs-password
+#   better-sqlite3 - loaded dynamically by TypeORM for every
+#             `type: 'better-sqlite3'` DataSource across the
+#             crud/cache/user/role/otp test fixtures. It replaced sqlite3
+#             because TypeORM 1.x dropped the sqlite3-backed `sqlite` driver;
+#             better-sqlite3 is a peer of both supported TypeORM lines.
+# @scarf/scarf is telemetry and is explicitly denied. sqlite3 is an optional
+# peer of typeorm@0.3.x, which CI's second leg installs; nothing here loads it,
+# so there is no reason to compile a native addon for it.
+allowBuilds:
+  bcrypt: true
+  better-sqlite3: true
+  '@scarf/scarf': false
+  sqlite3: false
+  oracledb: false
+
+# TypeORM and reflect-metadata must be single instances or decorator metadata
+# splits across copies and you get "No metadata for X was found" at runtime.
+# Yarn's flat hoist guaranteed this structurally; pnpm does not.
+#
+# The lockfile runs the 1.x line; 0.3.x also passes and the published peer
+# range admits both (^0.3.31 || ^1.1.0), so CI runs a leg for each.
+overrides:
+  typeorm: ^1.1.0
+  reflect-metadata: ^0.2.2
+
+minimumReleaseAgeExclude:
+  - '@tsyche/assurance-ledger@0.1.0-alpha.7'
+  - '@tsyche/membrane@0.9.0'

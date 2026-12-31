@@ -1,0 +1,88 @@
+{
+  "name": "@bitwild/nestjs-repository",
+  "version": "0.1.0-alpha.1",
+  "description": "Repository abstraction module for NestJS",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./conformance/adapter": {
+      "types": "./dist/conformance-adapter.d.ts",
+      "default": "./dist/conformance-adapter.js"
+    },
+    "./optional/casl": {
+      "types": "./dist/optional-casl.d.ts",
+      "default": "./dist/optional-casl.js"
+    },
+    "./optional/outbox": {
+      "types": "./dist/optional-outbox.d.ts",
+      "default": "./dist/optional-outbox.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/btwld/nestjs-modules.git",
+    "directory": "packages/nestjs-repository"
+  },
+  "bugs": {
+    "url": "https://github.com/btwld/nestjs-modules/issues"
+  },
+  "homepage": "https://github.com/btwld/nestjs-modules#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**"
+  ],
+  "dependencies": {
+    "@bitwild/nestjs-core": "workspace:*",
+    "@tsyche/membrane": "^0.9.0"
+  },
+  "devDependencies": {
+    "@casl/ability": "^7.1.4",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/outbox": "^1.0.1",
+    "@nestjs/testing": "^12.7.6",
+    "vitest": "^5.1.2",
+    "vitest-mock-extended": "^6.0.1"
+  },
+  "peerDependencies": {
+    "@casl/ability": "^7.1.1",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/outbox": "^1.0.1",
+    "rxjs": "^7.8.1",
+    "vitest": ">=5.1.2",
+    "vitest-mock-extended": "^6.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@casl/ability": {
+      "optional": true
+    },
+    "@nestjs/outbox": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    },
+    "vitest-mock-extended": {
+      "optional": true
+    }
+  }
+}

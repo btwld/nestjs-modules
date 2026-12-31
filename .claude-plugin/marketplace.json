@@ -1,0 +1,14 @@
+{
+  "name": "bitwild",
+  "owner": { "name": "Bitwild", "url": "https://github.com/btwld" },
+  "description": "Bitwild's plugins for coding agents.",
+  "plugins": [
+    {
+      "name": "bitwild-nestjs",
+      "source": "./plugins/bitwild-nestjs",
+      "description": "Skills for building NestJS applications with Bitwild's NestJS modules (@bitwild/nestjs-*).",
+      "category": "development",
+      "tags": ["nestjs", "typescript", "node", "backend"]
+    }
+  ]
+}

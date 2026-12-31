@@ -1,0 +1,48 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-067",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "An app says that it is governed; it is not inferred",
+  "context": "# An app says that it is governed; it is not inferred\n\n## Context and Problem Statement\n\nIn an app whose data an authority governs, an entity somebody forgot to\ndeclare is open to every caller. How does the repository know that an app\nmeans every entity to be declared?\n\n## Decision Drivers\n\n- An entity should not be left open by omission in an app that governs its\n  data.\n- An app that uses no authority should not have to declare anything.\n\n## Considered Options\n\n- An explicit setting for the whole app, off by default.\n- Infer it from one governed entity.\n- The same setting, on by default.\n- Turn it on whenever an authority is registered.\n\n## Decision Outcome\n\nChosen option: \"An explicit setting for the whole app, off by default\":\n`authority: { required: true }` in `RepositoryModule.forRoot()`. Then every\nentity is declared governed or open, or startup fails. Declaring one open takes\na `reason`, which the type asks for and nothing reads, because leaving an\nentity open is a decision someone has to defend later.\n\n`requireRowScopeDeclaration` and `requireWritePolicyDeclaration` do the same\nfor row scope and write policy.\n\nTurning it on by default, or whenever an authority is registered, was turned\ndown for good, not left for later.\n\n### Consequences\n\n- Good, because a new entity in such an app cannot be left open unnoticed.\n- Bad, because an app that governs its data and does not turn it on gets no\n  warning. The README tells it to.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-022 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record gave no drivers, and turned down the last two options without saying why. The drivers, and the reason for a reason, are from the README and `repository-authority-options.interface.ts`. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-012",
+      "content": {
+        "text": "With authority.required, through forRoot or forRootAsync, an entity with no authority declaration fails startup with AUTHORITY_BOOT_CHECK_FAILED_ERROR; one declared open with a reason starts.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkAuthorityDeclarationCompleteness"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-FEAT-036",
+      "content": {
+        "text": "requireRowScopeDeclaration, requireWritePolicyDeclaration and authority.required each make an entity without that declaration a startup failure.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkAuthorityDeclarationCompleteness",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkDeclarationCompleteness",
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkWritePolicyCompleteness"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-012",
+          "REPOSITORY-SEC-049",
+          "REPOSITORY-SEC-065"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:304ebf5dfee5e157047a891974f8417bc5ca1274259a5c4dcac05b8c980bb37d"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-072",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "A create refuses a key that is taken",
+  "context": "# A create refuses a key that is taken\n\n## Context and Problem Statement\n\n`create` is an insert, but an adapter may write it with something that updates\nwhen the key is taken. A create naming a stored row's key would then overwrite\nthat row. Two values of one `createMany` naming the same new key raised the same\nquestion: the second could fail, overwrite the first or merge with it, depending\non the adapter.\n\n## Decision Drivers\n\n- A create is not an instruction to write over a row.\n- Correctness never relies on what an adapter or a database does.\n\n## Considered Options\n\n- The repository refuses a key that is taken, or repeated within one\n  `createMany`, before the adapter.\n- Leave a repeated key to the database's unique constraint, and say so.\n\n## Decision Outcome\n\nChosen option: \"The repository refuses a key that is taken, or repeated within\none `createMany`, before the adapter\", with the same 409 for both.\n\n- The key is read past hooks and row scope, because the question is whether it\n  is taken, not whether the caller may see the row that has it. A scoped read\n  could not tell a free key from one in another scope.\n- Soft-deleted rows are included: a soft-deleted row still holds its key.\n- A value with no key is an ordinary create with a generated key. It names no\n  row, so nothing is read for it.\n\n### Consequences\n\n- Good, because what an adapter does with a key repeated within one `createMany`\n  no longer matters.\n- Bad, because a caller who may choose keys can learn that one is in use, even\n  by a row they may not read. An app where that matters lets the database\n  generate the key.\n- Bad, because the check and the write are atomic only as the caller's\n  transaction makes them, since the repository opens none. Without one, a row\n  inserted in between can still be written over. The README says which isolation\n  level it takes.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-040 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. The first problem, the consequence on keys in use, and the reasons for reading past the scope and including soft-deleted rows, are restated from the README and the code's comments. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-004",
+      "content": {
+        "text": "A create or createMany whose primary key names a row stored when it is checked, soft-deleted rows included, is refused with ENTITY_ALREADY_EXISTS_ERROR (409) before anything is written, as is a createMany whose values name one primary key more than once. The check reads by key after the row-scope resolver, on the key that will be written; a create with no primary key reads nothing. The check and the write are atomic only as the caller’s transaction makes them, as the repository opens none.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNotExisting",
+          "ts:packages/nestjs-repository/src/exceptions/entity-already-exists.exception.ts#EntityAlreadyExistsException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:8c9b32c7ba60a95b55b42ae61c0046df707195bd21d70ad5754ec03f79c37d20"
+    }
+  ]
+}

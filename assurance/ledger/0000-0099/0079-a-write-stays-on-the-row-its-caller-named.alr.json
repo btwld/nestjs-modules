@@ -1,0 +1,33 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-070",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "A write stays on the row its caller named",
+  "context": "# A write stays on the row its caller named\n\n## Context and Problem Statement\n\nA write names one row, but a key can also arrive in its data, in what a hook\nhands on, or in what the row scope resolver returns. A delete-family hook could\nonce move a delete, soft delete or restore to another row by changing the key of\nthe row it was handed, or by returning a key for a row that lacked one, because the key was\nchecked against what the hooks left. Which key decides the row?\n\n## Decision Drivers\n\n- A write keeps to the row its caller named.\n- The check must not rely on how a hook returns its changes.\n\n## Considered Options\n\n- Take the named row's key before hooks run, row by row for `deleteMany`, and\n  refuse a row whose key differs from it after hooks and the resolver.\n- Hand delete-family hooks a copy of the caller's row.\n\n## Decision Outcome\n\nChosen option: \"Take the named row's key before hooks run\", because it holds\nwhichever way a hook makes the change, and leaves what hooks receive as it is.\nA copy would quietly drop a change made in place, for every delete-family hook\nand not only one that changes a key.\n\n- A date or binary key is copied when it is taken, since its value can be\n  changed without replacing it.\n- `update` and `replace` compare the key in their data with the named row's,\n  after hooks and again after the resolver. An `upsert` names its row in its\n  data, so only the resolver is held to the key hooks left.\n- What a `delete`, `softDelete` or `restore` hook returns is merged under the\n  caller's row, and a `deleteMany` hook's rows are used only to count them.\n  Another key returned for a row that has one is therefore dropped,\n  and the write goes to the row named.\n\n### Consequences\n\n- A delete-family hook that changes the key of the row it is handed is refused,\n  not ignored.\n- A `deleteMany` whose hooks hand on another number of rows is refused, since\n  each row's key is checked by its place in the list. The rows they return are\n  not used otherwise, so a hook that returns another row in one's place keeps\n  nothing back. To keep a row, the hook throws.\n- Moving a record to another key takes a delete and a create.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-038 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. The part on data, the resolver and copied keys is restated from the code's comments, and the consequence on moving a record from the README. That a row left out of what a hook returns is refused was decided on 2026-12-30: until then it was deleted all the same. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claim is settled again so that it carries the reasons, and its text now says what happens to another key that a hook returns.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-003",
+      "content": {
+        "text": "The data of update and replace, after hooks and again after the row-scope resolver, may not hold a primary key other than the named row’s; the resolver may not set another key than the one an upsert names; and the row delete, deleteMany, softDelete or restore acts on, after hooks and the resolver, may not hold a key other than the one the caller named, taken before hooks run (for deleteMany, row by row), whether a hook changes it in place or, except for deleteMany, returns one for a row that lacks it. A write that breaks one of these is refused with PRIMARY_KEY_IMMUTABLE_ERROR (400) and nothing is written. Another key a hook returns for a row that has one is dropped, not refused. Keys compare by value (a date by its time, binary by its bytes), so data repeating the same key is allowed, and the key checked is the key written. The row update, replace and the delete family hand the adapter must hold its primary key, or the write is refused as a usage error before the adapter. A deleteMany whose hooks change how many rows it names is refused as a usage error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertKeyUnchanged",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNamesRow",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertSameRowCount",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.sameKey",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.namedKey",
+          "ts:packages/nestjs-repository/src/exceptions/primary-key-immutable.exception.ts#PrimaryKeyImmutableException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and corrects two parts: the resolver is held only to a key it sets, and a different key a delete-family hook returns is dropped rather than refused."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:ee8be3d8ebfd15ef949a39ad67266c0671d8b0d69e82b0f601c79c7ab7300b9b"
+    }
+  ]
+}

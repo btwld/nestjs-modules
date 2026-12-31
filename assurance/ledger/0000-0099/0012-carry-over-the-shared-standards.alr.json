@@ -1,0 +1,79 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-011",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the shared standards",
+  "settles": [
+    {
+      "claim": "SHARED-STD-001",
+      "content": {
+        "text": "Entity keys and entity classes are singular in shipped code, examples and docs (`invoice`, not `invoices`). `'user-rules'` is not an entity key and stays plural.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-core",
+          "ts:packages/nestjs-repository",
+          "ts:packages/nestjs-crud",
+          "ts:packages/nestjs-user",
+          "ts:packages/nestjs-role",
+          "ts:packages/nestjs-authentication",
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "SHARED-STD-002",
+      "content": {
+        "text": "An `ae-forgotten-export` warning on a subpath entry point, for a symbol that `.` exports, is not a finding; one for a symbol no entry point exports is. A subpath's README says the types its exports use come from `.`.",
+        "consequence": 1,
+        "subjects": [
+          "file:scripts/api-report.mjs"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "SHARED-STD-003",
+      "content": {
+        "text": "Every errorCode the v8 packages define ends in `_ERROR`.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-core",
+          "ts:packages/nestjs-repository",
+          "ts:packages/nestjs-repository-typeorm",
+          "ts:packages/nestjs-repository-drizzle",
+          "ts:packages/nestjs-crud",
+          "ts:packages/nestjs-cache",
+          "ts:packages/nestjs-otp",
+          "ts:packages/nestjs-role",
+          "ts:packages/nestjs-password",
+          "ts:packages/nestjs-user",
+          "ts:packages/nestjs-invitation",
+          "ts:packages/nestjs-federated",
+          "ts:packages/nestjs-authentication",
+          "ts:packages/nestjs-access-control",
+          "ts:packages/nestjs-file"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "SHARED-STD-004",
+      "content": {
+        "text": "CrudQueryException's message names the entity key and its safeMessage is generic; the wrapped error is only on originalError.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud"
+        ],
+        "enforced": false
+      }
+    }
+  ],
+  "context": "# Carry over the shared standards\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 4 claims settled there as SHARED-STD are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. 2 are enforced and 2 not, as before.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:ae63ac807bce0e867b30c2a04bddddce51062563835af8f66e4353dee5a8de58"
+    }
+  ]
+}

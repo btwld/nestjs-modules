@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-085",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "A column's kind is reported only when its declaration settles it",
+  "context": "# A column's kind is reported only when its declaration settles it\n\n## Context and Problem Statement\n\nColumn metadata named each column and flagged its primary key, delete date and\nversion, and said nothing of the values it holds. Code reading it could not check a\nvalue against its column, so a malformed id reached the database instead of being\nrefused. What should the metadata say, without repeating a database's types?\n\n## Decision Drivers\n\n- No ORM vocabulary in the repository: a kind names a JavaScript value, not a\n  database type.\n- An adapter does not decide: it reports a kind only when the declaration settles it.\n- A value the entity holds as a string is no number, whatever the database stores: a\n  decimal, or a 64-bit integer under TypeORM.\n\n## Considered Options\n\n- Three kinds, `'number'`, `'uuid'` and `'string'`, and none for anything else.\n- A full column type: dates, booleans, JSON, decimals and the rest.\n\n## Decision Outcome\n\nChosen option: \"Three kinds\". They are what a reader can check a value against, and an\nadapter can tell them from the declaration alone. Code reading the metadata treats no\nkind as unknown, not as an error.\n\nWhat counts is the value the entity holds. A column whose declaration converts its\nvalue, or holds a list of them, reports none.\n\n### Consequences\n\n- Good, because a reader such as CRUD can refuse a malformed id before the database\n  sees it, without knowing the adapter.\n- Bad, because a column type an adapter doesn't list reports none until the list\n  grows, and its values go unchecked.\n- TypeORM tells a kind from the declared type, and a UUID also from its generation\n  strategy; Drizzle from the column's data type and column type, and a UUID only from\n  Postgres's own. No UUID declaration is common to every adapter, so the conformance\n  suite checks numbers and text, and each adapter's own tests check UUIDs.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-054 (first decided 2026-12-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. What is said of a converted value and of a list was added here. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-039",
+      "content": {
+        "text": "An adapter's metadata reports a column's kind only when the column's declaration settles it: 'number' when the entity holds it as a JavaScript number, 'uuid' for a UUID, 'string' for other text; any other column, such as a date, JSON or a decimal held as a string, reports none.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/interfaces/repository-column-metadata.interface.ts#RepositoryColumnMetadataInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-077"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:192843ebe5e1c4fc9d9840c57346dd3cddc4740df2582027c760886a611e9fc2"
+    }
+  ]
+}

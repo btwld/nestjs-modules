@@ -1,0 +1,36 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-084",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "A class and its method both @Transactional() run in one transaction",
+  "context": "# A class and its method both @Transactional() run in one transaction\n\n## Context and Problem Statement\n\n`@Transactional()` can be put on a controller and on one of its methods. Nest keeps\nboth registrations, so the interceptor runs twice for a call of that method. Which\nsettings apply, and how many transactions are there?\n\n## Decision Drivers\n\n- The method's settings win over the class's.\n- Nest builds a route's interceptors from the global, class and method\n  registrations, and keeps each one.\n\n## Considered Options\n\n- Let it run twice.\n- Make the interceptor run once for each call.\n\n## Decision Outcome\n\nChosen option: \"Let it run twice\", because a caller would see no difference. Both runs\nread the method's settings, and the second joins the scope the first opened: one\ntransaction, with the method's settings, ended once.\n\n`@Transactional(false)` on a method registers nothing and sets its settings to\nnone, so the class's interceptor runs and opens nothing.\n\n### Consequences\n\n- Good, because a caller sees one transaction either way, and the interceptor needs\n  no rule for it.\n- Bad, because the interceptor runs twice on such a call.\n- A method's settings replace the class's; they are not merged. `@Transactional()` on\n  a method of a read-only class commits.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-051 (first decided 2026-12-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That the settings are not merged is from the code of the decorator. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; what changes in a statement is in its `because`.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-003",
+      "content": {
+        "text": "@Transactional() on a handler or its class runs the handler in a transaction scope through TransactionInterceptor and TransactionalRunner, with its readOnly and timeout options. On both, the handler’s settings replace its class’s, and the call runs in one transaction; @Transactional(false) opts a method out.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/transaction/transactional.decorator.ts#Transactional",
+          "ts:packages/nestjs-repository/src/transaction/transactional-runner.ts#TransactionalRunner",
+          "ts:packages/nestjs-repository/src/interceptors/transaction.interceptor.ts#TransactionInterceptor"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-INV-009",
+          "REPOSITORY-INV-015",
+          "REPOSITORY-INV-016",
+          "REPOSITORY-INV-017"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided, and adds what happens when a handler and its class are both decorated."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:8dc4994594e401dd6e388ac03aa74b84cddc48077fe90f5a3085647525eb7c38"
+    }
+  ]
+}

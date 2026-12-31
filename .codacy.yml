@@ -1,13 +1,25 @@
 ---
+engines:
+  # Codacy runs ESLint 8 with its own rules, without our dependencies or
+  # `eslint.config.mjs`, so it cannot resolve types. CI runs `pnpm lint`.
+  eslint-8:
+    exclude_paths:
+      - '**'
+  # Its writing rules ask for exceptions to rules that have none.
+  agentlinter:
+    exclude_paths:
+      - 'AGENTS.md'
 exclude_paths:
   - '**/node_modules/**'
   - '**/__mocks__/**'
   - '**/__stubs__/**'
   - '**/__fixtures__/**'
-  - '**/**.spec.js'
-  - '**/**.e2e-spec.js'
+  - '**/__tests__/**'
+  - '**/*.spec.ts'
+  - '**/*.e2e-spec.ts'
   - '.devcontainer/**'
   - '.github/**'
+  - 'scripts/**'
   - '.husky/**'
   - '.vscode/**'
   - 'docker/**'

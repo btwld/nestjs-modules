@@ -1,0 +1,58 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-020",
+  "at": "2026-12-30T12:15:30-05:00",
+  "title": "The filter sends only an instance's own fields",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-030",
+      "content": {
+        "text": "A response value with no fields, such as a string, or a StreamableFile, is sent only to a caller who may read the resource as a whole.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.filter.ts#AccessControlFilter"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "A file was filtered as a record, so it was never delivered."
+    },
+    {
+      "claim": "ACCESS-SEC-031",
+      "content": {
+        "text": "An instance with toJSON is replaced by what that gives, a Date apart, projected when it has fields. An instance without one stays an instance of its class, but every getter, method and other member its class gives it, the constructor apart, is blanked, or is the standard one every object has, whatever the read rules say, and a function held as a field, or given by toJSON, is dropped. The entries of a Map are projected as a record’s fields and the items of a Set as an array’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "The earlier text kept the getters and methods the caller may read, and nothing checked what they return."
+    },
+    {
+      "claim": "ACCESS-SEC-032",
+      "content": {
+        "text": "A value with an array or Set as data that markPage marked is treated as a page: each data item is projected as its own record, the wrapper’s other fields are filtered, and its numeric count, total, page, pageCount and limit are kept whatever the read rules say. Any other value with an array or Set as data is projected as a record, its counters included, and a field of one of its data items is sent only when the read rules allow it under data and no deny covers it at its own path.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-INV-030"
+        ]
+      },
+      "supersedes": "ACCESS-DEC-019",
+      "because": "The items of a Set were not read as a page’s."
+    }
+  ],
+  "context": "# The filter sends only an instance's own fields\n\n## Context and Problem Statement\n\nThe response filter of `@bitwild/nestjs-access-control` keeps an instance of a class as an instance, so a class serializer that runs after the filter still recognises it. That serializer also reads the instance's exposed getters, calls its exposed methods, and sends a `Map` as an object and a `Set` as a list.\n\nACCESS-SEC-031 blanked a getter or method the caller may not read, and kept the others. Rules were not applied to what those return, nor to what a `Map` or `Set` holds. A `StreamableFile` was filtered as an ordinary instance, so the file was never delivered.\n\n## Decision Drivers\n\n- A deny always wins (ACCESS-SEC-005), wherever the field comes from.\n- The guarantee should be simple enough to be exactly true.\n- A class serializer must still work on the filtered instance.\n- The repository refuses a column defined as a getter, and leaves what any other getter on an entity returns unchecked.\n\n## Considered Options\n\n- Leave it, and document that rules stop at a getter's name.\n- Filter what a getter or method returns, when it is read.\n- Keep a getter or method only when a rule names it.\n- Blank every getter and method.\n\n## Decision Outcome\n\nChosen option: \"blank every getter and method\", because only an instance's own fields can then be sent, and those are what the rules are checked against.\n\nFiltering results when read was built and tried first. It needs a wrapper for every member of every instance. It lost the class of a returned value, so a field its class excludes was sent, and it broke the serializer's check for circular references. Keeping only what a rule names needs the same wrappers.\n\nA `Map` is filtered as a record and a `Set` as an array, a page's `data` included. An instance with `toJSON` is replaced by what that gives, wherever it is, except a `Date`. The instance keeps its `constructor`, by which a serializer finds the class. A file has no fields, so it is sent whole or not at all.\n\n### Consequences\n\n- Good, because a rule on a field holds wherever a class serializer finds that field.\n- Good, because a file can be sent from a checked route.\n- Bad, because an application-wide class serializer no longer sends an exposed getter or method, to any caller, and nothing warns of it. An ordinary field, set by the handler or computed in a transform, replaces it.\n- Bad, because application code that runs after the filter can't call the instance's methods, and gets a value with `toJSON`, such as a decimal, as what that gave: a transform that calls the decimal's methods throws.\n- Bad, because a serializer that builds a new instance runs that instance's getters, on the filtered fields. Rules don't reach what they return.\n\n### Confirmation\n\nThe tests are in `packages/nestjs-access-control/src`:\n\n- ACCESS-SEC-030: `project-access-fields.util.spec.ts` and `access-control.e2e-spec.ts`.\n- ACCESS-SEC-031: `project-access-fields.util.spec.ts` and, with Nest's `ClassSerializerInterceptor`, `access-control-serializer-order.e2e-spec.ts`.\n- ACCESS-SEC-032: `project-access-fields.util.spec.ts` and `page-marking.e2e-spec.ts`.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f6a211d81260955a717ddb8fd5b504005d835910d8053e4c79c45436e75ce6a3"
+    }
+  ]
+}

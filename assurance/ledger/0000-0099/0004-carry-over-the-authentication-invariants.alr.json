@@ -1,0 +1,282 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-003",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the authentication invariants",
+  "settles": [
+    {
+      "claim": "AUTHN-INV-001",
+      "content": {
+        "text": "JwtPolicy warns when a secret is shorter than 32 characters and when an expiresIn is missing, and refuses neither.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/jwt.policy.ts#JwtPolicy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-002",
+      "content": {
+        "text": "OtpPolicy warns when either rateSeconds or rateThreshold is 0 or absent, since either turns the limit off, and refuses nothing.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/otp.policy.ts#OtpPolicy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-003",
+      "content": {
+        "text": "A notification the recovery or verification port fails to send publishes NotificationSendFailedEvent and fails nothing, a failure to publish included.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/ports/recovery-notification.port.ts#RecoveryNotificationPort",
+          "ts:packages/nestjs-authentication/src/domain/ports/verify-notification.port.ts#VerifyNotificationPort"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-004",
+      "content": {
+        "text": "Each port dispatches exactly the command or query it is configured with, passing the context and its arguments in order.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/ports/jwt.port.ts#JwtPort"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-005",
+      "content": {
+        "text": "Without settings, local sign-in reads the username and password fields.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/local-strategy.policy.ts#LocalStrategyPolicy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-006",
+      "content": {
+        "text": "Issuing an access and refresh pair publishes their TokenIssuedEvents with one shared event context, after both are signed.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/commands/handlers/issue-authenticated-response.handler.ts#IssueAuthenticatedResponseHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-007",
+      "content": {
+        "text": "Revoking a Token twice throws TokenAlreadyRevokedException; a token is active while neither expired nor revoked.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/aggregates/token.aggregate.ts#Token"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-008",
+      "content": {
+        "text": "An authentication that lets a call through without setting the request’s user defines no AuthUserCtx.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-009",
+      "content": {
+        "text": "AuthUserContextOverlay defines AuthUserCtx from the request’s user on HTTP calls, immutably, and only when nothing has defined it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/gateways/auth-user-context.overlay.ts#AuthUserContextOverlay"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-010",
+      "content": {
+        "text": "JwtPassportStrategy fails a request with no token with a 401, and turns a verification that throws into JwtVerifyException.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/passport/jwt-passport.strategy.ts#JwtPassportStrategy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-011",
+      "content": {
+        "text": "The verify callback for access tokens calls only the access verification, and the one for refresh tokens only the refresh verification.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/passport/utils/create-verify-token-callback.util.ts#createVerifyTokenCallback"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-012",
+      "content": {
+        "text": "AuthRouterGuard fails with a 500 when its guards record is missing, or a registered guard has no canActivate.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-013",
+      "content": {
+        "text": "@AuthPublic() sets core’s public-route mark, the mark that opens a guard built with canDisable, and whether authentication is optional.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-014",
+      "content": {
+        "text": "isAuthPublic is true when any target it is given carries @AuthPublic().",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/is-auth-public.util.ts#isAuthPublic"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-015",
+      "content": {
+        "text": "Every guard AuthGuard() builds, AuthRouterGuard and every guard marked @AuthenticationGuard() counts as an authentication guard, subclasses included.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/authentication-guard.util.ts#isAuthenticationGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-016",
+      "content": {
+        "text": "With no loginSchema, every local sign-in fails with a 500.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-017",
+      "content": {
+        "text": "A strategy or service whose settings key is absent is not built: its provider resolves to null.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-strategy-provider.ts#createJwtStrategyProvider",
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-recovery-service-provider.ts#createRecoveryServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-018",
+      "content": {
+        "text": "With appGuard false, no application-wide guard is registered.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-019",
+      "content": {
+        "text": "An appGuard instance is registered as the application-wide guard as it is, with nothing injected into it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-020",
+      "content": {
+        "text": "Without settings.strategies.jwt, no application-wide guard is registered; appGuard false, or none, is accepted.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-021",
+      "content": {
+        "text": "AuthenticationFeatureConfigException is a 500 with AUTHENTICATION_FEATURE_CONFIG_ERROR whose message names the feature and what it lacks; its fault defaults to usage and can be overridden.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/authentication-feature-config.exception.ts#AuthenticationFeatureConfigException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-022",
+      "content": {
+        "text": "The recovery and verify policies are built from their defaults overlaid by the app’s settings, with otp merged per field: each otp field the app gives replaces only that default, so a rate limit the app leaves out keeps its default.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-recovery-policy-provider.ts#createRecoveryPolicyProvider",
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-verify-policy-provider.ts#createVerifyPolicyProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-023",
+      "content": {
+        "text": "The JWT port is always registered, an app’s ports.jwt merged over the built-in messages key by key; there is no token port to configure.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-port-provider.ts#createJwtPortProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-INV-024",
+      "content": {
+        "text": "Every registration of the module, register() included, adds the user overlay as an application-wide interceptor and the requireAuth audit rule, and with settings.strategies.jwt the application-wide guard.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/authentication.module-definition.ts#createAuthenticationProviders"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the authentication invariants\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 24 claims settled there as AUTHN-INV are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:bcd79e601726f4bd65ccf75ae92d0e43b9e3df5ca293c8989e533984fdc32ccc"
+    }
+  ]
+}

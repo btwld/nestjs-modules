@@ -1,0 +1,47 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-028",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "The route audit's allow lists are overrides",
+  "context": "# The route audit's allow lists are overrides\n\n## Context and Problem Statement\n\nWhen it is on, the route audit fails startup on a route that breaks one of its rules. Its\n`allow` lists exempt a route from a rule. How are they recorded?\n\n## Decision Drivers\n\n- An option that relaxes an accepted claim is an override, with tests of\n  its own.\n\n## Considered Options\n\n- Accept the `allow` lists as overrides.\n- Leave the `allow` lists unclassified.\n\n## Decision Outcome\n\nChosen option: \"Accept the `allow` lists as overrides\": ACCESS-OVR-002 and\nACCESS-OVR-003.\n\n### Consequences\n\n- A route listed under `requireAcl` or `requireWriteGrants` in the audit's\n  `allow` is exempt from that rule; an entry that exempts nothing, or names\n  several routes, is itself a violation (ACCESS-OVR-002, ACCESS-OVR-003).\n\n## Pros and Cons of the Options\n\n### Leave the `allow` lists unclassified\n\n- Bad, because an option that exempts a route from an accepted guarantee\n  would have no claim saying so.\n\n## More Information\n\nThe reasons are from ACCESS-DEC-010 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-24. What that decision said of the audit's rules and of a module given no grants was later changed, and is left out here. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-OVR-002",
+      "content": {
+        "text": "A route listed under requireAcl in the route audit’s allow is not a requireAcl violation; an entry that names no route, or several, is itself a violation.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/require-acl-route-audit.rule.ts#RequireAclRouteAuditRule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-046"
+        ]
+      },
+      "supersedes": "MODULES-DEC-022",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-OVR-003",
+      "content": {
+        "text": "A route listed under requireWriteGrants in the route audit’s allow is not a requireWriteGrants violation; an entry that names no route, or several, is itself a violation.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/require-write-grants-route-audit.rule.ts#RequireWriteGrantsRouteAuditRule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-046"
+        ]
+      },
+      "supersedes": "MODULES-DEC-022",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:427092a6ba84cc1740ffe617734845c3ad2c8f8d7c5abdfef198f3e1089abeac"
+    }
+  ]
+}

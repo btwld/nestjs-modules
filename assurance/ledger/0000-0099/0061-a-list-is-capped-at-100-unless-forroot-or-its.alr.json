@@ -1,0 +1,49 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-043",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A list is capped at 100 unless forRoot or its route says otherwise",
+  "context": "# A list is capped at 100 unless forRoot or its route says otherwise\n\n## Context and Problem Statement\n\nA list route with no `maxLimit` once returned every row a request asked for,\nor every row when it asked for none. What bounds a list by default, how does\nan app say that a small table should return every row, and where do a route's\nsettings come from?\n\nThe last question arose because each `forRoot()` and `register()` module\nadds its own CRUD context overlay, and the first one to run on a request\ndecides the route's `maxLimit`. While `register()` took settings, a route's\ncap depended on import order.\n\n## Decision Drivers\n\n- A list should not return an unbounded number of rows unless the app says\n  so.\n- A cap is set once for the app, and per route where it differs.\n- The opt-out is explicit: no value but `false` turns the cap off. It is\n  registered as an override, so it shows among the module's claims.\n- A route's settings never depend on the order CRUD modules are imported in.\n- Settings fall back to the root the way the request policy does.\n\n## Considered Options\n\nFor the default:\n\n- Cap at `forRoot`'s `settings.maxLimit`, else 100; `false` is the only\n  opt-out.\n- Leave a list uncapped unless its route sets a `maxLimit`.\n\nFor the opt-out:\n\n- `maxLimit: false`, in `forRoot`'s settings or as `@CrudMaxLimit(false)`.\n- A very large `maxLimit`.\n\nFor the settings:\n\n- Only `forRoot` takes settings; every other CRUD module reads them, else\n  the defaults.\n- Each route uses the settings of the module that declares it, found through\n  a controller-to-module map at startup.\n- Keep `register({ settings })`, and refuse at startup settings that differ\n  between CRUD modules.\n\n## Decision Outcome\n\nChosen options: the first of each. A route's own `maxLimit` comes first, then\n`forRoot`'s, then 100. A larger `limit` is taken as the cap. `register()` and\n`registerAsync()` take no settings, so every overlay holds the same ones.\n\n### Consequences\n\n- Good, because no list is unbounded by accident, and an uncapped one is\n  visible in the code.\n- Good, because a route's cap is the same whichever module is imported\n  first.\n- Bad, because a list that should return more than 100 rows must say so.\n- Bad, because an uncapped list on a growing table returns more rows over\n  time.\n- Bad, because a `register()` module can't set a cap of its own; its routes\n  take `@CrudMaxLimit`.\n\n## Pros and Cons of the Options\n\n### A controller-to-module settings map\n\n- Good, because a `register()` module could keep its own settings.\n- Bad, because it leans on Nest's module structure at startup, more than any\n  other check.\n\n### Refuse differing settings at startup\n\n- Bad, because `register()` would accept settings only when they match\n  `forRoot`'s.\n\n## More Information\n\nThe reasons are from CRUD-DEC-017 (first decided 2026-11-20), CRUD-DEC-018 (first decided 2026-11-20) and CRUD-DEC-020 (first decided 2026-11-23) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. They are joined here because the last restated the first two for any app. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-031",
+      "content": {
+        "text": "A list route with no maxLimit of its own takes the maxLimit in forRoot’s settings, else 100, whatever order CRUD modules are imported in: only forRoot takes settings. A maxLimit of false, on the route or in forRoot’s settings, is the only way a list is left uncapped.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudSettingsProvider",
+          "ts:packages/nestjs-crud/src/crud.module-definition.ts#createCrudRootSettingsReader",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/routes/crud-max-limit.decorator.ts#CrudMaxLimit",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "CRUD-OVR-001",
+      "content": {
+        "text": "A maxLimit of false in forRoot’s settings leaves every list route with no maxLimit of its own uncapped, and @CrudMaxLimit(false) leaves its route uncapped. A list with no limit then returns every row.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-031"
+        ]
+      },
+      "supersedes": "MODULES-DEC-020",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b9e7a5538031da7e16a72d9cd84a62fff7d162e087acdc03f80ff3853cb4cdfe"
+    }
+  ]
+}

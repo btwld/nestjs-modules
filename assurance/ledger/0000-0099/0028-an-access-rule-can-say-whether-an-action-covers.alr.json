@@ -1,0 +1,26 @@
+{
+  "type": "statement",
+  "id": "SHARED-FEAT-001.proposal",
+  "by": "agent",
+  "at": "2026-12-29T13:00:16-05:00",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "An access rule can say whether an action covers any row or only the actor’s own, such as read:own or read:any.",
+      "consequence": 2,
+      "subjects": [
+        "ts:packages/nestjs-core",
+        "ts:packages/nestjs-access-control",
+        "ts:packages/nestjs-repository"
+      ],
+      "enforced": false
+    },
+    "reason": "Filed to be declined, so it is not raised again. An earlier version had own and any possession, and SHARED-DEC-009 of the earlier ledger removed it."
+  },
+  "approvedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:76166404d9dd60b23ee64b850cd744b909e799fcdde5d60a7ce760fde6aee8af"
+    }
+  ]
+}

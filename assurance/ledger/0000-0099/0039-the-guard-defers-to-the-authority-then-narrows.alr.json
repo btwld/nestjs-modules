@@ -1,0 +1,55 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-023",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "The guard defers to the authority, then narrows",
+  "context": "# The guard defers to the authority, then narrows\n\n## Context and Problem Statement\n\nWith an authority configured, how does the route guard combine the\nauthority with the actor's own access rules?\n\n## Considered Options\n\n- The authority decides the route's verb on the resource; the actor's\n  access rules for that resource, if any, narrow it.\n- A list of what the authority decides (ACCESS-DEC-024).\n\n## Decision Outcome\n\nChosen option: \"The authority decides the route's verb on the resource\",\nthe resource being its subject. The actor's access-control rules for\nthat resource, if they have any, narrow it further; without any, the\nauthority's answer stands.\n\n### Consequences\n\n- Each grant is first decided by the authority, and any answer but allow\n  refuses (ACCESS-SEC-006).\n- Under the authority's allow, the actor's own allows are dropped and every\n  deny is kept (ACCESS-SEC-007).\n- A resource is left to the actor's rules only when `except` names it and\n  the authority doesn't govern it, checked on every call (ACCESS-SEC-008;\n  ACCESS-DEC-004).\n\n## Reasons given in the code\n\nThe earlier record gave no reason for these points. The reasons are quoted from code comments and commit messages, not from that record.\n\n- ACCESS-SEC-007: \"Their allows are left out, since nothing the authority did not allow may be allowed here.\"\n- ACCESS-SEC-007, on reading: \"since a write's response shows what a read would.\"\n- ACCESS-SEC-008: \"Asked on every call, so a governed subject is decided by the authority even where the startup check never ran.\"\n\n## More Information\n\nThe text above is ACCESS-DEC-003 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-11, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-006",
+      "content": {
+        "text": "With an authority, each route grant is first decided by it, the resource as subject and the grant’s action as verb, with no columns. Any answer but allow refuses, with refusal authority and the gate when the refusal is pending, and the actor’s own rules cannot allow it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control.guard.ts#AccessControlGuard"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-007",
+      "content": {
+        "text": "Under an authority’s allow, the actor’s own allows are dropped and every one of their denies kept. The ability allows the action on the resource, and read only when the authority allows read too.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-008",
+      "content": {
+        "text": "A resource is decided by the actor’s rules alone, never asking the authority, only when it is in except and the authority does not govern it, asked on every call.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:647ba02407e095f4a5c7e9afa4e8331a7e4cb19201fc54c1fae313f92e1c790b"
+    }
+  ]
+}

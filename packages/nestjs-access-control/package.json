@@ -1,29 +1,75 @@
 {
-  "name": "@concepta/nestjs-access-control",
-  "version": "7.0.0-alpha.10",
-  "description": "Rockets NestJS Access Control",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "name": "@bitwild/nestjs-access-control",
+  "version": "0.1.0-alpha.1",
+  "description": "Access control module for NestJS",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/btwld/nestjs-modules.git",
+    "directory": "packages/nestjs-access-control"
+  },
+  "bugs": {
+    "url": "https://github.com/btwld/nestjs-modules/issues"
+  },
+  "homepage": "https://github.com/btwld/nestjs-modules#readme",
   "publishConfig": {
     "access": "public"
   },
   "files": [
-    "dist/**/!(*.spec|*.e2e-spec|*.fixture).{js,d.ts}"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-common": "^7.0.0-alpha.10",
-    "@nestjs/common": "^11.1.9",
-    "@nestjs/config": "^4.0.2",
-    "@nestjs/core": "^11.1.9",
-    "accesscontrol": "^2.2.1",
+    "@bitwild/nestjs-core": "workspace:*",
+    "@casl/ability": "^7.1.4",
     "rxjs": "^7.8.1"
   },
   "devDependencies": {
-    "@nestjs/swagger": "^11.2.2",
-    "@nestjs/testing": "^11.1.9",
-    "@types/supertest": "^6.0.3",
-    "jest-mock-extended": "^4.0.0",
-    "supertest": "^6.3.4"
+    "@bitwild/nestjs-authentication": "workspace:*",
+    "@bitwild/nestjs-crud": "workspace:*",
+    "@bitwild/nestjs-repository": "workspace:*",
+    "@bitwild/nestjs-repository-typeorm": "workspace:*",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/cqrs": "^12.2.0",
+    "@nestjs/testing": "^12.7.6",
+    "@nestjs/typeorm": "^12.0.4",
+    "@types/supertest": "^7.2.1",
+    "class-transformer": "^0.5.1",
+    "fast-check": "^5.0.1",
+    "supertest": "^7.3.2",
+    "typeorm": "^1.1.4",
+    "vitest-mock-extended": "^6.0.1",
+    "zod": "^4.6.6"
+  },
+  "peerDependencies": {
+    "@bitwild/nestjs-crud": "workspace:*",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6"
+  },
+  "peerDependenciesMeta": {
+    "@bitwild/nestjs-crud": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./optional/crud": {
+      "types": "./dist/optional-crud.d.ts",
+      "default": "./dist/optional-crud.js"
+    }
   }
 }

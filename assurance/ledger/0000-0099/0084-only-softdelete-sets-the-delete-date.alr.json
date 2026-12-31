@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-075",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "Only softDelete sets the delete date",
+  "context": "# Only softDelete sets the delete date\n\n## Context and Problem Statement\n\nA write other than `softDelete` could set the delete date to a value. It then ran\nas the write it was: an `update` setting it cascaded, was scoped and was recorded\nas an update, so the row ended up soft-deleted with its related rows live.\n\n## Decision Drivers\n\n- Soft delete and restore are their own actions, with their own cascade, row\n  scope operation and activity record.\n- `restore` is the only way back for a soft-deleted row (REPOSITORY-SEC-005), so\n  `softDelete` should be the only way in.\n\n## Considered Options\n\n- Refuse a delete date with a value in the data of every write.\n- Run such a write as a soft delete.\n- Keep deciding it as a soft delete too, and document the difference.\n\n## Decision Outcome\n\nChosen option: \"Refuse a delete date with a value in the data of every write\".\n\n- It is refused for every caller, whatever they may do.\n- It is checked after hooks and again after the row scope resolver, since either\n  could set it.\n- A cascade's related rows are checked before the parent is written, so that\n  refusal leaves the parent as it was.\n- `null` stays allowed: it says the row is live. `restore` is what sets it on a\n  row that is not.\n\n### Consequences\n\n- Good, because no write but `softDelete` is a soft delete, so no other write is\n  decided as one, and the columns a soft delete decision allows bear on no other\n  write.\n- Bad, because a seed or an import can't create a row already soft-deleted. It\n  creates the row, then soft deletes it, and the delete date is then the time of\n  that call.\n- Bad, because a delete date that a related row's own hook sets is refused at that\n  row's write, after the parent's. Outside a transaction the parent stays.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-044 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. Why both checks are needed, and when a related row's hooks are checked, are restated from the code. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claim is settled again so that it carries the reasons, and its text now says when a delete date a related row’s own hook sets is refused. The behaviour does not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-080",
+      "content": {
+        "text": "On an entity with a delete date column, the data of create, createMany, update, replace and upsert, after hooks, and the row-scope resolver’s value, are refused with DELETE_DATE_WRITE_REFUSED_ERROR (400) when they set the delete date to anything but null, before the adapter; a cascade’s related rows are refused the same way before the parent is written. Nothing is written then. A delete date a related row’s own hook sets is refused at that row’s write, after the parent’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNoDeleteDate",
+          "ts:packages/nestjs-repository/src/exceptions/delete-date-write.exception.ts#DeleteDateWriteException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and corrects \"nothing is written\": a delete date a related row’s own hook sets is refused after the parent is written."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:fcf2e4c137a7821de41bc15008532839ad8129de0db9ac46fba8bade609ad938"
+    }
+  ]
+}

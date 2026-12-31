@@ -1,0 +1,751 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-005",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the authentication security claims",
+  "settles": [
+    {
+      "claim": "AUTHN-SEC-001",
+      "content": {
+        "text": "A local sign-in body is checked against loginSchema, keyed by the configured username and password fields, before any user is looked up; a body that fails it is refused with a 400 and AUTH_LOCAL_INVALID_LOGIN_DATA_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-002",
+      "content": {
+        "text": "A local sign-in missing its username or password, or with either empty, is refused with a 401 and AUTH_LOCAL_UNAUTHORIZED_ERROR before the strategy validates it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.guard.ts#LocalGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-003",
+      "content": {
+        "text": "A local sign-in naming a username the user port does not find is refused with a 401, the shared credentials message and the shared credentials code, once the password port has been asked to check the password for an unknown username, naming no user. Whether that check takes as long as a known user’s is the app’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate",
+          "ts:packages/nestjs-authentication/src/domain/ports/password.port.ts#PasswordPort.validateUnknown"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-004",
+      "content": {
+        "text": "A local sign-in for a user whose active is not true is refused with a 401 and the shared credentials code, only once the password port has validated the password; a wrong password is refused as one, whatever active is.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-005",
+      "content": {
+        "text": "A local sign-in whose password the password port does not validate is refused with a 401, the shared credentials message and the shared credentials code.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-006",
+      "content": {
+        "text": "A successful local sign-in signs in exactly the user the user port returned for the submitted username.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-007",
+      "content": {
+        "text": "An error from validating local credentials that is not a credentials refusal fails the sign-in with LocalException, a 500 whose wire message is generic.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-009",
+      "content": {
+        "text": "Without a user port, the token validation queries refuse with AuthenticationUserPortRequiredException before verifying anything.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-token.handler.ts#ValidateTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-010",
+      "content": {
+        "text": "ValidateAndVerifyAccessTokenQuery verifies through the JWT port’s access verification and the refresh query through its refresh verification; a failed verification fails the query.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-011",
+      "content": {
+        "text": "A verified access token whose subject the user port does not find, or whose user’s active is not true, is refused with AuthenticationAccessTokenException, a 401.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-012",
+      "content": {
+        "text": "A verified refresh token whose subject the user port does not find, or whose user’s active is not true, is refused with AuthenticationRefreshTokenException, a 401.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-013",
+      "content": {
+        "text": "ValidateTokenQuery answers false, without throwing, for a payload whose sub is not a string, whose user is not found, or whose user’s active is not true.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-token.handler.ts#ValidateTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-014",
+      "content": {
+        "text": "An issued token holds the subject given, a fresh random id, the issue time and an expiry from the JWT policy, and is signed with the access or the refresh key by its type.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/commands/handlers/issue-authenticated-response.handler.ts#IssueAuthenticatedResponseHandler.execute",
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-015",
+      "content": {
+        "text": "A token’s expiry is its expiresIn after issue: a number is seconds, a string is a duration; without one, an access token lasts an hour and a refresh token a day.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/jwt.policy.ts#JwtPolicy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-016",
+      "content": {
+        "text": "The module’s JWT service verifies an access token only with the access key settings, and refuses one whose token_use claim is not access, whatever the keys: a refresh token, or a token without the claim, is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-017",
+      "content": {
+        "text": "The module’s JWT service verifies a refresh token only with the refresh key settings, and refuses one whose token_use claim is not refresh, whatever the keys: an access token, or a token without the claim, is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.strategy.ts#RefreshStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-018",
+      "content": {
+        "text": "A token past its expiry is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-019",
+      "content": {
+        "text": "The JWT strategy looks the token’s subject up through the user port with the call’s context, and refuses unless the user is found and active is true, so turning a user off takes effect on their next call.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.strategy.ts#JwtStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-020",
+      "content": {
+        "text": "On a route the JWT guard protects, a user lookup that fails is refused with a 401, not a 500.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.strategy.ts#JwtStrategy.validate",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.guard.ts#JwtGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-021",
+      "content": {
+        "text": "Every refusal by the JWT guard, whatever its cause, is JwtUnauthorizedException: a 401 with AUTH_JWT_UNAUTHORIZED_ERROR and one message.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.guard.ts#JwtGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.strategy.ts#JwtStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-022",
+      "content": {
+        "text": "Every refusal by the refresh guard, whatever its cause, is RefreshUnauthorizedException: a 401 with AUTH_REFRESH_NOT_AUTHORIZED_ERROR and one message.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-023",
+      "content": {
+        "text": "The refresh strategy refuses a token whose user is not found or whose active is not true.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.strategy.ts#RefreshStrategy.validate"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-024",
+      "content": {
+        "text": "A login recovery, password recovery or verification request for an email no user has sends nothing and creates no passcode. One for a known email whose passcode the OTP port refuses for its rate limit (a 429) sends nothing either, and is answered with the same status and body as one for an unknown email or one that sends. This relies on the OTP port’s contract that a rate-limit refusal is an HttpException with status 429; an OTP port that signals its limit another way is not covered.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.recoverLogin",
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.recoverPassword",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.send",
+          "ts:packages/nestjs-authentication/src/application/utils/within-rate-limit.util.ts#withinRateLimit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-025",
+      "content": {
+        "text": "A password recovery or verification request creates its passcode for the user the email names, with the feature’s passcode settings, and sends it only to that email.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.recoverPassword",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.send"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-026",
+      "content": {
+        "text": "A password update through recovery sets the password only for the user the passcode was made for, and only when the passcode validates and that user exists; otherwise it answers null.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-027",
+      "content": {
+        "text": "After a password update through recovery, the user is notified and their recovery passcodes are cleared.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-028",
+      "content": {
+        "text": "A recovery or verification passcode is checked only within its feature’s own category and namespace.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.validatePasscode",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.validatePasscode",
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-029",
+      "content": {
+        "text": "Confirming a user with a passcode that does not validate, or whose confirmation finds no user, is refused with VerifyOtpInvalidException, a 400.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-030",
+      "content": {
+        "text": "Confirming a user asks the user port to confirm the email of only the user the passcode was made for, and sets nothing on the user itself, active included. With no handler for the confirmation, nobody is confirmed, the user’s other verification passcodes are not cleared, and the refusal’s message and safe message name neither the command nor the bus; once it returns the user, their verification passcodes are cleared.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser",
+          "ts:packages/nestjs-authentication/src/domain/ports/user.port.ts#UserPort.confirmEmail"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-031",
+      "content": {
+        "text": "A guard built without canDisable always authenticates: no public mark opens it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.guard.ts#LocalGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-032",
+      "content": {
+        "text": "A guard built with canDisable lets a route marked @AuthPublic() through without authenticating, and signs nobody in even when a valid token is sent.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-033",
+      "content": {
+        "text": "An @AuthPublic() on a controller opens each of its routes to a guard built with canDisable; a route’s own mark wins over its controller’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-036",
+      "content": {
+        "text": "On a route marked @AuthPublic({ optional: true }), a guard built with canDisable signs in a caller whose credentials check out, lets a caller refused with a 401 through as nobody, and fails the call on any other error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-037",
+      "content": {
+        "text": "A route’s own plain @AuthPublic() turns off its controller’s optional authentication.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-038",
+      "content": {
+        "text": "Off HTTP, a guard built with AuthGuard() refuses the call with AuthTransportUnsupportedException, a 401, before reading anything; a guard built with canDisable that the call’s marks open lets it through as nobody.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/auth-transport-unsupported.exception.ts#AuthTransportUnsupportedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-039",
+      "content": {
+        "text": "A guard class that overrides getRequest authenticates the request it returns, and defines no AuthUserCtx off HTTP.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-040",
+      "content": {
+        "text": "AuthRouterGuard refuses a call that is not HTTP with AuthTransportUnsupportedException before reading its query or asking any provider guard.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-041",
+      "content": {
+        "text": "The first guard to authenticate an HTTP call defines AuthUserCtx as the user it signed in, immutably, so every later check sees that user.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-042",
+      "content": {
+        "text": "A second guard that authenticates a different user, or where either user has no id, refuses the call with AuthUserConflictException, a 401, an optional route included.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/auth-user-conflict.exception.ts#AuthUserConflictException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-043",
+      "content": {
+        "text": "@AuthUser() returns the user AuthUserCtx records, never the request’s own user property, and refuses where there is no app context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-user.decorator.ts#AuthUser"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-044",
+      "content": {
+        "text": "AuthRouterGuard reads only string query values; a call whose provider is missing or blank, in the query or in the state with a code, is refused with a 400 and AUTH_ROUTER_PROVIDER_MISSING_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-045",
+      "content": {
+        "text": "A provider with no registered guard is refused with a 400 and AUTH_ROUTER_PROVIDER_NOT_SUPPORTED_ERROR; providers match by exact name, among the guards record’s own entries only, so a name it inherits is refused too. Neither the message nor the safe message names the provider asked for.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-046",
+      "content": {
+        "text": "AuthRouterGuard returns the provider guard’s answer, a false being a 403, passes an HTTP exception it throws through unchanged, and turns any other error into a 500. The 500, and the refusal of a registered guard with no canActivate, have a fixed message and safe message that name neither the provider nor the guard’s error. A passed-through HTTP exception’s message is the provider guard’s own and is not covered here.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-047",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.strategies.jwt is set without settings.jwt.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-strategy-provider.ts#createJwtStrategyProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-048",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.strategies.jwt is set without ports.user.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-strategy-provider.ts#createJwtStrategyProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-049",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.strategies.refresh is set without settings.jwt.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-refresh-strategy-provider.ts#createRefreshStrategyProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-050",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.strategies.refresh is set without ports.user.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-refresh-strategy-provider.ts#createRefreshStrategyProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-051",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.strategies.local is set without the user or the password port.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-local-validate-user-service-provider.ts#createLocalValidateUserServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-052",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.mfa.recovery is set without the OTP, user, password or recovery notification port.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-recovery-service-provider.ts#createRecoveryServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-053",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when settings.mfa.verify is set without the OTP, user or verification notification port.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-verify-service-provider.ts#createVerifyServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-054",
+      "content": {
+        "text": "With settings.strategies.jwt set and no appGuard, JwtGuard is the application-wide guard, so every route is authenticated unless it is opened.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-057",
+      "content": {
+        "text": "requireAuth passes every route when an application-wide guard is an authentication guard or of the appGuard’s class.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-058",
+      "content": {
+        "text": "Without an application-wide authentication guard, requireAuth flags each non-public route with no authentication guard on it or its controller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-059",
+      "content": {
+        "text": "When no non-public route is authenticated, requireAuth reports one application-wide violation instead of one per route.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-060",
+      "content": {
+        "text": "A plain-object appGuard does not make every plain-object application-wide guard count as authenticating.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-061",
+      "content": {
+        "text": "requireAuth exempts a route carrying core’s public-route mark, which @AuthPublic() sets.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit",
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-062",
+      "content": {
+        "text": "With the route audit on, an application whose non-public route no authentication guard runs on fails to start.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-063",
+      "content": {
+        "text": "Every local sign-in refusal has the same message and safe message, naming neither the cause nor the username; the username is kept in the exception’s context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/exceptions/local-invalid-credentials.exception.ts#LocalInvalidCredentialsException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-064",
+      "content": {
+        "text": "Startup is refused when the access and refresh settings share a secret, a public key or a private key, compared by their bytes, or name keys of one key pair in any of their key fields, compared by public half. Key material that cannot be read as a key is compared by its bytes only.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/jwt.policy.ts#JwtPolicy"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-065",
+      "content": {
+        "text": "A password update through recovery and a user confirmation each use their passcode up through the OTP port’s consume, one call that returns the passcode’s user; neither validates a passcode and then clears it. Each then clears its feature’s passcodes of only the user the passcode was made for. Whether two concurrent uses of one passcode can both succeed is the consume handler’s and the app’s transaction’s, not this module’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService.updatePassword",
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService.confirmUser",
+          "ts:packages/nestjs-authentication/src/domain/ports/otp.port.ts#OtpPort.consume"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-066",
+      "content": {
+        "text": "Startup fails with AuthenticationFeatureConfigException when appGuard is a guard and settings.strategies.jwt is not set, so a guard the app gives is never left unregistered.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-067",
+      "content": {
+        "text": "Startup fails with AuthenticationStrategyRegistrationException when, within one application, more than one registration of the module configures a sign-in strategy (jwt, local or refresh). A registration that configures none starts alongside one that does. Registrations in other applications of the same process are not counted.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/checks/strategy-registration.check.ts#StrategyRegistrationCheck"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-068",
+      "content": {
+        "text": "A verified access or refresh token whose subject is not a string is refused like a token whose user is not found, with AuthenticationAccessTokenException or AuthenticationRefreshTokenException (a 401), without asking the user port.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-refresh-token.handler.ts#ValidateAndVerifyRefreshTokenHandler.execute"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-SEC-069",
+      "content": {
+        "text": "A guard built with AuthGuard() without canDisable counts for core's requirePrivateWrites as one that always authenticates, so a public write it guards passes; a guard built with canDisable does not count.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-031"
+        ]
+      }
+    }
+  ],
+  "context": "# Carry over the authentication security claims\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 64 claims settled there as AUTHN-SEC are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:731dbacc8e03321e746f4c84c45762da4d2348f3a004e45bdf148378c9fea73d"
+    }
+  ]
+}

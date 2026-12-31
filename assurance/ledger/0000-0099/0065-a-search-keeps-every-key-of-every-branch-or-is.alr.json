@@ -1,0 +1,42 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-047",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A search keeps every key of every branch, or is refused",
+  "context": "# A search keeps every key of every branch, or is refused\n\n## Context and Problem Statement\n\nAn `s` parameter, or a default filter given in search form, combines keys,\n`$and` branches and `$or` branches. How is each combined, and what shapes\nare refused?\n\nAn array given as a field's value, such as `{\"name\": [\"a\", \"b\"]}`, and a\nbranch that is not an object were read as nothing: the condition was dropped\nwithout a word, and a list answered with more rows than it was asked for. So\nwere an `$or` with no branches, an `$or` branch with no condition, and an\nempty `$or` among a field's operators. An array or object given to an operator\nthat takes one value reached the database, and could answer 500.\n\n## Decision Drivers\n\n- A route's default filter narrows what a caller reaches; a key dropped from\n  a branch widens it.\n- A shape with two readings is refused rather than read one way.\n- A client learns that its search is malformed from the refusal, not from\n  rows it did not ask for.\n\n## Considered Options\n\nFor how keys combine:\n\n- AND every key of an object and of each branch, AND `$and` branches, OR\n  `$or` branches, AND keys beside `$or` with it, and refuse with 400 a\n  non-array `$and` or `$or` and any key beside `$and`.\n- Read only the first key of each branch.\n\nFor an array as a field's value:\n\n- Refuse it with 400.\n- Read it as `$in`.\n- Ignore it.\n\nFor an `$or` with no branches:\n\n- Refuse it with 400.\n- Ignore it.\n- Match no row.\n\n## Decision Outcome\n\nChosen options: the first of each. Every key a search holds takes part in the\nwhere, and a shape it can't read one way is refused with 400. A branch that\nis not an object is refused the same way. So are an `$or` branch that states\nno condition, an `$or` among a field's operators that is empty or not an\nobject, an array or object where an operator takes one value, and a second\n`s` parameter.\n\nAn `$and` with no branches is allowed: it adds no condition, which is the one\nway to read it.\n\n### Consequences\n\n- Good, because a search-form default filter keeps every condition it\n  states.\n- Bad, because a key beside `$and` must be moved into one of its branches.\n- Bad, because a client that sends an array as a field's value now gets a 400\n  where it got a list; it sends `$in` instead.\n- Bad, because a client that sends an empty `$or` to mean no filter now gets\n  a 400; it leaves the `$or` out.\n\n## Pros and Cons of the Options\n\n### Ignore an `$or` with no branches\n\n- Bad, because a default filter built from an empty list would let every row\n  through.\n\n### Match no row\n\n- Good, because it is what the logic says of an `$or` of nothing.\n- Bad, because a client's mistake would look like an empty list.\n\n### Read an array as `$in`\n\n- Good, because it is what a client most likely means.\n- Bad, because it is a second way to write `$in`, and a guess at what the\n  client meant.\n\n## More Information\n\nThe reasons are from CRUD-DEC-014 (first decided 2026-11-20) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. What it says about the shapes that were once ignored, or reached the database, is new. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; CRUD-SEC-028 and CRUD-INV-032 also name the shapes now refused.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-028",
+      "content": {
+        "text": "In an s parameter, and in a default filter given in search form, the keys of an object, of each $and branch and of each $or branch are ANDed; $and branches are ANDed together and $or branches ORed, and keys beside $or are ANDed with it. $and and $or that are not arrays, an $or with no branches or with one that states no condition, a branch that is not an object, an array as a field’s value, and any key beside $and, are refused with 400. An $and with no branches adds no condition.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Adds the refusal of an $or with no branches or with one that states no condition, a branch that is not an object, and an array as a field’s value, says what an $and with no branches does, and records why it was decided."
+    },
+    {
+      "claim": "CRUD-INV-032",
+      "content": {
+        "text": "Every malformed s search is refused with 400 CRUD_QUERY_PARSER_ERROR: one that is not JSON or not an object, a non-array $and or $or, an $and beside other keys, an $or with no branches or with one that states no condition, a branch that is not an object, an array as a field’s value, an empty operator object, an unknown operator, an $in, $nin or $between not given the values it takes, an array or object where an operator takes one value, and a second s parameter.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseSearchQueryParam"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-016",
+      "because": "Adds the same shapes, an array or object where an operator takes one value, and a second s parameter to the searches refused."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:1d25a4ad082d10f389e50ee0c7292789dc0a65bb9229cc7c8abfb1d7bd016cc0"
+    }
+  ]
+}

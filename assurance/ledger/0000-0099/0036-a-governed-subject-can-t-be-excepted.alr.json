@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-025",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "A governed subject can't be excepted",
+  "context": "# A governed subject can't be excepted\n\n## Context and Problem Statement\n\n`authority.except` leaves resources to the actor's grants. What happens\nwhen it names a subject the authority governs?\n\n## Considered Options\n\n- Fail startup when `except` names a subject the authority governs.\n- Check `except` against the authority's subjects beyond that.\n\n## Decision Outcome\n\nChosen option: \"Fail startup when `except` names a subject the authority\ngoverns\", with `AccessRulesInvalidException`. The authority decides such a\nsubject on every call regardless. `govern` and `governs` keep their names.\nAn authority with `govern` but no `governs` is not refused, since the\nrepository still decides the data.\n\n### Consequences\n\n- A governed subject in `except` fails startup, when the authority can say\n  what it governs (ACCESS-SEC-009). An authority with no `governs` can't, so\n  its `except` is taken as written.\n\n## Pros and Cons of the Options\n\n### A further check\n\n- Bad, because it guards against configurations beyond what the module\n  can judge.\n\n## More Information\n\nThe text above is ACCESS-DEC-005 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-15, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. ACCESS-SEC-009 is settled again so that it carries it, and now also says that an authority with no `governs` is not checked.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-009",
+      "content": {
+        "text": "Startup fails with AccessRulesInvalidException when except names a subject the authority says it governs. An authority with no governs can't say, so its except is taken as written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "The claim now says that an authority without governs is not checked, which the code always did, and records why it was decided."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:869a1cbfe1c9003974417513d3b1d2168e1932f6797f9e15801529687acfa5f8"
+    }
+  ]
+}

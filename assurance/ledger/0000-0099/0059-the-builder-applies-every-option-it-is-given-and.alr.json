@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-041",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "The builder applies every option it is given and binds only what a method leaves unbound",
+  "context": "# The builder applies every option it is given and binds only what a method leaves unbound\n\n## Context and Problem Statement\n\n`ConfigurableCrudBuilder` builds a controller on three paths: generated,\nhybrid and pre-decorated. Some options given to it, including ones that\nguard a route such as `requireVersion` and `extraDecorators`, were once\napplied on some paths only. And for a method the class already has, the\nbuilder bound the CRUD context and body parameters over the method's own, so\na method's own `@CrudBody` schema was replaced by the entry's, or by none.\nWhat does each path apply, and which parameters does the builder bind?\n\n## Decision Drivers\n\n- An option that is given is applied, or refused; never silently skipped.\n- A method the class declares keeps what it declares, for each option the\n  entry doesn't give and each parameter it binds itself.\n- A method written with no parameter decorators still gets its CRUD context\n  and body.\n- Nothing is applied implicitly to an inherited method.\n\n## Considered Options\n\nFor options:\n\n- Apply every given option on every path, and refuse options for an\n  inherited method.\n- Apply options on the generated path only.\n\nFor parameters:\n\n- Bind only the parameters a method doesn't bind itself, and refuse an\n  inherited method that would need any binding or a given handler.\n- Bind no parameters on a method the class has.\n\n## Decision Outcome\n\nChosen options: the first of each.\n\n- The controller's `extraDecorators` apply on every path, after `setExtras`.\n- A hybrid entry for a method the class already has applies each route option\n  it gives and keeps the method's own setting for the rest. A given query or\n  command handler is one of those options.\n- The CRUD context is bound at the first parameter only when nothing is bound\n  there. On a body operation, the body is bound at the second parameter only\n  when the method has no `@CrudBody` of its own.\n- Options for an inherited method, or an inherited method that would need any\n  binding, are refused at startup with `CRUD_DECORATOR_ERROR`: applying them\n  would change the base class's method for every class extending it.\n\n### Consequences\n\n- Good, because what an entry gives is what its route gets.\n- Good, because a method's own body validation is what its route runs.\n- Bad, because an entry giving options for an inherited method must declare\n  that method on the class.\n- Bad, because an inherited method that relied on implicit binding must be\n  declared on the class, or bind its parameters itself.\n\n## Pros and Cons of the Options\n\n### Bind no parameters on a method the class has\n\n- Bad, because a method written with no parameter decorators would get no\n  CRUD context or body.\n\n## More Information\n\nThe reasons are from CRUD-DEC-015 (first decided 2026-11-20) and CRUD-DEC-019 (first decided 2026-11-20) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. They are joined here because the second adds the rule for parameters to the first. Why an inherited method is refused is from a comment in `configurable-crud.builder.ts`, not from those records: \"that would change the base class's method for every class extending it\". CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-029",
+      "content": {
+        "text": "ConfigurableCrudBuilder applies the controller’s extraDecorators on every path, after setExtras transforms the options. A hybrid entry for a method the class already has applies each route option it gives (extraDecorators, path, request body, validation, requireVersion, serialization, transactional, API docs, query or command class and handler) and keeps the method’s own setting for each option it doesn’t give. Options for a method the class inherits are refused at startup with CRUD_DECORATOR_ERROR. The builder binds only the parameters a method doesn’t bind itself, and refuses at startup an inherited method that would need any binding or a given handler.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:0c1eff2b3e3639af751fbe13595f32269cdbd6556f1eb8ad018d3076de3cd1a6"
+    }
+  ]
+}

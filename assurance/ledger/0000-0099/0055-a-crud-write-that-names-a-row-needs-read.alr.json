@@ -1,0 +1,33 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-037",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A CRUD write that names a row needs read permission",
+  "context": "# A CRUD write that names a row needs read permission\n\n## Context and Problem Statement\n\nUpdate, replace, delete, softDelete and restore name one row by the route's\nparameters and filters. CRUD reads that row first, as the caller, to hand it\nto the repository's write. What does a caller who may do the write but not\nread get?\n\nThe same question comes up for soft-deleted rows, which need\n`readSoftDeleted` as well as `read` (REPOSITORY-SEC-082). Restore finds its\nrow among them. softDelete with `returnDeleted` answers with the deleted\nrow, read again after the write: were that the first read to need\n`readSoftDeleted`, a caller without it would have the row soft-deleted and\nthen get a 403.\n\n## Decision Drivers\n\n- The repository names a write's row from the row it is given; CRUD finds\n  that row by a read.\n- In the repository, a write needs only its own action (REPOSITORY-SEC-015),\n  apart from a version or delete date it reads (REPOSITORY-SEC-025).\n- CRUD can't mark its own reads as calls no authority decides; that mark is\n  the repository's own.\n- A 403 must not follow a write that happened.\n\n## Considered Options\n\n- The write needs read permission too: without it, the first read is\n  refused and nothing is written.\n- Write first and refuse only the answer.\n- For softDelete with `returnDeleted`, exempt the read of a row the caller\n  just deleted from `readSoftDeleted`.\n\n## Decision Outcome\n\nChosen option: \"The write needs read permission too\". Without it, the\nrequest gets the read's refusal and nothing is written, whether or not the\nroute returns the row. With `returnDeleted`, softDelete finds its row among\nsoft-deleted rows too, so that refusal also comes first.\n\nThis differs from the repository on purpose: there a write needs no read of\nthe row, but a CRUD write that names a row reaches the repository through a read the\ncaller makes first.\n\n### Consequences\n\n- Good, because a refused request writes nothing.\n- Good, because a caller who may not read a row can't change it through CRUD\n  either, and can't learn from the answer whether it exists.\n- Bad, because a write-only actor can't use the write routes that name a\n  row; it calls the repository directly. Create and createBatch read nothing\n  first, so they are open to it.\n- Bad, because on a route with `returnDeleted`, a soft delete of a row\n  already deleted finds it and answers with it. Without `returnDeleted` it\n  answers 404, unless the request asks for `includeDeleted`.\n\n## Pros and Cons of the Options\n\n### Write first, refuse the answer\n\n- Bad, because CRUD would need to name the row by a read no authority\n  decides, which only the repository may make.\n- Bad, because the caller sees a refusal for a write that happened.\n\n### Exempt the read after a soft delete\n\n- Bad, because it is an exception to REPOSITORY-SEC-082 and needs an\n  override of its own.\n\n## More Information\n\nThe reasons are from CRUD-DEC-010 (first decided 2026-11-19) and CRUD-DEC-026 (first decided 2026-12-22) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. They are joined here because the second extends the first. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-INV-029",
+      "content": {
+        "text": "Update, replace, delete, softDelete and restore read the row they name before writing it, as the caller, so the caller needs read permission as well as the write’s own action. Restore, and softDelete with returnDeleted, find the row among soft-deleted rows too, so they need readSoftDeleted as well. Without these, the read is refused and nothing is written, whether or not the route returns the row.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getOneOrFail",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.softDelete"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-015",
+          "REPOSITORY-SEC-082"
+        ]
+      },
+      "supersedes": "MODULES-DEC-016",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:05dd1bb971af00f19e6a7be88bbb9203dd203409dc298ba03998b1c71e4785f2"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-044",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "The cache query parameter is removed",
+  "context": "# The cache query parameter is removed\n\n## Context and Problem Statement\n\nCRUD once parsed and validated a `cache` query parameter, documented it in\nOpenAPI, and took a `cache` route option through `@CrudCache`. Nothing in the\npackage applied any of them, so each was a setting with no effect. Should the\nparameter stay, documented as having no effect, or go?\n\n## Decision Drivers\n\n- A public option does what it says, or isn't offered.\n- A parameter the module doesn't act on is treated like any other parameter\n  it doesn't know.\n\n## Considered Options\n\n- Remove the `cache` parameter, `@CrudCache` and the `cache` route option.\n- Keep them, documented as having no effect.\n- Make them work, by passing the value to the repository's reads.\n\n## Decision Outcome\n\nChosen option: the first. The parser does not read `cache`, so `?cache=` is\nignored like any parameter the module doesn't know. The numeric parameters\nthat remain are limit, offset, page and includeDeleted.\n\n### Consequences\n\n- Good, because no CRUD option claims a caching it doesn't do.\n- Bad, because a client sending `?cache=` with a non-numeric value gets its\n  read rather than the 400 it once got.\n\n## Pros and Cons of the Options\n\n### Keep them, documented as having no effect\n\n- Bad, because a setting that is accepted and validated but does nothing\n  invites reliance on it.\n\n### Make them work\n\n- Bad, because it needs caching support from the repository, which offers\n  none.\n\n## More Information\n\nThe reasons are from CRUD-DEC-022 (first decided 2026-11-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-013",
+      "content": {
+        "text": "limit, offset, page and includeDeleted must parse as numbers that read back exactly as given, or the request is refused with 400 CRUD_QUERY_VALIDATOR_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.numericParser",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.validator.ts#validateNumeric"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c0dd984d55cdcc21d886eba9d8e64009c9239d8ce8301f1ea1f182d7b174252b"
+    }
+  ]
+}

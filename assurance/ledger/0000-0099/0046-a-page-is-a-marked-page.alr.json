@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-031",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "A page is a marked page",
+  "context": "# A page is a marked page\n\n## Context and Problem Statement\n\nA page's counters are kept whatever the read rules say, and its items are\nchecked at their own paths. The response filter used to give this to any\nvalue with an array `data` and numeric `count`, `total`, `page` and\n`pageCount`, a shape any handler could return. How should the filter tell\na page?\n\n## Decision Drivers\n\n- A page's counters are kept whatever the read rules say, so only a list's\n  own page should get that.\n\n## Considered Options\n\n- A page only on a CRUD list route, by the route.\n- A page only when marked, as CRUD's list route marks its page.\n- Keep telling a page by its shape, and document it.\n\n## Decision Outcome\n\nChosen option: \"A page only when marked\". A page is a value `markPage`\nmarked. CRUD's list route marks the page it sends (CRUD-INV-030); a custom\nlist route that builds its own page marks it with `markPage`.\n\nHow the items of an unmarked list are filtered is ACCESS-DEC-019's\ndecision, and how a `Set` is filtered is ACCESS-DEC-020's.\n\n### Consequences\n\n- Good, because only a page the application marked keeps its counters\n  whatever the rules say.\n- Bad, because a caller allowed only some fields gets nothing of an\n  unmarked page, so a custom list route that builds its own page must\n  mark it.\n\n## Pros and Cons of the Options\n\n### A page only on a CRUD list route, by the route\n\n- Bad, because a custom list route could not have a page at all.\n\n### Keep telling a page by its shape, and document it\n\n- Bad, because any handler returning the shape keeps counters the rules\n  deny, and nothing reports it.\n\n## More Information\n\nThe reasons are from ACCESS-DEC-013 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-24 and 2026-11-25. Its rule for unmarked lists was replaced by ACCESS-DEC-019 and is left out here. The claim is settled again so that it carries the reasons; its statement does not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-032",
+      "content": {
+        "text": "A value with an array or Set as data that markPage marked is treated as a page: each data item is projected as its own record, the wrapper’s other fields are filtered, and its numeric count, total, page, pageCount and limit are kept whatever the read rules say. Any other value with an array or Set as data is projected as a record, its counters included, and a field of one of its data items is sent only when the read rules allow it under data and no deny covers it at its own path.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-INV-030"
+        ]
+      },
+      "supersedes": "ACCESS-DEC-020",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:4960d3e6c908e0b2fee70329bfcb48f934337121b05fae2b9e3964943f3c7821"
+    }
+  ]
+}

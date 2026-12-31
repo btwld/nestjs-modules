@@ -1,0 +1,42 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-065",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "A cascading removal is decided when the operation starts",
+  "context": "# A cascading removal is decided when the operation starts\n\n## Context and Problem Statement\n\nA delete, soft delete or restore passes on to related rows, and from those to\ntheirs. When is it decided for the entities it reaches?\n\n## Decision Drivers\n\n- A refusal should not tell the caller whether a row is stored, or whether it\n  has related rows.\n\n## Considered Options\n\n- Decide it at the operation's entry, on every entity its cascades reach.\n- Decide it after the row scope's check and the check that the rows are\n  stored.\n\n## Decision Outcome\n\nChosen option: \"Decide it at the operation's entry, on every entity its\ncascades reach\", however deep, whether or not any of them holds rows. The\nanswer then depends only on the call. Each entity is asked once at entry, and\nagain by its own repository when its rows are written.\n\nStartup refuses a relation a cascade could not follow safely. A cycle in\nthe rows would make a cascading delete run forever. The related rows must hold the foreign key\nto the parent's primary key, and have a registered repository, a primary key to\ntell them apart, and a delete date if the parent has one.\n\n### Consequences\n\n- Good, because a missing row and a stored one are refused alike.\n- Bad, because an actor needs the action on every entity a cascade could\n  reach, even to remove a parent that has no related rows.\n\n## Pros and Cons of the Options\n\n### Decide it after those checks\n\n- Bad, because a `404` for a missing row and a `403` for a stored one tell the\n  caller which it was.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-020 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. Why a cycle is refused at startup is from the comment on `checkCascadeCycles`, and the other refusals from the messages in `cascade-boot-checks.ts`. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-054",
+      "content": {
+        "text": "A delete, soft delete or restore of a parent is decided, at its entry and before any row is read, on every entity its cascade relations reach, however deep, whether or not they hold rows; a refusal removes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.authorizeRemoval"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-056",
+      "content": {
+        "text": "Startup fails for a cascade relation whose foreign key the entity holds, a many-to-many, one whose related rows have no registered repository, one joined on anything but the entity’s primary key, one from or into rows without a primary key, cascade relations forming a cycle, and a soft-deleted entity cascading into rows without a delete date.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-boot-checks.ts#cascadeRelationsOf",
+          "ts:packages/nestjs-repository/src/cascade/cascade-boot-checks.ts#checkCascadeCycles"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:9882e69d781f87dda4ab5e4e64762575803f8320d5f91daa20923cdebca69468"
+    }
+  ]
+}

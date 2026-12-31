@@ -1,0 +1,16 @@
+# The Assurance Ledger and its config, the repository's own tooling (API
+# reports, the forgotten-exports test, the review gates), what the tests run
+# with, and the CI that runs the checks: a change to any of them needs the
+# owner's review (assurance/README.md, "CI").
+/assurance/                          @MrMaz
+/packages/*/api/                     @MrMaz
+/scripts/api-report.mjs              @MrMaz
+/scripts/lib/forgotten-exports*      @MrMaz
+/scripts/review-check.mjs            @MrMaz
+/scripts/lib/review-gates*           @MrMaz
+/package.json                        @MrMaz
+/pnpm-lock.yaml                      @MrMaz
+/vitest.config*.ts                   @MrMaz
+/vitest.workspace-aliases.ts         @MrMaz
+/AGENTS.md                           @MrMaz
+/.github/                            @MrMaz

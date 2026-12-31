@@ -1,0 +1,399 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-016",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the CRUD invariants",
+  "settles": [
+    {
+      "claim": "CRUD-INV-001",
+      "content": {
+        "text": "Update and read answer with a 404 NotFoundException when no row matches the request.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getOneOrFail"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-002",
+      "content": {
+        "text": "Restore looks up its row with soft-deleted rows included, without includeDeleted being sent.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.restore"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-039"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-INV-003",
+      "content": {
+        "text": "Create refuses a body that is not an object with a 400.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.create"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-004",
+      "content": {
+        "text": "CreateBatch refuses with a 400 a body that is not an object, a bulk that is empty, and a bulk any of whose elements is not an object, so it writes every element or none.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.createBatch"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-005",
+      "content": {
+        "text": "If-Match is not evaluated on a read. On update, a weak tag, a tag list, a non-numeric tag or an unquoted value is refused with 400.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-precondition.parser.ts#parseIfMatch",
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay.resolve"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-006",
+      "content": {
+        "text": "On a route with requireVersion, a write without an If-Match naming a version is refused with 428; If-Match: * names none.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay.resolve",
+          "ts:packages/nestjs-crud/src/infrastructure/exceptions/crud-precondition-required.exception.ts#CrudPreconditionRequiredException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-007",
+      "content": {
+        "text": "An If-Match naming a version on an entity with no version column is refused with 400.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay.resolve"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-008",
+      "content": {
+        "text": "On update, delete and softDelete, an If-Match naming a version the row has moved past is refused with 409.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.update",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.delete",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.softDelete"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-INV-002",
+          "REPOSITORY-FEAT-033"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-INV-009",
+      "content": {
+        "text": "Read sends a strong ETag of the row’s version; list, and a read narrowed with select, send no strong ETag.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-etag.interceptor.ts#CrudETagInterceptor.applyETag"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-010",
+      "content": {
+        "text": "A failure that is not an HTTP exception while the CRUD context is built is a 500 CRUD_CONTEXT_ERROR; an HTTP exception passes unchanged.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay.resolve"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-011",
+      "content": {
+        "text": "The CRUD context is attached only to a handler whose controller has an entity and which has a CRUD operation.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay.attach"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-012",
+      "content": {
+        "text": "The operation and CQRS resolvers throw, before asking the request policy, for a route whose query or command (or handler) is not configured.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-operation.resolver.ts#CrudOperationResolver",
+          "ts:packages/nestjs-crud/src/infrastructure/resolvers/crud-cqrs.resolver.ts#CrudCqrsResolver"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-013",
+      "content": {
+        "text": "Each CRUD metadata decorator refuses, with CRUD_DECORATOR_ERROR, a target it does not apply to (class, method or parameter).",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/util/apply-assert-target.decorator.ts#applyAssertTarget"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-014",
+      "content": {
+        "text": "ConfigurableCrudBuilder refuses, with CRUD_DECORATOR_ERROR, a controller class with no entity metadata.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.build",
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.buildHybrid"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-015",
+      "content": {
+        "text": "ConfigurableCrudBuilder refuses, with CRUD_DECORATOR_ERROR, a controller class with an entity but no resolved CRUD operations and no adapter, as @CrudEntity without @CrudController leaves it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.build"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-016",
+      "content": {
+        "text": "ConfigurableCrudBuilder refuses generated operations that resolve to the same method name.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.validateOperations"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-017",
+      "content": {
+        "text": "ConfigurableCrudBuilder refuses a hybrid operations entry whose method already exists with a different operation.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.buildHybrid"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-018",
+      "content": {
+        "text": "ConfigurableCrudBuilder refuses options that give neither a controller class nor an operations array.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.build"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-019",
+      "content": {
+        "text": "CrudInit refuses an operation method whose query or command class, or handler, cannot be resolved.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-query.decorator.ts#CrudInitQuery",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-command.decorator.ts#CrudInitCommand"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-020",
+      "content": {
+        "text": "A response schema, or (with @nestjs/swagger installed) a request body schema, without the JSON Schema bridge is refused when the decorators are applied.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/util/apply-api-response.decorator.ts#applyApiResponse",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-init-api-body.decorator.ts#CrudInitApiBody"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-021",
+      "content": {
+        "text": "CrudApiOperation refuses a property the decorated target does not own.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/openapi/crud-api-operation.decorator.ts#CrudApiOperation"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-022",
+      "content": {
+        "text": "CrudBody refuses a property that is not a method.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-infra.utils.ts#getMethodHandler"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-023",
+      "content": {
+        "text": "Reading metadata deduplicated by a property (joins by relation, sorts by field) refuses an element that is not an object.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-metadata.service.ts#CrudMetadata"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-024",
+      "content": {
+        "text": "A route’s restrictions only combine: its filter is the method’s ANDed with the class’s, its allow is the columns both name, and its exclude, persist, sort and join are the union of the method’s and the class’s. Its other options resolve from the method, then the class and its ancestors, the first defined winning.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-metaview.service.ts#CrudMetaview.getContextOptions"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-025",
+      "content": {
+        "text": "With no params configured, a CRUD route takes one param, id, naming its entity's primary key column, typed by the kind the entity's repository reports: a number is parsed, and a non-numeric id refused with 400; a UUID is checked, and a malformed one refused with 400; any other kind, or none, and a controller whose entity has no CRUD adapter, take id as a string. A route taking an id on an entity with no primary key column is refused at startup until its params are configured.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.defaultParams",
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-metaview.service.ts#CrudMetaview.getContextOptions",
+          "ts:packages/nestjs-crud/src/infrastructure/services/crud-route-columns.check.ts#CrudRouteColumnsCheck",
+          "ts:packages/nestjs-crud/src/infrastructure/decorators/controller/crud-controller.decorator.ts#CrudController"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-FEAT-039"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-INV-026",
+      "content": {
+        "text": "A generated controller with transactional set makes its operations transactional and its list and read not; an operation’s own transactional setting wins.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/configurable-crud.builder.ts#ConfigurableCrudBuilder.getTransactionalDecorator"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-081"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-INV-027",
+      "content": {
+        "text": "paginatedSchema strips keys it does not declare and refuses an item that fails the item schema; createBatchSchema refuses an empty bulk.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/schemas/crud-response-paginated.schema.ts#paginatedSchema",
+          "ts:packages/nestjs-crud/src/infrastructure/schemas/crud-create-batch.schema.ts#createBatchSchema"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-028",
+      "content": {
+        "text": "When an s parameter is present, the filter and or parameters are not parsed.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseQuery"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-029",
+      "content": {
+        "text": "Update, replace, delete, softDelete and restore read the row they name before writing it, as the caller, so the caller needs read permission as well as the write’s own action. Restore, and softDelete with returnDeleted, find the row among soft-deleted rows too, so they need readSoftDeleted as well. Without these, the read is refused and nothing is written, whether or not the route returns the row.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getOneOrFail",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.softDelete"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-015",
+          "REPOSITORY-SEC-082"
+        ]
+      }
+    },
+    {
+      "claim": "CRUD-INV-030",
+      "content": {
+        "text": "On a list route, the response schema’s output for a page is marked with markPage, so isPage is true of the value sent. Nothing else CrudSerializeInterceptor sends is marked: not a list route’s other values, nor a page-shaped value from any other route.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.serialize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-031",
+      "content": {
+        "text": "A CRUD request’s context holds responsePaths: every field path of one record the route’s response schema sends, without array positions. It is undefined when that schema’s output can’t be described in full, as when it transforms the record or passes unknown keys through. The array is frozen, and each read of the context gets its own copy, so code that runs before a request policy can’t change the paths the policy reads.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/utils/crud-response-paths.util.ts#crudResponsePaths",
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "CRUD-INV-032",
+      "content": {
+        "text": "Every malformed s search is refused with 400 CRUD_QUERY_PARSER_ERROR: one that is not JSON or not an object, a non-array $and or $or, an $and beside other keys, an empty operator object, an unknown operator, and an $in, $nin or $between not given the values it takes.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-scondition.converter.ts#SConditionConverter",
+          "ts:packages/nestjs-crud/src/infrastructure/request/crud-query.parser.ts#CrudQueryParser.parseSearchQueryParam"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the CRUD invariants\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 32 claims settled there as CRUD-INV are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:48ff0c8850b14f5d64fd19353388b5e6c46778cb490d6f33e2d5a90587bc1bcb"
+    }
+  ]
+}

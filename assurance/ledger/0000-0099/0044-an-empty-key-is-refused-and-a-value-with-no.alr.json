@@ -1,0 +1,43 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-029",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "An empty key is refused, and a value with no fields needs the whole resource",
+  "context": "# An empty key is refused, and a value with no fields needs the whole resource\n\n## Context and Problem Statement\n\nThe rule engine reads an empty field path as no field at all, and a rule\ncan't name an empty key on its own. A response's empty key, or a value with no fields\nsuch as a string, was decided by that empty path, and a top-level empty\nkey in a write body was left out of the fields `accessFieldPaths` lists.\nWhat should an empty key, and the empty path, mean?\n\n## Decision Drivers\n\n- A rule's blank field is refused, so an empty key can't be allowed or\n  denied by its name.\n- ACCESS-SEC-030 says a value with no fields is sent only to a caller who\n  may read the resource as a whole.\n\n## Considered Options\n\n- The empty path is the resource as a whole, for empty keys too.\n- As above, but a write naming an empty key is also refused whenever any\n  field deny applies.\n- Refuse an empty key outright, and read the empty path as the resource as\n  a whole only for a value with no fields.\n\n## Decision Outcome\n\nChosen option: \"Refuse an empty key outright, and read the empty path as\nthe resource as a whole only for a value with no fields\".\n\n- `accessFieldPaths` lists an empty key, at any depth, as an empty segment\n  of its path (`''`, `profile.`).\n- A check of a field with an empty segment is refused, whatever the rules,\n  so a write body holding one is refused.\n- A response drops every empty key.\n- A value with no fields is sent only when an allow naming no fields reads\n  the resource.\n\n### Consequences\n\n- Good, because nothing reaches the wire, or the store, under a key no rule\n  can name.\n- Bad, because a caller allowed only some fields no longer receives a\n  response with no fields, and a body or response with an empty key, as a\n  JSON map might hold, is refused or loses that key.\n\n## Pros and Cons of the Options\n\n### The empty path is the resource as a whole, for empty keys too\n\n- Bad, because an empty key would be written or sent to every reader of\n  the whole resource, though no rule can deny it.\n\n### Also refused whenever a field deny applies\n\n- Bad, because it still lets an empty key through for a caller with no\n  field deny.\n\n## More Information\n\nThe text above is ACCESS-DEC-011 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-24, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-036",
+      "content": {
+        "text": "accessFieldPaths lists the path of every leaf, an empty key included as an empty segment, as the value goes over the wire: after toJSON, without array positions, an empty object or array counted as a leaf, and the items of a batch merged.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#accessFieldPaths"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-SEC-048",
+      "content": {
+        "text": "A call naming a field with an empty key, at any depth, is refused with refusal field whatever the rules, so a write body holding one is refused; a response drops every empty key.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/utils/project-access-fields.util.ts#projectAccessFields",
+          "ts:packages/nestjs-access-control/src/domain/utils/access-field-paths.util.ts#accessFieldPaths"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:74dc9d945187455d3fbd4278047e60efd14a62d59c9b42465d36a0460ea79435"
+    }
+  ]
+}

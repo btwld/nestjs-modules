@@ -1,0 +1,26 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-030",
+  "at": "2026-12-29T15:37:55-05:00",
+  "title": "A batch create has a maximum size",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-037",
+      "content": {
+        "text": "A body schema built with createBatchSchema refuses a bulk of more items than its maximum, 1,000 unless the app gives its own, without checking the items.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/schemas/crud-create-batch.schema.ts#createBatchSchema"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# A batch create has a maximum size\n\n## Context and Problem Statement\n\n`createBatchSchema` builds the request body of a batch create. It set a minimum of one item and no maximum, so only the server's body size limit bounded how many items one request could have checked.\n\n## Decision Drivers\n\n- The work one request can cause should be bounded by default.\n- An app that needs larger batches should be able to have them.\n\n## Considered Options\n\n- A default maximum the app can change\n- A maximum only when the app asks for one\n- Leave it to the server's body size limit\n\n## Decision Outcome\n\nChosen option: \"A default maximum the app can change\", because it bounds every app's requests without any setup, and one argument raises it.\n\n### Consequences\n\n- Good, because the role, role assignment and user modules get the maximum too: their body schemas are built with the same function.\n- Bad, because an app that sends more than 1,000 items in one request must raise the maximum.\n- A body schema an app writes without `createBatchSchema` sets its own maximum, or none.\n\n### Confirmation\n\nCRUD-SEC-037. The unit tests of `createBatchSchema` show the default, a given maximum, and that the items are not checked; the end-to-end test of the CRUD operations shows a request over the maximum refused with one error.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:8ecbc8b789214c74822b80c411faf70187787cf99bee1ec3e3131a6dc68c92bd"
+    }
+  ]
+}

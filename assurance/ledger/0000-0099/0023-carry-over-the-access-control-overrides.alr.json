@@ -1,0 +1,58 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-022",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the access control overrides",
+  "settles": [
+    {
+      "claim": "ACCESS-OVR-001",
+      "content": {
+        "text": "A resource named in authority.except, and not governed by the authority, is decided by the actor’s grants alone, without asking the authority; a governed subject named there fails startup (ACCESS-SEC-009).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-006"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-OVR-002",
+      "content": {
+        "text": "A route listed under requireAcl in the route audit’s allow is not a requireAcl violation; an entry that names no route, or several, is itself a violation.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/require-acl-route-audit.rule.ts#RequireAclRouteAuditRule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-046"
+        ]
+      }
+    },
+    {
+      "claim": "ACCESS-OVR-003",
+      "content": {
+        "text": "A route listed under requireWriteGrants in the route audit’s allow is not a requireWriteGrants violation; an entry that names no route, or several, is itself a violation.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/require-write-grants-route-audit.rule.ts#RequireWriteGrantsRouteAuditRule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-046"
+        ]
+      }
+    }
+  ],
+  "context": "# Carry over the access control overrides\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 3 claims settled there as ACCESS-OVR are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:d9f3c8dd43c7cc167a1f8d5ea777daae6957e544daa4144ead78f066c81b8d57"
+    }
+  ]
+}

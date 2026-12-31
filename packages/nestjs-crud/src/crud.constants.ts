@@ -1,18 +1,38 @@
-import { ClassTransformOptions } from 'class-transformer';
-
-import { ValidationPipeOptions } from '@nestjs/common';
-
-import { CrudParamsOptionsInterface } from './crud/interfaces/crud-params-options.interface';
+import { type CrudParamsOptionsInterface } from './infrastructure/interfaces/crud-params-options.interface.js';
 
 export const CRUD_MODULE_SETTINGS_TOKEN = 'CRUD_MODULE_SETTINGS_TOKEN';
+
+/** The request policy every built-in resolver asks before it dispatches. */
+export const CRUD_REQUEST_POLICY_TOKEN = 'CRUD_REQUEST_POLICY_TOKEN';
+
+/**
+ * The policy `CrudModule.forRoot()` was given, for a module registering CRUD
+ * without one of its own.
+ */
+export const CRUD_ROOT_REQUEST_POLICY_TOKEN = 'CRUD_ROOT_REQUEST_POLICY_TOKEN';
+
+/**
+ * The settings `CrudModule.forRoot()` was given, read by every other module
+ * registering CRUD.
+ */
+export const CRUD_ROOT_SETTINGS_TOKEN = 'CRUD_ROOT_SETTINGS_TOKEN';
+
+/**
+ * Logged at startup when a CRUD module without a request policy of its own
+ * has no root policy to use.
+ */
+export const CRUD_NO_REQUEST_POLICY_WARNING =
+  'No app-wide CRUD request policy is set, so every request to a CRUD ' +
+  'module without its own runs. Give forRoot a requestPolicy, or ' +
+  'CrudAllowAllPolicy to allow every request on purpose.';
+
+/** The most rows a list returns when neither its route nor the settings say. */
+export const CRUD_DEFAULT_MAX_LIMIT = 100;
 
 export const CRUD_MODULE_DEFAULT_SETTINGS_TOKEN =
   'CRUD_MODULE_DEFAULT_SETTINGS_TOKEN';
 
-export const CRUD_MODULE_CRUD_REQUEST_KEY = 'CRUD_MODULE_CRUD_REQUEST_KEY';
-
-export const CRUD_MODULE_ROUTE_MODEL_METADATA =
-  'CRUD_MODULE_ROUTE_MODEL_METADATA';
+export const CRUD_MODULE_CRUD_CONTEXT_KEY = 'CRUD_MODULE_CRUD_CONTEXT_KEY';
 
 export const CRUD_MODULE_ROUTE_VALIDATION_METADATA =
   'CRUD_MODULE_ROUTE_VALIDATION_METADATA';
@@ -20,8 +40,8 @@ export const CRUD_MODULE_ROUTE_VALIDATION_METADATA =
 export const CRUD_MODULE_ROUTE_SERIALIZATION_METADATA =
   'CRUD_MODULE_ROUTE_SERIALIZATION_METADATA';
 
-export const CRUD_MODULE_ROUTE_ACTION_METADATA =
-  'CRUD_MODULE_ROUTE_ACTION_METADATA';
+export const CRUD_MODULE_ROUTE_OPERATION_METADATA =
+  'CRUD_MODULE_ROUTE_OPERATION_METADATA';
 
 export const CRUD_MODULE_ROUTE_PARAMS_METADATA =
   'CRUD_MODULE_ROUTE_PARAMS_METADATA';
@@ -47,36 +67,55 @@ export const CRUD_MODULE_ROUTE_QUERY_LIMIT_METADATA =
 export const CRUD_MODULE_ROUTE_QUERY_MAX_LIMIT_METADATA =
   'CRUD_MODULE_ROUTE_QUERY_MAX_LIMIT_METADATA';
 
-export const CRUD_MODULE_ROUTE_QUERY_CACHE_METADATA =
-  'CRUD_MODULE_ROUTE_QUERY_CACHE_METADATA';
-
 export const CRUD_MODULE_ROUTE_QUERY_SOFT_DELETE_METADATA =
   'CRUD_MODULE_ROUTE_QUERY_SOFT_DELETE_METADATA';
 
-export const CRUD_MODULE_ROUTE_RELATIONS_METADATA =
-  'CRUD_MODULE_ROUTE_RELATIONS_METADATA';
+export const CRUD_MODULE_ROUTE_QUERY_JOIN_METADATA =
+  'CRUD_MODULE_ROUTE_QUERY_JOIN_METADATA';
 
-export const CRUD_MODULE_ROUTE_CREATE_ONE_METADATA =
-  'CRUD_MODULE_ROUTE_CREATE_ONE_METADATA';
+// Request metadata keys
+export const CRUD_MODULE_REQUEST_BODY_METADATA =
+  'CRUD_MODULE_REQUEST_BODY_METADATA';
 
-export const CRUD_MODULE_ROUTE_UPDATE_ONE_METADATA =
-  'CRUD_MODULE_ROUTE_UPDATE_ONE_METADATA';
+export const CRUD_MODULE_REQUEST_BODY_BATCH_METADATA =
+  'CRUD_MODULE_REQUEST_BODY_BATCH_METADATA';
 
-export const CRUD_MODULE_ROUTE_DELETE_ONE_METADATA =
-  'CRUD_MODULE_ROUTE_DELETE_ONE_METADATA';
+// Controller metadata keys
+export const CRUD_MODULE_CONTROLLER_ENTITY_METADATA =
+  'CRUD_MODULE_CONTROLLER_ENTITY_METADATA';
 
-export const CRUD_MODULE_ROUTE_REPLACE_ONE_METADATA =
-  'CRUD_MODULE_ROUTE_REPLACE_ONE_METADATA';
+export const CRUD_MODULE_CONTROLLER_NAME_METADATA =
+  'CRUD_MODULE_CONTROLLER_NAME_METADATA';
 
-export const CRUD_MODULE_ROUTE_RECOVER_ONE_METADATA =
-  'CRUD_MODULE_ROUTE_RECOVER_ONE_METADATA';
+export const CRUD_MODULE_CONTROLLER_ADAPTER_METADATA =
+  'CRUD_MODULE_CONTROLLER_ADAPTER_METADATA';
+
+// Response metadata keys
+export const CRUD_MODULE_RESPONSE_RESOURCE_METADATA =
+  'CRUD_MODULE_RESPONSE_RESOURCE_METADATA';
+
+export const CRUD_MODULE_RESPONSE_PAGINATED_METADATA =
+  'CRUD_MODULE_RESPONSE_PAGINATED_METADATA';
+
+// Return behavior metadata keys
+export const CRUD_MODULE_ROUTE_RETURN_DELETED_METADATA =
+  'CRUD_MODULE_ROUTE_RETURN_DELETED_METADATA';
+
+export const CRUD_MODULE_ROUTE_RETURN_RESTORED_METADATA =
+  'CRUD_MODULE_ROUTE_RETURN_RESTORED_METADATA';
+
+export const CRUD_MODULE_ROUTE_REQUIRE_VERSION_METADATA =
+  'CRUD_MODULE_ROUTE_REQUIRE_VERSION_METADATA';
 
 export const CRUD_MODULE_ROUTE_ID_DEFAULT_PATH = ':id';
 
 export const CRUD_MODULE_ROUTE_CREATE_MANY_DEFAULT_PATH = '/bulk';
 
-export const CRUD_MODULE_ROUTE_RECOVER_ONE_DEFAULT_PATH =
-  '/recover/' + CRUD_MODULE_ROUTE_ID_DEFAULT_PATH;
+/** The most items one batch create holds, unless the app sets its own. */
+export const CRUD_CREATE_BATCH_DEFAULT_MAX = 1000;
+
+export const CRUD_MODULE_ROUTE_RESTORE_DEFAULT_PATH =
+  '/restore/' + CRUD_MODULE_ROUTE_ID_DEFAULT_PATH;
 
 export const CRUD_MODULE_PARAM_BODY_METADATA =
   'CRUD_MODULE_PARAM_BODY_METADATA';
@@ -89,28 +128,32 @@ export const CRUD_MODULE_API_PARAMS_METADATA =
 export const CRUD_MODULE_API_RESPONSE_METADATA =
   'CRUD_MODULE_API_RESPONSE_METADATA';
 
+export const CRUD_MODULE_API_BODY_METADATA = 'CRUD_MODULE_API_BODY_METADATA';
+
+// Query/Command metadata keys (classes to dispatch)
+export const CRUD_MODULE_ROUTE_QUERY_METADATA =
+  'CRUD_MODULE_ROUTE_QUERY_METADATA';
+
+export const CRUD_MODULE_ROUTE_COMMAND_METADATA =
+  'CRUD_MODULE_ROUTE_COMMAND_METADATA';
+
+// Handler metadata keys (handler classes for queries/commands)
+export const CRUD_MODULE_ROUTE_QUERY_HANDLER_METADATA =
+  'CRUD_MODULE_ROUTE_QUERY_HANDLER_METADATA';
+
+export const CRUD_MODULE_ROUTE_COMMAND_HANDLER_METADATA =
+  'CRUD_MODULE_ROUTE_COMMAND_HANDLER_METADATA';
+
+// Resolver metadata keys
+export const CRUD_MODULE_RESOLVER_METADATA = 'CRUD_MODULE_RESOLVER_METADATA';
+
 export const CRUD_MODULE_DEFAULT_PARAMS_OPTIONS: CrudParamsOptionsInterface<{
   id?: { field?: string };
 }> = {
   id: { field: 'id', type: 'string', primary: true },
 };
 
-export const CRUD_MODULE_DEFAULT_TRANSFORM_OPTIONS: ClassTransformOptions = {
-  strategy: 'excludeAll',
-  excludeExtraneousValues: true,
-  excludePrefixes: ['_', '__'],
-};
-
-export const CRUD_MODULE_DEFAULT_VALIDATION_PIPE_OPTIONS: ValidationPipeOptions =
-  {
-    transform: true,
-    transformOptions: CRUD_MODULE_DEFAULT_TRANSFORM_OPTIONS,
-  };
-
-// Federation constants
-export const CRUD_FEDERATION_DEFAULT_LIMIT = 10;
-export const CRUD_FEDERATION_DEFAULT_PAGE = 1;
-export const CRUD_RELATION_CARDINALITY_ONE = 'one';
-export const CRUD_RELATION_CARDINALITY_MANY = 'many';
-export const CRUD_FEDERATION_MAX_ITERATIONS = 10;
-export const CRUD_FEDERATION_MAX_BUFFER_SIZE = 1000;
+// CQRS tokens
+export const CRUD_CONTEXT_PROVIDER_TOKEN = Symbol(
+  'CRUD_CONTEXT_PROVIDER_TOKEN',
+);

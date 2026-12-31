@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-081",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "A to-one relation with more than one stored row is refused",
+  "context": "# A to-one relation with more than one stored row is refused\n\n## Context and Problem Statement\n\nA cascade writes the row of a to-one relation, and finds two. The repository does not\nkeep such a relation to one row; a unique index on the foreign key does. Which row\ndoes the payload mean?\n\n## Decision Drivers\n\n- The repository decides which rows are written, and does not guess.\n- The caller can only repair what they are told about.\n\n## Considered Options\n\n- Refuse the write.\n- Write one of them.\n\n## Decision Outcome\n\nChosen option: \"Refuse the write\", with a `409` whose message says how many rows were\nfound. It is a conflict with what is stored, unlike a payload of the wrong shape,\nwhich is a `400`. Setting the relation to `null` is refused too, since which row\nto delete is as unclear.\n\n### Consequences\n\n- Good, because no row is changed or deleted by a guess.\n- Bad, because the related rows are looked up after the parent is written, so\n  outside a transaction the parent keeps its change, and so does any relation written\n  before this one. A payload of the wrong shape is refused before anything is written.\n- Deleting, soft deleting or restoring the parent is not refused: that is passed on\n  to each row the relation holds, not to one of them.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-029 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record named the refusal and its status only; why it is refused, and what a delete does, are from the code of the cascade. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-051",
+      "content": {
+        "text": "A cascade value that is not a list for a to-many relation, or not one row for a to-one relation, is refused with CASCADE_WRITE_REFUSED_ERROR before anything is written. A to-one relation found with more than one stored row is refused with CASCADE_WRITE_REFUSED_ERROR (409) before its related rows are written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.listOf",
+          "ts:packages/nestjs-repository/src/exceptions/cascade-write.exception.ts#CascadeWriteException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f2c987f8834ef861a5d4562421485c39f732cc66823b352e1b6a52403c27004d"
+    }
+  ]
+}

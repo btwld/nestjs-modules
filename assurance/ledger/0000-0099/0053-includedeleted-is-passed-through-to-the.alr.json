@@ -1,0 +1,32 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-035",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "includeDeleted is passed through to the repository",
+  "context": "# includeDeleted is passed through to the repository\n\n## Context and Problem Statement\n\n`includeDeleted=1` on a CRUD request asks for soft-deleted rows. Should CRUD\ndecide who may ask, or pass the request to the repository and leave the\ndecision there?\n\n## Decision Drivers\n\n- The repository decides what a caller reaches, not each module above it.\n- Reading soft-deleted rows is an action of its own, `readSoftDeleted`,\n  which the entity's authority decides (REPOSITORY-SEC-082).\n\n## Considered Options\n\n- CRUD gates `includeDeleted` itself.\n- CRUD passes it to the repository as `withDeleted`, with no gate of its\n  own.\n\n## Decision Outcome\n\nChosen option: \"CRUD passes it to the repository as `withDeleted`, with no\ngate of its own\". On an entity with a delete date column, `includeDeleted=1`\nsets `withDeleted` on a list, on a read, and on the read a write names its\nrow by (CRUD-OPT-006), and the repository decides it. On any other entity it\nchanges nothing.\n\n### Consequences\n\n- Good, because one place decides it, for CRUD routes and direct repository\n  calls alike.\n- Bad, because on an entity with no authority, any caller the request policy\n  lets through may send it. Refuse it there in the policy, on every\n  operation.\n\n## Pros and Cons of the Options\n\n### CRUD gates it itself\n\n- Bad, because it would decide in CRUD what the repository decides for every\n  other caller.\n\n## More Information\n\nThe reasons are from CRUD-DEC-003 (first decided 2026-11-19) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. Its notes on reading soft-deleted rows before `readSoftDeleted` existed are left out: the action is built. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-FEAT-017",
+      "content": {
+        "text": "includeDeleted=1 includes soft-deleted rows in a list or read of an entity with a delete date column.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.buildFindOptions"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-005",
+          "CRUD-SEC-013"
+        ]
+      },
+      "supersedes": "MODULES-DEC-019",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:020a017152f238c83d92c3e15b25ca4d561a5291ae0eba6893adb0746efc9365"
+    }
+  ]
+}

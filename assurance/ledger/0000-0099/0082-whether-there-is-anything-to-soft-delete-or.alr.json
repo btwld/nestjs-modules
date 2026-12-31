@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-073",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "Whether there is anything to soft delete or restore is read from the stored row",
+  "context": "# Whether there is anything to soft delete or restore is read from the stored row\n\n## Context and Problem Statement\n\nSoft deleting a row that is already soft-deleted does nothing. `restore` had no\nsuch case: it wrote to a live row anyway, recorded a restore, and its cascade\nrestored related rows that had been deleted on their own. And `softDelete` took\nthe answer from the caller's copy, so with a copy read while the row was deleted,\nof a row restored since, it reported success and left the row live.\n\n## Decision Drivers\n\n- Doing nothing must reflect the stored row, not the caller's copy.\n- Doing nothing is never a way around a refusal.\n- `softDelete` and `restore` decide it the same way.\n- A retried soft delete that states no version must not fail.\n\n## Considered Options\n\n- Decide it from the stored row, for both.\n- Decide it from the caller's copy, for both.\n- Keep restoring whatever is stored, and say that a restore is recorded even\n  when it changed nothing.\n\n## Decision Outcome\n\nChosen option: \"Decide it from the stored row, for both\". The repository reads\nthe row by key, soft-deleted rows included, as its own call. When there is\nnothing to do, it writes, records and cascades nothing, and returns the row it\nwas passed.\n\n- The authority has decided the call by then, and the row scope resolver is\n  still handed the row, so a caller either of them refuses gets the same refusal\n  whether the row is deleted or not.\n- After the resolver, a call that states a version the stored row has moved\n  past conflicts, as the write would have, instead of succeeding.\n\n### Consequences\n\n- Good, because a copy read before a restore soft deletes the row again, and one\n  read before a soft delete restores it.\n- Good, because restoring a parent that is not deleted leaves its related rows\n  alone.\n- Bad, because each `softDelete` and `restore` costs one more read by key.\n- No hook runs when there is nothing to do, and the row returned is the caller's\n  copy, which can differ from the stored one.\n- `softDelete` still refuses a row passed without its delete date, as a usage\n  error.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-042 (first decided 2026-11-18) and REPOSITORY-DEC-043 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That a retry must not fail is restated from the README, and the consequence on hooks and the row returned from the code. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claim is settled again so that it carries the reasons; its text does not change, and it now names `restore` as a subject too.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-039",
+      "content": {
+        "text": "A softDelete of a row whose stored copy is already soft-deleted, or a restore of a row whose stored copy is not, writes nothing, and still hands the row to the resolver first. Whether the stored copy is soft-deleted is read by key, not taken from the row passed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.softDelete",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.restore"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and names restore as a subject beside softDelete. The text is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:9fdcbf45255de01166fd32487089849f9ecfa852a0d0868a0d15bc7b08311768"
+    }
+  ]
+}

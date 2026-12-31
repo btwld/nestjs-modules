@@ -1,0 +1,366 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-056",
+  "at": "2026-12-29T17:11:48-05:00",
+  "title": "The repository app options are enforced",
+  "settles": [
+    {
+      "claim": "REPOSITORY-OPT-001",
+      "content": {
+        "text": "The app option `RowScopeBase.joinable` of @bitwild/nestjs-repository (the switch of the override REPOSITORY-OVR-002). When it is absent: No join between the scoped entity and another entity whose rows have a row scope (REPOSITORY-SEC-047).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "The earlier text also ruled out joins to an entity with no row scope, which are allowed. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-002",
+      "content": {
+        "text": "The app option `RowScopeBase.relax` of @bitwild/nestjs-repository (the switch of the override REPOSITORY-OVR-003). When it is absent: Every scope column is enforced on reads (REPOSITORY-SEC-043).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-003",
+      "content": {
+        "text": "The app option `forRoot.entity.allowEagerRelations` of @bitwild/nestjs-repository (the switch of the override REPOSITORY-OVR-001). When it is absent: A result holding a relation the read did not join throws (REPOSITORY-SEC-009).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-004",
+      "content": {
+        "text": "The app option `call.select` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-031). When it is absent: The repository asks the adapter for every own column, or those within names, less those the actor may not read.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "The earlier text left out within. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-005",
+      "content": {
+        "text": "The app option `call.within` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-031). When it is absent: No ceiling: the repository asks the adapter for what select names, or for every own column, less those the actor may not read.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "The earlier text left out the columns the actor may not read. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-006",
+      "content": {
+        "text": "The app option `call.withDeleted` of @bitwild/nestjs-repository (unclassified). When it is absent: Soft-deleted rows are left out, on the entity and on every relation the read joins.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-007",
+      "content": {
+        "text": "The app option `call.expectedVersion` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-033). When it is absent: update and replace still guard on the version of the row passed; delete, softDelete and restore are not version-guarded.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-008",
+      "content": {
+        "text": "The app option `call.action` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-034). When it is absent: The write is decided only as its own action (create, update, …).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-009",
+      "content": {
+        "text": "The app option `call.ctx` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-035). When it is absent: No actor and no scope: a governed entity refuses the call, and the row-scope resolver is handed no scope.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-010",
+      "content": {
+        "text": "The app option `forRoot.defaultTimeout` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-026). When it is absent: Transactions time out after 30000 ms.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-011",
+      "content": {
+        "text": "The app option `forRoot.requireRowScopeDeclaration` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no rowScope starts unscoped, unless it relates to scoped rows, which fails startup (REPOSITORY-SEC-049).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "The earlier text left out the startup failure of REPOSITORY-SEC-049. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-012",
+      "content": {
+        "text": "The app option `forRoot.requireWritePolicyDeclaration` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no writePolicy is mutable.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-013",
+      "content": {
+        "text": "The app option `forRoot.authority.required` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-036). When it is absent: Off: an entity with no authority declaration is open, with nobody having decided so.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-014",
+      "content": {
+        "text": "The app option `forRoot.entity.rowScope` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-021). When it is absent: The entity is unscoped. Startup fails if requireRowScopeDeclaration is set, or if the entity relates to scoped rows (REPOSITORY-SEC-049).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "The earlier text left out the startup failure of REPOSITORY-SEC-049. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-015",
+      "content": {
+        "text": "The app option `forRoot.entity.authority` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-022). When it is absent: The entity is open, unless authority.required is set.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-016",
+      "content": {
+        "text": "The app option `forRoot.entity.writePolicy` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-023). When it is absent: The entity is mutable, unless requireWritePolicyDeclaration is set.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-017",
+      "content": {
+        "text": "The app option `forRoot.entity.activity` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-024). When it is absent: No activity records are written.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-018",
+      "content": {
+        "text": "The app option `forRoot.entity.activity.values` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-024). When it is absent: Records name the changed columns, not their values.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-019",
+      "content": {
+        "text": "The app option `forRoot.entity.activity.omit` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-024). When it is absent: With values, every changed column’s value is recorded.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-020",
+      "content": {
+        "text": "The app option `forRoot.entity.hooks` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-020). When it is absent: Only the hooks a call’s ctx carries run.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-021",
+      "content": {
+        "text": "The app option `hook.replace` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-020). When it is absent: On create, update, upsert and replace, a write hook’s output is merged onto the payload, and the caller wins on conflict. On createMany the hook’s output always wins.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "The earlier text was wrong for createMany, where the hook’s output wins. Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-022",
+      "content": {
+        "text": "The app option `forRoot.entity.relations.cascade` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-025). When it is absent: The relation is not written with the entity; a payload holding it is refused (REPOSITORY-SEC-001).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-023",
+      "content": {
+        "text": "The app option `Transactional.readOnly` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-003). When it is absent: The transaction commits when the operation succeeds.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-024",
+      "content": {
+        "text": "The app option `Transactional.timeout` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-003). When it is absent: The module’s defaultTimeout applies.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-025",
+      "content": {
+        "text": "The app option `CaslAuthority.subjects` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-028). When it is absent: Rules may name only the entities it governs.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-026",
+      "content": {
+        "text": "The app option `CaslAuthority.actions` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-028). When it is absent: Rules may name only the seven repository actions.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    },
+    {
+      "claim": "REPOSITORY-OPT-027",
+      "content": {
+        "text": "The app option `DurableMessaging.outbox` of @bitwild/nestjs-repository (a feature switch for REPOSITORY-FEAT-006). When it is absent: OutboxModule.forRoot() runs with its own defaults.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-repository"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-008",
+      "because": "Tests now show what happens when the option is left out."
+    }
+  ],
+  "context": "# The repository app options are enforced\n\n## Context and Problem Statement\n\nEach of the 27 REPOSITORY-OPT claims says what happens when an app leaves out one option of `@bitwild/nestjs-repository`. MODULES-DEC-008 settled them as not enforced, because no test was linked to them. The options work, but the claims read as decided and not yet in force.\n\n## Decision Outcome\n\nAll 27 claims are settled again as enforced. Each has a test that fails when the behaviour it states is broken.\n\nThe text of 21 is unchanged. Six are corrected to match the code:\n\n- REPOSITORY-OPT-001 said no join goes into or out of the scoped entity. A join from it to an entity with no row scope is allowed.\n- REPOSITORY-OPT-021 said a write hook's output always loses to the caller's on conflict. On `createMany` it wins.\n- REPOSITORY-OPT-004 left out that `within` limits a read that selects nothing.\n- REPOSITORY-OPT-005 left out that a read that selects nothing holds only the columns the actor may read.\n- REPOSITORY-OPT-011 and REPOSITORY-OPT-014 left out that an entity with no row scope fails startup when it relates to scoped rows.\n\nNo behaviour changes.\n\n### Consequences\n\n- Good, because a claim about a default now fails the evidence check when no passing test shows it.\n- Bad, because changing a default now needs a decision and a changed test.\n\n### Confirmation\n\nThe tests are in the `__tests__` folders of `packages/nestjs-repository/src`:\n\n- REPOSITORY-OPT-001, -011 and -014: `row-scope-binding.spec.ts`.\n- REPOSITORY-OPT-002: `row-scope-base.spec.ts`.\n- REPOSITORY-OPT-003: `result-check.spec.ts`.\n- REPOSITORY-OPT-004, -005 and -008: `authority-columns.spec.ts`; for -005 also `read-options.spec.ts`.\n- REPOSITORY-OPT-006: `read-rows.spec.ts` for the entity's own rows. For joined relations, the adapter conformance suite, run by `packages/nestjs-repository-typeorm` on SQLite.\n- REPOSITORY-OPT-007: `repository-adapter-expected-version.spec.ts`.\n- REPOSITORY-OPT-009: `authority-binding.spec.ts` and `row-scope-ordering.spec.ts`.\n- REPOSITORY-OPT-010: `transaction-scope.spec.ts`.\n- REPOSITORY-OPT-012 and -016: `append-only-guard.spec.ts`; for -012 also `write-policy-binding.spec.ts`.\n- REPOSITORY-OPT-013 and -015: `authority-binding.spec.ts`.\n- REPOSITORY-OPT-017, -018 and -019: `activity.spec.ts`.\n- REPOSITORY-OPT-020: `hook-registration.spec.ts` and `hook-lifecycle.spec.ts`.\n- REPOSITORY-OPT-021: `hook-lifecycle.spec.ts`.\n- REPOSITORY-OPT-022: `cascade.spec.ts` and `relation-payload.spec.ts`.\n- REPOSITORY-OPT-023 and -024: `transactional-runner.spec.ts`.\n- REPOSITORY-OPT-025 and -026: `casl-authority.spec.ts`.\n- REPOSITORY-OPT-027: `durable-messaging.spec.ts`.\n\n## More Information\n\nSupersedes MODULES-DEC-008 for these claims.\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:b7174bc421662c227f728cf703c6355e56ce2c63ef2a23fef612fd253f5751e5"
+    }
+  ]
+}

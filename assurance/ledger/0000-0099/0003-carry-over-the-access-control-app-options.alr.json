@@ -1,0 +1,191 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-002",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the access control app options",
+  "settles": [
+    {
+      "claim": "ACCESS-OPT-001",
+      "content": {
+        "text": "The app option `forRoot.settings.grants` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-003). When it is absent: {}: the default provider grants nothing, so every checked route is refused unless an authority allows it (ACCESS-SEC-047). Grants are used only when no grantsProvider is set: a grantsProvider gives the rules in their place.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-002",
+      "content": {
+        "text": "The app option `forRoot.grantsProvider` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-004). When it is absent: A StaticAccessGrantsProvider over settings.grants, validated at startup (ACCESS-INV-001).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-003",
+      "content": {
+        "text": "The app option `forRoot.actorResolver` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-005). When it is absent: Only an ActorCtx already on the call names an actor, and no overlay defines one; a checked call without it is refused no-actor (ACCESS-SEC-002, ACCESS-SEC-037).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-004",
+      "content": {
+        "text": "The app option `forRoot.authority` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-006). When it is absent: The actor’s rules decide every check alone.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-005",
+      "content": {
+        "text": "The app option `forRoot.authority.except` of @bitwild/nestjs-access-control (the switch of the override ACCESS-OVR-001). When it is absent: The authority decides every route (ACCESS-SEC-006).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-006",
+      "content": {
+        "text": "The app option `forRoot.appFilter` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-008). When it is absent: AccessControlFilter runs as an application-wide interceptor (ACCESS-SEC-034). Rules name fields as the response is when it reaches the filter: an application-wide serializer the filter runs after (one registered in the root’s providers, or imported before the module) is applied to what the filter left; one imported after the module runs first, and the filter sees what it produced. Startup is refused when that one is a ClassSerializerInterceptor (ACCESS-SEC-035).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-007",
+      "content": {
+        "text": "The app option `forRoot.queryServices` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-009). When it is absent: No access query service is registered by the module; one a route names is found in the application’s other modules.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-008",
+      "content": {
+        "text": "The app option `forRoot.imports` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-010). When it is absent: Only the module’s own configuration is imported.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-009",
+      "content": {
+        "text": "The app option `forFeature.settings` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s settings, and the root’s grantsProvider if it sets one. A feature’s own grants are used in place of the root’s grantsProvider unless the feature sets its own (ACCESS-INV-007).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-010",
+      "content": {
+        "text": "The app option `forFeature.actorResolver` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s actorResolver.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-011",
+      "content": {
+        "text": "The app option `forFeature.grantsProvider` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s grantsProvider.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-012",
+      "content": {
+        "text": "The app option `forFeature.authority` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-002). When it is absent: The root’s authority.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-013",
+      "content": {
+        "text": "The app option `check.fields` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-014). When it is absent: can and assert check the resource only: a deny naming fields doesn’t refuse, and an allow naming some fields lets the resource through.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-014",
+      "content": {
+        "text": "The app option `rule.pending` of @bitwild/nestjs-access-control (a feature switch for ACCESS-FEAT-029). When it is absent: A deny is final, and its refusal names no gate.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-015",
+      "content": {
+        "text": "The app option `routeAudit.allow.requireAcl` of @bitwild/nestjs-access-control (the switch of the override ACCESS-OVR-002). When it is absent: Every route with no grant and no @AccessControlNoGrant() mark, public or not, is a violation (ACCESS-SEC-046).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "ACCESS-OPT-016",
+      "content": {
+        "text": "The app option `routeAudit.allow.requireWriteGrants` of @bitwild/nestjs-access-control (the switch of the override ACCESS-OVR-003). When it is absent: Every write route granted only read is a violation (ACCESS-SEC-046).",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-access-control"
+        ],
+        "enforced": false
+      }
+    }
+  ],
+  "context": "# Carry over the access control app options\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 16 claims settled there as ACCESS-OPT are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. None is enforced, as before.\n\nWhat changed in the text:\n\n- 16 texts name a package, now `@bitwild/nestjs-*` instead of `@concepta/nestjs-*`.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:24e7077aedf9aa38e0ac291a1fb5288a9cf09013405ffc2bc7490d9768587a58"
+    }
+  ]
+}

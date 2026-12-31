@@ -1,0 +1,24 @@
+{
+  "type": "statement",
+  "id": "AUTHN-OVR-004.proposal",
+  "by": "agent",
+  "at": "2026-12-29T13:00:16-05:00",
+  "stance": "proposes",
+  "proposal": {
+    "content": {
+      "text": "Settings open guards built with canDisable, for every call or for the calls they choose, with no mark on the route.",
+      "consequence": 3,
+      "subjects": [
+        "ts:packages/nestjs-authentication"
+      ],
+      "enforced": false
+    },
+    "reason": "Filed to be declined, so it is not raised again. An earlier version had such settings (settings.guards), and AUTHN-DEC-023 of the earlier ledger removed them. This is not the guards option of AUTHN-OPT-017, which registers provider guards."
+  },
+  "approvedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c1fc78eedac5ca250b2d258f1eef18385e76d2c0dae982a3a89d2eb930541fc6"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-020",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the CRUD overrides",
+  "settles": [
+    {
+      "claim": "CRUD-OVR-001",
+      "content": {
+        "text": "A maxLimit of false in forRoot’s settings leaves every list route with no maxLimit of its own uncapped, and @CrudMaxLimit(false) leaves its route uncapped. A list with no limit then returns every row.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-context.overlay.ts#CrudContextOverlay",
+          "ts:packages/nestjs-crud/src/infrastructure/adapters/crud.adapter.ts#CrudAdapter.getTake"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-031"
+        ]
+      }
+    }
+  ],
+  "context": "# Carry over the CRUD overrides\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The one claim settled there as CRUD-OVR is settled here again, so it stays binding.\n\n## Decision Outcome\n\nThe claim is carried over with its id, consequence, subjects and dependencies unchanged. It is enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:222194ecbb65c99ea782bebbcf655caa22a3437df0d117ae11145345b073d7e9"
+    }
+  ]
+}

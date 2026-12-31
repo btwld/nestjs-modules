@@ -1,0 +1,994 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-009",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the repository security claims",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-001",
+      "content": {
+        "text": "The data of create, createMany, update, replace and upsert, after its cascade relations are taken out and after hooks, reaches the adapter only as the entity’s own columns, and the row-scope resolver’s output is checked the same way. A declared relation with a defined value is refused with RELATION_WRITE_REFUSED_ERROR (400), naming the foreign key column to send instead when it has one; a function as any value, or anything but a scalar, date, binary or null in a key column, with INVALID_COLUMN_VALUE_ERROR (400); any other property that is not a column with UNKNOWN_COLUMN_ERROR (400). Nothing is written when a check fails. A property whose value is undefined, or one inherited from the payload’s prototype, is left off.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toOwnColumns",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.isKeyValue",
+          "ts:packages/nestjs-repository/src/exceptions/relation-write.exception.ts#RelationWriteException",
+          "ts:packages/nestjs-repository/src/exceptions/invalid-column-value.exception.ts#InvalidColumnValueException",
+          "ts:packages/nestjs-repository/src/exceptions/unknown-column.exception.ts#UnknownColumnException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-002",
+      "content": {
+        "text": "The row update and replace target, and the row delete, deleteMany, softDelete and restore act on, reaches the adapter as its own columns only, after hooks and after the row-scope resolver: its relations and other properties are left out rather than refused, nothing the entity class initializes is added, and the caller’s object is not changed. Its values are still checked: a function, or an object in a key column, is refused with INVALID_COLUMN_VALUE_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toStoredRow"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-003",
+      "content": {
+        "text": "The data of update and replace, after hooks and again after the row-scope resolver, may not hold a primary key other than the named row’s; the resolver may not change the key an upsert names; and the row delete, deleteMany, softDelete or restore acts on, after hooks and the resolver, may not hold a key other than the one the caller named, taken before hooks run (for deleteMany, row by row), whether a hook changes it in place or in its output. Otherwise the write is refused with PRIMARY_KEY_IMMUTABLE_ERROR (400) and nothing is written. Keys compare by value (a date by its time, binary by its bytes), so data repeating the same key is allowed, and the key checked is the key written. The row update, replace and the delete family hand the adapter must hold its primary key, or the write is refused as a usage error before the adapter. A deleteMany whose hooks change how many rows it names is refused as a usage error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertKeyUnchanged",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNamesRow",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertSameRowCount",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.sameKey",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.namedKey",
+          "ts:packages/nestjs-repository/src/exceptions/primary-key-immutable.exception.ts#PrimaryKeyImmutableException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-004",
+      "content": {
+        "text": "A create or createMany whose primary key names a row stored when it is checked, soft-deleted rows included, is refused with ENTITY_ALREADY_EXISTS_ERROR (409) before anything is written, as is a createMany whose values name one primary key more than once. The check reads by key after the row-scope resolver, on the key that will be written; a create with no primary key reads nothing. The check and the write are atomic only as the caller’s transaction makes them, as the repository opens none.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNotExisting",
+          "ts:packages/nestjs-repository/src/exceptions/entity-already-exists.exception.ts#EntityAlreadyExistsException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-005",
+      "content": {
+        "text": "On an entity with a delete date column, update, replace and upsert read the stored row their primary key names, by key alone and soft-deleted rows included: an upsert after hooks and with the key they leave, update and replace after the row-scope resolver, whatever delete date the row passed holds. When that row is soft-deleted, the write is refused with SOFT_DELETED_IMMUTABLE_ERROR (409), a write setting the delete date to null included, and the adapter’s write is not called. The read and the write are atomic only as the caller’s transaction makes them.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertMutable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findByKey",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertStoredMutable",
+          "ts:packages/nestjs-repository/src/exceptions/soft-deleted-immutable.exception.ts#SoftDeletedImmutableException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-006",
+      "content": {
+        "text": "find, findOne, findAndCount and count check the read after hooks and after the row-scope resolver, before the adapter: every field it selects, filters or sorts on is an own column, and every field it filters or sorts on through a relation is one of that relation’s own columns, or the read is refused with UNKNOWN_COLUMN_ERROR (400); a sort direction other than ascending or descending is refused (400). Nothing is read when a check fails.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.applyQueryScope",
+          "ts:packages/nestjs-repository/src/exceptions/unknown-column.exception.ts#UnknownColumnException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-007",
+      "content": {
+        "text": "A read may name another entity only through a declared relation it joins: a join, filter or sort on an undeclared relation is refused (400), a filter or sort on a relation the read does not join is refused (400), and a sort through a to-many relation is refused (400). Checked after hooks and after the row-scope resolver, before the adapter; nothing is read when a check fails.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadable"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-008",
+      "content": {
+        "text": "A read whose where clause expands to more than 50 AND-branches under OR, from an OR or from an AND over ORs, is refused (400) by the repository before the adapter, whatever the adapter could translate. Checked after hooks and after the row-scope resolver.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toDnf",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertDnfBranches"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-009",
+      "content": {
+        "text": "Every row the adapter returns to find, findOne, findAndCount and each write is checked before it reaches the caller: every enumerable own property of a result row, and of each relation it holds, must be an own column, or a joined relation holding only that relation’s own columns; anything else throws REPOSITORY_QUERY_ERROR, and so does a joined relation missing from a row. On a read that selects columns, a row’s own columns must be among them, or it throws the same way. A row-scope resolver that hands back a read selecting more than it was handed, or nothing, is refused with REPOSITORY_QUERY_ERROR before the adapter. A property whose value is undefined is not counted.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertRows",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertSelectKept",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.checkedRow",
+          "ts:packages/nestjs-repository/src/exceptions/repository-query.exception.ts#RepositoryQueryException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-010",
+      "content": {
+        "text": "An entity registered with allowEagerRelations that has a relation into rows an authority governs fails startup with AUTHORITY_BOOT_CHECK_FAILED_ERROR, and one with a relation into rows with a row scope fails startup with ROW_SCOPE_BOOT_CHECK_FAILED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkEagerRelationsIntoGoverned",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkEagerRelationsIntoScoped"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-011",
+      "content": {
+        "text": "Each entity is governed by the authority it names, declared open with a reason, or undeclared. Only a governed entity is decided by an authority; an open or undeclared one is not.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireAuthority"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-012",
+      "content": {
+        "text": "With authority.required, through forRoot or forRootAsync, an entity with no authority declaration fails startup with AUTHORITY_BOOT_CHECK_FAILED_ERROR; one declared open with a reason starts.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/authority-boot-checks.ts#checkAuthorityDeclarationCompleteness"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-013",
+      "content": {
+        "text": "A second attach of an authority to a repository fails with AUTHORITY_BOOT_CHECK_FAILED_ERROR and the first keeps deciding. An authority declared request-scoped, or request-scoped through a dependency, fails startup.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachAuthority",
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertResolversNotRequestScoped",
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.onModuleInit"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-014",
+      "content": {
+        "text": "Every call to a governed entity whose authority is not attached is refused with AUTHORITY_UNBOUND_ERROR, and nothing is read or written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireAuthority",
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-unbound.exception.ts#AuthorityUnboundException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-015",
+      "content": {
+        "text": "On a governed entity, find, findOne, findAndCount and count are decided as read; create and createMany as create; update and replace as update; upsert as both create and update; delete and deleteMany as delete; softDelete as soft delete; restore as restore. A refusal is AUTHORITY_REFUSED_ERROR (403), and nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-refused.exception.ts#AuthorityRefusedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-016",
+      "content": {
+        "text": "A call to a governed entity with no ctx, or no actor on it, is refused with AUTHORITY_REFUSED_ERROR before the authority is asked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveActor"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-017",
+      "content": {
+        "text": "A governed call is decided at its entry, before hooks and before any read the operation makes for itself, with the actor read from the ctx the caller passed, so a refusal never depends on what is stored.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-018",
+      "content": {
+        "text": "Every request to the authority names the actor, the entity key, the action and every own column of the entity. A write also asks about read, without refusing on it, to know what its result may hold.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-019",
+      "content": {
+        "text": "A write naming its domain action (action) is decided as that action as well as its own, and both must allow it, every column it writes included; a refusal of either writes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-020",
+      "content": {
+        "text": "On a governed entity, a read that selects, filters or sorts on a column the actor may not read, or joins, filters or sorts through a relation matched by one, is refused with AUTHORITY_REFUSED_ERROR before the adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadableColumns"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-021",
+      "content": {
+        "text": "On a governed entity, a read that selects nothing, or selects an empty list, is given a select of only the columns the actor may read, before the row-scope resolver, unless the actor may read every column; when the actor may read none, it is refused with AUTHORITY_REFUSED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-022",
+      "content": {
+        "text": "A read with within and no select is given a select of the columns within names that the actor may read, before the row-scope resolver, unless that is every column, and within itself is not passed on; a name that is no column refuses with UNKNOWN_COLUMN_ERROR, and a read left with no column is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-023",
+      "content": {
+        "text": "Read and write column checks run on the call as the caller and its hooks shaped it, before the row-scope resolver adds or stamps its columns, so the actor needs no rights on those.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-024",
+      "content": {
+        "text": "On a governed entity, each column a write sets, other than the primary key that names the row and the foreign key a cascade links a related row by, must be allowed for every action the write is decided as, or it is refused with AUTHORITY_REFUSED_ERROR before anything is written; a replace needs every column but the primary key to be writable.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReplaceable"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-025",
+      "content": {
+        "text": "A write whose row lacks the version it checks or the delete date it reads is refused with AUTHORITY_REFUSED_ERROR at entry, before any hook or read, when the actor may not read that column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadsHeld"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-026",
+      "content": {
+        "text": "On a governed entity, each row the adapter returns for a write is handed back holding its primary key and only the columns the actor may read, the rest removed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableRow"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-027",
+      "content": {
+        "text": "A read joining a relation whose rows an authority governs is decided as read on that entity, as the caller of the ctx the call arrived with; a filter or sort on a column of it the actor may not read is refused, and each joined row holds only the columns the actor may read of it.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorizeJoins",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableJoins"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-028",
+      "content": {
+        "text": "An AUTHORITY_REFUSED_ERROR message names only the action and the entity key; why it was refused, the actor, the columns and any pending gate are kept in its context.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-refused.exception.ts#AuthorityRefusedException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-029",
+      "content": {
+        "text": "The activity record of a decided write is written to its store without the store’s authority deciding it; a caller writing or reading the store directly is decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#internalCall"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-030",
+      "content": {
+        "text": "The read RowScopeBase makes to check that a row a write names is the caller’s is not decided by the entity’s authority, so an actor who may write but not read can write a row of theirs; a read the actor makes is decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.precheck",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#internalCall"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-031",
+      "content": {
+        "text": "The reads a cascade makes to find the related rows it writes or removes are not decided by the related entity’s authority; the writes themselves are decided as their caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.sync",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.remove"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-032",
+      "content": {
+        "text": "On a cascade’s create or update of a related row, the foreign key the repository sets to the parent’s key is not counted against the actor’s columns; the same column written by a caller directly is checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.linkedOptions",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#linkedCall"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-033",
+      "content": {
+        "text": "internalCall and linkedCall are exported from no entry point. A mark applies only to the options object it was made with, and only on the repository it names: a later call on the same ctx is decided as its caller. A read’s hooks are handed a copy of its options, never the marked object, so options a hook passes to any repository, the same one included, are decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#isInternalCall",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.hookOptions",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#linkedColumns"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-034",
+      "content": {
+        "text": "CaslAuthority refuses when no rule allows, lets a deny win whatever order the rules come in, and narrows columns by the fields its rules name.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.decide",
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.createSnapshot"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-035",
+      "content": {
+        "text": "CaslAuthority reports a refusal as pending, with a gate, only when every deny that refuses it is pending; a deny that is not pending is final.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.decide"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-036",
+      "content": {
+        "text": "When the rules cannot be read, every call on that ctx for that actor fails; rules naming a subject, action or column it does not know fail with CASL_AUTHORITY_RULES_INVALID_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.ruleProblems",
+          "ts:packages/nestjs-repository/src/casl/exceptions/casl-authority-rules-invalid.exception.ts#CaslAuthorityRulesInvalidException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-037",
+      "content": {
+        "text": "CaslAuthority asks for the rules once per ctx and actor, so every check in a call agrees, and never answers one actor from another’s rules on the same ctx.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.snapshotFor"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-038",
+      "content": {
+        "text": "Every operation on a scoped entity hands its call to the row-scope resolver after hooks and before the adapter is handed that operation; a batch write hands each element on its own, and a refusal of any element writes none.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.applyQueryScope",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.applyWriteScope",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.applyWriteScopeMany"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-039",
+      "content": {
+        "text": "A softDelete of a row whose stored copy is already soft-deleted, or a restore of a row whose stored copy is not, writes nothing, and still hands the row to the resolver first. Whether the stored copy is soft-deleted is read by key, not taken from the row passed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.softDelete"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-040",
+      "content": {
+        "text": "Every call to an entity declared scoped whose resolver is not attached is refused with ROW_SCOPE_UNBOUND_ERROR before the adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireRowScope",
+          "ts:packages/nestjs-repository/src/row-scope/exceptions/row-scope-unbound.exception.ts#RowScopeUnboundException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-041",
+      "content": {
+        "text": "The scope handed to the resolver is read from the RowScopeCtx overlay on the ctx the caller passed, at the call’s entry and before hooks, so a hook replacing the ctx cannot change it; with no overlay or no ctx, the resolver is handed no scope.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveRowScopeContext"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-043",
+      "content": {
+        "text": "RowScopeBase adds to every read an equality on each scope column the caller is held to, ANDed with the caller’s filter; a scope with no columns reads nothing, and a missing or non-scalar scope value is refused (403).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.scopeQuery",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.predicatesOf"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-044",
+      "content": {
+        "text": "Before update, replace, delete, deleteMany, softDelete, restore, and an upsert whose key names a stored row, RowScopeBase reads that row by its primary key and every scope column, soft-deleted rows included; when none is found, or the key is missing, the write is refused (404), and a key that is not a scalar is refused (400).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.precheck",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.resolveKey"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-045",
+      "content": {
+        "text": "RowScopeBase stamps every scope column onto the value of create, createMany, update, replace and upsert, as a copy; a value holding another scope’s value is refused (403), and so is every write when the caller’s scope resolves to no columns.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.stampOrRefuse"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-046",
+      "content": {
+        "text": "RowScopeBase writes use every scope column, whatever relax returns: a relaxed caller is still stamped with, and pre-checked against, its full scope, and needs a value for each column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.scopeWrite"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-047",
+      "content": {
+        "text": "A read joining a relation whose rows have a row scope is refused (400) before the adapter, unless both sides meet the joinable conditions (REPOSITORY-SEC-048); a many-to-many through scoped junction rows is always refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadable"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-048",
+      "content": {
+        "text": "A join into scoped rows is allowed only when both resolvers are joinable, the relation is not a many-to-many, the target has scope columns, every column the target enforces for the caller is enforced by the root from the same key, and the join matches each such column to itself; otherwise the read is refused (400). The response names no scope column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.sharedScopeJoin"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-049",
+      "content": {
+        "text": "Startup fails with ROW_SCOPE_BOOT_CHECK_FAILED_ERROR for an entity with no row scope that relates to scoped rows or reads through scoped junction rows; a scoped entity with no primary key, or whose resolver scopes by a column it lacks; and, with requireRowScopeDeclaration, an entity with no row scope declaration.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkRelationsIntoScoped",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-boot-checks.ts#checkDeclarationCompleteness",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachRowScope"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-050",
+      "content": {
+        "text": "A relation opted in to cascade is taken out of the parent’s payload and its rows are written through the related entity’s own repository, with the parent’s key set as their foreign key whatever the payload held; they never reach the parent’s adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.peel",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.create",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.linked"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-051",
+      "content": {
+        "text": "A cascade value that is not a list for a to-many relation, or not one row for a to-one relation, is refused with CASCADE_WRITE_REFUSED_ERROR before anything is written. A to-one relation found with more than one stored row is refused with CASCADE_WRITE_REFUSED_ERROR (409) before its related rows are written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.listOf",
+          "ts:packages/nestjs-repository/src/exceptions/cascade-write.exception.ts#CascadeWriteException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-052",
+      "content": {
+        "text": "Before the parent is written, every action a cascade write could take on each related entity is decided as the caller: create for a create; update and create for a merge, and delete where a to-one is set to null or a replace leaves to-many rows out, with that delete decided on everything it reaches. A refusal writes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.authorize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-053",
+      "content": {
+        "text": "The own columns each related row names are checked against the related entity’s authority before the parent is written; a refusal there writes nothing. A column a related row’s hook adds is checked at that row’s own write, after the parent is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.authorize"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-054",
+      "content": {
+        "text": "A delete, soft delete or restore of a parent is decided, at its entry and before any row is read, on every entity its cascade relations reach, however deep, whether or not they hold rows; a refusal removes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.authorizeRemoval"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-055",
+      "content": {
+        "text": "A cascading delete, soft delete or restore finds every related row of every named row first, then removes them through their own repositories, at every depth, before the parent rows are written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.remove"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-056",
+      "content": {
+        "text": "Startup fails for a cascade relation whose foreign key the entity holds, a many-to-many, one whose related rows have no registered repository, one joined on anything but the entity’s primary key, one from or into rows without a primary key, cascade relations forming a cycle, and a soft-deleted entity cascading into rows without a delete date.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-boot-checks.ts#cascadeRelationsOf",
+          "ts:packages/nestjs-repository/src/cascade/cascade-boot-checks.ts#checkCascadeCycles"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-057",
+      "content": {
+        "text": "Startup fails for a cascade relation from an entity that can change into append-only rows; from an append-only entity, only its creates cascade.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-boot-checks.ts#checkCascadeTargets"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-058",
+      "content": {
+        "text": "An entity registered with activity records every write through the store’s own repository, with createMany and the caller’s ctx, one record per stored row the write altered.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-059",
+      "content": {
+        "text": "When the store refuses or fails to store a record, the write fails with ACTIVITY_WRITE_FAILED_ERROR, keeping the store’s refusal status and fault, or as an internal error when the store breaks.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record",
+          "ts:packages/nestjs-repository/src/activity/exceptions/activity-write.exception.ts#ActivityWriteException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-060",
+      "content": {
+        "text": "Startup fails with ACTIVITY_BOOT_CHECK_FAILED_ERROR for an activity registration on an entity with no primary key; with omit but no values, or omitting a column the entity lacks; whose store is not registered, is the entity itself, is itself recorded, is not append-only or lacks a column of the record; or whose store declares no row scope while the entity is scoped.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-boot-checks.ts#activityBindingOf",
+          "ts:packages/nestjs-repository/src/activity/exceptions/activity-boot.exception.ts#ActivityBootException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-061",
+      "content": {
+        "text": "Hooks registered for an entity in forRoot run on every call to it, whether or not the ctx carries hooks of its own, and with no ctx at all; a repository declaring hooks with no way to resolve them refuses to bind.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/repo-permeator-factory.ts#RepoPermeatorFactory"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-062",
+      "content": {
+        "text": "A call is decided, and its scope resolved, before its hooks run, so a hook cannot change who it is decided for; a hook passing its options or ctx to another repository is decided there as its caller, and the columns a hook adds to a related row are checked as the caller’s.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.resolveRowScopeContext"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-063",
+      "content": {
+        "text": "Startup fails with HOOK_BOOT_CHECK_FAILED_ERROR for a hook with no repository-hook decorator, one decorated for another subsystem, one the container cannot resolve, and the same hook class registered twice for one entity.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/hook-boot-checks.ts#checkHooksUsable",
+          "ts:packages/nestjs-repository/src/exceptions/hook-boot.exception.ts#HookBootException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-064",
+      "content": {
+        "text": "On an entity with writePolicy append-only, update, replace, upsert, delete, deleteMany, softDelete and restore are refused with APPEND_ONLY_VIOLATION_ERROR before the adapter; create, createMany and reads are allowed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertAppendable",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/append-only-violation.exception.ts#AppendOnlyViolationException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-065",
+      "content": {
+        "text": "Startup fails with WRITE_POLICY_BOOT_CHECK_FAILED_ERROR for an append-only entity with a delete date column and, with requireWritePolicyDeclaration, for an entity with no write policy.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkNoSoftDeleteOnAppendOnly",
+          "ts:packages/nestjs-repository/src/write-policy/write-policy-boot-checks.ts#checkWritePolicyCompleteness"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-066",
+      "content": {
+        "text": "resolveCorrectionChain follows a record’s corrections, with the caller’s ctx, and throws rather than return a superseded record: CORRECTION_CHAIN_DEPTH_ERROR when the chain is longer than maxDepth (100 when not given), and CORRECTION_CHAIN_CYCLE_ERROR when a correction it has already followed comes round again.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/write-policy/resolve-correction-chain.ts#resolveCorrectionChain",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-depth.exception.ts#CorrectionChainDepthException",
+          "ts:packages/nestjs-repository/src/write-policy/exceptions/correction-chain-cycle.exception.ts#CorrectionChainCycleException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-067",
+      "content": {
+        "text": "Two registrations under one key fail with DUPLICATE_REPOSITORY_KEY_ERROR when forRoot is built.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctKeys",
+          "ts:packages/nestjs-repository/src/exceptions/repository-duplicate-key.exception.ts#RepositoryDuplicateKeyException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-068",
+      "content": {
+        "text": "Two registrations that read the same rows (the same URN), under one entity class or two, fail startup with DUPLICATE_REPOSITORY_URN_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/services/repository-registry.service.ts#RepositoryRegistryService.register",
+          "ts:packages/nestjs-repository/src/exceptions/repository-duplicate-urn.exception.ts#RepositoryDuplicateUrnException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-069",
+      "content": {
+        "text": "Every operation on a repository that was never bound is refused with REPOSITORY_UNBOUND_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.requireBinding",
+          "ts:packages/nestjs-repository/src/exceptions/repository-unbound.exception.ts#RepositoryUnboundException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-070",
+      "content": {
+        "text": "A repository is bound once and a row-scope resolver attached once; a second bind or attach fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR or ROW_SCOPE_BOOT_CHECK_FAILED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#bindRepository",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachRowScope"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-071",
+      "content": {
+        "text": "Startup fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR for an adapter listed twice, an adapter registering something that is not a RepositoryAdapter, and forRoot imported more than once.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#assertDistinctAdapters",
+          "ts:packages/nestjs-repository/src/repository-binding.ts#bindRepositories"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-072",
+      "content": {
+        "text": "Startup fails with REPOSITORY_BOOT_CHECK_FAILED_ERROR for a composite primary key, a column backed by a getter or setter, a foreign key with no column of its own, and a relation also reported as a column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkSinglePrimaryKey",
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkNoAccessorColumns",
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkForeignKeyColumns",
+          "ts:packages/nestjs-repository/src/repository/repository-boot-checks.ts#checkColumnsAreNotRelations"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-073",
+      "content": {
+        "text": "When the module initializes, startup fails if the repositories were never bound, or if a scoped entity's resolver or a governed entity's authority was not attached by forRoot from its declaration, as when it depends on something request-scoped. Only forRoot binds a repository or attaches its resolver and authority.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.onModuleInit",
+          "ts:packages/nestjs-repository/src/repository-binding.check.ts#RepositoryBindingCheck.getBinding",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#attachedFromDeclarations",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#bindRepository"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-074",
+      "content": {
+        "text": "Each entity is checked and bound with the declarations forRoot was given (its row scope, authority, write policy, activity, hooks and each relation’s settings), whatever the adapter does to the entries it is handed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module-definition.ts#createRepositoryRootModule"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-075",
+      "content": {
+        "text": "forFeature hands out a repository only from the binding, so only once bound, and only to a module that imports it; a key forRoot does not register fails startup with REPOSITORY_BOOT_CHECK_FAILED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository.module.ts#RepositoryModule.forFeature"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-076",
+      "content": {
+        "text": "An error the adapter throws during a call reaches the caller as REPOSITORY_DATABASE_ERROR when the adapter describes it, else REPOSITORY_QUERY_ERROR: an internal fault with status 500 that keeps the error as its cause. Its response carries a generic message of its own, never the error’s detail, and the database’s own message is held in its context, not its message.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/hooks/repo-permeator-factory.ts#RepoPermeatorFactory",
+          "ts:packages/nestjs-repository/src/exceptions/repository-query.exception.ts#RepositoryQueryException",
+          "ts:packages/nestjs-repository/src/exceptions/repository-database.exception.ts#RepositoryDatabaseException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-077",
+      "content": {
+        "text": "An adapter’s metadata reports each of the entity’s own columns and declared relations, and nothing else, with each relation’s target columns and join pairs (adapter contract).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/interfaces/repository-metadata.interface.ts#RepositoryMetadataInterface"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-078",
+      "content": {
+        "text": "A read or count hands its adapter the select, where, order, join, skip, take and withDeleted of its checked query, unchanged: adding and dropping none, and adding none to a call that gives none. The checked query is the one its hooks and row scope leave, whose changes are covered by their own entries.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doFind"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-079",
+      "content": {
+        "text": "An adapter’s count and findAndCount count the entity’s matching rows, not the rows of a joined relation (adapter contract).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.doCount"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-080",
+      "content": {
+        "text": "On an entity with a delete date column, the data of create, createMany, update, replace and upsert, after hooks, and the row-scope resolver’s value, are refused with DELETE_DATE_WRITE_REFUSED_ERROR (400) when they set the delete date to anything but null, before the adapter; a cascade’s related rows are refused the same way before the parent is written. Nothing is written when it fails.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNoDeleteDate",
+          "ts:packages/nestjs-repository/src/exceptions/delete-date-write.exception.ts#DeleteDateWriteException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-081",
+      "content": {
+        "text": "create, createMany, update, replace, upsert, delete, deleteMany, softDelete and restore called with a ctx in a scope started readOnly are refused with READ_ONLY_SCOPE_WRITE_ERROR at their entry, before the adapter, the same whether or not a transaction factory is registered. Nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertNotReadOnly",
+          "ts:packages/nestjs-repository/src/exceptions/read-only-scope-write.exception.ts#ReadOnlyScopeWriteException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-082",
+      "content": {
+        "text": "A read or count on a governed entity that sets withDeleted is decided for readSoftDeleted as well as read, on the entity and on each relation it joins, and may name only the columns both actions allow. A withDeleted a hook sets is decided the same way; a row scope resolver that sets it is refused with REPOSITORY_QUERY_ERROR. A refusal is AUTHORITY_REFUSED_ERROR (403).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.find",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findOne",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.count",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.findAndCount"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "REPOSITORY-SEC-083",
+      "content": {
+        "text": "A CaslAuthority rule naming fields on delete, softDelete or restore, which ask no columns, is a problem with the rules: ruleProblems lists it, and a call with it fails with CASL_AUTHORITY_RULES_INVALID_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.ruleProblems"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-036"
+        ]
+      }
+    }
+  ],
+  "context": "# Carry over the repository security claims\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 82 claims settled there as REPOSITORY-SEC are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f1f052c947aca7d4548feeb473fdefaf24f981cdec256a833c72c4f4bb4d411b"
+    }
+  ]
+}

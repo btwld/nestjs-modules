@@ -1,0 +1,106 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-001",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the access control invariants",
+  "settles": [
+    {
+      "claim": "ACCESS-INV-001",
+      "content": {
+        "text": "Without a grantsProvider, settings.grants is validated when the module is built: each key must be role:<name> or system:<name>, and each rule set must be usable. Any problem fails startup with AccessRulesInvalidException, listing every problem.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/utils/access-rule-problems.util.ts#accessGrantsProblems",
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlServiceProvider"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-002",
+      "content": {
+        "text": "effectiveRules returns the rules the acting actor is decided by, for a UI: with no authority, or one that gives no rules, the actor’s own; otherwise the authority’s rules on the subjects it decides, the actor’s allows on the subjects it leaves out, and every deny the actor holds. Allows come first, and each rule is a copy holding only action, subject, fields and inverted.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-003",
+      "content": {
+        "text": "decision(ctx) returns a copy of the grant the route let the call through on, its actor copied too, or undefined for a call no route checked.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-004",
+      "content": {
+        "text": "Every check asks the grants provider for the actor’s rules, with the ctx and the actor; nothing is cached.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-005",
+      "content": {
+        "text": "AccessControlException has the errorCode ACCESS_CONTROL_ERROR and the internal fault by default; the module’s own throws of it are usage faults.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/exceptions/access-control.exception.ts#AccessControlException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-006",
+      "content": {
+        "text": "@AccessControlGrant() with no grants, and @AccessControlQuery() with no services, throw when applied.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-grant.decorator.ts#AccessControlGrant",
+          "ts:packages/nestjs-access-control/src/gateways/decorators/access-control-query.decorator.ts#AccessControlQuery"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-007",
+      "content": {
+        "text": "forFeature’s settings, actorResolver, grantsProvider and queryServices replace the root’s for its module. Its own settings.grants replace the root’s grantsProvider too, unless it gives its own, and are validated at startup. It registers no application-wide filter or actor overlay.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule",
+          "ts:packages/nestjs-access-control/src/access-control.module-definition.ts#createAccessControlProviders"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "ACCESS-INV-008",
+      "content": {
+        "text": "forRoot and forRootAsync register a global module; register and registerAsync do not.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/access-control.module.ts#AccessControlModule"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the access control invariants\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 8 claims settled there as ACCESS-INV are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:a8a0dfd60887e0cb44f905cc7552319264f520e45350a9e8ac717eaeb6d8ccb1"
+    }
+  ]
+}

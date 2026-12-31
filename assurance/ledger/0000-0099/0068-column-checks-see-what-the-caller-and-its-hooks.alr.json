@@ -1,0 +1,29 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-059",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "Column checks see what the caller and its hooks asked, not what row scope adds",
+  "context": "# Column checks see what the caller and its hooks asked, not what row scope adds\n\n## Context and Problem Statement\n\nA row scope adds columns of its own to a call: it filters a read by\n`tenantId`, and stamps it on a write. Are those columns checked against what\nthe actor may read and write?\n\n## Decision Drivers\n\n- An actor should not need rights on a column they never named.\n\n## Considered Options\n\n- Check what the caller asked: after hooks, before row scope.\n- Check what runs, the row scope's columns included.\n\n## Decision Outcome\n\nChosen option: \"Check what the caller asked\". A column a hook adds counts as\nthe caller's; one the row scope adds does not.\n\nA `replace` is the exception: it erases what it leaves out, so the scope\ncolumns must be writable too. Which columns a write is held to, and the two\nthat are never counted, are REPOSITORY-SEC-024's.\n\n### Consequences\n\n- Good, because an actor who may not read `tenantId` can still list their\n  tenant's rows.\n- Bad, because a column an app's own hook stamps, such as `createdBy`, must be\n  writable by every actor whose writes it stamps.\n\n## Pros and Cons of the Options\n\n### Check what runs\n\n- Bad, because each actor would need rights on the columns row scope stamps.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-006 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record gave no drivers; the one here restates its reason against the other option. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-023",
+      "content": {
+        "text": "Read and write column checks run on the call as the caller and its hooks shaped it, before the row-scope resolver adds or stamps its columns, so the actor needs no rights on those.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:d9572c0b446a9c1f3ed94930de95a1d521cc20c92811b9cdd9806c30a74d474f"
+    }
+  ]
+}

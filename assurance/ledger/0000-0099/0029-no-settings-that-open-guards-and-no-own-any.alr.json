@@ -1,0 +1,25 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-023",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "No settings that open guards, and no own/any possession in access rules",
+  "answers": [
+    {
+      "statement": "AUTHN-OVR-004.proposal",
+      "outcome": "declined",
+      "reason": "Nothing in configuration may open a guard where the route audit can't see it. @AuthPublic() opens a route, and a test replaces the guard."
+    },
+    {
+      "statement": "SHARED-FEAT-001.proposal",
+      "outcome": "declined",
+      "reason": "Which rows a caller reaches is row scope's to decide. Access rules name plain verbs, such as read."
+    }
+  ],
+  "context": "# No settings that open guards, and no own/any possession in access rules\n\n## Context and Problem Statement\n\nThe earlier ledger removed two features and settled no claim that says they stay out. Both are easy to propose again, so they are recorded here as declined.\n\n## Decision Outcome\n\n- **Settings that open guards built with `canDisable`** are declined. The route audit reads marks on routes, so it can't see a guard a setting opens. The `guards` option (AUTHN-OPT-017) is something else and stays.\n- **Own/any possession in access rules** is declined. Ownership is row scope: the implementer's resolver limits the rows a caller reaches.\n\n## More Information\n\nDecided in AUTHN-DEC-023 and SHARED-DEC-009 of the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:6048df74ef21f5a8c9eeb0cbcc0970c21bc97698cae13eb62e6d045c86d6e382"
+    }
+  ]
+}

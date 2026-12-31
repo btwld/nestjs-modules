@@ -1,40 +1,81 @@
 {
-  "name": "@concepta/nestjs-crud",
-  "version": "7.0.0-alpha.10",
-  "description": "Rockets NestJS CRUD",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "name": "@bitwild/nestjs-crud",
+  "version": "0.1.0-alpha.1",
+  "description": "CRUD module for NestJS",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/btwld/nestjs-modules.git",
+    "directory": "packages/nestjs-crud"
+  },
+  "bugs": {
+    "url": "https://github.com/btwld/nestjs-modules/issues"
+  },
+  "homepage": "https://github.com/btwld/nestjs-modules#readme",
   "publishConfig": {
     "access": "public"
   },
   "files": [
-    "dist/**/!(*.spec|*.e2e-spec|*.fixture).{js,d.ts}"
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "!dist/**/__tests__/**",
+    "!dist/**/__fixtures__/**"
   ],
   "dependencies": {
-    "@concepta/nestjs-common": "^7.0.0-alpha.10",
-    "@nestjs/common": "^11.1.9",
-    "@nestjs/config": "^4.0.2",
-    "@nestjs/core": "^11.1.9",
-    "@nestjs/swagger": "^11.2.2",
-    "@zmotivat0r/o0": "^1.0.2",
-    "deepmerge": "^3.2.0",
-    "qs": "^6.14.0"
+    "@bitwild/nestjs-core": "workspace:*",
+    "@bitwild/nestjs-repository": "workspace:*",
+    "@standard-schema/spec": "^1.0.0",
+    "qs": "^6.17.2",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.1",
+    "@bitwild/nestjs-repository-typeorm": "workspace:*",
     "@concepta/typeorm-seeding": "^4.0.0",
-    "@faker-js/faker": "^8.4.1",
-    "@nestjs/testing": "^11.1.9",
-    "@nestjs/typeorm": "^11.0.0",
-    "jest-extended": "^7.0.0",
-    "jest-mock-extended": "^4.0.0",
-    "supertest": "^6.3.4"
+    "@faker-js/faker": "^10.6.0",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/cqrs": "^12.2.0",
+    "@nestjs/swagger": "^12.2.0",
+    "@nestjs/testing": "^12.7.6",
+    "@nestjs/typeorm": "^12.0.4",
+    "@types/qs": "^6.15.1",
+    "supertest": "^7.3.2",
+    "typeorm": "^1.1.4",
+    "vitest-mock-extended": "^6.0.1"
   },
   "peerDependencies": {
-    "@concepta/nestjs-typeorm-ext": "*",
-    "class-transformer": "*",
-    "class-validator": "*",
-    "rxjs": "^7.1.0",
-    "typeorm": "^0.3.0"
+    "@bitwild/nestjs-repository-typeorm": "workspace:*",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/cqrs": "^12.2.0",
+    "@nestjs/swagger": "^12.2.0",
+    "rxjs": "^7.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@bitwild/nestjs-repository-typeorm": {
+      "optional": true
+    },
+    "@nestjs/cqrs": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./optional/cqrs": {
+      "types": "./dist/optional-cqrs.d.ts",
+      "default": "./dist/optional-cqrs.js"
+    }
   }
 }

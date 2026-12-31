@@ -1,0 +1,246 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-004",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the authentication app options",
+  "settles": [
+    {
+      "claim": "AUTHN-OPT-001",
+      "content": {
+        "text": "The app option `settings.jwt` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-002). When it is absent: No keys: a strategy that needs them refuses at startup, and signing or verifying a token otherwise fails at the first call.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-002",
+      "content": {
+        "text": "The app option `settings.strategies.jwt` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-003). When it is absent: No JWT strategy and no application-wide guard: no route is authenticated unless a guard is applied to it, and the requireAuth audit reports each route that has none.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-003",
+      "content": {
+        "text": "The app option `settings.strategies.jwt.jwtFromRequest` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-003). When it is absent: The token is read from the bearer Authorization header.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-004",
+      "content": {
+        "text": "The app option `settings.strategies.local` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-004). When it is absent: No local sign-in.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-005",
+      "content": {
+        "text": "The app option `settings.strategies.local.usernameField` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-005). When it is absent: username, or the AUTH_LOCAL_USERNAME_FIELD variable.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-006",
+      "content": {
+        "text": "The app option `settings.strategies.local.passwordField` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-005). When it is absent: password, or the AUTH_LOCAL_PASSWORD_FIELD variable.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-007",
+      "content": {
+        "text": "The app option `settings.strategies.local.loginSchema` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-005). When it is absent: localLoginSchema.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-008",
+      "content": {
+        "text": "The app option `settings.strategies.refresh` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-006). When it is absent: No token refresh.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-009",
+      "content": {
+        "text": "The app option `settings.strategies.refresh.jwtFromRequest` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-006). When it is absent: The token is read from the refreshToken body field.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-010",
+      "content": {
+        "text": "The app option `settings.mfa.recovery` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-007). When it is absent: No recovery: RecoveryService is not built.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-011",
+      "content": {
+        "text": "The app option `settings.mfa.recovery.otp` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-009). When it is absent: The shipped passcode settings; one given replaces them whole.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-012",
+      "content": {
+        "text": "The app option `settings.mfa.verify` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-008). When it is absent: No verification: VerifyService is not built.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-013",
+      "content": {
+        "text": "The app option `settings.mfa.verify.otp` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-009). When it is absent: The shipped passcode settings; one given replaces them whole.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-016",
+      "content": {
+        "text": "The app option `appGuard` of @bitwild/nestjs-authentication (the switch of the override AUTHN-OVR-003). When it is absent: JwtGuard is the application-wide guard when settings.strategies.jwt is set.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-017",
+      "content": {
+        "text": "The app option `guards` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-012). When it is absent: No provider guards: a route using AuthRouterGuard fails to start.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-018",
+      "content": {
+        "text": "The app option `ports.user` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No user port: a feature that needs it refuses at startup, and token validation refuses.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-019",
+      "content": {
+        "text": "The app option `ports.password` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No password port: a feature that needs it refuses at startup.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-020",
+      "content": {
+        "text": "The app option `ports.otp` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No passcode port: a feature that needs it refuses at startup.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-021",
+      "content": {
+        "text": "The app option `ports.recoveryNotification` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No recovery mail port: recovery refuses at startup.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-022",
+      "content": {
+        "text": "The app option `ports.verifyNotification` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-013). When it is absent: No verification mail port: verification refuses at startup.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    },
+    {
+      "claim": "AUTHN-OPT-023",
+      "content": {
+        "text": "The app option `ports.jwt` of @bitwild/nestjs-authentication (a feature switch for AUTHN-FEAT-014). When it is absent: The built-in JWT commands and queries.",
+        "consequence": 1,
+        "subjects": [
+          "ts:packages/nestjs-authentication"
+        ],
+        "enforced": false
+      }
+    }
+  ],
+  "context": "# Carry over the authentication app options\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 21 claims settled there as AUTHN-OPT are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. None is enforced, as before.\n\nWhat changed in the text:\n\n- 21 texts name a package, now `@bitwild/nestjs-*` instead of `@concepta/nestjs-*`.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:0e6befff2c9c7f17d60e8ef852bf4ec047ffcfd91527961e3e14bd2a9b33560f"
+    }
+  ]
+}

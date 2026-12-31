@@ -1,0 +1,32 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-033",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "A CRUD policy refusal sends what every access refusal sends",
+  "context": "# A CRUD policy refusal sends what every access refusal sends\n\n## Context and Problem Statement\n\nACCESS-SEC-045 states what a CRUD policy refusal holds: an\nAccessRefusedException whose context holds the refusal and the refused\nfields. Its covers check the exception and its context, not the response\nbody it is sent as (ACCESS-FND-007). Does the policy's refusal need a cover\nof its own for what it sends, under SHARED-DEC-011 and SHARED-DEC-015?\n\n## Decision Drivers\n\n- SHARED-DEC-011: a refusal's message names the action and what it\n  governs; its category stays in the context.\n- SHARED-DEC-015: an exception's message is wire-safe.\n- A guarantee the exception class holds for every caller is tested once.\n\n## Considered Options\n\n- Settle it: the message is the exception class's, whoever throws it.\n- Add a cover of the CRUD policy refusal's body through a real CRUD app.\n\n## Decision Outcome\n\nChosen option: \"Settle it\". AccessRefusedException's constructor takes only\nthe refusal's details and builds its message from the action and the\nresource, \"Not allowed to %s %s\"; no thrower, the CRUD policy included,\ncan give it another. What any access refusal sends is what the CRUD\npolicy's sends.\n\n### Consequences\n\n- Good, because the body is tested where it is decided, the exception\n  class, not once per thrower.\n- Bad, because a thrower that wrapped or replaced the exception would not\n  be caught here; none does.\n\n## More Information\n\nThe text above is ACCESS-DEC-015 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-28, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-045",
+      "content": {
+        "text": "A CRUD policy refusal is an AccessRefusedException whose context holds refusal field and the refused fields.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/gateways/http/access-control-crud.policy.ts#AccessControlCrudPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "CRUD-SEC-001",
+          "CRUD-SEC-002"
+        ]
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f94028782280e211ffec8f4d0779e32650c7be24e17d001c0cb4ee1412a4fdbd"
+    }
+  ]
+}

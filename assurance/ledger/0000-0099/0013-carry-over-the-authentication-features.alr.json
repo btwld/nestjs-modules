@@ -1,0 +1,479 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-012",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the authentication features",
+  "settles": [
+    {
+      "claim": "AUTHN-FEAT-001",
+      "content": {
+        "text": "forRoot, forRootAsync, register and registerAsync each give a module that authenticates calls as its options configure.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/authentication.module.ts#AuthenticationModule"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-024"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-002",
+      "content": {
+        "text": "settings.jwt gives the keys and options access and refresh tokens are signed and verified with.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService",
+          "ts:packages/nestjs-authentication/src/domain/policies/jwt.policy.ts#JwtPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-015",
+          "AUTHN-SEC-016",
+          "AUTHN-SEC-017",
+          "AUTHN-INV-001"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-003",
+      "content": {
+        "text": "settings.strategies.jwt signs a caller in by a bearer access token and makes JwtGuard the application-wide guard; jwtFromRequest says where the token is read from.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.strategy.ts#JwtStrategy.validate",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/jwt/jwt.guard.ts#JwtGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-019",
+          "AUTHN-SEC-021",
+          "AUTHN-SEC-047",
+          "AUTHN-SEC-048",
+          "AUTHN-SEC-054"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-004",
+      "content": {
+        "text": "settings.strategies.local signs a caller in by username and password through LocalGuard, checked by the user and password ports.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/local.strategy.ts#LocalStrategy.validate",
+          "ts:packages/nestjs-authentication/src/application/services/local/local.service.ts#LocalService.validateUser"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-001",
+          "AUTHN-SEC-003",
+          "AUTHN-SEC-004",
+          "AUTHN-SEC-005",
+          "AUTHN-SEC-051"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-005",
+      "content": {
+        "text": "usernameField, passwordField and loginSchema set the fields local sign-in reads and the schema its body is checked against.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/local-strategy.policy.ts#LocalStrategyPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-001",
+          "AUTHN-INV-005"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-006",
+      "content": {
+        "text": "settings.strategies.refresh exchanges a refresh token for a new token pair through RefreshGuard.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.strategy.ts#RefreshStrategy.validate",
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/refresh/refresh.guard.ts#RefreshGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-017",
+          "AUTHN-SEC-022",
+          "AUTHN-SEC-023",
+          "AUTHN-SEC-049",
+          "AUTHN-SEC-050"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-007",
+      "content": {
+        "text": "settings.mfa.recovery gives RecoveryService: recovering a login, sending a password recovery passcode, and setting a new password with it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/recovery/recovery.service.ts#RecoveryService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-024",
+          "AUTHN-SEC-025",
+          "AUTHN-SEC-026",
+          "AUTHN-SEC-027",
+          "AUTHN-SEC-028",
+          "AUTHN-SEC-052"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-008",
+      "content": {
+        "text": "settings.mfa.verify gives VerifyService: sending a verification passcode and confirming a user with it.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/services/verify/verify.service.ts#VerifyService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-024",
+          "AUTHN-SEC-025",
+          "AUTHN-SEC-028",
+          "AUTHN-SEC-029",
+          "AUTHN-SEC-030",
+          "AUTHN-SEC-053"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-009",
+      "content": {
+        "text": "settings.mfa.recovery.otp and settings.mfa.verify.otp set the category, type, expiry, duplicate strategy and rate of the feature’s passcodes.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/policies/recovery.policy.ts#RecoveryPolicy"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-028",
+          "AUTHN-INV-002",
+          "AUTHN-INV-022"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-011",
+      "content": {
+        "text": "appGuard replaces JwtGuard as the application-wide guard, or with false registers none.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-app-guard-provider.ts#createJwtAppGuardProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-054",
+          "AUTHN-SEC-066",
+          "AUTHN-INV-018",
+          "AUTHN-INV-019",
+          "AUTHN-INV-020"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-012",
+      "content": {
+        "text": "The guards extra registers named provider guards, and AuthRouterGuard hands a call to the one its provider query names.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/router/auth-router.guard.ts#AuthRouterGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-040",
+          "AUTHN-SEC-044",
+          "AUTHN-SEC-045",
+          "AUTHN-SEC-046",
+          "AUTHN-INV-012"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-013",
+      "content": {
+        "text": "ports.user, ports.password, ports.otp, ports.recoveryNotification and ports.verifyNotification connect the module to the app’s commands and queries.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/ports/user.port.ts#UserPort"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-003",
+          "AUTHN-INV-004"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-014",
+      "content": {
+        "text": "ports.jwt replaces the commands and queries tokens are signed and verified through, key by key.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/create-jwt-port-provider.ts#createJwtPortProvider"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-023"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-016",
+      "content": {
+        "text": "AuthGuard() builds a Passport guard for a strategy, one that @AuthPublic() can open when it is built with canDisable.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-031",
+          "AUTHN-SEC-032",
+          "AUTHN-SEC-038",
+          "AUTHN-SEC-041",
+          "AUTHN-SEC-042"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-017",
+      "content": {
+        "text": "@AuthPublic() opens a route or controller to guards built with canDisable, or with optional: true signs in only a caller who can be.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-public.decorator.ts#AuthPublic"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-032",
+          "AUTHN-SEC-033",
+          "AUTHN-SEC-036",
+          "AUTHN-SEC-037",
+          "AUTHN-INV-013"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-018",
+      "content": {
+        "text": "isAuthPublic tells whether a route is marked @AuthPublic().",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/is-auth-public.util.ts#isAuthPublic"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-014"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-019",
+      "content": {
+        "text": "@AuthenticationGuard() makes a guard of the app’s own count as an authentication guard for the route audit.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/authentication-guard.decorator.ts#AuthenticationGuard"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-015"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-020",
+      "content": {
+        "text": "@AuthUser() injects the user the call was signed in as.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/decorators/auth-user.decorator.ts#AuthUser"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-041",
+          "AUTHN-SEC-043"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-021",
+      "content": {
+        "text": "AuthUserCtx holds the user the call was signed in as, for any code that reads the call’s context.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/gateways/auth-user-context.overlay.ts#AuthUserContextOverlay"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-041",
+          "AUTHN-INV-008",
+          "AUTHN-INV-009"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-022",
+      "content": {
+        "text": "JwtService signs and verifies access and refresh tokens with their settings.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/jwt/jwt.service.ts#JwtService"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-014",
+          "AUTHN-SEC-016",
+          "AUTHN-SEC-017",
+          "AUTHN-SEC-018"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-023",
+      "content": {
+        "text": "JwtPassportStrategy, PassportStrategyFactory and createVerifyTokenCallback build a JWT strategy of the app’s own.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/passport/passport-strategy.factory.ts#PassportStrategyFactory"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-010",
+          "AUTHN-INV-011"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-024",
+      "content": {
+        "text": "The module exports the schemas of its sign-in, refresh, recovery, verification and token responses.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/strategies/local/schemas/local-login.schema.ts#localLoginSchema"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-025",
+      "content": {
+        "text": "IssueAuthenticatedResponseCommand issues an access and refresh token pair for a user, and the issue commands one token each.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/commands/handlers/issue-authenticated-response.handler.ts#IssueAuthenticatedResponseHandler.execute"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-014",
+          "AUTHN-SEC-015",
+          "AUTHN-INV-006"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-026",
+      "content": {
+        "text": "The verify and validate queries check a token’s signature, and its user through the user port.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-token.handler.ts#ValidateTokenHandler.execute",
+          "ts:packages/nestjs-authentication/src/application/queries/handlers/validate-and-verify-access-token.handler.ts#ValidateAndVerifyAccessTokenHandler.execute"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-009",
+          "AUTHN-SEC-010",
+          "AUTHN-SEC-011",
+          "AUTHN-SEC-012",
+          "AUTHN-SEC-013"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-027",
+      "content": {
+        "text": "A Token publishes TokenIssuedEvent when issued and TokenRevokedEvent when revoked.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/domain/aggregates/token.aggregate.ts#Token"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-INV-006",
+          "AUTHN-INV-007"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-028",
+      "content": {
+        "text": "With core’s route audit on, requireAuth checks at startup that an authentication guard runs on every route not marked public.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/route-audit/require-auth-route-audit.rule.ts#RequireAuthRouteAuditRule.audit"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "AUTHN-SEC-057",
+          "AUTHN-SEC-058",
+          "AUTHN-SEC-059",
+          "AUTHN-SEC-060",
+          "AUTHN-SEC-061",
+          "AUTHN-SEC-062"
+        ]
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-029",
+      "content": {
+        "text": "processOAuthParams turns a provider route’s scopes, state, provider and redirect_to query into Passport authenticate options.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/utils/oauth-auth-params.util.ts#processOAuthParams"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-030",
+      "content": {
+        "text": "Each exception the module throws has an errorCode ending in _ERROR, which stays the same across releases; the local sign-in refusals share one. The exception spec’s error-code table pins each class to its code, so a changed code fails a test.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/exceptions/authentication-feature-config.exception.ts#AuthenticationFeatureConfigException"
+        ],
+        "enforced": true
+      }
+    },
+    {
+      "claim": "AUTHN-FEAT-031",
+      "content": {
+        "text": "The module runs on Nest’s Express platform only: its guards and strategies are Passport’s Express ones, and it does not run on Fastify.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-authentication/src/infrastructure/auth.guard.ts#AuthGuard",
+          "ts:packages/nestjs-authentication/src/infrastructure/passport/passport-strategy.factory.ts#PassportStrategyFactory"
+        ],
+        "enforced": true
+      }
+    }
+  ],
+  "context": "# Carry over the authentication features\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 29 claims settled there as AUTHN-FEAT are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nWhat changed in the text:\n\n- AUTHN-FEAT-030 no longer names the earlier decision AUTHN-DEC-002 as the reason the local sign-in refusals share one errorCode. What it promises is the same.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:f64e8d536ac39fb4135fb8ad569bb74272da38531976a42263ebdda8cc2d8c87"
+    }
+  ]
+}

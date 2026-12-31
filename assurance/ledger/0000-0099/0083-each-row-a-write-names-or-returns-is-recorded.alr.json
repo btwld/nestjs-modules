@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-074",
+  "at": "2026-12-30T20:00:43-05:00",
+  "title": "Each row a write names or returns is recorded, through the store's own repository",
+  "context": "# Each row a write names or returns is recorded, through the store's own repository\n\n## Context and Problem Statement\n\nAn entity can be registered so that each write to it is recorded in another\nentity, the store. What is recorded, who writes it, and who decides what may be\nread from it?\n\n## Decision Drivers\n\n- A record describes a stored row that was written. One of a call that wrote\n  nothing would mislead.\n- A related row is written through its own repository, so a record is too.\n- The repository opens no transaction.\n\n## Considered Options\n\n- Record each row a write names or returns.\n- Record each call, one with nothing to do included, such as a restore of a row\n  that was not deleted.\n\n## Decision Outcome\n\nChosen option: \"Record each row a write names or returns\". The records go through\nthe store's own repository, with the caller's ctx.\n\n- They join the transaction the caller opened, and the store's hooks, row scope\n  and write policy apply. Its authority does not, because the write they record\n  was already decided (REPOSITORY-SEC-029).\n- A soft delete or restore with nothing to do is not recorded\n  (REPOSITORY-SEC-039), nor is a write that is refused.\n- With `activity.values`, a record also copies the values written. `omit`\n  leaves columns out of the copy; who may read the rest is the store's own\n  authority to decide.\n\n### Consequences\n\n- An `update` whose values match what is stored is recorded all the same: the\n  repository compares no values, and records the columns the data named.\n- A `deleteMany` that names a row twice records it twice.\n- A cascade's related rows are recorded only when their own entity is registered.\n- Outside a transaction, or with the store on another datasource, a write can be\n  kept without its record.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-029 (first decided 2026-11-18) and REPOSITORY-DEC-042 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. The part on hooks, scope and policy is restated from the code's comments, and the consequences from the code and the README. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claim is settled again so that it carries the reasons, and its text now says that a write is recorded whether or not it changes a value. The behaviour does not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-058",
+      "content": {
+        "text": "An entity registered with activity records every write through the store’s own repository, with createMany and the caller’s ctx, one record for each row the write names or returns, whether or not the row’s values change, unless a hook on the store leaves a record out. A soft delete or restore with nothing to do records nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and corrects \"the write altered\": an update is recorded even when its values match what is stored."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:7cca22108d8c4c6708648d7bb8338ad23cf34997fe60ec2a76cf42c4a7f4e6ab"
+    }
+  ]
+}

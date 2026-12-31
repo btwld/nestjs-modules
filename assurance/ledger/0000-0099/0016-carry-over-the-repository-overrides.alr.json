@@ -1,0 +1,59 @@
+{
+  "type": "decision",
+  "id": "MODULES-DEC-015",
+  "at": "2026-12-29T13:00:16-05:00",
+  "title": "Carry over the repository overrides",
+  "settles": [
+    {
+      "claim": "REPOSITORY-OVR-001",
+      "content": {
+        "text": "With allowEagerRelations, a result row may also hold declared relations the read did not join, each holding only that relation’s own columns; a relation nested inside one, a value that is not a row, or any other property still throws.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertRows",
+          "ts:packages/nestjs-repository/src/interfaces/repository-provider-options.interface.ts#RepositoryProviderOptions"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-009"
+        ]
+      }
+    },
+    {
+      "claim": "REPOSITORY-OVR-002",
+      "content": {
+        "text": "With joinable resolvers on both sides meeting the conditions of REPOSITORY-SEC-048, a read may join a relation into scoped rows.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.sharedScopeJoin",
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.joinable"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-047"
+        ]
+      }
+    },
+    {
+      "claim": "REPOSITORY-OVR-003",
+      "content": {
+        "text": "A RowScopeBase relax function names the scope columns a caller is not held to on reads; those columns add no equality to its reads.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.relaxedColumns"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-043"
+        ]
+      }
+    }
+  ],
+  "context": "# Carry over the repository overrides\n\n## Context and Problem Statement\n\nThis ledger replaces the earlier one (MODULES-GENESIS). The 3 claims settled there as REPOSITORY-OVR are settled here again, so they stay binding.\n\n## Decision Outcome\n\nEach claim is carried over with its id, consequence, subjects and dependencies unchanged. All are enforced.\n\nNo text changed.\n\n## More Information\n\nWhy each was decided is in the decision that settled it in the earlier ledger, under the tag `archive/concepta-v8` (commit `1debfc7c`).\n",
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:9e2530c9e195c7ef4d49b8f9339c4ee84320cc33f4924540d5fe8512dabe03f7"
+    }
+  ]
+}

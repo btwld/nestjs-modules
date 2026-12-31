@@ -1,0 +1,33 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-078",
+  "at": "2026-12-30T20:34:33-05:00",
+  "title": "An empty select is no select",
+  "context": "# An empty select is no select\n\n## Context and Problem Statement\n\nA read may be handed `select: []`, for example by code that builds the list.\nDoes it ask for no column, or for every column?\n\n## Decision Drivers\n\n- An adapter reads an empty list as every column.\n- A read that selects nothing is narrowed to what the actor may read, and to\n  `within`. A list that is passed on is not.\n\n## Considered Options\n\n- Treat an empty `select` as no `select`.\n- Pass it on as a list the caller chose.\n\n## Decision Outcome\n\nChosen option: \"Treat an empty `select` as no `select`\". It is narrowed as a read\nthat names none is: to the columns the actor may read (REPOSITORY-SEC-021), and\nto those `within` names (REPOSITORY-SEC-022).\n\nNarrowing never ends in an empty list, which the adapter would read as every\ncolumn: a read left with no column is refused.\n\n### Consequences\n\n- Good, because the narrowing holds however the caller says \"nothing\".\n- Neutral, because an empty `select` on a read nothing narrows returns every\n  column. Code that builds the list handles \"no columns\" itself.\n\n## Pros and Cons of the Options\n\n### Pass it on as a list the caller chose\n\n- Bad, because it names no column to refuse, and the adapter would then return\n  the columns the actor may not read.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-013 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record named the chosen option only; the other is what it was decided against. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; what changes in a statement is in its `because`.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-031",
+      "content": {
+        "text": "A read names, with select, the own columns the repository asks the adapter for; with no select, or an empty one, within is a ceiling on the columns it is given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-021",
+          "REPOSITORY-SEC-022"
+        ]
+      },
+      "supersedes": "REPOSITORY-DEC-064",
+      "because": "Records why it was decided, and adds that an empty select is no select."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:ee864a846b2ffd88d36c3acc9c67bca83996317f5bbde8d8c2a2a880dfe84c45"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "type": "decision",
+  "id": "ACCESS-DEC-024",
+  "at": "2026-12-30T17:00:00-05:00",
+  "title": "The authority decides every route but `except`",
+  "context": "# The authority decides every route but `except`\n\n## Context and Problem Statement\n\nSome resources exist only in the API. How does an implementer say which\nresources the authority leaves to the actor's grants?\n\n## Considered Options\n\n- `authority: { authority, except? }`: the authority decides every route\n  except those on resources in `except`.\n- A `subjects` list naming what the authority decides.\n\n## Decision Outcome\n\nChosen option: \"`authority: { authority, except? }`\". The authority\ndecides every route except API-only resources in `except`, which grants\ndecide alone. The list is copied at construction.\n\n### Consequences\n\n- Good, because a misnamed or forgotten route is decided by the authority,\n  which\n  can refuse a name it does not know, never left to grants.\n- `except` relaxes ACCESS-SEC-006 for the resources it names\n  (ACCESS-OVR-001), bounded by ACCESS-SEC-008 and ACCESS-SEC-009.\n- The list is copied when the service is constructed (ACCESS-SEC-010).\n\n## Pros and Cons of the Options\n\n### A `subjects` list\n\n- Bad, because a misnamed or forgotten route would be left to grants.\n\n## More Information\n\nThe text above is ACCESS-DEC-004 of the earlier ledger (tag `archive/concepta-v8`), first decided 2026-11-13, with its list of tests and approval notes left out. Decision ids lower than ACCESS-DEC-018, SHARED-DEC ids and FND ids belong to that ledger. The claims are settled again so that they carry it; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "ACCESS-SEC-010",
+      "content": {
+        "text": "The except list is copied when the service is constructed, so a later change to the option’s array changes no check.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-018",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "ACCESS-OVR-001",
+      "content": {
+        "text": "A resource named in authority.except, and not governed by the authority, is decided by the actor’s grants alone, without asking the authority; a governed subject named there fails startup (ACCESS-SEC-009).",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-access-control/src/domain/services/access-control.service.ts#AccessControlService",
+          "ts:packages/nestjs-access-control/src/domain/interfaces/access-control-authority.interface.ts#AccessControlAuthorityInterface"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "ACCESS-SEC-006"
+        ]
+      },
+      "supersedes": "MODULES-DEC-022",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3bc63aba3c7450daff23376b948a2b889d24738ba5e797a4179759bdcaa4c353"
+    }
+  ]
+}

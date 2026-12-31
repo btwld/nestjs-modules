@@ -1,4 +1,4 @@
-import { ReferenceIdInterface } from '@concepta/nestjs-common';
+import { type ReferenceIdInterface } from '@bitwild/nestjs-core';
 
 export interface PhotoEntityInterfaceFixture extends ReferenceIdInterface {
   name: string;

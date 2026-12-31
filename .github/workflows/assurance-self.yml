@@ -1,0 +1,28 @@
+name: assurance-self
+
+# The change's own Assurance Ledger checks, from @tsyche/assurance-ledger's
+# reusable workflow (assurance/README.md, "CI"): the change's check against the
+# merge base, then pnpm assurance:evidence (its tests, and assurance/REPORT.md).
+# Its required check is `ledger-self / self`. The history gate runs in
+# assurance.yml, on other events. `uses:` is pinned to a tsyche commit; keep it
+# the same as assurance.yml's.
+
+on:
+  pull_request:
+    branches: ['main']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assurance-self-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ledger-self:
+    uses: MrMaz/tsyche/.github/workflows/assurance-gate.yml@21cc6bfc78acb3442700656a2bc099d536bf7008 # main, 2026-12-22
+    with:
+      ledger-dir: assurance
+      package-manager: pnpm
+      node-version: 22.x
+      evidence-command: pnpm assurance:evidence

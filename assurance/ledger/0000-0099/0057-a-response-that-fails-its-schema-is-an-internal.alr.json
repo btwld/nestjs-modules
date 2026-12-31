@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "CRUD-DEC-039",
+  "at": "2026-12-30T17:51:44-05:00",
+  "title": "A response that fails its schema is an internal 500",
+  "context": "# A response that fails its schema is an internal 500\n\n## Context and Problem Statement\n\nA response that doesn't match its declared schema is a server fault, and the\nschema's issues can name a column the caller may not see. What does the\ncaller get, and where do the issues go?\n\n## Decision Drivers\n\n- A response is sent only in the shape its schema declares.\n- An app filter may send an exception's message or safe message.\n\n## Considered Options\n\n- Refuse with a 500 whose message and safe message are generic, keeping the\n  issues on the original error.\n- Refuse with a 500 whose message holds the issues.\n\n## Decision Outcome\n\nChosen option: \"Refuse with a 500 whose message and safe message are\ngeneric, keeping the issues on the original error\". The response is not\nsent; the exception is a `CRUD_ERROR` of fault `internal`, and the issues\nare kept on its original error, which no response carries.\n\n### Consequences\n\n- Good, because no filter that sends a message can send the issues.\n- Bad, because CRUD does not log the issues; an app that wants them logs the\n  original error.\n\n## More Information\n\nThe reasons are from CRUD-DEC-012 (first decided 2026-11-20) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. CRUD-DEC ids lower than CRUD-DEC-030 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "CRUD-SEC-020",
+      "content": {
+        "text": "A response that fails its schema is refused with a 500 CRUD_ERROR of fault internal and is not sent. The schema’s issues are in neither its message nor its safe message, only in its original error.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-crud/src/infrastructure/interceptors/crud-serialize.interceptor.ts#CrudSerializeInterceptor.toSchema"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-017",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:52a9e2a1b307250b6520d52b509dd1faa8b9487c3ea29427c296f17e0ec6f434"
+    }
+  ]
+}
