@@ -22,11 +22,15 @@ the code to start from:
 
 | The application has | Read |
 | --- | --- |
+| any query beyond a lookup by id: filters, sorts, paging, joins | [queries.md](references/queries.md) |
 | tenants, or rows that belong to a user | [tenant-setup.md](references/tenant-setup.md) |
+| admins who read more, joins between scoped rows, a scope that isn't one column | [row-scope.md](references/row-scope.md) |
 | a parent with child rows, such as an order and its lines | [relations.md](references/relations.md) |
 | roles, or columns only some may see or change | [authority.md](references/authority.md) |
+| several writes that belong together, or messages that must not be lost | [transactions.md](references/transactions.md) |
+| enforced values, versions, soft delete, history | [features.md](references/features.md) |
 | a database other than SQLite, or Drizzle | [adapters.md](references/adapters.md) |
-| enforced values, versions, soft delete, history, messages | [features.md](references/features.md) |
+| a database no published adapter covers | [custom-adapter.md](references/custom-adapter.md) |
 | an error from the repository | [refusals.md](references/refusals.md) |
 
 Don't add this package to an application that doesn't use it unless the user
@@ -50,10 +54,10 @@ places once an entity is registered here:
 
 1. Import `CoreModule.forRoot({})`, then your ORM's module, then
    `RepositoryModule.forRoot()` once, in the root module. Register every
-   entity there, under the adapter for its database.
+   entity there, under the adapter for its database (REPOSITORY-FEAT-017).
 2. In each feature module, import `RepositoryModule.forFeature(['order'])` and
    inject with `@InjectDynamicRepository('order')`, typed
-   `RepositoryInterface<OrderEntity>`.
+   `RepositoryInterface<OrderEntity>` (REPOSITORY-FEAT-018).
 3. Pass `ctx` from the controller (`@Ctx() ctx: AppContextHost`) through every
    service to every repository call.
 4. Start the application. Most mistakes stop it with a message naming the
@@ -97,7 +101,7 @@ Rows that clearly belong to a tenant or a user are scoped either way.
   tenant's row isn't found, so answer 404.
 - **Name every relation you read in `join`.** Filtering or sorting through one
   that isn't joined is refused, and so is sorting through a list
-  (REPOSITORY-SEC-007). There is no lazy loading.
+  (REPOSITORY-SEC-007). The repository loads nothing lazily.
 - **Write columns, not relations.** Send `customerId`, not `customer: {...}`.
   A relation in the data is refused unless it is marked `cascade`
   (REPOSITORY-SEC-001).
@@ -125,8 +129,9 @@ Rows that clearly belong to a tenant or a user are scoped either way.
   code that does it. Entities, cascading writes and reads:
   [references/relations.md](references/relations.md).
 - **Let the database generate the key of a scoped entity.** With a key the
-  caller chooses, two tenants writing at once can overwrite each other: such
-  writes need a serializable transaction ("Natural keys" in the README).
+  caller chooses, two tenants writing at once can overwrite each other, and an
+  ordinary transaction doesn't prevent it: "Choosing a key yourself" in
+  [references/queries.md](references/queries.md).
 - **A relation from an unscoped entity to a scoped one stops startup**
   (REPOSITORY-SEC-049). Scope both, or declare the relation on the scoped side
   only.
@@ -148,9 +153,9 @@ Rows that clearly belong to a tenant or a user are scoped either way.
 - **A hook that enforces a value, such as `createdBy`, needs
   `{ replace: true }`.** Without it, the caller's own value wins
   (REPOSITORY-OPT-021).
-- Hooks, stale edits, soft delete, append-only rows, change history and
-  messages: [references/features.md](references/features.md). Use these before
-  writing your own.
+- Hooks, stale edits, soft delete, append-only rows and change history:
+  [references/features.md](references/features.md). Use these before writing
+  your own.
 
 **Transactions**
 
@@ -164,6 +169,8 @@ Rows that clearly belong to a tenant or a user are scoped either way.
   calls.
 - **Run cascading writes in a transaction.** The repository never opens one
   itself, so a refusal halfway leaves the first rows written.
+- Timeouts, runs inside runs and lasting messages:
+  [references/transactions.md](references/transactions.md).
 
 **Jobs, seeders and scripts** build their own context: `new AppContextHost()`,
 then `defineOverlay` for `RowScopeCtx` and `ActorCtx`. Seed through the
@@ -189,3 +196,6 @@ that import each other, stop the built application while its tests pass.
 Ids such as `REPOSITORY-SEC-043` name guarantees in the
 [assurance report](https://github.com/btwld/nestjs-modules/blob/main/assurance/REPORT.md).
 It is very long: search it for the id.
+
+<!-- reviewed: REPOSITORY-DEC-085 -->
+<!-- explains: REPOSITORY-FEAT-017, REPOSITORY-FEAT-018, REPOSITORY-SEC-007 -->

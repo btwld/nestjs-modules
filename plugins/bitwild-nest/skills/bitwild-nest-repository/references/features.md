@@ -1,4 +1,4 @@
-# Hooks, versions, soft delete, history, messages
+# Hooks, versions, soft delete, history
 
 Each is optional and set per entity in `forRoot`. The README's section of the
 same name has the rest.
@@ -66,16 +66,30 @@ some module's `providers`.
   for a default the caller may change.
 - **Each decorator covers its own operation.** `@BeforeCreate` doesn't run for
   `createMany` or `upsert`. `@BeforeWrite` covers them all, but receives an
-  array on `createMany`.
+  array on `createMany`. So the hook above enforces `createdBy` on `create`
+  only: keep the column out of request schemas, and add a hook for every other
+  write your code makes.
+- **A hook in `hooks` runs on every call to the entity,** with or without `ctx`
+  (REPOSITORY-SEC-061). To run one for a route's calls only, put
+  `@UseHooks(TheHook)` on the route (REPOSITORY-FEAT-020). It then runs for
+  every entity that request reads or writes. Without `hooks`, only those run
+  (REPOSITORY-OPT-020).
+- **Several hooks run one after another,** each given what the one before
+  returned. Those with the same decorator run in the order they are declared,
+  `@BeforeWrite` runs before `@BeforeCreate` and its like, and those with
+  `{ replace: true }` run after the rest (REPOSITORY-INV-008).
 - **Don't scope tenants with a hook.** It misses every operation it isn't
   written for. That is what a row scope is for.
 - **A read hook must keep the caller's filter:** combine the two with
   `Where.and`.
 - **On a governed entity, a column a hook adds counts as the caller's,** who
-  needs the right to it.
-- **What an `@After...` hook returns is what the caller gets.** Use it to mask
-  a field or hide a row of a list, and return the whole row, not only what you
-  changed. One that returns nothing changes nothing.
+  needs the right to it. A hook can't change who the call is decided for, and
+  its own calls to a repository are decided as the caller too
+  (REPOSITORY-SEC-062).
+- **What an `@After...` hook returns is what the caller gets**
+  (REPOSITORY-INV-035). Use it to mask a field or hide a row of a list, and
+  return the whole row, not only what you changed. One that returns nothing
+  changes nothing.
 - **`@AfterRead` covers `find` and `findOne` only.** A CRUD list route reads
   through `findAndCount`, so mask there with `@AfterFindAndCount` too.
 - **Don't hide rows in a read hook of an entity a cascade writes to.** The
@@ -90,9 +104,9 @@ some module's `providers`.
 ## Stale edits
 
 An entity with a version column refuses an `update` or `replace` made with an
-out-of-date row. That doesn't cover two people editing one form, since each
-request reads the row again. Return `version` to the client, take it back with
-the change, and pass it:
+out-of-date row (REPOSITORY-INV-002). That doesn't cover two people editing one
+form, since each request reads the row again. Return `version` to the client,
+take it back with the change, and pass it:
 
 ```ts
 await orders.update(order, { number }, { ctx, expectedVersion: version });
@@ -101,8 +115,8 @@ await orders.update(order, { number }, { ctx, expectedVersion: version });
 - `delete`, `softDelete` and `restore` check the version **only** when you
   pass `expectedVersion` (REPOSITORY-OPT-007).
 - `upsert` and `deleteMany` don't take it.
-- On a mismatch the answer is 409. Let the user see the new row; don't retry
-  with the newer version.
+- On a mismatch the answer is 409 (REPOSITORY-FEAT-033). Let the user see the
+  new row; don't retry with the newer version.
 - Do it in a transaction, where the check can't be raced.
 - If you use `select` on a row you will write back, include its key, version and
   delete date.
@@ -110,7 +124,7 @@ await orders.update(order, { number }, { ctx, expectedVersion: version });
 ## Soft delete
 
 - `softDelete(row)` sets the delete date and `restore(row)` clears it. An
-  entity with no delete date column refuses both.
+  entity with no delete date column refuses both (REPOSITORY-INV-001).
 - Reads leave soft-deleted rows out, joined ones too (REPOSITORY-OPT-006).
   Pass `withDeleted: true` to include them. On a governed entity that also
   needs `readSoftDeleted` (REPOSITORY-SEC-082).
@@ -129,11 +143,16 @@ await orders.update(order, { number }, { ctx, expectedVersion: version });
 
 `writePolicy: { access: 'append-only', reason }` allows creates and reads, and
 refuses the rest for everyone, whatever their rights (REPOSITORY-SEC-064).
-Write with `create`: `upsert` is refused for a new row too.
+Write with `create`: `upsert` is refused for a new row too. Without a
+`writePolicy`, rows can change (REPOSITORY-OPT-016), unless
+`requireWritePolicyDeclaration` makes that a startup failure; it is off by
+default (REPOSITORY-OPT-012).
 
-- Give the entity no delete date column.
+- Give the entity no delete date column, or startup fails
+  (REPOSITORY-SEC-065).
 - Correct a record by adding one that points at it (`correctedId`), and read
-  the current one with `resolveCorrectionChain(repository, record, { ctx })`.
+  the current one with `resolveCorrectionChain(repository, record, { ctx })`
+  (REPOSITORY-FEAT-023).
   It stops at the last record this caller may see. It throws when records
   correct each other in a circle, or after 100 corrections unless you pass
   `maxDepth` (REPOSITORY-SEC-066).
@@ -146,48 +165,48 @@ Write with `create`: `upsert` is refused for a new row too.
 ## A history of changes
 
 `activity: { store: 'activity' }` on an entity records every write in another
-entity. Use this rather than a hook of your own.
+entity (REPOSITORY-FEAT-024). Without it, nothing is recorded
+(REPOSITORY-OPT-017). Use this rather than a hook of your own.
 
+- A record holds the entity's key, the operation, the row's id, the columns
+  changed, the time and the request's correlation id (REPOSITORY-INV-007). A
+  `create` or `replace` names every column, a delete none.
 - The store extends your adapter's `Activity...Entity`, is registered in
   `forRoot`, and is append-only. Drizzle's adapter has no such base, and no
   tested setup for a store: tell the user before building one.
-- If the entity has a row scope, the store must declare one too.
+- If the entity has a row scope, the store must declare one too. Startup checks
+  the whole setup (REPOSITORY-SEC-060).
 - **It records which columns changed, not their values,** until you set
   `values: true` (REPOSITORY-OPT-018). Then list passwords, tokens and
   personal data in `omit`: every other changed value is copied
   (REPOSITORY-OPT-019), and records can't be deleted.
 - **It doesn't record who.** Fill `actorId` in a `@BeforeCreateMany()` hook on
-  the store: "Adding the actor" in the README.
+  the store: "Adding the actor" in the README. Return every record it is
+  handed: one it leaves out isn't stored.
 - An `update` that changes no value is recorded too (REPOSITORY-SEC-058).
-- Write in a transaction, with the store on the entity's datasource, so a change
-  is never kept without its record.
-
-## Transactions
-
-- `@Transactional()` on a controller or handler wraps the request, and `ctx`
-  then carries the transaction. `@Transactional(false)` opts one handler out.
-  A handler's own settings replace its controller's, they don't add to them:
-  repeat `readOnly: true` where it should still hold (REPOSITORY-FEAT-003).
-- `readOnly: true` refuses writes made with its `ctx` (REPOSITORY-SEC-081) and
-  always rolls back.
-- A run times out after 30 seconds (REPOSITORY-OPT-010). Change it with
-  `timeout` on the run or decorator, or `defaultTimeout` in `forRoot`. After a
-  timeout, retry on a new `ctx`.
-- A nested run joins the outer one. If either fails, both roll back, even if
-  you catch the error.
-- Await everything inside the run.
-
-## Messages that must not be lost
-
-`onCommit` runs in memory: if the process stops right after the commit, the
-email is never sent. When that matters, use `DurableMessaging.publish` from
-`@bitwild/nestjs-repository/optional/outbox`, which stores the message in the
-same transaction. TypeORM on Postgres, MySQL or MariaDB only: "Durable
-Messaging" in the README.
+- If the record can't be stored, the write fails (REPOSITORY-SEC-059), but the
+  change is already made. Write in a transaction, with the store on the entity's
+  datasource, so a change is never kept without its record.
+- Writers need no rights on a governed store: the repository writes the records
+  itself. Anyone who reads the store does need them (REPOSITORY-SEC-029).
 
 ## Unit tests
 
 `@bitwild/nestjs-repository/testing` has `createMockRepository()` and
-`createMockTransaction()` for Vitest. A mock checks nothing: test row scope,
-authority and refusals with a real adapter, as
+`createMockTransaction()` for Vitest (REPOSITORY-FEAT-005). A mock checks
+nothing: test row scope, authority and refusals with a real adapter, as
 [tenant-setup.md](tenant-setup.md) does on SQLite.
+
+<!-- reviewed: REPOSITORY-DEC-085 -->
+<!-- explains: REPOSITORY-FEAT-005, REPOSITORY-FEAT-020, REPOSITORY-FEAT-023,
+     REPOSITORY-FEAT-024, REPOSITORY-FEAT-033, REPOSITORY-INV-001,
+     REPOSITORY-INV-002, REPOSITORY-INV-007, REPOSITORY-INV-008,
+     REPOSITORY-INV-035, REPOSITORY-OPT-006, REPOSITORY-OPT-007,
+     REPOSITORY-OPT-012, REPOSITORY-OPT-016, REPOSITORY-OPT-017,
+     REPOSITORY-OPT-018, REPOSITORY-OPT-019, REPOSITORY-OPT-020,
+     REPOSITORY-OPT-021, REPOSITORY-SEC-003, REPOSITORY-SEC-004,
+     REPOSITORY-SEC-005, REPOSITORY-SEC-029, REPOSITORY-SEC-039,
+     REPOSITORY-SEC-058, REPOSITORY-SEC-059, REPOSITORY-SEC-060,
+     REPOSITORY-SEC-061, REPOSITORY-SEC-062, REPOSITORY-SEC-064,
+     REPOSITORY-SEC-065, REPOSITORY-SEC-066, REPOSITORY-SEC-080,
+     REPOSITORY-SEC-082 -->

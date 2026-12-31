@@ -335,7 +335,9 @@ a transaction, or at READ COMMITTED, a row inserted between the check and
 the write is *overwritten* rather than rejected, because an adapter
 implementing create as a write-by-key re-reads and updates. Losing the race
 needs a concurrent insert of the *same* primary key: unreachable for
-generated keys, narrow for caller-supplied ones.
+generated keys, narrow for caller-supplied ones. `TransactionScope.run()` has
+no option for the isolation level: a run uses your database's default, so set
+the level there if you need a stronger one.
 
 ### Concrete Members
 
@@ -2454,7 +2456,8 @@ the two statements, so it is unreachable for generated keys. With
 **caller-supplied natural keys** it is reachable — the row is deleted, another
 scope creates the same key, and the write lands on it — and it has been
 reproduced overwriting and re-scoping the new owner's row. Use generated keys
-for scoped entities, or run scoped writes in a serializable transaction.
+for scoped entities, or run scoped writes in a serializable transaction. A run
+uses your database's default level, so make that `SERIALIZABLE`.
 
 The create guard has the same race on the same terms; see
 [At Repeatable Read or Stronger, a Create Naming a Stored Row Is Refused](#at-repeatable-read-or-stronger-a-create-naming-a-stored-row-is-refused).

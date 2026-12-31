@@ -81,8 +81,27 @@ RepositoryModule.forRoot({
 });
 ```
 
+- **Governed, open or undeclared.** Only a governed entity is decided, each
+  call by action and by column (REPOSITORY-FEAT-022, REPOSITORY-SEC-011). An
+  undeclared one is open to everyone (REPOSITORY-OPT-015).
+- **`authority: { required: true }` makes an undeclared entity a startup
+  failure** (REPOSITORY-SEC-012). It is off by default (REPOSITORY-OPT-013).
+- **`CaslAuthority` decides from your rules** (REPOSITORY-FEAT-028). Provide
+  one, as a singleton; a request-scoped one fails startup
+  (REPOSITORY-SEC-013). Each entity it governs tells it its key and columns, so
+  you don't list them (REPOSITORY-INV-006).
+- **It asks for an actor's rules once per `ctx`,** so a change to stored rules
+  counts from the next request (REPOSITORY-SEC-037). Check stored rules with
+  `ruleProblems(rules)` before saving them. `ruleGaps(rules)` lists the actions
+  no rule decides.
+- **An authority of your own** implements `AuthorityInterface` from
+  `@bitwild/nestjs-core`. It is given the actor, the entity's key, the action
+  and every column (REPOSITORY-SEC-018). It is asked about `read` on a write
+  too, only to trim what the write returns.
 - `subject` is the entity's `forRoot` key. The actions are `create`, `read`,
-  `readSoftDeleted`, `update`, `delete`, `softDelete` and `restore`.
+  `readSoftDeleted`, `update`, `delete`, `softDelete` and `restore`. For any
+  other subject, such as a screen, pass `subjects: ['dashboard']`; without it,
+  only governed entities may be named (REPOSITORY-OPT-025).
 - Nothing is allowed until a rule allows it, and a deny (`inverted`) always
   wins, whatever the order or the role (REPOSITORY-SEC-034).
 - A rule naming an unknown entity, action or column fails every call of that
@@ -95,11 +114,21 @@ RepositoryModule.forRoot({
   allow (REPOSITORY-SEC-082).
 - An operation of your own, such as voiding an invoice, goes on the write:
   `update(row, data, { ctx, action: 'void' })`. The actor then needs both
-  `update` and `void` (REPOSITORY-SEC-019). Declare the name:
-  `new CaslAuthority(rules, { actions: ['void'] })`.
-- `upsert` needs both `create` and `update`, whichever it turns out to do
-  (REPOSITORY-SEC-015). `replace` needs `update` on every column but the key,
-  since it erases what it leaves out (REPOSITORY-SEC-024).
+  `update` and `void` (REPOSITORY-FEAT-034, REPOSITORY-SEC-019). Without
+  `action`, the call is decided as an `update` alone (REPOSITORY-OPT-008), so
+  pass it in the one service method that voids. Declare the name, or rules
+  using it are refused (REPOSITORY-OPT-026):
+  `new CaslAuthority(rules, { actions: ['void'] })`. Type those rules
+  `AuthorityRuleInterface<string>`: on its own the type knows only the seven
+  actions.
+- A deny can carry `pending`, naming the approval it waits for. The refusal's
+  `context` then names that gate, but only if no settled deny refuses it too
+  (REPOSITORY-SEC-035).
+- Each method asks for the action of its name. `count` and every `find` ask for
+  `read`, `createMany` for `create`, `deleteMany` for `delete`, `replace` for
+  `update`, and `upsert` for both `create` and `update`, whichever it turns out
+  to do (REPOSITORY-SEC-015). `replace` needs `update` on every column but the
+  key, since it erases what it leaves out (REPOSITORY-SEC-024).
 
 ## The actor
 
@@ -139,6 +168,24 @@ ctx.defineOverlay(
 
 If the entity has a row scope too, the job's `ctx` also needs `RowScopeCtx`.
 
+## When it is decided
+
+- **When the call starts, before hooks and before anything is read**
+  (REPOSITORY-SEC-017). So a refused caller's answer is the same whether or not
+  the row exists. It is a 403, unless nobody may make the call, such as an
+  `update` of an append-only entity.
+- **The response says only the action and the entity,** such as "Not allowed to
+  update order". Why, and which columns, are in the exception's `context`, for
+  your logs (REPOSITORY-SEC-028).
+- **Joined rows are decided too.** A join into a governed entity needs `read`
+  on it, and returns only the columns the caller may read there
+  (REPOSITORY-SEC-027).
+- **You can't make a call skip it** (REPOSITORY-SEC-033). For work the caller
+  has no right to, run it as a system actor with rules of its own. Only the
+  repository's own lookups skip it: `RowScopeBase` finding the row a write
+  names, so a caller may write a row they can't read (REPOSITORY-SEC-030), and a
+  cascade finding its related rows (REPOSITORY-SEC-031).
+
 ## Columns a caller may not read
 
 - A read that names one in `select`, `where`, `order` or a join is refused
@@ -176,3 +223,17 @@ In the module's repository, under
 [`packages/nestjs-repository/examples`](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository/examples):
 `role-based-orders` (roles and a job), `rules-from-storage` (rules an admin
 edits), and `invoices` (authority, row scope and a cascade together).
+
+<!-- reviewed: REPOSITORY-DEC-085 -->
+<!-- explains: REPOSITORY-FEAT-022, REPOSITORY-FEAT-028, REPOSITORY-FEAT-031,
+     REPOSITORY-FEAT-034, REPOSITORY-INV-006, REPOSITORY-OPT-008,
+     REPOSITORY-OPT-013, REPOSITORY-OPT-015, REPOSITORY-OPT-025,
+     REPOSITORY-OPT-026, REPOSITORY-SEC-011, REPOSITORY-SEC-012,
+     REPOSITORY-SEC-013, REPOSITORY-SEC-015, REPOSITORY-SEC-016,
+     REPOSITORY-SEC-017, REPOSITORY-SEC-018, REPOSITORY-SEC-019,
+     REPOSITORY-SEC-020, REPOSITORY-SEC-021, REPOSITORY-SEC-022,
+     REPOSITORY-SEC-023, REPOSITORY-SEC-024, REPOSITORY-SEC-025,
+     REPOSITORY-SEC-026, REPOSITORY-SEC-027, REPOSITORY-SEC-028,
+     REPOSITORY-SEC-030, REPOSITORY-SEC-031, REPOSITORY-SEC-033,
+     REPOSITORY-SEC-034, REPOSITORY-SEC-035, REPOSITORY-SEC-036,
+     REPOSITORY-SEC-037, REPOSITORY-SEC-082, REPOSITORY-SEC-083 -->

@@ -359,7 +359,8 @@ describe('orders of two tenants', () => {
   put both on `RowScopeCtx`.
 - **Some callers read more,** such as an admin across users: `relax`. It
   widens reads only: a write still needs a value for every scope column
-  (REPOSITORY-SEC-046). Ask first who may.
+  (REPOSITORY-SEC-046). Ask first who may. The code, and every rule of the
+  scope, are in [row-scope.md](row-scope.md).
 - **A child entity,** such as order lines, needs a foreign key that includes the
   tenant. Read [relations.md](relations.md) before writing it.
 - **A job** has no request, so it defines the scope itself:

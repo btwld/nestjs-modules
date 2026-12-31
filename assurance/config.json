@@ -12,6 +12,10 @@
     {
       "claims": "id:^CRUD-",
       "in": ["plugins/bitwild-nest/skills/bitwild-nest-crud"]
+    },
+    {
+      "claims": "id:^REPOSITORY-",
+      "in": ["plugins/bitwild-nest/skills/bitwild-nest-repository"]
     }
   ]
 }
