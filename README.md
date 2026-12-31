@@ -1,89 +1,229 @@
-# Bitwild NestJS Modules
+# Bitwild's NestJS modules
 
-## Project
+[![npm](https://img.shields.io/npm/v/@bitwild/nestjs-core?label=npm&logo=npm)](https://www.npmjs.com/org/bitwild)
+[![Build](https://github.com/btwld/nestjs-modules/actions/workflows/ci-merge.yml/badge.svg?branch=main)](https://github.com/btwld/nestjs-modules/actions/workflows/ci-merge.yml)
+[![Coverage](https://codecov.io/gh/btwld/nestjs-modules/branch/main/graph/badge.svg)](https://codecov.io/gh/btwld/nestjs-modules)
+[![Codacy](https://app.codacy.com/project/badge/Grade/f439401b80974e63b900506452b143d1)](https://app.codacy.com/gh/btwld/nestjs-modules/dashboard)
+[![License](https://img.shields.io/npm/l/@bitwild/nestjs-core)](LICENSE.txt)
 
-[![Codacy](https://app.codacy.com/project/badge/Grade/6b92bb0756ee4664a1403c4688a0d172)](https://www.codacy.com/gh/btwld/nestjs-modules/dashboard?utm_source=github.com&utm_medium=referral&utm_content=btwld/nestjs-modules&utm_campaign=Badge_Grade)
-[![Codecov](https://codecov.io/gh/btwld/nestjs-modules/branch/main/graph/badge.svg?token=QXUHV1RP5N)](https://codecov.io/gh/btwld/nestjs-modules)
-[![GitHub Build](https://img.shields.io/github/actions/workflow/status/btwld/nestjs-modules/ci-pr-test.yml?logo=github)](https://github.com/btwld/nestjs-modules/actions/workflows/ci-pr-test.yml)
-[![GH Commits](https://img.shields.io/github/commit-activity/m/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
-[![GH Last Commit](https://img.shields.io/github/last-commit/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules)
-[![GH Contrib](https://img.shields.io/github/contributors/btwld/nestjs-modules?logo=github)](https://github.com/btwld/nestjs-modules/graphs/contributors)
+The parts most NestJS backends share, from data access to sign-in to file
+records, as 15 modules that work together. Take one or all of them. They are
+built for NestJS 12, ESM only, with Zod schemas.
 
-Bitwild's collection of NestJS modules, published as `@bitwild/nestjs-*`,
-for the rapid development of enterprise level APIs.
+- **Foundation:** [core](packages/nestjs-core) has the request context, hooks
+  and exceptions the other modules build on.
+- **Data:** [repository](packages/nestjs-repository) reads and writes your
+  data under your row and column rules, over
+  [TypeORM](packages/nestjs-repository-typeorm) or
+  [Drizzle](packages/nestjs-repository-drizzle).
+- **APIs:** [CRUD](packages/nestjs-crud) builds REST endpoints and OpenAPI
+  documents from your entities and schemas.
+- **Sign-in:** [authentication](packages/nestjs-authentication) handles
+  logins, JWTs and account recovery, alongside
+  [passwords](packages/nestjs-password),
+  [one-time passcodes](packages/nestjs-otp) and
+  [federated identities](packages/nestjs-federated).
+- **People and permissions:** [users](packages/nestjs-user),
+  [roles](packages/nestjs-role), [invitations](packages/nestjs-invitation),
+  and [access control](packages/nestjs-access-control) to decide who may do
+  what.
+- **Storage:** [file](packages/nestjs-file) records over your own storage
+  service, and a [cache](packages/nestjs-cache) in your database.
 
-The modules are schema-first — native Zod v4 / Standard Schema validation,
-serialization, and OpenAPI — on NestJS 12 (12.7.6 or later), ESM-only,
-Node >= 22.12.
+> **Alpha.** The modules work and are tested, but any release may change
+> their API. Pin exact versions, and keep every `@bitwild/nestjs-*` package
+> at the same one.
 
-All reasonable efforts have been made to provide loosely coupled interfaces,
-overridable services, and sane default implementations.
+## Quick start
 
-## Contributing
+You need Node.js 22.12 or later and an ESM project on NestJS 12 (12.7.6 or
+later). This example keeps its data in an in-memory SQLite database:
 
-This project is currently in alpha testing, however, feedback is highly
-appreciated and encouraged!
+```sh
+npm install --save-exact @bitwild/nestjs-core @bitwild/nestjs-crud \
+  @bitwild/nestjs-repository @bitwild/nestjs-repository-typeorm
+npm install @nestjs/common @nestjs/config @nestjs/core @nestjs/swagger \
+  @nestjs/platform-express @nestjs/typeorm typeorm better-sqlite3 \
+  reflect-metadata rxjs zod
+```
 
-Pull requests will be gratefully accepted in the very near future,
-once we have finalized our Contributor License Agreement.
+Define an entity:
+
+```ts
+// product.entity.ts
+import { Column, Entity } from 'typeorm';
+import { CommonSqliteEntity } from '@bitwild/nestjs-repository-typeorm/sqlite';
+
+// Adds the id, the version, and the created, updated and deleted dates.
+@Entity('product')
+export class ProductEntity extends CommonSqliteEntity {
+  @Column({ type: 'varchar' })
+  name!: string;
+
+  @Column({ type: 'integer' })
+  price!: number;
+}
+```
+
+Then name the operations you want:
+
+```ts
+// app.module.ts
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { z } from 'zod';
+import {
+  CoreModule,
+  Operation,
+  withNamedComponent,
+  withOpenApi,
+} from '@bitwild/nestjs-core';
+import { CrudModule, paginatedSchema } from '@bitwild/nestjs-crud';
+import { RepositoryModule } from '@bitwild/nestjs-repository';
+import { TypeOrmSqliteRepositoryModule } from '@bitwild/nestjs-repository-typeorm/sqlite';
+import { ProductEntity } from './product.entity.js';
+
+const fields = z.object({ name: z.string().min(1), price: z.int() });
+
+// A response holds only what its schema lists.
+const product = withNamedComponent(
+  fields.extend({ id: z.string() }),
+  'Product',
+);
+const productPage = withNamedComponent(paginatedSchema(product), 'ProductPage');
+
+@Module({
+  imports: [
+    CoreModule.forRoot({}),
+    TypeOrmModule.forRoot({
+      type: 'better-sqlite3',
+      database: ':memory:',
+      synchronize: true, // development only
+      entities: [ProductEntity],
+    }),
+    RepositoryModule.forRoot({
+      adapters: [
+        {
+          adapter: TypeOrmSqliteRepositoryModule,
+          entities: [{ key: 'product', entity: ProductEntity }],
+        },
+      ],
+    }),
+    CrudModule.forRoot({}),
+    CrudModule.forFeature<ProductEntity>({
+      crud: {
+        controller: {
+          path: 'products',
+          entity: 'product',
+          response: { resource: product, paginated: productPage },
+        },
+        operations: [
+          { operation: Operation.List },
+          { operation: Operation.Read },
+          {
+            operation: Operation.Create,
+            request: { body: withOpenApi(fields) },
+          },
+          {
+            operation: Operation.Update,
+            request: { body: withOpenApi(fields.partial()) },
+          },
+          { operation: Operation.SoftDelete },
+        ],
+      },
+    }),
+  ],
+})
+export class AppModule {}
+```
+
+`GET /products?filter=price||$gt||100&sort=price,DESC&limit=10` now answers:
+
+```json
+{
+  "data": [
+    { "name": "Desk", "price": 9000, "id": "34e090c5-…" },
+    { "name": "Lamp", "price": 500, "id": "d0066cc8-…" }
+  ],
+  "limit": 10,
+  "count": 2,
+  "total": 2,
+  "page": 1,
+  "pageCount": 1
+}
+```
+
+**These routes are open to everyone.** Before you deploy, decide who may use
+them: with a [request policy](packages/nestjs-crud/README.md#request-policy),
+with grants from [access control](packages/nestjs-access-control), or both.
+The [product catalog](packages/nestjs-crud/examples/product-catalog) example
+shows a policy, relations, batches and versions in one working application.
 
 ## Modules
 
-| Module                                                                                                                                           | Summary                                                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| [nestjs-core](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-core 'nestjs-core')                                               | Core framework module providing the app context system, DDD base classes, and shared utilities for the other modules. |
-| [nestjs-repository](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository 'nestjs-repository')                             | Abstract repository adapter layer with transaction management, federation, and repository hook support.              |
-| [nestjs-repository-typeorm](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository-typeorm 'nestjs-repository-typeorm')     | TypeORM adapters for nestjs-repository with entity base classes and where-clause translation.                        |
-| [nestjs-repository-drizzle](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-repository-drizzle 'nestjs-repository-drizzle')     | Drizzle adapters for nestjs-repository on Postgres, MySQL, MariaDB and SQLite.                                       |
-| [nestjs-crud](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-crud 'nestjs-crud')                                               | Powerful CRUD module with full DDD/CQRS integration, configurable operations, and optional OpenAPI documentation.    |
-| [nestjs-cache](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-cache 'nestjs-cache')                                             | Cache management module using DDD/CQRS patterns with pluggable storage and HTTP CRUD gateway.                        |
-| [nestjs-otp](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-otp 'nestjs-otp')                                                   | One-time password module supporting multiple OTP categories with rate limiting and expiry management.                |
-| [nestjs-role](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-role 'nestjs-role')                                               | Role and role-assignment management module with DDD/CQRS and HTTP CRUD gateway.                                      |
-| [nestjs-password](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-password 'nestjs-password')                                   | Password utilities module providing strength validation, hashing, and storage via configurable policy services.      |
-| [nestjs-user](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-user 'nestjs-user')                                               | User entity management module with DDD/CQRS, password integration, and optional HTTP CRUD gateway.                   |
-| [nestjs-invitation](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-invitation 'nestjs-invitation')                             | Invitation workflow module handling token generation, delivery, acceptance, and revocation via DDD/CQRS.             |
-| [nestjs-federated](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-federated 'nestjs-federated')                                 | Federated (OAuth) identity linking module that maps external provider identities to local user accounts.             |
-| [nestjs-authentication](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-authentication 'nestjs-authentication')                 | Full-featured authentication module (JWT, local, refresh, recovery, verify, OAuth router) using DDD and CQRS.       |
-| [nestjs-access-control](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-access-control 'nestjs-access-control')                 | Advanced access control guard with role-based grants and optional per-request response attribute filtering.          |
-| [nestjs-file](https://github.com/btwld/nestjs-modules/tree/main/packages/nestjs-file 'nestjs-file')                                               | File records module with pluggable storage services, upload and download URLs, and upload-to-removal tracking.       |
+Each module's README covers its setup, options and errors.
 
-## Entry Points
+### Data and APIs
 
-A module's main entry point (`@bitwild/nestjs-x`) never requires an
-optional peer dependency to load. Anything that does needs its own subpath
-entry point instead, so a consumer who never imports that subpath never has
-to install the dependency.
-
-| subpath | gated on |
+| Module | What it does |
 | --- | --- |
-| `optional/typeorm` | `typeorm` |
-| `optional/seeding` | `@concepta/typeorm-seeding` + `@faker-js/faker` |
-| `optional/crud` | `@bitwild/nestjs-crud` |
-| `optional/money` | `decimal.js` |
-| `optional/outbox` | `@nestjs/outbox` |
-| `optional/casl` | `@casl/ability` |
-| `optional/cqrs` | `@nestjs/cqrs` |
+| [nestjs-core](packages/nestjs-core) | What the other modules build on: request context, hooks, exceptions and domain base classes |
+| [nestjs-repository](packages/nestjs-repository) | Data access with row scope, column permissions, transactions, cascades and an activity log |
+| [nestjs-repository-typeorm](packages/nestjs-repository-typeorm) | TypeORM adapters: PostgreSQL, MySQL, MariaDB, Oracle, SQL Server and SQLite |
+| [nestjs-repository-drizzle](packages/nestjs-repository-drizzle) | Drizzle adapters: PostgreSQL, MySQL, MariaDB and SQLite. No relations yet, so no joins or cascades |
+| [nestjs-crud](packages/nestjs-crud) | REST endpoints, generated or built into your own controllers |
 
-Rules for maintaining this boundary:
+### Users and access
 
-1. **The main entry is dependency-free.** Nothing reachable from
-   `src/index.ts` may import an optional peer dependency.
-2. **One `optional/*` subpath per optional peer**, named after the dep or
-   capability it gates. Source file is `src/optional-<name>.ts`, built to
-   `dist/optional-<name>.js`.
-3. **Every `optional/*` entry has a matching optional peer declaration** —
-   the dep appears in `peerDependencies` *and* in `peerDependenciesMeta`
-   with `"optional": true`.
-4. **A symbol is exported from exactly one entry point.** No re-exporting
-   an `optional/*` symbol from `index.ts`.
-5. **Canonical source locations:** typeorm entities in
-   `src/infrastructure/persistence/typeorm/`, seed factories and seeders in
-   `src/infrastructure/seeding/`, CRUD request/handler classes in
-   `src/gateways/http/{commands,queries}/{impl,handlers}/`, money value
-   objects in `src/domain/value-objects/money/`, durable messaging in
-   `src/durable/`.
+| Module | What it does |
+| --- | --- |
+| [nestjs-authentication](packages/nestjs-authentication) | Username and password, JWT, refresh tokens, account recovery, email verification, and routing to OAuth strategies you supply |
+| [nestjs-access-control](packages/nestjs-access-control) | Grants by role on routes, records and fields |
+| [nestjs-user](packages/nestjs-user) | Users and their credentials |
+| [nestjs-role](packages/nestjs-role) | Roles, and who holds them |
+| [nestjs-password](packages/nestjs-password) | Password hashing, strength and reuse checks |
+| [nestjs-otp](packages/nestjs-otp) | One-time passcodes with expiry and rate limits |
+| [nestjs-invitation](packages/nestjs-invitation) | Inviting users by email |
+| [nestjs-federated](packages/nestjs-federated) | Linking logins from OAuth providers to users; provider strategies not included yet |
 
-`@bitwild/nestjs-core/aggregate`, `@bitwild/nestjs-core/testing` and
-`@bitwild/nestjs-repository/testing` are deliberate exceptions — they gate
-nothing, they're just alternate entry points into always-available code, so
-they don't live under `optional/`.
+### Storage
+
+| Module | What it does |
+| --- | --- |
+| [nestjs-file](packages/nestjs-file) | File records, with upload and download URLs from your storage service |
+| [nestjs-cache](packages/nestjs-cache) | A cache kept in your database, with expiry |
+
+`@nestjs/cqrs` is also needed by every module under **Users and access**
+except access control, and by both under **Storage**. Install it with them.
+Where these modules come with ready-made TypeORM entities, they are for
+PostgreSQL and SQLite.
+
+Features that need another optional package, such as `@casl/ability` or
+`decimal.js`, have their own import path under `optional/`, for example
+`@bitwild/nestjs-core/optional/money`. You only install what you import.
+
+## For AI coding agents
+
+Work is underway on a [Claude Code](https://code.claude.com/docs) plugin that
+teaches agents to use the modules. It covers repository, CRUD and access
+control so far:
+
+```sh
+claude plugin marketplace add btwld/nestjs-modules
+claude plugin install bitwild-nestjs@bitwild
+```
+
+## Coming from `@concepta/nestjs-*`
+
+These modules replace the version 8 alphas of `@concepta/nestjs-*`. Version 7
+is on the [`v7` branch](https://github.com/btwld/nestjs-modules/tree/v7).
+
+## Contributing
+
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has
+the setup and the checks to run. What the modules guarantee, and the tests
+that show it, is in the [assurance report](assurance/REPORT.md).
+
+## License
+
+[BSD-3-Clause](LICENSE.txt)
