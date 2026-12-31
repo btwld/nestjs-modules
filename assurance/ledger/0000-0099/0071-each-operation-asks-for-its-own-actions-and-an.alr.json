@@ -1,0 +1,43 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-062",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "Each operation asks for its own actions, and an upsert for both of its own",
+  "context": "# Each operation asks for its own actions, and an upsert for both of its own\n\n## Context and Problem Statement\n\nWhich actions does each repository operation ask the authority for? Does a\nwrite also need `read`? And an upsert creates or updates depending on what is\nstored: which of the two is it?\n\n## Decision Drivers\n\n- An actor can be allowed one action without another.\n- A refusal should not tell the caller whether a row exists.\n\n## Considered Options\n\nFor an upsert:\n\n- Decide it as both create and update.\n- Look the row up first, to learn which of the two it is.\n\n## Decision Outcome\n\nChosen option: \"Decide it as both create and update\", because it does not\nreveal whether the row exists, and deciding it needs no lookup.\n\n- A write needs its own action, and the operation of the app's it names\n  (REPOSITORY-SEC-019), but not `read`. What the actor may read\n  decides only what the result holds, and which columns the write may need\n  from the row it is given (REPOSITORY-SEC-025).\n- A soft delete and a restore are actions of their own, not a delete and an\n  update, so an app can allow either without the other.\n- The columns a write sets must be allowed for every action it is decided as,\n  so an upsert's must be allowed for both.\n- A `replace` erases what it leaves out, so it is held to every column.\n- Two columns are not counted: the primary key, which names the row, and the\n  foreign key a cascade links a related row by (REPOSITORY-SEC-032).\n\n### Consequences\n\n- Good, because a write-only actor, such as an import, needs no right to read.\n- Bad, because an actor who may only create cannot upsert, even a row that is\n  new.\n- Bad, because an actor who may create a row can choose its key. Where they\n  must not, the app keeps the key out of what it passes and lets the database\n  generate it.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-004 (first decided 2026-11-18), REPOSITORY-DEC-009 (first decided 2026-11-18) and SHARED-DEC-007 (first decided 2026-11-23) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. They are joined here because each says what an operation asks. Why a soft delete and a restore are separate from the others was not recorded; the reason here is what it allows. What is said of the primary key and a `replace` is from comments in `repository-adapter.ts` and the README. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-015",
+      "content": {
+        "text": "On a governed entity, find, findOne, findAndCount and count are decided as read; create and createMany as create; update and replace as update; upsert as both create and update; delete and deleteMany as delete; softDelete as soft delete; restore as restore. A refusal is AUTHORITY_REFUSED_ERROR (403), and nothing is written.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.authorize",
+          "ts:packages/nestjs-repository/src/authority/exceptions/authority-refused.exception.ts#AuthorityRefusedException"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-024",
+      "content": {
+        "text": "On a governed entity, each column a write sets, other than the primary key that names the row and the foreign key a cascade links a related row by, must be allowed for every action the write is decided as, or it is refused with AUTHORITY_REFUSED_ERROR before anything is written; a replace needs every column but the primary key to be writable.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertWritable",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReplaceable"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:ed3bdcafba7bac7cad7f9e48c5c9536a904aa9ffc61da94aabdd9840f8de063b"
+    }
+  ]
+}

@@ -939,7 +939,7 @@ A read reaches another table only through a relation it names in `join`:
 | a relation sort on a to-many relation | refused (`400`); a row holds many related rows, so there is no one value to sort it by |
 | a sort direction other than `ASC` or `DESC` | refused (`400`) |
 | own columns in `within`, with no `select` | each row holds only those columns |
-| `within` with a `select` that names columns | `select` wins; `within` is ignored |
+| `within` with a `select` that names columns | `select` wins; `within` narrows nothing, though its names are still checked |
 | a non-column in `within` | refused with `UnknownColumnException` (`400`) |
 | `within: []` | refused: `403` for an actor limited to some columns, otherwise `RepositoryQueryException`, a usage error (`500`) |
 
@@ -2890,8 +2890,9 @@ core's [`assertAuthority`](../nestjs-core/README.md#actor-and-authority).
   who may not read `departmentId` cannot join `department`. For an actor
   limited to some columns, a repository call naming a column that doesn't
   exist in `select`, `where` or `order` is refused with the same `403` as a
-  hidden one, so the refusal never tells them which hidden columns there
-  are. A `within` naming a column that
+  hidden one, so for the entity's own columns the refusal doesn't tell them
+  which hidden ones there are. A joined relation's column that doesn't exist
+  is a `400` for everyone. A `within` naming a column that
   doesn't exist is a `400`, on a governed entity for every actor the
   authority lets read, checked before their column limits, since the list
   is the developer's own. A
@@ -2923,12 +2924,12 @@ core's [`assertAuthority`](../nestjs-core/README.md#actor-and-authority).
 - **Writes.** Every column a write sets must be writable; the primary key is
   not checked, since it names the row. That holds for a key a caller supplies
   on a `create` or `upsert` too: where an actor must not choose a row's key,
-  let the database generate it. A `replace` erases what it leaves out,
-  so it needs every column writable, scope columns and the delete date
-  included. A column a hook stamps is decided as the caller's, such as
-  `createdBy` in [Defining a Hook](#defining-a-hook); on any other write,
-  only the columns row scope stamps (a tenant id) are not counted against
-  the actor.
+  keep it out of what you pass and let the database generate it. A `replace`
+  erases what it leaves out, so it needs every column but the key writable,
+  scope columns and the delete date included. A column a hook stamps is
+  decided as the caller's, such as `createdBy` in
+  [Defining a Hook](#defining-a-hook); on any other write, only the columns
+  row scope stamps (a tenant id) are not counted against the actor.
   A write never sets the delete date to a value: only `softDelete` does
   (see [Soft-Deleted Immutability](#soft-deleted-immutability)).
 - **Columns a write reads from the row you pass.** `update` and `replace`

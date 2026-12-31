@@ -155,44 +155,50 @@ describe('calls the repository makes itself', () => {
       }),
     );
 
-    it('should decide a caller writing the store directly', async () => {
-      const { store } = await start();
+    it(
+      'should decide a caller writing the store directly',
+      covers('REPOSITORY-SEC-029', async () => {
+        const { store } = await start();
 
-      await expect(
-        store.createMany(
-          [
-            {
-              id: 'forged',
-              entityKey: WIDGET_TOKEN,
-              urn: 'urn:memory:Widget',
-              operation: 'create',
-              recordId: 'widget-1',
-              changed: [],
-              values: null,
-              occurredAt: new Date(),
-              correlationId: null,
-            },
-          ],
+        await expect(
+          store.createMany(
+            [
+              {
+                id: 'forged',
+                entityKey: WIDGET_TOKEN,
+                urn: 'urn:memory:Widget',
+                operation: 'create',
+                recordId: 'widget-1',
+                changed: [],
+                values: null,
+                occurredAt: new Date(),
+                correlationId: null,
+              },
+            ],
+            { ctx: actorCtx(CLERK) },
+          ),
+        ).rejects.toThrow(AuthorityRefusedException);
+        expect(store.stored).toEqual([]);
+      }),
+    );
+
+    it(
+      'should decide a read of the records as its caller',
+      covers('REPOSITORY-SEC-029', async () => {
+        const { widgets, store } = await start();
+        await widgets.create(
+          { id: 'widget-1', name: 'first' },
           { ctx: actorCtx(CLERK) },
-        ),
-      ).rejects.toThrow(AuthorityRefusedException);
-      expect(store.stored).toEqual([]);
-    });
+        );
 
-    it('should decide a read of the records as its caller', async () => {
-      const { widgets, store } = await start();
-      await widgets.create(
-        { id: 'widget-1', name: 'first' },
-        { ctx: actorCtx(CLERK) },
-      );
-
-      await expect(store.find({ ctx: actorCtx(CLERK) })).rejects.toThrow(
-        AuthorityRefusedException,
-      );
-      await expect(store.find({ ctx: actorCtx(ADMIN) })).resolves.toHaveLength(
-        1,
-      );
-    });
+        await expect(store.find({ ctx: actorCtx(CLERK) })).rejects.toThrow(
+          AuthorityRefusedException,
+        );
+        await expect(
+          store.find({ ctx: actorCtx(ADMIN) }),
+        ).resolves.toHaveLength(1);
+      }),
+    );
   });
 
   describe("row scope's check that a row is the caller's", () => {
@@ -277,16 +283,19 @@ describe('calls the repository makes itself', () => {
       ).rejects.toThrow('orders not found');
     });
 
-    it('should decide the same actor reading the row themselves', async () => {
-      const { orders } = await start();
+    it(
+      'should decide the same actor reading the row themselves',
+      covers('REPOSITORY-SEC-030', async () => {
+        const { orders } = await start();
 
-      await expect(
-        orders.findOne({
-          where: Where.eq('id', ORDER.id),
-          ctx: scopedCtx(CLERK, 'acme'),
-        }),
-      ).rejects.toThrow(AuthorityRefusedException);
-    });
+        await expect(
+          orders.findOne({
+            where: Where.eq('id', ORDER.id),
+            ctx: scopedCtx(CLERK, 'acme'),
+          }),
+        ).rejects.toThrow(AuthorityRefusedException);
+      }),
+    );
 
     // The check is marked on its own options, never on the ctx, so a later
     // call on the same ctx is decided as its caller.

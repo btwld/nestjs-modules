@@ -124,6 +124,13 @@ on the lines adds (REPOSITORY-SEC-052, REPOSITORY-SEC-053):
 For a to-one relation, `update`, `replace` and `upsert` need delete only when
 they set it to `null`.
 
+- The rights are needed even when the order has no lines, and on whatever the
+  lines cascade to as well, so a refusal says nothing about what is stored
+  (REPOSITORY-SEC-054).
+- A line that names its key may be stored already, so its columns must be
+  allowed for both update and create. A new line needs create alone.
+- `orderId` needs no rights: the repository sets it (REPOSITORY-SEC-032).
+
 ## Reading them together
 
 By default, make two reads, each scoped by its own repository:

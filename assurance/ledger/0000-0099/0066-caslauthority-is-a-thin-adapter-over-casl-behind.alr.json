@@ -1,0 +1,35 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-057",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "CaslAuthority is a thin adapter over CASL, behind its own entry point",
+  "context": "# CaslAuthority is a thin adapter over CASL, behind its own entry point\n\n## Context and Problem Statement\n\nAn app that governs its entities needs an authority that answers from rules.\nShould the repository ship an engine of its own for that, or adapt one that\nexists?\n\n## Decision Drivers\n\n- Don't reinvent the wheel.\n- An app that governs nothing, or uses another engine, should not have to\n  install one.\n\n## Considered Options\n\n- A home-built matrix of actions, actors and objects, with a validator,\n  governed revisions loaded through a port, and reports of what is\n  unresolved.\n- `CaslAuthority`, a thin adapter over CASL.\n\n## Decision Outcome\n\nChosen option: \"`CaslAuthority`, a thin adapter over CASL\", because a\nhome-built engine reinvents the wheel.\n\n- It ships behind `@bitwild/nestjs-repository/optional/casl`, with\n  `@casl/ability` as an optional peer dependency. A lint rule keeps the import\n  of it out of the rest of the package.\n- CASL decides. The adapter gives it the denies last, so a deny wins whatever\n  order the rules come in, and matches columns by exact name.\n- The rules are read once per ctx and actor, so every check in a call reads\n  the same ones.\n- It decides actions and columns. Which rows a caller reaches is the row\n  scope's to decide, so a rule carrying conditions is refused.\n- It lists the problems with a set of rules, and the actions no rule decides,\n  for an app that stores rules to check them.\n\nStoring rules, their revisions and their approval are the app's.\n\n### Consequences\n\n- Good, because access control's guard can answer from the same rules.\n- Good, because any other engine plugs in the same way, by implementing\n  `AuthorityInterface`.\n- Bad, because an app that wants revisions or approval of its rules builds\n  them itself.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-003 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. What the optional entry point spares an app is restated here from the package's optional peer dependency. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-028",
+      "content": {
+        "text": "The ./optional/casl entry point’s CaslAuthority decides calls from CASL rules, and lists rule problems and gaps, with the subjects and actions it is given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-034",
+          "REPOSITORY-SEC-035",
+          "REPOSITORY-SEC-036",
+          "REPOSITORY-SEC-037",
+          "REPOSITORY-INV-006"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:3fb77f5544a47fbcea536e485c6435f3f9c962edec9cada1627604f45fc9156e"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { covers } from '@tsyche/assurance-ledger/covers';
 
-import { Module, type PlainLiteralObject } from '@nestjs/common';
+import { Module, type PlainLiteralObject, type Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import {
@@ -32,6 +32,12 @@ import { sentBody } from '../../__fixtures__/message-sending-filter.fixture.js';
 import { DeleteDateWriteException } from '../../exceptions/delete-date-write.exception.js';
 import { RepositoryQueryException } from '../../exceptions/repository-query.exception.js';
 import { UnknownColumnException } from '../../exceptions/unknown-column.exception.js';
+import {
+  BeforeCreate,
+  BeforeRead,
+  BeforeUpdate,
+  RepoHook,
+} from '../../hooks/repository-hook.decorators.js';
 import { type RepositoryProviderOptions } from '../../interfaces/repository-provider-options.interface.js';
 import { SortOrder } from '../../repository/repository.types.js';
 import { Where } from '../../repository/where.helpers.js';
@@ -51,6 +57,37 @@ const ORDER: OrderFixture = {
   description: 'first',
   dateDeleted: null,
 };
+
+/** Filters every read by a column, as a hook may. */
+@RepoHook()
+class FiltersByTenantHook {
+  @BeforeRead()
+  beforeRead(options: PlainLiteralObject) {
+    return { ...options, where: Where.eq('tenantId', ORDER.tenantId) };
+  }
+}
+
+/** Sets a column on every create, as a hook may. */
+@RepoHook()
+class DescribesOrderHook {
+  @BeforeCreate()
+  beforeCreate(order: PlainLiteralObject) {
+    return { ...order, description: 'set by a hook' };
+  }
+}
+
+/** Called each time `PassesUpdatesHook` runs. */
+const updateHookRan = vi.fn();
+
+/** Runs on every update, changing nothing. */
+@RepoHook()
+class PassesUpdatesHook {
+  @BeforeUpdate()
+  beforeUpdate(data: PlainLiteralObject) {
+    updateHookRan();
+    return data;
+  }
+}
 
 /** `actorKey` may take `action` on orders, on `columns` only. */
 function only(
@@ -75,6 +112,7 @@ async function ordersWith(
   table: AuthorityTableFixture,
   options: {
     scoped?: boolean;
+    hooks?: Type[];
     /** Handed the authority, to read the requests it is asked. */
     watch?: (authority: AuthorityFixture) => void;
   } = {},
@@ -89,8 +127,13 @@ async function ordersWith(
     providers: [
       { provide: AuthorityFixture, useValue: authority },
       JoinableTenantRowScopeFixture,
+      ...(options.hooks ?? []),
     ],
-    exports: [AuthorityFixture, JoinableTenantRowScopeFixture],
+    exports: [
+      AuthorityFixture,
+      JoinableTenantRowScopeFixture,
+      ...(options.hooks ?? []),
+    ],
   })
   class DecidersModule {}
 
@@ -98,6 +141,7 @@ async function ordersWith(
     key: ORDER_TOKEN,
     entity: OrderEntityFixture,
     authority: { access: 'governed', authority: AuthorityFixture },
+    ...(options.hooks ? { hooks: options.hooks } : {}),
     ...(options.scoped
       ? {
           rowScope: {
@@ -161,16 +205,21 @@ describe('authority over columns', () => {
 
     it(
       'should read every column when the actor may read them all',
-      covers(['REPOSITORY-OPT-004', 'REPOSITORY-OPT-005'], async () => {
-        const orders = await ordersWith(
-          allow('role:clerk', ORDER_TOKEN, ['read']),
-        );
+      covers(
+        ['REPOSITORY-SEC-021', 'REPOSITORY-OPT-004', 'REPOSITORY-OPT-005'],
+        async () => {
+          const orders = await ordersWith(
+            allow('role:clerk', ORDER_TOKEN, ['read']),
+          );
 
-        await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
-          ORDER,
-        ]);
-        expect(orders.queries.map(({ select }) => select)).toEqual([undefined]);
-      }),
+          await expect(orders.find({ ctx: ctxOf(CLERK) })).resolves.toEqual([
+            ORDER,
+          ]);
+          expect(orders.queries.map(({ select }) => select)).toEqual([
+            undefined,
+          ]);
+        },
+      ),
     );
 
     it('should read every column when the actor may read each one by name', async () => {
@@ -189,16 +238,19 @@ describe('authority over columns', () => {
       expect(orders.queries.map(({ select }) => select)).toEqual([undefined]);
     });
 
-    it('should read an empty select as no select, which every adapter reads as all', async () => {
-      const orders = await ordersWith(READS);
+    it(
+      'should read an empty select as no select, which every adapter reads as all',
+      covers('REPOSITORY-SEC-021', async () => {
+        const orders = await ordersWith(READS);
 
-      await expect(
-        orders.find({ select: [], ctx: ctxOf(CLERK) }),
-      ).resolves.toEqual([{ id: ORDER.id, description: ORDER.description }]);
-      expect(orders.queries.map(({ select }) => select)).toEqual([
-        ['id', 'description'],
-      ]);
-    });
+        await expect(
+          orders.find({ select: [], ctx: ctxOf(CLERK) }),
+        ).resolves.toEqual([{ id: ORDER.id, description: ORDER.description }]);
+        expect(orders.queries.map(({ select }) => select)).toEqual([
+          ['id', 'description'],
+        ]);
+      }),
+    );
 
     it(
       'should refuse a read when the actor may read no column',
@@ -265,32 +317,38 @@ describe('authority over columns', () => {
         }),
       );
 
-      it(
-        'should hand the row scope resolver the read already narrowed',
-        covers('REPOSITORY-SEC-022', async () => {
-          const orders = await ordersWith(READS, { scoped: true });
-          const scopeQuery = vi.spyOn(
-            JoinableTenantRowScopeFixture.prototype,
-            'scopeQuery',
-          );
-
-          try {
-            await orders.find({
-              within: ['id', 'tenantId', 'description'],
-              ctx: ctxOf(CLERK, 'acme'),
-            });
-
-            const handed = scopeQuery.mock.calls.map(
-              ([{ options }]) => options,
+      it.for<{ name: string; options: PlainLiteralObject }>([
+        { name: 'nothing', options: {} },
+        {
+          name: 'within',
+          options: { within: ['id', 'tenantId', 'description'] },
+        },
+      ])(
+        'should hand the row scope resolver a read naming $name already narrowed',
+        covers(
+          ['REPOSITORY-SEC-021', 'REPOSITORY-SEC-022'],
+          async ({ options }) => {
+            const orders = await ordersWith(READS, { scoped: true });
+            const scopeQuery = vi.spyOn(
+              JoinableTenantRowScopeFixture.prototype,
+              'scopeQuery',
             );
-            expect(handed).toEqual([
-              expect.objectContaining({ select: ['id', 'description'] }),
-            ]);
-            expect(handed[0]).not.toHaveProperty('within');
-          } finally {
-            scopeQuery.mockRestore();
-          }
-        }),
+
+            try {
+              await orders.find({ ...options, ctx: ctxOf(CLERK, 'acme') });
+
+              const handed = scopeQuery.mock.calls.map(
+                ([params]) => params.options,
+              );
+              expect(handed).toEqual([
+                expect.objectContaining({ select: ['id', 'description'] }),
+              ]);
+              expect(handed[0]).not.toHaveProperty('within');
+            } finally {
+              scopeQuery.mockRestore();
+            }
+          },
+        ),
       );
 
       it('should leave it out of a read that selects, which stays strict', async () => {
@@ -488,59 +546,107 @@ describe('authority over columns', () => {
         ).resolves.toEqual([{ id: ORDER.id, description: ORDER.description }]);
       }),
     );
+
+    it(
+      'should count a column a hook filters by against the caller',
+      covers('REPOSITORY-SEC-023', async () => {
+        const orders = await ordersWith(READS, {
+          hooks: [FiltersByTenantHook],
+        });
+
+        const error = await refusal(orders.find({ ctx: ctxOf(CLERK) }));
+
+        expect(error).toMatchObject({
+          context: { action: 'read', columns: ['tenantId'] },
+        });
+        expect(orders.queries).toEqual([]);
+      }),
+    );
   });
 
   describe('writes', () => {
-    it('should write the writable columns, and the primary key', async () => {
-      const orders = await ordersWith({
-        ...only('role:clerk', 'create', ['tenantId', 'description']),
-        ...allow('role:clerk', ORDER_TOKEN, ['read']),
-      });
+    it(
+      'should count a column a hook sets against the caller',
+      covers('REPOSITORY-SEC-023', async () => {
+        const orders = await ordersWith(
+          only('role:clerk', 'create', ['tenantId']),
+          { hooks: [DescribesOrderHook] },
+        );
+        const before = [...orders.stored];
 
-      await expect(
-        orders.create(
-          { id: 'order-2', tenantId: 'acme', description: 'second' },
-          { ctx: ctxOf(CLERK) },
-        ),
-      ).resolves.toEqual({
-        id: 'order-2',
-        tenantId: 'acme',
-        description: 'second',
-        dateDeleted: null,
-      });
-    });
+        const error = await refusal(
+          orders.create(
+            { id: 'order-2', tenantId: 'acme' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        );
 
-    it('should refuse a create writing a column the actor may not write', async () => {
-      const orders = await ordersWith(
-        only('role:clerk', 'create', ['tenantId', 'description']),
-      );
+        expect(error).toMatchObject({
+          context: { action: 'create', columns: ['description'] },
+        });
+        expect(orders.stored).toEqual(before);
+      }),
+    );
 
-      const error = await refusal(
-        orders.createMany(
-          [
+    it(
+      'should write the writable columns, and the primary key',
+      covers('REPOSITORY-SEC-024', async () => {
+        const orders = await ordersWith({
+          ...only('role:clerk', 'create', ['tenantId', 'description']),
+          ...allow('role:clerk', ORDER_TOKEN, ['read']),
+        });
+
+        await expect(
+          orders.create(
             { id: 'order-2', tenantId: 'acme', description: 'second' },
-            { id: 'order-3', description: 'third', dateDeleted: null },
-          ],
-          { ctx: ctxOf(CLERK) },
-        ),
-      );
+            { ctx: ctxOf(CLERK) },
+          ),
+        ).resolves.toEqual({
+          id: 'order-2',
+          tenantId: 'acme',
+          description: 'second',
+          dateDeleted: null,
+        });
+      }),
+    );
 
-      expect(error).toMatchObject({
-        context: { action: 'create', columns: ['dateDeleted'] },
-      });
-      expect(orders.stored).toEqual([ORDER]);
-    });
+    it(
+      'should refuse a create writing a column the actor may not write',
+      covers('REPOSITORY-SEC-024', async () => {
+        const orders = await ordersWith(
+          only('role:clerk', 'create', ['tenantId', 'description']),
+        );
 
-    it('should refuse an update writing a column the actor may not write', async () => {
-      const orders = await ordersWith(
-        only('role:clerk', 'update', ['description']),
-      );
+        const error = await refusal(
+          orders.createMany(
+            [
+              { id: 'order-2', tenantId: 'acme', description: 'second' },
+              { id: 'order-3', description: 'third', dateDeleted: null },
+            ],
+            { ctx: ctxOf(CLERK) },
+          ),
+        );
 
-      await refusal(
-        orders.update(ORDER, { tenantId: 'globex' }, { ctx: ctxOf(CLERK) }),
-      );
-      expect(orders.stored).toEqual([ORDER]);
-    });
+        expect(error).toMatchObject({
+          context: { action: 'create', columns: ['dateDeleted'] },
+        });
+        expect(orders.stored).toEqual([ORDER]);
+      }),
+    );
+
+    it(
+      'should refuse an update writing a column the actor may not write',
+      covers('REPOSITORY-SEC-024', async () => {
+        const orders = await ordersWith(
+          only('role:clerk', 'update', ['description']),
+        );
+
+        await refusal(
+          orders.update(ORDER, { tenantId: 'globex' }, { ctx: ctxOf(CLERK) }),
+        );
+        expect(orders.stored).toEqual([ORDER]);
+      }),
+    );
 
     it.for<{
       name: string;
@@ -639,13 +745,14 @@ describe('authority over columns', () => {
           only('role:clerk', 'update', ['tenantId', 'description']),
         );
 
-        await refusal(
+        const error = await refusal(
           orders.replace(
             ORDER,
             { id: ORDER.id, tenantId: 'acme', description: 'changed' },
             { ctx: ctxOf(CLERK) },
           ),
         );
+        expect(error).toMatchObject({ context: { columns: ['dateDeleted'] } });
         expect(orders.stored).toEqual([ORDER]);
       }),
     );
@@ -669,62 +776,72 @@ describe('authority over columns', () => {
       expect(orders.stored).toEqual([ORDER]);
     });
 
-    it('should replace when every column is writable', async () => {
-      const orders = await ordersWith({
-        ...only('role:clerk', 'update', [
-          'tenantId',
-          'description',
-          'dateDeleted',
-        ]),
-        ...allow('role:clerk', ORDER_TOKEN, ['read']),
-      });
-
-      await expect(
-        orders.replace(
-          ORDER,
-          { ...ORDER, description: 'changed' },
-          { ctx: ctxOf(CLERK) },
-        ),
-      ).resolves.toEqual({ ...ORDER, description: 'changed' });
-    });
-
-    it('should hold an upsert to the columns both create and update allow', async () => {
-      const orders = await ordersWith({
-        ...only('role:clerk', 'create', ['tenantId', 'description']),
-        ...only('role:clerk', 'update', ['description', 'dateDeleted']),
-      });
-
-      const error = await refusal(
-        orders.upsert(
-          { id: ORDER.id, tenantId: 'acme', description: 'changed' },
-          { ctx: ctxOf(CLERK) },
-        ),
-      );
-
-      expect(error).toMatchObject({ context: { columns: ['tenantId'] } });
-    });
-
-    it('should not count the columns row scope stamps against the caller', async () => {
-      const orders = await ordersWith(
-        {
-          ...only('role:clerk', 'create', ['description']),
+    it(
+      'should replace when every column but the primary key is writable',
+      covers('REPOSITORY-SEC-024', async () => {
+        const orders = await ordersWith({
+          ...only('role:clerk', 'update', [
+            'tenantId',
+            'description',
+            'dateDeleted',
+          ]),
           ...allow('role:clerk', ORDER_TOKEN, ['read']),
-        },
-        { scoped: true },
-      );
+        });
 
-      await expect(
-        orders.create(
-          { id: 'order-2', description: 'second' },
-          { ctx: ctxOf(CLERK, 'acme') },
-        ),
-      ).resolves.toEqual({
-        id: 'order-2',
-        tenantId: 'acme',
-        description: 'second',
-        dateDeleted: null,
-      });
-    });
+        await expect(
+          orders.replace(
+            ORDER,
+            { ...ORDER, description: 'changed' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        ).resolves.toEqual({ ...ORDER, description: 'changed' });
+      }),
+    );
+
+    it(
+      'should hold an upsert to the columns both create and update allow',
+      covers('REPOSITORY-SEC-024', async () => {
+        const orders = await ordersWith({
+          ...only('role:clerk', 'create', ['tenantId', 'description']),
+          ...only('role:clerk', 'update', ['description', 'dateDeleted']),
+        });
+
+        const error = await refusal(
+          orders.upsert(
+            { id: ORDER.id, tenantId: 'acme', description: 'changed' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        );
+
+        expect(error).toMatchObject({ context: { columns: ['tenantId'] } });
+        expect(orders.stored).toEqual([ORDER]);
+      }),
+    );
+
+    it(
+      'should not count the columns row scope stamps against the caller',
+      covers('REPOSITORY-SEC-023', async () => {
+        const orders = await ordersWith(
+          {
+            ...only('role:clerk', 'create', ['description']),
+            ...allow('role:clerk', ORDER_TOKEN, ['read']),
+          },
+          { scoped: true },
+        );
+
+        await expect(
+          orders.create(
+            { id: 'order-2', description: 'second' },
+            { ctx: ctxOf(CLERK, 'acme') },
+          ),
+        ).resolves.toEqual({
+          id: 'order-2',
+          tenantId: 'acme',
+          description: 'second',
+          dateDeleted: null,
+        });
+      }),
+    );
   });
 
   describe('the columns a write reads from the row it is given', () => {
@@ -740,8 +857,11 @@ describe('authority over columns', () => {
       });
 
       @Module({
-        providers: [{ provide: AuthorityFixture, useValue: authority }],
-        exports: [AuthorityFixture],
+        providers: [
+          { provide: AuthorityFixture, useValue: authority },
+          PassesUpdatesHook,
+        ],
+        exports: [AuthorityFixture, PassesUpdatesHook],
       })
       class DecidersModule {}
 
@@ -757,6 +877,7 @@ describe('authority over columns', () => {
                   {
                     key: VERSIONED_ORDER_TOKEN,
                     entity: VersionedOrderEntityFixture,
+                    hooks: [PassesUpdatesHook],
                     authority: {
                       access: 'governed',
                       authority: AuthorityFixture,
@@ -879,9 +1000,9 @@ describe('authority over columns', () => {
       ],
     ];
 
-    it.each(WRITES)(
+    it.for(WRITES)(
       'should refuse %s, read without it, before writing',
-      async (_name, actions, hidden, write) => {
+      covers('REPOSITORY-SEC-025', async ([, actions, hidden, write]) => {
         const orders = await versionedWith(
           clerk(actions, READ_ALL_BUT(hidden)),
         );
@@ -892,7 +1013,7 @@ describe('authority over columns', () => {
           context: { action: 'read', columns: [hidden] },
         });
         expect(orders.stored).toEqual([VERSIONED]);
-      },
+      }),
     );
 
     it.each(WRITES)(
@@ -913,6 +1034,7 @@ describe('authority over columns', () => {
           clerk(['update'], READ_ALL_BUT('version')),
         );
         orders.queries.length = 0;
+        updateHookRan.mockClear();
 
         await refusal(
           orders.update(
@@ -922,6 +1044,15 @@ describe('authority over columns', () => {
           ),
         );
         expect(orders.queries).toEqual([]);
+        expect(updateHookRan).not.toHaveBeenCalled();
+
+        // The same update, given the version, does run the hook.
+        await orders.update(
+          VERSIONED,
+          { description: 'x' },
+          { ctx: ctxOf(CLERK) },
+        );
+        expect(updateHookRan).toHaveBeenCalledTimes(1);
       }),
     );
 
@@ -949,19 +1080,26 @@ describe('authority over columns', () => {
   });
 
   describe('write results', () => {
-    it('should return the readable columns and the primary key', async () => {
-      const orders = await ordersWith({
-        ...allow('role:clerk', ORDER_TOKEN, ['update']),
-        ...only('role:clerk', 'read', ['description']),
-      });
+    it(
+      'should return the readable columns and the primary key',
+      covers('REPOSITORY-SEC-026', async () => {
+        const orders = await ordersWith({
+          ...allow('role:clerk', ORDER_TOKEN, ['update']),
+          ...only('role:clerk', 'read', ['description']),
+        });
 
-      await expect(
-        orders.update(ORDER, { description: 'changed' }, { ctx: ctxOf(CLERK) }),
-      ).resolves.toEqual({ id: ORDER.id, description: 'changed' });
-      expect(orders.stored).toEqual([{ ...ORDER, description: 'changed' }]);
-    });
+        await expect(
+          orders.update(
+            ORDER,
+            { description: 'changed' },
+            { ctx: ctxOf(CLERK) },
+          ),
+        ).resolves.toEqual({ id: ORDER.id, description: 'changed' });
+        expect(orders.stored).toEqual([{ ...ORDER, description: 'changed' }]);
+      }),
+    );
 
-    it.each<{
+    it.for<{
       name: string;
       actions: string[];
       write: (
@@ -1008,14 +1146,14 @@ describe('authority over columns', () => {
       },
     ])(
       'should return the readable columns and the primary key from $name',
-      async ({ actions, write, result }) => {
+      covers('REPOSITORY-SEC-026', async ({ actions, write, result }) => {
         const orders = await ordersWith({
           ...allow('role:clerk', ORDER_TOKEN, actions),
           ...only('role:clerk', 'read', ['description']),
         });
 
         await expect(write(orders, ctxOf(CLERK))).resolves.toEqual(result);
-      },
+      }),
     );
 
     it(
@@ -1037,25 +1175,28 @@ describe('authority over columns', () => {
       }),
     );
 
-    it('should return every row of a batch the same way', async () => {
-      const orders = await ordersWith({
-        ...allow('role:clerk', ORDER_TOKEN, ['create']),
-        ...only('role:clerk', 'read', ['tenantId']),
-      });
+    it(
+      'should return every row of a batch the same way',
+      covers('REPOSITORY-SEC-026', async () => {
+        const orders = await ordersWith({
+          ...allow('role:clerk', ORDER_TOKEN, ['create']),
+          ...only('role:clerk', 'read', ['tenantId']),
+        });
 
-      await expect(
-        orders.createMany(
-          [
-            { id: 'order-2', tenantId: 'acme', description: 'second' },
-            { id: 'order-3', tenantId: 'acme', description: 'third' },
-          ],
-          { ctx: ctxOf(CLERK) },
-        ),
-      ).resolves.toEqual([
-        { id: 'order-2', tenantId: 'acme' },
-        { id: 'order-3', tenantId: 'acme' },
-      ]);
-    });
+        await expect(
+          orders.createMany(
+            [
+              { id: 'order-2', tenantId: 'acme', description: 'second' },
+              { id: 'order-3', tenantId: 'acme', description: 'third' },
+            ],
+            { ctx: ctxOf(CLERK) },
+          ),
+        ).resolves.toEqual([
+          { id: 'order-2', tenantId: 'acme' },
+          { id: 'order-3', tenantId: 'acme' },
+        ]);
+      }),
+    );
   });
 
   // A column left out pending a decision names its gate in the refusal; a

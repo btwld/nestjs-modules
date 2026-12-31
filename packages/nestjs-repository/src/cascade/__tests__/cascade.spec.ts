@@ -622,58 +622,67 @@ describe('cascade startup checks', () => {
     }),
   );
 
-  it("refuses a relation joined on something other than the entity's key", async () => {
-    await refuses(
-      [
-        { ...INVOICES, relations: { refundsByNumber: { cascade: true } } },
-        LINES,
-        NOTES,
-        RECEIPTS,
-        { key: REFUND_TOKEN, entity: RefundEntityFixture },
-      ],
-      '"invoices" relation "refundsByNumber" cannot cascade: it is joined on ' +
-        '"number", and only a join on Invoice\'s primary key column ' +
-        'identifies its rows.',
-    );
-  });
-
-  it('refuses a relation from an entity without a primary key', async () => {
-    await expect(
-      compile(
+  it(
+    "refuses a relation joined on something other than the entity's key",
+    covers('REPOSITORY-SEC-056', async () => {
+      await refuses(
         [
-          {
-            key: PAYOUT_TOKEN,
-            entity: PayoutEntityFixture,
-            relations: { refunds: { cascade: true } },
-          },
+          { ...INVOICES, relations: { refundsByNumber: { cascade: true } } },
+          LINES,
+          NOTES,
+          RECEIPTS,
           { key: REFUND_TOKEN, entity: RefundEntityFixture },
         ],
-        false,
-      ),
-    ).rejects.toThrow(
-      '"payouts" relation "refunds" cannot cascade: Payout has no primary ' +
-        'key column, so its related rows cannot be found by it.',
-    );
-  });
+        '"invoices" relation "refundsByNumber" cannot cascade: it is joined on ' +
+          '"number", and only a join on Invoice\'s primary key column ' +
+          'identifies its rows.',
+      );
+    }),
+  );
 
-  it('refuses a relation into rows without a primary key', async () => {
-    await expect(
-      compile(
-        [
-          {
-            key: PAYMENT_TOKEN,
-            entity: PaymentEntityFixture,
-            relations: { tips: { cascade: true } },
-          },
-          { key: TIP_TOKEN, entity: TipEntityFixture },
-        ],
-        false,
-      ),
-    ).rejects.toThrow(
-      '"payments" relation "tips" cannot cascade: Tip has no primary key ' +
-        'column, so its rows cannot be told apart to keep, update or delete.',
-    );
-  });
+  it(
+    'refuses a relation from an entity without a primary key',
+    covers('REPOSITORY-SEC-056', async () => {
+      await expect(
+        compile(
+          [
+            {
+              key: PAYOUT_TOKEN,
+              entity: PayoutEntityFixture,
+              relations: { refunds: { cascade: true } },
+            },
+            { key: REFUND_TOKEN, entity: RefundEntityFixture },
+          ],
+          false,
+        ),
+      ).rejects.toThrow(
+        '"payouts" relation "refunds" cannot cascade: Payout has no primary ' +
+          'key column, so its related rows cannot be found by it.',
+      );
+    }),
+  );
+
+  it(
+    'refuses a relation into rows without a primary key',
+    covers('REPOSITORY-SEC-056', async () => {
+      await expect(
+        compile(
+          [
+            {
+              key: PAYMENT_TOKEN,
+              entity: PaymentEntityFixture,
+              relations: { tips: { cascade: true } },
+            },
+            { key: TIP_TOKEN, entity: TipEntityFixture },
+          ],
+          false,
+        ),
+      ).rejects.toThrow(
+        '"payments" relation "tips" cannot cascade: Tip has no primary key ' +
+          'column, so its rows cannot be told apart to keep, update or delete.',
+      );
+    }),
+  );
 
   it(
     'refuses cascade relations that lead back to where they started',

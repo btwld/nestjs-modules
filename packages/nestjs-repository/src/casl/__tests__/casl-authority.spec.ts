@@ -699,26 +699,29 @@ describe(CaslAuthority.name, () => {
       }),
     );
 
-    it('should accept the subjects and actions it is given', async () => {
-      const authority = new CaslAuthority(
-        new RulesFixture({
-          'role:clerk': [
-            { action: ['read', 'approve'], subject: ['report', ORDER_TOKEN] },
-          ],
-        }),
-        { subjects: ['report'], actions: ['approve'] },
-      );
-      authority.govern(ORDER_TOKEN, COLUMNS);
+    it(
+      'should accept the subjects and actions it is given',
+      covers('REPOSITORY-FEAT-028', async () => {
+        const authority = new CaslAuthority(
+          new RulesFixture({
+            'role:clerk': [
+              { action: ['read', 'approve'], subject: ['report', ORDER_TOKEN] },
+            ],
+          }),
+          { subjects: ['report'], actions: ['approve'] },
+        );
+        authority.govern(ORDER_TOKEN, COLUMNS);
 
-      await expect(
-        authority.decide(new AppContextHost(), {
-          actor: CLERK,
-          subject: 'report',
-          action: 'approve',
-          columns: [],
-        }),
-      ).resolves.toEqual({ effect: 'allow' });
-    });
+        await expect(
+          authority.decide(new AppContextHost(), {
+            actor: CLERK,
+            subject: 'report',
+            action: 'approve',
+            columns: [],
+          }),
+        ).resolves.toEqual({ effect: 'allow' });
+      }),
+    );
 
     it(
       'should list the same problems for rules checked before saving',

@@ -33,8 +33,8 @@ The message lists every failure of its kind, naming each entity by its key.
 | --- | --- | --- |
 | `AUTHORITY_REFUSED_ERROR`, `context.refusal` is `row-scope` | 403 | `ctx` wasn't passed, or `RowScopeCtx` has no value for a scope column. Or the data names another scope's value: leave the column out |
 | the same, `no-actor` | 403 | `ctx` wasn't passed, or nothing defined `ActorCtx` |
-| the same, `authority` | 403 | The rules don't allow the action, or a column in `context.columns`. Ask before widening them |
-| `CASL_AUTHORITY_RULES_INVALID_ERROR` | 500 | A rule names an unknown entity, action or column |
+| the same, `authority` | 403 | The rules don't allow the action, or a column in `context.columns`. Ask before widening them. On a write, `read` as the refused action means the row passed lacks its version or delete date, which this caller may not read |
+| `CASL_AUTHORITY_RULES_INVALID_ERROR` | 500 | A rule names an unknown entity, action or column, or has `fields` on `delete`, `softDelete` or `restore` |
 | `UNKNOWN_COLUMN_ERROR` | 400 | A property that isn't a column. Validate the request body, and map it to columns |
 | `INVALID_COLUMN_VALUE_ERROR` | 400 | A function as a value, or an object in a key column |
 | `RELATION_WRITE_REFUSED_ERROR` | 400 | Write the foreign key column, or the related row through its own repository |

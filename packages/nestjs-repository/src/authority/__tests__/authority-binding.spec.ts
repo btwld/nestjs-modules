@@ -550,25 +550,30 @@ describe('authority binding', () => {
       }),
     );
 
-    it('should refuse an undeclared entity when forRootAsync requires declarations', async () => {
-      await expect(
-        Test.createTestingModule({
-          imports: [
-            CoreModule.forRoot({}),
-            RepositoryModule.forRootAsync({
-              imports: [authorityModule(new AuthorityFixture())],
-              adapters: [
-                {
-                  adapter: MemoryRepositoryModuleFixture,
-                  entities: [{ key: ORDER_TOKEN, entity: OrderEntityFixture }],
-                },
-              ],
-              useFactory: async () => ({ authority: { required: true } }),
-            }),
-          ],
-        }).compile(),
-      ).rejects.toThrow(AuthorityBootException);
-    });
+    it(
+      'should refuse an undeclared entity when forRootAsync requires declarations',
+      covers('REPOSITORY-SEC-012', async () => {
+        await expect(
+          Test.createTestingModule({
+            imports: [
+              CoreModule.forRoot({}),
+              RepositoryModule.forRootAsync({
+                imports: [authorityModule(new AuthorityFixture())],
+                adapters: [
+                  {
+                    adapter: MemoryRepositoryModuleFixture,
+                    entities: [
+                      { key: ORDER_TOKEN, entity: OrderEntityFixture },
+                    ],
+                  },
+                ],
+                useFactory: async () => ({ authority: { required: true } }),
+              }),
+            ],
+          }).compile(),
+        ).rejects.toThrow(AuthorityBootException);
+      }),
+    );
 
     it(
       'should accept an undeclared entity when declarations are not required',
@@ -585,7 +590,7 @@ describe('authority binding', () => {
 
     it(
       'should accept an open entity when declarations are required',
-      covers('REPOSITORY-FEAT-036', async () => {
+      covers(['REPOSITORY-SEC-012', 'REPOSITORY-FEAT-036'], async () => {
         await expect(
           compile(
             [

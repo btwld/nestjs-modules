@@ -1,0 +1,42 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-063",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "A cascade is decided before the parent is written",
+  "context": "# A cascade is decided before the parent is written\n\n## Context and Problem Statement\n\nA write of an entity can carry related rows, which the repository writes after\nthe parent, each through its own repository. When is the actor's right to\nwrite those decided, and for which actions?\n\n## Decision Drivers\n\n- The repository opens no transaction. A related row refused after the parent\n  was written would leave the parent changed without its related rows.\n- Which related rows are created, updated or deleted depends on what is\n  stored, which a refusal should not reveal.\n\n## Considered Options\n\n- Decide every action the cascade could take, before the parent is written.\n- Decide each related row only when it is written.\n\n## Decision Outcome\n\nChosen option: \"Decide every action the cascade could take, before the parent\nis written\".\n\n- The actions are the most the write could need: `create` for a create;\n  `update` and `create` for any other write; and `delete` as well where a\n  to-one is set to `null`, or for a to-many on a replace or an upsert, which\n  delete the rows left out.\n- The columns each related row names are checked then too\n  (REPOSITORY-SEC-053): against create alone for a new row of a to-many, one\n  without a primary key, and against create and update for any other, which may\n  be stored already.\n- Every related row is decided again at its own write.\n- The foreign key to the parent is not counted against the actor. Its value is\n  always the parent's key, so they never choose it.\n\n### Consequences\n\n- Good, because a refusal the call itself settles writes nothing.\n- Bad, because an actor who only ever updates related rows needs `create` on\n  them too, for each column they set.\n- Bad, because a column a related row's hook adds is refused at that row's own\n  write, after the parent is written: hooks have not run when the cascade is\n  decided. An app that needs all or nothing opens a transaction.\n\n## Pros and Cons of the Options\n\n### Decide each related row only when it is written\n\n- Bad, because a refusal comes after the parent has changed.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-012 (first decided 2026-11-18) and REPOSITORY-DEC-017 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record gave no options or drivers; those here are from the comment on `CascadeWriter.authorize`, and the point about stored rows from the one on `CascadeWriter.authorizeRemoval`. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-032",
+      "content": {
+        "text": "On a cascade’s create or update of a related row, the foreign key the repository sets to the parent’s key is not counted against the actor’s columns; the same column written by a caller directly is checked.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.linkedOptions",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#linkedCall"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-052",
+      "content": {
+        "text": "Before the parent is written, every action a cascade write could take on each related entity is decided as the caller: create for a create; update and create for a merge, and delete where a to-one is set to null or a replace leaves to-many rows out, with that delete decided on everything it reaches. A refusal writes nothing.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.authorize"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:727e2c1f70c4398a39dd139c024a8f5ab0438424c145bc75f570c64180281a9c"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-060",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "A read narrows in its query, and naming a hidden column is refused",
+  "context": "# A read narrows in its query, and naming a hidden column is refused\n\n## Context and Problem Statement\n\nAn actor may read some of an entity's columns. How does the repository apply\nthat to a read: by asking for fewer columns, by removing them from the\nresult, or by refusing?\n\n## Decision Drivers\n\n- A result holding a property that is neither an own column nor a relation the\n  read may hold is refused, never quietly trimmed (REPOSITORY-SEC-009).\n  Narrowing should not weaken that.\n- Filtering or sorting by a column reveals its values as surely as reading\n  it.\n\n## Considered Options\n\n- Narrow the query before the adapter, and refuse a call naming a column the\n  actor may not read.\n- A different refusal for a column that does not exist and one the actor may\n  not read.\n\n## Decision Outcome\n\nChosen option: \"Narrow the query before the adapter, and refuse a call naming\na column the actor may not read\".\n\n- A read that selects nothing asks the adapter for the readable columns only.\n  The result is then checked against that list, so the narrowing holds\n  whatever the adapter returns.\n- A column named in `select`, a filter or a sort is refused with a `403` if\n  the actor may not read it. So is a relation matched by such a column, since\n  the joined row holds its value.\n- Where a query cannot do it, the columns are removed from the rows instead: a\n  write's result (REPOSITORY-SEC-026), and joined rows (REPOSITORY-SEC-027),\n  since a join does not name its columns. Only columns the actor may not\n  read are removed; anything unexpected is still refused.\n\nFor an actor limited to some columns, a name that is no column of the entity is\nrefused in its `select`, filter or sort as a column they may not read is. That\nis about the entity's own columns on a read: `within`, a joined relation's\ncolumns and the data of a write are checked for names that do not exist first,\nwhich is a `400`.\n\n### Consequences\n\n- Good, because the database is not asked for the entity's own columns the\n  actor may not read.\n- Bad, because the same actor gets a `403` for naming a column and a row\n  quietly without it for naming none.\n\n## Pros and Cons of the Options\n\n### A different refusal for each\n\n- Bad, because it would tell an actor which hidden columns exist.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-007 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record called the two refusals already identical and closed the question without a change; why they should be is from the repository's README. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-020",
+      "content": {
+        "text": "On a governed entity, a read that selects, filters or sorts on a column the actor may not read, or joins, filters or sorts through a relation matched by one, is refused with AUTHORITY_REFUSED_ERROR before the adapter.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadableColumns"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-021",
+      "content": {
+        "text": "On a governed entity, a read that selects nothing, or selects an empty list, is given a select of only the columns the actor may read, before the row-scope resolver, unless the actor may read every column; when the actor may read none, it is refused with AUTHORITY_REFUSED_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:ae8bdc2db7e8f35ae00aa6fc4857c8b994270264f4884ad762183ab378c5ce2e"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-064",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "`within` narrows a default selection instead of refusing it",
+  "context": "# `within` narrows a default selection instead of refusing it\n\n## Context and Problem Statement\n\nA `select` naming a column the actor may not read is refused. A generated CRUD\nlist named every column of its route in `select`, so an actor who might not\nread one of them was refused every list. How does code say which columns it\nwould like, without the caller having asked for them?\n\n## Decision Drivers\n\n- A column the caller asked for is refused if they may not read it.\n- A column the developer chose as a default should be left out instead.\n\n## Considered Options\n\n- A read option, `within`: the columns a read may return when it selects none.\n- Keep sending a default list as `select`.\n\n## Decision Outcome\n\nChosen option: \"A read option, `within`\". When a read names no `select`, the\nrepository asks for the columns `within` names that the actor may read, and\nleaves the rest out.\n\nIt refuses only what it cannot narrow:\n\n- a name that is no column of the entity, a `400`;\n- a list that leaves nothing to read: a `403` for an actor limited to some\n  columns, otherwise a `500`, since an empty list is the developer's mistake.\n  Neither is passed on, because an empty select would read every column.\n\n`within` becomes the select before row scope, so neither the row scope nor an\nadapter has to know about it. A read that names a `select` is not narrowed by\nit, though its names are still checked.\n\n### Consequences\n\n- Good, because one actor's hidden column does not fail a list for them.\n- Bad, because a row may lack a column its developer listed, so code reading it\n  must allow for that.\n- Neutral, because a hook that narrows a generated list's default narrows\n  `within`, not `select`.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-018 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record named the first option only; the second is what it says the list did before. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-FEAT-031",
+      "content": {
+        "text": "A read names, with select, the own columns the repository asks the adapter for; with no select, within is a ceiling on the columns it is given.",
+        "consequence": 2,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-020",
+          "REPOSITORY-SEC-021",
+          "REPOSITORY-SEC-022"
+        ]
+      },
+      "supersedes": "MODULES-DEC-014",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-022",
+      "content": {
+        "text": "A read with within and no select is given a select of the columns within names that the actor may read, before the row-scope resolver, unless that is every column, and within itself is not passed on; a name that is no column refuses with UNKNOWN_COLUMN_ERROR, and a read left with no column is refused.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableQuery"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:7cee478103b086924f6335fd488af78a91198897b22b5575b0912fe7774822ea"
+    }
+  ]
+}

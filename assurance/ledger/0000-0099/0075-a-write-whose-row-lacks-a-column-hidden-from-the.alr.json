@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-066",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "A write whose row lacks a column hidden from the actor is a 403",
+  "context": "# A write whose row lacks a column hidden from the actor is a 403\n\n## Context and Problem Statement\n\nSome writes read a column from the row they are handed: the version, to refuse\na write of a stale row, and the delete date, to know whether the row is live.\nA row the actor read holds only what they may read. If one of those columns is\nhidden from them, the row lacks it, and the write failed with a `500`. What\nshould it be?\n\n## Decision Drivers\n\n- The missing column is the actor's to be refused, not a mistake of the code\n  that passed the row.\n- An actor who may write but not read must still be able to write.\n\n## Considered Options\n\n- Refuse a write whose row lacks the version or delete date it reads, when the\n  actor may not read that column.\n- Refuse a write whose row lacks any column the actor may not read.\n\n## Decision Outcome\n\nChosen option: \"Refuse a write whose row lacks the version or delete date it\nreads, when the actor may not read that column\": a `403` naming the column in\nits context, before any hook or read.\n\nIt is decided from the row the call passes, never from what is stored. A row\nthat holds the column is written, whatever the actor may read.\n\n### Consequences\n\n- Good, because code that reads the row itself can still write it for an actor\n  who may not see its version.\n- Bad, because hiding the version or the delete date from a role stops it from\n  updating rows it has read.\n\n## Pros and Cons of the Options\n\n### Refuse a write whose row lacks any column the actor may not read\n\n- Bad, because it refused write-only updates and cascades.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-021 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record gave no drivers; the first here is from the comment on `RepositoryAdapter.assertReadsHeld`, and the second from why it turned the other option down. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-025",
+      "content": {
+        "text": "A write whose row lacks the version it checks or the delete date it reads is refused with AUTHORITY_REFUSED_ERROR at entry, before any hook or read, when the actor may not read that column.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.assertReadsHeld"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:16d42580d5c2cacb796303c346c5d8c9951289887d85284137ead5d27ec52b6f"
+    }
+  ]
+}

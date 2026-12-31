@@ -88,15 +88,17 @@ RepositoryModule.forRoot({
 - A rule naming an unknown entity, action or column fails every call of that
   actor with a 500 (REPOSITORY-SEC-036). Fix the name; the message lists them.
 - Leave `fields` off rules for `delete`, `softDelete` and `restore`: they are
-  decided for the whole row.
+  decided for the whole row, and a rule that has them fails every call of that
+  actor with the same 500 (REPOSITORY-SEC-083).
 - Reading with `withDeleted` needs `readSoftDeleted` as well as `read`
   (REPOSITORY-SEC-082).
 - An operation of your own, such as voiding an invoice, goes on the write:
   `update(row, data, { ctx, action: 'void' })`. The actor then needs both
   `update` and `void` (REPOSITORY-SEC-019). Declare the name:
   `new CaslAuthority(rules, { actions: ['void'] })`.
-- `upsert` needs both `create` and `update`. `replace` needs `update` on every
-  column.
+- `upsert` needs both `create` and `update`, whichever it turns out to do
+  (REPOSITORY-SEC-015). `replace` needs `update` on every column but the key,
+  since it erases what it leaves out (REPOSITORY-SEC-024).
 
 ## The actor
 
@@ -138,12 +140,27 @@ If the entity has a row scope too, the job's `ctx` also needs `RowScopeCtx`.
 
 ## Columns a caller may not read
 
-- A read that names one in `select`, `where`, `order` or a join is refused. A
-  read that names no columns leaves it out of the result.
+- A read that names one in `select`, `where`, `order` or a join is refused
+  (REPOSITORY-SEC-020). A read that names no columns leaves it out of the
+  result (REPOSITORY-SEC-021).
 - To choose the columns an endpoint returns, pass `within`, not `select`:
-  hidden columns are dropped instead of refused.
-- So a property can be missing from a row your service reads. Don't treat a
-  missing column as an empty one.
+  hidden columns are dropped instead of refused (REPOSITORY-SEC-022).
+- A write returns the primary key and the columns the caller may read, nothing
+  else (REPOSITORY-SEC-026).
+- So a property can be missing from a row your service reads or writes. Don't
+  treat a missing column as an empty one.
+- Don't hide the version or delete date column from a role that edits rows.
+  Its updates of rows it read are then refused, as "Not allowed to read"
+  (REPOSITORY-SEC-025).
+
+## Columns a caller may not write
+
+- Every column a write sets must be allowed, except the primary key
+  (REPOSITORY-SEC-024). Where a caller must not choose the key, keep it out of
+  the data.
+- The columns the row scope sets need no rights. A column your own hook sets,
+  such as `createdBy`, does: allow it for every role whose writes the hook
+  runs on (REPOSITORY-SEC-023).
 
 ## Cascading writes
 

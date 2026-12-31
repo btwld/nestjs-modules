@@ -1,0 +1,28 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-061",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "A write always hands back the primary key",
+  "context": "# A write always hands back the primary key\n\n## Context and Problem Statement\n\nA write's result holds only the columns the actor may read. May that take the\nprimary key away too?\n\n## Decision Drivers\n\n- An actor who may only create needs to know which row they created.\n- An update, replace, delete, soft delete or restore is passed the row, key\n  included.\n\n## Considered Options\n\n- The primary key is always in a write's result.\n- The primary key follows the actor's columns, as it does on a read.\n\n## Decision Outcome\n\nChosen option: \"The primary key is always in a write's result\". A read still\nfollows the authority, key included, because a primary key can be a natural\nkey, such as an email address, that an actor may be kept from reading.\n\n### Consequences\n\n- Good, because a write needs no read permission of its own.\n- Bad, because every write's result holds the key, so code that returns it to\n  an actor kept from reading the key shows it to them.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-008 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. That record gives only the reason about natural keys. The first driver is from the repository's README; the second, and the consequences, are worked out from the code. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-026",
+      "content": {
+        "text": "On a governed entity, each row the adapter returns for a write is handed back holding its primary key and only the columns the actor may read, the rest removed.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.toReadableRow"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:501aaca526ab9f002b5d1091994240dc1373f1f3199b60718893a0ca3e08f263"
+    }
+  ]
+}

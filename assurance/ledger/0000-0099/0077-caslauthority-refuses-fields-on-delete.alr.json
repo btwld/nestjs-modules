@@ -1,0 +1,31 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-068",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "CaslAuthority refuses fields on delete, softDelete and restore",
+  "context": "# CaslAuthority refuses fields on delete, softDelete and restore\n\n## Context and Problem Statement\n\nThe repository checks no columns under `delete`, `softDelete` and `restore`,\nbecause each acts on the whole row. CASL counts an allow that names\nfields on a check that names none, and skips a deny that names fields there.\nSo a rule allowing `delete` on an order's `status` allowed every delete of an\norder, and the same rule as a deny denied none.\n\n## Decision Drivers\n\n- A rule should never allow more, or deny less, than it reads.\n- A misspelled deny already fails the call instead of denying nothing\n  (REPOSITORY-SEC-036).\n- A write naming a verb the app declares has its columns checked for that verb,\n  so its fields mean something.\n\n## Considered Options\n\n- Refuse fields on those three actions, as a problem with the rules.\n- Count an allow that names fields only when the call names one of them.\n- Keep the behaviour and document it.\n\n## Decision Outcome\n\nChosen option: \"Refuse fields on those three actions, as a problem with the\nrules\", because it closes the gap where the rules load, with the same\nexception and the same `ruleProblems` list as every other problem with them.\n\nA declared verb is left as CASL decides it: on a call that names no columns,\nan allow that names fields counts, and a deny that names fields does not. The\nREADME says so.\n\n### Consequences\n\n- Good, because no rule can allow a whole delete, soft delete or restore while\n  naming columns.\n- Bad, because a stored set of rules holding such a rule fails every call of\n  its actor until it is fixed, and on a ctx that has already failed, after that\n  too. `ruleProblems` names each one.\n- Bad, because a declared verb asked without columns still counts an allow\n  that names fields. An app scopes such a verb by subject alone.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-052 (first decided 2026-12-28) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claim is settled again so that it carries the reasons; its text no longer says that these actions ask no columns, since every request names them.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-083",
+      "content": {
+        "text": "A CaslAuthority rule naming fields on delete, softDelete or restore, for which the repository checks no columns, is a problem with the rules: ruleProblems lists it, and a call with it fails with CASL_AUTHORITY_RULES_INVALID_ERROR.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/casl/casl-authority.ts#CaslAuthority.ruleProblems"
+        ],
+        "enforced": true,
+        "dependsOn": [
+          "REPOSITORY-SEC-036"
+        ]
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided, and corrects the wording: the request names every own column, as REPOSITORY-SEC-018 says; under these actions the repository checks none."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:c23bf62cdba957a61fca2fac277ce173a9b8bb5415eaf0e260ba4d6e04c884ab"
+    }
+  ]
+}

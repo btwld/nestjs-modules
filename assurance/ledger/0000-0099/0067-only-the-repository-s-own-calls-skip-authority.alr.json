@@ -1,0 +1,72 @@
+{
+  "type": "decision",
+  "id": "REPOSITORY-DEC-058",
+  "at": "2026-12-30T18:33:45-05:00",
+  "title": "Only the repository's own calls skip authority",
+  "context": "# Only the repository's own calls skip authority\n\n## Context and Problem Statement\n\nThe repository makes calls of its own while serving a caller's: it writes the\nactivity record of a write, reads a row to check that it is in the caller's\nrow scope, and finds the related rows a cascade writes. Who are those calls\ndecided as?\n\n## Decision Drivers\n\n- A call that comes from the system itself, not from the caller, needs no\n  permission of the caller's.\n- An actor who may write but not read can still write a row of theirs.\n- Nobody but the repository can make a call skip authority.\n\n## Considered Options\n\n- The repository's own calls skip authority, through a mark only it can set.\n- Those calls are decided as a declared system actor.\n\n## Decision Outcome\n\nChosen option: \"The repository's own calls skip authority, through a mark\nonly it can set\". The write such a call belongs to is itself decided as the\ncaller.\n\n- Three calls are marked: the activity record, the read `RowScopeBase` makes\n  to check a row, and a cascade's reads of the related rows.\n- The reads a write makes of its own row through the adapter, such as whether\n  its key is taken, are not calls to a repository, so there is nothing to\n  decide.\n- A cascade's writes, whatever a hook calls, and an actor that is a system\n  are decided like any other call.\n- The mark is on the options object, and names the one repository it was\n  made for. It is not on the ctx, which the caller's later calls share.\n- A read's hooks are handed a copy of the options, without the mark, so a\n  hook cannot pass it on.\n- The mark that leaves a cascade's foreign key out of the column check\n  (REPOSITORY-SEC-032) works the same way.\n\n### Consequences\n\n- Good, because an app grants nothing for calls it does not make.\n- Bad, because an activity record is written whatever the actor may write in\n  its store, so the store's authority is no limit on what is recorded.\n\n## Pros and Cons of the Options\n\n### Decided as a declared system actor\n\n- Bad, because an actor defined as immutable cannot be replaced on a ctx\n  derived from the caller's.\n- Bad, because a fresh ctx loses the caller's transaction and row scope.\n\n## More Information\n\nThe reasons are from REPOSITORY-DEC-005 (first decided 2026-11-18) and REPOSITORY-DEC-016 (first decided 2026-11-18) of the earlier ledger (tag `archive/concepta-v8`), with the lists of tests and approval notes left out. Those records gave no consequences; the two here are worked out from the code. REPOSITORY-DEC ids lower than REPOSITORY-DEC-056 belong to that ledger. The claims are settled again so that they carry the reasons; their statements do not change.\n",
+  "settles": [
+    {
+      "claim": "REPOSITORY-SEC-029",
+      "content": {
+        "text": "The activity record of a decided write is written to its store without the store’s authority deciding it; a caller writing or reading the store directly is decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/activity/activity-writer.ts#ActivityWriter.record",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#internalCall"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-030",
+      "content": {
+        "text": "The read RowScopeBase makes to check that a row a write names is the caller’s is not decided by the entity’s authority, so an actor who may write but not read can write a row of theirs; a read the actor makes is decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/row-scope/row-scope-base.ts#RowScopeBase.precheck",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#internalCall"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-031",
+      "content": {
+        "text": "The reads a cascade makes to find the related rows it writes or removes are not decided by the related entity’s authority; the writes themselves are decided as their caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.sync",
+          "ts:packages/nestjs-repository/src/cascade/cascade-writer.ts#CascadeWriter.remove"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    },
+    {
+      "claim": "REPOSITORY-SEC-033",
+      "content": {
+        "text": "internalCall and linkedCall are exported from no entry point. A mark applies only to the options object it was made with, and only on the repository it names: a later call on the same ctx is decided as its caller. A read’s hooks are handed a copy of its options, never the marked object, so options a hook passes to any repository, the same one included, are decided as its caller.",
+        "consequence": 3,
+        "subjects": [
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#isInternalCall",
+          "ts:packages/nestjs-repository/src/repository/repository-adapter.ts#RepositoryAdapter.hookOptions",
+          "ts:packages/nestjs-repository/src/authority/internal-call.ts#linkedColumns"
+        ],
+        "enforced": true
+      },
+      "supersedes": "MODULES-DEC-009",
+      "because": "Records why it was decided. The claim is unchanged."
+    }
+  ],
+  "acceptedBy": [
+    {
+      "principal": "marshall",
+      "digest": "sha256:d9076d20eb5cf367699ae78ad950b82c898652feb48b69c34af7494e42dd8cdf"
+    }
+  ]
+}
